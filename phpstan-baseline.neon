@@ -197,13 +197,6 @@ parameters:
 			count: 1
 			path: lib/Service/Export/ExportJobService.php
 
-		# IngestProductVendorMaster: PRICING_FIELDS_PROTECTED is REQ-PVM-007 spec documentation,
-		# used as a named guard list (future wire-up in the ingest merge logic).
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\IngestProductVendorMaster\\:\\:PRICING_FIELDS_PROTECTED is unused\\.$#"
-			count: 1
-			path: lib/Repair/IngestProductVendorMaster.php
-
 		# SMS provider clients: $credentials injected via factory for future wire-up;
 		# current OR-leaf dispatch path handles auth via sourceId (same pattern as
 		# $notificationService, $emailSyncService etc. in the baseline above).
