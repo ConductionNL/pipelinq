@@ -5,8 +5,8 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">avg-right-of-deletion | Pipelinq</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" property="og:image" content="https://pipelinq.conduction.nl/nl/img/og-pipelinq.png"><meta data-rh="true" name="twitter:image" content="https://pipelinq.conduction.nl/nl/img/og-pipelinq.png"><meta data-rh="true" property="og:url" content="https://pipelinq.conduction.nl/nl/docs/compliance/avg-right-of-deletion/"><meta data-rh="true" property="og:locale" content="nl"><meta data-rh="true" property="og:locale:alternate" content="en"><meta data-rh="true" name="docusaurus_locale" content="nl"><meta data-rh="true" name="docsearch:language" content="nl"><meta data-rh="true" name="twitter:site" content="@ConductionNL"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:type" content="website"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="avg-right-of-deletion | Pipelinq"><meta data-rh="true" name="description" content="&lt;!--"><meta data-rh="true" property="og:description" content="&lt;!--"><link data-rh="true" rel="icon" href="/nl/img/favicon.svg"><link data-rh="true" rel="canonical" href="https://pipelinq.conduction.nl/nl/docs/compliance/avg-right-of-deletion/"><link data-rh="true" rel="alternate" href="https://pipelinq.conduction.nl/docs/compliance/avg-right-of-deletion/" hreflang="en"><link data-rh="true" rel="alternate" href="https://pipelinq.conduction.nl/nl/docs/compliance/avg-right-of-deletion/" hreflang="nl"><link data-rh="true" rel="alternate" href="https://pipelinq.conduction.nl/docs/compliance/avg-right-of-deletion/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"avg-right-of-deletion","item":"https://pipelinq.conduction.nl/nl/docs/compliance/avg-right-of-deletion"}]}</script><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","@id":"https://pipelinq.conduction.nl/nl/docs/compliance/avg-right-of-deletion#article","mainEntityOfPage":"https://pipelinq.conduction.nl/nl/docs/compliance/avg-right-of-deletion","headline":"avg-right-of-deletion","inLanguage":"en","publisher":{"@id":"https://www.conduction.nl/#org"},"description":"<!--","author":{"@type":"Organization","name":"Conduction","@id":"https://www.conduction.nl/#org"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.conduction.nl/#org","name":"Conduction B.V.","alternateName":"Conduction","url":"https://www.conduction.nl/","logo":"https://www.conduction.nl/img/brand/avatar-conduction-gold-on-white.svg","foundingDate":"2019","description":"Dutch open-source software company building EUPL-1.2 apps for the Nextcloud workspace.","address":{"@type":"PostalAddress","streetAddress":"Lauriergracht 14h","postalCode":"1016 RR","addressLocality":"Amsterdam","addressCountry":"NL"},"email":"info@conduction.nl","telephone":"+31-85-303-6840","taxID":"NL860784241B01","vatID":"NL860784241B01","identifier":{"@type":"PropertyValue","propertyID":"KvK","value":"76741850"},"sameAs":["https://github.com/ConductionNL","https://www.linkedin.com/company/conduction/"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://pipelinq.conduction.nl/#website","url":"https://pipelinq.conduction.nl/","name":"Pipelinq","publisher":{"@id":"https://www.conduction.nl/#org"},"inLanguage":["en","nl"]}</script><link rel="stylesheet" href="/nl/assets/css/styles.d33068a9.css">
-<script src="/nl/assets/js/runtime~main.8798de1e.js" defer="defer"></script>
-<script src="/nl/assets/js/main.910f016c.js" defer="defer"></script>
+<script src="/nl/assets/js/runtime~main.c989cd54.js" defer="defer"></script>
+<script src="/nl/assets/js/main.a47f68bd.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -18,8 +18,8 @@ erasure</strong> (&quot;right to be forgotten&quot;) across the master entity an
 records, while preserving a proof-of-compliance audit trail.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="legal-basis">Legal basis<a href="#legal-basis" class="hash-link" aria-label="Direct link naar Legal basis" title="Direct link naar Legal basis" translate="no">​</a></h2>
 <ul>
-<li class=""><strong>AVG / GDPR Article 17</strong> — Right to erasure (&quot;right to be forgotten&quot;).</li>
-<li class=""><strong>AVG / GDPR Article 5(2)</strong> — Accountability: the controller must be able to
+<li class=""><strong>AVG / GDPR Article 17</strong>: Right to erasure (&quot;right to be forgotten&quot;).</li>
+<li class=""><strong>AVG / GDPR Article 5(2)</strong>: Accountability: the controller must be able to
 demonstrate compliance, which is why the audit trail is retained (in redacted
 form) rather than destroyed.</li>
 </ul>
@@ -46,7 +46,7 @@ approves or rejects. Rejections are recorded with a reason in the AVG admin pane
 <p>Atomically, MDM:</p>
 <ol>
 <li class="">fetches the master entity and all linked source records,</li>
-<li class="">anonymizes each source record — <code>rawAttributes</code> and <code>mappedAttributes</code> are
+<li class="">anonymizes each source record: <code>rawAttributes</code> and <code>mappedAttributes</code> are
 replaced with <code>{anonymized}</code> and <code>withdrawn = true</code>,</li>
 <li class="">sets the master entity <code>status = soft-deleted</code> and appends a <em>geanonimiseerde</em>
 note to <code>gdprNotes</code>,</li>
@@ -62,7 +62,7 @@ note to <code>gdprNotes</code>,</li>
 related sync-queue items completed, and writes the final audit entry
 (&quot;Hard-deleted by admin user X on date Y&quot;).</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="audit-trail-redaction">Audit-trail redaction<a href="#audit-trail-redaction" class="hash-link" aria-label="Direct link naar Audit-trail redaction" title="Direct link naar Audit-trail redaction" translate="no">​</a></h2>
-<p>The audit trail is <strong>not</strong> destroyed — it is redacted so it still proves <em>that</em> and
+<p>The audit trail is <strong>not</strong> destroyed. It is redacted so it still proves <em>that</em> and
 <em>when</em> actions occurred, without exposing personal data:</p>
 <ul>
 <li class="">attribute values → <code>[***]</code>,</li>
@@ -70,7 +70,7 @@ related sync-queue items completed, and writes the final audit entry
 <li class="">master-entity id values → hashed / opaque.</li>
 </ul>
 <p>Event structure and timestamps remain visible. For example, a pre-erasure merge
-event reads: <em>&quot;Merge on 2025-03-15 — [</em><strong>] into [</strong><em>]&quot;</em> — the date and action are
+event reads: <em>&quot;Merge on 2025-03-15: [</em><strong>] into [</strong><em>]&quot;</em>. The date and action are
 intact, the identifiers are opaque. This satisfies the accountability requirement
 of Article 5(2) without retaining erased personal data.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="data-retention-during-cooling-off">Data retention during cooling-off<a href="#data-retention-during-cooling-off" class="hash-link" aria-label="Direct link naar Data retention during cooling-off" title="Direct link naar Data retention during cooling-off" translate="no">​</a></h2>
