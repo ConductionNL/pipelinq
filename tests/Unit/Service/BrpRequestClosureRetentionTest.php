@@ -108,7 +108,7 @@ class BrpRequestClosureRetentionTest extends TestCase {
 				['@self' => ['id' => 'p-9'], 'lookupRequestId' => 'look-9', 'surname' => 'Other'],
 			],
 		]);
-		$service = new BrpRequestClosureRetention(objects: $objects, retention: new BrpClosureRetention(days: 7), logger: new NullLogger());
+		$service = new BrpRequestClosureRetention(objects: $objects, days: 7, logger: new NullLogger());
 
 		$this->assertSame(expected: 2, actual: $service->apply(requestUuid: 'req-1', closedAt: '2026-12-03T10:00:00+00:00'));
 		$this->assertSame(
@@ -127,7 +127,7 @@ class BrpRequestClosureRetentionTest extends TestCase {
 	 */
 	public function testARequestWithoutLookupsChangesNothing(): void {
 		$objects = $this->objects(rows: ['brpPersoon' => [['@self' => ['id' => 'p-1'], 'lookupRequestId' => 'look-1']]]);
-		$service = new BrpRequestClosureRetention(objects: $objects, retention: new BrpClosureRetention(), logger: new NullLogger());
+		$service = new BrpRequestClosureRetention(objects: $objects, days: 0, logger: new NullLogger());
 
 		$this->assertSame(expected: 0, actual: $service->apply(requestUuid: 'req-1', closedAt: '2026-12-03'));
 		$this->assertSame(expected: 0, actual: $service->apply(requestUuid: '', closedAt: '2026-12-03'));
@@ -147,7 +147,7 @@ class BrpRequestClosureRetentionTest extends TestCase {
 			],
 			failSave: true
 		);
-		$service = new BrpRequestClosureRetention(objects: $objects, retention: new BrpClosureRetention(), logger: new NullLogger());
+		$service = new BrpRequestClosureRetention(objects: $objects, days: 0, logger: new NullLogger());
 
 		$this->assertSame(expected: 0, actual: $service->apply(requestUuid: 'req-1', closedAt: '2026-12-03'));
 	}//end testAFailedSaveIsNotCounted()

@@ -67,19 +67,34 @@ class BrpRequestClosureRetention {
 	private const PERSON = 'brpPersoon';
 
 	/**
+	 * Days a BRP person is kept after its request closes when nothing is configured.
+	 *
+	 * @var int
+	 */
+	public const DEFAULT_DAYS = BrpClosureRetention::DEFAULT_DAYS;
+
+	/**
+	 * The retention date rule.
+	 *
+	 * @var BrpClosureRetention
+	 */
+	private readonly BrpClosureRetention $retention;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param object              $objects   OpenRegister's ObjectService.
-	 * @param BrpClosureRetention $retention The retention date rule.
-	 * @param LoggerInterface     $logger    PSR logger.
+	 * @param object          $objects OpenRegister's ObjectService.
+	 * @param int             $days    Days to keep a person after its request closes; 0 or less uses the default.
+	 * @param LoggerInterface $logger  PSR logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly object $objects,
-		private readonly BrpClosureRetention $retention,
+		int $days,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->retention = new BrpClosureRetention(days: $days);
 	}//end __construct()
 
 	/**
