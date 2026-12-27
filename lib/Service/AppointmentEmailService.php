@@ -938,17 +938,13 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *                                  or null when the schema is not configured or the lookup failed.
 	 */
 	private function findInSchema(string $schemaKey, string $id): ?array {
-		$register = $this->registerId();
-		$schema = $this->schemaId(key: $schemaKey);
-		if ($register === '' || $schema === '') {
+		$options = $this->schemaOptions(schemaKey: $schemaKey);
+		if ($options === null) {
 			return null;
 		}
 
 		try {
-			$found = $this->getObjectService()->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema)
-			);
+			$found = $this->getObjectService()->find(id: $id, options: $options);
 		} catch (DoesNotExistException $e) {
 			$found = null;
 		} catch (\Throwable $e) {
@@ -957,6 +953,23 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 
 		return ['found' => $found];
 	}//end findInSchema()
+
+	/**
+	 * The register and a configured schema as find options, or null when either is not configured.
+	 *
+	 * @param string $schemaKey App-config key of the schema.
+	 *
+	 * @return ObjectFindOptions|null The find options.
+	 */
+	private function schemaOptions(string $schemaKey): ?ObjectFindOptions {
+		$register = $this->registerId();
+		$schema   = $this->schemaId(key: $schemaKey);
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end schemaOptions()
 
 	/**
 	 * Read or lazily-generate the HMAC signing secret.
