@@ -298,7 +298,6 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 **Files**: `lib/Job/BrpRetentionJob.php`, admin settings
 
 #### Scenario: Configureerbare retentie per organisatie (REQ-BSN-008-01)
-@e2e exclude covered by BrpRetentionJobTest::testDeletesOnlyExpiredPersons and testResetsTheLinkedContact (phpunit): the daily job deletes only the BRP persons whose retentionTo has passed, sets verifiedBSN false on the contact that points at the deleted person and keeps its brpPersonId pointer; BsnAuditServiceCoverageTest::testRecordLookupPersistsRecordAndReturnsUuid shows the audit record keeps only the BSN hash
 
 - GIVEN organisatie heeft retentie ingesteld op 7 dagen na afhandeling verzoek
 - WHEN een verzoek wordt gesloten
