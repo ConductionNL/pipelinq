@@ -32,6 +32,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -366,4 +367,53 @@ class BrpCacheServiceTest extends TestCase {
 		unset($this->config['brp.cache_ttl_hours']);
 		self::assertSame(24, $service->getConfiguredTtlHours());
 	}//end testConfiguredTtlFallsBackToADay()
+
+	/**
+	 * Erase deletes each identified row of the BSN and skips rows without an id.
+	 *
+	 * @return void
+	 */
+	public function testEraseDeletesEveryIdentifiedRowOfTheBsn(): void {
+		$this->objectService->expects(self::once())->method('findAll')->with(
+			[
+				'filters' => [
+					'bsnHash' => hash('sha256', self::BSN),
+					'register' => 'pipelinq',
+					'schema' => 'brpPersoon',
+				],
+			]
+		)->willReturn(
+			[
+				['@self' => ['id' => 'self-id']],
+				$this->entity(['id' => 'plain-id']),
+				['name' => 'no id'],
+			]
+		);
+		$deleted = [];
+		$this->objectService->expects(self::exactly(2))->method('deleteObject')->willReturnCallback(
+			function (ObjectDeletion $deletion) use (&$deleted) {
+				$deleted[] = [$deletion->uuid, $deletion->target->register, $deletion->target->schema];
+				return true;
+			}
+		);
+
+		self::assertSame(2, $this->service()->erase(self::BSN));
+		self::assertSame([['self-id', 'pipelinq', 'brpPersoon'], ['plain-id', 'pipelinq', 'brpPersoon']], $deleted);
+	}//end testEraseDeletesEveryIdentifiedRowOfTheBsn()
+
+	/**
+	 * A failing erase is logged and counts zero.
+	 *
+	 * @return void
+	 */
+	public function testEraseLogsAndCountsZeroOnFailure(): void {
+		$this->objectService->method('findAll')->willReturn([['id' => 'a']]);
+		$this->objectService->method('deleteObject')->willThrowException(new RuntimeException('locked'));
+		$this->logger->expects(self::once())->method('error')->with(
+			'BRP cache erase failed',
+			['error' => 'locked']
+		);
+
+		self::assertSame(0, $this->service()->erase(self::BSN));
+	}//end testEraseLogsAndCountsZeroOnFailure()
 }//end class

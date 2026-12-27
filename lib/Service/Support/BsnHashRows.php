@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Service\BsnValidationService;
 use SensitiveParameter;
 
@@ -60,4 +62,44 @@ trait BsnHashRows {
 			]
 		);
 	}//end rowsForBsn()
+
+	/**
+	 * Delete every row stored for a raw BSN, found by its hash.
+	 *
+	 * @param string $rawBsn Raw BSN, hashed in-process only.
+	 *
+	 * @return int Number of rows deleted.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function eraseRowsForBsn(#[SensitiveParameter] string $rawBsn): int {
+		[$register, $schema] = $this->config();
+		$erased = 0;
+		foreach (($this->rowsForBsn(rawBsn: $rawBsn) ?? []) as $row) {
+			$uuid = $this->rowUuid(row: $this->toArray(value: $row));
+			if ($uuid === '') {
+				continue;
+			}
+
+			$this->getObjectService()->deleteObject(
+				new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $register, schema: $schema))
+			);
+			$erased++;
+		}
+
+		return $erased;
+	}//end eraseRowsForBsn()
+
+	/**
+	 * The uuid of a stored row, or an empty string when it has none.
+	 *
+	 * @param array<string, mixed> $row The row as an array.
+	 *
+	 * @return string The uuid.
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+	 */
+	private function rowUuid(array $row): string {
+		return (string)($row['@self']['id'] ?? $row['id'] ?? '');
+	}//end rowUuid()
 }//end trait

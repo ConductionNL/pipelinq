@@ -35,6 +35,10 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
+use OCA\Pipelinq\Kernel\Contracts\BrpCacheServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\BsnAuditServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
+use OCA\Pipelinq\Service\BsnErasure;
 use OCA\Pipelinq\Service\DataDeletionService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -288,4 +292,39 @@ class DataDeletionServiceTest extends TestCase {
 
 		$this->assertSame(['bookings' => 0, 'held' => 0], $service->pseudonymizeCustomerBookings('cust-7'));
 	}//end testThrowingOrEraseIsLoggedAndDegrades()
+
+	/**
+	 * A granted erasure of a BSN goes through BsnErasure: person and opt-out rows deleted, audit pseudonymised.
+	 *
+	 * @return void
+	 */
+	public function testEraseBsnDataRunsEveryBsnStep(): void {
+		$persons = $this->createMock(BrpCacheServiceInterface::class);
+		$persons->expects(self::once())->method('erase')->with('123456782')->willReturn(1);
+		$optOuts = $this->createMock(OptOutServiceInterface::class);
+		$optOuts->expects(self::once())->method('erase')->with('123456782')->willReturn(1);
+		$audit = $this->createMock(BsnAuditServiceInterface::class);
+		$audit->expects(self::once())->method('pseudonymise')->with('123456782')->willReturn(3);
+		$erasure = new BsnErasure(persons: $persons, optOuts: $optOuts, audit: $audit);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(BsnErasure::class)->willReturn($erasure);
+
+		$result = (new DataDeletionService(container: $container, logger: new NullLogger()))->eraseBsnData(rawBsn: '123456782');
+
+		self::assertSame(['persons' => 1, 'optOuts' => 1, 'auditRecords' => 3], $result);
+	}//end testEraseBsnDataRunsEveryBsnStep()
+
+	/**
+	 * An empty BSN erases nothing and resolves no service.
+	 *
+	 * @return void
+	 */
+	public function testEraseBsnDataIgnoresAnEmptyBsn(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::never())->method('get');
+
+		$result = (new DataDeletionService(container: $container, logger: new NullLogger()))->eraseBsnData(rawBsn: '');
+
+		self::assertSame(['persons' => 0, 'optOuts' => 0, 'auditRecords' => 0], $result);
+	}//end testEraseBsnDataIgnoresAnEmptyBsn()
 }//end class

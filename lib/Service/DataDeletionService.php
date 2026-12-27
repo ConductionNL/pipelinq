@@ -41,6 +41,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use SensitiveParameter;
 
 /**
  * AVG right-to-be-forgotten erasure for Bookings, via OR's canonical capability.
@@ -133,6 +134,34 @@ class DataDeletionService {
 
 		return $summary;
 	}//end pseudonymizeCustomerBookings()
+
+	/**
+	 * Erase what is stored about a citizen's BSN once an AVG art. 17 request is granted.
+	 *
+	 * Deletes the BRP person rows and opt-out flags and pseudonymises every BSN
+	 * audit record; the audit records stay, so they remain traceable by actor,
+	 * time and purpose binding.
+	 *
+	 * @param string $rawBsn Raw BSN of the citizen whose erasure request was granted.
+	 *
+	 * @return array{persons: int, optOuts: int, auditRecords: int} Rows touched per kind.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	public function eraseBsnData(
+		#[SensitiveParameter]
+		string $rawBsn,
+	): array {
+		if ($rawBsn === '') {
+			return ['persons' => 0, 'optOuts' => 0, 'auditRecords' => 0];
+		}
+
+		$summary = $this->container->get(BsnErasure::class)->erase(rawBsn: $rawBsn);
+
+		$this->logger->info('Pipelinq: AVG BSN erasure completed', ['summary' => $summary]);
+
+		return $summary;
+	}//end eraseBsnData()
 
 	/**
 	 * Erase a subject's data via OR's legal-hold-aware field-level pseudonymise.

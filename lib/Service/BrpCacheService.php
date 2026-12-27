@@ -279,4 +279,28 @@ class BrpCacheService implements BrpCacheServiceInterface {
 
 		return [$register, $schema];
 	}//end config()
+
+	/**
+	 * Delete every person row stored for a raw BSN (AVG art. 17).
+	 *
+	 * @param string $rawBsn Raw BSN of the citizen exercising the right to erasure.
+	 *
+	 * @return int Number of rows deleted; 0 when none exist or the delete fails.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	public function erase(
+		#[SensitiveParameter]
+		string $rawBsn,
+	): int {
+		try {
+			return $this->eraseRowsForBsn(rawBsn: $rawBsn);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'BRP cache erase failed',
+				['error' => $e->getMessage()]
+			);
+			return 0;
+		}//end try
+	}//end erase()
 }//end class
