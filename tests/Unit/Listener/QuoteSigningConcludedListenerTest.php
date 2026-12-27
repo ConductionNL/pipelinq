@@ -103,7 +103,6 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 		return new QuoteSigningConcludedListener(
 			quotes: $this->quotes,
 			document: $this->document,
-			appConfig: $config,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		,
 			registerResolver: new RegisterResolverService(appConfig: $config));
@@ -218,7 +217,6 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 		$listener = new QuoteSigningConcludedListener(
 			quotes: $quotes,
 			document: $this->document,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			logger: $logger
 		,
 			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)));

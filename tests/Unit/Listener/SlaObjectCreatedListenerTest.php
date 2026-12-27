@@ -226,7 +226,6 @@ class SlaObjectCreatedListenerTest extends TestCase {
 		return new SlaObjectCreatedListener(
 			schemaMapService: $map,
 			container: $this->container,
-			appConfig: $config,
 			deferral: $this->deferral,
 			logger: $this->logger
 		,

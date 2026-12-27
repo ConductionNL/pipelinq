@@ -358,10 +358,9 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 		$listener = new SlaObjectCreatedListener(
 			$this->schemaMap(),
 			new ServiceMapContainer(services: [SlaEngineServiceInterface::class => $engine], fallback: $this->container()),
-			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),);
+			new RegisterResolverService($this->appConfig()));
 
 		$listener->handle(new ObjectCreatedEvent($this->ticket($this->stored)));
 		DeferredJobDrain::run($this, $deferral, $listener);

@@ -37,7 +37,6 @@ use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -85,14 +84,12 @@ class QuoteSigningConcludedListener implements IEventListener {
 	 *
 	 * @param MainRegisterReader   $quotes    Reads and writes the quote, unscoped (the client signs without a Nextcloud user).
 	 * @param QuoteSigningDocument $document  Stores the signed copy with the quote.
-	 * @param IAppConfig           $appConfig Holds the register.
 	 * @param LoggerInterface      $logger    Logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $quotes,
 		private readonly QuoteSigningDocument $document,
-		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {

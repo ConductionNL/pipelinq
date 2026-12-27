@@ -50,7 +50,6 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCP\App\IAppManager;
-use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
@@ -85,7 +84,6 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param IAppManager $appManager The app manager.
-	 * @param IAppConfig $appConfig The app config.
 	 * @param ContainerInterface $container The DI container (OR ObjectService).
 	 * @param PosBookkeepingServiceInterface $service The bookkeeping service (registry raise).
 	 * @param LoggerInterface $logger The logger.
@@ -93,7 +91,6 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
-		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly PosBookkeepingServiceInterface $service,
 		private readonly LoggerInterface $logger,

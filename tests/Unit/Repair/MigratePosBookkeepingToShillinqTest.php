@@ -101,7 +101,7 @@ class MigratePosBookkeepingToShillinqTest extends TestCase {
 	 * @return MigratePosBookkeepingToShillinq
 	 */
 	private function step(): MigratePosBookkeepingToShillinq {
-		return new MigratePosBookkeepingToShillinq($this->appManager, $this->appConfig, $this->container, $this->service, $this->logger, new RegisterResolverService($this->appConfig));
+		return new MigratePosBookkeepingToShillinq($this->appManager, $this->container, $this->service, $this->logger, new RegisterResolverService($this->appConfig));
 	}//end step()
 
 	/**

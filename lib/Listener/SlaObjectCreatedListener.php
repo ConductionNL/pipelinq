@@ -37,7 +37,6 @@ use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -102,7 +101,6 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @param SchemaMapServiceInterface $schemaMapService Schema → entity-type map.
 	 * @param ContainerInterface $container DI container (OR ObjectService, SLA engine).
-	 * @param IAppConfig $appConfig App config.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
@@ -110,7 +108,6 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	public function __construct(
 		private SchemaMapServiceInterface $schemaMapService,
 		private ContainerInterface $container,
-		private IAppConfig $appConfig,
 		private ListenerDeferralService $deferral,
 		private LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
