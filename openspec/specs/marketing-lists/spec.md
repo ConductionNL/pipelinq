@@ -26,7 +26,6 @@ A mailing list SHALL carry the sender name, sender address, reply-to address and
 - **AND** its status SHALL be `active` and its subscription counts SHALL be zero
 
 #### Scenario: Public signup is refused on a closed list
-@e2e exclude covered by SubscriptionServiceTest::testClosedListRefusesPublicSignup and ListPublicControllerTest::testSubscribeAnswersTheSameForMissingAndClosedLists (phpunit): a list with `publicSignup` false answers not-found and stores no subscription, and the subscribe endpoint turns not-found into HTTP 404 (mutation-checked: switching the `publicSignup` check off turns the first test red); backend behaviour with no browser surface.
 
 - **GIVEN** a mailing list with `publicSignup` false
 - **WHEN** the public subscribe endpoint is called for that list
@@ -52,7 +51,6 @@ A public subscribe SHALL create a subscription in state `pending`, never `confir
 - **AND** the response SHALL be 202 with a message that does not reveal whether the address was already known
 
 #### Scenario: The honeypot field discards an automated submission
-@e2e exclude covered by SubscriptionServiceTest::testHoneypotIsDiscardedAndIndistinguishable (phpunit): a filled honeypot stores no subscription, sends no mail and returns the same `accepted` status a real submission gets, which the endpoint answers with 202 (mutation-checked: switching the honeypot guard off turns the test red).
 
 - **GIVEN** a mailing list open to public signup
 - **WHEN** the subscribe endpoint receives a submission whose honeypot field is not empty
@@ -60,7 +58,6 @@ A public subscribe SHALL create a subscription in state `pending`, never `confir
 - **AND** the response SHALL be the same 202 an accepted submission receives
 
 #### Scenario: Subscribing twice does not create a second membership
-@e2e exclude covered in part by SubscriptionServiceTest::testSubscribingTwiceKeepsOneMembership (phpunit): a second subscribe for the same address leaves one subscription on the list and sends a second confirmation mail; that the second link differs from the first is not asserted.
 
 - **GIVEN** a subscription already in state `pending` for an address on a list
 - **WHEN** the same address subscribes again
@@ -82,7 +79,6 @@ Confirmation SHALL require a token whose signature verifies and whose nonce matc
 - **AND** a confirmation page SHALL be rendered naming the list
 
 #### Scenario: A tampered token confirms nothing
-@e2e exclude covered by ListTokenServiceTest::testTamperedPayloadIsRefused, ListPublicControllerTest::testConfirmRejectedTokenRegistersAttempt and SubscriptionServiceTest::testConfirmRefusesAWrongNonceEvenWhenWellSigned (phpunit): a token whose payload was edited after signing does not verify, an invalid confirmation answers 410 and registers one attempt with the throttler, and a refused token leaves the subscription `pending`.
 
 - **GIVEN** a subscription in state `pending`
 - **WHEN** the confirm endpoint receives a token whose payload was edited after signing
@@ -133,7 +129,6 @@ Every mailing SHALL carry an unsubscribe link served by Pipelinq. A GET on that 
 - **AND** the subscription SHALL still be `confirmed`
 
 #### Scenario: A global unsubscribe leaves every list
-@e2e exclude covered by SubscriptionServiceTest::testGlobalUnsubscribeLeavesEveryList (phpunit): a contact confirmed on two lists who unsubscribes with the global flag has every subscription `unsubscribed` and one withdrawal recorded per list; the test uses two lists, not three.
 
 - **GIVEN** a contact confirmed on three mailing lists
 - **WHEN** the unsubscribe link is posted to with the global flag set
