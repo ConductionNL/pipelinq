@@ -425,7 +425,8 @@ class WorklistService implements WorklistServiceInterface {
 	 * `record` the object as stored, for the list's templates.
 	 *
 	 * The view, every key optional:
-	 *   - bucket: keep one list (`answer-today`, `waiting-on-me`, `waiting-on-customer`); '' for all.
+	 *   - bucket: keep one list (`answer-today`, `waiting-on-me`, `waiting-on-customer`); '' for all;
+	 *             `grouped` for all, with the three lists under `buckets` as well.
 	 *   - lens:   keep one kind of work (`tickets`, `leads`, `tasks`); '' or `all` for all.
 	 *   - sort:   `deadline` (default), `waiting` (oldest first), `newest` or `priority`.
 	 *   - done:   true to list finished work too (the page's "Toon afgerond").
@@ -461,14 +462,24 @@ class WorklistService implements WorklistServiceInterface {
 			scope: (string)($view['scope'] ?? WorkScope::MINE),
 			member: (string)($view['member'] ?? '')
 		);
+		$grouped = $list['bucket'] === WorkBuckets::GROUPED;
+		if ($grouped === true) {
+			$list['bucket'] = '';
+		}
+
 		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
 		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
 
-		if (($view['clientNames'] ?? true) === false) {
-			return ['items' => $items, 'total' => count($items)];
+		if (($view['clientNames'] ?? true) !== false) {
+			$items = $this->withClientNames(items: $items);
 		}
 
-		return ['items' => $this->withClientNames(items: $items), 'total' => count($items)];
+		$result = ['items' => $items, 'total' => count($items)];
+		if ($grouped === true) {
+			$result['buckets'] = WorkBuckets::grouped(items: $items);
+		}
+
+		return $result;
 	}//end items()
 
 	/**
