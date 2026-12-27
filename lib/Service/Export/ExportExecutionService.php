@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Export;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ExportExecutionServiceInterface;
 use OCP\ICacheFactory;
+use OCP\IMemcache;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -378,7 +379,16 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 		}
 
 		$cache = $this->cacheFactory->createDistributed(AppIdentity::APP_ID . '-export-lock-');
-		return $cache->add($jobId, '1', self::LOCK_TTL);
+		if ($cache instanceof IMemcache) {
+			return $cache->add($jobId, '1', self::LOCK_TTL);
+		}
+
+		// A cache without add-if-absent: check then set, which is not atomic.
+		if ($cache->hasKey($jobId) === true) {
+			return false;
+		}
+
+		return $cache->set($jobId, '1', self::LOCK_TTL);
 	}//end acquireLock()
 
 	/**
