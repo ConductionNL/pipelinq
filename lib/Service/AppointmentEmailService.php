@@ -571,7 +571,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 		}
 
 		// Signed reschedule + cancel links (30-day expiry).
-		$expiresAt = (time() + self::LINK_TTL_SECONDS);
+		$link = ['bookingId' => $bookingId, 'expiresAt' => (time() + self::LINK_TTL_SECONDS)];
 
 		return [
 			'bookingId' => $bookingId,
@@ -581,8 +581,8 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			'resourceName' => $this->resolveResourceName(booking: $booking),
 			'recipientEmail' => $recipient,
 			'organiserEmail' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'appointment_email_sender', ''),
-			'rescheduleLink' => $this->portalLink(bookingId: $bookingId, action: 'reschedule', expiresAt: $expiresAt),
-			'cancelLink' => $this->portalLink(bookingId: $bookingId, action: 'cancel', expiresAt: $expiresAt),
+			'rescheduleLink' => $this->portalLink(link: $link, action: 'reschedule'),
+			'cancelLink' => $this->portalLink(link: $link, action: 'cancel'),
 		];
 	}//end composeContext()
 
@@ -609,14 +609,14 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	/**
 	 * The signed portal link that reschedules or cancels a booking.
 	 *
-	 * @param string $bookingId The Booking UUID.
-	 * @param string $action    'reschedule' or 'cancel' (also the portal path).
-	 * @param int    $expiresAt Unix expiry of the link.
+	 * @param array{bookingId: string, expiresAt: int} $link   The Booking UUID and the Unix expiry of the link.
+	 * @param string                                   $action 'reschedule' or 'cancel' (also the portal path).
 	 *
 	 * @return string The absolute link.
 	 */
-	private function portalLink(string $bookingId, string $action, int $expiresAt): string {
-		$token = $this->signLinkToken(bookingId: $bookingId, action: $action, expiresAt: $expiresAt);
+	private function portalLink(array $link, string $action): string {
+		$bookingId = $link['bookingId'];
+		$token     = $this->signLinkToken(bookingId: $bookingId, action: $action, expiresAt: $link['expiresAt']);
 
 		return $this->urlGenerator->getAbsoluteURL('/index.php/apps/pipelinq/portal/' . $action)
 			. '?link=' . rawurlencode($token) . '&bookingId=' . rawurlencode($bookingId);

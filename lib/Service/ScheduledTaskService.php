@@ -40,6 +40,7 @@ use OCA\Pipelinq\Kernel\Contracts\ScheduledTaskServiceInterface;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskRights;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore;
+use OCA\Pipelinq\Service\ScheduledTask\TaskDeadline;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -232,32 +233,8 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			}
 		}
 
-		return $this->applyDeadlineWindow(filters: $filters, params: $params);
+		return (new TaskDeadline())->applyWindow(filters: $filters, params: $params);
 	}//end buildTaskFilters()
-
-	/**
-	 * Apply the optional deadline from/to window onto an existing filter array.
-	 *
-	 * @param array<string,mixed> $filters The filters built so far.
-	 * @param array<string,mixed> $params The request params (from, to).
-	 *
-	 * @return array<string,mixed> The filters with any deadline window applied.
-	 */
-	private function applyDeadlineWindow(array $filters, array $params): array {
-		if (isset($params['from']) === true && $params['from'] !== '') {
-			$filters['deadline'] = ['>=' => $params['from']];
-		}
-
-		if (isset($params['to']) === true && $params['to'] !== '') {
-			if (isset($filters['deadline']) === false || is_array($filters['deadline']) === false) {
-				$filters['deadline'] = [];
-			}
-
-			$filters['deadline']['<='] = $params['to'];
-		}
-
-		return $filters;
-	}//end applyDeadlineWindow()
 
 	/**
 	 * Fetch a single scheduled task by ID.
@@ -680,18 +657,12 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 */
 	private function processSingleTask(array $task, array $tick): void {
 		$status = ($task['status'] ?? '');
-		if ($status !== 'open' && $status !== 'in_progress') {
+		if (in_array($status, ['open', 'in_progress'], true) === false) {
 			return;
 		}
 
-		$deadline = $this->deadlineOf(task: $task);
-		if ($deadline === null || $deadline > $tick['now']) {
-			// No deadline, or not due yet.
-			return;
-		}
-
-		if ($status === 'in_progress' && $deadline >= $tick['expiryCut']) {
-			// Already notified; it expires once it passes the cut.
+		$deadline = (new TaskDeadline())->read(task: $task);
+		if ($this->isDue(status: $status, deadline: $deadline, tick: $tick) === false) {
 			return;
 		}
 
@@ -701,24 +672,25 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	}//end processSingleTask()
 
 	/**
-	 * A task's deadline, or null when it has none or it does not parse.
+	 * Whether an open or in-progress task is due for its deadline step now.
 	 *
-	 * @param array<string,mixed> $task The candidate task.
+	 * Not when it has no deadline or the deadline is still ahead; an
+	 * in-progress task was already notified and is due again only once
+	 * its deadline passes the expiry cut.
 	 *
-	 * @return DateTimeImmutable|null The deadline.
+	 * @param string                 $status   `open` or `in_progress`.
+	 * @param DateTimeImmutable|null $deadline The task's deadline.
+	 * @param array<string,mixed>    $tick     The run: now and expiryCut.
+	 *
+	 * @return bool
 	 */
-	private function deadlineOf(array $task): ?DateTimeImmutable {
-		$deadlineRaw = ($task['deadline'] ?? '');
-		if ($deadlineRaw === '') {
-			return null;
+	private function isDue(string $status, ?DateTimeImmutable $deadline, array $tick): bool {
+		if ($deadline === null || $deadline > $tick['now']) {
+			return false;
 		}
 
-		try {
-			return new DateTimeImmutable((string)$deadlineRaw);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end deadlineOf()
+		return $status !== 'in_progress' || $deadline < $tick['expiryCut'];
+	}//end isDue()
 
 	/**
 	 * Compute the new status + appended attempt for a due task.
@@ -884,22 +856,34 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			return $object;
 		}
 
-		if (is_object($object) === true) {
-			if (method_exists($object, 'jsonSerialize') === true) {
-				$serialised = $object->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-			}
-
-			if (method_exists($object, 'toArray') === true) {
-				$array = $object->toArray();
-				if (is_array($array) === true) {
-					return $array;
-				}
+		foreach (['jsonSerialize', 'toArray'] as $method) {
+			$array = self::arrayVia(object: $object, method: $method);
+			if ($array !== null) {
+				return $array;
 			}
 		}
 
 		return [];
 	}//end normalizeToArray()
+
+	/**
+	 * The array an object gives from one of its methods, when it has that method and it gives an array.
+	 *
+	 * @param mixed  $object The raw result from ObjectService.
+	 * @param string $method The method to call: jsonSerialize or toArray.
+	 *
+	 * @return array<string, mixed>|null The array, or null.
+	 */
+	private static function arrayVia(mixed $object, string $method): ?array {
+		if (is_object($object) === false || method_exists($object, $method) === false) {
+			return null;
+		}
+
+		$array = $object->$method();
+		if (is_array($array) === false) {
+			return null;
+		}
+
+		return $array;
+	}//end arrayVia()
 }//end class

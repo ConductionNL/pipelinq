@@ -518,11 +518,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 */
 	private function dispatchStockMovement(array $payload, string $refundId): bool {
 		try {
-			$this->webhookService->dispatchEvent(
-				_event: new Event(),
-				eventName: self::EVENT_STOCK_MOVEMENT,
-				payload: $payload
-			);
+			$this->webhookService->dispatchEvent(_event: new Event(), eventName: self::EVENT_STOCK_MOVEMENT, payload: $payload);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->warning(

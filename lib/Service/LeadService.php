@@ -87,6 +87,13 @@ class LeadService {
 	private const AGGREGATION_FETCH_CAP = 500;
 
 	/**
+	 * Why updateLead refuses a status: lifecycle states move through their own tools.
+	 *
+	 * @var string
+	 */
+	private const UPDATE_STATUS_REFUSAL = 'The status of a lead cannot be set by updateLead: use winLead or loseLead.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container The DI container (for OR ObjectService).
@@ -302,12 +309,7 @@ class LeadService {
 		$fields['title'] = trim((string)$fields['title']);
 		$changes = $this->records()->filled(fields: $fields);
 
-		$refusal = $this->records()->refusal(
-			id: $id,
-			changes: $changes,
-			status: $status,
-			statusRefusal: 'The status of a lead cannot be set by updateLead: use winLead or loseLead.'
-		);
+		$refusal = $this->records()->refusal(id: $id, changes: $changes, status: $status, statusRefusal: self::UPDATE_STATUS_REFUSAL);
 		if ($refusal !== null) {
 			return $refusal;
 		}

@@ -263,12 +263,7 @@ class ContactCaptureService implements ContactCaptureServiceInterface {
 	private function takePhone(array &$run, string $line): bool {
 		$labelled = preg_match(self::PHONE_LABEL, $line) === 1;
 		$number   = trim((string) preg_replace(self::PHONE_LABEL, '', $line));
-		$digits   = strlen((string) preg_replace('/\D/', '', $number));
-		if (preg_match('/^\+?[\d\s()\-.\/]+$/', $number) !== 1 || $digits < 9 || $digits > 15) {
-			return false;
-		}
-
-		if ($labelled === false && preg_match('/^(?:\+|0)/', $number) !== 1) {
+		if (self::isPhoneNumber(number: $number, labelled: $labelled) === false) {
 			return false;
 		}
 
@@ -282,6 +277,24 @@ class ContactCaptureService implements ContactCaptureServiceInterface {
 
 		return true;
 	}//end takePhone()
+
+	/**
+	 * Whether a line's text is a phone number: digits and separators only, 9 to 15 digits, and,
+	 * unless the line was labelled as a phone, starting with + or 0.
+	 *
+	 * @param string $number   The text, without its label.
+	 * @param bool   $labelled Whether the line carried a phone label.
+	 *
+	 * @return bool True when it is taken as a phone number.
+	 */
+	private static function isPhoneNumber(string $number, bool $labelled): bool {
+		$digits = strlen((string) preg_replace('/\D/', '', $number));
+		if (preg_match('/^\+?[\d\s()\-.\/]+$/', $number) !== 1 || $digits < 9 || $digits > 15) {
+			return false;
+		}
+
+		return $labelled === true || preg_match('/^(?:\+|0)/', $number) === 1;
+	}//end isPhoneNumber()
 
 	/**
 	 * The line just before the postcode line is the street, when it reads as one.

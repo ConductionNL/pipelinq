@@ -150,26 +150,41 @@ class QuoteRequestConversion {
 		}
 
 		foreach ($lines as $line) {
-			$name = trim((string) ($line['name'] ?? ''));
-			if ($name === '') {
-				$name = trim((string) ($line['description'] ?? ''));
+			$row = self::lineRow(line: $line, currency: $currency);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
-
-			if ($name === '') {
-				continue;
-			}
-
-			$quantity = $line['quantity'] ?? 1;
-			$row      = '- '.self::amount(value: $quantity, decimals: false).' x '.$name;
-			if (isset($line['total']) === true && is_numeric($line['total']) === true) {
-				$row .= ': '.$currency.' '.self::amount(value: $line['total'], decimals: true);
-			}
-
-			$rows[] = $row;
 		}
 
 		return implode("\n", $rows);
 	}//end description()
+
+	/**
+	 * One line of the description: quantity, name and, when known, its total; null for a line without a name.
+	 *
+	 * @param array<string, mixed> $line     The requested line.
+	 * @param string               $currency The currency code.
+	 *
+	 * @return string|null The row, or null.
+	 */
+	private static function lineRow(array $line, string $currency): ?string {
+		$name = trim((string) ($line['name'] ?? ''));
+		if ($name === '') {
+			$name = trim((string) ($line['description'] ?? ''));
+		}
+
+		if ($name === '') {
+			return null;
+		}
+
+		$quantity = $line['quantity'] ?? 1;
+		$row      = '- '.self::amount(value: $quantity, decimals: false).' x '.$name;
+		if (isset($line['total']) === true && is_numeric($line['total']) === true) {
+			$row .= ': '.$currency.' '.self::amount(value: $line['total'], decimals: true);
+		}
+
+		return $row;
+	}//end lineRow()
 
 	/**
 	 * Make the request, record it on the quote and move an accepted quote to ordered.

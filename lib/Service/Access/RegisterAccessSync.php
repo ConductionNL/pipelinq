@@ -423,8 +423,7 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 			}
 
 			$rules = self::withoutPrevious(rules: $rules, plan: $plan);
-			$reads = in_array($verb, self::READ_VERBS, true) === true && in_array(self::STAFF_GROUP, $rules, true) === true;
-			if ($plan['addable'] === true && $reads === true && in_array($group, $rules, true) === false) {
+			if (self::addsGroup(verb: $verb, rules: $rules, plan: $plan) === true) {
 				$rules[] = $group;
 			}
 
@@ -433,6 +432,23 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 
 		return $authorization;
 	}//end readBlock()
+
+	/**
+	 * Whether the plan's group joins this verb's rules: the plan may add it, the verb is a read
+	 * that staff have, and the group is not there yet.
+	 *
+	 * @param int|string           $verb  The authorization verb.
+	 * @param array<int, mixed>    $rules The verb's rules, without the previous group.
+	 * @param array<string, mixed> $plan  The access plan.
+	 *
+	 * @return bool True when the group is added.
+	 */
+	private static function addsGroup(int|string $verb, array $rules, array $plan): bool {
+		return $plan['addable'] === true
+			&& in_array($verb, self::READ_VERBS, true) === true
+			&& in_array(self::STAFF_GROUP, $rules, true) === true
+			&& in_array($plan['group'], $rules, true) === false;
+	}//end addsGroup()
 
 	/**
 	 * A setting's trimmed value.

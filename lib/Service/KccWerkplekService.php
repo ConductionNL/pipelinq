@@ -213,8 +213,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 
 		$results = $this->readSafe(
 			filters: array_merge(['register' => $register, 'schema' => $schema], $filters),
-			schemaKey: $schemaKey,
-			failure: $failure
+			log: ['schemaKey' => $schemaKey, 'failure' => $failure]
 		);
 
 		return array_values(array_map(fn ($result) => $this->toArray(object: $result), $results));
@@ -223,19 +222,19 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	/**
 	 * Run one OpenRegister findAll, logging $failure and answering [] when it throws.
 	 *
-	 * @param array<string, mixed> $filters   The complete filter set.
-	 * @param string               $schemaKey App config key, for the log context.
-	 * @param string               $failure   Warning logged when the read fails.
+	 * @param array<string, mixed>                    $filters The complete filter set.
+	 * @param array{schemaKey: string, failure: string} $log     The app config key, for the log context, and the
+	 *                                                         warning logged when the read fails.
 	 *
 	 * @return array<int, mixed> The raw results.
 	 */
-	private function readSafe(array $filters, string $schemaKey, string $failure): array {
+	private function readSafe(array $filters, array $log): array {
 		try {
 			return $this->getObjectService()->findAll(config: ['filters' => $filters]);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				message: $failure,
-				context: ['schemaKey' => $schemaKey, 'error' => $e->getMessage()]
+				message: $log['failure'],
+				context: ['schemaKey' => $log['schemaKey'], 'error' => $e->getMessage()]
 			);
 			return [];
 		}
@@ -331,13 +330,7 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 	private function agentProfileFor(string $userId, array $candidates): array {
 		foreach ($candidates as $candidate) {
 			if ((string)($candidate['userId'] ?? '') === $userId) {
-				return [
-					'id' => (string)($candidate['id'] ?? ($candidate['@self']['id'] ?? '')),
-					'userId' => $userId,
-					'isAvailable' => (bool)($candidate['isAvailable'] ?? false),
-					'maxConcurrent' => (int)($candidate['maxConcurrent'] ?? 0),
-					'skills' => (array)($candidate['skills'] ?? []),
-				];
+				return self::profileOf(candidate: $candidate, userId: $userId);
 			}
 		}
 
@@ -348,6 +341,24 @@ class KccWerkplekService implements KccWerkplekServiceInterface {
 			'skills' => [],
 		];
 	}//end agentProfileFor()
+
+	/**
+	 * One stored agent profile, as the workspace reads it.
+	 *
+	 * @param array<string, mixed> $candidate The agent profile object.
+	 * @param string               $userId    Nextcloud user UID of the agent.
+	 *
+	 * @return array<string, mixed> The profile.
+	 */
+	private static function profileOf(array $candidate, string $userId): array {
+		return [
+			'id' => (string)($candidate['id'] ?? ($candidate['@self']['id'] ?? '')),
+			'userId' => $userId,
+			'isAvailable' => (bool)($candidate['isAvailable'] ?? false),
+			'maxConcurrent' => (int)($candidate['maxConcurrent'] ?? 0),
+			'skills' => (array)($candidate['skills'] ?? []),
+		];
+	}//end profileOf()
 
 	/**
 	 * Set the availability flag on the calling agent's profile.

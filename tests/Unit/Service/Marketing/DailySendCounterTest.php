@@ -50,12 +50,12 @@ class DailySendCounterTest extends TestCase {
 	public function testRolledResetsOnlyOnANewDay(): void {
 		$counter = new DailySendCounter();
 
-		$old = $counter->rolled(transport: ['sentToday' => 5, 'dailyLimitResetAt' => '2026-12-22T08:00:00Z'], today: '2026-12-23', now: '2026-12-23T09:00:00Z');
+		$old = $counter->rolled(transport: ['sentToday' => 5, 'dailyLimitResetAt' => '2026-12-22T08:00:00Z'], now: '2026-12-23T09:00:00Z');
 		$this->assertSame(0, $old['sentToday']);
 		$this->assertSame('2026-12-23T09:00:00Z', $old['dailyLimitResetAt']);
 
 		$same = ['sentToday' => 5, 'dailyLimitResetAt' => '2026-12-23T01:00:00Z'];
-		$this->assertSame($same, $counter->rolled(transport: $same, today: '2026-12-23', now: '2026-12-23T09:00:00Z'));
+		$this->assertSame($same, $counter->rolled(transport: $same, now: '2026-12-23T09:00:00Z'));
 	}//end testRolledResetsOnlyOnANewDay()
 
 	/**

@@ -114,29 +114,26 @@ class SearchQueryDailyStore {
 		$existingId = $this->findExistingId(objectService: $objectService, filters: (['register' => $register, 'schema' => $schema] + $identity));
 		$payload = ($identity + $row + ['source' => 'gsc', 'importedAt' => $importedAt]);
 
-		return $this->saveRow(
-			objectService: $objectService,
-			payload: $payload,
-			target: new ObjectFindTarget(register: $register, schema: $schema),
-			existingId: $existingId
-		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $existingId);
+
+		return $this->saveRow(objectService: $objectService, save: ['payload' => $payload, 'options' => $options]);
 	}//end upsert()
 
 	/**
 	 * Save one imported row, as the system; a failure is logged, never thrown.
 	 *
-	 * @param object               $objectService The OpenRegister object service.
-	 * @param array<string, mixed> $payload       The row to save.
-	 * @param ObjectFindTarget     $target        The register and schema it belongs to.
-	 * @param string|null          $existingId    The id of the row it replaces, or null for a new one.
+	 * @param object                                                         $objectService The OpenRegister object service.
+	 * @param array{payload: array<string, mixed>, options: ObjectSaveOptions} $save          The row to save, and where: its
+	 *                                                                                      register, schema and the id of
+	 *                                                                                      the row it replaces, if any.
 	 *
 	 * @return bool True when it was saved.
 	 */
-	private function saveRow(object $objectService, array $payload, ObjectFindTarget $target, ?string $existingId): bool {
+	private function saveRow(object $objectService, array $save): bool {
 		try {
 			$objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(target: $target, uuid: $existingId),
+				object: $save['payload'],
+				options: $save['options'],
 				_rbac: false,
 				_multitenancy: false
 			);

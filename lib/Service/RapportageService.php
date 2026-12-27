@@ -430,7 +430,7 @@ class RapportageService implements RapportageServiceInterface {
 	private function filterByCreated(array $leads, array $period): array {
 		$from = $period['from'];
 		$to = $period['to'];
-		if (($from === null || $from === '') && ($to === null || $to === '')) {
+		if (self::isUnbounded(bound: $from) === true && self::isUnbounded(bound: $to) === true) {
 			return $leads;
 		}
 
@@ -445,6 +445,17 @@ class RapportageService implements RapportageServiceInterface {
 
 		return $result;
 	}//end filterByCreated()
+
+	/**
+	 * Whether a period bound is not set.
+	 *
+	 * @param string|null $bound The bound.
+	 *
+	 * @return bool True when it is null or empty.
+	 */
+	private static function isUnbounded(?string $bound): bool {
+		return $bound === null || $bound === '';
+	}//end isUnbounded()
 
 	/**
 	 * Parse an optional ISO-8601 date bound into a unix timestamp.

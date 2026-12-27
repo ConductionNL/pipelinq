@@ -98,13 +98,22 @@ class ProspectController extends Controller {
 
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: [
-					'error' => 'api_unavailable',
-					'message' => $this->l10n->t('Prospect discovery service is currently unavailable.'),
-				],
-				statusCode: 503
-			);
+			return $this->unavailable();
 		}//end try
 	}//end discover()
+
+	/**
+	 * The 503 answer for a discovery service that is down.
+	 *
+	 * @return JSONResponse The error and its translated message.
+	 */
+	private function unavailable(): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'api_unavailable',
+				'message' => $this->l10n->t('Prospect discovery service is currently unavailable.'),
+			],
+			statusCode: 503
+		);
+	}//end unavailable()
 }//end class

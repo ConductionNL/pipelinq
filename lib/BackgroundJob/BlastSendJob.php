@@ -248,6 +248,18 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 			return false;
 		}
 
+		return $this->processEvent(event: $event, provider: $provider);
+	}//end processEnvelope()
+
+	/**
+	 * Hand one webhook event to the processor; a failure is logged, never thrown.
+	 *
+	 * @param array<string, mixed> $event    The normalised event.
+	 * @param string               $provider The provider key.
+	 *
+	 * @return bool True when the processor took the event.
+	 */
+	private function processEvent(array $event, string $provider): bool {
 		try {
 			$this->webhookProcessor->processEvent(event: $event, provider: $provider);
 			return true;
@@ -258,7 +270,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 			);
 			return false;
 		}
-	}//end processEnvelope()
+	}//end processEvent()
 
 	/**
 	 * Append one webhook event envelope to the queue (called from the

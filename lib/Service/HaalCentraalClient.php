@@ -381,32 +381,81 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	 * @return array<string,mixed>
 	 */
 	private static function mapResidence(array $residence): array {
-		$adres = $residence;
-		if (is_array($residence['verblijfadres'] ?? null) === true) {
-			$adres = $residence['verblijfadres'];
-		}
-
-		$land = $residence['land'] ?? ($adres['land'] ?? null);
-
-		$houseNumber = null;
-		if (isset($adres['huisnummer']) === true) {
-			$houseNumber = (int)$adres['huisnummer'];
-		}
-
-		if (is_array($land) === true) {
-			$land = ($land['omschrijving'] ?? $land['code'] ?? '');
-		}
-
-		$landValue = (string)($land ?? '');
+		$adres = self::residenceAddress(residence: $residence);
 
 		return [
-			'straat' => (string)($adres['officieleStraatnaam'] ?? $adres['straat'] ?? ''),
-			'huisnummer' => $houseNumber,
-			'huisletter' => (string)($adres['huisletter'] ?? ''),
-			'huisnummertoevoeging' => (string)($adres['huisnummertoevoeging'] ?? ''),
-			'postcode' => (string)($adres['postcode'] ?? ''),
-			'woonplaats' => (string)($adres['woonplaats'] ?? $adres['woonplaatsnaam'] ?? ''),
-			'land' => $landValue,
+			'straat' => self::firstText(fields: $adres, keys: ['officieleStraatnaam', 'straat']),
+			'huisnummer' => self::houseNumber(adres: $adres),
+			'huisletter' => self::firstText(fields: $adres, keys: ['huisletter']),
+			'huisnummertoevoeging' => self::firstText(fields: $adres, keys: ['huisnummertoevoeging']),
+			'postcode' => self::firstText(fields: $adres, keys: ['postcode']),
+			'woonplaats' => self::firstText(fields: $adres, keys: ['woonplaats', 'woonplaatsnaam']),
+			'land' => self::countryName(residence: $residence, adres: $adres),
 		];
-	}//end mapVerblijfplaats()
+	}//end mapResidence()
+
+	/**
+	 * The address of a verblijfplaats: its `verblijfadres` subtree when it has one, else the verblijfplaats itself.
+	 *
+	 * @param array<string,mixed> $residence The HaalCentraal verblijfplaats subtree.
+	 *
+	 * @return array<string,mixed> The address fields.
+	 */
+	private static function residenceAddress(array $residence): array {
+		if (is_array($residence['verblijfadres'] ?? null) === true) {
+			return $residence['verblijfadres'];
+		}
+
+		return $residence;
+	}//end residenceAddress()
+
+	/**
+	 * The first of the keys that holds a value, as text, or '' when none does.
+	 *
+	 * @param array<string,mixed> $fields The fields to read.
+	 * @param array<int,string>   $keys   The keys, in order of preference.
+	 *
+	 * @return string The value as text.
+	 */
+	private static function firstText(array $fields, array $keys): string {
+		foreach ($keys as $key) {
+			if (isset($fields[$key]) === true) {
+				return (string)$fields[$key];
+			}
+		}
+
+		return '';
+	}//end firstText()
+
+	/**
+	 * The house number as a number, or null when the address has none.
+	 *
+	 * @param array<string,mixed> $adres The address fields.
+	 *
+	 * @return int|null The house number.
+	 */
+	private static function houseNumber(array $adres): ?int {
+		if (isset($adres['huisnummer']) === true) {
+			return (int)$adres['huisnummer'];
+		}
+
+		return null;
+	}//end houseNumber()
+
+	/**
+	 * The country of a verblijfplaats as text: its description, else its code.
+	 *
+	 * @param array<string,mixed> $residence The HaalCentraal verblijfplaats subtree.
+	 * @param array<string,mixed> $adres     Its address fields.
+	 *
+	 * @return string The country, or '' when neither names one.
+	 */
+	private static function countryName(array $residence, array $adres): string {
+		$land = $residence['land'] ?? ($adres['land'] ?? null);
+		if (is_array($land) === true) {
+			return self::firstText(fields: $land, keys: ['omschrijving', 'code']);
+		}
+
+		return (string)$land;
+	}//end countryName()
 }//end class

@@ -157,27 +157,24 @@ class QuoteSender {
 
 		$this->deliver(quote: $quote, recipient: $recipient);
 
-		return self::summary(
-			quote: $quote,
-			priced: ['totals' => $totals, 'recipient' => $recipient],
-			contactMomentId: $this->logSent(quote: $quote, target: $parties + ['leadId' => $leadId], recipient: $recipient)
-		);
+		$logged = $this->logSent(quote: $quote, sent: ['target' => $parties + ['leadId' => $leadId], 'recipient' => $recipient]);
+
+		return self::summary(quote: $quote, sent: ['totals' => $totals, 'recipient' => $recipient, 'contactMomentId' => $logged]);
 	}//end send()
 
 	/**
 	 * Log the sent quote as a contact moment.
 	 *
-	 * @param SentQuote            $quote     The quote that went out.
-	 * @param array<string, mixed> $target    The lead's parties and the lead id.
-	 * @param array<string, mixed> $recipient The recipient.
+	 * @param SentQuote            $quote The quote that went out.
+	 * @param array<string, mixed> $sent  `target` (the lead's parties and the lead id) and `recipient`.
 	 *
 	 * @return string|null The id the contact moment was logged under.
 	 */
-	private function logSent(SentQuote $quote, array $target, array $recipient): ?string {
+	private function logSent(SentQuote $quote, array $sent): ?string {
 		$payload = $this->contactMomentPayload(
-			target: $target,
+			target: $sent['target'],
 			quote: $quote,
-			recipient: $recipient,
+			recipient: $sent['recipient'],
 			occurredAt: new DateTimeImmutable()
 		);
 
@@ -187,21 +184,20 @@ class QuoteSender {
 	/**
 	 * What send() answers: the quote's number, totals, recipient, stored copy and the contact moment.
 	 *
-	 * @param SentQuote            $quote           The quote that went out.
-	 * @param array<string, mixed> $priced          The `totals` and the `recipient`.
-	 * @param string|null          $contactMomentId The id the contact moment was logged under.
+	 * @param SentQuote            $quote The quote that went out.
+	 * @param array<string, mixed> $sent  The `totals`, the `recipient` and the `contactMomentId` it was logged under.
 	 *
 	 * @return array<string, mixed> The summary.
 	 */
-	private static function summary(SentQuote $quote, array $priced, ?string $contactMomentId): array {
+	private static function summary(SentQuote $quote, array $sent): array {
 		return [
 			'number'          => $quote->number,
 			'validUntil'      => $quote->validUntil,
-			'totals'          => $priced['totals'],
-			'recipient'       => $priced['recipient'],
+			'totals'          => $sent['totals'],
+			'recipient'       => $sent['recipient'],
 			'fileId'          => $quote->fileId,
 			'path'            => $quote->path,
-			'contactMomentId' => $contactMomentId,
+			'contactMomentId' => $sent['contactMomentId'],
 		];
 	}//end summary()
 
@@ -432,15 +428,13 @@ class QuoteSender {
 		array $recipient,
 		array $document=[]
 	): array {
-		$number     = $quote['number'];
-		$validUntil = $quote['validUntil'];
 		$totals     = $priced['totals'];
 		$lines      = $priced['lines'];
 		$term = trim((string) ($document['paymentTerm'] ?? ''));
 		$data = new QuoteDocumentData();
 
 		return [
-			'quote'           => self::quoteBlock(head: ['number' => $number, 'validUntil' => $validUntil], recipient: $recipient, document: $document),
+			'quote'           => self::quoteBlock(head: $quote + ['recipient' => $recipient], document: $document),
 			'totals'          => $data->labelledTotals(totals: $totals),
 			'lines'           => $data->describedLines(lines: $lines),
 			'instalments'     => (new PaymentInstalments())->parse(term: $term, total: (float) ($totals['totalInclVat'] ?? 0)),
@@ -452,13 +446,12 @@ class QuoteSender {
 	/**
 	 * The `quote` block of the template data: number, title, version, adviser, dates and the recipient.
 	 *
-	 * @param array<string, string> $head      The `number` and `validUntil`.
-	 * @param array<string, mixed>  $recipient The recipient.
-	 * @param array<string, mixed>  $document  The document metadata (see document()).
+	 * @param array<string, mixed> $head     The `number`, `validUntil` and `recipient`.
+	 * @param array<string, mixed> $document The document metadata (see document()).
 	 *
 	 * @return array<string, mixed> The block.
 	 */
-	private static function quoteBlock(array $head, array $recipient, array $document): array {
+	private static function quoteBlock(array $head, array $document): array {
 		return [
 			'number'     => $head['number'],
 			'title'      => (string) ($document['title'] ?? ''),
@@ -466,7 +459,7 @@ class QuoteSender {
 			'adviser'    => (string) ($document['adviser'] ?? ''),
 			'date'       => (new DateTimeImmutable())->format('Y-m-d'),
 			'validUntil' => $head['validUntil'],
-			'recipient'  => $recipient + [
+			'recipient'  => $head['recipient'] + [
 				'salutationName' => (string) ($document['salutationName'] ?? ''),
 				'address'        => (array) ($document['address'] ?? []),
 			],

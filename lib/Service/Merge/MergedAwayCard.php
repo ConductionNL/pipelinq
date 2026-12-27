@@ -221,14 +221,29 @@ class MergedAwayCard implements MergedAwayCardInterface {
 		}
 
 		foreach ($hits as $hit) {
-			// A backend may answer a partial match, so the UID is compared.
-			if (is_array($hit) === true && self::firstValue(value: ($hit['UID'] ?? '')) === $uid && (string)($hit['URI'] ?? '') !== '') {
+			if (self::isCardOf(hit: $hit, uid: $uid) === true) {
 				return $hit;
 			}
 		}
 
 		return null;
 	}//end findCard()
+
+	/**
+	 * Whether a search hit is the card with this UID and has a URI to address it by.
+	 *
+	 * A backend may answer a partial match, so the UID is compared.
+	 *
+	 * @param mixed  $hit One search hit.
+	 * @param string $uid The UID looked up.
+	 *
+	 * @return bool True when the hit is that card.
+	 */
+	private static function isCardOf(mixed $hit, string $uid): bool {
+		return is_array($hit) === true
+			&& self::firstValue(value: ($hit['UID'] ?? '')) === $uid
+			&& (string) ($hit['URI'] ?? '') !== '';
+	}//end isCardOf()
 
 	/**
 	 * The first value of a vCard property, which a search answers as a string or a list.
