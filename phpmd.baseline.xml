@@ -78,5 +78,4 @@
     against 13 after its setup status read moved to AdministratorSetupStatus
     (it was 17); the one collaborator it now takes is the coupling.
   -->
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/DashboardController.php"/>
 </phpmd-baseline>
