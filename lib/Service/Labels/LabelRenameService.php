@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Labels;
 
-use OCA\Pipelinq\BackgroundJob\LabelRenameJob;
 use OCA\Pipelinq\Kernel\Contracts\LabelRenameServiceInterface;
 use OCA\Pipelinq\Util\LockedRecord;
 use OCA\Pipelinq\Util\RegisterOptions;
@@ -50,6 +49,7 @@ use Throwable;
  * @spec openspec/specs/shared-labels/spec.md#requirement-an-administrator-manages-the-labels-on-beheer-marketing
  */
 class LabelRenameService implements LabelRenameServiceInterface {
+	use QueuesRenameRemainder;
 	use SerialisedToArray;
 
 	/**
@@ -232,27 +232,6 @@ class LabelRenameService implements LabelRenameServiceInterface {
 			options: (new RegisterOptions(register: self::REGISTER))->saveOptions(schema: self::LABEL_SCHEMA, uuid: $labelId)
 		);
 	}//end saveName()
-
-	/**
-	 * Queue the rest of the rewrite when items still carry the old name.
-	 *
-	 * @param object $objects The ObjectService.
-	 * @param string $from The old name.
-	 * @param string $to The new name.
-	 * @param string $userId The administrator who renamed.
-	 *
-	 * @return bool Whether a job was queued.
-	 *
-	 * @spec openspec/specs/shared-labels/spec.md#scenario-a-renamed-label-follows-its-items
-	 */
-	private function queueRemainder(object $objects, string $from, string $to, string $userId): bool {
-		if ($this->anyCarries(objects: $objects, name: $from) === true) {
-			$this->jobList->add(LabelRenameJob::class, ['from' => $from, 'to' => $to, 'userId' => $userId]);
-			return true;
-		}
-
-		return false;
-	}//end queueRemainder()
 
 	/**
 	 * Rewrite every remaining item, for the background job of a large rename.
@@ -456,7 +435,7 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 *
 	 * @return boolean
 	 */
-	private function anyCarries(object $objects, string $name): bool {
+	protected function anyCarries(object $objects, string $name): bool {
 		foreach (self::TARGETS as $schema => $field) {
 			if ($this->carriers(scan: ['objects' => $objects, 'schema' => $schema, 'field' => $field, 'name' => $name], limit: 1) !== []) {
 				return true;
