@@ -144,33 +144,27 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** default sort MUST be `requestedAt` descending
 
 #### Scenario: Filter by status
-@e2e exclude no test asserts this yet: no test applies a status filter to the Tickets list, or checks that it persists until cleared
 - **WHEN** user filters by status `new`
 - **THEN** only requests with status `new` MUST be shown
 - **THEN** the filter selection MUST persist until cleared
 
 #### Scenario: Filter by priority
-@e2e exclude no test asserts this yet: no test applies a priority filter to the Tickets list
 - **WHEN** user filters by priority `urgent`
 - **THEN** only urgent requests MUST be shown
 
 #### Scenario: Filter by assignee
-@e2e exclude no test asserts this yet: no test applies an assignee filter to the Tickets list
 - **WHEN** user filters by assignee "Jan de Vries"
 - **THEN** only requests assigned to Jan MUST be shown
 
 #### Scenario: Filter by channel
-@e2e exclude no test asserts this yet: no test applies a channel filter to the Tickets list
 - **WHEN** user filters by channel `email`
 - **THEN** only email-channel requests MUST be shown
 
 #### Scenario: Combine multiple filters
-@e2e exclude no test asserts this yet: no test combines two filters on the Tickets list
 - **WHEN** user applies status `in_progress` AND priority `high`
 - **THEN** only requests matching BOTH criteria MUST be shown
 
 #### Scenario: Search requests by keyword
-@e2e exclude covered in part by tests/vitest/ticketPhoneSearch.spec.js 'searches text as typed without asking the server' and 'is the Tickets list search handler' (vitest): a typed word is searched as typed, a typed number as a phone number. Not asserted: the match over title and description, or that it ignores case, which OpenRegister does
 - **WHEN** user searches for "maintenance"
 - **THEN** the system MUST match against both `title` and `description` fields case-insensitively
 
