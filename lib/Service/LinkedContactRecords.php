@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -39,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/contacts-sync/spec.md
  */
 class LinkedContactRecords {
+	use ResolvesRegister;
 	use SerialisedToArray;
 
 
@@ -71,7 +73,7 @@ class LinkedContactRecords {
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
 	public function all(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		if ($registerId === '') {
 			return [];
 		}
