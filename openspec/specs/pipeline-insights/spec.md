@@ -234,24 +234,28 @@ The system MUST provide dashboard widgets for pipeline performance metrics.
 - AND clicking it MUST navigate to the Pipeline view
 
 #### Scenario: Won deals trend widget
+@e2e exclude covered in part by CommercialAnalyticsServiceTest::testCommercialOverviewComputesFigures (phpunit: `wonValue`, and a `previousPeriod` block in the overview) and tests/vitest/commercialTilesComparison.spec.js 'declare a good direction and the no-earlier-period text' (vitest): the Sales overview has a "Won value" tile with the count of won deals as its caption and a comparison against the period before. The tile follows the period the user picks and is not named "Won This Month". Not asserted: the up or down indicator on the page
 - GIVEN the dashboard
 - THEN a "Won This Month" widget SHOULD be available
 - AND it MUST show the count and total value of leads moved to Won stage this month
 - AND it SHOULD include a trend indicator (up/down vs previous month)
 
 #### Scenario: Forecast widget
+@e2e exclude covered in part by tests/vitest/salesOverviewBoardFigures.spec.js 'gives every KPI tile a meta line built from the overview' (vitest): the Sales overview has a "Weighted forecast" tile whose caption shows the open pipeline value and how many leads are scored. The tile follows the period the user picks, not the current quarter, and opens the lead list, not an analytics view. Not asserted: the click through
 - GIVEN weighted pipeline forecasting is configured
 - THEN a "Revenue Forecast" widget SHOULD be available on the dashboard
 - AND it MUST show the weighted expected revenue for the current quarter
 - AND clicking it MUST navigate to the pipeline analytics view
 
 #### Scenario: Sales velocity widget
+@e2e exclude no test asserts this yet: no manifest widget or service computes sales velocity (deals times average value times win rate over the cycle length) in EUR per day
 - GIVEN sufficient historical data (at least 10 won deals)
 - THEN a "Sales Velocity" widget SHOULD be available
 - AND it MUST calculate: (number of deals * average deal value * win rate) / average sales cycle length
 - AND the metric MUST be expressed as EUR/day
 
 #### Scenario: Top performers widget
+@e2e exclude no test asserts this yet: no dashboard widget ranks the top 5 users by won value
 - GIVEN leads are assigned to multiple users
 - THEN a "Top Performers" widget SHOULD be available showing:
   - User name
