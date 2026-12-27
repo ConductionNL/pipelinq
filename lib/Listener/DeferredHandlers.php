@@ -41,6 +41,7 @@ final class DeferredHandlers {
 	 */
 	public const MAP = [
 		AvailabilityCacheInvalidationListener::HANDLER_KEY => AvailabilityCacheInvalidationListener::class,
+		BrpRequestClosedListener::HANDLER_KEY => BrpRequestClosedListener::class,
 		DealCreatedListener::HANDLER_KEY => DealCreatedListener::class,
 		DealUpdatedListener::HANDLER_KEY => DealUpdatedListener::class,
 		EventCancelledListener::HANDLER_KEY => EventCancelledListener::class,
