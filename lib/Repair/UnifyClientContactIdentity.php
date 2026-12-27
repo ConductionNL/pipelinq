@@ -117,6 +117,7 @@ class UnifyClientContactIdentity implements IRepairStep {
 	 *
 	 * @spec exclude repair-step display name accessor, no behavioural spec surface.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Unify pipelinq client/contact identity on Nextcloud contacts (idempotent, non-destructive)';
 	}//end getName()
@@ -135,6 +136,7 @@ class UnifyClientContactIdentity implements IRepairStep {
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$target = $this->migrationTarget(output: $output);
 		if ($target === null) {

@@ -105,6 +105,7 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 * @return string The step name.
 	 * @spec openspec/specs/time-approval-workflow/spec.md#requirement-approved-time-entries-are-emitted-to-shillinqs-time-intake
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Migrate POS bookkeeping (GL mapping + outbound journal) to the shillinq integration registry';
 	}//end getName()
@@ -122,6 +123,7 @@ class MigratePosBookkeepingToShillinq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-005
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
 			$output->warning('OpenRegister not installed — skipping POS bookkeeping migration.');

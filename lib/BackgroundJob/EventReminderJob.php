@@ -93,6 +93,7 @@ class EventReminderJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$now = $this->time->getTime();
 		$events = $this->registrations->eventsStartingBetween(

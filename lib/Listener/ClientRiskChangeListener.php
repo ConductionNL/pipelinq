@@ -75,6 +75,7 @@ class ClientRiskChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$change = self::changeOf(event: $event);
 		if ($change === null) {
