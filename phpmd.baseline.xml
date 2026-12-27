@@ -62,31 +62,14 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SetupController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/StaffProfileController.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/AppInfo/Application.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveParameterList" file="lib/Controller/PortalController.php" method="__construct"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Controller/SemanticHandoffController.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="lib/Notification/Notifier.php" method="applyNotificationSubject"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="lib/Portal/PortalContributionProvider.php" method="clientContribution"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Repair/MigrateAvgVerzoekenToOrDsar.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="lib/Repair/MigrateAvgVerzoekenToOrDsar.php" method="migrateOne"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Repair/UnifyClientContactIdentity.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="lib/Repair/UnifyClientContactIdentity.php" method="migrate"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/DemoSeedService.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveParameterList" file="lib/Service/EmailSyncService.php" method="buildEmailLinkData"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/LeadService.php" method="createLead"/>
-  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="lib/Service/LeadService.php" method="createLead"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/NotificationService.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Payment/CurlHttpTransport.php" method="request"/>
-  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="lib/Service/Payment/CurlHttpTransport.php" method="request"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/PosPaymentService.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/TicketService.php" method="logContactmoment"/>
-  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="lib/Service/TicketService.php" method="logContactmoment"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/TimeBillingHandoffService.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/TimeBillingHandoffService.php" method="selectBatch"/>
-  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="lib/Service/TimeBillingHandoffService.php" method="selectBatch"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/TimeBillingHandoffService.php" method="notifyPendingFailures"/>
-  <violation rule="PHPMD\Rule\Design\NPathComplexity" file="lib/Service/TimeBillingHandoffService.php" method="notifyPendingFailures"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/TrackingLinkService.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/TrackingLinkService.php" method="extractId"/>
   <!--
     Added 23 Dec 2026 (main green). The refactoring and performance promotions
     (#5531, #5530) reached main without CI and left two class-level findings,
