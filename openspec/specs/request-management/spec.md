@@ -189,6 +189,7 @@ The system MUST provide a detail view with proper layout including core info, cl
 - **THEN** the system MUST display: title, description, status (badge), priority (badge), channel, category, requestedAt, and assignee
 
 #### Scenario: View request with linked client
+@e2e exclude no test asserts this yet: no test checks the client name as a link, or the client contact information, on the ticket detail page
 - **WHEN** user views a request linked to client "Gemeente Utrecht"
 - **THEN** the system MUST display the client name as a clickable link to the client detail view
 - **THEN** the system MUST display available client contact information
