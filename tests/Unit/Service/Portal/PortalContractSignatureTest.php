@@ -14,6 +14,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use DateTime;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Portal\PortalContractSigning;
+use OCA\Pipelinq\Service\Portal\PortalContractAnswer;
 use OCA\Pipelinq\Service\Portal\PortalContractSignature;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -72,7 +73,7 @@ class PortalContractSignatureTest extends TestCase {
 				return $data;
 			});
 
-		$result = $this->service()->sign('c1', 'k1', '  jan de vries ', true);
+		$result = $this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: '  jan de vries ', confirmed: true));
 
 		$this->assertSame(['status' => 'signed', 'id' => 'k1', 'signedAt' => self::NOW], $result);
 		$this->assertSame('signed', $saved['signatureStatus']);
@@ -92,7 +93,7 @@ class PortalContractSignatureTest extends TestCase {
 			return $data;
 		});
 
-		$this->service()->sign('c1', 'k1', 'Fatima El-Amrani', true);
+		$this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Fatima El-Amrani', confirmed: true));
 
 		$this->assertSame([['name' => 'Fatima El-Amrani', 'state' => 'signed', 'signedAt' => self::NOW]], $saved['signers']);
 	}
@@ -101,43 +102,43 @@ class PortalContractSignatureTest extends TestCase {
 		$this->contracts->method('find')->willReturn($this->contract());
 		$this->contracts->expects($this->never())->method('save');
 
-		$this->assertSame(['status' => 'incomplete'], $this->service()->sign('c1', 'k1', 'Jan de Vries', false));
+		$this->assertSame(['status' => 'incomplete'], $this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Jan de Vries', confirmed: false)));
 	}
 
 	public function testSigningNeedsAName(): void {
 		$this->contracts->method('find')->willReturn($this->contract());
 		$this->contracts->expects($this->never())->method('save');
 
-		$this->assertSame(['status' => 'incomplete'], $this->service()->sign('c1', 'k1', '   ', true));
+		$this->assertSame(['status' => 'incomplete'], $this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: '   ', confirmed: true)));
 	}
 
 	public function testAnotherClientsContractIsNotFound(): void {
 		$this->contracts->method('find')->willReturn($this->contract(['clientRef' => 'c2']));
 		$this->contracts->expects($this->never())->method('save');
 
-		$this->assertSame(['status' => 'not_found'], $this->service()->sign('c1', 'k1', 'Jan de Vries', true));
-		$this->assertSame(['status' => 'not_found'], $this->service()->refuse('c1', 'k1', 'Te duur'));
+		$this->assertSame(['status' => 'not_found'], $this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Jan de Vries', confirmed: true)));
+		$this->assertSame(['status' => 'not_found'], $this->service()->refuse(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Te duur', confirmed: false)));
 	}
 
 	public function testAnEmptyClientReferenceFindsNothing(): void {
 		$this->contracts->method('find')->willReturn($this->contract(['clientRef' => '']));
 		$this->contracts->expects($this->never())->method('save');
 
-		$this->assertSame(['status' => 'not_found'], $this->service()->sign('', 'k1', 'Jan de Vries', true));
+		$this->assertSame(['status' => 'not_found'], $this->service()->sign(new PortalContractAnswer(clientRef: '', contractId: 'k1', text: 'Jan de Vries', confirmed: true)));
 	}
 
 	public function testAnEmptyContractIdIsNotLookedUp(): void {
 		$this->contracts->expects($this->never())->method('find');
 
-		$this->assertSame(['status' => 'not_found'], $this->service()->refuse('c1', '', 'Te duur'));
+		$this->assertSame(['status' => 'not_found'], $this->service()->refuse(new PortalContractAnswer(clientRef: 'c1', contractId: '', text: 'Te duur', confirmed: false)));
 	}
 
 	public function testAContractThatDoesNotWaitIsNotOpen(): void {
 		$this->contracts->method('find')->willReturn($this->contract(['signatureStatus' => 'signed']));
 		$this->contracts->expects($this->never())->method('save');
 
-		$this->assertSame(['status' => 'not_open'], $this->service()->sign('c1', 'k1', 'Jan de Vries', true));
-		$this->assertSame(['status' => 'not_open'], $this->service()->refuse('c1', 'k1', 'Te duur'));
+		$this->assertSame(['status' => 'not_open'], $this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Jan de Vries', confirmed: true)));
+		$this->assertSame(['status' => 'not_open'], $this->service()->refuse(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Te duur', confirmed: false)));
 	}
 
 	public function testRefusingRecordsTheReasonAndTheMoment(): void {
@@ -148,7 +149,7 @@ class PortalContractSignatureTest extends TestCase {
 			return $data;
 		});
 
-		$result = $this->service()->refuse('c1', 'k1', ' De opzegtermijn klopt niet. ');
+		$result = $this->service()->refuse(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: ' De opzegtermijn klopt niet. ', confirmed: false));
 
 		$this->assertSame(['status' => 'refused', 'id' => 'k1', 'refusedAt' => self::NOW], $result);
 		$this->assertSame('refused', $saved['signatureStatus']);
@@ -160,6 +161,6 @@ class PortalContractSignatureTest extends TestCase {
 		$this->contracts->method('find')->willReturn($this->contract());
 		$this->contracts->expects($this->never())->method('save');
 
-		$this->assertSame(['status' => 'incomplete'], $this->service()->refuse('c1', 'k1', ' '));
+		$this->assertSame(['status' => 'incomplete'], $this->service()->refuse(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: ' ', confirmed: false)));
 	}
 }

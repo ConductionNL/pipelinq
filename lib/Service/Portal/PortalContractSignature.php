@@ -64,85 +64,70 @@ final class PortalContractSignature {
 	/**
 	 * Sign the client's own contract: the confirmation ticked and a name.
 	 *
-	 * @param string $clientRef The client reference signed into the assertion.
-	 * @param string $contractId The contract.
-	 * @param string $name       The signer's name.
-	 * @param bool   $confirmed  Whether the confirmation was ticked.
+	 * @param PortalContractAnswer $answer The client, the contract, the signer's name and the confirmation.
 	 *
 	 * @return array{status: string, id?: string, signedAt?: string}
 	 *         `signed`, `not_found` (not the client's contract), `not_open` (not waiting) or `incomplete`.
 	 *
 	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
 	 */
-	public function sign(string $clientRef, string $contractId, string $name, bool $confirmed): array {
-		[$contract, $refusal] = $this->openContract(clientRef: $clientRef, contractId: $contractId);
+	public function sign(PortalContractAnswer $answer): array {
+		[$contract, $refusal] = $this->openContract(answer: $answer);
+		$name = mb_substr(trim($answer->text), 0, 255);
+		if ($refusal === null && ($answer->confirmed === false || $name === '')) {
+			$refusal = 'incomplete';
+		}
+
 		if ($refusal !== null) {
 			return ['status' => $refusal];
 		}
 
-		$name = mb_substr(trim($name), 0, 255);
-		if ($confirmed === false || $name === '') {
-			return ['status' => 'incomplete'];
-		}
+		$signer = ['name' => $name, 'state' => 'signed', 'signedAt' => $this->now()];
+		$this->contracts->save(schemaKey: self::CONTRACT, data: self::signed(contract: $contract, signer: $signer), id: $answer->contractId);
 
-		$signedAt = $this->time->getDateTime()->format(DATE_ATOM);
-		$contract['signatureStatus'] = 'signed';
-		$contract['signedName'] = $name;
-		$contract['signedAt'] = $signedAt;
-		$contract['signedStatement'] = PortalContractSigning::CONFIRMATION;
-		$contract['signers'] = self::withSigned(signers: (array)($contract['signers'] ?? []), name: $name, signedAt: $signedAt);
-		$this->contracts->save(schemaKey: self::CONTRACT, data: $contract, id: $contractId);
-
-		return ['status' => 'signed', 'id' => $contractId, 'signedAt' => $signedAt];
+		return ['status' => 'signed', 'id' => $answer->contractId, 'signedAt' => $signer['signedAt']];
 	}//end sign()
 
 	/**
 	 * Refuse the client's own contract with a reason.
 	 *
-	 * @param string $clientRef  The client reference signed into the assertion.
-	 * @param string $contractId The contract.
-	 * @param string $reason     Why the client refuses.
+	 * @param PortalContractAnswer $answer The client, the contract and the reason.
 	 *
 	 * @return array{status: string, id?: string, refusedAt?: string}
 	 *         `refused`, `not_found`, `not_open` or `incomplete`.
 	 *
 	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
 	 */
-	public function refuse(string $clientRef, string $contractId, string $reason): array {
-		[$contract, $refusal] = $this->openContract(clientRef: $clientRef, contractId: $contractId);
+	public function refuse(PortalContractAnswer $answer): array {
+		[$contract, $refusal] = $this->openContract(answer: $answer);
+		$reason = mb_substr(trim($answer->text), 0, 4000);
+		if ($refusal === null && $reason === '') {
+			$refusal = 'incomplete';
+		}
+
 		if ($refusal !== null) {
 			return ['status' => $refusal];
 		}
 
-		$reason = mb_substr(trim($reason), 0, 4000);
-		if ($reason === '') {
-			return ['status' => 'incomplete'];
-		}
+		$refusedAt = $this->now();
+		$contract  = array_merge($contract, ['signatureStatus' => 'refused', 'refusedAt' => $refusedAt, 'refusalReason' => $reason]);
+		$this->contracts->save(schemaKey: self::CONTRACT, data: $contract, id: $answer->contractId);
 
-		$refusedAt = $this->time->getDateTime()->format(DATE_ATOM);
-		$contract['signatureStatus'] = 'refused';
-		$contract['refusedAt'] = $refusedAt;
-		$contract['refusalReason'] = $reason;
-		$this->contracts->save(schemaKey: self::CONTRACT, data: $contract, id: $contractId);
-
-		return ['status' => 'refused', 'id' => $contractId, 'refusedAt' => $refusedAt];
+		return ['status' => 'refused', 'id' => $answer->contractId, 'refusedAt' => $refusedAt];
 	}//end refuse()
 
 	/**
 	 * The client's own contract that waits for its signature, or the refusal.
 	 *
-	 * @param string $clientRef  The client reference signed into the assertion.
-	 * @param string $contractId The contract.
+	 * @param PortalContractAnswer $answer The client and the contract.
 	 *
 	 * @return array{0: array<string, mixed>, 1: string|null} The contract, and `not_found` or `not_open` when refused.
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
 	 */
-	private function openContract(string $clientRef, string $contractId): array {
-		$contract = null;
-		if ($contractId !== '') {
-			$contract = $this->contracts->find(schemaKey: self::CONTRACT, id: $contractId);
-		}
-
-		if ($contract === null || $clientRef === '' || (string)($contract['clientRef'] ?? '') !== $clientRef) {
+	private function openContract(PortalContractAnswer $answer): array {
+		$contract = $this->ownContract(answer: $answer);
+		if ($contract === null) {
 			return [[], 'not_found'];
 		}
 
@@ -154,37 +139,99 @@ final class PortalContractSignature {
 	}//end openContract()
 
 	/**
+	 * The contract when it is the client's, else null.
+	 *
+	 * @param PortalContractAnswer $answer The client and the contract.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
+	 */
+	private function ownContract(PortalContractAnswer $answer): ?array {
+		if ($answer->contractId === '' || $answer->clientRef === '') {
+			return null;
+		}
+
+		$contract = $this->contracts->find(schemaKey: self::CONTRACT, id: $answer->contractId);
+		if ((string)($contract['clientRef'] ?? '') !== $answer->clientRef) {
+			return null;
+		}
+
+		return $contract;
+	}//end ownContract()
+
+	/**
+	 * The current moment as an ATOM date.
+	 *
+	 * @return string
+	 */
+	private function now(): string {
+		return $this->time->getDateTime()->format(DATE_ATOM);
+	}//end now()
+
+	/**
+	 * The contract signed by this signer, in the confirmation's words.
+	 *
+	 * @param array<string, mixed>                                  $contract The contract.
+	 * @param array{name: string, state: string, signedAt: string} $signer   The signer, signed.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
+	 */
+	private static function signed(array $contract, array $signer): array {
+		$contract['signatureStatus'] = 'signed';
+		$contract['signedName']      = $signer['name'];
+		$contract['signedAt']        = $signer['signedAt'];
+		$contract['signedStatement'] = PortalContractSigning::CONFIRMATION;
+		$contract['signers']         = self::withSigned(signers: (array)($contract['signers'] ?? []), signer: $signer);
+
+		return $contract;
+	}//end signed()
+
+	/**
 	 * The signer list with this signer signed: a waiting signer of the same
 	 * name is marked signed; otherwise the signer is added.
 	 *
-	 * @param array<int, mixed> $signers  The contract's signers.
-	 * @param string            $name     The signer's name.
-	 * @param string            $signedAt The moment.
+	 * @param array<int, mixed>                                     $signers The contract's signers.
+	 * @param array{name: string, state: string, signedAt: string} $signer  The signer, signed.
 	 *
 	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
 	 */
-	private static function withSigned(array $signers, string $name, string $signedAt): array {
-		$out = [];
-		$marked = false;
-		foreach ($signers as $signer) {
-			if (is_array($signer) === false) {
-				continue;
-			}
-
-			$waiting = ($signer['state'] ?? 'waiting') === 'waiting';
-			if ($marked === false && $waiting === true && mb_strtolower(trim((string)($signer['name'] ?? ''))) === mb_strtolower($name)) {
-				$signer['state'] = 'signed';
-				$signer['signedAt'] = $signedAt;
-				$marked = true;
-			}
-
-			$out[] = $signer;
+	private static function withSigned(array $signers, array $signer): array {
+		$signers = array_values(array_filter($signers, 'is_array'));
+		$index   = self::waitingSigner(signers: $signers, name: $signer['name']);
+		if ($index === null) {
+			$signers[] = $signer;
+			return $signers;
 		}
 
-		if ($marked === false) {
-			$out[] = ['name' => $name, 'state' => 'signed', 'signedAt' => $signedAt];
-		}
+		$signers[$index]['state']    = 'signed';
+		$signers[$index]['signedAt'] = $signer['signedAt'];
 
-		return $out;
+		return $signers;
 	}//end withSigned()
+
+	/**
+	 * The index of the first waiting signer of this name, compared without case, or null.
+	 *
+	 * @param list<array<string, mixed>> $signers The contract's signers.
+	 * @param string                     $name    The signer's name.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
+	 */
+	private static function waitingSigner(array $signers, string $name): ?int {
+		foreach ($signers as $index => $signer) {
+			$waiting = ($signer['state'] ?? 'waiting') === 'waiting';
+			if ($waiting === true && mb_strtolower(trim((string)($signer['name'] ?? ''))) === mb_strtolower($name)) {
+				return $index;
+			}
+		}
+
+		return null;
+	}//end waitingSigner()
 }//end class
