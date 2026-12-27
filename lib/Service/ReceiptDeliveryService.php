@@ -637,22 +637,17 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 */
 	private function logEntry(ReceiptAction $action, array $fields): array {
 		$transaction = $action->transaction;
-		$template    = $action->template;
-		$status      = $fields['status'];
+		$entry       = [
+			'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
+			'template' => (string)($action->template['id'] ?? $action->template['uuid'] ?? ''),
+			'action' => $action->action,
+			'status' => $fields['status'],
+			'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
+			'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+		];
 		unset($fields['status']);
 
-		return array_merge(
-			[
-				'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
-				'template' => (string)($template['id'] ?? $template['uuid'] ?? ''),
-				'action' => $action->action,
-				'status' => $status,
-				'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
-				'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			],
-			$fields,
-			['actor' => $action->userId]
-		);
+		return array_merge($entry, $fields, ['actor' => $action->userId]);
 	}//end logEntry()
 
 	/**

@@ -50,22 +50,44 @@ class EventCalendarFile {
 	];
 
 	/**
-	 * The RFC 5545 calendar file of an event, for one attendee.
+	 * The creation moment the file is stamped with, as a unix time.
+	 *
+	 * @var integer
+	 */
+	private int $stamp = 0;
+
+	/**
+	 * A copy of this builder that stamps its files with the given moment.
+	 *
+	 * @param int $stamp The creation moment as a unix time.
+	 *
+	 * @return self The stamped builder.
+	 *
+	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
+	 */
+	public function stampedAt(int $stamp): self {
+		$stamped        = clone $this;
+		$stamped->stamp = $stamp;
+
+		return $stamped;
+	}//end stampedAt()
+
+	/**
+	 * The RFC 5545 calendar file of an event, for one attendee, with the stamp set by stampedAt.
 	 *
 	 * @param array<string, mixed> $event        The event.
 	 * @param array<string, mixed> $registration The registration.
-	 * @param int                  $stamp        The creation moment as a unix time.
 	 *
 	 * @return string The `.ics` body, CRLF line endings.
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	public function render(array $event, array $registration, int $stamp): string {
+	public function render(array $event, array $registration): string {
 		$lines = array_merge(
 			self::OPEN_LINES,
 			[
 				'UID:event-' . $this->uid(event: $event, registration: $registration) . '@pipelinq',
-				'DTSTAMP:' . gmdate('Ymd\THis\Z', $stamp),
+				'DTSTAMP:' . gmdate('Ymd\THis\Z', $this->stamp),
 			],
 			$this->icsTimes(event: $event),
 			$this->icsOptional(event: $event, registration: $registration),
