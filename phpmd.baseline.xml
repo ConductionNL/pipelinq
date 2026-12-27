@@ -61,9 +61,7 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/PortalQuestionController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SetupController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/StaffProfileController.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/AppInfo/Application.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveParameterList" file="lib/Controller/PortalController.php" method="__construct"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Controller/SemanticHandoffController.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="lib/Notification/Notifier.php" method="applyNotificationSubject"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveMethodLength" file="lib/Portal/PortalContributionProvider.php" method="clientContribution"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Repair/MigrateAvgVerzoekenToOrDsar.php"/>
@@ -98,5 +96,4 @@
     (it was 17); the one collaborator it now takes is the coupling.
   -->
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/DashboardController.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/Marketing/EventEmailService.php"/>
 </phpmd-baseline>
