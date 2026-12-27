@@ -50,6 +50,7 @@ pipelinq stores no knowledge content. A linked page is the leaf's own reference 
 The knowledge widget SHALL search xWiki through the leaf and SHALL list each hit with its title and when it was last updated. The operational dashboard's widget SHALL name xWiki as the source. During a call the KCC workplace SHALL suggest pages based on the conversation summary.
 
 #### Scenario: A team lead searches the knowledge base on the operational dashboard
+@e2e exclude partly covered by tests/Unit/Service/XWikiSearchGoldenTest.php::testGolden (phpunit): the search answer pipelinq gives the leaf carries, for each hit, its title, space and last modified date, from OpenRegister or directly from xWiki, as the golden file records. The "xWiki · bijgewerkt 2 okt" line the dashboard widget draws from them, and a live search, need an xWiki server the CI instance does not provision, so they are not driven.
 
 
 - **GIVEN** the xwiki leaf is registered
