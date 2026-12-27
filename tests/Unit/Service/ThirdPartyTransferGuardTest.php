@@ -135,18 +135,6 @@ class ThirdPartyTransferGuardTest extends TestCase {
 	}//end testAnUnlimitedContactPasses()
 
 	/**
-	 * A sink flagged as the municipality's own system is exempt and reads nothing.
-	 *
-	 * @return void
-	 */
-	public function testTheMunicipalitysOwnSystemIsExempt(): void {
-		$this->optOut->expects(self::never())->method('restrictionsForHash');
-
-		self::assertTrue($this->guard()->mayTransfer(['id' => 'c-1'], ThirdPartyTransferGuard::SINK_BI_EXPORT, ownSystem: true));
-		self::assertSame([], $this->audits);
-	}//end testTheMunicipalitysOwnSystemIsExempt()
-
-	/**
 	 * When the flags cannot be read the contact is refused and audited, never passed on unchecked.
 	 *
 	 * @return void

@@ -209,7 +209,14 @@ class ReportMailRun {
 	private function extract(array $job): array {
 		$files = [];
 		foreach ((array)($job['sourceSchemas'] ?? []) as $slug) {
-			$files[] = $this->data->extractSchema(job: $job, schemaSlug: (string)$slug, watermarkFrom: null, rowCap: null);
+			// A mailed report goes to the municipality's own Nextcloud users and
+			// groups, so it is not a transfer to a third party (REQ-BSN-006-03).
+			$files[] = $this->data->extractSchema(
+				job: [...$job, 'destinationOwnSystem' => true],
+				schemaSlug: (string)$slug,
+				watermarkFrom: null,
+				rowCap: null
+			);
 		}
 
 		return $files;

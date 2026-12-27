@@ -47,7 +47,8 @@ use Throwable;
  * The one guard every outbound path asks before a contact leaves the municipality.
  *
  * External sinks (a CRM sync, the webhook and n8n outbox, the BI export) count as
- * third parties; a sink flagged as the municipality's own system is exempt. A
+ * third parties; a sink flagged as the municipality's own system is exempt, and
+ * its caller does not ask the guard. A
  * contact is refused when a BRP person linked to it carries an active opt-out
  * whose restrictions include `commerciele-derden`. When the flags cannot be read
  * the contact is refused too: data is never passed on unchecked.
@@ -105,24 +106,22 @@ class ThirdPartyTransferGuard {
 	/**
 	 * Whether a contact may be passed to a sink; a refusal is audited.
 	 *
-	 * @param array<string, mixed> $contact   The contact, with its `id` (or `@self.id`).
-	 * @param string               $sink      One of the SINK_* constants.
-	 * @param bool                 $ownSystem True when the sink is flagged as the municipality's own system.
+	 * @param array<string, mixed> $contact The contact, with its `id` (or `@self.id`).
+	 * @param string               $sink    One of the SINK_* constants.
 	 *
 	 * @return bool True when the transfer is allowed.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
 	 */
-	public function mayTransfer(array $contact, string $sink, bool $ownSystem=false): bool {
-		if ($ownSystem === true) {
-			return true;
-		}
-
+	public function mayTransfer(array $contact, string $sink): bool {
 		$contactId = (string) ($contact['@self']['id'] ?? $contact['id'] ?? '');
 		try {
 			$shieldedHash = $this->shieldedHash(contactId: $contactId);
 		} catch (Throwable $e) {
-			$this->logger->error('Third-party transfer refused: opt-out check failed', ['contactId' => $contactId, 'sink' => $sink, 'error' => $e->getMessage()]);
+			$this->logger->error(
+				'Third-party transfer refused: opt-out check failed',
+				['contactId' => $contactId, 'sink' => $sink, 'error' => $e->getMessage()]
+			);
 			$this->recordRefusal(bsnHash: 'unresolved', sink: $sink);
 			return false;
 		}
@@ -139,19 +138,18 @@ class ThirdPartyTransferGuard {
 	/**
 	 * The contacts that may be passed to a sink; every refused one is audited.
 	 *
-	 * @param array<int, array<string, mixed>> $contacts  The contacts.
-	 * @param string                           $sink      One of the SINK_* constants.
-	 * @param bool                             $ownSystem True when the sink is the municipality's own system.
+	 * @param array<int, array<string, mixed>> $contacts The contacts.
+	 * @param string                           $sink     One of the SINK_* constants.
 	 *
 	 * @return list<array<string, mixed>> The allowed contacts, in their order.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
 	 */
-	public function transferable(array $contacts, string $sink, bool $ownSystem=false): array {
+	public function transferable(array $contacts, string $sink): array {
 		return array_values(
 			array_filter(
 				$contacts,
-				fn (array $contact): bool => $this->mayTransfer(contact: $contact, sink: $sink, ownSystem: $ownSystem)
+				fn (array $contact): bool => $this->mayTransfer(contact: $contact, sink: $sink)
 			)
 		);
 	}//end transferable()

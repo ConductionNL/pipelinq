@@ -154,10 +154,17 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 		}
 
 
-		// Thread the destination compression onto the job for extraction.
+		// Thread the destination compression, and whether the destination is the
+		// municipality's own system (REQ-BSN-006-03), onto the job for extraction.
 		$extraction = new ExportExtraction(
 			pending: $pending,
-			job: array_merge($job, ['compression' => $destination['compression']])
+			job: array_merge(
+				$job,
+				[
+					'compression' => $destination['compression'],
+					'destinationOwnSystem' => (($destination['ownSystem'] ?? false) === true),
+				]
+			)
 		);
 		$this->extractSources(extraction: $extraction);
 

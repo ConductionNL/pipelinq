@@ -159,7 +159,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 		$to = null;
 		foreach (($job['sourceSchemas'] ?? []) as $slug) {
 			$slug = (string)$slug;
-			$t[] = ['extractSchema', array_merge($job, ['compression' => $destination['compression']]), $slug, ($watermark === '' ? null : $watermark), null];
+			$t[] = ['extractSchema', array_merge($job, ['compression' => $destination['compression'], 'destinationOwnSystem' => (($destination['ownSystem'] ?? false) === true)]), $slug, ($watermark === '' ? null : $watermark), null];
 			if (($case['extractThrows'] ?? false) === true) {
 				$t[] = ['error', 'Pipelinq: export run failed', ['runId' => $runId, 'error' => 'disk full']];
 				$t[] = ['completeRun', $runId, ['status' => 'failed', 'errorMessage' => 'disk full']];
