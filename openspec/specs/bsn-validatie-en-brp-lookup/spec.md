@@ -99,6 +99,7 @@ De client communiceert secure met HaalCentraal via OAuth2 client-credentials en 
 **Files**: `lib/Service/HaalCentraalClient.php`, admin settings
 
 #### Scenario: Succesvolle authenticatie en lookup (REQ-BSN-003-01)
+@e2e exclude covered by HaalCentraalClientTest::testLookupUsesOpenRegisterLeafWithMeta and testLookupReadsTheDutchNameShape (phpunit): pipelinq asks the integriq HaalCentraal leaf through OpenRegister and parses the answer into the person it asked for; the OAuth2 token cache and the mTLS connection belong to that leaf and are proven in integriq (tests/Unit/Service/Mtls/MtlsConfigResolverTest.php), not in pipelinq
 
 - GIVEN Pipelinq is geconfigureerd met OAuth2 client credentials en mTLS certificaat
 - WHEN een geldig BRP-lookup-verzoek wordt verstuurd
@@ -108,6 +109,7 @@ De client communiceert secure met HaalCentraal via OAuth2 client-credentials en 
 - AND response wordt geparser naar BrpPersoon object
 
 #### Scenario: Certificaat verloopt binnenkort (REQ-BSN-003-02)
+@e2e exclude the client certificate is held by integriq's HaalCentraal source, not by pipelinq: its expiry reading and warning are proven in integriq (tests/Unit/Service/ConnectionCertificateReaderTest.php and tests/e2e/connection-monitor.spec.ts); pipelinq holds no certificate to check
 
 - GIVEN het clientcertificaat verloopt over < 30 dagen
 - WHEN de daily health-check loopt (eenmalig per dag)
@@ -296,6 +298,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 **Files**: `lib/Job/BrpRetentionJob.php`, admin settings
 
 #### Scenario: Configureerbare retentie per organisatie (REQ-BSN-008-01)
+@e2e exclude covered by BrpRetentionJobTest::testDeletesOnlyExpiredPersons and testResetsTheLinkedContact (phpunit): the daily job deletes only the BRP persons whose retentionTo has passed, sets verifiedBSN false on the contact that points at the deleted person and keeps its brpPersonId pointer; BsnAuditServiceCoverageTest::testRecordLookupPersistsRecordAndReturnsUuid shows the audit record keeps only the BSN hash
 
 - GIVEN organisatie heeft retentie ingesteld op 7 dagen na afhandeling verzoek
 - WHEN een verzoek wordt gesloten
