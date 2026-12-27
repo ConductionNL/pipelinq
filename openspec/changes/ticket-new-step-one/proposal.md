@@ -17,7 +17,5 @@ environment offered none, because the ticket stored it as a uuid only.
   `format: uuid`); the ticket schema goes to 1.35.0.
 - `TicketRelationsListener` reads no environment for `anders` or `nvt`, so no relation is written.
 
-## Out of scope
-
-The description's label stays "Omschrijving": the same form serves Vraag and Aanvraag, so the
-board's "Wat ging er mis?" needs per-type labels in portaliq first.
+- `description` declares a `labelWhen` "Wat ging er mis?" for a bug or an outage
+  (portaliq#5695 adds `labelWhen`; a portal without it drops the key and keeps "Omschrijving").

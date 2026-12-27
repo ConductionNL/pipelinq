@@ -435,6 +435,7 @@ class PortalContributionProvider {
 				],
 				'description' => [
 					'label' => 'Omschrijving',
+					'labelWhen' => PortalRequestTypes::descriptionLabels(),
 					'required' => true,
 					'size' => 'full',
 					'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',

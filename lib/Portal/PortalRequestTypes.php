@@ -261,6 +261,24 @@ final class PortalRequestTypes {
 	}//end fieldConfigs()
 
 	/**
+	 * The description's label per type, as board PtTicketNew asks it: what
+	 * went wrong for a bug or an outage. Portaliq shows the first label whose
+	 * condition the chosen type meets (`labelWhen`), else "Omschrijving".
+	 *
+	 * @return array<int, array{when: array<string, mixed>, label: string}> The labels.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-first-step-of-a-client-request-asks-in-the-words-of-board-ptticketnew
+	 */
+	public static function descriptionLabels(): array {
+		return [
+			[
+				'when' => ['field' => 'requestType', 'op' => 'in', 'value' => self::typesAsking(field: 'impactScope')],
+				'label' => 'Wat ging er mis?',
+			],
+		];
+	}//end descriptionLabels()
+
+	/**
 	 * Give each field its widget (WIDGETS), and each field that only some
 	 * types ask for a `visibleWhen` on those types.
 	 *

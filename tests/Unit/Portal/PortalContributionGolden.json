@@ -792,6 +792,19 @@
                     },
                     "description": {
                         "label": "Omschrijving",
+                        "labelWhen": [
+                            {
+                                "when": {
+                                    "field": "requestType",
+                                    "op": "in",
+                                    "value": [
+                                        "bug",
+                                        "storing"
+                                    ]
+                                },
+                                "label": "Wat ging er mis?"
+                            }
+                        ],
                         "required": true,
                         "size": "full",
                         "placeholder": "Beschrijf je verzoek zo volledig mogelijk"

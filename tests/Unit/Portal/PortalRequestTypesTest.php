@@ -142,6 +142,10 @@ class PortalRequestTypesTest extends TestCase {
 		$this->assertSame(expected: 'Soort ticket', actual: $configs['requestType']['label']);
 		$this->assertSame(expected: 'Waar gebeurde het?', actual: $configs['environment']['label']);
 		$this->assertSame(expected: 'In welke app?', actual: $configs['affectedApp']['label']);
+		$this->assertSame(
+			expected: [['when' => ['field' => 'requestType', 'op' => 'in', 'value' => ['bug', 'storing']], 'label' => 'Wat ging er mis?']],
+			actual: PortalRequestTypes::descriptionLabels()
+		);
 	}//end testTheFieldsAskInTheBoardsWords()
 
 	/**
