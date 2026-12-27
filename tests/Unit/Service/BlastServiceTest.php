@@ -312,6 +312,23 @@ class BlastServiceTest extends TestCase {
 	}//end testVariantForIsDeterministicPerContact()
 
 	/**
+	 * A contact lands in variant B exactly when its bucket (crc32 of the id, modulo 100)
+	 * is strictly below the split, so the boundary decides and the same contact never flips.
+	 *
+	 * Buckets: contact-40 is 0, contact-55 is 10, contact-143 is 99.
+	 *
+	 * @return void
+	 */
+	public function testVariantForFollowsTheBucketAgainstTheSplit(): void {
+		$this->assertSame('B', $this->service->variantFor('contact-40', 1));
+		$this->assertSame('A', $this->service->variantFor('contact-55', 10));
+		$this->assertSame('B', $this->service->variantFor('contact-55', 11));
+		$this->assertSame('A', $this->service->variantFor('contact-143', 99));
+		$this->assertSame('B', $this->service->variantFor('contact-143', 100));
+		$this->assertSame('A', $this->service->variantFor('contact-143', 50));
+	}//end testVariantForFollowsTheBucketAgainstTheSplit()
+
+	/**
 	 * variantFor approximates the requested split percentage across a
 	 * large synthetic contact-id population (the spec demands ~2,000/4,000
 	 * per variant at 50%; we permit a 10-point tolerance to stay

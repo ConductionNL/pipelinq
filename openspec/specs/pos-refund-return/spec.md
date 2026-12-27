@@ -266,12 +266,16 @@ immutable and MUST NOT trigger any events or stock changes.
   - NOT emit any events
   - NOT change stock
 
+@e2e exclude covered by PosRefundLifecycleTest::testRejectingTakesAPendingRefundToRejectedForManagersOnly (phpunit): the reject transition goes from pending to rejected, for pos_managers only and through PosRefundManagerGuard; PosRefundServiceTest::testRejectSetsStateAndEmitsNoEvents asserts the stored reason and that no event is emitted.
+
 #### Scenario 19: Rejected refund is immutable
 
 - GIVEN a refund with status=rejected
 - WHEN the user tries to edit or delete it
 - THEN the system MUST prevent any modifications
 - AND the detail view MUST display the rejection reason
+
+@e2e exclude partly covered by PosRefundLifecycleTest::testNoTransitionLeavesARejectedOrCompletedRefund (phpunit): both completed and rejected are final statuses and every transition starts from pending only, so no lifecycle transition leaves a rejected refund. Not covered yet: that an edit or delete of a rejected refund is refused, and that the detail view shows the rejection reason; both need a running stack and stay with the story.
 
 ---
 
