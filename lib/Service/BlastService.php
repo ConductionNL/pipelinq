@@ -1684,6 +1684,8 @@ class BlastService implements BlastServiceInterface {
 	 * @param string|null $id Existing object id or null.
 	 *
 	 * @return array<string, mixed>|null Saved row or null on failure.
+	 *
+	 * @psalm-suppress UnusedReturnValue Some callers keep the saved row, others only save.
 	 */
 	private function saveObject(array $payload, string $schemaSlug, ?string $id = null): ?array {
 		return $this->objectStore()->save(payload: $payload, schemaSlug: $schemaSlug, id: $id);
