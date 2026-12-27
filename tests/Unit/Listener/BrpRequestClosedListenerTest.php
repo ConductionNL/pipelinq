@@ -17,7 +17,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\BrpRequestClosedListener;
 use OCA\Pipelinq\Listener\DeferredHandlers;
 use OCA\Pipelinq\Service\BrpRequestClosureRetention;
@@ -54,25 +53,18 @@ class BrpRequestClosedListenerTest extends TestCase {
 	private array $saved = [];
 
 	/**
-	 * A listener over a schema map that knows one ticket schema.
+	 * A listener whose configuration names one ticket schema.
 	 *
 	 * @param int $days The configured retention days.
 	 *
 	 * @return BrpRequestClosedListener
 	 */
 	private function listener(int $days = 7): BrpRequestClosedListener {
-		$map = $this->createMock(originalClassName: SchemaMapServiceInterface::class);
-		$map->method('resolveEntityType')->willReturnCallback(
-			static fn (string $schemaId): ?string => match ($schemaId) {
-				'sch-ticket' => 'ticket',
-				default => 'contact',
-			}
-		);
-
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				BrpRequestClosedListener::DAYS_KEY => (string)$days,
+				'ticket_schema' => 'sch-ticket',
 				default => $default,
 			}
 		);
@@ -103,7 +95,6 @@ class BrpRequestClosedListenerTest extends TestCase {
 		$this->deferral = new RecordingDeferralService();
 
 		return new BrpRequestClosedListener(
-			schemaMapService: $map,
 			objectService: $objects,
 			appConfig: $config,
 			deferral: $this->deferral,

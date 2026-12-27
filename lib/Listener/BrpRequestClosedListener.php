@@ -32,7 +32,6 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Service\BrpRequestClosureRetention;
 use OCP\EventDispatcher\Event;
@@ -78,7 +77,6 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapServiceInterface $schemaMapService Schema to entity-type map.
 	 * @param ObjectServiceInterface    $objectService    OpenRegister's ObjectService.
 	 * @param IAppConfig                $appConfig        App configuration.
 	 * @param ListenerDeferralService   $deferral         Queues the deferred work.
@@ -87,7 +85,6 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SchemaMapServiceInterface $schemaMapService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly ListenerDeferralService $deferral,
@@ -159,19 +156,18 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	 * @return array{handler: string, uuid: string, closedAt: string}|null
 	 */
 	private function closingEntry(ObjectCreatedEvent|ObjectUpdatedEvent $event): ?array {
-		$entity         = $event->getObject();
-		$previousStatus = '';
+		$entity = $event->getObject();
+		$before = null;
 		if ($event instanceof ObjectUpdatedEvent) {
-			$entity   = $event->getNewObject();
-			$previous = $event->getOldObject();
-			if ($previous !== null) {
-				$previousStatus = trim((string)($previous->getObject()['status'] ?? ''));
-			}
+			[$entity, $before] = [$event->getNewObject(), $event->getOldObject()];
 		}
 
-		if ($this->schemaMapService->resolveEntityType(schemaId: (string)$entity->getSchema()) !== 'ticket') {
+		$ticketSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
+		if ($ticketSchema === '' || (string)$entity->getSchema() !== $ticketSchema) {
 			return null;
 		}
+
+		$previousStatus = trim((string)(($before?->getObject() ?? [])['status'] ?? ''));
 
 		$data   = $entity->getObject();
 		$status = trim((string)($data['status'] ?? ''));
