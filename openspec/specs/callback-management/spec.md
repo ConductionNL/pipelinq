@@ -392,6 +392,7 @@ The system MUST provide a `CallbackOverdueJob` background job that checks for ov
 **Feature tier**: MVP
 
 #### Scenario: Detect overdue callbacks
+@e2e exclude no test can prove this yet: `CallbackOverdueJob::run()` only logs its start and end, with a note that production queries OpenRegister. It queries no tasks and sends no notification, so the scenario is a gap in the code, not only in the tests. The cooldown helpers it would use are covered by CallbackOverdueJobTest and CallbackOverdueJobMarkTest
 
 - **WHEN** the job runs on its 15-minute interval
 - **THEN** it MUST query OpenRegister for tasks with type "terugbelverzoek", status in ["open", "in_behandeling"], and deadline in the past
