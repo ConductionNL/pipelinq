@@ -86,6 +86,22 @@ describe('the event page', () => {
 		}
 	})
 
+	it('counts the confirmed registrations against the places and the waiting ones apart', () => {
+		const registered = widget(detail, 'event-kpi-registered').content
+		const waiting = widget(detail, 'event-kpi-waitlist').content
+
+		expect(registered.source.filter).toEqual({
+			event: '@objectId',
+			status: 'confirmed',
+		})
+		expect(registered.caption).toBe('of @object.capacity places')
+		expect(waiting.source.filter).toEqual({
+			event: '@objectId',
+			status: 'waitlist',
+		})
+		expect([registered.label, waiting.label]).toEqual(['Registered', 'Waiting list'])
+	})
+
 	it('has the Overview, Registrations, Registration form, Results and History tabs, with form, location and history beside them', () => {
 		const tabs = widget(detail, 'event-panels').content.tabs
 		expect(tabs.map((tab) => tab.label)).toEqual([

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Behavioural tests for ReadsCallerQuote.
+ * Behavioural tests for the ReadsCallerQuote trait.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller\Support
@@ -23,122 +23,107 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 
 use OCA\Pipelinq\Controller\Support\ReadsCallerQuote;
-use OCP\AppFramework\Http;
+use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
+use OCA\Pipelinq\Service\Quote\QuoteLeadAccess;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A quote is returned only to a signed-in caller who may use its lead.
+ * A quote is read only for a signed-in caller who may use its lead.
  *
  * @covers \OCA\Pipelinq\Controller\Support\ReadsCallerQuote
  */
 class ReadsCallerQuoteTest extends TestCase {
 
 	/**
-	 * Build a host over a caller uid (null = signed out), the stored quote and the lead access answer.
+	 * Read a quote as a caller.
 	 *
-	 * @param string|null $uid    The signed-in uid, or null.
-	 * @param array|null  $quote  What the reader finds.
-	 * @param bool        $access Whether the caller may use the lead.
+	 * @param string|null          $uid   The caller's uid, or null when nobody is signed in.
+	 * @param array<string,mixed>|null $quote The quote the register holds, or null for none.
+	 * @param bool                 $may   Whether the caller may use the quote's lead.
 	 *
-	 * @return object A host exposing requireCallerQuote() as run().
+	 * @return array<string, mixed>|JSONResponse
 	 */
-	private function host(?string $uid, ?array $quote, bool $access): object {
-		return new class($uid, $quote, $access) {
+	private function read(?string $uid, ?array $quote, bool $may): array|JSONResponse {
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createMock(originalClassName: IUser::class);
+			$user->method('getUID')->willReturn($uid);
+		}
+
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$reader->method('read')->willReturn($quote);
+		$access = $this->createMock(originalClassName: QuoteLeadAccess::class);
+		$access->method('mayUseLead')->willReturn($may);
+
+		$host = new class($session, $reader, $access) {
 			use ReadsCallerQuote;
 
-			public object $userSession;
-
-			public object $reader;
-
-			public object $leadAccess;
-
-			public function __construct(?string $uid, ?array $quote, bool $access) {
-				$user = $uid === null ? null : new class($uid) {
-					public function __construct(private string $uid) {
-					}
-
-					public function getUID(): string {
-						return $this->uid;
-					}
-				};
-				$this->userSession = new class($user) {
-					public function __construct(private ?object $user) {
-					}
-
-					public function getUser(): ?object {
-						return $this->user;
-					}
-				};
-				$this->reader = new class($quote) {
-					public function __construct(private ?array $quote) {
-					}
-
-					public function read(string $id, string $schemaKey): ?array {
-						return ($schemaKey === 'salesQuote_schema') ? $this->quote : null;
-					}
-				};
-				$this->leadAccess = new class($access) {
-					public function __construct(private bool $access) {
-					}
-
-					public function mayUseLead(string $uid, array $quote): bool {
-						return $this->access;
-					}
-				};
+			/**
+			 * A host over the given collaborators.
+			 *
+			 * @param IUserSession                $userSession The session.
+			 * @param CallerObjectReaderInterface $reader      The reader.
+			 * @param QuoteLeadAccess             $leadAccess  The lead access.
+			 */
+			public function __construct(
+				private readonly IUserSession $userSession,
+				private readonly CallerObjectReaderInterface $reader,
+				private readonly QuoteLeadAccess $leadAccess,
+			) {
 			}
 
+			/**
+			 * The quote of the caller.
+			 *
+			 * @param string $id The quote id.
+			 *
+			 * @return array<string, mixed>|JSONResponse
+			 */
 			public function run(string $id): array|JSONResponse {
 				return $this->requireCallerQuote(id: $id);
 			}
 		};
-	}//end host()
+
+		return $host->run(id: 'q-1');
+	}//end read()
 
 	/**
-	 * A signed-out caller is refused with 401.
+	 * A signed-in caller who may use the lead gets the quote.
 	 *
 	 * @return void
 	 */
-	public function testSignedOutCallerGetsUnauthorized(): void {
-		$result = $this->host(uid: null, quote: ['id' => 'q1'], access: true)->run(id: 'q1');
-
-		$this->assertInstanceOf(JSONResponse::class, $result);
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $result->getStatus());
-	}//end testSignedOutCallerGetsUnauthorized()
+	public function testACallerWhoMayUseTheLeadGetsTheQuote(): void {
+		$this->assertSame(expected: ['id' => 'q-1'], actual: $this->read(uid: 'sanne', quote: ['id' => 'q-1'], may: true));
+	}//end testACallerWhoMayUseTheLeadGetsTheQuote()
 
 	/**
-	 * A missing quote is a 404.
+	 * Nobody signed in is answered 401.
 	 *
 	 * @return void
 	 */
-	public function testMissingQuoteIsNotFound(): void {
-		$result = $this->host(uid: 'u1', quote: null, access: true)->run(id: 'q1');
+	public function testNobodySignedInGets401(): void {
+		$response = $this->read(uid: null, quote: ['id' => 'q-1'], may: true);
 
-		$this->assertInstanceOf(JSONResponse::class, $result);
-		$this->assertSame(Http::STATUS_NOT_FOUND, $result->getStatus());
-	}//end testMissingQuoteIsNotFound()
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
+		$this->assertSame(expected: 401, actual: $response->getStatus());
+	}//end testNobodySignedInGets401()
 
 	/**
-	 * A quote the caller may not use looks the same as a missing one.
+	 * A missing quote, and a quote whose lead the caller may not use, are both answered 404.
 	 *
 	 * @return void
 	 */
-	public function testQuoteWithoutLeadAccessIsNotFound(): void {
-		$result = $this->host(uid: 'u1', quote: ['id' => 'q1'], access: false)->run(id: 'q1');
+	public function testAMissingOrForbiddenQuoteGets404(): void {
+		$missing   = $this->read(uid: 'sanne', quote: null, may: true);
+		$forbidden = $this->read(uid: 'sanne', quote: ['id' => 'q-1'], may: false);
 
-		$this->assertInstanceOf(JSONResponse::class, $result);
-		$this->assertSame(Http::STATUS_NOT_FOUND, $result->getStatus());
-		$this->assertSame(['message' => 'Quote not found'], $result->getData());
-	}//end testQuoteWithoutLeadAccessIsNotFound()
-
-	/**
-	 * A permitted caller gets the quote itself.
-	 *
-	 * @return void
-	 */
-	public function testPermittedCallerGetsTheQuote(): void {
-		$result = $this->host(uid: 'u1', quote: ['id' => 'q1'], access: true)->run(id: 'q1');
-
-		$this->assertSame(['id' => 'q1'], $result);
-	}//end testPermittedCallerGetsTheQuote()
+		$this->assertSame(expected: 404, actual: $missing->getStatus());
+		$this->assertSame(expected: 404, actual: $forbidden->getStatus());
+		$this->assertSame(expected: ['message' => 'Quote not found'], actual: $forbidden->getData());
+	}//end testAMissingOrForbiddenQuoteGets404()
 }//end class

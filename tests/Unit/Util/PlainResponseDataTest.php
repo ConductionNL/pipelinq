@@ -29,64 +29,55 @@ use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Only a 200 response carrying an array gives its data.
+ * The data of a successful array response, and nothing from any other response.
  *
  * @covers \OCA\Pipelinq\Util\PlainResponseData
  */
 class PlainResponseDataTest extends TestCase {
 
 	/**
-	 * Read the data of a response through the trait.
+	 * The data a response gives through the trait.
 	 *
-	 * @param DataResponse|JSONResponse $response The response to read.
+	 * @param DataResponse|JSONResponse $response The response.
 	 *
-	 * @return array|null The data, or null.
+	 * @return array<mixed>|null
 	 */
-	private function read(DataResponse|JSONResponse $response): ?array {
+	private function plain(DataResponse|JSONResponse $response): ?array {
 		$host = new class {
 			use PlainResponseData;
 
-			public function run(DataResponse|JSONResponse $response): ?array {
+			/**
+			 * The plain data of a response.
+			 *
+			 * @param DataResponse|JSONResponse $response The response.
+			 *
+			 * @return array<mixed>|null
+			 */
+			public function read(DataResponse|JSONResponse $response): ?array {
 				return $this->plainData(response: $response);
 			}
 		};
 
-		return $host->run(response: $response);
-	}//end read()
+		return $host->read(response: $response);
+	}//end plain()
 
 	/**
-	 * A 200 data response gives its array.
+	 * A 200 response with an array gives that array, for both response kinds.
 	 *
 	 * @return void
 	 */
-	public function testOkDataResponseGivesData(): void {
-		$this->assertSame(['a' => 1], $this->read(response: new DataResponse(['a' => 1], Http::STATUS_OK)));
-	}//end testOkDataResponseGivesData()
+	public function testAnOkResponseWithAnArrayGivesItsData(): void {
+		$this->assertSame(expected: ['id' => 1], actual: $this->plain(response: new DataResponse(['id' => 1])));
+		$this->assertSame(expected: ['id' => 2], actual: $this->plain(response: new JSONResponse(['id' => 2])));
+	}//end testAnOkResponseWithAnArrayGivesItsData()
 
 	/**
-	 * A 200 JSON response gives its array too.
+	 * A failed response, or one whose data is not an array, gives nothing.
 	 *
 	 * @return void
 	 */
-	public function testOkJsonResponseGivesData(): void {
-		$this->assertSame(['b' => 2], $this->read(response: new JSONResponse(['b' => 2], Http::STATUS_OK)));
-	}//end testOkJsonResponseGivesData()
-
-	/**
-	 * A non-200 status gives null even when it carries an array.
-	 *
-	 * @return void
-	 */
-	public function testErrorStatusGivesNull(): void {
-		$this->assertNull($this->read(response: new DataResponse(['a' => 1], Http::STATUS_NOT_FOUND)));
-	}//end testErrorStatusGivesNull()
-
-	/**
-	 * A 200 response whose data is not an array gives null.
-	 *
-	 * @return void
-	 */
-	public function testNonArrayDataGivesNull(): void {
-		$this->assertNull($this->read(response: new DataResponse('text', Http::STATUS_OK)));
-	}//end testNonArrayDataGivesNull()
+	public function testAFailedOrNonArrayResponseGivesNothing(): void {
+		$this->assertNull(actual: $this->plain(response: new DataResponse(['id' => 1], Http::STATUS_NOT_FOUND)));
+		$this->assertNull(actual: $this->plain(response: new JSONResponse('text')));
+	}//end testAFailedOrNonArrayResponseGivesNothing()
 }//end class

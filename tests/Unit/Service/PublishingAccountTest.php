@@ -26,41 +26,44 @@ use OCA\Pipelinq\Service\PublishingAccount;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The network and publish mode are read from the account row, with defaults.
+ * The network and publish mode of a social account row.
  *
  * @covers \OCA\Pipelinq\Service\PublishingAccount
  */
 class PublishingAccountTest extends TestCase {
 
 	/**
-	 * The network comes from the row.
+	 * An account row gives its network and publish mode.
 	 *
 	 * @return void
 	 */
-	public function testNetworkIsReadFromTheRow(): void {
-		$account = new PublishingAccount(id: 'a1', row: ['network' => 'mastodon']);
+	public function testAnAccountRowGivesItsNetworkAndMode(): void {
+		$account = new PublishingAccount(id: 'acc-1', row: ['network' => 'mastodon', 'publishMode' => 'container']);
 
-		$this->assertSame('mastodon', $account->network());
-	}//end testNetworkIsReadFromTheRow()
-
-	/**
-	 * A missing row gives an empty network, and a row without one does too.
-	 *
-	 * @return void
-	 */
-	public function testMissingNetworkIsEmpty(): void {
-		$this->assertSame('', (new PublishingAccount(id: 'a1', row: null))->network());
-		$this->assertSame('', (new PublishingAccount(id: 'a1', row: []))->network());
-	}//end testMissingNetworkIsEmpty()
+		$this->assertSame(expected: 'mastodon', actual: $account->network());
+		$this->assertSame(expected: 'container', actual: $account->publishMode());
+	}//end testAnAccountRowGivesItsNetworkAndMode()
 
 	/**
-	 * The publish mode defaults to api and follows the row when set.
+	 * A row without a publish mode publishes through the api.
 	 *
 	 * @return void
 	 */
-	public function testPublishModeDefaultsToApi(): void {
-		$this->assertSame('api', (new PublishingAccount(id: 'a1', row: null))->publishMode());
-		$this->assertSame('api', (new PublishingAccount(id: 'a1', row: ['network' => 'x']))->publishMode());
-		$this->assertSame('container', (new PublishingAccount(id: 'a1', row: ['publishMode' => 'container']))->publishMode());
-	}//end testPublishModeDefaultsToApi()
+	public function testTheModeDefaultsToApi(): void {
+		$account = new PublishingAccount(id: 'acc-1', row: ['network' => 'linkedin']);
+
+		$this->assertSame(expected: 'api', actual: $account->publishMode());
+	}//end testTheModeDefaultsToApi()
+
+	/**
+	 * An account that was not found has no network and still publishes through the api.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRowHasNoNetwork(): void {
+		$account = new PublishingAccount(id: 'gone', row: null);
+
+		$this->assertSame(expected: '', actual: $account->network());
+		$this->assertSame(expected: 'api', actual: $account->publishMode());
+	}//end testAMissingRowHasNoNetwork()
 }//end class
