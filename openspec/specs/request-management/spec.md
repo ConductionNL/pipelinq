@@ -73,24 +73,20 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** the request MUST appear in the client's detail view under "Requests"
 
 #### Scenario: Create a request with all optional fields
-@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestWithAllOptionalFieldsIsStoredWithEveryField (phpunit): a request with title, description, priority, category and channel is valid against the ticket schema as it ships. Not asserted: storing the request in OpenRegister and reading each field back from the API
 - **WHEN** user creates a request with title "Website redesign inquiry", description "Client wants a full redesign", priority `high`, category "IT Services", and channel "email"
 - **THEN** the system MUST store all provided fields on the OpenRegister object including channel
 - **THEN** all fields MUST be retrievable via the API
 
 #### Scenario: Validation - title is required
-@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestWithoutATitleIsRefusedNamingTheTitle (phpunit): a request without a title is refused and the refusal names the title; tests/vitest/requestFormBoardLayout.spec.js 'does not call the subject missing before anyone typed in it' (vitest) shows the form's "Title is required" message
 - **WHEN** user submits a request without a `title` (empty string or missing)
 - **THEN** the system MUST reject the creation with a validation error
 - **THEN** the error message MUST indicate that `title` is required
 
 #### Scenario: Update request fields
-@e2e exclude no test asserts this yet: no test edits the description, priority, category or channel of a new request and checks the change is persisted
 - **WHEN** the user updates the description, priority, category, or channel of a request with status `new`
 - **THEN** the system MUST persist the changes to the OpenRegister object
 
 #### Scenario: A request is not deleted by hand
-@e2e exclude covered in part by RegisterSchemaPostureTest::testTheTicketSchemaIsArchivalSoADeleteIsRefused (phpunit): the ticket schema is archival, which is why OpenRegister refuses a delete. Not asserted: that the tickets list, the queue and the selection bar offer no Delete or mass Delete
 - **GIVEN** a request is a ticket, and the ticket schema carries `x-openregister-archival` (unify-ticket-supertype)
 - **WHEN** the user opens the tickets list or the queue
 - **THEN** a row MUST NOT offer a Delete action
@@ -110,17 +106,14 @@ The system MUST support creating, reading, updating, and deleting request record
 The system MUST enforce allowed status transitions as defined in the transition table. The frontend MUST present only valid transitions for the current status.
 
 #### Scenario: Valid transition from new to in_progress
-@e2e exclude covered in part by tests/Unit/Settings/TicketLifecycleMatchesSpecTest.php::testTheTableTransitionsOfARequestInProgressStay (phpunit): the ticket lifecycle in the register allows new to in_progress. Not asserted: the status changing on a stored request
 - **WHEN** user changes a request's status from `new` to `in_progress`
 - **THEN** the system MUST update the status
 
 #### Scenario: Valid transition from in_progress to completed
-@e2e exclude covered in part by tests/Unit/Settings/TicketLifecycleMatchesSpecTest.php::testTheTableTransitionsOfARequestInProgressStay (phpunit): the ticket lifecycle allows in_progress to completed. Not asserted: the status changing on a stored request
 - **WHEN** user changes a request's status from `in_progress` to `completed`
 - **THEN** the system MUST update the status to `completed` (terminal)
 
 #### Scenario: Valid transition from in_progress to rejected
-@e2e exclude covered in part by tests/Unit/Settings/TicketLifecycleMatchesSpecTest.php::testTheTableTransitionsOfARequestInProgressStay (phpunit): the ticket lifecycle allows in_progress to rejected. Not asserted: the status changing on a stored request
 - **WHEN** user changes a request's status from `in_progress` to `rejected`
 - **THEN** the system MUST update the status to `rejected` (terminal)
 
@@ -130,7 +123,6 @@ The system MUST enforce allowed status transitions as defined in the transition 
 - **THEN** the system MUST reject the transition with a validation error listing allowed transitions
 
 #### Scenario: Invalid transition from terminal status
-@e2e exclude covered in part by tests/Unit/Settings/TicketLifecycleMatchesSpecTest.php::testTerminalStatusesLeadNowhere (phpunit): no transition of the ticket lifecycle leaves completed, rejected or converted. Not asserted: the refusal an API caller gets, or its message naming the status as terminal
 - **WHEN** user attempts to change a request's status from `completed` to `in_progress`
 - **THEN** the system MUST reject the transition indicating `completed` is terminal
 
