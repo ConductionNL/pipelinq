@@ -17,6 +17,7 @@ client, the chosen contact person and, from a ticket, that ticket, and SHALL
 return the letter as a PDF and keep a copy in the user's Files.
 
 #### Scenario: An account manager prints an appointment letter
+@e2e exclude partly covered by tests/Unit/Controller/LetterControllerTest.php::testLetterFromATicketIsRenderedAndLogged (phpunit): the controller has filinq render the chosen template for the client and the contact, and answers the PDF with the file id and path of the copy in Files. Filinq filling in the name and address, and the browser download, are not driven.
 
 - GIVEN filinq is installed with a pipelinq template named Appointment letter
 - WHEN an account manager on ClientDetail chooses Make a letter, picks Appointment letter and presses Make letter
@@ -24,6 +25,7 @@ return the letter as a PDF and keep a copy in the user's Files.
 - AND a copy of the PDF is in the account manager's Files
 
 #### Scenario: A KCC employee writes to the resident about their request
+@e2e exclude partly covered by tests/Unit/Controller/LetterControllerTest.php::testLetterFromATicketIsRenderedAndLogged (phpunit): from a ticket the client, the contact and the ticket are all handed to filinq as the references the template fills from. That the PDF shows the resident's name and the ticket subject is filinq's output and is not driven here.
 
 - GIVEN a request ticket for a resident client
 - WHEN a KCC employee chooses Make a letter on TicketDetail and picks a template that quotes the ticket subject
@@ -36,6 +38,7 @@ on the client with channel letter, naming the template and the file. When the
 letter was made from a ticket, the contact moment SHALL hang under that ticket.
 
 #### Scenario: The timeline shows the letter
+@e2e exclude partly covered by tests/Unit/Controller/LetterControllerTest.php::testLetterFromATicketIsRenderedAndLogged and ::testContactMomentPayloadMatchesTheRealTicketSchema (phpunit): the letter is logged as an outgoing contact moment titled "Letter: Appointment letter" with the letter channel and the file path, under the ticket when it came from one, and the payload validates against the ticket schema. The client's activity list showing it is not driven.
 
 - GIVEN an account manager made an Appointment letter for a client
 - WHEN a colleague opens that client's activity
@@ -48,6 +51,7 @@ the letter endpoint SHALL answer that filinq is unavailable. It SHALL NOT
 return a placeholder document.
 
 #### Scenario: An instance without filinq
+@e2e exclude partly covered by tests/Unit/Controller/LetterControllerTest.php::testCreateWithoutFilinqIs503 (phpunit: the letter endpoint answers 503 naming filinq, renders nothing and saves nothing) and tests/vitest/letterFromTemplate.spec.js 'says so when filinq is not there and offers nothing to make' (vitest: the dialog says filinq is not available and its Make letter button is disabled). Make a letter missing from the Actions menu is not driven.
 
 - GIVEN filinq is not installed
 - WHEN a user opens ClientDetail
@@ -59,12 +63,14 @@ return a placeholder document.
 When a template is chosen, the letter dialog SHALL show filinq's preview of the letter for the client, and the ticket and contact if chosen. Beside the preview it SHALL list the fields filinq filled, each with its value and where the value came from. It SHALL add one line that says either that all fields are filled or which are still empty. A preview SHALL NOT make, file or log a letter. When the choice changes, the preview SHALL follow it.
 
 #### Scenario: every field is filled
+@e2e exclude covered by tests/vitest/letterFromTemplate.spec.js 'previews the chosen template and lists what filinq filled in' (vitest): choosing a template shows filinq's preview and lists each field with its value and source, and the line reads that all fields are filled in and nothing is missing. The test asserts the source-language wording with two fields; the Dutch wording comes from the catalogue and is not asserted.
 - GIVEN a client with a template whose four fields filinq fills
 - WHEN the user opens the letter dialog
 - THEN the preview shows the letter and the line reads "Alle 4 velden ingevuld, niets ontbreekt"
 @e2e exclude covered by LetterControllerTest::testThePreviewReturnsTheFilledFields (phpunit): the preview answers filinq's html, its fields with their label, value, source and filled flag, and complete = true, and makes no letter and saves no ticket. The test mocks filinq; the dialog and the line "Alle 4 velden ingevuld, niets ontbreekt" are not asserted.
 
 #### Scenario: a field stays empty
+@e2e exclude covered by tests/vitest/letterFromTemplate.spec.js 'names the fields that are still empty' (vitest): a field filinq could not fill reads "Not filled in" with its source, and the check line is the "Still empty" one. The names of the empty fields are filled in by the translation call, which the test's mock does not run, so they are not asserted; nor is the Dutch wording.
 - GIVEN a template that prints an appointment the client does not have
 - WHEN the preview is made
 - THEN that field reads "Niet ingevuld" with its source, and the line names it as still empty
