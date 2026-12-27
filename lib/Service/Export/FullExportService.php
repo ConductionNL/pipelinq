@@ -48,7 +48,6 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
-use ZipArchive;
 
 /**
  * Builds the full-export archive and stores it in a user's Files.
@@ -186,7 +185,7 @@ class FullExportService implements FullExportServiceInterface {
 	 */
 	public function writeArchive(string $path, string $exportedAt): array {
 		$job = [
-			'zip'         => self::openArchive(path: $path),
+			'zip'         => (new FullExportAttachedFiles())->openArchive(path: $path),
 			'reader'      => $this->objectFileReader(),
 			'definitions' => ($this->configFiles->loadConfigurationFile()['components']['schemas'] ?? []),
 		];
@@ -197,24 +196,6 @@ class FullExportService implements FullExportServiceInterface {
 
 		return self::finishArchive(job: $job + ['exportedAt' => $exportedAt], entries: $entries);
 	}//end writeArchive()
-
-	/**
-	 * A new, empty archive at the path, overwriting what is there.
-	 *
-	 * @param string $path Where the archive is written.
-	 *
-	 * @return ZipArchive The open archive.
-	 *
-	 * @throws RuntimeException When the archive cannot be created.
-	 */
-	private static function openArchive(string $path): ZipArchive {
-		$zip = new ZipArchive();
-		if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-			throw new RuntimeException('The export archive could not be created.');
-		}
-
-		return $zip;
-	}//end openArchive()
 
 	/**
 	 * Add one schema's attached files, data files and JSON schema to the archive.
@@ -228,7 +209,10 @@ class FullExportService implements FullExportServiceInterface {
 		$rows        = $this->rowsOf(slug: $slug);
 		$attachments = 0;
 		if ($job['reader'] !== null) {
-			$attachments = $this->addAttachedFiles(zip: $job['zip'], schema: ['reader' => $job['reader'], 'slug' => $slug, 'rows' => ($rows ?? [])]);
+			$attachments = (new FullExportAttachedFiles())->addAll(
+				zip: $job['zip'],
+				schema: ['reader' => $job['reader'], 'slug' => $slug, 'rows' => ($rows ?? [])]
+			);
 		}
 
 		$this->addDataFiles(job: $job, schema: ['slug' => $slug, 'rows' => ($rows ?? [])]);
@@ -371,133 +355,6 @@ class FullExportService implements FullExportServiceInterface {
 			return null;
 		}
 	}//end objectFileReader()
-
-	/**
-	 * Copy every object's attached files into the archive under its identifier.
-	 *
-	 * @param ZipArchive                                                           $zip    The archive.
-	 * @param array{reader: object, slug: string, rows: list<array<string, mixed>>} $schema OpenRegister's object file reader, the
-	 *   schema slug (for the error message) and the schema's objects.
-	 *
-	 * @return int The number of files copied.
-	 *
-	 * @throws RuntimeException When an object's files cannot be read.
-	 *
-	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
-	 */
-	private function addAttachedFiles(ZipArchive $zip, array $schema): int {
-		['reader' => $reader, 'slug' => $slug, 'rows' => $rows] = $schema;
-		$count = 0;
-		foreach ($rows as $row) {
-			$objectId = $this->objectIdOf(row: $row);
-			if ($objectId === '') {
-				continue;
-			}
-
-			$count += $this->addObjectFiles(zip: $zip, source: ['reader' => $reader, 'slug' => $slug, 'id' => $objectId]);
-		}
-
-		return $count;
-	}//end addAttachedFiles()
-
-	/**
-	 * Copy one object's attached files into the archive under its identifier.
-	 *
-	 * @param ZipArchive                                      $zip    The archive.
-	 * @param array{reader: object, slug: string, id: string} $source OpenRegister's object file reader, the schema slug
-	 *   (for the error message) and the object's identifier, safe as a directory name.
-	 *
-	 * @return int The number of files copied.
-	 *
-	 * @throws RuntimeException When the object's files cannot be read.
-	 */
-	private function addObjectFiles(ZipArchive $zip, array $source): int {
-		try {
-			return $this->copyObjectFiles(zip: $zip, source: $source);
-		} catch (Throwable $e) {
-			$what = 'The attached files of ' . $source['slug'] . ' object ' . $source['id'];
-			throw new RuntimeException($what . ' could not be read: ' . $e->getMessage(), 0, $e);
-		}
-	}//end addObjectFiles()
-
-	/**
-	 * Copy one object's files into the archive; a file without a usable name is skipped.
-	 *
-	 * @param ZipArchive                                      $zip    The archive.
-	 * @param array{reader: object, slug: string, id: string} $source The file reader and the object's identifier.
-	 *
-	 * @return int The number of files copied.
-	 */
-	private function copyObjectFiles(ZipArchive $zip, array $source): int {
-		$count = 0;
-		foreach ($source['reader']->getObjectFiles(objectUuid: $source['id']) as $file) {
-			$name = $this->archiveFileName(file: $file);
-			if ($name === '') {
-				continue;
-			}
-
-			$zip->addFromString('files/' . $source['id'] . '/' . $name, (string) $file->getContent());
-			$count++;
-		}
-
-		return $count;
-	}//end copyObjectFiles()
-
-	/**
-	 * A file's name without its directories, or '' when that leaves an empty name, `.` or `..`.
-	 *
-	 * @param object $file The attached file.
-	 *
-	 * @return string The name.
-	 */
-	private function archiveFileName(object $file): string {
-		$name = basename(str_replace('\\', '/', (string) $file->getName()));
-		if (in_array($name, ['', '.', '..'], true) === true) {
-			return '';
-		}
-
-		return $name;
-	}//end archiveFileName()
-
-	/**
-	 * An object's identifier as OpenRegister serialises it, safe as a directory name.
-	 *
-	 * @param array<string, mixed> $row The object.
-	 *
-	 * @return string The identifier, or '' when it has none usable.
-	 */
-	private function objectIdOf(array $row): string {
-		$id = $this->rawObjectId(row: $row);
-		if (preg_match('/^[A-Za-z0-9._-]+$/', $id) !== 1 || trim($id, '.') === '') {
-			return '';
-		}
-
-		return $id;
-	}//end objectIdOf()
-
-	/**
-	 * The first scalar identifier an object carries: `@self.id`, then `uuid`, then `id`.
-	 *
-	 * @param array<string, mixed> $row The object.
-	 *
-	 * @return string The identifier as found, or '' when there is none.
-	 */
-	private function rawObjectId(array $row): string {
-		$self = $row['@self'] ?? [];
-		$selfId = null;
-		if (is_array($self) === true) {
-			$selfId = ($self['id'] ?? null);
-		}
-
-		$candidates = [$selfId, ($row['uuid'] ?? null), ($row['id'] ?? null)];
-		foreach ($candidates as $candidate) {
-			if (is_scalar($candidate) === true && (string) $candidate !== '') {
-				return (string) $candidate;
-			}
-		}
-
-		return '';
-	}//end rawObjectId()
 
 	/**
 	 * The archive's file names for a schema, as the manifest lists them.
