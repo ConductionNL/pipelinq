@@ -57,7 +57,6 @@
   entry that a fix has retired.
 -->
 <phpmd-baseline>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/BlastTrackingController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/PortalQuestionController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SetupController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/StaffProfileController.php"/>
