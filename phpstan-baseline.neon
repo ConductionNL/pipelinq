@@ -118,11 +118,6 @@ parameters:
 			path: lib/Controller/SettingsController.php
 
 		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/PosBookkeepingConfigController.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$deferral is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/TicketFirstResponseListener.php
@@ -183,11 +178,6 @@ parameters:
 		# Pre-existing BI-export debt (feat c9713bf0) surfaced by the pre-merge check:strict
 		# gate; untouched by the forecast change. Tracked under issue #496.
 		-
-			message: "#^Comparison operation \"\\>\\=\" between int\\<1, max\\> and 1 is always true\\.$#"
-			count: 1
-			path: lib/Service/Export/CronExpressionHelper.php
-
-		-
 			message: "#^Call to an undefined method OCP\\\\ICache\\:\\:add\\(\\)\\.$#"
 			count: 1
 			path: lib/Service/Export/ExportExecutionService.php
@@ -231,26 +221,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 4
-			path: lib/Controller/MdmAvgWorkflowController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/MdmMergeController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/MdmSyncQueueController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/MdmTrustConfigController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/PosCustomerSettingsController.php
 
@@ -288,11 +258,6 @@ parameters:
 		# 6 pre-existing + 3 from the seed-demo-data action (align-claims-and-first-hour)
 		# + 1 from the skip-demo-data action (the optional demo-data step has to be
 		# satisfiable without seeding, or it covers the app with the setup wizard).
-		-
-			message: "#^Parameter \\#1 \\$data of class OCP\\\\AppFramework\\\\Http\\\\DataResponse constructor expects T of OCP\\\\AppFramework\\\\Http\\\\DataResponseType, array<string, .*> given\\.$#"
-			count: 10
-			path: lib/Controller/SetupController.php
-
 		# ---------------------------------------------------------------------
 		# Added 2026-08-12 (nextcloud-coding-standard migration, PR #809).
 		#
@@ -316,37 +281,8 @@ parameters:
 		# start returning true, which changes what gets deleted. That is a
 		# behavioural change and #809 is a whitespace/brace reformat plus a
 		# toolchain bump. It needs its own PR and its own regression test.
-		-
-			message: "#^Parameter \\$tagIds of method OCP\\\\SystemTag\\\\ISystemTagObjectMapper\\:\\:assignTags\\(\\) expects array\\<int, string\\>\\|string, array\\<int, int\\> given\\.$#"
-			count: 1
-			path: lib/Service/SystemTagCrudService.php
-
-		-
-			message: "#^Parameter \\$tagIds of method OCP\\\\SystemTag\\\\ISystemTagObjectMapper\\:\\:unassignTags\\(\\) expects array\\<int, string\\>\\|string, array\\<int, int\\> given\\.$#"
-			count: 1
-			path: lib/Service/SystemTagCrudService.php
-
-		-
-			message: "#^Call to function in_array\\(\\) with arguments int, array\\<int, string\\> and true will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Service/SystemTagCrudService.php
-
-		-
-			message: "#^Result of && is always false\\.$#"
-			count: 1
-			path: lib/Service/SystemTagCrudService.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between false and true will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Service/SystemTagCrudService.php
-
 		# EmailMatchService: a defensive is_array() on the row returned by
 		# IResult::fetch(). PHPStan calls it redundant only because the narrow
 		# type comes from a PHPDoc ("Because the type is coming from a PHPDoc"),
 		# not from a real signature, so the guard is doing genuine runtime work.
 		# Kept as-is; see https://github.com/ConductionNL/pipelinq/issues/811.
-		-
-			message: "#^Strict comparison using \\=\\=\\= between true and false will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Service/EmailMatchService.php
