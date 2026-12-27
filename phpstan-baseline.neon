@@ -158,11 +158,6 @@ parameters:
 			path: lib/Service/Export/CronExpressionHelper.php
 
 		-
-			message: "#^Call to an undefined method OCP\\\\ICache\\:\\:add\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/Export/ExportExecutionService.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportJobService\\:\\:\\$logger is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/Export/ExportJobService.php
