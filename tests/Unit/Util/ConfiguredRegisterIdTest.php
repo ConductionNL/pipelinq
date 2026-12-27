@@ -22,8 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
-use OCA\Pipelinq\Util\ConfiguredRegisterId;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -33,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * The configured register id is returned; an empty one is logged.
  *
  * @covers \OCA\Pipelinq\Util\ConfiguredRegisterId
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ConfiguredRegisterIdTest extends TestCase {
 
@@ -58,9 +59,9 @@ class ConfiguredRegisterIdTest extends TestCase {
 			/**
 			 * @param IAppConfig      $appConfig The app config.
 			 * @param LoggerInterface $logger    The logger.
-			 * @param RegisterResolverService $registerResolver Finds the configured register.
+			 * @param RegisterResolverServiceInterface $registerResolver The register resolver.
 			 */
-			public function __construct(private IAppConfig $appConfig, private LoggerInterface $logger, private RegisterResolverService $registerResolver) {
+			public function __construct(private IAppConfig $appConfig, private LoggerInterface $logger, private RegisterResolverServiceInterface $registerResolver) {
 			}
 
 			/**

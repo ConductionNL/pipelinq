@@ -1209,9 +1209,6 @@
       <code><![CDATA[public function markNoShow(string $bookingId, string $staffUserId): void {]]></code>
       <code><![CDATA[public function rescheduleBooking(string $bookingId, string $newStartAt): string {]]></code>
     </MissingOverrideAttribute>
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|object]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/BrpCacheService.php">
     <MissingOverrideAttribute>
@@ -3183,9 +3180,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function rebalance(): int {]]></code>
     </MissingOverrideAttribute>
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|object]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/WebForm/FormsQuestionReader.php">
     <MissingOverrideAttribute>
