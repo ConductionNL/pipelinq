@@ -448,10 +448,7 @@ class SetupController extends Controller {
 
 		// Nothing is stored before the seed succeeds: a failed load must leave
 		// the step open for an operator who asked for data and got none.
-		$picked = $this->config(key: self::DATASET_KEY);
-		if ($posted !== null) {
-			$picked = (string)$posted;
-		}
+		$picked = (string)($posted ?? $this->config(key: self::DATASET_KEY));
 
 		// 🔴 NO SILENT DEFAULT. Seeding here because the operator clicked Run
 		// one step early would plant example objects nobody asked for.
@@ -466,7 +463,7 @@ class SetupController extends Controller {
 			return new DataResponse(['success' => true, 'message' => 'No example data was seeded.']);
 		}
 
-		if ($this->exampleSets !== null && $this->exampleSets->isKnown(set: $picked) === true) {
+		if ($this->exampleSets?->isKnown(set: $picked) === true) {
 			return $this->loadExampleSet(set: $picked);
 		}
 
