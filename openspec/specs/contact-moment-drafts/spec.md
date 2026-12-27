@@ -24,6 +24,7 @@ agent's own drafts stay out of every ticket list, count and facet unless the
 agent asks for drafts.
 
 #### Scenario: The tab closes halfway through
+@e2e exclude covered by tests/vitest/contactMomentDraft.spec.js ("writes one draft ticket two seconds after typing stops, then overwrites it" and "offers the draft, restores it, and Save makes that same object definitive", vitest): typing writes one draft ticket, opening the same client offers it, and Restore draft puts the subject and notes back in the form. Closing the tab itself is covered by tests/vitest/contactMomentDraftKeepalive.spec.js (the write is flushed when the tab is hidden); that the offer shows the time of the last change is not asserted by a test yet
 
 - GIVEN a KCC agent has typed a subject and two lines of notes in the quick log on ClientDetail
 - WHEN the browser tab closes
@@ -32,12 +33,14 @@ agent asks for drafts.
 - AND Restore draft puts the subject and notes back in the form
 
 #### Scenario: A colleague cannot see the draft
+@e2e exclude covered by tests/vitest/contactMomentDraft.spec.js ("offers no draft that belongs to a colleague" and "offers only the author's own, newest, unexpired contact moment draft for this client", vitest): a draft owned by another agent is not offered and is not deleted. Making the offer accept any owner fails both tests
 
 - GIVEN agent Sanne has a draft for client Jansen
 - WHEN agent Mehmet opens the quick log on client Jansen
 - THEN no draft is offered to him
 
 #### Scenario: Saving removes the draft
+@e2e exclude covered by tests/vitest/contactMomentDraft.spec.js ("offers the draft, restores it, and Save makes that same object definitive", vitest): Save makes one call to the draft's own owner action, creates no second ticket and deletes nothing, so the saved contact moment keeps the draft's id. That the quick log then offers no draft is not asserted by a test of its own
 
 - GIVEN an agent restored a draft
 - WHEN they press Save
@@ -45,6 +48,7 @@ agent asks for drafts.
 - AND opening the quick log again offers no draft
 
 #### Scenario: A draft is not in the ticket list
+@e2e exclude covered for the schema by ContactMomentDraftTicketTest::testTheTicketSchemaCarriesTheDraftSettings (phpunit): the ticket schema sets draftsListed to false and the seven days, and replaces none of its other keys. That OpenRegister leaves the draft out of a list, a count or a report is its own behaviour and is not asserted here
 
 - GIVEN agent Sanne has a draft for client Jansen
 - WHEN Sanne opens the tickets of client Jansen, the queue or a ticket report
@@ -52,6 +56,7 @@ agent asks for drafts.
 - AND it is listed once it is saved
 
 #### Scenario: A draft that is not complete is not saved
+@e2e exclude covered by tests/vitest/contactMomentDraft.spec.js ("shows what OpenRegister found when the draft is not complete, and keeps the draft" and "turns a refusal into one sentence with what was found", vitest) and by ContactMomentDraftTicketTest::testTheAutosavedDraftFitsTheTicketSchema and ::testADraftWithAWrongValueIsRefused (phpunit): a refused Save shows what was found and keeps the form and the draft
 
 - GIVEN a draft that holds a value the ticket schema refuses
 - WHEN the agent presses Save
