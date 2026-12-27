@@ -191,7 +191,7 @@ class UnifyClientContactIdentity implements IRepairStep {
 	 *
 	 * @return null Always null, so a caller can return it as "skip".
 	 */
-	private static function skipped(IOutput $output, string $reason): ?array {
+	private static function skipped(IOutput $output, string $reason): null {
 		$output->warning($reason . ' — skipping client/contact identity unification.');
 		return null;
 	}//end migrationTarget()
