@@ -10,6 +10,7 @@ The content hub. An article is a piece of writing the tenant owns: a markdown bo
 pipelinq SHALL NOT store marketing articles. Where pipelinq needs an article (an `{{articles}}` block in a campaign template, a social post, a campaign page) it SHALL hold the id of an article in portaliq's `article` schema and read it from the `portaliq` register through OpenRegister. It SHALL check that the app `portaliq` is installed before reading. When portaliq is absent, the block SHALL render nothing and the send SHALL go ahead.
 
 #### Scenario: A template renders a portaliq article
+@e2e exclude covered by tests/Unit/Service/ArticleServiceTest.php::testArticlesAreReadFromPortaliqInTheNamedOrder and ::testHtmlBlockRendersTitleSummaryAndHero and tests/Unit/Controller/TemplateControllerPreviewTest.php::testPreviewExpandsBothBodies (phpunit): the template's articles are read from portaliq's article schema in the order named, the `{{articles}}` marker is replaced by each article's title and summary in the HTML and text bodies, and the preview answer carries both expanded bodies with the articles' titles and summaries. The preview screen itself is not driven.
 
 - **GIVEN** a published article in portaliq, and a campaign template whose `articleIds` names it and whose body carries `{{articles}}`
 - **WHEN** a marketer previews a blast built on that template
