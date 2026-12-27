@@ -248,7 +248,7 @@ class ReceiptScenarioTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/pos-receipt-engine/spec.md#requirement-req-pre-006-print-respects-layout-width
+	 * @spec openspec/specs/pos-receipt-engine/spec.md#requirement-req-pre-006-escpos-printer-protocol-support-mvp
 	 */
 	public function testALongDescriptionWrapsWithinTheLayoutWidth(): void {
 		$sale = $this->sale(total: 75.0, tax: 13.02);
