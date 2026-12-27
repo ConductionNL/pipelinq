@@ -60,7 +60,6 @@ Request management handles the intake and tracking of requests (verzoeken) — s
 The system MUST support creating, reading, updating, and deleting request records. Each request MUST have a `title`. The `status` MUST default to `new` when not explicitly provided. The `channel` field MUST be added to the OpenRegister schema to support persistence.
 
 #### Scenario: Create a minimal request
-@e2e exclude covered in part by tests/vitest/requestFormBoardLayout.spec.js 'offers the four kinds of ticket and starts on a request, handled by the person filling it in' and 'sends the kind and the handler, and leaves an empty handler out' (vitest): a new ticket form starts on a request and saves with just a subject. Not asserted: the `schema:Demand` type, the `new` status, the `requestedAt` stamp and the `normal` priority on the stored object
 - **WHEN** a user submits a new request with title "Aanvraag omgevingsvergunning"
 - **THEN** the system MUST create an OpenRegister object with `@type` set to `schema:Demand`
 - **THEN** the `status` MUST be set to `new`
@@ -74,13 +73,13 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** the request MUST appear in the client's detail view under "Requests"
 
 #### Scenario: Create a request with all optional fields
-@e2e exclude no test asserts this yet: tests/vitest/requestFormBoardLayout.spec.js checks the form's fields and what a save sends, but no test stores a request with description, priority, category and channel and reads them back from the API
+@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestWithAllOptionalFieldsIsStoredWithEveryField (phpunit): a request with title, description, priority, category and channel is valid against the ticket schema as it ships. Not asserted: storing the request in OpenRegister and reading each field back from the API
 - **WHEN** user creates a request with title "Website redesign inquiry", description "Client wants a full redesign", priority `high`, category "IT Services", and channel "email"
 - **THEN** the system MUST store all provided fields on the OpenRegister object including channel
 - **THEN** all fields MUST be retrievable via the API
 
 #### Scenario: Validation - title is required
-@e2e exclude covered in part by tests/vitest/requestFormBoardLayout.spec.js 'does not call the subject missing before anyone typed in it' (vitest): after the subject is emptied the field is in error with the text "Title is required". Not asserted: that the creation is refused by the server when the title is missing
+@e2e exclude covered by RequestTicketSchemaValidationTest::testARequestWithoutATitleIsRefusedNamingTheTitle (phpunit): a request without a title is refused and the refusal names the title; tests/vitest/requestFormBoardLayout.spec.js 'does not call the subject missing before anyone typed in it' (vitest) shows the form's "Title is required" message
 - **WHEN** user submits a request without a `title` (empty string or missing)
 - **THEN** the system MUST reject the creation with a validation error
 - **THEN** the error message MUST indicate that `title` is required
