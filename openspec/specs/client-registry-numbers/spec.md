@@ -58,6 +58,7 @@ fill only empty fields, SHALL skip a client without a KvK number and say why,
 and SHALL be undoable from the Bulk changes page.
 
 #### Scenario: Twenty clients get their missing addresses
+@e2e exclude covered by FillFromKvkActionTest::testTwentyClientsEightWithoutAnAddressGetTheirAddress (phpunit, the action the Bulk changes dialog runs): of twenty organisations with KvK numbers, the eight without an address are applied and written with the KvK place and the twelve that already hold the values are skipped as "already has these values", so the preview's eight to change and twelve unchanged follow; writing a filled client too fails it. The dialog's own counts and the client page after Confirm are drawn by OpenRegister's Bulk changes page and stay a browser concern.
 
 - GIVEN twenty selected organisations with KvK numbers, eight of them without an address
 - WHEN a user chooses Fill in from KvK and presses Preview

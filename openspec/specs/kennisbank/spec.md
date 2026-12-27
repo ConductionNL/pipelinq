@@ -70,6 +70,7 @@ pipelinq SHALL NOT offer an article list, an article editor, a category tree, ar
 
 #### Scenario: No knowledge base entry in the menu
 
+@e2e exclude covered by tests/vitest/noKnowledgeBaseMenuEntry.spec.js (vitest): no menu entry, page or route of the bundled manifest and its fragments, and no server route in appinfo/routes.php, names the knowledge base, and the xwiki-knowledge dashboard widget stays mounted; adding any of them, or dropping the widget, fails it.
 
 - **GIVEN** the pipelinq menu
 - **WHEN** a user looks for the knowledge base
