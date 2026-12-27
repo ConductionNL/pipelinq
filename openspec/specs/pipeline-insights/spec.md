@@ -65,7 +65,6 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 - THEN the lead row MUST show a "Stale" badge inline with the title
 
 #### Scenario: Non-stale items show no badge
-@e2e exclude covered by tests/vitest/pipelineBoardMoreLogic.spec.js 'marks a lead stale after 14 days but never a request, and labels and classes its age' (vitest): a lead changed 13 days ago is not stale
 - GIVEN a lead was modified less than 14 days ago
 - THEN no stale indicator MUST be shown
 
@@ -121,7 +120,6 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
 Overdue items MUST be visually prominent across all views.
 
 #### Scenario: Overdue card styling on kanban board
-@e2e exclude no test asserts this yet: tests/vitest/pipelineBoardLogic.spec.js 'flags an overdue item and formats dates' checks the board's overdue rule, but no test mounts a card and checks the `pipeline-card--overdue` and `card-date--overdue` classes. The card reads the ticket date as `occurredAt`, not `requestedAt`
 - GIVEN a lead's `expectedCloseDate` has passed, or a request's `requestedAt` is more than 30 days ago
 - WHEN the item is displayed on the kanban board
 - THEN the card MUST have a red left border (via `pipeline-card--overdue` class)
