@@ -1014,6 +1014,9 @@
                 ]
             },
             {
+                "config": "register"
+            },
+            {
                 "config": "task_schema"
             },
             {
@@ -1025,6 +1028,9 @@
             },
             {
                 "config": "task_expiry.escalation_threshold_seconds"
+            },
+            {
+                "config": "register"
             },
             {
                 "config": "task_schema"

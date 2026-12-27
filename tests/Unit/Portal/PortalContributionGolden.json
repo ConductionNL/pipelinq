@@ -1195,6 +1195,7 @@
                     {
                         "id": "details",
                         "title": "Soort en details",
+                        "nextLabel": "Verder naar bijlagen",
                         "fields": [
                             "requestType",
                             "environment",
@@ -1221,7 +1222,11 @@
                         "title": "Verstuur",
                         "review": true
                     }
-                ]
+                ],
+                "draft": {
+                    "retentionDays": 30
+                },
+                "draftLabel": "Bewaar als concept"
             },
             {
                 "id": "replyToRequest",
