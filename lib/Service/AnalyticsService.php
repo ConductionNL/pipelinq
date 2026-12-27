@@ -565,7 +565,15 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$buckets[$key] = ($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $series['metric']);
+			$amount = self::leadAmount(lead: $lead, metric: $series['metric']);
+			$current = ($buckets[$key] ?? 0);
+			// Whole counts stay integers; a value sum is a float.
+			if (is_int(value: $current) === true && is_int(value: $amount) === true) {
+				$buckets[$key] = ($current + $amount);
+				continue;
+			}
+
+			$buckets[$key] = ((float)$current + (float)$amount);
 		}
 
 		return $buckets;
