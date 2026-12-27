@@ -49,6 +49,7 @@ things. They SHALL be named so, and each SHALL describe itself relative to the
 other.
 
 #### Scenario: Neither reads as "payment methods" twice
+@e2e exclude covered in part by tests/vitest/paymentSectionNames.spec.js (vitest): the PSP section is named "Payment providers (PSP)" (nl "Betaalproviders (PSP)") and the till's section "Payment methods at the till" (nl "Betaalwijzen aan de kassa"), each with its own description, and neither is labelled "Betalingsmethoden" or "POS betaalmethoden"; renaming either back to the old label fails it. The spec still calls the second section "POS tender types", which is the English name it had before the rename; the scenario's wording needs updating. Seeing the sections on a rendered admin page stays a browser concern.
 
 - **WHEN** an administrator opens the admin page
 - **THEN** one section is "Payment providers (PSP)" and another is "POS tender
