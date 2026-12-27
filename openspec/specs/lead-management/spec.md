@@ -1340,7 +1340,7 @@ NOT implemented:
 ### Specificity Assessment
 - The spec is highly detailed with 57+ base scenarios plus ADDED requirements covering lead capture, scoring, conversion, assignment rules, deduplication, tagging, nurturing, reporting, and line items.
 - **Mostly implementable as-is** -- MVP requirements are largely complete. Remaining work is V1/Enterprise features and polish.
-- **Gap**: The spec uses `assignee` as the field name but the implementation uses `assignee`. This naming discrepancy should be resolved.
+- **Resolved**: the spec used `assignedTo` as the field name while the lead schema has `assignee`; the spec now says `assignee`.
 - **Gap**: The spec says leads should be placed on the "first non-closed stage" of the default pipeline on creation, but this default assignment logic may not be implemented in the frontend form.
 - **Gap**: The spec references `currency` as a separate field (ISO 4217), but the schema does not include a `currency` property -- EUR is assumed/hardcoded in the UI.
 - **Open question**: Should lead validation happen in a Pipelinq validation service or rely entirely on OpenRegister's JSON Schema validation?
