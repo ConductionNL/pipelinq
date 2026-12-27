@@ -305,6 +305,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 ---
 
 #### Scenario: Deleting a pipeline that holds items is refused
+@e2e exclude no test can prove this: the code does the opposite. `PipelineManager.vue` counts the items on the pipeline, shows the confirmation with a warning that they are removed from it, and deletes it on confirm, as the scenario "Delete a pipeline" above says. Nothing refuses a delete because the pipeline holds items. The two scenarios contradict each other; which one is right is an open question on ConductionNL/pipelinq#6223
 - GIVEN pipeline Verkoop holds 18 leads
 - WHEN the admin deletes it
 - THEN the deletion is refused with "Verplaats ze eerst naar een andere pijplijn, daarna kun je deze verwijderen" (board pipelinq/PqPipelines)
