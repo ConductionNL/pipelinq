@@ -62,6 +62,7 @@ A post SHALL reach `scheduled` only after a person has approved it, and the appr
 
 #### Scenario: An approval records the person who gave it
 
+@e2e exclude covered by SocialPostServiceTest::testAnApprovalIsStampedFromTheSessionNotTheBody (phpunit): approving as marieke leaves the post scheduled with one approval whose userId is marieke and decision approved; the service takes no approver from the request, so there is nothing in the body to claim another name.
 - **GIVEN** a post waiting for approval
 - **WHEN** `marieke` approves it, with a body claiming somebody else approved it
 - **THEN** the recorded approval SHALL name `marieke`
@@ -102,6 +103,7 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 
 #### Scenario: A dead grant asks for a reconnect instead of retrying
 
+@e2e exclude covered by SocialPostServiceTest::testARelinkNeededPublicationDoesNotRetry (phpunit): a refused publication with code relink_needed is recorded with that failureCode, the account becomes relink_needed, and a retry answers an error with the attempt count still 1. That the owner is notified is not asserted by this test; NotifierSubjectGoldenTest covers only the wording of the notification.
 - **GIVEN** an approved post naming an account whose grant the network has revoked
 - **WHEN** the publishing job runs
 - **THEN** the publication SHALL be `failed` with failure code `relink_needed`
@@ -173,6 +175,7 @@ Every network SHALL have an adapter that shapes the request its own API document
 
 #### Scenario: Each adapter builds the request its network documents
 
+@e2e exclude covered by SocialAdapterRequestShapeTest (phpunit): one test per network asserts its documented method and path, and testNoAdapterNamesAHostOrAnAuthorizationHeader asserts that none names a host or sets an authorization header.
 - **WHEN** a post is shaped for each of the seven networks
 - **THEN** each adapter SHALL produce the method and path that network's API documents
 - **AND** none of them SHALL set a host or an authorization header
