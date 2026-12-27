@@ -28,8 +28,6 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
@@ -38,6 +36,7 @@ use OCA\Pipelinq\Service\Support\ConfiguredSchemaCount;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -545,7 +544,7 @@ class RedemptionService implements RedemptionServiceInterface {
 
 		try {
 			$this->getObjectService()->deleteObject(
-				new ObjectDeletion(uuid: $redemptionId, target: new ObjectFindTarget(register: $register, schema: $schema))
+				(new RegisterOptions(register: $register))->deletion(uuid: $redemptionId, schema: $schema)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
