@@ -286,7 +286,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 
 		$scope = ['register' => $register, 'schema' => $schema];
 
-		return $this->rewritePages(hash: $oldHash, target: ['bsnHash' => $newHash] + $scope, scope: $scope);
+		return $this->rewritePages(hash: $oldHash, target: ['bsnHash' => $newHash] + $scope);
 	}//end pseudonymiseRecords()
 
 	/**
@@ -294,13 +294,13 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @param string                $hash   The bsnHash the records carry now.
 	 * @param array<string, string> $target The pseudonym hash (`bsnHash`), the register id and the schema id.
-	 * @param array<string, string> $scope  The register id and the audit record schema id.
 	 *
 	 * @return int Number of records saved.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
-	private function rewritePages(string $hash, array $target, array $scope): int {
+	private function rewritePages(string $hash, array $target): int {
+		$scope = ['register' => $target['register'], 'schema' => $target['schema']];
 		$count = 0;
 		do {
 			$records = $this->recordsWithHash(hash: $hash, scope: $scope);
