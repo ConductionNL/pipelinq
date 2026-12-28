@@ -21,7 +21,6 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\BackgroundJob\CallbackOverdueJob;
-use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -48,13 +47,6 @@ class CallbackOverdueJobTest extends TestCase {
 	private IAppConfig $appConfig;
 
 	/**
-	 * Mock notification service.
-	 *
-	 * @var NotificationService&MockObject
-	 */
-	private NotificationService $notificationService;
-
-	/**
 	 * Mock logger.
 	 *
 	 * @var LoggerInterface&MockObject
@@ -69,7 +61,6 @@ class CallbackOverdueJobTest extends TestCase {
 	protected function setUp(): void {
 		$this->timeFactory = $this->createMock(ITimeFactory::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->notificationService = $this->createMock(NotificationService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->timeFactory->method('getTime')->willReturn(time());
@@ -107,8 +98,7 @@ class CallbackOverdueJobTest extends TestCase {
 			[Application::APP_ID, 'register', '', ''],
 			[Application::APP_ID, 'task_schema', '', ''],
 		]);
-
-		$this->notificationService->expects($this->never())->method($this->anything());
+		$this->logger->expects($this->never())->method('info');
 
 		$job = $this->buildJob();
 		$ref = new \ReflectionMethod($job, 'run');
@@ -126,8 +116,7 @@ class CallbackOverdueJobTest extends TestCase {
 			[Application::APP_ID, 'register', '', 'register-uuid'],
 			[Application::APP_ID, 'task_schema', '', ''],
 		]);
-
-		$this->notificationService->expects($this->never())->method($this->anything());
+		$this->logger->expects($this->never())->method('info');
 
 		$job = $this->buildJob();
 		$ref = new \ReflectionMethod($job, 'run');

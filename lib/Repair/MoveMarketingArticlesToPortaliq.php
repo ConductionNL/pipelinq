@@ -64,6 +64,7 @@ class MoveMarketingArticlesToPortaliq implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move pipelinq marketing articles into portaliq (marketing-articles-move-to-portaliq)';
 	}//end getName()
@@ -77,6 +78,7 @@ class MoveMarketingArticlesToPortaliq implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$counts = $this->move->run();

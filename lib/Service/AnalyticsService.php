@@ -289,6 +289,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 * @spec openspec/specs/report-periods-and-delivery/spec.md#REQ-RPD-001
 	 */
+	#[\Override]
 	public function getOverview(string $period = self::DEFAULT_PERIOD): array {
 		if (in_array($period, self::ALLOWED_OVERVIEW_PERIODS, true) === false) {
 			throw new InvalidArgumentException(message: 'Invalid period');
@@ -502,6 +503,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
+	#[\Override]
 	public function getTrends(string $metric, string $period = self::DEFAULT_PERIOD): array {
 		if (in_array($metric, self::ALLOWED_TREND_METRICS, true) === false) {
 			throw new InvalidArgumentException(message: 'Unsupported metric');
@@ -565,7 +567,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$buckets[$key] = ($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $series['metric']);
+			$buckets[$key] = (float)($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $series['metric']);
 		}
 
 		return $buckets;
@@ -577,11 +579,11 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @param array<string, mixed> $lead   The lead row.
 	 * @param string               $metric `leads` counts, any other metric sums the lead value.
 	 *
-	 * @return int|float The amount.
+	 * @return float The amount.
 	 */
-	private static function leadAmount(array $lead, string $metric): int|float {
+	private static function leadAmount(array $lead, string $metric): float {
 		if ($metric === 'leads') {
-			return 1;
+			return 1.0;
 		}
 
 		return (float)($lead['value'] ?? 0);
@@ -628,7 +630,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$counts = [];
 		foreach ($requests as $request) {
 			$timestamp = $this->extractTimestamp(row: $request, fields: ['occurredAt', 'createdAt']);
-			if (self::isBetween(timestamp: $timestamp, start: $startTs, end: $nowTs) === false) {
+			if (self::isBetween(timestamp: $timestamp, window: [$startTs, $nowTs]) === false) {
 				continue;
 			}
 
@@ -648,14 +650,13 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	/**
 	 * Whether a timestamp is known and falls within a window, both ends included.
 	 *
-	 * @param int|null $timestamp The moment, or null when unknown.
-	 * @param int      $start     The window's start.
-	 * @param int      $end       The window's end.
+	 * @param int|null           $timestamp The moment, or null when unknown.
+	 * @param array{0: int, 1: int} $window    The window's start and end timestamps.
 	 *
 	 * @return bool True when it falls within the window.
 	 */
-	private static function isBetween(?int $timestamp, int $start, int $end): bool {
-		return $timestamp !== null && $timestamp >= $start && $timestamp <= $end;
+	private static function isBetween(?int $timestamp, array $window): bool {
+		return $timestamp !== null && $timestamp >= $window[0] && $timestamp <= $window[1];
 	}//end isBetween()
 
 	/**
@@ -697,6 +698,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
+	#[\Override]
 	public function getFunnels(): array {
 		$leads = $this->findObjects(schemaKey: 'lead_schema');
 		$requests = $this->findTickets(ticketType: TicketService::TYPE_REQUEST);
@@ -792,6 +794,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 */
+	#[\Override]
 	public function getCommercialOverview(string $period = self::DEFAULT_PERIOD, array $leadFilter = []): array {
 		if (in_array($period, self::ALLOWED_OVERVIEW_PERIODS, true) === false) {
 			throw new InvalidArgumentException(message: 'Invalid period');
