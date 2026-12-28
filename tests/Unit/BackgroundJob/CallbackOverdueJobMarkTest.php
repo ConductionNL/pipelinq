@@ -37,6 +37,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\BackgroundJob\CallbackOverdueJob
  * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses   \OCA\Pipelinq\BackgroundJob\OverdueCallbackFinder
  */
 class CallbackOverdueJobMarkTest extends TestCase {
 
