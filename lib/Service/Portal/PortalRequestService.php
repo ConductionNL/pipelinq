@@ -617,7 +617,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 					'fileTooLarge',
 					sprintf(
 						'Bestand mag maximaal 25 MB zijn. Dit bestand is %d MB.',
-						(int)ceil($size / 1024 / 1024)
+						(int)ceil((float)$size / 1024.0 / 1024.0)
 					)
 				);
 			}
