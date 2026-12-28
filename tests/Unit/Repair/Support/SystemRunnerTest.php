@@ -49,17 +49,34 @@ class SystemRunnerTest extends TestCase {
 			}
 		};
 
+		$ran = [];
 		$plain = new \stdClass();
-		$this->assertSame('direct', $host->call('execAsSystem', $plain, static fn (): string => 'direct'));
+		$host->call('execAsSystem', $plain, static function () use (&$ran): void {
+			$ran[] = 'direct';
+		});
+		$this->assertSame(expected: ['direct'], actual: $ran);
+
 		$system = new class {
 			/**
-			 * @param callable $operation The operation.
-			 * @return string
+			 * The callers seen through runAsSystem.
+			 *
+			 * @var array<int, string>
 			 */
-			public function runAsSystem(callable $operation): string {
-				return 'system:'.$operation();
+			public array $seen = [];
+
+			/**
+			 * @param callable $operation The operation.
+			 * @return void
+			 */
+			public function runAsSystem(callable $operation): void {
+				$this->seen[] = 'system';
+				$operation();
 			}
 		};
-		$this->assertSame('system:op', $host->call('execAsSystem', $system, static fn (): string => 'op'));
+		$host->call('execAsSystem', $system, static function () use (&$ran): void {
+			$ran[] = 'op';
+		});
+		$this->assertSame(expected: ['system'], actual: $system->seen);
+		$this->assertSame(expected: ['direct', 'op'], actual: $ran);
 	}//end testBehaviour()
 }//end class
