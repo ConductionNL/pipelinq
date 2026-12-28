@@ -19,7 +19,7 @@ use OCA\Pipelinq\Service\EmailLeaf;
 use OCA\Pipelinq\Service\FetchedMailMessage;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCA\Pipelinq\Service\MessageLinkRun;
-use OCA\Pipelinq\Service\PosTransactionTable;
+use OCA\Pipelinq\Service\RegisterSchema;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\ContactMomentCases
  * @covers \OCA\Pipelinq\Service\EmailLeaf
  * @covers \OCA\Pipelinq\Service\MessageLinkRun
- * @covers \OCA\Pipelinq\Service\PosTransactionTable
+ * @covers \OCA\Pipelinq\Service\RegisterSchema
  */
 class MailAndLookupCarriersTest extends TestCase {
 	/**
@@ -53,12 +53,12 @@ class MailAndLookupCarriersTest extends TestCase {
 	}
 
 	/**
-	 * The point-of-sale table is named by its register and schema.
+	 * A register and schema pair names both (it replaced the point-of-sale table value object).
 	 *
 	 * @return void
 	 */
-	public function testPosTransactionTableNamesRegisterAndSchema(): void {
-		$table = new PosTransactionTable(register: 'pos', schema: 'transaction');
+	public function testRegisterSchemaNamesRegisterAndSchema(): void {
+		$table = new RegisterSchema(register: 'pos', schema: 'transaction');
 
 		$this->assertSame(expected: 'pos', actual: $table->register);
 		$this->assertSame(expected: 'transaction', actual: $table->schema);

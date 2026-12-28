@@ -158,7 +158,10 @@ class TicketStampDeferredWorkTest extends TestCase {
 			 * @param ObjectService   $objectService The object service.
 			 * @param LoggerInterface $logger        The logger.
 			 */
+			private object $registerResolver;
+
 			public function __construct(private IAppConfig $appConfig, private ObjectService $objectService, private LoggerInterface $logger) {
+				$this->registerResolver = new ConfigRegisterResolver(appConfig: $appConfig);
 			}
 		};
 	}//end satisfaction()
@@ -182,7 +185,10 @@ class TicketStampDeferredWorkTest extends TestCase {
 			 * @param ObjectService   $objectService The object service.
 			 * @param LoggerInterface $logger        The logger.
 			 */
+			private object $registerResolver;
+
 			public function __construct(private IAppConfig $appConfig, private ObjectService $objectService, private LoggerInterface $logger) {
+				$this->registerResolver = new ConfigRegisterResolver(appConfig: $appConfig);
 			}
 		};
 	}//end firstResponse()

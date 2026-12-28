@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\BackgroundJob\ConfiguredSchemaRows;
+use OCA\Pipelinq\Tests\Unit\Service\Support\ConfigRegisterResolver;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -49,7 +50,7 @@ class ConfiguredSchemaRowsTest extends TestCase {
 			static fn (string $app, string $key, string $default): string => $values[$key] ?? $default
 		);
 
-		return new ConfiguredSchemaRows($objects, $config);
+		return new ConfiguredSchemaRows($objects, $config, new ConfigRegisterResolver(appConfig: $config));
 	}//end subject()
 
 	/**
