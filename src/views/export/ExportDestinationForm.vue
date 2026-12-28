@@ -109,6 +109,20 @@ const TYPES = [
 ]
 const COMPRESSIONS = ['none', 'gzip', 'snappy', 'zstd']
 
+/**
+ * The fields of a destination that is not saved yet.
+ */
+const NEW_DESTINATION = Object.freeze({
+	name: '',
+	type: 's3',
+	connectorSourceId: '',
+	pathTemplate: '',
+	compression: 'none',
+	namingConvention: '',
+	encryptionEnabled: false,
+	ownSystem: false,
+})
+
 export default {
 	name: 'ExportDestinationForm',
 	components: {
@@ -140,16 +154,7 @@ export default {
 		return {
 			loading: false,
 			busy: false,
-			model: {
-				name: '',
-				type: 's3',
-				connectorSourceId: '',
-				pathTemplate: '',
-				compression: 'none',
-				namingConvention: '',
-				encryptionEnabled: false,
-				ownSystem: false,
-			},
+			model: { ...NEW_DESTINATION },
 		}
 	},
 

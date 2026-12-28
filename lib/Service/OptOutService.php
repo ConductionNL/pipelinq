@@ -224,29 +224,9 @@ class OptOutService implements OptOutServiceInterface {
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
 	 */
 	public function restrictionsForHash(string $bsnHash): array {
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'optOutVlag_schema', '');
-		if ($bsnHash === '' || $schema === '') {
-			return [];
-		}
-
-		try {
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'bsnHash' => $bsnHash,
-						'register' => $this->resolvedRegisterId(),
-						'schema' => $schema,
-					],
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->error('OptOut restriction lookup failed', ['error' => $e->getMessage()]);
-			throw new RuntimeException('The opt-out flags could not be read.', 0, $e);
-		}
-
 		$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		$restrictions = [];
-		foreach (($results ?? []) as $object) {
+		foreach ($this->flagsForHash(bsnHash: $bsnHash) as $object) {
 			$arr = $this->toArray(value: $object);
 			if ($this->isActive(arr: $arr, today: $today) === true) {
 				$restrictions = [...$restrictions, ...array_map('strval', (array) ($arr['limited'] ?? []))];
@@ -255,6 +235,30 @@ class OptOutService implements OptOutServiceInterface {
 
 		return array_values(array_unique($restrictions));
 	}//end restrictionsForHash()
+
+	/**
+	 * The stored opt-out flags for a BSN hash; none for an empty hash or an unconfigured schema.
+	 *
+	 * @param string $bsnHash The SHA-256 hash of the BSN.
+	 *
+	 * @return iterable<mixed> The flags.
+	 *
+	 * @throws RuntimeException When the flags cannot be read.
+	 */
+	private function flagsForHash(string $bsnHash): iterable {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'optOutVlag_schema', '');
+		if ($bsnHash === '' || $schema === '') {
+			return [];
+		}
+
+		$filters = ['bsnHash' => $bsnHash, 'register' => $this->resolvedRegisterId(), 'schema' => $schema];
+		try {
+			return ($this->getObjectService()->findAll(config: ['filters' => $filters]) ?? []);
+		} catch (Throwable $e) {
+			$this->logger->error('OptOut restriction lookup failed', ['error' => $e->getMessage()]);
+			throw new RuntimeException('The opt-out flags could not be read.', 0, $e);
+		}
+	}//end flagsForHash()
 
 	/**
 	 * Returns true when the opt-out is active today (ingangsdatum <= today <= einddatum-or-null).

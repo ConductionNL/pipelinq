@@ -85,6 +85,11 @@ class ThirdPartyTransferGuard {
 	public const SINK_BI_EXPORT = 'bi-export';
 
 	/**
+	 * The subject of the audit entry when the check itself failed.
+	 */
+	private const UNRESOLVED = 'unresolved';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig               $appConfig     App config.
@@ -114,17 +119,7 @@ class ThirdPartyTransferGuard {
 	 */
 	public function mayTransfer(array $contact, string $sink): bool {
 		$contactId = (string) ($contact['@self']['id'] ?? $contact['id'] ?? '');
-		try {
-			$shieldedHash = $this->shieldedHash(contactId: $contactId);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Third-party transfer refused: opt-out check failed',
-				['contactId' => $contactId, 'sink' => $sink, 'error' => $e->getMessage()]
-			);
-			$this->recordRefusal(bsnHash: 'unresolved', sink: $sink);
-			return false;
-		}
-
+		$shieldedHash = $this->checkedShieldedHash(contactId: $contactId, sink: $sink);
 		if ($shieldedHash === null) {
 			return true;
 		}
@@ -154,6 +149,27 @@ class ThirdPartyTransferGuard {
 	}//end transferable()
 
 	/**
+	 * The shielding hash, null when the contact is not shielded, or `unresolved`
+	 * when the check itself failed (the contact is then refused too).
+	 *
+	 * @param string $contactId The contact UUID.
+	 * @param string $sink      The sink asked for, for the log line.
+	 *
+	 * @return string|null The hash that refuses the transfer, or null.
+	 */
+	private function checkedShieldedHash(string $contactId, string $sink): ?string {
+		try {
+			return $this->shieldedHash(contactId: $contactId);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Third-party transfer refused: opt-out check failed',
+				['contactId' => $contactId, 'sink' => $sink, 'error' => $e->getMessage()]
+			);
+			return self::UNRESOLVED;
+		}
+	}//end checkedShieldedHash()
+
+	/**
 	 * The BSN hash of a linked person whose opt-out shields the contact, or null.
 	 *
 	 * @param string $contactId The contact UUID.
@@ -180,23 +196,8 @@ class ThirdPartyTransferGuard {
 	 * @return list<string> The hashes.
 	 */
 	private function linkedHashes(string $contactId): array {
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'brpPersoon_schema', '');
-		if ($contactId === '' || $schema === '') {
-			return [];
-		}
-
-		$persons = $this->getObjectService()->findAll(
-			config: [
-				'filters' => [
-					'gekoppeldContact' => $contactId,
-					'register' => $this->resolvedRegisterId(),
-					'schema' => $schema,
-				],
-			]
-		);
-
 		$hashes = [];
-		foreach (($persons ?? []) as $person) {
+		foreach ($this->linkedPersons(contactId: $contactId) as $person) {
 			$hash = (string) ($this->toArray(value: $person)['bsnHash'] ?? '');
 			if ($hash !== '') {
 				$hashes[] = $hash;
@@ -205,6 +206,23 @@ class ThirdPartyTransferGuard {
 
 		return array_values(array_unique($hashes));
 	}//end linkedHashes()
+
+	/**
+	 * The BRP persons linked to a contact (`gekoppeldContact`).
+	 *
+	 * @param string $contactId The contact UUID.
+	 *
+	 * @return iterable<mixed> The stored persons; none when the contact or the schema is unknown.
+	 */
+	private function linkedPersons(string $contactId): iterable {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'brpPersoon_schema', '');
+		if ($contactId === '' || $schema === '') {
+			return [];
+		}
+
+		$filters = ['gekoppeldContact' => $contactId, 'register' => $this->resolvedRegisterId(), 'schema' => $schema];
+		return ($this->getObjectService()->findAll(config: ['filters' => $filters]) ?? []);
+	}//end linkedPersons()
 
 	/**
 	 * Write the audit entry of a refused transfer.
