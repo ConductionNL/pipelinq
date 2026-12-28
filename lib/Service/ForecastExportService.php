@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\Contracts\ForecastExportServiceInterface;
 use OCA\Pipelinq\Service\Support\FindAllAsArrays;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
  *   scenario to admin-settings, which never grew one
  */
 class ForecastExportService implements ForecastExportServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use FindAllAsArrays;
@@ -391,7 +393,7 @@ class ForecastExportService implements ForecastExportServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function scopedFilters(string $schemaKey, array $filters): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return null;

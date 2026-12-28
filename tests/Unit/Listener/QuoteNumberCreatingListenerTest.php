@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\QuoteNumberSequence;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A new quote is stored with its OFF number.
@@ -113,9 +114,8 @@ class QuoteNumberCreatingListenerTest extends TestCase {
 	 * @param bool                 $allocates Whether the sequence hands out a number.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider untouched
 	 */
+	#[DataProvider('untouched')]
 	public function testOthersAreLeftAlone(string $schema, array $data, bool $allocates): void {
 		$event = $this->creating(schema: $schema, data: $data);
 

@@ -42,6 +42,7 @@ use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Fake OR ObjectService for the payment coverage tests.
@@ -202,6 +203,7 @@ class PayCovWebhooks {
  * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Service\Payment\PosTransactionStore
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosPaymentServiceCoverageTest extends TestCase {
 
@@ -368,9 +370,8 @@ class PosPaymentServiceCoverageTest extends TestCase {
 	 * @param class-string $class The expected adapter class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider providerProvider
 	 */
+	#[DataProvider('providerProvider')]
 	public function testGetPaymentProviderBuildsTheAdapter(string $name, string $class): void {
 		$this->config['payment_provider.' . $name . '.credentialId'] = 'cred-1';
 		$this->config['payment_provider.' . $name . '.webhookSecret'] = 'ENC';
@@ -610,9 +611,8 @@ class PosPaymentServiceCoverageTest extends TestCase {
 	 * @param bool $noStorage Whether the ObjectService is unavailable.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider loadFailureProvider
 	 */
+	#[DataProvider('loadFailureProvider')]
 	public function testLoadFailuresAreNotFound(string $id, mixed $found, bool $noStorage): void {
 		$this->objects->found = $found;
 		if ($noStorage === true) {

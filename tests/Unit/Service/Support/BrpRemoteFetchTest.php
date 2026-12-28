@@ -34,6 +34,13 @@ use PHPUnit\Framework\TestCase;
  * Fetching a person from the cache or the BRP and shaping the answer.
  *
  * @covers \OCA\Pipelinq\Service\Support\BrpRemoteFetch
+ * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupReason
+ * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
+ * @uses   \OCA\Pipelinq\Service\BsnValidationService
+ * @uses   \OCA\Pipelinq\Service\HaalCentraalException
+ * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupLinks
+ * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupQuery
+ * @uses   \OCA\Pipelinq\Service\PersonLookup\PersonFetch
  */
 class BrpRemoteFetchTest extends TestCase {
 

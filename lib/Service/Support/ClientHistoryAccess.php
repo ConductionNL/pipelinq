@@ -34,6 +34,10 @@ use Throwable;
 /**
  * Decides whether the caller may read a client's history.
  *
+ * The host class provides a `$registerResolver` property that finds the configured register.
+ *
+ * @property-read \OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface $registerResolver
+ *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait ClientHistoryAccess {
@@ -46,7 +50,7 @@ trait ClientHistoryAccess {
 	 * @return int The HTTP status the access maps to.
 	 */
 	private function clientAccess(string $clientId): int {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '' || $clientId === '') {
 			return Http::STATUS_INTERNAL_SERVER_ERROR;

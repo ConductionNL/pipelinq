@@ -20,6 +20,7 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\ReadsTypedRequestParameters;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every type the trait knows, with a fitting, a missing and a wrong value.
@@ -65,9 +66,8 @@ class ReadsTypedRequestParametersTest extends TestCase {
 	 * @param array<string, mixed>|null $expected The values, or null.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testReadsOrRefuses(array $params, ?array $expected): void {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
