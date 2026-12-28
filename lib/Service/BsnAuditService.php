@@ -233,6 +233,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
+	#[\Override]
 	public function pseudonymise(
 		#[SensitiveParameter]
 		string $rawBsn,

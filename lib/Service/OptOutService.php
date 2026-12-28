@@ -306,6 +306,7 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
+	#[\Override]
 	public function erase(
 		#[SensitiveParameter]
 		string $rawBsn,
