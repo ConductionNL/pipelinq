@@ -19,36 +19,146 @@
 				"description": "Service Level Agreement performance per policy / tier / target",
 				"documentationUrl": "https://pipelinq.conduction.nl",
 				"pageFilters": [
-					{ "key": "bucket", "label": "Period", "type": "select", "default": "month", "options": [
-						{ "value": "day", "label": "Day" },
-						{ "value": "week", "label": "Week" },
-						{ "value": "month", "label": "Month" },
-						{ "value": "quarter", "label": "Quarter" }
-					] },
-					{ "key": "groupBy", "label": "Group by", "type": "select", "default": "policy", "options": [
-						{ "value": "policy", "label": "Policy" },
-						{ "value": "tier", "label": "Customer tier" },
-						{ "value": "team", "label": "Team" },
-						{ "value": "target", "label": "Target kind" },
-						{ "value": "customer", "label": "Customer" }
-					] }
-				],
-				"widgets": [
-					{ "id": "sla-attainment", "type": "stat", "title": "Overall attainment", "content": { "label": "Overall attainment", "caption": "of all targets", "icon": "CheckCircle", "valueColor": "#0082c9", "format": { "style": "percent", "decimals": 1 }, "source": { "kind": "endpoint", "url": "/apps/pipelinq/api/sla/attainment", "path": "attainmentPercent", "params": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" } } } },
-					{ "id": "sla-total", "type": "stat", "title": "Total", "content": { "label": "Total", "caption": "targets in period", "icon": "ChartLine", "format": { "style": "number", "decimals": 0 }, "source": { "kind": "endpoint", "url": "/apps/pipelinq/api/sla/attainment", "path": "total", "params": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" } } } },
-					{ "id": "sla-met", "type": "stat", "title": "Met", "content": { "label": "Met", "caption": "on-time", "icon": "CheckCircle", "valueColor": "#2d7d46", "format": { "style": "number", "decimals": 0 }, "source": { "kind": "endpoint", "url": "/apps/pipelinq/api/sla/attainment", "path": "met", "params": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" } } } },
-					{ "id": "sla-breached", "type": "stat", "title": "Breached", "content": { "label": "Breached", "caption": "over-deadline", "icon": "AlertOctagon", "valueColor": "#c0392b", "format": { "style": "number", "decimals": 0 }, "source": { "kind": "endpoint", "url": "/apps/pipelinq/api/sla/attainment", "path": "breached", "params": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" } } } }
-				],
-				"layout": [
-					{ "id": 1, "widgetId": "sla-attainment", "gridX": 0, "gridY": 0, "gridWidth": 3, "gridHeight": 2, "showTitle": false },
-					{ "id": 2, "widgetId": "sla-total", "gridX": 3, "gridY": 0, "gridWidth": 3, "gridHeight": 2, "showTitle": false },
-					{ "id": 3, "widgetId": "sla-met", "gridX": 6, "gridY": 0, "gridWidth": 3, "gridHeight": 2, "showTitle": false },
-					{ "id": 4, "widgetId": "sla-breached", "gridX": 9, "gridY": 0, "gridWidth": 3, "gridHeight": 2, "showTitle": false }
+					{
+						"key": "bucket",
+						"label": "Period",
+						"type": "select",
+						"default": "month",
+						"options": [
+							{ "value": "day", "label": "Day" },
+							{ "value": "week", "label": "Week" },
+							{ "value": "month", "label": "Month" },
+							{ "value": "quarter", "label": "Quarter" }
+						]
+					},
+					{
+						"key": "groupBy",
+						"label": "Group by",
+						"type": "select",
+						"default": "policy",
+						"options": [
+							{ "value": "policy", "label": "Policy" },
+							{ "value": "tier", "label": "Customer tier" },
+							{ "value": "team", "label": "Team" },
+							{ "value": "target", "label": "Target kind" },
+							{ "value": "customer", "label": "Customer" }
+						]
+					}
 				],
 				"bodyWidgets": [
-					{ "id": "sla-breakdown", "component": "SlaAttainmentBreakdownSection", "placement": "after-grid", "props": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" } }
+					{
+						"id": "sla-breakdown",
+						"component": "SlaAttainmentBreakdownSection",
+						"placement": "after-grid",
+						"props": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" }
+					}
 				]
-			}
+			},
+			"widgets": [
+				{
+					"id": "sla-attainment",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
+						"title": "Overall attainment",
+						"content": {
+							"label": "Overall attainment",
+							"caption": "of all targets",
+							"icon": "CheckCircle",
+							"valueColor": "#0082c9",
+							"format": { "style": "percent", "decimals": 1 },
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/sla/attainment",
+								"path": "attainmentPercent",
+								"params": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" }
+							}
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "sla-total",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 3,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
+						"title": "Total",
+						"content": {
+							"label": "Total",
+							"caption": "targets in period",
+							"icon": "ChartLine",
+							"format": { "style": "number", "decimals": 0 },
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/sla/attainment",
+								"path": "total",
+								"params": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" }
+							}
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "sla-met",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
+						"title": "Met",
+						"content": {
+							"label": "Met",
+							"caption": "on-time",
+							"icon": "CheckCircle",
+							"valueColor": "#2d7d46",
+							"format": { "style": "number", "decimals": 0 },
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/sla/attainment",
+								"path": "met",
+								"params": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" }
+							}
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "sla-breached",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 9,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
+						"title": "Breached",
+						"content": {
+							"label": "Breached",
+							"caption": "over-deadline",
+							"icon": "AlertOctagon",
+							"valueColor": "#c0392b",
+							"format": { "style": "number", "decimals": 0 },
+							"source": {
+								"kind": "endpoint",
+								"url": "/apps/pipelinq/api/sla/attainment",
+								"path": "breached",
+								"params": { "bucket": "@workspace.bucket", "groupBy": "@workspace.groupBy" }
+							}
+						},
+						"showTitle": false
+					}
+				}
+			]
 		}
 	]
 }

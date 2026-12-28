@@ -106,34 +106,52 @@
 						"target": "/tickets/@object.contactMoment",
 						"visibleWhen": { "field": "contactMoment", "op": "notEmpty" }
 					}
-				],
-				"widgets": [
-					{
-						"id": "review-facts",
-						"type": "facts",
+				]
+			},
+			"widgets": [
+				{
+					"id": "review-facts",
+					"widgetKey": "facts",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"props": {
 						"title": "Review",
 						"icon": "AccountStarOutline",
 						"content": {
 							"columns": 2,
 							"fields": [
-								{ "as": "pill", "path": "status", "map": { "draft": "Draft", "shared": "Shared with the agent", "agreed": "Agreed" } },
+								{
+									"as": "pill",
+									"path": "status",
+									"map": { "draft": "Draft", "shared": "Shared with the agent", "agreed": "Agreed" }
+								},
 								{ "path": "agent", "label": "Agent", "format": "user" },
 								{ "path": "reviewer", "label": "Reviewer", "format": "user" },
 								{ "path": "total", "label": "Weighted total" }
 							]
 						}
+					}
+				},
+				{
+					"id": "review-scores-edit",
+					"widgetKey": "field-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"visibleWhen": {
+						"all": [
+							{ "readerGroups": ["pipelinq-call-review"] },
+							{ "field": "agent", "op": "neq", "value": "@me" }
+						]
 					},
-					{
-						"id": "review-scores-edit",
-						"type": "field-list",
+					"props": {
 						"title": "Scores",
 						"icon": "FormatListChecks",
-						"visibleWhen": {
-							"all": [
-								{ "readerGroups": ["pipelinq-call-review"] },
-								{ "field": "agent", "op": "neq", "value": "@me" }
-							]
-						},
 						"content": {
 							"field": "scores",
 							"key": "key",
@@ -153,7 +171,12 @@
 										"label": "Criterion",
 										"type": "select",
 										"required": true,
-										"optionsSource": { "url": "/apps/openregister/api/objects/pipelinq/callScorecard/@object.scorecard", "path": "criteria", "valuePath": "key", "labelPath": "label" }
+										"optionsSource": {
+											"url": "/apps/openregister/api/objects/pipelinq/callScorecard/@object.scorecard",
+											"path": "criteria",
+											"valuePath": "key",
+											"labelPath": "label"
+										}
 									},
 									{
 										"key": "score",
@@ -175,13 +198,20 @@
 							"remove": { "label": "Remove score" },
 							"emptyText": "No criterion scored yet."
 						}
-					},
-					{
-						"id": "review-scores",
-						"type": "field-list",
+					}
+				},
+				{
+					"id": "review-scores",
+					"widgetKey": "field-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"visibleWhen": { "field": "agent", "op": "eq", "value": "@me" },
+					"props": {
 						"title": "Scores",
 						"icon": "FormatListChecks",
-						"visibleWhen": { "field": "agent", "op": "eq", "value": "@me" },
 						"content": {
 							"field": "scores",
 							"key": "key",
@@ -194,18 +224,25 @@
 							],
 							"emptyText": "No criterion scored yet."
 						}
+					}
+				},
+				{
+					"id": "review-coaching-edit",
+					"widgetKey": "field-list",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 2,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"visibleWhen": {
+						"all": [
+							{ "readerGroups": ["pipelinq-call-review"] },
+							{ "field": "agent", "op": "neq", "value": "@me" }
+						]
 					},
-					{
-						"id": "review-coaching-edit",
-						"type": "field-list",
+					"props": {
 						"title": "Coaching points",
 						"icon": "MessageTextOutline",
-						"visibleWhen": {
-							"all": [
-								{ "readerGroups": ["pipelinq-call-review"] },
-								{ "field": "agent", "op": "neq", "value": "@me" }
-							]
-						},
 						"content": {
 							"field": "coachingPoints",
 							"key": "text",
@@ -215,20 +252,25 @@
 							},
 							"add": {
 								"label": "Add a coaching point",
-								"fields": [
-									{ "key": "text", "label": "Coaching point", "required": true }
-								]
+								"fields": [{ "key": "text", "label": "Coaching point", "required": true }]
 							},
 							"remove": { "label": "Remove coaching point" },
 							"emptyText": "No coaching points yet."
 						}
-					},
-					{
-						"id": "review-coaching-agree",
-						"type": "field-list",
+					}
+				},
+				{
+					"id": "review-coaching-agree",
+					"widgetKey": "field-list",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 6,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"visibleWhen": { "field": "agent", "op": "eq", "value": "@me" },
+					"props": {
 						"title": "Coaching points",
 						"icon": "MessageTextOutline",
-						"visibleWhen": { "field": "agent", "op": "eq", "value": "@me" },
 						"content": {
 							"field": "coachingPoints",
 							"key": "text",
@@ -242,21 +284,17 @@
 									"label": "Agree",
 									"placement": "inline",
 									"when": { "agreedAt": { "set": false } },
-									"request": { "method": "POST", "url": "/apps/pipelinq/api/call-reviews/@objectId/coaching-points/@index/agree" }
+									"request": {
+										"method": "POST",
+										"url": "/apps/pipelinq/api/call-reviews/@objectId/coaching-points/@index/agree"
+									}
 								}
 							],
 							"emptyText": "No coaching points yet."
 						}
 					}
-				],
-				"layout": [
-					{ "id": "1", "widgetId": "review-facts", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 2, "sizeToContent": true },
-					{ "id": "2", "widgetId": "review-scores-edit", "gridX": 0, "gridY": 2, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true },
-					{ "id": "3", "widgetId": "review-scores", "gridX": 0, "gridY": 6, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true },
-					{ "id": "4", "widgetId": "review-coaching-edit", "gridX": 6, "gridY": 2, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true },
-					{ "id": "5", "widgetId": "review-coaching-agree", "gridX": 6, "gridY": 6, "gridWidth": 6, "gridHeight": 4, "sizeToContent": true }
-				]
-			}
+				}
+			]
 		}
 	],
 	"menu": [

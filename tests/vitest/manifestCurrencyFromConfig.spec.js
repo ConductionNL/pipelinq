@@ -53,7 +53,7 @@ function currencies(node, page, found = []) {
  */
 function pageCurrencies(manifest) {
 	return (manifest.pages || []).flatMap((page) =>
-		currencies(page.config, page.id),
+		currencies([page.config, page.widgets], page.id),
 	)
 }
 
@@ -79,7 +79,7 @@ describe('money in the manifest follows the setup currency', () => {
 		'KassakoppelingAuditList',
 	])('%s formats its amounts with @config.currency', (id) => {
 		const page = merged().pages.find((candidate) => candidate.id === id)
-		const found = currencies(page.config, id)
+		const found = currencies([page.config, page.widgets], id)
 		expect(found.length).toBeGreaterThan(0)
 		expect(found.every((entry) => entry.currency === '@config.currency')).toBe(true)
 	})

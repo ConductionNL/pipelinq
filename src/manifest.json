@@ -1417,12 +1417,7 @@
 				"showRefresh": false,
 				"widgetShowRefresh": false,
 				"headerActions": [
-					{
-						"id": "refresh",
-						"label": "Refresh",
-						"type": "refresh",
-						"icon": "Refresh"
-					},
+					{ "id": "refresh", "label": "Refresh", "type": "refresh", "icon": "Refresh" },
 					{
 						"id": "new-client",
 						"label": "New client",
@@ -1445,51 +1440,46 @@
 					"enabled": true,
 					"showHeaderPicker": true,
 					"persistKey": "pipelinq-operational-range",
-					"default": {
-						"preset": "month"
-					},
+					"default": { "preset": "month" },
 					"presets": [
-						{
-							"id": "week",
-							"label": "Last 7 days",
-							"days": 7
-						},
-						{
-							"id": "month",
-							"label": "Last 30 days",
-							"days": 30
-						},
-						{
-							"id": "quarter",
-							"label": "Last 90 days",
-							"days": 90
-						},
-						{
-							"id": "year",
-							"label": "Last 365 days",
-							"days": 365
-						}
+						{ "id": "week", "label": "Last 7 days", "days": 7 },
+						{ "id": "month", "label": "Last 30 days", "days": 30 },
+						{ "id": "quarter", "label": "Last 90 days", "days": 90 },
+						{ "id": "year", "label": "Last 365 days", "days": 365 }
 					],
 					"control": "segmented"
 				},
-				"widgets": [
-					{
-						"id": "open-leads",
-						"type": "stat",
+				"gridFloat": false,
+				"showWidgetActions": false,
+				"showActionsMenu": false
+			},
+			"slots": {
+				"widget-my-work": "MyWorkWidget",
+				"widget-billing-categories": "BillingCategoryWidget",
+				"widget-navi-analytics": "NaviAnalyticsWidget",
+				"widget-report-export": "ReportExportPanel",
+				"widget-xwiki-knowledge": "XWikiDashboardWidget",
+				"widget-survey-response-rate": "SurveyResponseRateWidget"
+			},
+			"widgets": [
+				{
+					"id": "open-leads",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Open leads",
 						"content": {
 							"label": "Open leads",
-							"format": {
-								"style": "number",
-								"decimals": 0
-							},
+							"format": { "style": "number", "decimals": 0 },
 							"source": {
 								"register": "pipelinq",
 								"schema": "lead",
 								"metric": "count",
-								"filter": {
-									"status": "open"
-								}
+								"filter": { "status": "open" }
 							},
 							"layout": "stacked",
 							"caption": "{count} close this month",
@@ -1503,25 +1493,28 @@
 									"expectedCloseDate[lt]": "@nextMonthStart"
 								}
 							}
-						}
-					},
-					{
-						"id": "open-requests",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "open-requests",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 3,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Open requests",
 						"content": {
 							"label": "Open requests",
-							"format": {
-								"style": "number",
-								"decimals": 0
-							},
+							"format": { "style": "number", "decimals": 0 },
 							"source": {
 								"register": "pipelinq",
 								"schema": "ticket",
 								"metric": "count",
-								"filter": {
-									"ticketType": "request"
-								}
+								"filter": { "ticketType": "request" }
 							},
 							"layout": "stacked",
 							"caption": "{count} new today",
@@ -1529,24 +1522,25 @@
 								"register": "pipelinq",
 								"schema": "ticket",
 								"metric": "count",
-								"filter": {
-									"ticketType": "request",
-									"occurredAt[gte]": "@today"
-								}
+								"filter": { "ticketType": "request", "occurredAt[gte]": "@today" }
 							}
-						}
-					},
-					{
-						"id": "pipeline-value",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "pipeline-value",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Value of the pipeline",
 						"content": {
 							"label": "Value of the pipeline",
-							"format": {
-								"style": "currency",
-								"currency": "@config.currency",
-								"decimals": 0
-							},
+							"format": { "style": "currency", "currency": "@config.currency", "decimals": 0 },
 							"source": {
 								"register": "pipelinq",
 								"schema": "lead",
@@ -1556,141 +1550,166 @@
 							},
 							"layout": "stacked",
 							"caption": "open leads"
-						}
-					},
-					{
-						"id": "overdue",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "overdue",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 9,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Late",
 						"content": {
 							"label": "Late",
 							"variant": "error",
-							"format": {
-								"style": "number",
-								"decimals": 0
-							},
+							"format": { "style": "number", "decimals": 0 },
 							"source": {
 								"register": "pipelinq",
 								"schema": "lead",
 								"metric": "count",
-								"filter": {
-									"status": "open",
-									"expectedCloseDate": {
-										"lt": "@today"
-									}
-								}
+								"filter": { "status": "open", "expectedCloseDate": { "lt": "@today" } }
 							},
 							"layout": "stacked",
 							"caption": "leads past their close date"
-						}
-					},
-					{
-						"id": "quotes-awaiting",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "quotes-awaiting",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 23,
+					"gridWidth": 6,
+					"gridHeight": 2,
+					"props": {
 						"title": "Quotes awaiting response",
 						"content": {
 							"label": "Quotes awaiting response",
 							"variant": "warning",
-							"route": {
-								"name": "Quotes"
-							},
-							"format": {
-								"style": "number",
-								"decimals": 0
-							},
+							"route": { "name": "Quotes" },
+							"format": { "style": "number", "decimals": 0 },
 							"source": {
 								"register": "pipelinq",
 								"schema": "salesQuote",
 								"metric": "count",
-								"filter": {
-									"status": "sent",
-									"expiresAt": {
-										"gte": "@today",
-										"lte": "@today+7d"
-									}
-								}
+								"filter": { "status": "sent", "expiresAt": { "gte": "@today", "lte": "@today+7d" } }
 							},
 							"layout": "stacked",
 							"caption": "sent quotes that expire within 7 days"
-						}
-					},
-					{
-						"id": "lead-conversion",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "lead-conversion",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"props": {
 						"title": "Lead conversion",
 						"content": {
 							"label": "Lead conversion",
 							"variant": "success",
-							"format": {
-								"style": "percent",
-								"decimals": 1
-							},
+							"format": { "style": "percent", "decimals": 1 },
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/analytics/overview",
-								"params": {
-									"period": "@workspace.datePreset?"
-								}
+								"params": { "period": "@workspace.datePreset?" }
 							},
 							"valueField": "leadConversionRate",
 							"layout": "stacked",
 							"caption": "was {previousPeriod.leadConversionRate|tile} in the period before"
-						}
-					},
-					{
-						"id": "avg-resolution",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "avg-resolution",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 4,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"props": {
 						"title": "Average request turnaround",
 						"content": {
 							"label": "Average request turnaround",
-							"format": {
-								"style": "duration-hours",
-								"decimals": 1
-							},
+							"format": { "style": "duration-hours", "decimals": 1 },
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/analytics/overview",
-								"params": {
-									"period": "@workspace.datePreset?"
-								}
+								"params": { "period": "@workspace.datePreset?" }
 							},
 							"valueField": "avgRequestResolutionTime",
 							"layout": "stacked",
 							"caption": "was {previousPeriod.avgRequestResolutionTime|tile}"
-						}
-					},
-					{
-						"id": "contact-volume",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "contact-volume",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"props": {
 						"title": "Contacts",
 						"content": {
 							"label": "Contacts",
-							"format": {
-								"style": "number",
-								"decimals": 0
-							},
+							"format": { "style": "number", "decimals": 0 },
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/analytics/overview",
-								"params": {
-									"period": "@workspace.datePreset?"
-								}
+								"params": { "period": "@workspace.datePreset?" }
 							},
 							"valueField": "contactMomentVolume",
 							"layout": "stacked",
 							"caption": "contact moments, was {previousPeriod.contactMomentVolume|tile}"
-						}
-					},
-					{
-						"id": "leads-over-time",
-						"type": "chart",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "leads-over-time",
+					"widgetKey": "chart",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"_note": "PqOperations: the count on each bar, short month names, no value axis or grid.",
+					"props": {
 						"title": "Leads over time",
-						"_note": "PqOperations: the count on each bar, short month names, no value axis or grid.",
 						"content": {
 							"chartKind": "bar",
 							"categoryFormat": "month",
 							"height": 190,
 							"options": {
 								"chart": { "toolbar": { "show": false } },
-								"plotOptions": { "bar": { "columnWidth": "60%", "borderRadius": 6, "borderRadiusApplication": "end", "dataLabels": { "position": "top" } } },
-								"dataLabels": { "enabled": true, "offsetY": -18, "style": { "fontSize": "12px", "fontWeight": 400, "colors": ["var(--color-main-text)"] } },
+								"plotOptions": {
+									"bar": {
+										"columnWidth": "60%",
+										"borderRadius": 6,
+										"borderRadiusApplication": "end",
+										"dataLabels": { "position": "top" }
+									}
+								},
+								"dataLabels": {
+									"enabled": true,
+									"offsetY": -18,
+									"style": { "fontSize": "12px", "fontWeight": 400, "colors": ["var(--color-main-text)"] }
+								},
 								"yaxis": { "show": false },
 								"grid": { "show": false },
 								"xaxis": { "axisBorder": { "show": false }, "axisTicks": { "show": false } }
@@ -1699,92 +1718,76 @@
 								"register": "pipelinq",
 								"schema": "lead",
 								"filter": {},
-								"bucket": {
-									"field": "expectedCloseDate",
-									"interval": "month",
-									"metric": "count"
-								}
+								"bucket": { "field": "expectedCloseDate", "interval": "month", "metric": "count" }
 							}
 						}
-					},
-					{
-						"id": "requests-by-category",
-						"type": "chart",
+					}
+				},
+				{
+					"id": "requests-by-category",
+					"widgetKey": "chart",
+					"slot": "body",
+					"gridX": 4,
+					"gridY": 4,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"_note": "PqOperations: the ring 150px with the total in the middle, the legend on the right naming each category with its count, no percentages on the ring.",
+					"props": {
 						"title": "Requests by category",
-						"_note": "PqOperations: the ring 150px with the total in the middle, the legend on the right naming each category with its count, no percentages on the ring.",
 						"content": {
 							"chartKind": "donut",
 							"height": 150,
 							"legendPosition": "right",
 							"legendValues": true,
 							"options": {
-								"dataLabels": {
-									"enabled": false
-								},
+								"dataLabels": { "enabled": false },
 								"plotOptions": {
 									"pie": {
 										"donut": {
 											"size": "62%",
 											"labels": {
 												"show": true,
-												"name": {
-													"show": false
-												},
-												"value": {
-													"show": true,
-													"fontSize": "16px",
-													"fontWeight": 700,
-													"offsetY": 6
-												},
-												"total": {
-													"show": true,
-													"showAlways": true,
-													"label": ""
-												}
+												"name": { "show": false },
+												"value": { "show": true, "fontSize": "16px", "fontWeight": 700, "offsetY": 6 },
+												"total": { "show": true, "showAlways": true, "label": "" }
 											}
 										}
 									}
 								},
-								"legend": {
-									"fontSize": "14px",
-									"itemMargin": {
-										"vertical": 3
-									}
-								}
+								"legend": { "fontSize": "14px", "itemMargin": { "vertical": 3 } }
 							},
 							"dataSource": {
 								"register": "pipelinq",
 								"schema": "ticket",
-								"filter": {
-									"ticketType": "request"
-								},
+								"filter": { "ticketType": "request" },
 								"groupBy": {
 									"field": "category",
 									"metric": "count",
 									"sort": "desc",
 									"limit": 3,
 									"otherBucket": true,
-									"reference": {
-										"schema": "ticketCategory",
-										"keyField": "key",
-										"labelField": "name"
-									}
+									"reference": { "schema": "ticketCategory", "keyField": "key", "labelField": "name" }
 								}
 							}
 						}
-					},
-					{
-						"id": "requests-by-status",
-						"type": "chart",
+					}
+				},
+				{
+					"id": "requests-by-status",
+					"widgetKey": "chart",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 4,
+					"gridWidth": 4,
+					"gridHeight": 4,
+					"props": {
 						"title": "Requests by status",
 						"content": {
 							"chartKind": "bar-list",
 							"dataSource": {
 								"register": "pipelinq",
 								"schema": "ticket",
-								"filter": {
-									"ticketType": "request"
-								},
+								"filter": { "ticketType": "request" },
 								"groupBy": {
 									"field": "status",
 									"metric": "count",
@@ -1802,29 +1805,33 @@
 								}
 							}
 						}
+					}
+				},
+				{
+					"id": "complaints",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"headerLink": {
+						"label": "All complaints",
+						"route": "Tickets",
+						"query": { "ticketType": "complaint" }
 					},
-					{
-						"id": "complaints",
-						"type": "object-list",
+					"props": {
 						"title": "Complaints",
 						"content": {
 							"register": "pipelinq",
 							"schema": "ticket",
-							"filter": {
-								"ticketType": "complaint"
-							},
-							"sort": {
-								"field": "priority",
-								"dir": "desc"
-							},
+							"filter": { "ticketType": "complaint" },
+							"sort": { "field": "priority", "dir": "desc" },
 							"limit": 6,
 							"sortable": true,
 							"filterable": true,
 							"columns": [
-								{
-									"key": "title",
-									"label": "Complaint"
-								},
+								{ "key": "title", "label": "Complaint" },
 								{
 									"key": "status",
 									"label": "Status",
@@ -1846,36 +1853,33 @@
 									"formatter": "enumLabel",
 									"widget": "badge",
 									"widgetProps": {
-										"colorMap": {
-											"urgent": "error",
-											"high": "error",
-											"normal": "default",
-											"low": "default"
-										}
+										"colorMap": { "urgent": "error", "high": "error", "normal": "default", "low": "default" }
 									}
 								}
 							]
-						},
-						"headerLink": {
-							"label": "All complaints",
-							"route": "Tickets",
-							"query": {
-								"ticketType": "complaint"
-							}
 						}
-					},
-					{
-						"id": "my-work",
-						"type": "custom",
-						"title": "My work",
-						"headerLink": {
-							"label": "Open my work",
-							"route": "MyWork"
-						}
-					},
-					{
-						"id": "client-overview",
-						"type": "object-table",
+					}
+				},
+				{
+					"id": "my-work",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 8,
+					"gridWidth": 6,
+					"gridHeight": 4,
+					"headerLink": { "label": "Open my work", "route": "MyWork" },
+					"props": { "title": "My work" }
+				},
+				{
+					"id": "client-overview",
+					"widgetKey": "object-table",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"props": {
 						"title": "Client Overview",
 						"content": {
 							"register": "pipelinq",
@@ -1883,248 +1887,72 @@
 							"filter": {},
 							"sortable": true,
 							"filterable": true,
-							"sort": {
-								"field": "name",
-								"dir": "asc"
-							},
+							"sort": { "field": "name", "dir": "asc" },
 							"limit": 5,
 							"hideHeader": false,
 							"rowRoute": "ClientDetail",
-							"viewAllRoute": {
-								"name": "Clients"
-							},
+							"viewAllRoute": { "name": "Clients" },
 							"viewAllLabel": "View all clients",
 							"viewAllPlacement": "footer",
 							"emptyText": "No clients yet",
 							"columns": [
-								{
-									"key": "name",
-									"label": "Client"
-								},
-								{
-									"key": "email",
-									"label": "Email",
-									"cellClass": "cn-cell--muted cn-cell--end"
-								}
+								{ "key": "name", "label": "Client" },
+								{ "key": "email", "label": "Email", "cellClass": "cn-cell--muted cn-cell--end" }
 							]
 						}
-					},
-					{
-						"id": "billing-categories",
-						"type": "custom",
-						"title": "Hours by billing category"
-					},
-					{
-						"id": "navi-analytics",
-						"type": "custom",
-						"title": "Ask Navi"
-					},
-					{
-						"id": "report-export",
-						"type": "custom",
-						"title": "Export the report"
-					},
-					{
-						"id": "xwiki-knowledge",
-						"type": "custom",
-						"title": "Knowledge base"
-					},
-					{
-						"id": "survey-response-rate",
-						"type": "custom",
-						"title": "Survey response rate"
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "open-leads",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false,
-						"sizeToContent": true
-					},
-					{
-						"id": "2",
-						"widgetId": "open-requests",
-						"gridX": 3,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false,
-						"sizeToContent": true
-					},
-					{
-						"id": "3",
-						"widgetId": "pipeline-value",
-						"gridX": 6,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false,
-						"sizeToContent": true
-					},
-					{
-						"id": "4",
-						"widgetId": "overdue",
-						"gridX": 9,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false,
-						"sizeToContent": true
-					},
-					{
-						"id": "14",
-						"widgetId": "lead-conversion",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 4,
-						"gridHeight": 2,
-						"showTitle": false,
-						"sizeToContent": true
-					},
-					{
-						"id": "15",
-						"widgetId": "avg-resolution",
-						"gridX": 4,
-						"gridY": 2,
-						"gridWidth": 4,
-						"gridHeight": 2,
-						"showTitle": false,
-						"sizeToContent": true
-					},
-					{
-						"id": "16",
-						"widgetId": "contact-volume",
-						"gridX": 8,
-						"gridY": 2,
-						"gridWidth": 4,
-						"gridHeight": 2,
-						"showTitle": false,
-						"sizeToContent": true
-					},
-					{
-						"id": "18",
-						"widgetId": "leads-over-time",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 4,
-						"gridHeight": 4
-					},
-					{
-						"id": "19",
-						"widgetId": "requests-by-category",
-						"gridX": 4,
-						"gridY": 4,
-						"gridWidth": 4,
-						"gridHeight": 4
-					},
-					{
-						"id": "5",
-						"widgetId": "requests-by-status",
-						"gridX": 8,
-						"gridY": 4,
-						"gridWidth": 4,
-						"gridHeight": 4
-					},
-					{
-						"id": "6",
-						"widgetId": "complaints",
-						"gridX": 0,
-						"gridY": 8,
-						"gridWidth": 6,
-						"gridHeight": 4,
-						"sizeToContent": true
-					},
-					{
-						"id": "7",
-						"widgetId": "my-work",
-						"gridX": 6,
-						"gridY": 8,
-						"gridWidth": 6,
-						"gridHeight": 4,
-						"sizeToContent": true
-					},
-					{
-						"id": "8",
-						"widgetId": "client-overview",
-						"gridX": 0,
-						"gridY": 12,
-						"gridWidth": 6,
-						"gridHeight": 6,
-						"sizeToContent": true
-					},
-					{
-						"id": "9",
-						"widgetId": "billing-categories",
-						"gridX": 6,
-						"gridY": 12,
-						"gridWidth": 6,
-						"gridHeight": 3,
-						"sizeToContent": true
-					},
-					{
-						"id": "12",
-						"widgetId": "report-export",
-						"gridX": 6,
-						"gridY": 15,
-						"gridWidth": 6,
-						"gridHeight": 3,
-						"sizeToContent": true
-					},
-					{
-						"id": "11",
-						"widgetId": "navi-analytics",
-						"gridX": 0,
-						"gridY": 18,
-						"gridWidth": 6,
-						"gridHeight": 5,
-						"sizeToContent": true
-					},
-					{
-						"id": "13",
-						"widgetId": "xwiki-knowledge",
-						"gridX": 6,
-						"gridY": 18,
-						"gridWidth": 6,
-						"gridHeight": 5,
-						"sizeToContent": true
-					},
-					{
-						"id": "20",
-						"widgetId": "survey-response-rate",
-						"gridX": 0,
-						"gridY": 23,
-						"gridWidth": 6,
-						"gridHeight": 5,
-						"sizeToContent": true
-					},
-					{
-						"id": "21",
-						"widgetId": "quotes-awaiting",
-						"gridX": 6,
-						"gridY": 23,
-						"gridWidth": 6,
-						"gridHeight": 2,
-						"showTitle": false,
-						"sizeToContent": true
-					}
-				],
-				"gridFloat": false,
-				"showWidgetActions": false,
-				"showActionsMenu": false
-			},
-			"slots": {
-				"widget-my-work": "MyWorkWidget",
-				"widget-billing-categories": "BillingCategoryWidget",
-				"widget-navi-analytics": "NaviAnalyticsWidget",
-				"widget-report-export": "ReportExportPanel",
-				"widget-xwiki-knowledge": "XWikiDashboardWidget",
-				"widget-survey-response-rate": "SurveyResponseRateWidget"
-			}
+				},
+				{
+					"id": "billing-categories",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 3,
+					"props": { "title": "Hours by billing category" }
+				},
+				{
+					"id": "navi-analytics",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"props": { "title": "Ask Navi" }
+				},
+				{
+					"id": "report-export",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 15,
+					"gridWidth": 6,
+					"gridHeight": 3,
+					"props": { "title": "Export the report" }
+				},
+				{
+					"id": "xwiki-knowledge",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 18,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"props": { "title": "Knowledge base" }
+				},
+				{
+					"id": "survey-response-rate",
+					"widgetKey": "custom",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 23,
+					"gridWidth": 6,
+					"gridHeight": 5,
+					"props": { "title": "Survey response rate" }
+				}
+			]
 		},
 		{
 			"id": "Clients",
@@ -9525,7 +9353,12 @@
 						"adminOnly": true,
 						"endpoint": { "url": "/apps/pipelinq/api/pos-refunds/@objectId/reject", "method": "POST" },
 						"formProperties": {
-							"reason": { "type": "string", "title": "Reason for rejection", "description": "The cashier sees this reason on the refund.", "required": true }
+							"reason": {
+								"type": "string",
+								"title": "Reason for rejection",
+								"description": "The cashier sees this reason on the refund.",
+								"required": true
+							}
 						},
 						"successMessage": "Refund rejected.",
 						"visibleWhen": { "field": "status", "value": "pending" }
@@ -9535,22 +9368,32 @@
 				"schema": "posRefund",
 				"documentationUrl": "https://pipelinq.conduction.nl",
 				"_note": "FINANCIAL archetype (bespoke-detail-pages). A POS refund is a credit-side ledger record, so NO comms leaves (posRefund declares no email/calendar linkedType). Two columns: the refund fields 8-wide beside the Refund amount and VAT tiles and the refund totals; the cross-schema 'Returned items' join beside Related; the plain per-line object-list (posRefundLine, FK 'refund') full width. Audit-trail is a sidebar tab.",
-				"widgets": [
-					{
-						"id": "pos-refund-data",
-						"type": "data",
+				"sidebar": { "enabled": true, "showMetadata": true }
+			},
+			"widgets": [
+				{
+					"id": "pos-refund-data",
+					"widgetKey": "data",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 8,
+					"gridHeight": 7,
+					"props": {
 						"title": "Refund",
 						"icon": "FileDocument",
-						"content": {
-							"columns": 2,
-							"overrides": {
-								"cashier": { "formatter": "userDisplayName" }
-							}
-						}
-					},
-					{
-						"id": "pos-refund-kpis-refund-amount",
-						"type": "stats-block",
+						"content": { "columns": 2, "overrides": { "cashier": { "formatter": "userDisplayName" } } }
+					}
+				},
+				{
+					"id": "pos-refund-kpis-refund-amount",
+					"widgetKey": "stats-block",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"props": {
 						"title": "Refund amount",
 						"icon": "Cash",
 						"content": {
@@ -9566,10 +9409,17 @@
 								}
 							]
 						}
-					},
-					{
-						"id": "pos-refund-kpis-vat",
-						"type": "stats-block",
+					}
+				},
+				{
+					"id": "pos-refund-kpis-vat",
+					"widgetKey": "stats-block",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 2,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"props": {
 						"title": "VAT",
 						"icon": "Cash",
 						"content": {
@@ -9585,36 +9435,67 @@
 								}
 							]
 						}
-					},
-					{
-						"id": "pos-refund-totals",
-						"type": "facts",
+					}
+				},
+				{
+					"id": "pos-refund-totals",
+					"widgetKey": "facts",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 4,
+					"gridWidth": 4,
+					"gridHeight": 3,
+					"props": {
 						"title": "Refund totals",
 						"icon": "Cash",
 						"content": {
 							"fields": [
 								{ "path": "refundAmount", "label": "Excl. VAT", "format": "currency" },
 								{ "path": "totalTax", "label": "VAT", "format": "currency" },
-								{ "path": "paymentMethod", "label": "Refunded to", "map": { "cash": "Cash", "card_visa": "Visa", "card_mastercard": "Mastercard", "digital_wallet": "Digital wallet" } }
+								{
+									"path": "paymentMethod",
+									"label": "Refunded to",
+									"map": {
+										"cash": "Cash",
+										"card_visa": "Visa",
+										"card_mastercard": "Mastercard",
+										"digital_wallet": "Digital wallet"
+									}
+								}
 							],
 							"emptyText": "No refund lines yet."
 						}
-					},
-					{
-						"id": "pos-refund-items",
-						"type": "PosRefundItemsWidget",
-						"title": "Returned items",
-						"icon": "PackageVariant"
-					},
-					{
-						"id": "pos-refund-related",
-						"type": "related",
-						"title": "Related",
-						"icon": "LinkVariant"
-					},
-					{
-						"id": "pos-refund-lines",
-						"type": "object-list",
+					}
+				},
+				{
+					"id": "pos-refund-items",
+					"widgetKey": "PosRefundItemsWidget",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 7,
+					"gridWidth": 8,
+					"gridHeight": 5,
+					"props": { "title": "Returned items", "icon": "PackageVariant" }
+				},
+				{
+					"id": "pos-refund-related",
+					"widgetKey": "related",
+					"slot": "body",
+					"gridX": 8,
+					"gridY": 7,
+					"gridWidth": 4,
+					"gridHeight": 5,
+					"props": { "title": "Related", "icon": "LinkVariant" }
+				},
+				{
+					"id": "pos-refund-lines",
+					"widgetKey": "object-list",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"props": {
 						"title": "Returned lines",
 						"icon": "Package",
 						"content": {
@@ -9633,78 +9514,17 @@
 							"emptyText": "No returned lines. Refund lines are computed from the original transaction, not added by hand."
 						}
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "pos-refund-data",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 8,
-						"gridHeight": 7
-					},
-					{
-						"id": "2-1",
-						"widgetId": "pos-refund-kpis-refund-amount",
-						"gridX": 8,
-						"gridY": 0,
-						"gridWidth": 4,
-						"gridHeight": 2
-					},
-					{
-						"id": "2-2",
-						"widgetId": "pos-refund-kpis-vat",
-						"gridX": 8,
-						"gridY": 2,
-						"gridWidth": 4,
-						"gridHeight": 2
-					},
-					{
-						"id": "2-3",
-						"widgetId": "pos-refund-totals",
-						"gridX": 8,
-						"gridY": 4,
-						"gridWidth": 4,
-						"gridHeight": 3
-					},
-					{
-						"id": "3",
-						"widgetId": "pos-refund-items",
-						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 8,
-						"gridHeight": 5
-					},
-					{
-						"id": "4",
-						"widgetId": "pos-refund-related",
-						"gridX": 8,
-						"gridY": 7,
-						"gridWidth": 4,
-						"gridHeight": 5
-					},
-					{
-						"id": "5",
-						"widgetId": "pos-refund-lines",
-						"gridX": 0,
-						"gridY": 12,
-						"gridWidth": 12,
-						"gridHeight": 4
-					}
-				],
-				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [{ "type": "audit" }]
-						}
-					]
+				},
+				{
+					"widgetKey": "audit",
+					"slot": "sidebar",
+					"tabGroup": "audit",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 1,
+					"gridHeight": 1
 				}
-			}
+			]
 		},
 		{
 			"id": "CashShifts",
@@ -10838,10 +10658,7 @@
 			"title": "Cash register audit entry",
 			"config": {
 				"entitySource": "endpoint",
-				"sourceConfig": {
-					"url": "/apps/pipelinq/api/kassakoppeling/audit/{id}",
-					"recordPath": "entry"
-				},
+				"sourceConfig": { "url": "/apps/pipelinq/api/kassakoppeling/audit/{id}", "recordPath": "entry" },
 				"showEditAction": false,
 				"stageField": "verified",
 				"headerActions": [
@@ -10853,17 +10670,20 @@
 						"icon": "ShieldCheckOutline",
 						"url": "/apps/pipelinq/api/kassakoppeling/audit/@objectId/verify",
 						"successMessage": "Verification done. The status shows the result.",
-						"visibleWhen": {
-							"field": "verified",
-							"op": "neq",
-							"value": true
-						}
+						"visibleWhen": { "field": "verified", "op": "neq", "value": true }
 					}
-				],
-				"widgets": [
-					{
-						"id": "audit-verification",
-						"type": "facts",
+				]
+			},
+			"widgets": [
+				{
+					"id": "audit-verification",
+					"widgetKey": "facts",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"props": {
 						"title": "Verification status",
 						"icon": "ShieldCheckOutline",
 						"content": {
@@ -10876,10 +10696,7 @@
 										"true": "Cryptographically verified",
 										"false": "Signature invalid: possible tampering"
 									},
-									"variantMap": {
-										"true": "success",
-										"false": "error"
-									}
+									"variantMap": { "true": "success", "false": "error" }
 								},
 								{
 									"as": "text",
@@ -10893,10 +10710,17 @@
 							],
 							"emptyText": "Not verified yet. Verify signature recomputes the signature and the chain hash."
 						}
-					},
-					{
-						"id": "audit-summary",
-						"type": "facts",
+					}
+				},
+				{
+					"id": "audit-summary",
+					"widgetKey": "facts",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"props": {
 						"title": "Summary",
 						"icon": "FileDocument",
 						"content": {
@@ -10905,12 +10729,7 @@
 									"as": "pill",
 									"key": "action",
 									"path": "action",
-									"map": {
-										"sale": "Sale",
-										"void": "Void",
-										"refund": "Refund",
-										"no-sale": "No sale"
-									},
+									"map": { "sale": "Sale", "void": "Void", "refund": "Refund", "no-sale": "No sale" },
 									"variantMap": {
 										"sale": "success",
 										"void": "warning",
@@ -10918,118 +10737,44 @@
 										"no-sale": "default"
 									}
 								},
-								{
-									"path": "operatorId",
-									"label": "Operator",
-									"format": "user"
-								},
-								{
-									"path": "amount",
-									"label": "Amount",
-									"format": "currency",
-									"minorUnits": true
-								},
-								{
-									"path": "timestamp",
-									"label": "Time",
-									"format": "date-long"
-								},
-								{
-									"path": "registerNumber",
-									"label": "Register number"
-								},
-								{
-									"path": "exportedAt",
-									"label": "Exported on",
-									"format": "date-long"
-								},
-								{
-									"path": "itemCount",
-									"label": "Number of items"
-								},
-								{
-									"path": "taxAmount",
-									"label": "VAT amount",
-									"format": "currency",
-									"minorUnits": true
-								},
-								{
-									"path": "description",
-									"label": "Description"
-								}
+								{ "path": "operatorId", "label": "Operator", "format": "user" },
+								{ "path": "amount", "label": "Amount", "format": "currency", "minorUnits": true },
+								{ "path": "timestamp", "label": "Time", "format": "date-long" },
+								{ "path": "registerNumber", "label": "Register number" },
+								{ "path": "exportedAt", "label": "Exported on", "format": "date-long" },
+								{ "path": "itemCount", "label": "Number of items" },
+								{ "path": "taxAmount", "label": "VAT amount", "format": "currency", "minorUnits": true },
+								{ "path": "description", "label": "Description" }
 							]
 						}
-					},
-					{
-						"id": "audit-crypto",
-						"type": "facts",
+					}
+				},
+				{
+					"id": "audit-crypto",
+					"widgetKey": "facts",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 2,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"props": {
 						"title": "Cryptographic data",
 						"icon": "ShieldCheckOutline",
 						"content": {
 							"fields": [
-								{
-									"as": "text",
-									"key": "algorithm",
-									"text": "HMAC-SHA256, key on the server"
-								},
-								{
-									"path": "signature",
-									"label": "Signature",
-									"copy": true
-								},
-								{
-									"path": "currentHash",
-									"label": "Current hash",
-									"copy": true
-								},
-								{
-									"path": "previousHash",
-									"label": "Previous hash",
-									"copy": true
-								}
+								{ "as": "text", "key": "algorithm", "text": "HMAC-SHA256, key on the server" },
+								{ "path": "signature", "label": "Signature", "copy": true },
+								{ "path": "currentHash", "label": "Current hash", "copy": true },
+								{ "path": "previousHash", "label": "Previous hash", "copy": true }
 							],
 							"link": {
 								"label": "Open the linked transaction",
-								"route": {
-									"name": "PosTransactionDetail",
-									"params": {
-										"id": "@source.transactionUuid"
-									}
-								}
+								"route": { "name": "PosTransactionDetail", "params": { "id": "@source.transactionUuid" } }
 							}
 						}
 					}
-				],
-				"layout": [
-					{
-						"id": "1",
-						"widgetId": "audit-verification",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 2,
-						"sizeToContent": true
-					},
-					{
-						"id": "2",
-						"widgetId": "audit-summary",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 6,
-						"gridHeight": 6,
-						"sizeToContent": true
-					},
-					{
-						"id": "3",
-						"widgetId": "audit-crypto",
-						"gridX": 6,
-						"gridY": 2,
-						"gridWidth": 6,
-						"gridHeight": 6,
-						"sizeToContent": true
-					}
-				]
-			}
+				}
+			]
 		},
 		{
 			"id": "PosTransactionDetail",
@@ -13340,10 +13085,25 @@
 						]
 					}
 				],
-				"widgets": [
+				"bodyWidgets": [
 					{
-						"id": "rap-total",
-						"type": "stat",
+						"id": "rap-channels",
+						"component": "ChannelDistributionSection",
+						"placement": "after-grid",
+						"props": { "period": "@workspace.period" }
+					}
+				]
+			},
+			"widgets": [
+				{
+					"id": "rap-total",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Total Contacts",
 						"content": {
 							"label": "Total Contacts",
@@ -13356,11 +13116,19 @@
 								"path": "total",
 								"params": { "period": "@workspace.period" }
 							}
-						}
-					},
-					{
-						"id": "rap-fcr",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "rap-fcr",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 3,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "FCR %",
 						"content": {
 							"label": "FCR %",
@@ -13373,11 +13141,19 @@
 								"path": "fcrRate",
 								"params": { "period": "@workspace.period" }
 							}
-						}
-					},
-					{
-						"id": "rap-aht",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "rap-aht",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 6,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "Avg Handling Time",
 						"content": {
 							"label": "Avg Handling Time",
@@ -13389,11 +13165,19 @@
 								"path": "avgHandlingTime",
 								"params": { "period": "@workspace.period" }
 							}
-						}
-					},
-					{
-						"id": "rap-sla",
-						"type": "stat",
+						},
+						"showTitle": false
+					}
+				},
+				{
+					"id": "rap-sla",
+					"widgetKey": "stat",
+					"slot": "body",
+					"gridX": 9,
+					"gridY": 0,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"props": {
 						"title": "SLA Compliance",
 						"content": {
 							"label": "SLA Compliance",
@@ -13406,56 +13190,11 @@
 								"path": "slaCompliance",
 								"params": { "period": "@workspace.period" }
 							}
-						}
-					}
-				],
-				"layout": [
-					{
-						"id": 1,
-						"widgetId": "rap-total",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": 2,
-						"widgetId": "rap-fcr",
-						"gridX": 3,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": 3,
-						"widgetId": "rap-aht",
-						"gridX": 6,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
-						"showTitle": false
-					},
-					{
-						"id": 4,
-						"widgetId": "rap-sla",
-						"gridX": 9,
-						"gridY": 0,
-						"gridWidth": 3,
-						"gridHeight": 2,
+						},
 						"showTitle": false
 					}
-				],
-				"bodyWidgets": [
-					{
-						"id": "rap-channels",
-						"component": "ChannelDistributionSection",
-						"placement": "after-grid",
-						"props": { "period": "@workspace.period" }
-					}
-				]
-			}
+				}
+			]
 		},
 		{
 			"id": "ChannelAnalyticsView",
