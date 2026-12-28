@@ -176,12 +176,7 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	 * @return array{handler: string, uuid: string, closedAt?: string, reopened?: bool}|null
 	 */
 	private function closingEntry(ObjectCreatedEvent|ObjectUpdatedEvent $event): ?array {
-		$entity = $event->getObject();
-		$before = [];
-		if ($event instanceof ObjectUpdatedEvent) {
-			$entity = $event->getNewObject();
-			$before = ($event->getOldObject()?->getObject() ?? []);
-		}
+		[$entity, $before] = $this->savedState(event: $event);
 
 		if ($this->reopens(entity: $entity, before: $before) === true) {
 			return ['handler' => self::HANDLER_KEY, 'uuid' => (string)$entity->getUuid(), 'reopened' => true];
@@ -207,6 +202,21 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 			&& $this->isTicket(schemaId: (string)$entity->getSchema()) === true
 			&& $this->justClosed(data: $entity->getObject(), before: $before) === true;
 	}//end closes()
+
+	/**
+	 * The saved object and its data before the save, empty when it was created.
+	 *
+	 * @param ObjectCreatedEvent|ObjectUpdatedEvent $event The object event.
+	 *
+	 * @return array{0: object, 1: array<string, mixed>}
+	 */
+	private function savedState(ObjectCreatedEvent|ObjectUpdatedEvent $event): array {
+		if ($event instanceof ObjectUpdatedEvent) {
+			return [$event->getNewObject(), ($event->getOldObject()?->getObject() ?? [])];
+		}
+
+		return [$event->getObject(), []];
+	}//end savedState()
 
 	/**
 	 * Whether the saved object is a ticket that this save moved out of a closed status.
