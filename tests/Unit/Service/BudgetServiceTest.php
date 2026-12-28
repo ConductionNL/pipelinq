@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -136,7 +137,7 @@ class BudgetServiceTest extends TestCase {
 			$this->appConfig,
 			$this->notificationService,
 			$this->logger,
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**

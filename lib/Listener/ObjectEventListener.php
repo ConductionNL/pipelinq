@@ -53,6 +53,7 @@ class ObjectEventListener implements IEventListener {
 	 * @return void
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-events/tasks.md#task-2
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent) {
 			$this->handlerService->handleCreated(objectEntity: $event->getObject());

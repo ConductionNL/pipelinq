@@ -139,6 +139,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-every-entity-must-have-a-timeline-view
 	 */
+	#[\Override]
 	public function getTimeline(string $entityType, string $entityId, array $params): array {
 		return $this->timeline(entity: new TimelineEntity(entityType: $entityType, entityId: $entityId), params: $params);
 	}//end getTimeline()
@@ -681,6 +682,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-support-manual-entries
 	 */
+	#[\Override]
 	public function createWorklog(string $entityType, string $entityId, array $data): array {
 		$config = $this->getConfig();
 		if ($config['register'] === '' || $config['interaction'] === '') {
@@ -776,6 +778,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 *
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-support-manual-entries
 	 */
+	#[\Override]
 	public function getWorklog(string $entityType, string $entityId, array $params): array {
 		return $this->worklog(entity: new TimelineEntity(entityType: $entityType, entityId: $entityId), params: $params);
 	}//end getWorklog()

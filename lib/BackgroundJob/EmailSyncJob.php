@@ -74,6 +74,7 @@ class EmailSyncJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md#requirement-sync-must-be-near-real-time-and-handle-conflicts
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->logger->info('EmailSyncJob: Starting email sync');
 

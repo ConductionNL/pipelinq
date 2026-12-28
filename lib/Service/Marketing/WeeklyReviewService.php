@@ -110,6 +110,7 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
+	#[\Override]
 	public function compose(string $weekStarting = ''): array {
 		$monday = $this->mondayOf(day: $weekStarting);
 		$sunday = date('Y-m-d', (strtotime($monday) + (6 * 86400)));
@@ -193,6 +194,7 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
+	#[\Override]
 	public function generate(string $weekStarting = ''): ?array {
 		$review = $this->compose(weekStarting: $weekStarting);
 		$existing = $this->findByWeek(weekStarting: (string)$review['weekStarting']);
@@ -211,6 +213,7 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
+	#[\Override]
 	public function latest(): ?array {
 		$latest = null;
 		foreach ($this->store->findAll(schemaSlug: $this->schema()) as $review) {
@@ -306,24 +309,15 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 */
 	private function suggestionsFor(array $numbers): array {
 		['mail' => $mail, 'social' => $social, 'search' => $search] = $numbers;
-		$suggestions = [];
-		if ($mail['sent'] === 0) {
-			$suggestions[] = 'No mailing went out. Send the one that is waiting in draft.';
-		}
+		// Each suggestion with the condition that makes it apply, in the order they are shown.
+		$rules = [
+			'No mailing went out. Send the one that is waiting in draft.'             => $mail['sent'] === 0,
+			'Mailings went out and nobody clicked. Try a different subject line.'     => $mail['sent'] > 0 && $mail['clicks'] === 0,
+			'Nothing was published on social. Turn last week\'s article into a post.' => $social['published'] === 0,
+			'Search shows the site but nobody clicks. Rewrite the page titles.'       => $search['impressions'] > 0 && $search['clicks'] === 0,
+		];
 
-		if ($mail['sent'] > 0 && $mail['clicks'] === 0) {
-			$suggestions[] = 'Mailings went out and nobody clicked. Try a different subject line.';
-		}
-
-		if ($social['published'] === 0) {
-			$suggestions[] = 'Nothing was published on social. Turn last week\'s article into a post.';
-		}
-
-		if ($search['impressions'] > 0 && $search['clicks'] === 0) {
-			$suggestions[] = 'Search shows the site but nobody clicks. Rewrite the page titles.';
-		}
-
-		return $suggestions;
+		return array_keys(array_filter($rules));
 	}//end suggestionsFor()
 
 	/**

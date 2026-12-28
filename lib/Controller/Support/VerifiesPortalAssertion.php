@@ -50,4 +50,14 @@ trait VerifiesPortalAssertion {
 		$gate = new PortalAssertionGate(verifier: $this->verifier, throttler: $this->throttler);
 		return $gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
 	}//end requirePortalClaims()
+
+	/**
+	 * Count a rejected call with the brute-force throttler; a throttler that fails never fails the call.
+	 *
+	 * @return void
+	 */
+	private function registerRejectedPortalCall(): void {
+		$gate = new PortalAssertionGate(verifier: $this->verifier, throttler: $this->throttler);
+		$gate->reject(request: $this->request, throttle: self::THROTTLE_ACTION);
+	}//end registerRejectedPortalCall()
 }//end trait

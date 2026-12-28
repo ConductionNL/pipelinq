@@ -129,6 +129,7 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function login(
 		string $email,
 		string $password,
