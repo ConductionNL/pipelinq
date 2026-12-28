@@ -27,6 +27,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -38,6 +39,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Pipelinq\Util\EntityPayload
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Service\RegisterSchema
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.2
  */
@@ -150,7 +152,7 @@ class ClientRiskServiceTest extends TestCase {
 			}
 		);
 
-		return new ClientRiskService($appConfig, $objects, $this->createMock(LoggerInterface::class));
+		return new ClientRiskService($appConfig, $objects, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**
@@ -202,7 +204,7 @@ class ClientRiskServiceTest extends TestCase {
 	}//end testAQuietHappyClientIsLow()
 
 	/**
-	 * An expiring contract adds 30 and a contract churned in the last 90 days adds 40, naming them.
+	 * An expiring contract adds 30 and a contract churned in the last 90 days adds 60, naming them.
 	 *
 	 * @return void
 	 */
@@ -222,13 +224,37 @@ class ClientRiskServiceTest extends TestCase {
 		$this->assertSame(
 			[
 				['signal' => 'contract-expiring', 'points' => 30, 'schema' => 'contract', 'records' => ['k-1']],
-				['signal' => 'contract-churned', 'points' => 40, 'schema' => 'contract', 'records' => ['k-2']],
+				['signal' => 'contract-churned', 'points' => 60, 'schema' => 'contract', 'records' => ['k-2']],
 			],
 			$risk['reasons']
 		);
-		$this->assertSame(70, $risk['score']);
+		$this->assertSame(90, $risk['score']);
 		$this->assertSame('high', $risk['level']);
 	}//end testContractSignals()
+
+	/**
+	 * A client whose only signal is one contract churned yesterday is high risk,
+	 * as the spec's "A churned contract puts a client at risk" scenario says.
+	 *
+	 * @return void
+	 */
+	public function testAChurnedContractAloneIsHighRisk(): void {
+		$this->rows = [
+			'ticket' => [$this->recentContact()],
+			'contract' => [
+				['id' => 'k-1', 'clientRef' => 'c-1', 'status' => 'churned', 'endDate' => $this->at('-1 day')],
+			],
+		];
+
+		$risk = $this->assess();
+
+		$this->assertSame(
+			[['signal' => 'contract-churned', 'points' => 60, 'schema' => 'contract', 'records' => ['k-1']]],
+			$risk['reasons']
+		);
+		$this->assertSame(60, $risk['score']);
+		$this->assertSame('high', $risk['level']);
+	}//end testAChurnedContractAloneIsHighRisk()
 
 	/**
 	 * Detractor answers of the last 180 days count 25 each, capped at 50.

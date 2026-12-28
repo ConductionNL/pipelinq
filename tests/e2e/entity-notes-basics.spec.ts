@@ -92,6 +92,7 @@ test.describe('Entity notes on a lead', () => {
 		await admin.dispose()
 	})
 
+	// @e2e openspec/specs/entity-notes/spec.md#empty-notes-state
 	test('a lead without notes says so, and the Add note button stays disabled until there is text', async ({
 		page,
 	}) => {

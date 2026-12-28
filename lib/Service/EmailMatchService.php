@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\LinkTarget;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\EmailMatchServiceInterface;
 use OCA\Pipelinq\Util\AnyPayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -61,6 +62,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.TooManyMethods) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class EmailMatchService implements EmailMatchServiceInterface {
+	use ResolvesRegister;
 	use AnyPayloadToArray;
 	use RowIdOf;
 
@@ -957,7 +959,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 * @return string The configured register slug, or '' when unconfigured.
 	 */
 	private function registerSlug(): string {
-		$registerSlug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerSlug = $this->resolvedRegisterId();
 		if ($registerSlug === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "register" is not configured; OpenRegister calls are refused, not run unscoped'

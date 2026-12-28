@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ContractService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RenewalEngineService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -139,6 +140,7 @@ class RenewalEngineServiceTest extends TestCase {
 			$container,
 			$contractService,
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end makeEngine()
 

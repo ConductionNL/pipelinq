@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ChannelProviderRepository;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -61,7 +62,7 @@ class ChannelProviderRepositoryTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 
-		return new ChannelProviderRepository($container, $appConfig, new NullLogger());
+		return new ChannelProviderRepository($container, $appConfig, new NullLogger(), new RegisterResolverService($appConfig));
 	}//end repositoryForAnAnonymousRequest()
 
 	/**
