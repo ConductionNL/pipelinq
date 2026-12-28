@@ -476,6 +476,7 @@ The system MUST support an expected close date to track when a lead is anticipat
 - AND the lead list MUST show the date in the "Due" column
 
 #### Scenario 41: Overdue lead indicator
+@e2e exclude partly covered by tests/vitest/leadListOverdueRow.spec.js 'marks an open lead past its close date, and not a closed one' (vitest): an open lead past its expectedCloseDate gets the lead-overdue row class in the list, and a closed lead or a future date does not; the "5 days overdue" wording on a lead and the Overdue section of My Work have no passing test yet (tests/vitest/myWorkFollowUpRows.spec.js asserts that wording for follow-ups only)
 
 - GIVEN a lead with expectedCloseDate "2026-02-20" and the current date is "2026-02-25"
 - WHEN the lead is displayed in any view
@@ -498,6 +499,7 @@ The system MUST support four priority levels to enable triage and sorting of lea
 - AND only non-normal priorities (low, high, urgent) SHOULD show a visual badge to reduce noise
 
 #### Scenario 43: Default priority
+@e2e exclude partly covered by LeadSchemaConstraintsTest::testPriorityIsRankedLowToUrgentAndDefaultsToNormal (phpunit): the lead schema's priority default is normal; the missing badge on the kanban card for normal priority has no passing test yet
 
 - GIVEN a user creating a new lead without selecting a priority
 - WHEN the lead is saved
@@ -505,6 +507,7 @@ The system MUST support four priority levels to enable triage and sorting of lea
 - AND no priority badge SHOULD be displayed on the kanban card (normal is the baseline)
 
 #### Scenario 44: Priority sort order
+@e2e exclude covered by LeadSchemaConstraintsTest::testPriorityIsRankedLowToUrgentAndDefaultsToNormal (phpunit): the lead schema lists priority as low, normal, high, urgent and marks it x-enum-ranked, so OpenRegister sorts by that rank and not by the alphabet; and by WorkBucketsTest::testPriorityComesFirstThenTheDueDateAscending (phpunit) for the My Work comparator, which ranks urgent, high, normal, low; OpenRegister's own ranked sort is its test to carry
 
 - GIVEN leads with all four priority levels
 - WHEN sorting or grouping by priority
