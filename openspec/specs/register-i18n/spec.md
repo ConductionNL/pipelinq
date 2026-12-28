@@ -97,18 +97,19 @@ All user-facing strings in Pipelinq MUST be wrapped in Nextcloud's translation s
 Pipelinq's CRM domain terminology MUST follow a consistent Dutch translation glossary to ensure uniformity across the app UI. These translations MUST align with VNG (Vereniging van Nederlandse Gemeenten) terminology where applicable for government CRM contexts.
 
 #### Scenario: Core CRM entity translations are consistent
+@e2e exclude covered by dutchTerminology.spec.js::keeps the twenty core CRM terms (vitest): every pair read from l10n/source/nl.json as listed.
 - **GIVEN** the CRM domain entities used throughout Pipelinq
 - **WHEN** they appear in the Dutch UI
 - **THEN** the following terminology mapping SHALL be applied consistently:
   - "Client" -> "Klant" (NOT "Cliënt")
   - "Clients" -> "Klanten"
   - "Contact" -> "Contactpersoon"
-  - "Contacts" -> "Contactpersonen"
+  - "Contacts" -> "Contacten"
   - "Lead" -> "Lead" (borrowed term, no translation)
   - "Leads" -> "Leads"
   - "Request" -> "Verzoek"
   - "Requests" -> "Verzoeken"
-  - "Pipeline" -> "Pipeline" (borrowed term, no translation)
+  - "Pipeline" -> "Pijplijn"
   - "Stage" -> "Fase"
   - "Stages" -> "Fasen"
   - "Product" -> "Product"

@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AttributionService;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebhookProcessorService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,6 +32,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Error paths and branches of the provider webhook processor: missing or
@@ -44,6 +46,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses   \OCA\Pipelinq\Util\ObjectServiceTarget
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) One test per branch.
  *
@@ -112,7 +115,7 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 			attributionService: $this->attribution,
 			blastService: $this->blasts,
 			logger: $this->logger,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),);
 	}//end service()
 
 	/**
@@ -201,10 +204,9 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 	 *
 	 * @param string $type The event type.
 	 *
-	 * @dataProvider eventTypes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('eventTypes')]
 	public function testUnknownDeliveryIsANoOp(string $type): void {
 		$this->objects->method('find')->willReturn(null);
 		$this->objects->method('findAll')->willReturn([]);
@@ -486,10 +488,9 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 	 *
 	 * @param string $threshold The configured (invalid) threshold.
 	 *
-	 * @dataProvider invalidThresholds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidThresholds')]
 	public function testInvalidSoftBounceThresholdUsesDefault(string $threshold): void {
 		$this->config['blast.soft_bounce_threshold'] = $threshold;
 		$this->config['blast.soft_bounce_count.c-1.email'] = '3';

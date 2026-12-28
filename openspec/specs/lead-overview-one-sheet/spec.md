@@ -24,6 +24,7 @@ The products table MUST show each line's product in the main text at normal weig
 
 #### Scenario: sort the lines by price
 @e2e exclude partly covered by tests/vitest/leadOverviewOneSheet.spec.js 'reads the product lines as plain text under sortable heads' (vitest over the lead page config): the lead's product lines table is declared sortable and filterable with plain text rows, so every head, Prijs included, offers the sort. The order the library's table then puts three lines in is not driven here.
+@e2e exclude covered in part by tests/vitest/leadOverviewOneSheet.spec.js ("reads the product lines as plain text under sortable heads", vitest): the lead's product lines widget is declared sortable. That choosing Prijs orders the lines by price is not asserted by any test yet
 
 
 - GIVEN a lead with three product lines

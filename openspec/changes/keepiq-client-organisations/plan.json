@@ -1,0 +1,13 @@
+{
+  "change": "keepiq-client-organisations",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": "ConductionNL/keepiq#2444",
+  "feature_branch": "feature/keepiq-2444/client-organisations-answer",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1.1 ClientOrganisationsListener", "status": "done"},
+    {"id": 2, "title": "1.2 Registered in Application by the keepiq event's class name", "status": "done"}
+  ]
+}
