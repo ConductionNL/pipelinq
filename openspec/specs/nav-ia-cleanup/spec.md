@@ -13,7 +13,7 @@ top-level entry and not in the in-app gear foldout, which is still the app's own
 shell.
 
 Six surfaces move: Messaging (WhatsApp/SMS providers, send budgets, templates), CTI
-telephony, Payment providers (PSP), POS tender types, POS staff, POS roles. Their
+telephony, Payment providers (PSP), Payment methods at the till, POS staff, POS roles. Their
 in-app pages and nav entries are removed; the Vue views render as sections on the
 admin page instead.
 
@@ -30,7 +30,7 @@ admin page instead.
 
 - **WHEN** an administrator opens `/settings/admin/pipelinq`
 - **THEN** it renders sections for messaging providers, send budgets, templates, CTI
-  integration, the CTI webhook event log, payment providers, POS tender types, POS
+  integration, the CTI webhook event log, payment providers, payment methods at the till, POS
   staff and POS roles
 
 #### Scenario: A moved list works without a router
@@ -44,16 +44,18 @@ admin page instead.
 ### Requirement: The two payment surfaces name themselves
 
 A payment **provider** (the PSP that processes the money) and a POS **tender type**
-(how a customer pays at the till, and the GL account it posts to) are different
-things. They SHALL be named so, and each SHALL describe itself relative to the
+(how a customer pays at the till, and the GL account it posts to; its section is
+"Payment methods at the till", in Dutch "Betaalwijzen aan de kassa") are different things. They SHALL be named so, and each SHALL describe itself relative to the
 other.
 
 #### Scenario: Neither reads as "payment methods" twice
 @e2e exclude covered in part by tests/vitest/paymentSectionNames.spec.js (vitest): the PSP section is named "Payment providers (PSP)" (nl "Betaalproviders (PSP)") and the till's section "Payment methods at the till" (nl "Betaalwijzen aan de kassa"), each with its own description, and neither is labelled "Betalingsmethoden" or "POS betaalmethoden"; renaming either back to the old label fails it. The spec still calls the second section "POS tender types", which is the English name it had before the rename; the scenario's wording needs updating. Seeing the sections on a rendered admin page stays a browser concern.
 
+@e2e exclude covered by tests/vitest/paymentSurfaceNames.spec.js::names the providers section and the till section apart, names them in Dutch as the payment providers and the payment methods at the till and labels neither section with the old names (vitest)
+
 - **WHEN** an administrator opens the admin page
-- **THEN** one section is "Payment providers (PSP)" and another is "POS tender
-  types", each describing what it is and how it differs from the other
+- **THEN** one section is "Payment providers (PSP)" and another is "Payment
+  methods at the till", each describing what it is and how it differs from the other
 - **AND** neither is labelled "Betalingsmethoden" or "POS betaalmethoden"
 
 ### Requirement: Navigation carries no empty groups or duplicate surfaces

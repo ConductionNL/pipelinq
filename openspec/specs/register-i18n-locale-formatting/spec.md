@@ -39,7 +39,7 @@ The `getUserLocale()` function in `src/services/localeUtils.js` (REQ-I18N-001) M
 - **THEN** it MUST return `"nl-NL"` as the default fallback
 - **AND** MUST NOT throw an unhandled exception
 
-@e2e exclude half covered by tests/vitest/localeDetectionAndDates.spec.js 'falls back to nl-NL when the OC global is not there' (vitest: OC undefined falls back to nl-NL); the half where `OC.getLocale()` itself throws is not covered, because `getUserLocale()` has no try/catch and would throw
+Covered by `tests/vitest/localeFallbackOnThrow.spec.js` (throwing `OC.getLocale()`, undefined `OC`).
 
 #### Scenario: Empty or falsy locale returned
 

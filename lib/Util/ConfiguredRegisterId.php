@@ -27,9 +27,10 @@ namespace OCA\Pipelinq\Util;
 use OCA\Pipelinq\Kernel\AppIdentity;
 
 /**
- * Reads the 'register' app-config value, logging a warning when it is empty,
+ * Reads the configured register through the resolver, logging a warning when it is empty,
  * and schema ids by app-config key. The host class provides IAppConfig
- * `$appConfig` and LoggerInterface `$logger` properties.
+ * `$appConfig`, RegisterResolverServiceInterface `$registerResolver` and
+ * LoggerInterface `$logger` properties.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
@@ -48,7 +49,7 @@ trait ConfiguredRegisterId {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function registerId(): string {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "register" is not configured; OpenRegister calls are refused, not run unscoped'
