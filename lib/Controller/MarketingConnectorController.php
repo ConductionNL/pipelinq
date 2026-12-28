@@ -112,7 +112,10 @@ class MarketingConnectorController extends Controller {
 		}
 
 		// Valid explicit dates win, else the last DEFAULT_WINDOW_DAYS days.
-		[$start, $end] = (new SearchReportWindow())->between(from: $from, to: $to, now: $this->time->getTime(), defaultDays: self::DEFAULT_WINDOW_DAYS);
+		[$start, $end] = (new SearchReportWindow())->between(
+			requested: ['from' => $from, 'to' => $to],
+			clock: ['now' => $this->time->getTime(), 'defaultDays' => self::DEFAULT_WINDOW_DAYS]
+		);
 
 		return new JSONResponse($this->matomo->report(from: $start, to: $end));
 	}//end matomo()
