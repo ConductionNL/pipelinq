@@ -30,6 +30,10 @@ use Override;
 /**
  * The deferred satisfaction-survey write of a closed ticket.
  *
+ * The host class provides a `$registerResolver` property that finds the configured register.
+ *
+ * @property-read \OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface $registerResolver
+ *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait TicketSatisfactionWork {
@@ -49,7 +53,7 @@ trait TicketSatisfactionWork {
 		$uuid     = (string)($entry['uuid'] ?? '');
 		$rating   = ($entry['rating'] ?? null);
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($uuid === '' || is_numeric($rating) === false || $schema === '' || $register === '') {
 			return;
 		}

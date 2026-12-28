@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Service\Sla\SlaBreachEvent;
 use OCA\Pipelinq\Service\Sla\SlaEscalation;
@@ -91,6 +92,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 * @param IAppConfig $appConfig App config.
 	 * @param INotificationManager $notifications Notification manager.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private HolidayCalendarService $holidays,
@@ -99,6 +101,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 		private IAppConfig $appConfig,
 		private INotificationManager $notifications,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -1187,7 +1190,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 * @return array{service: object, register: string}|null
 	 */
 	private function pipelinqStore(): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($register === '') {
 			return null;
 		}
