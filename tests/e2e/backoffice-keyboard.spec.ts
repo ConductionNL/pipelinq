@@ -17,7 +17,7 @@
  *
  * Written from the change's scenarios; not yet run (it needs a seeded instance).
  *
- * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+ * @spec openspec/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
  */
 
 import type { Page } from '@playwright/test'

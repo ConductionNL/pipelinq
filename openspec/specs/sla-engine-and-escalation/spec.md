@@ -291,8 +291,6 @@ The engine MUST expose an aggregation endpoint that returns SLA attainment perce
 - AND as breached (1.0 fail) for resolution attainment
 - (Separate per-target accounting, not all-or-nothing at the request level)
 
-@e2e exclude covered by SlaAttainmentServiceTest::testGroupsByTargetCountEachMetTarget (phpunit): grouped by target, each target is counted on its own, so a request that met acknowledgement and breached resolution adds one met to acknowledgement and one breach to resolution
-
 #### Scenario: In-flight vs. closed breach distinction
 
 - **GIVEN** a request past its resolution deadline but still open, and another request resolved after its deadline
@@ -307,8 +305,6 @@ The engine MUST expose an aggregation endpoint that returns SLA attainment perce
 - **WHEN** the report is computed
 - **THEN** the response MUST show separate attainment percentages per tier: bronze, silver, gold, platinum
 - AND a row for untiered/default customers
-
-@e2e exclude covered by SlaAttainmentServiceTest::testGroupsMetAndBreachedObjectsByTheSameTier (phpunit): grouped by tier, met and breached objects land in their own tier row and a customer without a tier lands in the unspecified row; the test uses gold and unspecified only, not every tier
 
 #### Scenario: Breakdown by assignee team
 

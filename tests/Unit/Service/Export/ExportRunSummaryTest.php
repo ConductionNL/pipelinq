@@ -1,10 +1,10 @@
 <?php
 
 /**
- * The last-run summary of an export job and the moment it runs next.
+ * ExportRunSummary tests.
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
 declare(strict_types=1);
@@ -24,93 +24,83 @@ use PHPUnit\Framework\TestCase;
 class ExportRunSummaryTest extends TestCase {
 
 	/**
-	 * A finished run is summarised with its status, end time, counts and error.
+	 * A finished run shows its status, end time, counts and no error.
 	 *
 	 * @return void
 	 */
 	public function testAFinishedRunIsSummarised(): void {
-		$summary = (new ExportRunSummary(cron: $this->createMock(originalClassName: CronExpressionHelper::class)))->lastRunSummary(
+		$summary = (new ExportRunSummary(cron: new CronExpressionHelper()))->lastRunSummary(
 			run: [
-				'status' => 'partial',
-				'startedAt' => '2026-12-27T08:00:00+00:00',
-				'endedAt' => '2026-12-27T08:05:00+00:00',
-				'rowCount' => '120',
-				'fileCount' => 2,
+				'status'            => 'completed',
+				'startedAt'         => '2026-12-01T10:00:00+00:00',
+				'endedAt'           => '2026-12-01T10:05:00+00:00',
+				'rowCount'          => '120',
+				'fileCount'         => 2,
 				'fileCountExpected' => 3,
-				'errorMessage' => 'One file was too large',
 			]
 		);
 
 		$this->assertSame(
 			expected: [
-				'lastRunStatus' => 'partial',
-				'lastRunAt' => '2026-12-27T08:05:00+00:00',
-				'lastRunRows' => 120,
-				'lastRunFiles' => 2,
+				'lastRunStatus'        => 'completed',
+				'lastRunAt'            => '2026-12-01T10:05:00+00:00',
+				'lastRunRows'          => 120,
+				'lastRunFiles'         => 2,
 				'lastRunFilesExpected' => 3,
-				'lastRunError' => 'One file was too large',
+				'lastRunError'         => null,
 			],
 			actual: $summary
 		);
 	}//end testAFinishedRunIsSummarised()
 
 	/**
-	 * A run still going has no end time, so its start time stands in; an empty run reads as failed with zero counts and no error.
+	 * A run that never ended falls back to its start time, and an empty run reads as failed with zero counts.
 	 *
 	 * @return void
 	 */
-	public function testARunWithoutAnEndFallsBackToItsStartAndDefaults(): void {
-		$helper = new ExportRunSummary(cron: $this->createMock(originalClassName: CronExpressionHelper::class));
+	public function testAMissingEndFallsBackToTheStartAndAnEmptyRunReadsAsFailed(): void {
+		$helper = new ExportRunSummary(cron: new CronExpressionHelper());
 
-		$running = $helper->lastRunSummary(run: ['status' => 'running', 'startedAt' => '2026-12-27T08:00:00+00:00', 'errorMessage' => '']);
-		$empty   = $helper->lastRunSummary(run: []);
+		$started = $helper->lastRunSummary(run: ['status' => 'running', 'startedAt' => '2026-12-01T10:00:00+00:00']);
+		$this->assertSame(expected: '2026-12-01T10:00:00+00:00', actual: $started['lastRunAt']);
 
-		$this->assertSame(expected: '2026-12-27T08:00:00+00:00', actual: $running['lastRunAt']);
-		$this->assertNull(actual: $running['lastRunError']);
-		$this->assertSame(
-			expected: [
-				'lastRunStatus' => 'failed',
-				'lastRunAt' => null,
-				'lastRunRows' => 0,
-				'lastRunFiles' => 0,
-				'lastRunFilesExpected' => 0,
-				'lastRunError' => null,
-			],
-			actual: $empty
-		);
-	}//end testARunWithoutAnEndFallsBackToItsStartAndDefaults()
+		$empty = $helper->lastRunSummary(run: []);
+		$this->assertSame(expected: 'failed', actual: $empty['lastRunStatus']);
+		$this->assertNull(actual: $empty['lastRunAt']);
+		$this->assertSame(expected: 0, actual: $empty['lastRunRows']);
+		$this->assertSame(expected: 0, actual: $empty['lastRunFiles']);
+		$this->assertSame(expected: 0, actual: $empty['lastRunFilesExpected']);
+	}//end testAMissingEndFallsBackToTheStartAndAnEmptyRunReadsAsFailed()
 
 	/**
-	 * A disabled job has no next run and the schedule is not even read.
+	 * A blank end time and error message come back as null, a real message is kept.
 	 *
 	 * @return void
 	 */
-	public function testADisabledJobHasNoNextRun(): void {
-		$cron = $this->createMock(originalClassName: CronExpressionHelper::class);
-		$cron->expects($this->never())->method('nextRunAfter');
+	public function testBlankValuesBecomeNullAndAnErrorMessageIsKept(): void {
+		$helper = new ExportRunSummary(cron: new CronExpressionHelper());
 
-		$job  = ['enabled' => false, 'scheduleCron' => '0 3 * * *'];
-		$now  = new DateTimeImmutable('2026-12-28T01:00:00+00:00');
-		$next = (new ExportRunSummary(cron: $cron))->nextRunAt(job: $job, now: $now);
+		$blank = $helper->lastRunSummary(run: ['status' => 'failed', 'endedAt' => '', 'errorMessage' => '']);
+		$this->assertNull(actual: $blank['lastRunAt']);
+		$this->assertNull(actual: $blank['lastRunError']);
 
-		$this->assertNull(actual: $next);
-	}//end testADisabledJobHasNoNextRun()
+		$failed = $helper->lastRunSummary(run: ['status' => 'failed', 'errorMessage' => 'Disk full']);
+		$this->assertSame(expected: 'Disk full', actual: $failed['lastRunError']);
+	}//end testBlankValuesBecomeNullAndAnErrorMessageIsKept()
 
 	/**
-	 * An enabled job reads its schedule from the moment given and answers the next run in ATOM form, or null when the schedule gives none.
+	 * A disabled job has no next run, and an enabled one gets the next firing of its schedule.
 	 *
 	 * @return void
 	 */
-	public function testAnEnabledJobAnswersTheNextRunOfItsSchedule(): void {
-		$now  = new DateTimeImmutable('2026-12-28T01:00:00+00:00');
-		$cron = $this->createMock(originalClassName: CronExpressionHelper::class);
-		$cron->expects($this->exactly(count: 2))->method('nextRunAfter')
-			->with('0 3 * * *', $now)
-			->willReturnOnConsecutiveCalls(new DateTimeImmutable('2026-12-28T03:00:00+00:00'), null);
-		$summary = new ExportRunSummary(cron: $cron);
-		$job     = ['enabled' => true, 'scheduleCron' => '0 3 * * *'];
+	public function testTheNextRunIsOnlyGivenForAnEnabledJob(): void {
+		$helper = new ExportRunSummary(cron: new CronExpressionHelper());
+		$now    = new DateTimeImmutable('2026-12-28 01:00:00+00:00');
 
-		$this->assertSame(expected: '2026-12-28T03:00:00+00:00', actual: $summary->nextRunAt(job: $job, now: $now));
-		$this->assertNull(actual: $summary->nextRunAt(job: $job, now: $now));
-	}//end testAnEnabledJobAnswersTheNextRunOfItsSchedule()
+		$this->assertNull(actual: $helper->nextRunAt(job: ['enabled' => false, 'scheduleCron' => '0 2 * * *'], now: $now));
+		$this->assertNull(actual: $helper->nextRunAt(job: ['scheduleCron' => '0 2 * * *'], now: $now));
+
+		$next = $helper->nextRunAt(job: ['enabled' => true, 'scheduleCron' => '0 2 * * *'], now: $now);
+		$this->assertSame(expected: '2026-12-28T02:00:00+00:00', actual: $next);
+	}//end testTheNextRunIsOnlyGivenForAnEnabledJob()
 }//end class

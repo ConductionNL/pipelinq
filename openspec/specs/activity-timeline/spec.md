@@ -77,47 +77,53 @@ The system MUST expose timeline data via API for external systems and dashboards
 
 ---
 
-### Requirement: Timeline and notes UI — documented operations
+### Requirement: The Activity card adds an internal note
 
-The activity timeline and entity notes components implemented in this app MUST provide the operations enumerated in this change's tasks.md (for example `fetchPage`, `filterOptions`, `formatDate`, `iconFor`, `loadMore`, `reload`). Each listed method realises an observable part of activity timeline and entity notes components and MUST behave as implemented in the current codebase.
+A client's Activity card (the `client-activity` timeline widget in `src/manifest.json`) carries a note composer. A note written there is stored as an OpenRegister note on the client, and the card then reads the timeline again so the note shows.
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: An internal note is added from the Activity card
 
-- GIVEN the frontend component/store is loaded
-- WHEN a caller invokes one of the documented operations for activity timeline and entity notes components
-- THEN the operation MUST execute and return a result consistent with the current implementation
+@e2e exclude covered by the shared timeline widget's own test, nextcloud-vue tests/components/CnTimelineWidgetFeed.spec.js ("writes the note on the record and reads the timeline again", vitest); Pipelinq only configures the composer on the `client-activity` widget and adds no code of its own
+
+- GIVEN the Activity card of a client
+- WHEN the user writes "Called back about the quote" and chooses "Add note"
+- THEN the note is stored on the client
+- AND the card reads `/api/timeline` again and lists the note
 
 ---
 
-### Requirement: Timeline and notes UI — results derived from current CRM state
+### Requirement: The Activity card follows changes made elsewhere on the page
 
-Operations for activity timeline and entity notes components MUST read their inputs from the relevant CRM entities/configuration and compute results from that live state (no hard-coded or stubbed responses). Derivations such as formatting, aggregation, filtering and validation MUST reflect the data present at call time.
+The Activity card reads the timeline again when another part of the client page changes that client's timeline, so it shows the current state without a page reload.
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: A change elsewhere on the page shows in the Activity card
 
-- GIVEN CRM data backing activity timeline and entity notes components
-- WHEN a documented operation runs
-- THEN its output MUST be derived from that data
-- AND it MUST change when the underlying data changes
+@e2e exclude covered by the shared timeline widget's own test, nextcloud-vue tests/components/CnTimelineWidgetFeed.spec.js ("reads again when another part of the page changes the timeline of this record", vitest); Pipelinq adds no code of its own here
+
+- GIVEN the Activity card of a client is open
+- WHEN another part of the page changes that client's timeline, for example a contact moment is logged
+- THEN the card reads the timeline again and shows the new entry
 
 ---
 
-### Requirement: Timeline and notes UI — defensive handling of absent or invalid input
+### Requirement: A note that is not saved keeps its text
 
-Operations for activity timeline and entity notes components MUST tolerate missing, empty, or malformed input without throwing unhandled errors — returning empty or default results, or surfacing a validation outcome as implemented, rather than crashing the surrounding flow.
+When the note cannot be saved, the composer keeps what the user wrote and says that the note was not saved, instead of losing the text or breaking the card.
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: A refused note keeps its text
 
-- GIVEN an operation for activity timeline and entity notes components is called with absent or invalid input
-- WHEN it executes
-- THEN it MUST return a safe default or a validation result
-- AND it MUST NOT raise an unhandled exception
+@e2e exclude covered by the shared timeline widget's own test, nextcloud-vue tests/components/CnTimelineWidgetFeed.spec.js ("keeps the text and says so when the note is not saved", vitest); a refused save cannot be forced from the browser against a working server
+
+- GIVEN the Activity card of a client
+- WHEN saving a note fails
+- THEN the composer still holds the text
+- AND the card says the note could not be saved
 
 ### Requirement: Activity events MUST cover all entity types
 The current ActivityService only publishes events for leads and requests. All Pipelinq entity types -- clients, contacts, leads, and requests -- MUST generate activity events on create and update.
@@ -158,16 +164,18 @@ The per-entity timeline endpoint must accept query parameters for precise filter
 - WHEN `GET /api/timeline/lead/{id}?actor=sales1` is called
 - THEN only entries where the actor is "sales1" MUST be returned
 
-### Requirement: Timeline UI MUST display entries grouped by date
+### Requirement: Timeline UI MUST show when each entry happened
 
-Timeline UI MUST display entries grouped by date.
-The timeline view in entity detail pages must visually group entries by calendar date with clear date separators.
+The Activity card draws the timeline as a feed, newest first. Each row's meta line names its moment, its kind and who made it. The moment is a day, a short month and a time, with the year only when it is not this year and no time for a date-only entry.
 
-#### Scenario: Timeline renders date groups
-- GIVEN contact "Maria Bakker" has 5 entries from today, 3 from yesterday, and 2 from last week
-- WHEN the user views Maria's timeline tab
-- THEN entries MUST be grouped under date headers: "Vandaag", "Gisteren", and the specific date (e.g., "13 maart 2026")
-- AND within each group, entries MUST be ordered newest-first
+#### Scenario: A row names its moment
+
+@e2e exclude covered by the shared timeline widget's own test, nextcloud-vue tests/components/CnTimelineWidgetFeed.spec.js ("draws each event as a round icon, a meta line of when, kind and who, and the text" and "names a date-only moment without a time", vitest); Pipelinq configures `order: desc` and `layout: feed` on the `client-activity` widget and adds no code of its own
+
+- GIVEN a client with a contact moment this year by Fatma Yildiz and a site visit booked for a day without a time
+- WHEN the user opens the client's Activity card
+- THEN the contact moment's meta line names its moment without the year, then "contact moment" and "Fatma Yildiz"
+- AND the booking's meta line names its day without a time
 
 #### Scenario: Activity type icons distinguish entry types
 - GIVEN a timeline contains entries of types note, call, email, meeting, status_change, assignment, document, and field_change
@@ -181,11 +189,6 @@ The timeline view in entity detail pages must visually group entries by calendar
   - `document`: file icon
   - `field_change`: edit/swap icon
 - AND each type MUST have a translatable label (Dutch + English minimum)
-
-#### Scenario: Timeline entry shows relative timestamps
-- GIVEN a timeline entry was created 3 hours ago
-- THEN the entry MUST display "3u geleden" (or "3h ago" in English)
-- AND hovering over the relative time MUST show the full ISO 8601 timestamp in a tooltip
 
 ### Requirement: Activity notifications MUST be configurable per type
 

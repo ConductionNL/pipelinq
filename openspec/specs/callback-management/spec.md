@@ -395,14 +395,14 @@ The system MUST provide a `CallbackOverdueJob` background job that checks for ov
 **Feature tier**: MVP
 
 #### Scenario: Detect overdue callbacks
-@e2e exclude no test can prove this yet: `CallbackOverdueJob::run()` only logs its start and end, with a note that production queries OpenRegister. It queries no tasks and sends no notification, so the scenario is a gap in the code, not only in the tests. The cooldown helpers it would use are covered by CallbackOverdueJobTest and CallbackOverdueJobMarkTest
+@e2e exclude covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testAnOverdueCallbackNotifiesItsAssignee, ::testAnOverdueCallbackOfAGroupNotifiesItsMembers and ::testOnlyAnOpenCallbackPastItsDeadlineIsReminded (phpunit; the job runs on cron, so no browser drives it)
 
 - **WHEN** the job runs on its 15-minute interval
-- **THEN** it MUST query OpenRegister for tasks with type "terugbelverzoek", status in ["open", "in_behandeling"], and deadline in the past
+- **THEN** it MUST query OpenRegister for tasks with type `callbackRequest`, status in [`open`, `in_progress`], and deadline in the past
 - AND for each overdue task, it MUST send a notification to the assignee (or group members) via NotificationService
 
 #### Scenario: Skip already-notified tasks
-@e2e exclude partly covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testWasRecentlyNotifiedReturnsTrueForRecent and ::testWasRecentlyNotifiedReturnsFalseForOld (phpunit: a stamp under `callback_notified_{taskId}` an hour old counts as notified, one older than the 24-hour cooldown does not) and CallbackOverdueJobMarkTest::testMarkingStampsAndPrunesOldStamps (marking writes the stamp now). Not asserted: that a full run of the job sends no second notification for a task already stamped.
+@e2e exclude covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testACallbackNotifiedWithinADayIsSkipped (phpunit; the job runs on cron, so no browser drives it)
 
 - **WHEN** the job finds an overdue callback that was already notified in the current 24-hour window
 - **THEN** it MUST NOT send a duplicate notification

@@ -67,16 +67,12 @@ shows what sends.
 
 #### Scenario: Save rejected if unsubscribe token missing
 
-@e2e exclude covered by ComplianceServiceTest::testValidateTemplateRejectsEmailWithoutUnsubscribeToken and ComplianceTemplatesTest::testCreateTemplateRefusesInvalidInput (phpunit): an email body without `{{unsubscribe_link}}` returns an error naming the token, and a create with that body stores nothing; accepting such a body fails both.
-
 - **GIVEN** a CampaignTemplate with channel = "email" whose bodyHtml lacks `{{unsubscribe_link}}`
 - **WHEN** `ComplianceService.validateTemplate()` runs
 - **THEN** it SHALL return an error requiring the `{{unsubscribe_link}}` token and the template SHALL NOT be persisted
 
 
 #### Scenario: Save rejected if physical address missing
-
-@e2e exclude covered by ComplianceServiceTest::testValidateTemplateRejectsEmailWithoutAddress and testValidateTemplateRejectsAddressTokenWithoutFooter (phpunit): an email with the unsubscribe token and an empty footerOverride returns the physical-address error, with or without an address token in the body.
 
 - **GIVEN** a CampaignTemplate with channel = "email" containing `{{unsubscribe_link}}` but an empty `footerOverride`, with or without an address token in the body
 - **WHEN** `validateTemplate()` runs
@@ -97,8 +93,6 @@ shows what sends.
 - **GIVEN** a CampaignTemplate with channel = "sms"
 - **WHEN** `validateTemplate()` runs
 - **THEN** the unsubscribe-token and physical-address validations SHALL NOT apply
-
-@e2e exclude covered by ComplianceServiceTest::testValidateTemplateAcceptsSmsRegardlessOfTokens (phpunit): an sms template with no unsubscribe token and no address validates to null; removing the early return for non-email channels makes it fail with the email footer error.
 
 ### Requirement: Consent Withdrawal Propagates
 
