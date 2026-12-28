@@ -96,18 +96,6 @@ class SmsAdapter implements SmsAdapterInterface {
 	private const DEFAULT_MESSAGE_SCHEMA_SLUG = 'channelMessage';
 
 	/**
-	 * Default conversation schema slug.
-	 */
-	private const DEFAULT_CONVERSATION_SCHEMA_SLUG = 'channelConversation';
-
-	/**
-	 * Default contact schema slug (in the pipelinq register; the
-	 * client-management register may also expose it under a
-	 * different namespace).
-	 */
-	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
 	 * Outcome label — sent successfully.
 	 */
 	public const STATUS_SENT = 'sent';

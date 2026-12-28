@@ -115,16 +115,6 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	private const DEFAULT_MESSAGE_SCHEMA_SLUG = 'channelMessage';
 
 	/**
-	 * Default conversation schema slug.
-	 */
-	private const DEFAULT_CONVERSATION_SCHEMA_SLUG = 'channelConversation';
-
-	/**
-	 * Default contact schema slug.
-	 */
-	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
 	 * Default messageTemplate schema slug.
 	 */
 	private const DEFAULT_TEMPLATE_SCHEMA_SLUG = 'messageTemplate';

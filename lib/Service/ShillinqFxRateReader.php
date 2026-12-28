@@ -202,7 +202,7 @@ class ShillinqFxRateReader {
 		}
 
 		return [
-			'rate' => round(1.0 / $reverse['rate'], 6),
+			'rate' => round(1.0 / (float)$reverse['rate'], 6),
 			'date' => $reverse['date'],
 			'origin' => $reverse['origin'],
 		];

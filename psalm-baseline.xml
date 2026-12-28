@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
-  <file src="lib/Controller/ListPublicController.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[$action]]></code>
-    </TaintedUrlScheme>
-  </file>
   <file src="lib/Controller/PortalController.php">
     <InvalidOperand>
       <code><![CDATA[$depositAmount * 100]]></code>
@@ -14,11 +9,6 @@
     <InvalidOperand>
       <code><![CDATA[(microtime(true) - $start) * 1000]]></code>
     </InvalidOperand>
-  </file>
-  <file src="lib/Mcp/McpTransition.php">
-    <TaintedCallable>
-      <code><![CDATA[$error]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Service/AnalyticsService.php">
     <InvalidOperand>
@@ -44,10 +34,6 @@
     </InvalidOperand>
   </file>
   <file src="lib/Service/BlastService.php">
-    <InvalidOperand>
-      <code><![CDATA[$expectedDuration - $elapsed]]></code>
-      <code><![CDATA[$seconds * 1_000_000]]></code>
-    </InvalidOperand>
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>|null]]></code>
     </UnusedReturnValue>
@@ -55,16 +41,6 @@
   <file src="lib/Service/BudgetService.php">
     <InvalidOperand>
       <code><![CDATA[$maxMessages * $thresholdPct]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/CallReview/CallReviewTotal.php">
-    <InvalidOperand>
-      <code><![CDATA[$weight * $score]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/CampaignAttributionService.php">
-    <InvalidOperand>
-      <code><![CDATA[$value / count($ids)]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/CashShiftService.php">
@@ -82,26 +58,10 @@
       <code><![CDATA[$value]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Export/SchemaEvolutionService.php">
-    <NullableReturnStatement>
-      <code><![CDATA[$known]]></code>
-    </NullableReturnStatement>
-  </file>
   <file src="lib/Service/ForecastService.php">
     <InvalidOperand>
       <code><![CDATA[array_sum($values) / count($values)]]></code>
       <code><![CDATA[array_sum($window) / 4]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/LineTotals/LineTotalMath.php">
-    <InvalidOperand>
-      <code><![CDATA[$discount / 100]]></code>
-      <code><![CDATA[1 - $discount / 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/LoyaltyPaymentService.php">
-    <InvalidOperand>
-      <code><![CDATA[$points * $pointValue]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/LoyaltyReportingService.php">
@@ -116,33 +76,10 @@
       <code><![CDATA[$days / self::MONTH]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Marketing/MailBlockRenderer.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[$this->escape(value: $href)]]></code>
-      <code><![CDATA[$this->escape(value: $href)]]></code>
-      <code><![CDATA[$this->escape(value: $href)]]></code>
-    </TaintedUrlScheme>
-  </file>
   <file src="lib/Service/Marketing/SegmentQueryCompiler.php">
     <InvalidOperand>
       <code><![CDATA[$value + 0]]></code>
       <code><![CDATA[$value + 0]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/NaviRowCounts.php">
-    <InvalidOperand>
-      <code><![CDATA[$won * 100.0]]></code>
-      <code><![CDATA[($won * 100.0) / $total]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/Payment/AbstractPaymentAdapter.php">
-    <InvalidOperand>
-      <code><![CDATA[$amount * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/Portal/PortalRequestService.php">
-    <InvalidOperand>
-      <code><![CDATA[$size / 1024 / 1024]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/PosRefundService.php">
@@ -152,52 +89,15 @@
     </InvalidOperand>
   </file>
   <file src="lib/Service/PosTransactionService.php">
-    <InvalidOperand>
-      <code><![CDATA[$discount / 100]]></code>
-      <code><![CDATA[$taxRate / 100]]></code>
-      <code><![CDATA[$taxRate / 100]]></code>
-      <code><![CDATA[$taxRate / 100]]></code>
-      <code><![CDATA[1 + ($taxRate / 100)]]></code>
-      <code><![CDATA[1 + ($taxRate / 100)]]></code>
-      <code><![CDATA[1 - ($discount / 100)]]></code>
-    </InvalidOperand>
     <TaintedCallable>
       <code><![CDATA[$e]]></code>
     </TaintedCallable>
-  </file>
-  <file src="lib/Service/ProgrammePortfolioService.php">
-    <InvalidOperand>
-      <code><![CDATA[($booked / $estimated) * 100]]></code>
-      <code><![CDATA[($closed / $total) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/QuotaService.php">
-    <InvalidOperand>
-      <code><![CDATA[($projected / $quota) * 100]]></code>
-      <code><![CDATA[(($repSum - $teamQuota) / $teamQuota) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/QuoteService.php">
-    <InvalidOperand>
-      <code><![CDATA[$net * (float) $rate / 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/RecurringRevenueService.php">
-    <InvalidOperand>
-      <code><![CDATA[($tally['renewed'] / $closed) * 100.0]]></code>
-    </InvalidOperand>
   </file>
   <file src="lib/Service/ReportingService.php">
     <InvalidOperand>
       <code><![CDATA[($resolved / $total) * 100]]></code>
       <code><![CDATA[($totalWithin / $total) * 100]]></code>
       <code><![CDATA[($within / $total) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SatisfactionAggregationService.php">
-    <InvalidOperand>
-      <code><![CDATA[($net / $answered) * 100]]></code>
-      <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/Search/KeywordAnalysisService.php">
@@ -207,39 +107,14 @@
       <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/SearchConsole/SearchQueryReportService.php">
-    <InvalidOperand>
-      <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SlaAttainmentFigures.php">
-    <InvalidOperand>
-      <code><![CDATA[$overallAttainment * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/SocialAccountService.php">
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>|null]]></code>
     </UnusedReturnValue>
   </file>
-  <file src="lib/Service/SurveyInvitationFigures.php">
-    <InvalidOperand>
-      <code><![CDATA[($counts['responded'] / $delivered) * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/SurveyResponseService.php">
     <InvalidOperand>
       <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/TaskNameBackfillService.php">
-    <StringIncrement>
-      <code><![CDATA[$counts[$outcome]]]></code>
-    </StringIncrement>
-  </file>
-  <file src="lib/Service/TimeBillingHandoffService.php">
-    <InvalidOperand>
-      <code><![CDATA[((float)($entry['hours'] ?? 0)) * 60]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/Worklist/WeekStats.php">
