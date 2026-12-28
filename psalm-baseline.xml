@@ -103,11 +103,6 @@
       <code><![CDATA[$value + 0]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Payment/AbstractPaymentAdapter.php">
-    <InvalidOperand>
-      <code><![CDATA[$amount * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/PosRefundService.php">
     <InvalidOperand>
       <code><![CDATA[-1 * $refundAmount]]></code>
@@ -115,15 +110,6 @@
     </InvalidOperand>
   </file>
   <file src="lib/Service/PosTransactionService.php">
-    <InvalidOperand>
-      <code><![CDATA[$discount / 100]]></code>
-      <code><![CDATA[$taxRate / 100]]></code>
-      <code><![CDATA[$taxRate / 100]]></code>
-      <code><![CDATA[$taxRate / 100]]></code>
-      <code><![CDATA[1 + ($taxRate / 100)]]></code>
-      <code><![CDATA[1 + ($taxRate / 100)]]></code>
-      <code><![CDATA[1 - ($discount / 100)]]></code>
-    </InvalidOperand>
     <TaintedCallable>
       <code><![CDATA[$e]]></code>
     </TaintedCallable>
