@@ -2312,15 +2312,6 @@
       <code><![CDATA[public function run(): int {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Service/Portal/PortalContractService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function delegationScope(): string {]]></code>
-      <code><![CDATA[protected function ownerIds(array $object): array {]]></code>
-      <code><![CDATA[protected function present(array $object, ?string $delegatedFrom): array {]]></code>
-      <code><![CDATA[protected function schemaKey(): string {]]></code>
-      <code><![CDATA[protected function sortKey(array $object): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/Portal/PortalDelegationService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function grant(]]></code>
@@ -2358,12 +2349,6 @@
       <code><![CDATA[public function save(string $schemaSlug, array $data, ?string $id = null): array {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Service/Portal/PortalOrderService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function present(array $object, ?string $delegatedFrom): array {]]></code>
-      <code><![CDATA[protected function sortKey(array $object): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/Portal/PortalProfileService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function present(array $account): array {]]></code>
@@ -2377,18 +2362,6 @@
       <code><![CDATA[public function ipHash(IRequest $request): string {]]></code>
       <code><![CDATA[public function resolveTenant(IRequest $request): string {]]></code>
       <code><![CDATA[public function userAgentHash(IRequest $request): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/Portal/PortalRequestService.php">
-    <InvalidOperand>
-      <code><![CDATA[$size / 1024 / 1024]]></code>
-    </InvalidOperand>
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function addReply(array $account, string $tenantId, string $requestId, string $message): array {]]></code>
-      <code><![CDATA[public function getDetailForAccount(array $account, string $requestId, bool $exposeAssigneeName): ?array {]]></code>
-      <code><![CDATA[public function getForAccount(array $account, int $page = 1, int $perPage = 10): array {]]></code>
-      <code><![CDATA[public function previewDetail(array $ticket, bool $exposeAssigneeName): ?array {]]></code>
-      <code><![CDATA[public function submit(]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/Portal/PortalServiceAccount.php">
@@ -2412,12 +2385,6 @@
       <code><![CDATA[public function listConfigs(): array {]]></code>
       <code><![CDATA[public function requireFeature(string $tenantId, string $feature): void {]]></code>
       <code><![CDATA[public function saveConfig(string $tenantId, array $config): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/Portal/QuestionAnsweredNotice.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function isAnswered(array $before, array $after): bool {]]></code>
-      <code><![CDATA[public function tell(array $ticket, string $ticketId): bool {]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/Portal/QuestionDetailService.php">
