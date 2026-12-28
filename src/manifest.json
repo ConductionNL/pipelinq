@@ -1470,6 +1470,7 @@
 					"gridY": 0,
 					"gridWidth": 3,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Open leads",
 						"content": {
@@ -1505,6 +1506,7 @@
 					"gridY": 0,
 					"gridWidth": 3,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Open requests",
 						"content": {
@@ -1536,6 +1538,7 @@
 					"gridY": 0,
 					"gridWidth": 3,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Value of the pipeline",
 						"content": {
@@ -1562,6 +1565,7 @@
 					"gridY": 0,
 					"gridWidth": 3,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Late",
 						"content": {
@@ -1588,6 +1592,7 @@
 					"gridY": 23,
 					"gridWidth": 6,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Quotes awaiting response",
 						"content": {
@@ -1615,6 +1620,7 @@
 					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Lead conversion",
 						"content": {
@@ -1640,6 +1646,7 @@
 					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Average request turnaround",
 						"content": {
@@ -1664,6 +1671,7 @@
 					"gridY": 2,
 					"gridWidth": 4,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Contacts",
 						"content": {
@@ -1815,6 +1823,7 @@
 					"gridY": 8,
 					"gridWidth": 6,
 					"gridHeight": 4,
+					"sizeToContent": true,
 					"headerLink": {
 						"label": "All complaints",
 						"route": "Tickets",
@@ -1868,6 +1877,7 @@
 					"gridY": 8,
 					"gridWidth": 6,
 					"gridHeight": 4,
+					"sizeToContent": true,
 					"headerLink": { "label": "Open my work", "route": "MyWork" },
 					"props": { "title": "My work" }
 				},
@@ -1879,6 +1889,7 @@
 					"gridY": 12,
 					"gridWidth": 6,
 					"gridHeight": 6,
+					"sizeToContent": true,
 					"props": {
 						"title": "Client Overview",
 						"content": {
@@ -1910,6 +1921,7 @@
 					"gridY": 12,
 					"gridWidth": 6,
 					"gridHeight": 3,
+					"sizeToContent": true,
 					"props": { "title": "Hours by billing category" }
 				},
 				{
@@ -1920,6 +1932,7 @@
 					"gridY": 18,
 					"gridWidth": 6,
 					"gridHeight": 5,
+					"sizeToContent": true,
 					"props": { "title": "Ask Navi" }
 				},
 				{
@@ -1930,6 +1943,7 @@
 					"gridY": 15,
 					"gridWidth": 6,
 					"gridHeight": 3,
+					"sizeToContent": true,
 					"props": { "title": "Export the report" }
 				},
 				{
@@ -1940,6 +1954,7 @@
 					"gridY": 18,
 					"gridWidth": 6,
 					"gridHeight": 5,
+					"sizeToContent": true,
 					"props": { "title": "Knowledge base" }
 				},
 				{
@@ -1950,6 +1965,7 @@
 					"gridY": 23,
 					"gridWidth": 6,
 					"gridHeight": 5,
+					"sizeToContent": true,
 					"props": { "title": "Survey response rate" }
 				}
 			]
@@ -10683,6 +10699,7 @@
 					"gridY": 0,
 					"gridWidth": 12,
 					"gridHeight": 2,
+					"sizeToContent": true,
 					"props": {
 						"title": "Verification status",
 						"icon": "ShieldCheckOutline",
@@ -10720,6 +10737,7 @@
 					"gridY": 2,
 					"gridWidth": 6,
 					"gridHeight": 6,
+					"sizeToContent": true,
 					"props": {
 						"title": "Summary",
 						"icon": "FileDocument",
@@ -10757,6 +10775,7 @@
 					"gridY": 2,
 					"gridWidth": 6,
 					"gridHeight": 6,
+					"sizeToContent": true,
 					"props": {
 						"title": "Cryptographic data",
 						"icon": "ShieldCheckOutline",

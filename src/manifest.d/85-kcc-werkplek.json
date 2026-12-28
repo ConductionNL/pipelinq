@@ -15,7 +15,9 @@
 			"type": "dashboard",
 			"title": "Customer Support",
 			"actionsComponent": "WerkplekHeaderActions",
-			"slots": { "title-meta": "WerkplekClientSelect" },
+			"slots": {
+				"title-meta": "WerkplekClientSelect"
+			},
 			"config": {
 				"description": "Handle requests and tasks, log interactions, and find answers, all in one place.",
 				"documentationUrl": "https://pipelinq.conduction.nl",
@@ -29,73 +31,93 @@
 						"variant": "primary",
 						"icon": "Plus"
 					}
-				]
-			},
-			"widgets": [
-				{
-					"id": "requests",
-					"widgetKey": "object-list",
-					"slot": "body",
-					"gridX": 0,
-					"gridY": 0,
-					"gridWidth": 8,
-					"gridHeight": 4,
-					"visibleWhen": { "workspace": "callActive", "op": "neq", "value": true },
-					"props": {
-						"title": "Requests",
+				],
+				"widgets": [
+					{
+						"id": "requests",
+						"type": "object-list",
 						"hideRefresh": true,
+						"title": "Requests",
 						"content": {
 							"register": "pipelinq",
 							"schema": "ticket",
-							"filter": { "ticketType": "request", "assignee": "@me", "status": "new" },
-							"sort": { "field": "occurredAt", "dir": "desc" },
+							"filter": {
+								"ticketType": "request",
+								"assignee": "@me",
+								"status": "new"
+							},
+							"sort": {
+								"field": "occurredAt",
+								"dir": "desc"
+							},
 							"limit": 12,
 							"rowRoute": "TicketDetail",
 							"columns": [
-								{ "key": "title", "label": "Request" },
-								{ "key": "channel", "label": "Channel", "formatter": "enumLabel" },
-								{ "key": "priority", "label": "Priority", "formatter": "enumLabel" }
+								{
+									"key": "title",
+									"label": "Request"
+								},
+								{
+									"key": "channel",
+									"label": "Channel",
+									"formatter": "enumLabel"
+								},
+								{
+									"key": "priority",
+									"label": "Priority",
+									"formatter": "enumLabel"
+								}
 							]
+						},
+						"visibleWhen": {
+							"workspace": "callActive",
+							"op": "neq",
+							"value": true
 						}
-					}
-				},
-				{
-					"id": "tasks",
-					"widgetKey": "object-list",
-					"slot": "body",
-					"gridX": 0,
-					"gridY": 4,
-					"gridWidth": 8,
-					"gridHeight": 4,
-					"visibleWhen": { "workspace": "callActive", "op": "neq", "value": true },
-					"props": {
-						"title": "Tasks",
+					},
+					{
+						"id": "tasks",
+						"type": "object-list",
 						"hideRefresh": true,
+						"title": "Tasks",
 						"content": {
 							"register": "pipelinq",
 							"schema": "crmTask",
-							"filter": { "assigneeUserId": "@me", "status": "open" },
-							"sort": { "field": "deadline", "dir": "asc" },
+							"filter": {
+								"assigneeUserId": "@me",
+								"status": "open"
+							},
+							"sort": {
+								"field": "deadline",
+								"dir": "asc"
+							},
 							"limit": 12,
 							"columns": [
-								{ "key": "subject", "label": "Task" },
-								{ "key": "type", "label": "Type" },
-								{ "key": "deadline", "label": "Deadline" }
+								{
+									"key": "subject",
+									"label": "Task"
+								},
+								{
+									"key": "type",
+									"label": "Type"
+								},
+								{
+									"key": "deadline",
+									"label": "Deadline"
+								}
 							]
+						},
+						"visibleWhen": {
+							"workspace": "callActive",
+							"op": "neq",
+							"value": true
 						}
-					}
-				},
-				{
-					"id": "interaction",
-					"widgetKey": "interaction-form",
-					"slot": "body",
-					"gridX": 8,
-					"gridY": 0,
-					"gridWidth": 4,
-					"gridHeight": 8,
-					"props": {
-						"title": "New contact moment",
+					},
+					{
+						"id": "interaction",
+						"type": "interaction-form",
 						"hideRefresh": true,
+						"title": "New contact moment",
 						"content": {
 							"register": "pipelinq",
 							"schema": "ticket",
@@ -108,94 +130,173 @@
 							"outcomeField": "outcome",
 							"contactedAtField": "occurredAt",
 							"channels": [
-								{ "value": "telefoon", "label": "Phone" },
-								{ "value": "email", "label": "Email" },
-								{ "value": "balie", "label": "Counter" },
-								{ "value": "chat", "label": "Chat" },
-								{ "value": "social", "label": "Social media" },
-								{ "value": "brief", "label": "Letter" }
+								{
+									"value": "telefoon",
+									"label": "Phone"
+								},
+								{
+									"value": "email",
+									"label": "Email"
+								},
+								{
+									"value": "balie",
+									"label": "Counter"
+								},
+								{
+									"value": "chat",
+									"label": "Chat"
+								},
+								{
+									"value": "social",
+									"label": "Social media"
+								},
+								{
+									"value": "brief",
+									"label": "Letter"
+								}
 							],
-							"defaults": { "ticketType": "interaction" },
+							"defaults": {
+								"ticketType": "interaction"
+							},
 							"subjectField": "title",
 							"submitLabel": "Save contact moment",
 							"detailRoute": "TicketDetail",
 							"writeWorkspace": false
 						}
-					}
-				},
-				{
-					"id": "knowledge",
-					"widgetKey": "kb-search",
-					"slot": "body",
-					"gridX": 8,
-					"gridY": 8,
-					"gridWidth": 4,
-					"gridHeight": 5,
-					"props": {
-						"title": "Knowledge base",
+					},
+					{
+						"id": "knowledge",
+						"type": "kb-search",
 						"hideRefresh": true,
+						"title": "Knowledge base",
 						"content": {
 							"endpoint": "/apps/openregister/api/integrations/xwiki/search",
 							"queryParam": "q",
 							"minChars": 3,
 							"limit": 8
 						}
-					}
-				},
-				{
-					"id": "client-cases",
-					"widgetKey": "object-list",
-					"slot": "body",
-					"gridX": 0,
-					"gridY": 8,
-					"gridWidth": 4,
-					"gridHeight": 5,
-					"props": {
-						"title": "Client requests",
+					},
+					{
+						"id": "client-cases",
+						"type": "object-list",
 						"hideRefresh": true,
+						"title": "Client requests",
 						"content": {
 							"register": "pipelinq",
 							"schema": "ticket",
-							"filter": { "ticketType": "request", "client": "@workspace.selectedClient" },
-							"sort": { "field": "occurredAt", "dir": "desc" },
+							"filter": {
+								"ticketType": "request",
+								"client": "@workspace.selectedClient"
+							},
+							"sort": {
+								"field": "occurredAt",
+								"dir": "desc"
+							},
 							"limit": 8,
 							"prompt": "Choose a client next to the page title to see their requests.",
 							"rowRoute": "TicketDetail",
 							"columns": [
-								{ "key": "title", "label": "Request" },
-								{ "key": "status", "label": "Status" },
-								{ "key": "priority", "label": "Priority" }
+								{
+									"key": "title",
+									"label": "Request"
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "priority",
+									"label": "Priority"
+								}
 							]
 						}
-					}
-				},
-				{
-					"id": "client-contacts",
-					"widgetKey": "object-list",
-					"slot": "body",
-					"gridX": 4,
-					"gridY": 8,
-					"gridWidth": 4,
-					"gridHeight": 5,
-					"props": {
-						"title": "Recent contact moments",
+					},
+					{
+						"id": "client-contacts",
+						"type": "object-list",
 						"hideRefresh": true,
+						"title": "Recent contact moments",
 						"content": {
 							"register": "pipelinq",
 							"schema": "ticket",
-							"filter": { "ticketType": "interaction", "client": "@workspace.selectedClient" },
-							"sort": { "field": "occurredAt", "dir": "desc" },
+							"filter": {
+								"ticketType": "interaction",
+								"client": "@workspace.selectedClient"
+							},
+							"sort": {
+								"field": "occurredAt",
+								"dir": "desc"
+							},
 							"limit": 8,
 							"prompt": "Choose a client next to the page title to see their contact moments.",
 							"columns": [
-								{ "key": "title", "label": "Subject" },
-								{ "key": "channel", "label": "Channel" },
-								{ "key": "outcome", "label": "Outcome" }
+								{
+									"key": "title",
+									"label": "Subject"
+								},
+								{
+									"key": "channel",
+									"label": "Channel"
+								},
+								{
+									"key": "outcome",
+									"label": "Outcome"
+								}
 							]
 						}
 					}
-				}
-			]
+				],
+				"layout": [
+					{
+						"id": "wr",
+						"widgetId": "requests",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 4
+					},
+					{
+						"id": "wi",
+						"widgetId": "interaction",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 8
+					},
+					{
+						"id": "wt",
+						"widgetId": "tasks",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 4
+					},
+					{
+						"id": "wk",
+						"widgetId": "knowledge",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 5
+					},
+					{
+						"id": "wc",
+						"widgetId": "client-cases",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 5
+					},
+					{
+						"id": "wm",
+						"widgetId": "client-contacts",
+						"gridX": 4,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 5
+					}
+				]
+			}
 		}
 	]
 }
