@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
-  <file src="lib/Controller/PortalController.php">
-    <InvalidOperand>
-      <code><![CDATA[$depositAmount * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Listener/NrcNotificationListener.php">
-    <InvalidOperand>
-      <code><![CDATA[(microtime(true) - $start) * 1000]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/AnalyticsService.php">
     <InvalidOperand>
       <code><![CDATA[$closed['wonCount'] * 100.0]]></code>
@@ -21,11 +11,6 @@
       <code><![CDATA[(count(array_keys($statuses, 'won', true)) * 100.0) / count($statuses)]]></code>
       <code><![CDATA[array_sum($values) / count($values)]]></code>
       <code><![CDATA[count(array_keys($statuses, 'won', true)) * 100.0]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/AppointmentPaymentProvider.php">
-    <InvalidOperand>
-      <code><![CDATA[$amount * 100]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/AvailabilityService.php">
