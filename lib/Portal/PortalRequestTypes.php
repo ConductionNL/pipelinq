@@ -274,6 +274,24 @@ final class PortalRequestTypes {
 	}//end fieldConfigs()
 
 	/**
+	 * The description field of a client request: required, full width, with
+	 * its label per type (descriptionLabels).
+	 *
+	 * @return array<string, mixed> The field config.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-first-step-of-a-client-request-asks-in-the-words-of-board-ptticketnew
+	 */
+	public static function descriptionConfig(): array {
+		return [
+			'label' => 'Omschrijving',
+			'labelWhen' => self::descriptionLabels(),
+			'required' => true,
+			'size' => 'full',
+			'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
+		];
+	}//end descriptionConfig()
+
+	/**
 	 * The description's label per type, as board PtTicketNew asks it: what
 	 * went wrong for a bug or an outage. Portaliq shows the first label whose
 	 * condition the chosen type meets (`labelWhen`), else "Omschrijving".
