@@ -24,6 +24,7 @@ use OCA\Pipelinq\Service\ObjectEventHandlerService;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for ObjectEventHandlerService.
@@ -200,9 +201,8 @@ class ObjectEventHandlerServiceTest extends TestCase {
 	 * @param string $expected The display title that must be dispatched.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider nonScalarTitleProvider
 	 */
+	#[DataProvider('nonScalarTitleProvider')]
 	public function testHandleCreatedArrayTitleWithoutScalarMember(array $title, string $expected): void {
 		$this->schemaMapService->method('resolveEntityType')->willReturn('lead');
 

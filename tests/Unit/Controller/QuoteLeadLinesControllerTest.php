@@ -26,6 +26,7 @@ use RuntimeException;
  * Offering and copying a lead's products onto a quote, and who may do it.
  *
  * @covers \OCA\Pipelinq\Controller\QuoteLeadLinesController
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteLeadLines
  */
 class QuoteLeadLinesControllerTest extends TestCase {
 	private IUserSession&MockObject $session;

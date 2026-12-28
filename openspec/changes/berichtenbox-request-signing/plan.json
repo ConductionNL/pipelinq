@@ -1,0 +1,6 @@
+{
+  "change": "berichtenbox-request-signing",
+  "tracking_issue": 5668,
+  "feature_branch": "feature/5668/berichtenbox-logius-signing",
+  "repo": "ConductionNL/pipelinq"
+}

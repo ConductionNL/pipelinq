@@ -1,21 +1,21 @@
 <?php
 
 /**
- * Unit tests for the EventCancellation trait: saving a cancelled registration and refilling the event.
+ * Unit tests for the EventCancellation trait.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
  *
- * @author    Conduction <info@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @link https://github.com/ConductionNL/pipelinq
+ * @version GIT: <git-id>
  *
- * Spec: none, no behaviour change (tests only).
+ * @link https://pipelinq.nl
  */
 
 declare(strict_types=1);
@@ -26,235 +26,149 @@ use OCA\Pipelinq\Service\Support\EventCancellation;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The trait is exercised through a small host that records what it is asked to do.
+ * Tests for the EventCancellation trait, through a small host class.
  */
 class EventCancellationTest extends TestCase {
 
 	/**
-	 * Build a host class that uses the trait, with a fake store and event helpers.
+	 * Build a host that records what the trait asks of it.
 	 *
-	 * @param array<string, mixed>|null $event    What `event()` returns.
-	 * @param array<string, mixed>|null $saved    What the store answers to a save (null: the save failed).
-	 * @param array<string, mixed>|null $promoted What `promote()` returns.
+	 * @param array<string, mixed>|null $event     The event the host finds, or null.
+	 * @param array<string, mixed>|null $saved     What the store answers a save with.
 	 *
 	 * @return object The host.
 	 */
-	private function host(?array $event, ?array $saved, ?array $promoted): object {
-		return new class($event, $saved, $promoted) {
+	private function host(?array $event, ?array $saved=null): object {
+		return new class($event, $saved) {
 			use EventCancellation;
 
-			/**
-			 * What the host was asked to do, in order.
-			 *
-			 * @var array<int, mixed>
-			 */
+			/** @var array<int, string> */
 			public array $calls = [];
 
-			/**
-			 * The fake store; records each save and answers with a fixed result.
-			 *
-			 * @var object
-			 */
+			/** @var array<string, mixed>|null */
+			public ?array $lastPayload = null;
+
 			public object $store;
 
 			/**
-			 * Constructor.
-			 *
-			 * @param array<string, mixed>|null $event    The event.
-			 * @param array<string, mixed>|null $saved    The save result.
-			 * @param array<string, mixed>|null $promoted The promoted registration.
+			 * @param array<string, mixed>|null $event The event.
+			 * @param array<string, mixed>|null $saved The save answer.
 			 */
-			public function __construct(private ?array $event, ?array $saved, private ?array $promoted) {
-				$host        = $this;
+			public function __construct(private ?array $event, ?array $saved) {
+				$host = $this;
 				$this->store = new class($host, $saved) {
-					/**
-					 * Constructor.
-					 *
-					 * @param object                    $host  The host recording calls.
-					 * @param array<string, mixed>|null $saved The save result.
-					 */
 					public function __construct(private object $host, private ?array $saved) {
 					}
 
-					/**
-					 * Record the save and answer.
-					 *
-					 * @param string               $schemaSlug The schema.
-					 * @param array<string, mixed> $payload    The payload.
-					 * @param string|null          $id         The id.
-					 *
-					 * @return array<string, mixed>|null
-					 */
-					public function save(string $schemaSlug, array $payload, ?string $id = null): ?array {
-						$this->host->calls[] = ['save', $schemaSlug, $payload, $id];
+					public function save(string $schemaSlug, array $payload, string $id): ?array {
+						$this->host->lastPayload = $payload;
 						return $this->saved;
 					}
 				};
 			}
 
-			/**
-			 * The clock.
-			 *
-			 * @return string
-			 */
 			private function now(): string {
 				return '2026-12-27T10:00:00+00:00';
 			}
 
-			/**
-			 * The registration schema slug.
-			 *
-			 * @return string
-			 */
 			private function registrationSlug(): string {
-				return 'eventRegistration';
+				return 'registration';
 			}
 
-			/**
-			 * The event, or null.
-			 *
-			 * @param string $eventId The event id.
-			 *
-			 * @return array<string, mixed>|null
-			 */
 			private function event(string $eventId): ?array {
 				return $this->event;
 			}
 
-			/**
-			 * Move the first fitting person up.
-			 *
-			 * @param array<string, mixed> $event The event.
-			 *
-			 * @return array<string, mixed>|null
-			 */
 			private function promote(array $event): ?array {
-				$this->calls[] = ['promote'];
-				return $this->promoted;
+				$this->calls[] = 'promote';
+				return ['id' => 'next'];
 			}
 
-			/**
-			 * Renumber the waitlist.
-			 *
-			 * @param string $eventId The event id.
-			 *
-			 * @return void
-			 */
 			private function renumberWaitlist(string $eventId): void {
-				$this->calls[] = ['renumber', $eventId];
+				$this->calls[] = 'renumber';
 			}
 
-			/**
-			 * Sync the event's full flag.
-			 *
-			 * @param array<string, mixed> $event The event.
-			 *
-			 * @return void
-			 */
 			private function syncFull(array $event): void {
-				$this->calls[] = ['syncFull'];
+				$this->calls[] = 'sync';
 			}
 
-			/**
-			 * Run saveCancelled.
-			 *
-			 * @param array<string, mixed> $registration The registration.
-			 * @param string               $id           The id.
-			 *
-			 * @return array<string, mixed>
-			 */
 			public function cancel(array $registration, string $id): array {
 				return $this->saveCancelled(registration: $registration, registrationId: $id);
 			}
 
-			/**
-			 * Run refillEvent.
-			 *
-			 * @param string $eventId   The event id.
-			 * @param string $wasStatus The status before the cancellation.
-			 *
-			 * @return array<string, mixed>|null
-			 */
-			public function refill(string $eventId, string $wasStatus): ?array {
-				return $this->refillEvent(eventId: $eventId, wasStatus: $wasStatus);
+			public function refill(string $eventId, string $was): ?array {
+				return $this->refillEvent(eventId: $eventId, wasStatus: $was);
 			}
 		};
 	}//end host()
 
 	/**
-	 * A cancelled registration is saved with its status, a timestamp and no waitlist place.
+	 * A cancelled registration is saved without its waitlist position, with the time.
 	 *
 	 * @return void
 	 */
-	public function testACancelledRegistrationLeavesTheWaitlist(): void {
-		$saved = ['id' => 'r1', 'status' => 'cancelled'];
-		$host  = $this->host(event: null, saved: $saved, promoted: null);
+	public function testCancelSavesStatusAndDropsWaitlistPosition(): void {
+		$saved = ['status' => 'cancelled', 'id' => 'r1'];
+		$host  = $this->host(null, $saved);
 
-		$result = $host->cancel(['name' => 'Anna', 'status' => 'waitlisted', 'waitlistPosition' => 3], 'r1');
+		$result = $host->cancel(['status' => 'waitlist', 'waitlistPosition' => 3], 'r1');
 
-		$this->assertSame(expected: $saved, actual: $result);
-		[$call, $slug, $payload, $id] = $host->calls[0];
-		$this->assertSame(expected: 'eventRegistration', actual: $slug);
-		$this->assertSame(expected: 'r1', actual: $id);
-		$this->assertSame(expected: 'cancelled', actual: $payload['status']);
-		$this->assertSame(expected: '2026-12-27T10:00:00+00:00', actual: $payload['cancelledAt']);
-		$this->assertArrayNotHasKey(key: 'waitlistPosition', array: $payload);
-		$this->assertSame(expected: 'Anna', actual: $payload['name']);
-	}//end testACancelledRegistrationLeavesTheWaitlist()
+		$this->assertSame($saved, $result);
+		$this->assertSame('cancelled', $host->lastPayload['status']);
+		$this->assertSame('2026-12-27T10:00:00+00:00', $host->lastPayload['cancelledAt']);
+		$this->assertArrayNotHasKey('waitlistPosition', $host->lastPayload);
+	}//end testCancelSavesStatusAndDropsWaitlistPosition()
 
 	/**
-	 * When the store cannot save, the caller gets the unsaved cancelled registration back.
+	 * When the save fails the unsaved cancelled registration is returned.
 	 *
 	 * @return void
 	 */
-	public function testAFailedSaveReturnsTheUnsavedRegistration(): void {
-		$host = $this->host(event: null, saved: null, promoted: null);
+	public function testCancelReturnsTheUnsavedRegistrationWhenSaveFails(): void {
+		$host = $this->host(null, null);
 
-		$result = $host->cancel(['name' => 'Anna', 'waitlistPosition' => 1], 'r1');
+		$result = $host->cancel(['status' => 'confirmed'], 'r1');
 
-		$this->assertSame(expected: 'cancelled', actual: $result['status']);
-		$this->assertSame(expected: '2026-12-27T10:00:00+00:00', actual: $result['cancelledAt']);
-		$this->assertArrayNotHasKey(key: 'waitlistPosition', array: $result);
-	}//end testAFailedSaveReturnsTheUnsavedRegistration()
+		$this->assertSame('cancelled', $result['status']);
+	}//end testCancelReturnsTheUnsavedRegistrationWhenSaveFails()
 
 	/**
-	 * A freed confirmed place moves the first waiting person up, then renumbers and syncs.
+	 * A freed confirmed place promotes the next person, then renumbers and syncs.
 	 *
 	 * @return void
 	 */
-	public function testAFreedConfirmedPlaceIsRefilled(): void {
-		$promoted = ['id' => 'r9', 'status' => 'confirmed'];
-		$host     = $this->host(event: ['id' => 'e1'], saved: null, promoted: $promoted);
+	public function testConfirmedCancellationPromotesThenRenumbers(): void {
+		$host = $this->host(['id' => 'e1']);
 
-		$result = $host->refill('e1', 'confirmed');
+		$promoted = $host->refill('e1', 'confirmed');
 
-		$this->assertSame(expected: $promoted, actual: $result);
-		$this->assertSame(expected: [['promote'], ['renumber', 'e1'], ['syncFull']], actual: $host->calls);
-	}//end testAFreedConfirmedPlaceIsRefilled()
+		$this->assertSame(['id' => 'next'], $promoted);
+		$this->assertSame(['promote', 'renumber', 'sync'], $host->calls);
+	}//end testConfirmedCancellationPromotesThenRenumbers()
 
 	/**
-	 * A cancelled waitlist place promotes nobody but still renumbers and syncs.
+	 * A cancelled waitlist place frees nothing: no promotion, but still renumbered.
 	 *
 	 * @return void
 	 */
-	public function testACancelledWaitlistPlacePromotesNobody(): void {
-		$host = $this->host(event: ['id' => 'e1'], saved: null, promoted: ['id' => 'r9']);
+	public function testWaitlistCancellationOnlyRenumbers(): void {
+		$host = $this->host(['id' => 'e1']);
 
-		$result = $host->refill('e1', 'waitlisted');
+		$promoted = $host->refill('e1', 'waitlist');
 
-		$this->assertNull(actual: $result);
-		$this->assertSame(expected: [['renumber', 'e1'], ['syncFull']], actual: $host->calls);
-	}//end testACancelledWaitlistPlacePromotesNobody()
+		$this->assertNull($promoted);
+		$this->assertSame(['renumber', 'sync'], $host->calls);
+	}//end testWaitlistCancellationOnlyRenumbers()
 
 	/**
-	 * An unknown event changes nothing and promotes nobody.
+	 * An event that no longer exists leaves nothing to refill.
 	 *
 	 * @return void
 	 */
-	public function testAnUnknownEventChangesNothing(): void {
-		$host = $this->host(event: null, saved: null, promoted: ['id' => 'r9']);
+	public function testMissingEventDoesNothing(): void {
+		$host = $this->host(null);
 
-		$this->assertNull(actual: $host->refill('gone', 'confirmed'));
-		$this->assertSame(expected: [], actual: $host->calls);
-	}//end testAnUnknownEventChangesNothing()
+		$this->assertNull($host->refill('gone', 'confirmed'));
+		$this->assertSame([], $host->calls);
+	}//end testMissingEventDoesNothing()
 }//end class

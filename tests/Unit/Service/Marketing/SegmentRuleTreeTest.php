@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Pipelinq\Service\Marketing\SegmentRuleTree
@@ -56,9 +57,8 @@ class SegmentRuleTreeTest extends TestCase {
 	 * @param array<string, mixed> $expected The group.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider shapes
 	 */
+	#[DataProvider('shapes')]
 	public function testEveryShapeReadsAsOneGroup(mixed $stored, array $expected): void {
 		self::assertSame($expected, (new SegmentRuleTree())->normalise(rules: $stored));
 	}//end testEveryShapeReadsAsOneGroup()
