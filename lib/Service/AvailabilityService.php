@@ -456,7 +456,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		}
 
 		// Round the first boundary UP to the next alignment, then step.
-		$first = (int)(ceil($start / $intervalMinutes) * $intervalMinutes);
+		$first = (int)(ceil($start / $intervalMinutes) * (float)$intervalMinutes);
 		$slots = [];
 		for ($cursor = $first; $cursor < $end; $cursor += $intervalMinutes) {
 			$slots[] = $cursor;
