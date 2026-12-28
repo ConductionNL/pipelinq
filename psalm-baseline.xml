@@ -5,16 +5,6 @@
       <code><![CDATA[$action]]></code>
     </TaintedUrlScheme>
   </file>
-  <file src="lib/Controller/PortalController.php">
-    <InvalidOperand>
-      <code><![CDATA[$depositAmount * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Listener/NrcNotificationListener.php">
-    <InvalidOperand>
-      <code><![CDATA[(microtime(true) - $start) * 1000]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Mcp/McpTransition.php">
     <TaintedCallable>
       <code><![CDATA[$error]]></code>
@@ -57,11 +47,6 @@
       <code><![CDATA[$maxMessages * $thresholdPct]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/CallReview/CallReviewTotal.php">
-    <InvalidOperand>
-      <code><![CDATA[$weight * $score]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/CampaignAttributionService.php">
     <InvalidOperand>
       <code><![CDATA[$value / count($ids)]]></code>
@@ -86,18 +71,6 @@
     <InvalidOperand>
       <code><![CDATA[array_sum($values) / count($values)]]></code>
       <code><![CDATA[array_sum($window) / 4]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/LoyaltyReportingService.php">
-    <InvalidOperand>
-      <code><![CDATA[$outstanding * $pointValue]]></code>
-      <code><![CDATA[$part / $whole * 100]]></code>
-      <code><![CDATA[($totalCost / $salesTotal) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/Marketing/BookkeepingSignals.php">
-    <InvalidOperand>
-      <code><![CDATA[$days / self::MONTH]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/Marketing/MailBlockRenderer.php">

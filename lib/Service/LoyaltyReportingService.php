@@ -266,7 +266,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	private function percentOf(int $part, int $whole): float {
 		$percent = 0.0;
 		if ($whole > 0) {
-			$percent = round($part / $whole * 100, 2);
+			$percent = round((float)$part / (float)$whole * 100.0, 2);
 		}
 
 		return $percent;
@@ -320,7 +320,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 
 		return [
 			'outstandingPoints' => $outstanding,
-			'estimatedLiability' => round($outstanding * $pointValue, 2),
+			'estimatedLiability' => round((float)$outstanding * $pointValue, 2),
 			'pointValue' => $pointValue,
 			'calculationDate' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d'),
 		];
@@ -600,7 +600,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 			return 0.0;
 		}
 
-		return round(($totalCost / $salesTotal) * 100, 2);
+		return round(((float)$totalCost / $salesTotal) * 100.0, 2);
 	}//end estimateProgrammeCostPercent()
 
 	/**
