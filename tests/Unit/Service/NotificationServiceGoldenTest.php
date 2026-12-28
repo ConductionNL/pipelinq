@@ -53,7 +53,7 @@ class NotificationServiceGoldenTest extends TestCase {
 	public function testGolden(): void {
 		$calls = [
 			'assignment lead' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('lead', 'Big deal', 'bob', 'obj-1', $author),
-			'assignment request' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('request', 'Help', 'bob', 'obj-2', $author),
+			'assignment ticket' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('ticket', 'Help', 'bob', 'obj-2', $author),
 			'assignment task' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('task', 'Call back', 'bob', 'obj-3', $author),
 			'assignment other' => static fn (NotificationService $s, string $author) => $s->notifyAssignment('complaint', 'Grr', 'bob', 'obj-4', $author),
 			'task completed' => static fn (NotificationService $s, string $author) => $s->notifyTaskCompleted('Call back', 'Done', 'bob', 'obj-5', $author),
