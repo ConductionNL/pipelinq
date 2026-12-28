@@ -70,12 +70,10 @@ A nightly background job MUST transition `active` contracts with an endDate to `
 @e2e exclude covered by RenewalEngineServiceTest::testProcessCreatesExpiringAndOneLead (phpunit): processing an active contract ending 2026-09-30 with a 60 day notice on 2026-08-01 answers expiring and saves the contract with status expiring. The nightly job itself is not run.
 
 #### Scenario: Idempotent re-run
-@e2e exclude covered by tests/Unit/Service/RenewalEngineServiceTest.php::testIdempotentReRun (phpunit): an expiring contract that already has a renewalLeadRef is processed as 'noop' and no second lead is saved
 
 - GIVEN an `expiring` contract that already has a renewalLeadRef
 - WHEN the nightly job runs again
 - THEN no second renewal lead and no duplicate state transition MUST occur
-@e2e exclude covered by RenewalEngineServiceTest::testIdempotentReRun (phpunit): an expiring contract that already has a renewalLeadRef, with its notice reminder sent, is processed as a no-op and saves no lead.
 
 ---
 

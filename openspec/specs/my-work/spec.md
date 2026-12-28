@@ -56,7 +56,6 @@ Within each temporal group, items MUST be sorted by priority first, then by due 
 - THEN within each group, items MUST be sorted by priority (urgent > high > normal > low), then by due date ascending
 
 #### Scenario: Items without due date positioning
-@e2e exclude covered by tests/Unit/Service/Worklist/WorkBucketsTest.php::testAnItemWithoutATermWaitsOnMe (phpunit): a ticket, a lead and a follow-up without a term all land in the waiting-on-me bucket, which the page titles "Wacht op mij"; the title text itself is the page's
 - WHEN items exist without a due date
 - THEN they MUST be grouped in the "Wacht op mij" section
 
@@ -67,23 +66,19 @@ Within each temporal group, items MUST be sorted by priority first, then by due 
 Items MUST be organised into three groups, top to bottom, by what the user has to do: "Vandaag beantwoorden", "Wacht op mij" and "Wacht op de klant". Each row MUST show its own term, such as "1 dag over tijd". Empty groups MUST be hidden.
 
 #### Scenario: The term is today or has passed
-@e2e exclude covered by tests/Unit/Service/Worklist/WorkBucketsTest.php::testAPassedTermIsAnsweredTodayAndNoTermWaitsOnMe (phpunit): a passed term and a term today both put the row in the answer-today bucket, as late and today; the hint text and the "N dagen over tijd" wording on the row are not asserted by it
 - WHEN an item's term is today or has passed
 - THEN it MUST appear in "Vandaag beantwoorden", under the hint "termijn is vandaag of verstreken"
 - AND a term that has passed MUST read "N dagen over tijd" on the row
 
 #### Scenario: The customer has reacted
-@e2e exclude covered by tests/Unit/Service/Worklist/WorkBucketsTest.php::testAReactedItemWithALaterTermWaitsOnMe (phpunit): a ticket back with the user, a lead and a follow-up with a later term land in the waiting-on-me bucket; the hint text is not asserted by it
 - WHEN the customer has reacted, or the next step is the user's and the term is later
 - THEN the item MUST appear in "Wacht op mij", under the hint "de klant heeft gereageerd"
 
 #### Scenario: The customer has to act
-@e2e exclude covered by tests/Unit/Service/Worklist/WorkBucketsTest.php::testATicketWaitingForTheCustomerWaitsOnThem (phpunit): a request and a complaint awaiting the customer land in the waiting-on-customer bucket whatever their term, passed, later or empty; the hint text is not asserted by it
 - WHEN an item has status waiting for the customer
 - THEN it MUST appear in "Wacht op de klant", under the hint "niets te doen tot ze reageren"
 
 #### Scenario: An item without a term
-@e2e exclude covered by tests/Unit/Service/Worklist/WorkBucketsTest.php::testAnItemWithoutATermWaitsOnMe (phpunit): a ticket, a lead and a follow-up without a term land in the waiting-on-me bucket; a ticket awaiting the customer stays in its own bucket (testATicketWaitingForTheCustomerWaitsOnThem)
 - WHEN an item has no term and is not waiting for the customer
 - THEN it MUST appear in "Wacht op mij"
 
@@ -304,7 +299,6 @@ My work SHALL show a row of four tiles headed "Your week so far", taken from boa
 - **AND** "Within the deadline" shows 93% with the team's percentage as its note
 
 #### Scenario: A week with nothing answered yet
-@e2e exclude covered by tests/Unit/Service/Worklist/WeekStatsTest.php::testAWeekWithNothingAnswered (phpunit): with nothing answered the week computes answered 0 and no average answer time or deadline share (null, which the tile reads as a dash); the tile styling is the board's
 - **GIVEN** it is Monday morning and the agent has answered nothing this week
 - **WHEN** the agent opens My work
 - **THEN** "Answered" shows 0 and "Average answer time" shows a dash, not 0 days
