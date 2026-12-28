@@ -77,11 +77,6 @@
       <code><![CDATA[($resolved / count($moments)) * 100]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Document/XlsxWorkbook.php">
-    <InvalidOperand>
-      <code><![CDATA[$value]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/Export/SchemaEvolutionService.php">
     <NullableReturnStatement>
       <code><![CDATA[$known]]></code>
