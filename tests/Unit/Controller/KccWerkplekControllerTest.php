@@ -35,6 +35,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * KccWerkplekController wire-contract coverage.
@@ -296,9 +297,8 @@ class KccWerkplekControllerTest extends TestCase {
 	 * @param bool $expected The boolean it must map to.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider availabilitySpellingProvider
 	 */
+	#[DataProvider('availabilitySpellingProvider')]
 	public function testSetAvailabilityAcceptsTheDocumentedSpellings(mixed $raw, bool $expected): void {
 		$this->params = ['isAvailable' => $raw];
 

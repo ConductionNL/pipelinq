@@ -32,6 +32,10 @@ use Throwable;
 /**
  * Resolves the caller's lookup role and saves BRP lookup records for its host class.
  *
+ * The host class provides a `$registerResolver` property that finds the configured register.
+ *
+ * @property-read \OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface $registerResolver
+ *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait BrpActorAndStorage {
@@ -107,7 +111,7 @@ trait BrpActorAndStorage {
 	 * @return array<string,mixed>
 	 */
 	private function saveLookupRequest(array $request): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'brpLookupVerzoek_schema', '');
 		if ($register === '' || $schema === '') {
 			return $request;
@@ -133,7 +137,7 @@ trait BrpActorAndStorage {
 	 * @return array<string,mixed>
 	 */
 	private function saveBrpPerson(array $person): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'brpPersoon_schema', '');
 		$uuidRef = $this->uuidRefOf(person: $person);
 		if ($register === '' || $schema === '') {
