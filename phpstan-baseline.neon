@@ -225,16 +225,6 @@ parameters:
 			path: lib/Service/Marketing/MailTransportService.php
 
 		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:DEFAULT_CONVERSATION_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/SmsAdapter.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:DEFAULT_CONTACT_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/SmsAdapter.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/SmsAdapter.php
@@ -278,11 +268,6 @@ parameters:
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WebhookProcessorService\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/WebhookProcessorService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\WhatsAppAdapter\\:\\:DEFAULT_CONTACT_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/WhatsAppAdapter.php
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WhatsAppAdapter\\:\\:\\$container is never read, only written\\.$#"
