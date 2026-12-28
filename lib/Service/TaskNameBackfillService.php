@@ -201,7 +201,7 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 	 * @param mixed                                                         $row    The task row.
 	 * @param array{register: string, schema: string, actingAdmin: IUser|null} $target The register, crmTask schema and the admin to authorise.
 	 *
-	 * @return string 'named', 'skipped', 'failed' or 'scope-inactive'.
+	 * @return 'named'|'skipped'|'failed'|'scope-inactive' The outcome for this row.
 	 */
 	private function nameTask(mixed $row, array $target): string {
 		$task = ($this->toArray(row: $row) ?? []);

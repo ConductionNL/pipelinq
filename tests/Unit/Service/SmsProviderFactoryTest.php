@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  */
 class SmsProviderFactoryTest extends TestCase {
 	/**
-	 * Each vendor gets its own client with the row's number, secret, credentials and source.
+	 * Each vendor gets its own client with the row's number, secret and source.
 	 *
 	 * @return void
 	 */
@@ -42,13 +42,13 @@ class SmsProviderFactoryTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$factory = new SmsProviderFactory($container, $logger);
-		$row = ['phoneNumber' => '+3161', 'webhookSecret' => 'w', 'sourceId' => 'src-1', 'credentials' => ['k' => 'v']];
+		$row = ['phoneNumber' => '+3161', 'webhookSecret' => 'w', 'sourceId' => 'src-1'];
 
 		foreach (['twilio' => TwilioSmsClient::class, 'messagebird' => MessageBirdSmsClient::class, 'cm-com' => CmComSmsClient::class] as $vendor => $class) {
 			$client = $factory->create(['vendor' => $vendor] + $row);
 			$this->assertInstanceOf($class, $client);
 			$this->assertSame(
-				['container' => $container, 'logger' => $logger, 'credentials' => ['k' => 'v'], 'fromNumber' => '+3161', 'webhookSecret' => 'w', 'sourceId' => 'src-1'],
+				['container' => $container, 'logger' => $logger, 'fromNumber' => '+3161', 'webhookSecret' => 'w', 'sourceId' => 'src-1'],
 				$this->state($client)
 			);
 		}
@@ -63,7 +63,7 @@ class SmsProviderFactoryTest extends TestCase {
 		$factory = new SmsProviderFactory($this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class));
 
 		$legacy = $this->state($factory->create(['vendor' => 'twilio', 'openconnectorSourceId' => 'oc-1']));
-		$this->assertSame(['credentials' => [], 'fromNumber' => '', 'webhookSecret' => '', 'sourceId' => 'oc-1'], array_slice($legacy, 2));
+		$this->assertSame(['fromNumber' => '', 'webhookSecret' => '', 'sourceId' => 'oc-1'], array_slice($legacy, 2));
 		$this->assertNull($this->state($factory->create(['vendor' => 'cm-com', 'sourceId' => '', 'openconnectorSourceId' => 'oc-1']))['sourceId']);
 		$this->assertNull($this->state($factory->create(['vendor' => 'messagebird']))['sourceId']);
 

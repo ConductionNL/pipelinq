@@ -67,7 +67,7 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 			}
 
 			$weight = (float)($criterion['weight'] ?? 1);
-			$weighted += ($weight * $score);
+			$weighted += ($weight * (float)$score);
 			$weights += $weight;
 		}
 
