@@ -77,7 +77,7 @@ class PortalContractControllerTest extends TestCase {
 	}
 
 	private function client(): void {
-		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'administrator']);
+		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'administrator', 'sub' => 'subject-b']);
 	}
 
 	private function waiting(string $clientRef = 'c1'): void {
@@ -105,6 +105,17 @@ class PortalContractControllerTest extends TestCase {
 			$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->sign()->getStatus());
 			$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->refuse()->getStatus());
 		}
+	}
+
+	public function testAnAdministratorTypingAnotherSignersNameIs403(): void {
+		$this->client();
+		$this->contracts->method('find')->willReturn(
+			['id' => 'k1', 'clientRef' => 'c1', 'signatureStatus' => 'awaiting', 'signers' => [['name' => 'Jan', 'state' => 'waiting', 'subjectRef' => 'subject-a']]]
+		);
+		$this->contracts->expects($this->never())->method('save');
+		$this->params = ['contract' => 'k1', 'confirmed' => 'true', 'signedName' => 'Jan'];
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->sign()->getStatus());
 	}
 
 	public function testAnotherAudienceIsForbidden(): void {

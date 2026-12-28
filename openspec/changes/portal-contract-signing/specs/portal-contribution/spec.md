@@ -25,6 +25,13 @@ reason and the moment.
 - **WHEN** it reaches the sign or refuse receiver
 - **THEN** pipelinq answers 403 and records nothing
 
+#### Scenario: A named signer is matched to the person, not to a typed name
+@e2e exclude Receiver contract; pinned by PortalContractSignatureTest and PortalContractControllerTest
+
+- **GIVEN** a contract naming signer A, bound to A's portal subject in the signer's `subjectRef`
+- **WHEN** administrator B's assertion types A's name
+- **THEN** the signature is refused with 403 and nothing is saved; a signer without a `subjectRef` is matched by name as before
+
 #### Scenario: Signing needs the confirmation and a name
 @e2e exclude Receiver contract; pinned by PortalContractSignatureTest and PortalContractControllerTest
 

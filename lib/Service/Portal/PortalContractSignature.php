@@ -78,6 +78,10 @@ final class PortalContractSignature {
 			$refusal = 'incomplete';
 		}
 
+		if ($refusal === null && $this->namesAnotherPerson(contract: $contract, name: $name, subjectRef: $answer->subjectRef) === true) {
+			$refusal = 'not_signer';
+		}
+
 		if ($refusal !== null) {
 			return ['status' => $refusal];
 		}
@@ -115,6 +119,31 @@ final class PortalContractSignature {
 
 		return ['status' => 'refused', 'id' => $answer->contractId, 'refusedAt' => $refusedAt];
 	}//end refuse()
+
+	/**
+	 * Whether the typed name is a waiting signer who is bound to another portal subject.
+	 *
+	 * A signer that carries a `subjectRef` is signed only by that person: another administrator
+	 * of the same client typing the signer's name is refused. A signer without a `subjectRef` is
+	 * matched by name alone, as before.
+	 *
+	 * @param array<string, mixed> $contract   The awaiting contract.
+	 * @param string               $name       The name typed in the signature.
+	 * @param string               $subjectRef The portal subject of the assertion.
+	 *
+	 * @return bool True when the matched waiting signer belongs to another subject.
+	 */
+	private function namesAnotherPerson(array $contract, string $name, string $subjectRef): bool {
+		$signers = array_values(array_filter((array)($contract['signers'] ?? []), 'is_array'));
+		$index   = self::waitingSigner(signers: $signers, name: $name);
+		if ($index === null) {
+			return false;
+		}
+
+		$bound = (string)($signers[$index]['subjectRef'] ?? '');
+
+		return $bound !== '' && $bound !== $subjectRef;
+	}//end namesAnotherPerson()
 
 	/**
 	 * The client's own contract that waits for its signature, or the refusal.

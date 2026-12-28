@@ -148,7 +148,8 @@ class PortalContractController extends Controller {
 			clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
 			contractId: $this->text(name: 'contract'),
 			text: $this->text(name: $textField),
-			confirmed: ($confirmed === true || $confirmed === 'true')
+			confirmed: ($confirmed === true || $confirmed === 'true'),
+			subjectRef: (string)($claims['sub'] ?? '')
 		);
 	}//end answerFor()
 
