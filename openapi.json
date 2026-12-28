@@ -13632,49 +13632,7 @@
             "get": {
                 "operationId": "programme-cycle-chart",
                 "summary": "What a cycle's chart reads, and the live figures beside it",
-                "description": "What a cycle's chart reads, and the live figures beside it. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "programme"
-                ],
-                "parameters": [
-                    {
-                        "name": "cycleId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The cycle's uuid.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/programme-cycles/{cycleId}/close": {
-            "post": {
-                "operationId": "programme-close-cycle",
-                "summary": "Close a cycle, writing its versioned snapshot",
-                "description": "Close a cycle, writing its versioned snapshot. Needs a signed-in Nextcloud user.",
+                "description": "What a cycle's chart reads, and the live figures beside it. A cycle is a planninq iteration; without planninq, or without access to it, the answer is 403. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "programme"
                 ],
