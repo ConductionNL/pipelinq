@@ -31,9 +31,9 @@ class ProspectRankingTest extends TestCase {
 	 * @return ProspectRanking
 	 */
 	private function ranking(array $scored): ProspectRanking {
-		$clients = $this->createMock(ExistingClientNames::class);
+		$clients = $this->createMock(originalClassName: ExistingClientNames::class);
 		$clients->method('exclude')->willReturnCallback(static fn (array $prospects): array => $prospects);
-		$scoring = $this->createMock(ProspectScoringService::class);
+		$scoring = $this->createMock(originalClassName: ProspectScoringService::class);
 		$scoring->method('scoreAll')->willReturn($scored);
 
 		return new ProspectRanking(scoring: $scoring, clients: $clients);
@@ -53,8 +53,8 @@ class ProspectRankingTest extends TestCase {
 			]
 		)->rank(prospects: [], criteria: []);
 
-		$this->assertSame(['B', 'C'], array_column($ranked, 'tradeName'));
-		$this->assertSame([0, 1], array_keys($ranked));
+		$this->assertSame(expected: ['B', 'C'], actual: array_column($ranked, 'tradeName'));
+		$this->assertSame(expected: [0, 1], actual: array_keys($ranked));
 	}//end testInactiveProspectsAreDroppedByDefault()
 
 	/**
@@ -67,7 +67,7 @@ class ProspectRankingTest extends TestCase {
 
 		$ranked = $this->ranking(scored: $scored)->rank(prospects: [], criteria: ['excludeInactive' => false]);
 
-		$this->assertSame($scored, $ranked);
+		$this->assertSame(expected: $scored, actual: $ranked);
 	}//end testInactiveProspectsStayWhenTheCriteriaAllowIt()
 
 	/**
@@ -80,14 +80,14 @@ class ProspectRankingTest extends TestCase {
 		$filtered = [['tradeName' => 'Prospect']];
 		$criteria = ['sector' => 'bouw'];
 
-		$clients = $this->createMock(ExistingClientNames::class);
+		$clients = $this->createMock(originalClassName: ExistingClientNames::class);
 		$clients->expects($this->once())->method('exclude')->with($all)->willReturn($filtered);
-		$scoring = $this->createMock(ProspectScoringService::class);
+		$scoring = $this->createMock(originalClassName: ProspectScoringService::class);
 		$scoring->expects($this->once())->method('scoreAll')->with($filtered, $criteria)->willReturn($filtered);
 
 		$ranked = (new ProspectRanking(scoring: $scoring, clients: $clients))->rank(prospects: $all, criteria: $criteria);
 
-		$this->assertSame($filtered, $ranked);
+		$this->assertSame(expected: $filtered, actual: $ranked);
 	}//end testClientsAreRemovedBeforeScoring()
 
 	/**
@@ -97,13 +97,13 @@ class ProspectRankingTest extends TestCase {
 	 */
 	public function testWithoutClientsOnlyFiltersTheClients(): void {
 		$all      = [['tradeName' => 'Client'], ['tradeName' => 'Prospect']];
-		$clients  = $this->createMock(ExistingClientNames::class);
+		$clients  = $this->createMock(originalClassName: ExistingClientNames::class);
 		$clients->method('exclude')->with($all)->willReturn([['tradeName' => 'Prospect']]);
-		$scoring = $this->createMock(ProspectScoringService::class);
+		$scoring = $this->createMock(originalClassName: ProspectScoringService::class);
 		$scoring->expects($this->never())->method('scoreAll');
 
 		$result = (new ProspectRanking(scoring: $scoring, clients: $clients))->withoutClients(prospects: $all);
 
-		$this->assertSame([['tradeName' => 'Prospect']], $result);
+		$this->assertSame(expected: [['tradeName' => 'Prospect']], actual: $result);
 	}//end testWithoutClientsOnlyFiltersTheClients()
 }//end class

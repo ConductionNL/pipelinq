@@ -41,7 +41,7 @@ class ExportRunSummaryTest extends TestCase {
 		);
 
 		$this->assertSame(
-			[
+			expected: [
 				'lastRunStatus'        => 'completed',
 				'lastRunAt'            => '2026-12-01T10:05:00+00:00',
 				'lastRunRows'          => 120,
@@ -49,7 +49,7 @@ class ExportRunSummaryTest extends TestCase {
 				'lastRunFilesExpected' => 3,
 				'lastRunError'         => null,
 			],
-			$summary
+			actual: $summary
 		);
 	}//end testAFinishedRunIsSummarised()
 
@@ -62,14 +62,14 @@ class ExportRunSummaryTest extends TestCase {
 		$helper = new ExportRunSummary(cron: new CronExpressionHelper());
 
 		$started = $helper->lastRunSummary(run: ['status' => 'running', 'startedAt' => '2026-12-01T10:00:00+00:00']);
-		$this->assertSame('2026-12-01T10:00:00+00:00', $started['lastRunAt']);
+		$this->assertSame(expected: '2026-12-01T10:00:00+00:00', actual: $started['lastRunAt']);
 
 		$empty = $helper->lastRunSummary(run: []);
-		$this->assertSame('failed', $empty['lastRunStatus']);
-		$this->assertNull($empty['lastRunAt']);
-		$this->assertSame(0, $empty['lastRunRows']);
-		$this->assertSame(0, $empty['lastRunFiles']);
-		$this->assertSame(0, $empty['lastRunFilesExpected']);
+		$this->assertSame(expected: 'failed', actual: $empty['lastRunStatus']);
+		$this->assertNull(actual: $empty['lastRunAt']);
+		$this->assertSame(expected: 0, actual: $empty['lastRunRows']);
+		$this->assertSame(expected: 0, actual: $empty['lastRunFiles']);
+		$this->assertSame(expected: 0, actual: $empty['lastRunFilesExpected']);
 	}//end testAMissingEndFallsBackToTheStartAndAnEmptyRunReadsAsFailed()
 
 	/**
@@ -81,11 +81,11 @@ class ExportRunSummaryTest extends TestCase {
 		$helper = new ExportRunSummary(cron: new CronExpressionHelper());
 
 		$blank = $helper->lastRunSummary(run: ['status' => 'failed', 'endedAt' => '', 'errorMessage' => '']);
-		$this->assertNull($blank['lastRunAt']);
-		$this->assertNull($blank['lastRunError']);
+		$this->assertNull(actual: $blank['lastRunAt']);
+		$this->assertNull(actual: $blank['lastRunError']);
 
 		$failed = $helper->lastRunSummary(run: ['status' => 'failed', 'errorMessage' => 'Disk full']);
-		$this->assertSame('Disk full', $failed['lastRunError']);
+		$this->assertSame(expected: 'Disk full', actual: $failed['lastRunError']);
 	}//end testBlankValuesBecomeNullAndAnErrorMessageIsKept()
 
 	/**
@@ -97,10 +97,10 @@ class ExportRunSummaryTest extends TestCase {
 		$helper = new ExportRunSummary(cron: new CronExpressionHelper());
 		$now    = new DateTimeImmutable('2026-12-28 01:00:00+00:00');
 
-		$this->assertNull($helper->nextRunAt(job: ['enabled' => false, 'scheduleCron' => '0 2 * * *'], now: $now));
-		$this->assertNull($helper->nextRunAt(job: ['scheduleCron' => '0 2 * * *'], now: $now));
+		$this->assertNull(actual: $helper->nextRunAt(job: ['enabled' => false, 'scheduleCron' => '0 2 * * *'], now: $now));
+		$this->assertNull(actual: $helper->nextRunAt(job: ['scheduleCron' => '0 2 * * *'], now: $now));
 
 		$next = $helper->nextRunAt(job: ['enabled' => true, 'scheduleCron' => '0 2 * * *'], now: $now);
-		$this->assertSame('2026-12-28T02:00:00+00:00', $next);
+		$this->assertSame(expected: '2026-12-28T02:00:00+00:00', actual: $next);
 	}//end testTheNextRunIsOnlyGivenForAnEnabledJob()
 }//end class
