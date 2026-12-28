@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\GiftCardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -100,7 +101,7 @@ class GiftCardServiceRedeemGoldenTest extends TestCase {
 			}
 		);
 
-		return new GiftCardService($appConfig, $this->createMock(LoggerInterface::class), objectService: $this->objects);
+		return new GiftCardService($appConfig, $this->createMock(LoggerInterface::class), objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**

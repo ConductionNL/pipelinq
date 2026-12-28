@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
@@ -63,6 +64,7 @@ use ReflectionMethod;
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportRow
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class RenderedMailGoldenTest extends TestCase {
 	use \OCA\Pipelinq\Tests\Unit\Support\PortaliqArticleFixture;
@@ -119,7 +121,7 @@ class RenderedMailGoldenTest extends TestCase {
 			logger: $logger,
 			addressRenderer: new PhysicalAddressRenderer(),
 			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger()),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**

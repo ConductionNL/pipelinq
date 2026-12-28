@@ -23,6 +23,7 @@ use OCA\Pipelinq\Service\Portal\PortalDelegationService;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalScopeResolver;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins every outcome of classify() over a fixed resolved scope: which objects are
@@ -73,9 +74,8 @@ class PortalScopeClassifyGoldenTest extends TestCase {
 	 * @param string|null|false $expected  The classification.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objects
 	 */
+	#[DataProvider('objects')]
 	public function testClassify(?string $contactId, ?string $clientId, string|null|false $expected): void {
 		$this->assertSame($expected, $this->resolver()->classify(self::RESOLVED, $contactId, $clientId));
 	}//end testClassify()

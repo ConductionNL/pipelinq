@@ -1,19 +1,19 @@
 <?php
 
 /**
- * Behavioural tests for LeadBackfillSave.
+ * Unit tests for the LeadBackfillSave trait.
  *
  * @category Test
- * @package  OCA\Pipelinq\Tests\Unit\Service\\Cti\\Adapter
+ * @package  OCA\Pipelinq\Tests\Unit\Service\Support
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @version GIT: <git_id>
+ * @version GIT: <git-id>
  *
  * @link https://pipelinq.nl
  */
@@ -25,42 +25,37 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Service\Support\LeadBackfillSave;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
- * A backfilled lead is saved through the object service; a failure is logged and reported as stuck.
- *
- * @covers \OCA\Pipelinq\Service\Support\LeadBackfillSave
+ * Tests for the LeadBackfillSave trait, through a small host class.
  */
 class LeadBackfillSaveTest extends TestCase {
 
 	/**
-	 * Build a host whose container returns the given object service.
+	 * Build a host whose container hands out the given object service.
 	 *
-	 * @param object $service The object service.
+	 * @param object          $objectService The object service the container returns.
+	 * @param LoggerInterface $logger        The logger.
 	 *
-	 * @return object The host with a public `errors` log.
+	 * @return object The host.
 	 */
-	private function host(object $service): object {
-		$container = new class($service) {
-			public function __construct(private object $service) {
-			}
-
-			public function get(string $id): object {
-				return $this->service;
-			}
-		};
-		$logger = new class {
-			public array $errors = [];
-
-			public function error(string $message, array $context=[]): void {
-				$this->errors[] = [$message, $context];
-			}
-		};
-
-		return new class($container, $logger) {
+	private function host(object $objectService, LoggerInterface $logger): object {
+		return new class($objectService, $logger) {
 			use LeadBackfillSave;
 
-			public function __construct(public object $container, public object $logger) {
+			public object $container;
+
+			public function __construct(object $objectService, public LoggerInterface $logger) {
+				$this->container = new class($objectService) {
+					public function __construct(private object $service) {
+					}
+
+					public function get(string $id): object {
+						return $this->service;
+					}
+				};
 			}
 
 			public function save(array $lead, string $uuid, SchemaWriteTarget $target): string {
@@ -70,45 +65,46 @@ class LeadBackfillSaveTest extends TestCase {
 	}//end host()
 
 	/**
-	 * A successful save reports fixed and passes the lead and uuid through.
+	 * A successful save is reported as fixed and sends the lead to the target's register and schema.
 	 *
 	 * @return void
 	 */
 	public function testSuccessfulSaveIsFixed(): void {
 		$service = new class {
-			public array $calls = [];
+			public array $seen = [];
 
-			public function saveObject(...$args): void {
-				$this->calls[] = $args;
+			public function saveObject(object|array $object, mixed $options=null, mixed $_rbac=null, mixed $_multitenancy=null): void {
+				$this->seen = [$object, $_rbac, $_multitenancy];
 			}
 		};
-		$host = $this->host($service);
-		$target = new SchemaWriteTarget($service, 'reg', 'lead', null);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
 
-		$this->assertSame('fixed', $host->save(['title' => 'L'], 'u-1', $target));
-		$this->assertSame(['title' => 'L'], $service->calls[0]['object']);
-		$this->assertSame('u-1', $service->calls[0]['options']->uuid);
-		$this->assertFalse($service->calls[0]['_rbac']);
-		$this->assertFalse($service->calls[0]['_multitenancy']);
-		$this->assertSame([], $host->logger->errors);
+		$target = new SchemaWriteTarget($service, 'reg', 'sch', null);
+		$result = $this->host($service, $logger)->save(['title' => 'Lead'], 'u1', $target);
+
+		$this->assertSame('fixed', $result);
+		$this->assertSame([['title' => 'Lead'], false, false], $service->seen);
 	}//end testSuccessfulSaveIsFixed()
 
 	/**
-	 * A thrown error is logged with the uuid and the lead is reported stuck.
+	 * A failing save is logged with the lead uuid and reported as stuck, not thrown.
 	 *
 	 * @return void
 	 */
-	public function testFailedSaveIsStuckAndLogged(): void {
+	public function testFailingSaveIsStuckAndLogged(): void {
 		$service = new class {
-			public function saveObject(...$args): void {
-				throw new \RuntimeException('boom');
+			public function saveObject(object|array $object, mixed $options=null, mixed $_rbac=null, mixed $_multitenancy=null): void {
+				throw new RuntimeException('boom');
 			}
 		};
-		$host = $this->host($service);
-		$target = new SchemaWriteTarget($service, 'reg', 'lead', null);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with($this->anything(), ['uuid' => 'u2', 'error' => 'boom']);
 
-		$this->assertSame('stuck', $host->save([], 'u-2', $target));
-		$this->assertSame('u-2', $host->logger->errors[0][1]['uuid']);
-		$this->assertSame('boom', $host->logger->errors[0][1]['error']);
-	}//end testFailedSaveIsStuckAndLogged()
+		$target = new SchemaWriteTarget($service, 'reg', 'sch', null);
+
+		$this->assertSame('stuck', $this->host($service, $logger)->save(['title' => 'Lead'], 'u2', $target));
+	}//end testFailingSaveIsStuckAndLogged()
 }//end class

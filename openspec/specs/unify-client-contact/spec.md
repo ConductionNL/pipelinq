@@ -13,17 +13,20 @@ Keys the `client` and `contact` records to a Nextcloud Contact via a required `c
 
 The system SHALL make `contactsUid` a REQUIRED property on the existing `client` schema (identity = the linked Nextcloud Contact) and SHALL flag `name`, `email`, `phone`, `address`, `website` as denormalised read-only mirrors sourced from that contact, via the override fragment `lib/Settings/register.d/15-unify-client-contact.json` targeting the existing `client` slug. It MUST keep the CRM-specific fields (`type`, `industry`, `notes`) authoritative, add the relationship fields (`lifecycleStage`, `segment`, `accountOwner`, `accountStatus`), and MUST NOT create a second register or a new party/customer schema.
 
-@e2e exclude schema-fragment + identity-source change — register.d metadata and read-only mirror flags; identity sync covered by PHPUnit on ContactVcardService and the migration repair.
+@e2e exclude schema-fragment + identity-source change; register.d metadata and mirror flags. Covered by PHPUnit: tests/Unit/Repair/UnifyClientContactIdentityTest.php::testThePassLinksSkipsAndRekeys (identity link and re-key).
 
 #### Scenario: Client identity is sourced from the Nextcloud Contact
+@e2e exclude covered by UnifyClientContactIdentityTest::testClientAndContactRequireTheContactsUidAndFlagTheirMirrors (phpunit): in the composed register client requires contactsUid, name, email, phone, address and website carry the denormalised flag, type, industry and notes carry none, and no party, customer or person schema exists; removing a flag fails it. The 'read-only' wording no longer holds for name, email and phone, which a later scenario makes writable and writes back; the test asserts the flag, not readOnly.
 - GIVEN the existing `client` schema with `name`, `email`, `phone`, `address`, `website`, `industry`, `contactsUid`
 - WHEN the `15-unify-client-contact.json` fragment is loaded
 - THEN `contactsUid` MUST be required and reference a Nextcloud addressbook contact
-- AND `name`, `email`, `phone`, `address`, `website` MUST be flagged as denormalised read-only mirrors (the contact is authoritative)
+- AND `name`, `email`, `phone`, `address`, `website` MUST carry the `x-pipelinq-denormalised` flag (the contact is authoritative)
+- AND `name`, `email` and `phone` MUST be writable, because an edit on the client page is written back to the Nextcloud Contact (`98-party-identity-editable.json` lifts `readOnly` on those three), while `address` and `website` MUST stay read-only mirrors
 - AND `type`, `industry`, `notes` MUST remain authoritative CRM fields
 - AND no second `client` register and no new party/customer schema MUST exist
 
 #### Scenario: Client gains CRM relationship attributes
+@e2e exclude covered by UnifyClientContactIdentityTest::testClientExposesTheAccountRelationshipAttributes (phpunit): the composed client schema exposes lifecycleStage, segment, accountOwner (a user) and accountStatus with active, inactive and blocked. That the relationship schema is unchanged is not asserted here.
 - GIVEN a `client` object
 - WHEN it is saved after the fragment loads
 - THEN it MUST expose `lifecycleStage`, `segment`, `accountOwner`, `accountStatus` as the account/relationship attributes
@@ -33,27 +36,28 @@ The system SHALL make `contactsUid` a REQUIRED property on the existing `client`
 
 The system SHALL make `contactsUid` a REQUIRED property on the existing `contact` schema and SHALL flag `name`, `email`, `phone` as denormalised read-only mirrors sourced from the linked Nextcloud Contact, via the same fragment. It MUST keep `role`, the parent-account link `client`, and the domain flags (`marketingConsent`, `doNotContact`, `verifiedBSN`, `brpPersoonId`, `geheimhouding`) authoritative on `contact`.
 
-@e2e exclude schema-fragment + identity-source change — register.d metadata; covered by PHPUnit on the migration repair.
+@e2e exclude schema-fragment + identity-source change; register.d metadata. Covered by PHPUnit: tests/Unit/Repair/UnifyClientContactIdentityTest.php::testThePassLinksSkipsAndRekeys.
 
 #### Scenario: Contact identity is sourced from the Nextcloud Contact, governance flags stay local
+@e2e exclude covered by UnifyClientContactIdentityTest::testClientAndContactRequireTheContactsUidAndFlagTheirMirrors (phpunit): contact requires contactsUid, name, email and phone are flagged as mirrors, and role, client, marketingConsent, doNotContact and verifiedBSN stay unflagged on the contact. brpPersoonId and geheimhouding are not on the contact schema today and are not asserted.
 - GIVEN the existing `contact` schema with `name`, `email`, `phone`, `role`, `client`, `marketingConsent`, `verifiedBSN`
 - WHEN the fragment is loaded
 - THEN `contactsUid` MUST be required and reference a Nextcloud addressbook contact
-- AND `name`, `email`, `phone` MUST be flagged as denormalised read-only mirrors
-- AND `role`, `client`, `marketingConsent`, `doNotContact`, `verifiedBSN`, `brpPersoonId`, `geheimhouding` MUST remain authoritative on `contact`
+- AND `name`, `email`, `phone` MUST carry the `x-pipelinq-denormalised` flag and MUST be writable, written back to the Nextcloud Contact (`98-party-identity-editable.json`)
+- AND `role`, `client`, `marketingConsent`, `doNotContact` and `verifiedBSN` MUST remain authoritative on `contact`; `brpPersoonId` and `geheimhouding` are not properties of the schema today and are named here only when they are added
 
 ### Requirement: REQ-PUCC-003 — The system SHALL link `contactmoment` interactions to the party by `contactsUid`
 
 The system SHALL add a `contactsUid` property to the existing `contactmoment` schema as the canonical party link, while keeping the existing `client` UUID reference as a soft back-reference. It MUST NOT add any person/organisation identity field to `contactmoment` (it remains a pure interaction log of channel/outcome/agent/contactedAt).
 
-@e2e exclude schema-fragment — additive link metadata on an existing interaction schema; covered by PHPUnit on the re-key migration.
+@e2e exclude schema-fragment, additive link metadata on the ticket schema. Covered by PHPUnit: tests/Unit/Repair/UnifyClientContactIdentityTest.php::testThePassLinksSkipsAndRekeys (the re-key step).
 
 #### Scenario: Interaction references the party by contactsUid
-- GIVEN a `contactmoment` with `subject`, `channel`, `agent`, `contactedAt`, and a `client` UUID link
+- GIVEN a `ticket` of type contactmoment (the ticket supertype folds the former `contactmoment` schema in) with `subject`, `channel`, `agent`, `contactedAt`, and a `client` UUID link
 - WHEN the fragment is loaded
-- THEN `contactmoment` MUST expose `contactsUid` as the canonical party link
+- THEN `ticket` MUST expose `contactsUid` as the canonical party link
 - AND the existing `client` UUID reference MUST remain as a soft back-reference
-- AND no `name`/`email`/`phone` identity field MUST be added to `contactmoment`
+- AND no `name`/`email`/`phone` identity field MUST be added to `ticket`
 
 ### Requirement: REQ-PUCC-004 — The system SHALL reuse the existing contact-sync pattern and keep the Nextcloud Contact authoritative
 

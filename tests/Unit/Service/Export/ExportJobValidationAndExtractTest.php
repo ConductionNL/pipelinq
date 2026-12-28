@@ -31,6 +31,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins every refusal of ExportJobService::validateJob in its order, the
@@ -81,9 +82,8 @@ class ExportJobValidationAndExtractTest extends TestCase {
 	 * @param string               $message The expected refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidJobs
 	 */
+	#[DataProvider('invalidJobs')]
 	public function testInvalidJobIsRefused(array $job, string $message): void {
 		$this->expectException(OCSBadRequestException::class);
 		$this->expectExceptionMessage($message);
