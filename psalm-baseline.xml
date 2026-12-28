@@ -5,16 +5,6 @@
       <code><![CDATA[$action]]></code>
     </TaintedUrlScheme>
   </file>
-  <file src="lib/Controller/PortalController.php">
-    <InvalidOperand>
-      <code><![CDATA[$depositAmount * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Listener/NrcNotificationListener.php">
-    <InvalidOperand>
-      <code><![CDATA[(microtime(true) - $start) * 1000]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Mcp/McpTransition.php">
     <TaintedCallable>
       <code><![CDATA[$error]]></code>
@@ -31,11 +21,6 @@
       <code><![CDATA[(count(array_keys($statuses, 'won', true)) * 100.0) / count($statuses)]]></code>
       <code><![CDATA[array_sum($values) / count($values)]]></code>
       <code><![CDATA[count(array_keys($statuses, 'won', true)) * 100.0]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/AppointmentPaymentProvider.php">
-    <InvalidOperand>
-      <code><![CDATA[$amount * 100]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/AvailabilityService.php">
@@ -135,11 +120,6 @@
       <code><![CDATA[($won * 100.0) / $total]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Payment/AbstractPaymentAdapter.php">
-    <InvalidOperand>
-      <code><![CDATA[$amount * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/Portal/PortalRequestService.php">
     <InvalidOperand>
       <code><![CDATA[$size / 1024 / 1024]]></code>
@@ -217,11 +197,6 @@
       <code><![CDATA[1 / $reverse['rate']]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/SlaAttainmentFigures.php">
-    <InvalidOperand>
-      <code><![CDATA[$overallAttainment * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/SocialAccountService.php">
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>|null]]></code>
@@ -241,11 +216,6 @@
     <StringIncrement>
       <code><![CDATA[$counts[$outcome]]]></code>
     </StringIncrement>
-  </file>
-  <file src="lib/Service/TimeBillingHandoffService.php">
-    <InvalidOperand>
-      <code><![CDATA[((float)($entry['hours'] ?? 0)) * 60]]></code>
-    </InvalidOperand>
   </file>
   <file src="lib/Service/Worklist/WeekStats.php">
     <InvalidOperand>
