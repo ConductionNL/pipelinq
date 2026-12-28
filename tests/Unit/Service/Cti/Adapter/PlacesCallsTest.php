@@ -23,6 +23,11 @@ use RuntimeException;
  * Placing a call through a CTI platform's HTTP API, reported under the adapter's own platform name.
  *
  * @covers \OCA\Pipelinq\Service\Cti\Adapter\PlacesCalls
+ * @uses   \OCA\Pipelinq\Service\Cti\Adapter\CallOriginator
+ * @uses   \OCA\Pipelinq\Service\Cti\Adapter\CtiPlatform
+ * @uses   \OCA\Pipelinq\Service\Cti\Adapter\OriginateEndpoint
+ * @uses   \OCA\Pipelinq\Service\Cti\Adapter\OriginateRequest
+ * @uses   \OCA\Pipelinq\Service\Cti\Result\CtiCallResult
  */
 class PlacesCallsTest extends TestCase {
 	private function host(IClientService $clientService, ?LoggerInterface $logger = null): object {

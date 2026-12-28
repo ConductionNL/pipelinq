@@ -129,6 +129,7 @@ to post separate GL journal entries per tax rate.
 The system MUST support labeling transactions as tax-inclusive or tax-exclusive for receipt display.
 
 #### Scenario: Set price mode at transaction level
+@e2e exclude covered by tests/vitest/posTotalsSummary.spec.js 'reads a sale without a price mode as excl. VAT, and an incl. sale as incl. VAT' (vitest) and PosTransactionServiceTest::testInclusiveAndExclusiveAgreeOnTaxSplit and ::testNormalizePriceModeFallsBackToExclusive (phpunit): the totals widget reads 'Prices incl. VAT' for an incl. sale and 'excl. VAT' without a mode, and the same goods entered inclusive or exclusive give the same net, tax and total. The receipt's own wording is not asserted here.
 
 - GIVEN a transaction in edit mode
 - WHEN the cashier sets `priceMode: "incl"` (optional setting)

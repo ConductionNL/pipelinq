@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
  * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/dashboard/tasks.md#task-2.2
  */
@@ -227,6 +229,7 @@ class AnalyticsOverviewGoldenTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			ticketService: $tickets,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 }//end class

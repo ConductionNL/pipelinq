@@ -53,6 +53,7 @@ use OCA\Pipelinq\Service\Payment\SettlementUpdate;
 use OCA\Pipelinq\Service\Payment\StripeAdapter;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Service\Support\RandomUuid;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -95,6 +96,7 @@ use Throwable;
  * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-011
  */
 class PosPaymentService implements PosPaymentServiceInterface {
+	use ResolvesRegister;
 	use NullablePayloadToArray;
 	use RandomUuid;
 
@@ -1656,7 +1658,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @return string The configured register id, or '' when unconfigured.
 	 */
 	private function registerId(): string {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		if ($registerId === '') {
 			$this->logger->warning(
 				'Pipelinq POS payment: app-config "register" is not configured; transaction storage is refused, not run unscoped'
