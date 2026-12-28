@@ -233,7 +233,7 @@ class TicketUploads {
 
 		$path = (string)($upload['tmp_name'] ?? '');
 		if ($error !== UPLOAD_ERR_OK || $path === '' || is_readable($path) === false) {
-			throw new PortalException(Http::STATUS_BAD_REQUEST, 'missingFile', 'Kies een bestand.');
+			throw new PortalException(status: Http::STATUS_BAD_REQUEST, errorCode: 'missingFile', message: 'Kies een bestand.');
 		}
 
 		$size = (int)filesize($path);
@@ -243,7 +243,7 @@ class TicketUploads {
 
 		$content = (string)file_get_contents($path);
 		if ($content === '') {
-			throw new PortalException(Http::STATUS_BAD_REQUEST, 'emptyFile', 'Dit bestand is leeg.');
+			throw new PortalException(status: Http::STATUS_BAD_REQUEST, errorCode: 'emptyFile', message: 'Dit bestand is leeg.');
 		}
 
 		return $content;
@@ -268,9 +268,9 @@ class TicketUploads {
 		}
 
 		throw new PortalException(
-			Http::STATUS_UNSUPPORTED_MEDIA_TYPE,
-			'fileTypeNotAllowed',
-			'Dit soort bestand kan niet worden toegevoegd. Kies een pdf, een afbeelding, een tekstbestand of een kantoordocument.'
+			status: Http::STATUS_UNSUPPORTED_MEDIA_TYPE,
+			errorCode: 'fileTypeNotAllowed',
+			message: 'Dit soort bestand kan niet worden toegevoegd. Kies een pdf, een afbeelding, een tekstbestand of een kantoordocument.'
 		);
 	}//end assertAllowed()
 
@@ -303,9 +303,9 @@ class TicketUploads {
 
 		if ($fileId === '' || $fileId === '0') {
 			throw new PortalException(
-				Http::STATUS_INTERNAL_SERVER_ERROR,
-				'attachFailed',
-				'Het bestand kon niet worden opgeslagen. Probeer het later opnieuw.'
+				status: Http::STATUS_INTERNAL_SERVER_ERROR,
+				errorCode: 'attachFailed',
+				message: 'Het bestand kon niet worden opgeslagen. Probeer het later opnieuw.'
 			);
 		}
 
@@ -373,6 +373,6 @@ class TicketUploads {
 			$message .= sprintf(' Dit bestand is %d MB.', (int)ceil((float)$bytes / 1048576.0));
 		}
 
-		return new PortalException(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, 'fileTooLarge', $message);
+		return new PortalException(status: Http::STATUS_REQUEST_ENTITY_TOO_LARGE, errorCode: 'fileTooLarge', message: $message);
 	}//end tooLarge()
 }//end class
