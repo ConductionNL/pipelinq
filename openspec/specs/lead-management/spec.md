@@ -517,6 +517,7 @@ The system MUST support four priority levels to enable triage and sorting of lea
 The system MUST support quick actions on lead cards (in kanban and list views) to enable common operations without opening the detail view. This follows the pattern described in DESIGN-REFERENCES.md Section 3.2 and is a standard CRM pattern (HubSpot, Salesforce).
 
 #### Scenario 45: Quick move stage from kanban card
+@e2e exclude partly covered by tests/vitest/pipelineCardActions.spec.js 'moves a lead to another stage with the stage order, without the board fields' (vitest): picking a stage saves the lead with that stage and its order, closes the menu, toasts "Lead moved to Offer" and asks the board to refresh, and picking the current stage saves nothing; the dropdown listing every stage and the card animating between columns are not asserted
 
 - GIVEN a lead card "Gemeente ABC deal" in the "Nieuw" (New) column
 - WHEN the user right-clicks or opens the card action menu and selects "Move to stage"
@@ -525,6 +526,7 @@ The system MUST support quick actions on lead cards (in kanban and list views) t
 - AND the card MUST animate from the New column to the Qualified column
 
 #### Scenario 46: Quick assign from kanban card
+@e2e exclude partly covered by tests/vitest/pipelineCardActions.spec.js 'assigns the card, or puts the assignee back on failure' (vitest): opening the assign menu loads the users, picking another user saves that assignee at once, picking the current one saves nothing, and a failed save puts the previous assignee back with an error toast; the card's new avatar is not asserted
 
 - GIVEN an unassigned lead card on the kanban board
 - WHEN the user opens the card action menu and selects "Toewijzen" (Assign)
@@ -533,6 +535,7 @@ The system MUST support quick actions on lead cards (in kanban and list views) t
 - AND the card MUST update to show the new assignee's avatar
 
 #### Scenario 47: Quick set priority from kanban card
+@e2e exclude partly covered by tests/vitest/pipelineCardActions.spec.js 'sets the priority only when it changes' (vitest): opening the menu shows it, picking urgent saves the lead with priority urgent at once, closes the menu and toasts "Priority updated", and picking the current priority saves nothing; the four options listed and the urgent badge on the card are not asserted
 
 - GIVEN a lead card with priority "normal"
 - WHEN the user opens the card action menu and selects "Set priority"
