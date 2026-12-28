@@ -37,6 +37,7 @@ use OCA\Pipelinq\Service\Loyalty\PointsCreditRun;
 use OCA\Pipelinq\Service\Loyalty\PointsGrant;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -53,6 +54,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   orchestrator necessarily wires account/ledger/rule/tier/event collaborators
  */
 class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 
@@ -409,7 +411,7 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function getActiveProgrammes(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'loyaltyProgramme_schema', '');
 		if ($register === '' || $schema === '') {
 			return [];

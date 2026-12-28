@@ -331,6 +331,8 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * returns future deadlines.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-auto-expire-tasks-overdue-beyond-the-expiry-cut
 	 */
 	public function testProcessScheduledTasksTransitionsOverdueTaskToVerlopen(): void {
 		// Task with a deadline 24 hours in the past — well past the expiryCut of 4 h.
@@ -374,6 +376,8 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * separately-registered TaskExpiryJob only logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-expired-task-escalation
 	 */
 	public function testExpiredTaskEscalatesToAssignee(): void {
 		$pastDeadline = (new \DateTimeImmutable('-24 hours'))->format(\DateTimeInterface::ATOM);
@@ -454,6 +458,8 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * An in-progress task past the expiry cut expires.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-auto-expire-tasks-overdue-beyond-the-expiry-cut
 	 */
 	public function testInProgressTaskPastTheCutExpires(): void {
 		$stub = $this->overdueStub(
@@ -477,6 +483,8 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * notification, no save.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-leave-an-in-progress-task-alone-until-it-passes-the-cut
 	 */
 	public function testInProgressTaskWithinTheCutIsLeftAlone(): void {
 		$stub = $this->overdueStub(
@@ -539,6 +547,8 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * escalation group, the assignee once.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-expired-task-escalation
 	 */
 	public function testExpiredTaskAlsoEscalatesToTheEscalationGroup(): void {
 		$this->config['task_expiry.escalation_group'] = 'teamleads';

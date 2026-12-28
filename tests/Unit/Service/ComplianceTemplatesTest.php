@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -43,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Pipelinq\Util\EntityPayload
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ComplianceTemplatesTest extends TestCase {
 
@@ -195,7 +197,7 @@ class ComplianceTemplatesTest extends TestCase {
 			$this->logger,
 			$this->createMock(SegmentSignalService::class),
 			$this->createMock(IntegriqMarketingConsent::class),
-		);
+			new RegisterResolverService($appConfig),);
 
 	}//end service()
 

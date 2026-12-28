@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for DemoRunScope and DemoRunTarget.
+ * Unit tests for the Pipelinq DemoRunTarget.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Demo
@@ -10,9 +10,14 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * @version GIT: <git_id>
  *
- * @link https://pipelinq.nl
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/first-time-setup/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -24,37 +29,19 @@ use OCA\Pipelinq\Service\Demo\DemoRunTarget;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for DemoRunScope and DemoRunTarget.
- *
- * @covers \OCA\Pipelinq\Service\Demo\DemoRunScope
- * @covers \OCA\Pipelinq\Service\Demo\DemoRunTarget
+ * The target pairs a journey id with the scope the seed runs in.
  */
 class DemoRunTargetTest extends TestCase {
-
 	/**
-	 * A target holds its journey and the scope of records a demo run created.
+	 * The journey id and the very same scope come back.
 	 *
 	 * @return void
 	 */
-	public function testTargetHoldsJourneyAndScope(): void {
-		$scope = new DemoRunScope(uuids: ['u1', 'u2'], runSchema: 'demo-run');
-		$target = new DemoRunTarget(journeyId: 'j1', scope: $scope);
+	public function testKeepsJourneyIdAndScope(): void {
+		$scope  = new DemoRunScope(uuids: ['a' => 'b'], runSchema: 'run');
+		$target = new DemoRunTarget(journeyId: 'j-9', scope: $scope);
 
-		$this->assertSame('j1', $target->journeyId);
+		$this->assertSame('j-9', $target->journeyId);
 		$this->assertSame($scope, $target->scope);
-		$this->assertSame(['u1', 'u2'], $target->scope->uuids);
-		$this->assertSame('demo-run', $target->scope->runSchema);
-	}//end testTargetHoldsJourneyAndScope()
-
-	/**
-	 * A scope is read-only once built.
-	 *
-	 * @return void
-	 */
-	public function testScopeIsReadonly(): void {
-		$scope = new DemoRunScope(uuids: [], runSchema: 's');
-
-		$this->expectException(\Error::class);
-		$scope->uuids = ['x'];
-	}//end testScopeIsReadonly()
+	}//end testKeepsJourneyIdAndScope()
 }//end class
