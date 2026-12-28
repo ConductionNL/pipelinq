@@ -184,6 +184,8 @@ class ConnectedMailFiler {
 	 * @return array<int, string> The names the files were stored under.
 	 *
 	 * @throws Throwable When OpenRegister fails.
+	 *
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	private function store(array $record, array $items): array {
 		$files = $this->container->get(self::FILE_SERVICE);
