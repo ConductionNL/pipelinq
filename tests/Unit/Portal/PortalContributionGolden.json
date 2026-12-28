@@ -800,23 +800,33 @@
                         "label": "Categorie"
                     },
                     "requestType": {
-                        "label": "Soort verzoek",
+                        "label": "Soort ticket",
                         "widget": "choices"
                     },
                     "environment": {
-                        "label": "Omgeving",
-                        "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.",
+                        "label": "Waar gebeurde het?",
+                        "help": "De omgeving waar het om gaat, of Anders of N.v.t.",
                         "widget": "pills",
                         "optionsFrom": {
                             "app": "stackiq",
                             "collection": "clientEnvironments",
                             "value": "id",
-                            "label": "host"
+                            "label": "host",
+                            "extra": [
+                                {
+                                    "value": "anders",
+                                    "label": "Anders"
+                                },
+                                {
+                                    "value": "nvt",
+                                    "label": "N.v.t."
+                                }
+                            ]
                         }
                     },
                     "affectedApp": {
-                        "label": "App",
-                        "help": "Bij een bug of storing: de app die het niet goed doet.",
+                        "label": "In welke app?",
+                        "help": "De app die het niet goed doet.",
                         "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
