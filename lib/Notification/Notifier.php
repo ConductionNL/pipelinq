@@ -235,9 +235,8 @@ class Notifier implements INotifier {
 	 * @return void
 	 */
 	private function applyAssignmentSubject(INotification $notification, array $context): void {
-		$l = $context['l'];
-		$title = $context['title'];
-		[$parsed, $rich] = match ($notification->getSubject()) {
+		['l' => $l, 'title' => $title] = $context;
+		$texts = match ($notification->getSubject()) {
 			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
 			'request_assigned' => [$l->t('Request assigned: %s', [$title]), $l->t('Request assigned: {title}')],
 			'ticket_assigned' => [$l->t('Ticket assigned: %s', [$title]), $l->t('Ticket assigned: {title}')],
@@ -246,8 +245,7 @@ class Notifier implements INotifier {
 			default => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
 		};
 
-		$notification->setParsedSubject($parsed);
-		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+		$this->setSubjects(notification: $notification, texts: $texts, richParams: $context['richParams']);
 
 		if (in_array($notification->getSubject(), ['task_assigned', 'task_reassigned'], true) === true) {
 			$this->applyTaskAssignmentMessage(notification: $notification, l: $l, params: (array)$context['params']);
@@ -373,31 +371,19 @@ class Notifier implements INotifier {
 	 */
 	private function applyChangeSubject(INotification $notification, array $context): void {
 		['l' => $l, 'params' => $params, 'title' => $title] = $context;
-		[$parsed, $rich] = match ($notification->getSubject()) {
-			'lead_stage_changed' => [
-				$l->t('Lead %1$s moved to %2$s', [$title, $params['stage'] ?? '']),
-				$l->t('{title} moved to %1$s', [$params['stage'] ?? '']),
-			],
-			'request_status_changed' => [
-				$l->t('Request %1$s: %2$s', [$title, $params['status'] ?? '']),
-				$l->t('{title}: %1$s', [$params['status'] ?? '']),
-			],
-			'ticket_status_changed' => [
-				$l->t('Ticket %1$s: %2$s', [$title, $params['status'] ?? '']),
-				$l->t('{title}: %1$s', [$params['status'] ?? '']),
-			],
-			'note_added' => [
-				$l->t('New note on %1$s: %2$s', [$params['entityType'] ?? 'item', $title]),
-				$l->t('New note on %1$s: {title}', [$params['entityType'] ?? 'item']),
-			],
-			default => [
-				$l->t('Deal won: %1$s (EUR %2$s)', [$title, $params['value'] ?? '']),
-				$l->t('Deal won: {title} (EUR %1$s)', [$params['value'] ?? '']),
-			],
+		$stage = $params['stage'] ?? '';
+		$status = $params['status'] ?? '';
+		$type = $params['entityType'] ?? 'item';
+		$value = $params['value'] ?? '';
+		$texts = match ($notification->getSubject()) {
+			'lead_stage_changed' => [$l->t('Lead %1$s moved to %2$s', [$title, $stage]), $l->t('{title} moved to %1$s', [$stage])],
+			'request_status_changed' => [$l->t('Request %1$s: %2$s', [$title, $status]), $l->t('{title}: %1$s', [$status])],
+			'ticket_status_changed' => [$l->t('Ticket %1$s: %2$s', [$title, $status]), $l->t('{title}: %1$s', [$status])],
+			'note_added' => [$l->t('New note on %1$s: %2$s', [$type, $title]), $l->t('New note on %1$s: {title}', [$type])],
+			default => [$l->t('Deal won: %1$s (EUR %2$s)', [$title, $value]), $l->t('Deal won: {title} (EUR %1$s)', [$value])],
 		};
 
-		$notification->setParsedSubject($parsed);
-		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+		$this->setSubjects(notification: $notification, texts: $texts, richParams: $context['richParams']);
 	}//end applyChangeSubject()
 
 	/**
@@ -413,16 +399,29 @@ class Notifier implements INotifier {
 	private function applyQuoteSubject(INotification $notification, array $context): void {
 		['l' => $l, 'params' => $params, 'title' => $title] = $context;
 		$lead = (string)($params['leadTitle'] ?? '');
-		[$parsed, $rich] = match ($notification->getSubject()) {
+		$texts = match ($notification->getSubject()) {
 			'quote_sent' => [$l->t('Quote %1$s sent for %2$s', [$title, $lead]), $l->t('Quote {title} sent for %1$s', [$lead])],
 			'quote_expired' => [$l->t('Quote %1$s has expired', [$title]), $l->t('Quote {title} has expired')],
 			'quote_expiring' => self::expiringSubject(l: $l, title: $title, days: (int)($params['days'] ?? 0)),
 			default => [$l->t('Quote %1$s accepted for %2$s', [$title, $lead]), $l->t('Quote {title} accepted for %1$s', [$lead])],
 		};
 
-		$notification->setParsedSubject($parsed);
-		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+		$this->setSubjects(notification: $notification, texts: $texts, richParams: $context['richParams']);
 	}//end applyQuoteSubject()
+
+	/**
+	 * Set the parsed and the rich subject of a notification.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param array{0: string, 1: string} $texts The parsed and the rich subject.
+	 * @param array<string, mixed> $richParams The rich subject parameters.
+	 *
+	 * @return void
+	 */
+	private function setSubjects(INotification $notification, array $texts, array $richParams): void {
+		$notification->setParsedSubject($texts[0]);
+		$notification->setRichSubject(subject: $texts[1], parameters: $richParams);
+	}//end setSubjects()
 
 	/**
 	 * "Quote {number} expires in {days} days", plural-aware.
