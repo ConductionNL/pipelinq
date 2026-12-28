@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\BookingService;
 use OCA\Pipelinq\Service\EligibilityService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\BackgroundJob\IJobList;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use OCP\IUserSession;
@@ -42,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\AppointmentSeams
  * @uses   \OCA\Pipelinq\Service\AvailabilityService
  * @uses   \OCA\Pipelinq\Service\BookingService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
@@ -63,6 +65,7 @@ class AppointmentServiceFactoriesTest extends TestCase {
 		parent::setUp();
 		$this->services = [
 			IAppConfig::class => $this->createMock(originalClassName: IAppConfig::class),
+			RegisterResolverServiceInterface::class => $this->createMock(originalClassName: RegisterResolverServiceInterface::class),
 			ICacheFactory::class => $this->createMock(originalClassName: ICacheFactory::class),
 			LoggerInterface::class => $this->createMock(originalClassName: LoggerInterface::class),
 			ObjectServiceInterface::class => $this->createMock(originalClassName: ObjectServiceInterface::class),

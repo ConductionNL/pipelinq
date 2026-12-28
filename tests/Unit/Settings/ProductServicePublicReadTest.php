@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Task 2.2 against the register as the import composes it.
@@ -157,9 +158,8 @@ class ProductServicePublicReadTest extends TestCase {
 	 * @param bool                 $expected Whether the public may read it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testOnlyAPublishedCurrentServiceIsPublic(array $object, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->publicMayRead(object: $object));
 	}//end testOnlyAPublishedCurrentServiceIsPublic()

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\ObjectEventSilence;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TaskNameBackfillService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -37,6 +38,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\TaskNameBackfillService
  * @uses \OCA\Pipelinq\Util\RegisterOptions
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class TaskNameBackfillServiceTail2Test extends TestCase {
 
@@ -218,6 +220,7 @@ class TaskNameBackfillServiceTail2Test extends TestCase {
 			silence: $this->silence,
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 }//end class
