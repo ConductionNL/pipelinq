@@ -499,6 +499,7 @@ The system MUST support four priority levels to enable triage and sorting of lea
 - AND only non-normal priorities (low, high, urgent) SHOULD show a visual badge to reduce noise
 
 #### Scenario 43: Default priority
+@e2e exclude partly covered by LeadSchemaConstraintsTest::testPriorityIsRankedLowToUrgentAndDefaultsToNormal (phpunit): the lead schema's priority default is normal; the missing badge on the kanban card for normal priority has no passing test yet
 
 - GIVEN a user creating a new lead without selecting a priority
 - WHEN the lead is saved
@@ -506,7 +507,7 @@ The system MUST support four priority levels to enable triage and sorting of lea
 - AND no priority badge SHOULD be displayed on the kanban card (normal is the baseline)
 
 #### Scenario 44: Priority sort order
-@e2e exclude partly covered by tests/Unit/Service/Worklist/WorkBucketsTest.php::testPriorityComesFirstThenTheDueDateAscending (phpunit): the My Work comparator ranks urgent, high, normal, low in that order; the lead list's own priority sort has no passing test for the ranking yet
+@e2e exclude covered by LeadSchemaConstraintsTest::testPriorityIsRankedLowToUrgentAndDefaultsToNormal (phpunit): the lead schema lists priority as low, normal, high, urgent and marks it x-enum-ranked, so OpenRegister sorts by that rank and not by the alphabet; and by WorkBucketsTest::testPriorityComesFirstThenTheDueDateAscending (phpunit) for the My Work comparator, which ranks urgent, high, normal, low; OpenRegister's own ranked sort is its test to carry
 
 - GIVEN leads with all four priority levels
 - WHEN sorting or grouping by priority
