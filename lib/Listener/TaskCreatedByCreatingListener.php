@@ -68,6 +68,7 @@ class TaskCreatedByCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/user-fields/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;

@@ -153,6 +153,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 *
 	 * @spec openspec/specs/product-vendor-master/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Ingest shillinq product and vendor master-data export into pipelinq (idempotent)';
 	}//end getName()
@@ -170,6 +171,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 *
 	 * @spec openspec/specs/product-vendor-master/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$export = $this->readExport(output: $output);
 		if ($export === null) {

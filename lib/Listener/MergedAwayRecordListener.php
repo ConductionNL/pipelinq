@@ -61,6 +61,7 @@ class MergedAwayRecordListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-013-mdm-steward-ui-deep-linked-to-openregister
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectsMergedEvent) {
 			$this->stampAll(event: $event);

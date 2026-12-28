@@ -150,6 +150,7 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	 *  instance in the request, which is exactly what an injected per-instance
 	 *  service cannot give. Static is the mechanism, not an accident.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;
@@ -187,6 +188,7 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-001-01
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$data = $this->fetch(uuid: $uuid);

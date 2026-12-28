@@ -89,6 +89,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[\Override]
 	public function schemaSlug(string $configKey, string $default): string {
 		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, $configKey, '');
 		if ($slug !== '') {
@@ -164,6 +165,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[\Override]
 	public function findAll(string $schemaSlug, array $filters = []): array {
 		$context = $this->context(schemaSlug: $schemaSlug);
 		if ($context === null) {
@@ -238,6 +240,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[\Override]
 	public function save(string $schemaSlug, array $payload, ?string $id = null): ?array {
 		$context = $this->context(schemaSlug: $schemaSlug);
 		if ($context === null) {
@@ -347,6 +350,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[\Override]
 	public function idOf(?array $payload): string {
 		if ($payload === null) {
 			return '';
