@@ -245,7 +245,7 @@ class Notifier implements INotifier {
 			default => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
 		};
 
-		$this->setSubjects(notification: $notification, texts: $texts, richParams: $context['richParams']);
+		$this->setSubjects(notification: $notification, subject: [...$texts, $context['richParams']]);
 
 		if (in_array($notification->getSubject(), ['task_assigned', 'task_reassigned'], true) === true) {
 			$this->applyTaskAssignmentMessage(notification: $notification, l: $l, params: (array)$context['params']);
@@ -383,7 +383,7 @@ class Notifier implements INotifier {
 			default => [$l->t('Deal won: %1$s (EUR %2$s)', [$title, $value]), $l->t('Deal won: {title} (EUR %1$s)', [$value])],
 		};
 
-		$this->setSubjects(notification: $notification, texts: $texts, richParams: $context['richParams']);
+		$this->setSubjects(notification: $notification, subject: [...$texts, $context['richParams']]);
 	}//end applyChangeSubject()
 
 	/**
@@ -406,21 +406,20 @@ class Notifier implements INotifier {
 			default => [$l->t('Quote %1$s accepted for %2$s', [$title, $lead]), $l->t('Quote {title} accepted for %1$s', [$lead])],
 		};
 
-		$this->setSubjects(notification: $notification, texts: $texts, richParams: $context['richParams']);
+		$this->setSubjects(notification: $notification, subject: [...$texts, $context['richParams']]);
 	}//end applyQuoteSubject()
 
 	/**
 	 * Set the parsed and the rich subject of a notification.
 	 *
 	 * @param INotification $notification The notification.
-	 * @param array{0: string, 1: string} $texts The parsed and the rich subject.
-	 * @param array<string, mixed> $richParams The rich subject parameters.
+	 * @param array{0: string, 1: string, 2: array<string, mixed>} $subject The parsed subject, the rich subject and its parameters.
 	 *
 	 * @return void
 	 */
-	private function setSubjects(INotification $notification, array $texts, array $richParams): void {
-		$notification->setParsedSubject($texts[0]);
-		$notification->setRichSubject(subject: $texts[1], parameters: $richParams);
+	private function setSubjects(INotification $notification, array $subject): void {
+		$notification->setParsedSubject($subject[0]);
+		$notification->setRichSubject(subject: $subject[1], parameters: $subject[2]);
 	}//end setSubjects()
 
 	/**
