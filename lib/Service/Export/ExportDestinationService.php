@@ -448,7 +448,6 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 			'validationStatus',
 			'lastValidatedAt',
 			'recipients',
-			'ownSystem',
 		];
 
 		return array_intersect_key($data, array_flip($allowed));
