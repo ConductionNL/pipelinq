@@ -237,11 +237,6 @@
       <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/TaskNameBackfillService.php">
-    <StringIncrement>
-      <code><![CDATA[$counts[$outcome]]]></code>
-    </StringIncrement>
-  </file>
   <file src="lib/Service/TimeBillingHandoffService.php">
     <InvalidOperand>
       <code><![CDATA[((float)($entry['hours'] ?? 0)) * 60]]></code>
