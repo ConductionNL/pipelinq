@@ -11,9 +11,11 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Relationship;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Relationship\PartyRelationshipReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -23,6 +25,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/contact-relationship-mapping/spec.md
  */
 #[CoversClass(PartyRelationshipReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyRelationshipReaderTest extends TestCase {
 
 	/**
@@ -46,6 +49,7 @@ class PartyRelationshipReaderTest extends TestCase {
 			objectService: $objects,
 			appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '5']),
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '5'])),
 		);
 	}//end reader()
 
@@ -136,6 +140,7 @@ class PartyRelationshipReaderTest extends TestCase {
 			objectService: $objects,
 			appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '']),
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => ''])),
 		);
 
 		$this->assertSame(['current' => [], 'history' => []], $reader->read('anna'));
@@ -157,6 +162,7 @@ class PartyRelationshipReaderTest extends TestCase {
 			objectService: $objects,
 			appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '5']),
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '5'])),
 		);
 
 		$this->assertSame(['current' => [], 'history' => []], $reader->read('anna'));
@@ -191,6 +197,7 @@ class PartyRelationshipReaderTest extends TestCase {
 			objectService: $objects,
 			appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '5']),
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '5'])),
 		);
 
 		$current = $reader->read('anna')['current'];

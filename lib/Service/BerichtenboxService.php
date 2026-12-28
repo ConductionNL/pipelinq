@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
@@ -130,6 +131,18 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
+
+	/**
+	 * The service that finds the configured register, built over the injected app config.
+	 *
+	 * Built here rather than injected: the constructor already wires every bridge
+	 * collaborator, and one more parameter pushes it over the maintainability bound.
+	 *
+	 * @return RegisterResolverServiceInterface The register resolver.
+	 */
+	private function registerResolver(): RegisterResolverServiceInterface {
+		return new RegisterResolverService(appConfig: $this->appConfig);
+	}//end registerResolver()
 
 	/**
 	 * Queue an outbound message for a zaak status transition.
@@ -482,19 +495,16 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	): void {
 		// Fail closed when the tenant's PKI-overheid material is missing.
 		//
-		// An empty key does NOT stop the dispatch on its own: LogiusConnector::
-		// signRequest() falls back to `base64(sha256(body))` — a keyless digest
-		// anyone can recompute — and sends it as the `X-Signature` header. The
-		// message still goes out, carrying a plaintext BSN, with request
-		// signing silently deactivated. The empty default is the permissive
-		// value here, so refuse the dispatch and let the normal retry/fail path
-		// record it instead of shipping an unsigned citizen message.
+		// LogiusConnector::signRequest() also refuses without a key, but that
+		// would surface as a transport-style exception. Checking here first
+		// routes the message to the normal retry/fail path with a clear reason
+		// and never builds a request carrying the plaintext BSN.
 		$cert = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pki_cert', '');
 		$key = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pki_key', '');
 		if ($cert === '' || $key === '') {
 			$this->logger->error(
-				'Pipelinq Berichtenbox: refusing to dispatch — tenant PKI-overheid cert/key is not configured, '
-				. 'so the Logius request would be sent with an unsigned placeholder signature',
+				'Pipelinq Berichtenbox: refusing to dispatch, the tenant PKI-overheid cert/key is not configured, '
+				. 'so the Logius request cannot be signed',
 				['messageId' => $messageId]
 			);
 			$this->markFailedOrRetry(
@@ -782,7 +792,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array
 	 */
 	private function saveReply(array $payload): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxReply_schema',
@@ -808,7 +818,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array{0: string, 1: string}
 	 */
 	private function messageConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxMessage_schema',

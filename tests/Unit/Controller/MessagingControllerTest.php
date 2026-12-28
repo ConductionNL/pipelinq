@@ -30,6 +30,7 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\MessagingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\NextcloudDispatch;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Response;
@@ -429,7 +430,7 @@ class MessagingControllerTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$consent = new ConsentService($container, $appConfig, $logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, $logger));
+		$consent = new ConsentService($container, $appConfig, $logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, $logger), new RegisterResolverService($appConfig));
 
 		$whatsApp = $this->createMock(\OCA\Pipelinq\Service\WhatsAppAdapter::class);
 		$whatsApp->method('isWithinSessionWindow')->willReturn(false);

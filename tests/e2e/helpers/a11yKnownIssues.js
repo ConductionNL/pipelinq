@@ -17,7 +17,7 @@
  * list names a kind of node (`#nc-vue-*`, `.kanban-column > .pipeline-card`)
  * and one entry covers every node of that kind on the page.
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  */
 
 const ENTRY_KEYS = ['page', 'rule', 'target', 'change']
@@ -25,7 +25,7 @@ const ENTRY_KEYS = ['page', 'rule', 'target', 'change']
 /**
  * Check the format of the known-issues list.
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  * @param {object} list The parsed a11y-known-issues.json.
  * @return {string[]} One message per problem; empty when the list is valid.
  */
@@ -59,7 +59,7 @@ export function validateKnownIssues(list) {
 /**
  * Compare one page's axe-core violations with the known-issues list.
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  * @param {string} page The sample page name, as the list names it.
  * @param {Array<{id: string, nodes: Array<{target: Array<string>|string}>}>} violations The `violations` of an axe run.
  * @param {object} list The parsed a11y-known-issues.json.
@@ -114,7 +114,7 @@ export function compareWithKnownIssues(page, violations, list) {
  * `#nc-vue-*`), and Vue scoped-style attributes and `:nth-child()` positions
  * are dropped.
  *
- * @spec openspec/changes/platform-accessibility-statement
+ * @spec openspec/specs/accessibility-conformance/spec.md
  * @param {string} target The axe node target, or a listed one.
  * @return {string} The stable form of the target.
  */

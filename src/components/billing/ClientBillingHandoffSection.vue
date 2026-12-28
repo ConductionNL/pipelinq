@@ -154,7 +154,7 @@ const DEFAULT_AVAILABILITY = {
 }
 
 /**
- * The first and last ISO 8601 date of the current month.
+ * The first and last date of the current month, as local calendar dates.
  *
  * @return {{start: string, end: string}} The default period.
  */
@@ -162,7 +162,10 @@ function currentMonthPeriod() {
 	const now = new Date()
 	const start = new Date(now.getFullYear(), now.getMonth(), 1)
 	const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-	const iso = (d) => d.toISOString().slice(0, 10)
+	// Local calendar dates: toISOString() would shift them to the UTC day.
+	const pad = (n) => String(n).padStart(2, '0')
+	const iso = (d) =>
+		`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 	return { start: iso(start), end: iso(end) }
 }
 

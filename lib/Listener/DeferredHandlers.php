@@ -41,6 +41,7 @@ final class DeferredHandlers {
 	 */
 	public const MAP = [
 		AvailabilityCacheInvalidationListener::HANDLER_KEY => AvailabilityCacheInvalidationListener::class,
+		BrpRequestClosedListener::HANDLER_KEY => BrpRequestClosedListener::class,
 		DealCreatedListener::HANDLER_KEY => DealCreatedListener::class,
 		DealUpdatedListener::HANDLER_KEY => DealUpdatedListener::class,
 		EventCancelledListener::HANDLER_KEY => EventCancelledListener::class,
@@ -48,6 +49,7 @@ final class DeferredHandlers {
 		SlaObjectCreatedListener::HANDLER_KEY => SlaObjectCreatedListener::class,
 		SlaObjectUpdatedListener::HANDLER_KEY => SlaObjectUpdatedListener::class,
 		SurveyDispatchListener::HANDLER_KEY => SurveyDispatchListener::class,
+		TicketClientReplyListener::HANDLER_KEY => TicketClientReplyListener::class,
 		TicketFirstResponseListener::HANDLER_KEY => TicketFirstResponseListener::class,
 		TicketSatisfactionListener::HANDLER_KEY => TicketSatisfactionListener::class,
 	];

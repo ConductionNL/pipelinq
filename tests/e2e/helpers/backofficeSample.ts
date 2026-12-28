@@ -7,7 +7,7 @@
  * records the four detail pages open seeded through OpenRegister and removed
  * afterwards.
  *
- * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+ * @spec openspec/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
  */
 
 import type { APIRequestContext } from '@playwright/test'

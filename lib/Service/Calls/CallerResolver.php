@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Service\Calls;
 
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,9 @@ use Throwable;
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class CallerResolver {
+
+	use ResolvesRegister;
+
 	/**
 	 * How many clients or contacts are read per schema. An install with more
 	 * rows than this misses matches beyond it: the same bound the screen pop has.
@@ -125,7 +129,7 @@ class CallerResolver {
 	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
 	 */
 	private function matches(string $e164, array $access): array {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($e164 === '' || $register === '') {
 			return [];
 		}

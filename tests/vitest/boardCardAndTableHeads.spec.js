@@ -14,7 +14,7 @@
  *   ("Sluit binnenkort", "Recent gewonnen / verloren", "Passende prospects").
  * Read as text.
  *
- * @spec openspec/changes/board-card-and-table-heads/specs/board-card-and-table-heads/spec.md
+ * @spec openspec/specs/board-card-and-table-heads/spec.md
  */
 
 import { readFileSync } from 'node:fs'
@@ -49,13 +49,30 @@ function ruleOf(file, opener, from = 0) {
 const GROUND = 'background: var(--cn-board-table-head-bg'
 
 describe('board card titles', () => {
-	it('PqSearchInsights card titles sit on the normal line', () => {
+	/**
+	 * @spec openspec/specs/board-card-and-table-heads/spec.md#scenario-pqsearchinsights-card-titles
+	 */
+	it('PqSearchInsights card titles are 17px at 700 on the normal line', () => {
 		const rule = ruleOf(
 			'views/marketing/SearchQueries.vue',
 			'.search-queries__card-title {',
 		)
+		expect(rule).toContain('font-size: 17px;')
 		expect(rule).toContain('font-weight: 700;')
 		expect(rule).toContain('line-height: normal;')
+
+		// The four cards the scenario names ("Zoekopdrachten", "Trefwoorden",
+		// "Concurrenten", "Verbindingscontrole") all use the class.
+		const template = read('views/marketing/SearchQueries.vue')
+		const titles = [...template.matchAll(
+			/class="search-queries__card-title">\s*\{\{ t\('pipelinq', '([^']+)'\) \}\}/g,
+		)].map((match) => match[1])
+		expect(titles).toEqual([
+			'Search queries',
+			'Keywords',
+			'Competitors',
+			'Connection audit',
+		])
 	})
 
 	it('PqDeliveryMonitor "Recent events" is 17px at 700 on the normal line', () => {
@@ -77,6 +94,9 @@ describe('board card table heads', () => {
 		],
 	]
 	for (const [file, opener] of heads) {
+		/**
+		 * @spec openspec/specs/board-card-and-table-heads/spec.md#scenario-pqzreport-bookkeeping-table-head
+		 */
 		it(`${file} draws the head 600 in the muted ink on the board ground, no rule`, () => {
 			const rule = ruleOf(file, opener)
 			expect(fold(rule)).toContain(GROUND)
@@ -88,6 +108,9 @@ describe('board card table heads', () => {
 })
 
 describe('PqSalesOverview row lists', () => {
+	/**
+	 * @spec openspec/specs/board-card-and-table-heads/spec.md#scenario-pqsalesoverview-sluit-binnenkort
+	 */
 	it('rule above the first row of the three lists the board rules', () => {
 		const manifest = JSON.parse(read('manifest.json'))
 		const widgets = manifest.pages.flatMap(

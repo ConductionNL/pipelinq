@@ -7,7 +7,7 @@
  *
  *   @e2e record-locking::a-sales-manager-locks-a-won-lead
  *   @e2e record-locking::an-open-ticket-cannot-be-locked
- *   @e2e record-locking::an-edit-to-a-locked-client-is-refused
+ *   @e2e record-locking::an-edit-to-a-locked-client-is-refused (the test locks a ticket and checks the refusal, which comes from OpenRegister)
  *   @e2e record-locking::a-team-lead-unlocks-a-client-to-correct-an-address
  *   @e2e record-locking::a-deleted-locked-client-stays
  *

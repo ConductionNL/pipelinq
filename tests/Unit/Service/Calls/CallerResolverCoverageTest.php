@@ -23,6 +23,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Pipelinq\Service\Calls\CallerResolver
  * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class CallerResolverCoverageTest extends TestCase {
 
