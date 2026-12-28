@@ -190,26 +190,31 @@ parameters:
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$appConfig is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/TicketFirstResponseListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$deferral is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/TicketFirstResponseListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$logger is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/TicketFirstResponseListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketSatisfactionListener\\:\\:\\$deferral is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/TicketSatisfactionListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketSatisfactionListener\\:\\:\\$logger is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/TicketSatisfactionListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SearchConsole\\\\SearchQueryDailyStore\\:\\:\\$container is never read, only written\\.$#"
@@ -347,6 +352,7 @@ parameters:
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\IngestProductVendorMaster\\:\\:PRICING_FIELDS_PROTECTED is unused\\.$#"
 			count: 1
 			path: lib/Repair/IngestProductVendorMaster.php
+			reportUnmatched: false
 
 		# SMS provider clients: $credentials injected via factory for future wire-up;
 		# current OR-leaf dispatch path handles auth via sourceId (same pattern as
@@ -499,108 +505,130 @@ parameters:
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\DealCreatedListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/DealCreatedListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\DealCreatedListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/DealCreatedListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\DealCreatedListener\\:\\:\\$deferral is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/DealCreatedListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\DealUpdatedListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/DealUpdatedListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\DealUpdatedListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/DealUpdatedListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\ExpenseApprovalListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/ExpenseApprovalListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\ExpenseApprovalListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/ExpenseApprovalListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\ExpenseApprovalListener\\:\\:\\$deferral is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/ExpenseApprovalListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\QuoteAcceptedLeadValueListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/QuoteAcceptedLeadValueListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\QuoteAcceptedLeadValueListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/QuoteAcceptedLeadValueListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\QuoteNotificationListener\\:\\:FETCH_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/QuoteNotificationListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\SurveyDispatchListener\\:\\:\\$deferral is never read, only written\\.$#"
 			count: 1
 			path: lib/Listener/SurveyDispatchListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Listener\\\\TimeApprovalListener\\:\\:PERSIST_FAILURE_MESSAGE is unused\\.$#"
 			count: 1
 			path: lib/Listener/TimeApprovalListener.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\BackfillContactChannelArrays\\:\\:BATCH_LIMIT is unused\\.$#"
 			count: 1
 			path: lib/Repair/BackfillContactChannelArrays.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\BackfillLeadCloseDates\\:\\:BATCH_LIMIT is unused\\.$#"
 			count: 1
 			path: lib/Repair/BackfillLeadCloseDates.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\BackfillLeadRelations\\:\\:BATCH_LIMIT is unused\\.$#"
 			count: 1
 			path: lib/Repair/BackfillLeadRelations.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\IngestProductVendorMaster\\:\\:PRODUCT_FILLABLE_FIELDS is unused\\.$#"
 			count: 1
 			path: lib/Repair/IngestProductVendorMaster.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\IngestProductVendorMaster\\:\\:SUPPLIER_FILLABLE_FIELDS is unused\\.$#"
 			count: 1
 			path: lib/Repair/IngestProductVendorMaster.php
+			reportUnmatched: false
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Repair\\\\IngestProductVendorMaster\\:\\:\\$contactVcardService is never read, only written\\.$#"
 			count: 1
 			path: lib/Repair/IngestProductVendorMaster.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\MigrateAvgVerzoekenToOrDsar\\:\\:DENIAL_GROUND is unused\\.$#"
 			count: 1
 			path: lib/Repair/MigrateAvgVerzoekenToOrDsar.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\MigrateAvgVerzoekenToOrDsar\\:\\:OUTCOME_TERMINAL_STATUS is unused\\.$#"
 			count: 1
 			path: lib/Repair/MigrateAvgVerzoekenToOrDsar.php
+			reportUnmatched: false
 
 		-
 			message: "#^Constant OCA\\\\Pipelinq\\\\Repair\\\\MigrateAvgVerzoekenToOrDsar\\:\\:STATUS_MAP is unused\\.$#"
 			count: 1
 			path: lib/Repair/MigrateAvgVerzoekenToOrDsar.php
+			reportUnmatched: false
