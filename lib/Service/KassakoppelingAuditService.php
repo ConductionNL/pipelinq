@@ -49,6 +49,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\KassakoppelingAuditServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
@@ -80,6 +81,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
  */
 class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use InjectedObjectService;
 
@@ -662,7 +664,7 @@ class KassakoppelingAuditService implements KassakoppelingAuditServiceInterface 
 	 * @throws OCSNotFoundException When the register or schema is unset.
 	 */
 	private function config(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMA_KEY, '');
 
 		if ($register === '' || $schema === '') {

@@ -3,9 +3,6 @@
 /**
  * Unit tests for ConsentWithdrawal.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Consent
  *
@@ -13,14 +10,12 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git_id>
+ * @version GIT: <git-id>
  *
- * @link https://github.com/ConductionNL/pipelinq
+ * @link https://pipelinq.nl
  */
 
 declare(strict_types=1);
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Consent;
 
@@ -30,41 +25,41 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ConsentWithdrawal.
+ *
+ * @covers \OCA\Pipelinq\Service\Consent\ConsentWithdrawal
  */
 class ConsentWithdrawalTest extends TestCase {
 
 	/**
-	 * A withdrawal keeps the record, the reason, the blast and the time it was given.
+	 * A withdrawal keeps the consent key, the reason, the blast it came from and the time.
 	 *
 	 * @return void
 	 */
-	public function testKeepsWhatWasGiven(): void {
-		$key = new ConsentRecordKey(contactId: 'c-1', channel: 'email', listId: 'l-9');
-
+	public function testWithdrawalKeepsEveryPart(): void {
+		$key = new ConsentRecordKey(contactId: 'c1', channel: 'email', listId: 'news');
 		$withdrawal = new ConsentWithdrawal(
 			key: $key,
 			reason: 'unsubscribe link',
-			sourceBlastId: 'b-3',
-			withdrawnAt: '2026-12-27T09:00:00Z'
+			sourceBlastId: 'b7',
+			withdrawnAt: '2026-12-27T07:00:00+00:00'
 		);
 
 		$this->assertSame($key, $withdrawal->key);
 		$this->assertSame('unsubscribe link', $withdrawal->reason);
-		$this->assertSame('b-3', $withdrawal->sourceBlastId);
-		$this->assertSame('2026-12-27T09:00:00Z', $withdrawal->withdrawnAt);
-	}//end testKeepsWhatWasGiven()
+		$this->assertSame('b7', $withdrawal->sourceBlastId);
+		$this->assertSame('2026-12-27T07:00:00+00:00', $withdrawal->withdrawnAt);
+	}//end testWithdrawalKeepsEveryPart()
 
 	/**
-	 * A withdrawal that did not come from a blast has no blast id.
+	 * A withdrawal that did not come from a blast has no source blast.
 	 *
 	 * @return void
 	 */
-	public function testAWithdrawalWithoutABlastHasNoBlastId(): void {
-		$key = new ConsentRecordKey(contactId: 'c-2', channel: 'sms', listId: null);
-
-		$withdrawal = new ConsentWithdrawal(key: $key, reason: 'asked by phone', sourceBlastId: null, withdrawnAt: '2026-12-27T10:00:00Z');
+	public function testWithdrawalWithoutBlastHasNoSource(): void {
+		$key = new ConsentRecordKey(contactId: 'c1', channel: 'sms', listId: null);
+		$withdrawal = new ConsentWithdrawal(key: $key, reason: 'asked by phone', sourceBlastId: null, withdrawnAt: 'now');
 
 		$this->assertNull($withdrawal->sourceBlastId);
 		$this->assertNull($withdrawal->key->listId);
-	}//end testAWithdrawalWithoutABlastHasNoBlastId()
+	}//end testWithdrawalWithoutBlastHasNoSource()
 }//end class

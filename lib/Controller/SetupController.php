@@ -468,7 +468,7 @@ class SetupController extends Controller {
 	 *
 	 * @return array<int, array<string, mixed>> The choices.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	private function datasetChoices(): array {
 		$choices = $this->demoSeedService->listChoices();
@@ -490,7 +490,7 @@ class SetupController extends Controller {
 	 *
 	 * @return DataResponse `{ success, message, passwords? }`.
 	 *
-	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
 	private function loadExampleSet(string $set): DataResponse {
 		$result = $this->exampleSets->load(set: $set);

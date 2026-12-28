@@ -55,6 +55,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
  *
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PointsLedgerGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/PointsLedgerGolden.json';

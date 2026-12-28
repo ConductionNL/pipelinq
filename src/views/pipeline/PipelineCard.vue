@@ -258,16 +258,24 @@ function isLeadOverdue(lead, stages) {
 	return new Date(lead.expectedCloseDate) < new Date()
 }
 
+const TERMINAL_REQUEST_STATUSES = ['completed', 'rejected', 'converted']
+
 /**
- * Whether a request is more than 30 days old.
+ * Whether an open request is more than 30 days old. A completed, rejected or
+ * converted request is never overdue.
  *
  * @param {object} request The request.
  * @return {boolean}
  * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-40
+ * @spec openspec/specs/pipeline-insights/spec.md#requirement-overdue-item-highlighting-v1
  */
 function isRequestOverdue(request) {
 	// `requestedAt` became `occurredAt` on the ticket supertype.
 	if (!request.occurredAt) {
+		return false
+	}
+	// A request that is already completed, rejected or converted is never overdue.
+	if (TERMINAL_REQUEST_STATUSES.includes(String(request.status || '').toLowerCase())) {
 		return false
 	}
 	const daysSince = Math.floor(
@@ -596,7 +604,7 @@ export default {
 		 *
 		 * @param {KeyboardEvent} event The keydown.
 		 * @spec openspec/specs/pipeline/spec.md#requirement-kanban-board-view-mvp
-		 * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+		 * @spec openspec/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
 		 */
 		openOnEnter(event) {
 			this.$emit('open', this.item, event)

@@ -516,7 +516,9 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @return array<string, mixed> The sanitised payload.
 	 */
 	private function sanitize(array $data): array {
-		unset($data['@self'], $data['id'], $data['uuid']);
+		// The owner is set once, on create: a run reads as that user (REQ-DPE-001),
+		// so a request must never name another one.
+		unset($data['@self'], $data['id'], $data['uuid'], $data['createdBy'], $data['createdAt']);
 
 		return $data;
 	}//end sanitize()

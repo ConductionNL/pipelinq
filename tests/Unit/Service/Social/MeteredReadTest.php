@@ -3,24 +3,22 @@
 /**
  * Unit tests for MeteredRead.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Social
  *
- * @author    Conduction <info@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git_id>
+ * @version GIT: <git-id>
  *
- * @link https://github.com/ConductionNL/pipelinq
+ * @link https://pipelinq.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 
@@ -30,38 +28,42 @@ use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for MeteredRead.
+ * MeteredRead carries a read request together with the adapter that prices it.
  */
 class MeteredReadTest extends TestCase {
 
 	/**
-	 * A read keeps the request and the adapter it goes through, and the adapter prices it.
+	 * The read exposes exactly the call and the adapter it was built with.
 	 *
 	 * @return void
 	 */
-	public function testKeepsTheCallAndTheAdapter(): void {
-		$call = new SocialAdapterCall(method: 'GET', path: '/2/tweets/1');
+	public function testKeepsTheCallAndTheAdapterItWasBuiltWith(): void {
+		$call    = new SocialAdapterCall(method: 'GET', path: '/tweets/42');
 		$adapter = $this->createMock(SocialNetworkAdapter::class);
-		$adapter->method('costPerRead')->willReturn(0.005);
 
 		$read = new MeteredRead(call: $call, adapter: $adapter);
 
 		$this->assertSame($call, $read->call);
 		$this->assertSame($adapter, $read->adapter);
-		$this->assertSame(0.005, $read->adapter->costPerRead());
-	}//end testKeepsTheCallAndTheAdapter()
+	}//end testKeepsTheCallAndTheAdapterItWasBuiltWith()
 
 	/**
-	 * Two reads do not share state: each keeps its own request.
+	 * The read cost is the one the adapter names, not a value stored on the read.
 	 *
 	 * @return void
 	 */
-	public function testTwoReadsKeepTheirOwnCalls(): void {
+	public function testReadCostComesFromTheAdapter(): void {
 		$adapter = $this->createMock(SocialNetworkAdapter::class);
-		$first = new MeteredRead(call: new SocialAdapterCall(method: 'GET', path: '/a'), adapter: $adapter);
-		$second = new MeteredRead(call: new SocialAdapterCall(method: 'POST', path: '/b'), adapter: $adapter);
+		$adapter->method('costPerRead')->willReturn(0.005);
+		$adapter->method('network')->willReturn('x');
 
-		$this->assertSame('/a', $first->call->path);
-		$this->assertSame('POST', $second->call->method);
-	}//end testTwoReadsKeepTheirOwnCalls()
+		$read = new MeteredRead(
+			call: new SocialAdapterCall(method: 'GET', path: '/tweets/7'),
+			adapter: $adapter,
+		);
+
+		$this->assertSame(0.005, $read->adapter->costPerRead());
+		$this->assertSame('x', $read->adapter->network());
+		$this->assertSame('/tweets/7', $read->call->path);
+	}//end testReadCostComesFromTheAdapter()
 }//end class

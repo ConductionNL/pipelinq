@@ -281,6 +281,7 @@ issuance). PCI-DSS compliance MUST be ensured (no clear card numbers stored, onl
 - AND NO GiftCardTransaction MUST be created
 
 #### Scenario: Gift card activation on successful transaction (REQ-LOY-006-03)
+@e2e exclude partly covered by GiftCardServiceRedeemGoldenTest::testActivationOutcomes (phpunit): activating an issued card saves it as active, an already active card is returned untouched with nothing saved, and a blocked card is refused; the "issue" transaction the scenario lists is not written on activation: GiftCardService::activateGiftCard writes no ledger entry (its comment says the initial issue entry already records the balance) and only logs the POS transaction id, so that line of the scenario disagrees with the code and no test can pass it until the spec or the code changes
 
 - GIVEN a gift card with status "issued"
 - AND a POS transaction completes successfully with the gift card payment
