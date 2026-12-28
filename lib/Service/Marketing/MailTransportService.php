@@ -96,17 +96,6 @@ class MailTransportService {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default MailTransport schema slug used when no `mailTransport_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG = 'mailTransport';
-
-	/**
-	 * Default BlastDelivery schema slug used when no `blastDelivery_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Fallback rate limit (messages per second) when neither the transport
