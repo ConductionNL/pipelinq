@@ -1,0 +1,56 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "_note": "An employee sends a contract to the client for signature from the contract page (portal-contract-signing 2.1). The action sets signatureStatus to awaiting, which is what makes the client administrator see the sign card in the portal. It is offered only while the contract has no signature status yet: a contract that waits, is signed or was refused cannot be sent again. Named to merge after every earlier salesContract fragment so its version wins: salesContract 1.11.0 -> 1.12.0.",
+  "components": {
+    "schemas": {
+      "salesContract": {
+        "slug": "salesContract",
+        "version": "1.12.0",
+        "configuration": {
+          "x-openregister-action": {
+            "send-for-signature": {
+              "name": "Send for signature",
+              "description": "Offer this contract to the client for signature; the client administrator sees the sign card in the portal.",
+              "label": {
+                "nl": "Ter ondertekening sturen",
+                "en": "Send for signature"
+              },
+              "icon": "FileSign",
+              "surfaces": ["header"],
+              "when": {
+                "!": [
+                  { "var": "object.signatureStatus" }
+                ]
+              },
+              "whenMessage": {
+                "nl": "Dit contract is al ter ondertekening gestuurd, ondertekend of geweigerd.",
+                "en": "This contract was already sent for signature, signed or refused."
+              },
+              "confirm": {
+                "nl": "De klant ziet het contract in het portaal en kan het ondertekenen of weigeren.",
+                "en": "The client sees the contract in the portal and can sign or refuse it."
+              },
+              "mode": "sync",
+              "steps": [
+                {
+                  "id": "send",
+                  "type": "openregister.object-write",
+                  "config": {
+                    "register": "pipelinq",
+                    "schema": "salesContract",
+                    "operation": "update",
+                    "match": [ { "property": "uuid", "value": "{{ id }}" } ],
+                    "fields": { "signatureStatus": "awaiting" }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
