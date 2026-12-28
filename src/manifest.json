@@ -9446,13 +9446,23 @@
 				"showMassCopy": false,
 				"showMassDelete": false,
 				"selectable": false,
-				"includeColumns": [
+				"columns": [
 					"reference",
-					"originalTransaction",
-					"refundReason",
+					{
+						"key": "originalTransaction",
+						"label": "Original transaction",
+						"widget": "fkResolve",
+						"widgetProps": { "register": "pipelinq", "schema": "posTransaction", "labelField": "reference" }
+					},
+					{
+						"key": "refundReason",
+						"label": "Refund reason",
+						"widget": "fkResolve",
+						"widgetProps": { "register": "pipelinq", "schema": "refundReason", "labelField": "label", "matchField": "slug" }
+					},
 					"refundAmount",
 					"status",
-					"created"
+					{ "key": "created", "label": "Created" }
 				],
 				"headerActions": [
 					{
