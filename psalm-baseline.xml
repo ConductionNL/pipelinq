@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
-  <file src="lib/Controller/ListPublicController.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[$action]]></code>
-    </TaintedUrlScheme>
-  </file>
   <file src="lib/Controller/PortalController.php">
     <InvalidOperand>
       <code><![CDATA[$depositAmount * 100]]></code>
@@ -14,11 +9,6 @@
     <InvalidOperand>
       <code><![CDATA[(microtime(true) - $start) * 1000]]></code>
     </InvalidOperand>
-  </file>
-  <file src="lib/Mcp/McpTransition.php">
-    <TaintedCallable>
-      <code><![CDATA[$error]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Service/AnalyticsService.php">
     <InvalidOperand>
@@ -89,13 +79,6 @@
     <InvalidOperand>
       <code><![CDATA[$days / self::MONTH]]></code>
     </InvalidOperand>
-  </file>
-  <file src="lib/Service/Marketing/MailBlockRenderer.php">
-    <TaintedUrlScheme>
-      <code><![CDATA[$this->escape(value: $href)]]></code>
-      <code><![CDATA[$this->escape(value: $href)]]></code>
-      <code><![CDATA[$this->escape(value: $href)]]></code>
-    </TaintedUrlScheme>
   </file>
   <file src="lib/Service/Marketing/SegmentQueryCompiler.php">
     <InvalidOperand>

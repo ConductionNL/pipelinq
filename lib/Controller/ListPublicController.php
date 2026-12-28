@@ -262,12 +262,26 @@ class ListPublicController extends Controller {
 	}//end peekToken()
 
 	/**
+	 * The form action: this page's own address, as a path on this host.
+	 *
+	 * Leading slashes are collapsed to one, so a request line such as
+	 * `//other.example/x` cannot turn the action into a protocol-relative url.
+	 *
+	 * @return string The escaped path.
+	 *
+	 * @psalm-taint-escape url_scheme
+	 */
+	private function sameOriginAction(): string {
+		return $this->escape(value: '/'.ltrim($this->request->getRequestUri(), '/'));
+	}//end sameOriginAction()
+
+	/**
 	 * The confirmation form of the unsubscribe page.
 	 *
 	 * @return string The escaped form markup.
 	 */
 	private function unsubscribeForm(): string {
-		$action = $this->escape(value: $this->request->getRequestUri());
+		$action = $this->sameOriginAction();
 
 		return '<form method="post" action="' . $action . '">'
 			. '<button type="submit" name="confirmed" value="1">'
