@@ -544,6 +544,7 @@ method the money went back to, and SHALL NOT recompute them in the browser.
 The refund page SHALL list the refundable sales, the refund reasons and the original sale's lines from the object store's collections, which the store keeps as plain arrays.
 
 #### Scenario: A refund from a sale
+@e2e exclude covered by vitest:tests/vitest/posRefundBoardLook.spec.js "lists the original sale and its lines from the store's plain arrays": the form reads the sale and its lines from the object store's plain-array collections; the browser walk from a sale is refund-form.spec.ts "a refund started from a sale has that sale locked in and its lines listed".
 - GIVEN the settled sale POS-2026-1043 with three lines
 - WHEN the cashier opens a new refund from it
 - THEN "Original transaction" shows POS-2026-1043 and the three lines are listed to take back
@@ -552,5 +553,6 @@ The refund page SHALL list the refundable sales, the refund reasons and the orig
 The refund page header SHALL hold only Save, with no More menu.
 
 #### Scenario: Header buttons
+@e2e exclude covered by vitest:tests/vitest/posRefundBoardLook.spec.js "has no More menu in its header, only Save": the page's actions menu has refresh and help links switched off.
 - WHEN the cashier opens a new refund
 - THEN the header shows Save and no More menu
