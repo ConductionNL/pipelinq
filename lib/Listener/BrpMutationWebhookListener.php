@@ -29,11 +29,13 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BrpCacheServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BrpMutationWebhookListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\BsnAuditServiceInterface;
+use OCA\Pipelinq\Service\BrpDeathRecorder;
 use OCA\Pipelinq\Service\BsnAudit\LookupAudit;
 use OCA\Pipelinq\Service\BsnAudit\LookupReason;
 use OCA\Pipelinq\Service\BsnAudit\LookupResult;
 use OCA\Pipelinq\Service\BsnAudit\LookupSubject;
 use OCA\Pipelinq\Service\BsnValidationService;
+use DateTimeImmutable;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -47,6 +49,7 @@ use Throwable;
  *   2. BSN extraction from the payload.
  *   3. Cache invalidation through BrpCacheService.
  *   4. Audit-record write through BsnAuditService.
+ *   5. A reported death: marks the linked contacts through BrpDeathRecorder.
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-03
  */
@@ -58,12 +61,14 @@ class BrpMutationWebhookListener implements BrpMutationWebhookListenerInterface 
 	 * @param BrpCacheServiceInterface $cacheService Cache service.
 	 * @param BsnAuditServiceInterface $auditService Audit service.
 	 * @param LoggerInterface $logger Logger.
+	 * @param BrpDeathRecorder|null $deathRecorder Records a reported death; null skips it.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private BrpCacheServiceInterface $cacheService,
 		private BsnAuditServiceInterface $auditService,
 		private LoggerInterface $logger,
+		private ?BrpDeathRecorder $deathRecorder = null,
 	) {
 	}//end __construct()
 
@@ -92,8 +97,57 @@ class BrpMutationWebhookListener implements BrpMutationWebhookListenerInterface 
 			return $this->outcome(result: self::RESULT_BAD_REQUEST, invalidated: 0);
 		}
 
-		return $this->invalidate(bsn: $bsn);
+		$outcome = $this->invalidate(bsn: $bsn);
+		$this->recordDeath(bsn: $bsn, rawBody: $rawBody);
+		return $outcome;
 	}//end handle()
+
+	/**
+	 * Record the death the payload reports, if it reports one.
+	 *
+	 * @param string $bsn     The BSN.
+	 * @param string $rawBody The raw request body bytes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
+	 */
+	private function recordDeath(string $bsn, string $rawBody): void {
+		$deceasedOn = $this->payloadDeathDate(payload: $this->decodedPayload(rawBody: $rawBody) ?? []);
+		if ($deceasedOn === null || $this->deathRecorder === null) {
+			return;
+		}
+
+		$marked = $this->deathRecorder->record($bsn, $deceasedOn);
+		$this->logger->info('BRP webhook recorded a death', ['contacts' => $marked]);
+	}//end recordDeath()
+
+	/**
+	 * The date of death the payload reports, or null.
+	 *
+	 * Reads `datumOverlijden` or `overlijden.datum` (a date string, or an object
+	 * whose `datum` is one, as in the HaalCentraal BRP API).
+	 *
+	 * @param array<mixed> $payload The decoded payload.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function payloadDeathDate(array $payload): ?DateTimeImmutable {
+		$date = $payload['datumOverlijden'] ?? $payload['overlijden']['datum'] ?? null;
+		if (is_array($date) === true) {
+			$date = $date['datum'] ?? null;
+		}
+
+		if (is_string($date) === false || preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $part) !== 1) {
+			return null;
+		}
+
+		if (checkdate((int)$part[2], (int)$part[3], (int)$part[1]) === false) {
+			return null;
+		}
+
+		return new DateTimeImmutable($date.'T00:00:00+00:00');
+	}//end payloadDeathDate()
 
 	/**
 	 * Whether a secret is configured and the signature is its HMAC-SHA256 of the body.

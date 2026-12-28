@@ -305,6 +305,27 @@ class BrpRetentionJobTest extends TestCase {
 	}//end testResetsTheLinkedContact()
 
 	/**
+	 * A contact the BRP reported deceased is deleted with its person, not reset:
+	 * its retention ran from the date of death (REQ-BSN-008-03).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-03
+	 */
+	public function testDeletesTheContactOfADeceasedPerson(): void {
+		$objects = $this->objects(
+			[['id' => 'p-1', 'retentionTo' => self::PAST, 'gekoppeldContact' => 'c-1']],
+			['c-1' => ['id' => 'c-1', 'brpPersonId' => 'p-1', 'deceasedOn' => '2025-12-01', 'doNotContact' => true]]
+		);
+
+		$this->sweep();
+
+		$this->assertSame(['p-1', 'c-1'], $objects->deleted);
+		$this->assertSame([], $objects->saved);
+		$this->assertSame(['register:crm', 'schema:brpPerson', 'register:crm', 'schema:contact'], $objects->scope);
+	}//end testDeletesTheContactOfADeceasedPerson()
+
+	/**
 	 * A contact that now points at another person, or that is gone, is left alone.
 	 *
 	 * @return void

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -41,7 +42,8 @@ trait BrpRetentionContactReset {
 	 * Reset Contact.verifiedBSN/brpPersoonId once the linked persoon has been deleted.
 	 *
 	 * Contact.brpPersoonId is preserved (per spec — it may become a dangling pointer);
-	 * verifiedBSN is set to false.
+	 * verifiedBSN is set to false. A contact the BRP reported deceased (`deceasedOn`)
+	 * is deleted instead: its retention ran from the date of death (REQ-BSN-008-03).
 	 *
 	 * @param BrpRetentionSweep $sweep The retention pass.
 	 * @param array{contactId: string, persoonUuid: string} $link The contact UUID and the recently-deleted BrpPersoon UUID.
@@ -53,6 +55,13 @@ trait BrpRetentionContactReset {
 		try {
 			$existingArr = $this->contactPointingAt(sweep: $sweep, link: $link);
 			if ($existingArr === null) {
+				return;
+			}
+
+			if ((string)($existingArr['deceasedOn'] ?? '') !== '') {
+				$sweep->objects->setRegister($sweep->register)
+					->setSchema($sweep->contactSchema)
+					->deleteObject(new ObjectDeletion(uuid: $contactId));
 				return;
 			}
 
