@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Clearing the verified flag of a contact whose BRP person expired.
  *
  * @covers \OCA\Pipelinq\Service\Support\BrpRetentionContactReset
+ * @uses   \OCA\Pipelinq\BackgroundJob\BrpRetentionSweep
  */
 class BrpRetentionContactResetTest extends TestCase {
 

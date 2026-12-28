@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\QuotaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,6 +56,7 @@ class QuotaServiceTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $logger,
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

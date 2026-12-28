@@ -159,6 +159,7 @@ The admin settings MUST allow configuring SLA response times per complaint categ
 - THEN new service complaints MUST have `slaDeadline` set to creation time + 48 hours
 
 #### Scenario: Default SLA for unconfigured categories
+@e2e exclude superseded by the requirement "A complaint is held to the legal answer term by default" below, covered by ComplaintSlaServiceTest::testACategoryWithoutItsOwnTermGetsSixWeeksAndThenTurnsOverdue (phpunit): a category without a configured term now gets an answer deadline six weeks after receipt, so no test asserts the "no slaDeadline" outcome below any more; the service method that returns null for an unconfigured category (calculateDeadline) is still covered by testCalculateDeadlineReturnsNullWhenNoSla
 
 - GIVEN no SLA is configured for category "other"
 - WHEN a complaint with category "other" is created
@@ -229,6 +230,7 @@ The complaint SLA deadline computation implemented in this app MUST provide the 
 **Feature tier**: V1
 
 #### Scenario: Documented operations are available for complaint SLA computation
+@e2e exclude covered by ComplaintSlaServiceTest::testGetSlaHoursReturnsConfiguredValue, testCalculateDeadlineReturnsDeadlineWhenConfigured, testIsOverdueReturnsTrueForPastDeadline and testIsOpenStatusReturnsCorrectValues (phpunit): getSlaHoursForCategory, calculateDeadline, isOverdue and isOpenStatus each run and return their result; no browser surface
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for complaint SLA deadline computation

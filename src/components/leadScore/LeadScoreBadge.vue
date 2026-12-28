@@ -47,7 +47,7 @@ import { normaliseScore, scoreBand } from '../../services/leadScore.js'
  * "Score 92, high" (WCAG 2.5.3 Label in name, issue #4427).
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-board-card-shows-the-score-req-lscore-002
- * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+ * @spec openspec/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
  */
 export default {
 	name: 'LeadScoreBadge',

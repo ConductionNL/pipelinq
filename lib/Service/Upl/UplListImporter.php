@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Upl;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\UplListImporterInterface;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\Http\Client\IClientService;
@@ -87,6 +88,7 @@ class UplListImporter implements UplListImporterInterface {
 	 * @param IAppConfig         $appConfig     The configured register, schema and source URL.
 	 * @param ContainerInterface $container     Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface    $logger        Logs failed writes.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly UplListParser $parser,
@@ -94,8 +96,23 @@ class UplListImporter implements UplListImporterInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
+
+	/**
+	 * The configured register, or the default register when none is set.
+	 *
+	 * @return string
+	 */
+	private function register(): string {
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			return self::DEFAULT_REGISTER;
+		}
+
+		return $register;
+	}//end register()
 
 	/**
 	 * The URL the list is downloaded from: the app setting `upl_list_url`, else the national source.
@@ -155,7 +172,7 @@ class UplListImporter implements UplListImporterInterface {
 		$rows = $this->parser->parse(csv: $csv);
 		$objectService = $this->uplObjectService();
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', self::DEFAULT_REGISTER);
+		$register = $this->register();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, (self::SCHEMA . '_schema'), self::SCHEMA);
 		$target = [$objectService, $register, $schema];
 		$stored = $this->storedByUri(target: $target);

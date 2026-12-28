@@ -32,6 +32,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\PartyKindRegistryService
  * @uses   \OCA\Pipelinq\Service\Support\JsonSerializableRows
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PartyKindRegistryServiceCoverageTest extends TestCase {
 

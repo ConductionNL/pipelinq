@@ -137,7 +137,7 @@ describe('the cash register audit log (PqPointOfSaleAudit)', () => {
 		])
 		expect(list.config.columns.find((c) => c.key === 'amount').format).toEqual({
 			style: 'currency',
-			currency: 'EUR',
+			currency: '@config.currency',
 			minorUnits: true,
 		})
 	})
