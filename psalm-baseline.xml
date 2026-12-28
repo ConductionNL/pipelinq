@@ -212,11 +212,6 @@
       <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/ShillinqFxRateReader.php">
-    <InvalidOperand>
-      <code><![CDATA[1 / $reverse['rate']]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/SlaAttainmentFigures.php">
     <InvalidOperand>
       <code><![CDATA[$overallAttainment * 100]]></code>
