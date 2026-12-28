@@ -34,6 +34,7 @@ use OCA\Pipelinq\Adapter\SnowflakeExportAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Pipelinq\Adapter\AzureDataLakeExportAdapter
@@ -96,9 +97,8 @@ class ExportAdaptersTest extends TestCase {
 	 * @param string                                  $expected The expected type.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider typeProvider
 	 */
+	#[DataProvider('typeProvider')]
 	public function testGetType(string $class, string $expected): void {
 		$this->assertSame($expected, $this->adapter($class, [])->getType());
 	}//end testGetType()
@@ -141,9 +141,8 @@ class ExportAdaptersTest extends TestCase {
 	 * @param string                                  $expected The acknowledgement.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider acknowledgementProvider
 	 */
+	#[DataProvider('acknowledgementProvider')]
 	public function testUploadAcknowledgement(string $class, mixed $result, string $expected): void {
 		$ack = $this->adapter($class, $result)->upload(['key' => 'k'], ['bucket' => 'b'], 'exports/out.csv', 'a,b');
 

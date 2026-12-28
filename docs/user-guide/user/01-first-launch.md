@@ -6,7 +6,7 @@ description: A tour of the Pipelinq workspace and where to find the controls you
 
 # Open Pipelinq for the first time
 
-The first time you open Pipelinq, you land on the **Sales overview** dashboard — revenue, pipeline coverage, and win performance at a glance. An admin can switch the default landing page to **My Work** (your personal queue of leads, requests, and follow-ups) under [Manage Pipelinq settings](../admin/06-admin-settings.md).
+The first time you open Pipelinq, you land on the **Sales overview** dashboard: revenue, pipeline coverage, and win performance at a glance. An admin can switch the default landing page to **My Work** (your personal queue of leads, requests, and follow-ups) under [Manage Pipelinq settings](../admin/06-admin-settings.md).
 
 ## Goal
 
@@ -29,14 +29,14 @@ Or visit `/apps/pipelinq/` directly. The workspace renders with the **Sales over
 
 The left navigation is organised into collapsible **sections**, each grouping the pages for one part of the business. Click a section header to expand it:
 
-- **Customer Support** — the support workplace, requests, complaints, and contact moments.
-- **Sales** — the Sales dashboard, Clients, Contacts, Leads, the Pipeline board, Pipelines, and contracts/forecast.
-- **Operational** — the operational dashboard, Tasks, My Work, and Queues.
-- **Point of Sale** — register transactions, refunds, cash shifts, Z-reports, and POS staff/roles.
-- **Product catalog** — products and catalog management.
-- **Marketing** — segmentation, blasts, and campaign analytics.
-- **Reports & Compliance** — analytics dashboards and BI export jobs.
-- **Messaging (WhatsApp/SMS)** — outbound messaging channels.
+- **Customer Support**: the support workplace, requests, complaints, and contact moments.
+- **Sales**: the Sales dashboard, Clients, Contacts, Leads, the Pipeline board, Pipelines, and contracts/forecast.
+- **Operational**: the operational dashboard, Tasks, My Work, and Queues.
+- **Point of Sale**: register transactions, refunds, cash shifts, Z-reports, and POS staff/roles.
+- **Product catalog**: products and catalog management.
+- **Marketing**: segmentation, blasts, and campaign analytics.
+- **Reports & Compliance**: analytics dashboards and BI export jobs.
+- **Messaging (WhatsApp/SMS)**: outbound messaging channels.
 
 Below the sections sit **Documentation**, **Features & roadmap**, and the **Settings** cog. Sections only appear if the matching feature is enabled and you have access, so your menu may show fewer than the full set.
 

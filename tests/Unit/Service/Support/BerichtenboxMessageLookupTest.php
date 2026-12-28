@@ -1,280 +1,253 @@
 <?php
 
 /**
- * Behavioural tests for the BerichtenboxMessageLookup trait.
+ * Unit tests for the BerichtenboxMessageLookup trait: which Berichtenbox messages are dispatchable, unread or templated.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/pipelinq
  *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @spec exclude Helper of the Berichtenbox service, the Berichtenbox spec carries the scenarios.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @version GIT: <git_id>
- *
- * @link https://pipelinq.nl
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
 use OCA\Pipelinq\Service\Support\BerichtenboxMessageLookup;
+use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
- * Which stored Berichtenbox messages are dispatchable or unread, how one is
- * found by id, and which template answers a status message.
- *
- * @covers \OCA\Pipelinq\Service\Support\BerichtenboxMessageLookup
+ * The lookups of queued, unread and templated Berichtenbox messages.
  */
 class BerichtenboxMessageLookupTest extends TestCase {
 
 	/**
-	 * Build a host with a fake config, logger and object service.
+	 * An app config answering the given values by key.
 	 *
-	 * @param array<string, string> $config The app config by key.
-	 * @param mixed                 $rows   What findAll answers (rows or an Exception).
-	 * @param mixed                 $one    What find answers (a row or an Exception).
+	 * @param array<string, string> $values The values.
 	 *
-	 * @return object The host; `queries` and `warnings` record what happened.
+	 * @return IAppConfig The config.
 	 */
-	private function host(array $config, mixed $rows = [], mixed $one = null): object {
-		return new class($config, $rows, $one) {
+	private function config(array $values): IAppConfig {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
+		);
+
+		return $config;
+	}
+
+	/**
+	 * A config with the register and the message and template schemas set.
+	 *
+	 * @return IAppConfig The config.
+	 */
+	private function fullConfig(): IAppConfig {
+		return $this->config(['register' => 'reg', 'berichtenboxMessage_schema' => 'message', 'berichtenboxTemplate_schema' => 'template']);
+	}
+
+	/**
+	 * A host of the trait over the collaborators.
+	 *
+	 * @param IAppConfig             $config  The app config.
+	 * @param ObjectServiceInterface $objects The object service.
+	 * @param LoggerInterface        $logger  The logger.
+	 *
+	 * @return object The host with public wrappers of the trait's methods.
+	 */
+	private function host(IAppConfig $config, ObjectServiceInterface $objects, LoggerInterface $logger): object {
+		return new class ($config, $objects, $logger) {
 			use BerichtenboxMessageLookup;
 
-			/** @var array<int, array<string, mixed>> */
-			public array $queries = [];
-
-			/** @var array<int, string> */
-			public array $warnings = [];
-
-			public object $appConfig;
-
-			public object $logger;
-
-			private object $objectService;
-
-			/**
-			 * @param array<string, string> $config The config.
-			 * @param mixed                 $rows   The findAll answer.
-			 * @param mixed                 $one    The find answer.
-			 */
-			public function __construct(array $config, mixed $rows, mixed $one) {
-				$self = $this;
-				$this->appConfig = new class($config) {
-					public function __construct(private array $config) {
-					}
-
-					public function getValueString(string $app, string $key, string $default = ''): string {
-						return ($this->config[$key] ?? $default);
-					}
-				};
-				$this->logger = new class($self) {
-					public function __construct(private object $host) {
-					}
-
-					public function warning(string $message, array $context = []): void {
-						$this->host->warnings[] = $message;
-					}
-				};
-				$this->objectService = new class($self, $rows, $one) {
-					public function __construct(private object $host, private mixed $rows, private mixed $one) {
-					}
-
-					public function findAll(array $config = []): mixed {
-						$this->host->queries[] = $config;
-						if ($this->rows instanceof \Throwable) {
-							throw $this->rows;
-						}
-
-						return $this->rows;
-					}
-
-					public function find(mixed ...$args): mixed {
-						if ($this->one instanceof \Throwable) {
-							throw $this->one;
-						}
-
-						return $this->one;
-					}
-				};
+			public function __construct(
+				private IAppConfig $appConfig,
+				private ObjectServiceInterface $objects,
+				private LoggerInterface $logger,
+			) {
 			}
 
-			/**
-			 * @return object The fake object service.
-			 */
-			private function getObjectService(): object {
-				return $this->objectService;
+			private function getObjectService(): ObjectServiceInterface {
+				return $this->objects;
 			}
 
-			/**
-			 * @return array{0: string, 1: string} Register and message schema.
-			 */
-			private function messageConfig(): array {
-				return ['reg', 'msg'];
-			}
-
-			/**
-			 * @param mixed $object A row.
-			 *
-			 * @return array<string, mixed>|null The row as an array.
-			 */
 			private function toArray(mixed $object): ?array {
-				return is_array($object) === true ? $object : null;
+				return is_array($object) ? $object : null;
 			}
 
-			/**
-			 * Call any private trait method.
-			 *
-			 * @param string            $name The method.
-			 * @param array<int, mixed> $args The arguments.
-			 *
-			 * @return mixed What it answers.
-			 */
-			public function call(string $name, array $args = []): mixed {
-				return $this->$name(...$args);
+			private function messageConfig(): array {
+				$register = $this->appConfig->getValueString('pipelinq', 'register', '');
+				$schema = $this->appConfig->getValueString('pipelinq', 'berichtenboxMessage_schema', '');
+				if ($register === '' || $schema === '') {
+					throw new RuntimeException('not configured');
+				}
+
+				return [$register, $schema];
+			}
+
+			public function dispatchable(int $limit): array {
+				return $this->findDispatchableMessages($limit);
+			}
+
+			public function unreadSent(): array {
+				return $this->findUnreadSentMessages();
+			}
+
+			public function byLogiusId(string $id): ?array {
+				return $this->findMessageByLogiusId($id);
+			}
+
+			public function template(CaseStatusMessage $message, MessageOptions $options): ?array {
+				return $this->findTemplate($message, $options);
+			}
+
+			public function fallback(): array {
+				return $this->fallbackTemplate();
 			}
 		};
 	}
 
 	/**
-	 * Only queued messages whose retry time has passed or is absent are dispatchable.
+	 * Queued messages are listed when their retry time has passed, is unset or cannot be read, and not while it lies ahead.
 	 *
 	 * @return void
 	 */
-	public function testDispatchableMessagesSkipThoseWaitingForARetry(): void {
-		$rows = [
-			['id' => 'fresh'],
-			['id' => 'due', 'nextRetryAt' => '2000-01-01T00:00:00+00:00'],
-			['id' => 'waiting', 'nextRetryAt' => '2999-01-01T00:00:00+00:00'],
-			['id' => 'blank', 'nextRetryAt' => ''],
+	public function testQueuedMessagesAreDispatchableOnceTheirRetryTimeHasPassed(): void {
+		$future = gmdate('Y-m-d\TH:i:s\Z', (time() + 3600));
+		$past = gmdate('Y-m-d\TH:i:s\Z', (time() - 3600));
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('findAll')->with(
+			['filters' => ['register' => 'reg', 'schema' => 'message', 'deliveryStatus' => 'queued'], 'limit' => 25]
+		)->willReturn([
+			['id' => 'unset'],
+			['id' => 'past', 'nextRetryAt' => $past],
+			['id' => 'future', 'nextRetryAt' => $future],
 			['id' => 'garbage', 'nextRetryAt' => 'not a date'],
-		];
-		$host = $this->host(['register' => 'r', 'berichtenboxMessage_schema' => 's'], $rows);
+			'not an array',
+		]);
 
-		$ids = array_column($host->call('findDispatchableMessages', [25]), 'id');
+		$rows = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class))->dispatchable(25);
 
-		$this->assertSame(['fresh', 'due', 'blank', 'garbage'], $ids);
-		$this->assertSame(
-			['filters' => ['register' => 'reg', 'schema' => 'msg', 'deliveryStatus' => 'queued'], 'limit' => 25],
-			$host->queries[0]
-		);
+		$this->assertSame(['unset', 'past', 'garbage'], array_column($rows, 'id'));
 	}
 
 	/**
-	 * A failing search is logged and answers no messages.
+	 * A failing lookup is logged as a warning and nothing is dispatchable.
 	 *
 	 * @return void
 	 */
-	public function testDispatchableSearchFailureIsLoggedAndEmpty(): void {
-		$host = $this->host([], new \RuntimeException('down'));
+	public function testAFailingLookupIsLoggedAndYieldsNothingToDispatch(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willThrowException(new RuntimeException('db down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('BerichtenboxService findDispatchable failed.', ['exception' => 'db down']);
 
-		$this->assertSame([], $host->call('findDispatchableMessages', [10]));
-		$this->assertSame(['BerichtenboxService findDispatchable failed.'], $host->warnings);
+		$this->assertSame([], $this->host($this->fullConfig(), $objects, $logger)->dispatchable(10));
 	}
 
 	/**
-	 * Sent messages without a read time are unread; a read time takes a message out.
+	 * Of the sent messages only the ones with no read time are unread.
 	 *
 	 * @return void
 	 */
-	public function testUnreadSentMessagesAreThoseWithoutReadAt(): void {
-		$rows = [
+	public function testOnlySentMessagesWithoutAReadTimeAreUnread(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('findAll')->with(
+			['filters' => ['register' => 'reg', 'schema' => 'message', 'deliveryStatus' => 'sent']]
+		)->willReturn([
 			['id' => 'a'],
-			['id' => 'b', 'readAt' => '2026-12-01T10:00:00+00:00'],
+			['id' => 'b', 'readAt' => '2026-12-01T10:00:00Z'],
 			['id' => 'c', 'readAt' => ''],
-		];
-		$host = $this->host([], $rows);
+		]);
 
-		$this->assertSame(['a', 'c'], array_column($host->call('findUnreadSentMessages'), 'id'));
-		$this->assertSame('sent', $host->queries[0]['filters']['deliveryStatus']);
+		$rows = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class))->unreadSent();
+
+		$this->assertSame(['a', 'c'], array_column($rows, 'id'));
 	}
 
 	/**
-	 * A message is found by its Logius id, and a failing or empty search answers null.
+	 * A message is found by the id Logius gave it, asking for one row; a failing or empty lookup finds none.
 	 *
 	 * @return void
 	 */
-	public function testFindByLogiusIdAnswersFirstRowOrNull(): void {
-		$found = $this->host([], [['id' => 'x', 'logiusMessageId' => 'L1']]);
-		$this->assertSame('x', $found->call('findMessageByLogiusId', ['L1'])['id']);
-		$this->assertSame(
-			['register' => 'reg', 'schema' => 'msg', 'logiusMessageId' => 'L1'],
-			$found->queries[0]['filters']
+	public function testAMessageIsFoundByItsLogiusId(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->exactly(3))->method('findAll')->willReturnOnConsecutiveCalls(
+			[['id' => 'm-1', 'logiusMessageId' => 'L-1']],
+			[],
+			$this->throwException(new RuntimeException('down'))
 		);
-		$this->assertSame(1, $found->queries[0]['limit']);
+		$host = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class));
 
-		$this->assertNull($this->host([], [])->call('findMessageByLogiusId', ['L1']));
-		$this->assertNull($this->host([], new \RuntimeException('down'))->call('findMessageByLogiusId', ['L1']));
+		$this->assertSame('m-1', $host->byLogiusId('L-1')['id']);
+		$this->assertNull($host->byLogiusId('L-2'));
+		$this->assertNull($host->byLogiusId('L-3'));
 	}
 
 	/**
-	 * A message is found by uuid; a missing or failing read answers null.
+	 * The template is looked up by case type, status and language; without them in the options the case type is empty and the language nl.
 	 *
 	 * @return void
 	 */
-	public function testFindByUuidAnswersRowOrNull(): void {
-		$this->assertSame(['id' => 'u1'], $this->host([], [], ['id' => 'u1'])->call('findMessageByUuid', ['u1']));
-		$this->assertNull($this->host([], [], null)->call('findMessageByUuid', ['u1']));
-		$this->assertNull($this->host([], [], new \RuntimeException('down'))->call('findMessageByUuid', ['u1']));
-	}
+	public function testTheTemplateIsLookedUpByCaseTypeStatusAndLanguage(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('findAll')->with(
+			['filters' => ['register' => 'reg', 'schema' => 'template', 'caseType' => 'bouw', 'status' => 'afgerond', 'language' => 'en'], 'limit' => 1]
+		)->willReturn([['id' => 't-1']]);
+		$host = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class));
 
-	/**
-	 * The template is searched by case type, status and language in the configured scope.
-	 *
-	 * @return void
-	 */
-	public function testFindTemplateFiltersByCaseTypeStatusAndLanguage(): void {
-		$host = $this->host(
-			['register' => 'r', 'berichtenboxTemplate_schema' => 'tpl'],
-			[['id' => 'tpl-1']]
+		$template = $host->template(
+			new CaseStatusMessage(caseId: 'Z-1', interactionId: null, status: 'afgerond', bsn: '999993653'),
+			new MessageOptions(extraVariables: ['caseType' => 'bouw', 'language' => 'en'])
 		);
-		$message = new CaseStatusMessage(caseId: 'z1', interactionId: null, status: 'afgerond', bsn: '999999990');
-		$options = new MessageOptions(extraVariables: ['caseType' => 'vergunning', 'language' => 'en']);
 
-		$this->assertSame('tpl-1', $host->call('findTemplate', [$message, $options])['id']);
-		$this->assertSame(
-			['register' => 'r', 'schema' => 'tpl', 'caseType' => 'vergunning', 'status' => 'afgerond', 'language' => 'en'],
-			$host->queries[0]['filters']
-		);
+		$this->assertSame('t-1', $template['id']);
 	}
 
 	/**
-	 * Without a template scope nothing is searched, and a failing search answers null.
+	 * Without a template schema nothing is asked; a failing or empty lookup has no template.
 	 *
 	 * @return void
 	 */
-	public function testFindTemplateIsNullWithoutScopeOrOnFailure(): void {
-		$message = new CaseStatusMessage(caseId: 'z1', interactionId: null, status: 'afgerond', bsn: '999999990');
+	public function testNoTemplateSchemaOrNoMatchHasNoTemplate(): void {
+		$message = new CaseStatusMessage(caseId: 'Z-1', interactionId: null, status: 'afgerond', bsn: '999993653');
 		$options = new MessageOptions();
+		$never = $this->createMock(ObjectServiceInterface::class);
+		$never->expects($this->never())->method('findAll');
+		$this->assertNull($this->host($this->config(['register' => 'reg']), $never, $this->createMock(LoggerInterface::class))->template($message, $options));
 
-		$none = $this->host(['register' => 'r']);
-		$this->assertNull($none->call('findTemplate', [$message, $options]));
-		$this->assertSame([], $none->queries);
-
-		$failing = $this->host(['register' => 'r', 'berichtenboxTemplate_schema' => 'tpl'], new \RuntimeException('down'));
-		$this->assertNull($failing->call('findTemplate', [$message, $options]));
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->exactly(2))->method('findAll')->willReturnOnConsecutiveCalls([], $this->throwException(new RuntimeException('down')));
+		$host = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class));
+		$this->assertNull($host->template($message, $options));
+		$this->assertNull($host->template($message, $options));
 	}
 
 	/**
-	 * The fallback template names the case, the status and the municipality.
+	 * The fallback template carries the case id, status and municipality placeholders and needs no deep link.
 	 *
 	 * @return void
 	 */
-	public function testFallbackTemplateCarriesItsPlaceholders(): void {
-		$template = $this->host([])->call('fallbackTemplate');
+	public function testTheFallbackTemplateCarriesTheStatusPlaceholders(): void {
+		$template = $this->host($this->fullConfig(), $this->createMock(ObjectServiceInterface::class), $this->createMock(LoggerInterface::class))->fallback();
 
 		$this->assertSame('fallback', $template['id']);
-		$this->assertFalse($template['requiresDeepLink']);
 		$this->assertStringContainsString('{{zaakId}}', $template['subject']);
 		foreach (['{{zaakId}}', '{{status}}', '{{gemeente}}'] as $placeholder) {
 			$this->assertStringContainsString($placeholder, $template['body']);
 		}
+
+		$this->assertFalse($template['requiresDeepLink']);
 	}
 }

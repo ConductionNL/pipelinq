@@ -32,6 +32,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AppointmentCalendarLeafProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -98,6 +99,7 @@ class AppointmentCalendarLeafProviderTest extends TestCase {
 			userManager: $userManager,
 			urlGenerator: $urlGenerator,
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		return [$provider, $objectService];

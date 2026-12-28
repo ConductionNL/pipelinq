@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -91,7 +92,7 @@ class EvidenceHarvestCharacterisationTest extends TestCase {
 			appConfig: $appConfig,
 			container: $container,
 			logger: $logger,
-			ticketService: new TicketService(appConfig: $appConfig, logger: new NullLogger(), objectService: $objects, mcp: new McpAnswer(new NullLogger())),
+			ticketService: new TicketService(appConfig: $appConfig, logger: new NullLogger(), objectService: $objects, mcp: new McpAnswer(new NullLogger()), registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 		);
 		$items = $provider->harvest('case-7', ['subjectId' => 's-1']);
 

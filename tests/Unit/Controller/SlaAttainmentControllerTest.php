@@ -31,6 +31,7 @@ use OCA\Pipelinq\Controller\SlaAttainmentController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaAttainmentService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
@@ -240,6 +241,7 @@ class SlaAttainmentControllerTest extends TestCase {
 					logger: $logger,
 					objectService: $this->objects,
 					mcp: new McpAnswer(new NullLogger()),
+					registerResolver: new RegisterResolverService(appConfig: $appConfig),
 				),
 				logger: $logger,
 				container: $container,
