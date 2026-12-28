@@ -172,11 +172,6 @@
       <code><![CDATA[(($repSum - $teamQuota) / $teamQuota) * 100]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/QuoteService.php">
-    <InvalidOperand>
-      <code><![CDATA[$net * (float) $rate / 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/RecurringRevenueService.php">
     <InvalidOperand>
       <code><![CDATA[($tally['renewed'] / $closed) * 100.0]]></code>
@@ -199,11 +194,6 @@
     <InvalidOperand>
       <code><![CDATA[(float)$entry['weighted'] / $impressions]]></code>
       <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
-      <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SearchConsole/SearchQueryReportService.php">
-    <InvalidOperand>
       <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
     </InvalidOperand>
   </file>
