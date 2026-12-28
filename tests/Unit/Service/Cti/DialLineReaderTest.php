@@ -29,6 +29,7 @@ use Psr\Log\NullLogger;
  * on with the agent's own extension, busy during a call.
  *
  * @covers \OCA\Pipelinq\Service\Cti\DialLineReader
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  * @covers \OCA\Pipelinq\Service\Cti\AgentPresenceReader
  * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccount
  * @uses   \OCA\Pipelinq\Service\ServiceAccount

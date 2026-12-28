@@ -38,6 +38,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper

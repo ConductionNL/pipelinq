@@ -38,6 +38,8 @@ use RuntimeException;
  * A missing schema or ObjectService answers 503; duplicate rows count once; a failed clear is logged.
  *
  * @covers \OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses   \OCA\Pipelinq\Service\ClientFields\ClientCustomFieldStore
  * @uses   \OCA\Pipelinq\Service\ClientFields\ClientCustomFields
  * @uses   \OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException
  * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
