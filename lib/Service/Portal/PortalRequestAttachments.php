@@ -3,11 +3,9 @@
 /**
  * Pipelinq PortalRequestAttachments.
  *
- * A client attaches a file to a request they filed in the portal. The file is
- * stored on the request ticket itself, in OpenRegister's file store, so the
- * handler finds it with the ticket's other files, and its id is added to the
- * ticket's `attachmentIds`. A client can only attach to a request they may
- * see; at most 25 MB a file and ten files a request, and only documents,
+ * Checks a file a client sends with a portal message and stores it on the
+ * ticket, in OpenRegister's file store, so the handler finds it with the
+ * ticket's other files. At most 25 MB a file and ten files a request, and only documents,
  * images and plain text, checked on the file's content as well as its name.
  * A name already on the ticket gets a number, so no file is ever replaced.
  *
@@ -32,10 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Portal;
 
-use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
 use OCP\AppFramework\Http;
-use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use finfo;
@@ -46,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
-class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
+class PortalRequestAttachments {
 
 	/**
 	 * Largest file a client may attach, in bytes (25 MB).
@@ -68,13 +63,6 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 * @var int
 	 */
 	private const MAX_NAME_LENGTH = 200;
-
-	/**
-	 * The schema a request lives in.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA = 'ticket';
 
 	/**
 	 * OpenRegister's file service, resolved by name at run time.
@@ -115,55 +103,14 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalRequestServiceInterface $requests  Which requests the account may see.
-	 * @param MainRegisterReader            $reader    The main-register reader/writer.
 	 * @param ContainerInterface            $container Resolves OpenRegister's file service.
 	 * @param LoggerInterface               $logger    The logger.
 	 */
 	public function __construct(
-		private PortalRequestServiceInterface $requests,
-		private MainRegisterReader $reader,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Attach one uploaded file to a request the account may see.
-	 *
-	 * @param array<string, mixed> $account   The authenticated portal account.
-	 * @param string               $requestId The request (ticket) id.
-	 * @param array<string, mixed> $upload    PHP's upload descriptor `{name, tmp_name, error, size}`.
-	 *
-	 * @return array{id: string, name: string, size: int, attachmentCount: int} The stored attachment.
-	 *
-	 * @throws PortalException When the request is not visible or the file is refused.
-	 *
-	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
-	 */
-	#[Override]
-	public function attach(array $account, string $requestId, array $upload): array {
-		$ticket = $this->visibleTicket(account: $account, requestId: $requestId);
-		$ids    = $this->attachmentIds(ticket: $ticket);
-		if (count($ids) >= self::MAX_FILES) {
-			throw new PortalException(
-				Http::STATUS_UNPROCESSABLE_ENTITY,
-				'tooManyFiles',
-				sprintf('Een aanvraag kan maximaal %d bijlagen hebben.', self::MAX_FILES)
-			);
-		}
-
-		[$name, $content] = $this->checkedFile(upload: $upload);
-
-		$register        = (string)($ticket['@self']['register'] ?? '');
-		[$fileId, $name] = $this->store(target: [$requestId, $register], name: $name, content: $content);
-
-		$ids[] = $fileId;
-		$ticket['attachmentIds'] = $ids;
-		$this->reader->save(self::SCHEMA, $ticket, $requestId);
-
-		return ['id' => $fileId, 'name' => $name, 'size' => strlen($content), 'attachmentCount' => count($ids)];
-	}//end attach()
 
 	/**
 	 * An uploaded file that may be stored: its safe name and its content.
@@ -265,48 +212,6 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 
 		return $candidate;
 	}//end freeName()
-
-	/**
-	 * The ticket, when it is a request the account may see.
-	 *
-	 * @param array<string, mixed> $account   The account.
-	 * @param string               $requestId The request id.
-	 *
-	 * @return array<string, mixed> The ticket.
-	 *
-	 * @throws PortalException When it is not visible to the account.
-	 */
-	private function visibleTicket(array $account, string $requestId): array {
-		$visible = $this->requests->getDetailForAccount(account: $account, requestId: $requestId, exposeAssigneeName: false);
-		$ticket  = null;
-		if ($visible !== null) {
-			$ticket = $this->reader->find(self::SCHEMA, $requestId);
-		}
-
-		if ($ticket === null) {
-			throw new PortalException(Http::STATUS_NOT_FOUND, 'notFound', 'Niet gevonden.');
-		}
-
-		return $ticket;
-	}//end visibleTicket()
-
-	/**
-	 * The ticket's attachment ids.
-	 *
-	 * @param array<string, mixed> $ticket The ticket.
-	 *
-	 * @return array<int, string> The ids.
-	 */
-	private function attachmentIds(array $ticket): array {
-		$ids = [];
-		foreach ((array)($ticket['attachmentIds'] ?? []) as $id) {
-			if (is_scalar($id) === true && (string)$id !== '') {
-				$ids[] = (string)$id;
-			}
-		}
-
-		return $ids;
-	}//end attachmentIds()
 
 	/**
 	 * The uploaded file's content, when an upload arrived whole and within the size limit.
