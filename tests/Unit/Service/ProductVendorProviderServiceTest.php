@@ -119,6 +119,8 @@ class ProductVendorProviderServiceTest extends TestCase {
 	 * getProduct() strips the CRM-private cost field for an unauthorised consumer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/product-vendor-master/spec.md#scenario-shillinq-reads-a-product-through-the-registry
 	 */
 	public function testGetProductMasksCostForUnauthorisedConsumer(): void {
 		$os = new FakePvmObjectService();

@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
 use OCA\Pipelinq\Service\SegmentService;
@@ -298,7 +299,7 @@ class BlastWorkflowTest extends TestCase {
 			$this->logger,
 			$signals,
 			new \OCA\Pipelinq\Service\IntegriqMarketingConsent(\OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($this->appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($this->container, $this->appConfig, new \Psr\Log\NullLogger())),
-		);
+			new RegisterResolverService($this->appConfig),);
 		$mailTransportService = new MailTransportService(
 			$this->container,
 			$this->appConfig,
@@ -308,7 +309,7 @@ class BlastWorkflowTest extends TestCase {
 			$this->logger,
 			new PhysicalAddressRenderer(),
 			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
-		);
+			new RegisterResolverService($this->appConfig),);
 		$blastService = new BlastService($this->container,
 			$this->appConfig,
 			$segmentService,

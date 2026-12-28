@@ -43,6 +43,7 @@ namespace OCA\Pipelinq\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionDetailServiceInterface;
+use OCA\Pipelinq\Service\Portal\ClientServiceLevels;
 use OCA\Pipelinq\Service\Portal\ContractDocuments;
 use OCA\Pipelinq\Service\Portal\RequestConversation;
 
@@ -171,6 +172,25 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The ticket status words in each other language the portal can read,
+	 * keyed by language (a ticket's timeline in English).
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	public const STATUS_LABELS_IN = [
+		'en' => [
+			'new' => 'Received',
+			'in_progress' => 'In progress',
+			'awaiting_customer' => 'Waiting for you',
+			'resolved' => 'Resolved',
+			'completed' => 'Completed',
+			'rejected' => 'Rejected',
+			'converted' => 'Converted into a case',
+			'closed' => 'Closed',
+		],
+	];
+
+	/**
 	 * A question is converted into a Woo request, so it says so.
 	 *
 	 * @var array<string, string>
@@ -196,6 +216,7 @@ class PortalContributionProvider {
 	 * @param QuestionDetailServiceInterface|null $questionDetail Reads one question's timeline and items.
 	 * @param RequestConversation|null            $conversation   Reads the messages on one organisation ticket.
 	 * @param ContractDocuments|null              $contracts      Lists the released papers on one contract.
+	 * @param ClientServiceLevels|null            $serviceLevels  Measures the organisation's month against its targets.
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
@@ -203,6 +224,7 @@ class PortalContributionProvider {
 		private readonly ?QuestionDetailServiceInterface $questionDetail = null,
 		private readonly ?RequestConversation $conversation = null,
 		private readonly ?ContractDocuments $contracts = null,
+		private readonly ?ClientServiceLevels $serviceLevels = null,
 	) {
 	}//end __construct()
 
@@ -368,22 +390,22 @@ class PortalContributionProvider {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages is a stateless
-	 *  declaration builder over constants; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessages and PortalTicketActions are
+	 *  stateless declaration builders over constants; there is nothing to inject.
 	 */
 	private function clientActions(): array {
 		return [
 			$this->createRequestAction(),
-			PortalTicketReply::ACTION,
-			PortalTicketResolve::ACTION,
-			PortalTicketApprove::ACTION,
-			PortalTicketAnswer::ACTION,
+			...PortalTicketActions::all(),
 			$this->createComplaintAction(),
 			...$this->questionActions(),
 			...$this->ownTicketActions(),
 			PortalMessages::replyAction(),
 			PortalMessages::sendAction(),
-			PortalQuotes::acceptAction(),
+			// A client signs or declines a quote in the sign dialog (board
+			// conduction/PtContractSign); the three-statement acceptQuote
+			// stays the customer audience's (zuidwaard/PtQuoteAccept).
+			...PortalQuotes::signingActions(),
 		];
 	}//end clientActions()
 
@@ -433,12 +455,7 @@ class PortalContributionProvider {
 					'size' => 'large',
 					'placeholder' => 'Waar gaat je verzoek over?',
 				],
-				'description' => [
-					'label' => 'Omschrijving',
-					'required' => true,
-					'size' => 'full',
-					'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
-				],
+				'description' => PortalRequestTypes::descriptionConfig(),
 				'category' => ['label' => 'Categorie'],
 				...PortalRequestTypes::fieldConfigs(),
 			],
@@ -948,7 +965,7 @@ class PortalContributionProvider {
 			return [];
 		}
 
-		return $this->conversation->timeline(requestId: $id, labels: self::STATUS_LABELS);
+		return $this->conversation->timeline(requestId: $id, labels: ['nl' => self::STATUS_LABELS] + self::STATUS_LABELS_IN);
 	}//end requestTimeline()
 
 	/**
@@ -963,6 +980,22 @@ class PortalContributionProvider {
 	public function contractDocuments(string $contractId): array {
 		return $this->contracts?->forContract(contractId: $contractId) ?? [];
 	}//end contractDocuments()
+
+	/**
+	 * This month's service levels of one organisation, for the
+	 * `clientOrganisation` serviceLevels block: per target kind the target,
+	 * the average, the tickets measured and the margin, over its own tickets
+	 * only.
+	 *
+	 * @param string $clientId The organisation id, already proven to be the caller's (the record's id is its `clientId`).
+	 *
+	 * @return array<int, array<string, mixed>> The rows, one per target kind.
+	 *
+	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 */
+	public function clientServiceLevels(string $clientId): array {
+		return $this->serviceLevels?->forClient(clientId: $clientId) ?? [];
+	}//end clientServiceLevels()
 
 	/**
 	 * What one question is about, for the `myQuestions` item list: the Woo
