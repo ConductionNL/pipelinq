@@ -16,6 +16,7 @@ An organisation client SHALL hold a list of identifiers, each with a scheme
 does not match its scheme's format, including the eleven test for RSIN.
 
 #### Scenario: An account manager adds a KvK number
+@e2e exclude covered in part by ClientIdentifierServiceTest (phpunit, the test at line 436 saves a KvK number 12345678 and an NL VAT number and reads both back with checkStatus unchecked, and ::testValidNumbersPassPerScheme accepts the number): the saved identifier carries status unchecked. That the Identifiers section on ClientDetail lists it is not asserted by a test yet
 
 - GIVEN an account manager on ClientDetail of the organisation Bakkerij de Korenschoof
 - WHEN they add identifier KvK 12345678 and save
@@ -80,6 +81,7 @@ and SHALL be undoable from the Bulk changes page.
 The contacts list SHALL offer a bulk fill of empty person fields from a configured public source, shown as a preview before it writes, and SHALL fill only fields that are empty.
 
 #### Scenario: Four contacts get a job title
+@e2e exclude covered in part by tests/vitest/bulkFillFromKvkModal.spec.js ("previews a fill-from-kvk job on the selection and shows its counts" and "commits the previewed job, refreshes the list and closes", vitest): Preview starts the `pipelinq:fill-from-kvk` job on the selected ids and the dialog says how many records will change and how many are skipped, and Confirm commits that same job. That only the four contacts without a job title gain values is the job's own behaviour on the server and is not asserted by a test here
 
 - GIVEN ten selected contacts, four of them without a job title
 - WHEN a user chooses Fill in from public data and presses Preview

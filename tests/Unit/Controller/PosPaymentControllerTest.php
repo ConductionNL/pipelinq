@@ -53,6 +53,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for PosPaymentController.
@@ -190,10 +191,9 @@ class PosPaymentControllerTest extends TestCase {
 	 * @param string $provider The provider name.
 	 * @param string $header The header name that carries its signature.
 	 *
-	 * @dataProvider providerSignatureHeaders
-	 *
 	 * @return void
 	 */
+	#[DataProvider('providerSignatureHeaders')]
 	public function testWebhookForwardsTheProviderSignatureHeader(string $provider, string $header): void {
 		$this->withBody(['id' => 'tr_1']);
 		$this->withHeaders([$header => 'sig-value']);

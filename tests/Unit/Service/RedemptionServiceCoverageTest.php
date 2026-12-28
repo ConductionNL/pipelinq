@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RedemptionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\PayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class RedemptionServiceCoverageTest extends TestCase {
 
@@ -113,7 +115,8 @@ class RedemptionServiceCoverageTest extends TestCase {
 			accountService: $this->accounts,
 			ledgerService: $this->ledger,
 			logger: $this->logger,
-			objectService: $this->objects
+			objectService: $this->objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

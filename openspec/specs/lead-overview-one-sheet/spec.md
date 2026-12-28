@@ -23,6 +23,7 @@ The lead page's Overview tab MUST draw the stage strip, the deal, its products, 
 The products table MUST show each line's product in the main text at normal weight and MUST let the user sort and filter on its heads.
 
 #### Scenario: sort the lines by price
+@e2e exclude covered in part by tests/vitest/leadOverviewOneSheet.spec.js ("reads the product lines as plain text under sortable heads", vitest): the lead's product lines widget is declared sortable. That choosing Prijs orders the lines by price is not asserted by any test yet
 
 
 - GIVEN a lead with three product lines

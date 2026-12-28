@@ -15,6 +15,7 @@ per product, optionally per variant and from a minimum quantity. A client SHALL
 have a country and MAY be given its own price list.
 
 #### Scenario: A sales administrator makes a public sector list
+@e2e exclude partly covered by tests/e2e/price-lists.spec.ts::'the price list page shows the list and its prices' (playwright): a sales user opens /price-lists, sees the list Overheid 2027, and its detail page shows the entry Licentie at 95. The list is seeded through the API in the suite's setup, so creating it in the form is not driven here.
 
 - GIVEN a sales administrator on the Price lists page
 - WHEN they create the list Overheid 2027 in EUR for segment public-sector with product Licentie at 95

@@ -9,7 +9,7 @@
  *
  * Imports nothing, so tests/vitest/portalAccountGate.spec.js runs it plain.
  *
- * @spec openspec/changes/client-portal-account/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
+ * @spec openspec/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
  */
 
 /** The row-action marker. */
