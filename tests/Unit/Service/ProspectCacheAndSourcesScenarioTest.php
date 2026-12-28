@@ -30,6 +30,8 @@ use OCA\Pipelinq\Service\ProspectSources;
 use OCA\Pipelinq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * The cache-invalidation, cache-TTL and OpenCorporates-disabled scenarios.
@@ -111,11 +113,10 @@ class ProspectCacheAndSourcesScenarioTest extends TestCase {
 	 *
 	 * @spec openspec/specs/prospect-discovery/spec.md#scenario-configurable-cache-ttl
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState  disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testCacheTtlUsesTheConfiguredValueAndDefaultsToOneHour(): void {
 		$real = extension_loaded(extension: 'apcu') === true && apcu_enabled() === true;
 		// Without a usable APCu the store is recorded instead: globally when the

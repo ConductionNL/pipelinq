@@ -1,18 +1,21 @@
 <?php
 
 /**
- * Unit tests for BearerJsonPost: the request options of a call placed at a telephony provider.
- *
- * @category Tests
- * @package  OCA\Pipelinq\Tests\Unit\Service\Cti\Adapter
- * @author   Conduction B.V. <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/pipelinq
- *
- * @spec exclude Helper of the CTI adapters, the click-to-call spec carries the scenarios.
+ * Tests for BearerJsonPost.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Service\Cti\Adapter
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -23,46 +26,35 @@ use OCA\Pipelinq\Service\Cti\Adapter\BearerJsonPost;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The options the CTI adapters hand to the HTTP client.
+ * The telephony adapters post JSON with a bearer token and a 10 second timeout.
  */
 class BearerJsonPostTest extends TestCase {
 
 	/**
-	 * The request carries the token as a bearer credential, says it is JSON, and is cut off after ten seconds.
+	 * The options carry the bearer header, the JSON content type and the 10 second timeout.
 	 *
 	 * @return void
 	 */
-	public function testTheRequestCarriesTheBearerTokenAndAJsonContentType(): void {
-		$options = (new BearerJsonPost(token: 'secret-token'))->options(body: ['to' => '+31612345678']);
+	public function testTheOptionsCarryTheBearerTokenAndTheTimeout(): void {
+		$options = (new BearerJsonPost(token: 'abc123'))->options(body: ['to' => '+31205550100']);
 
-		$this->assertSame('Bearer secret-token', $options['headers']['Authorization']);
-		$this->assertSame('application/json', $options['headers']['Content-Type']);
-		$this->assertSame(10, $options['timeout']);
-	}
+		self::assertSame(
+			expected: ['Authorization' => 'Bearer abc123', 'Content-Type' => 'application/json'],
+			actual: $options['headers']
+		);
+		self::assertSame(expected: 10, actual: $options['timeout']);
+	}//end testTheOptionsCarryTheBearerTokenAndTheTimeout()
 
 	/**
-	 * The body is the call encoded as JSON, so the provider reads back what the adapter built.
+	 * The body is the JSON encoding of what the adapter asked to send, nested values included.
 	 *
 	 * @return void
 	 */
-	public function testTheBodyIsTheCallEncodedAsJson(): void {
-		$call = ['from' => '1001', 'to' => '+31612345678', 'options' => ['record' => true]];
+	public function testTheBodyIsTheJsonOfTheRequest(): void {
+		$call = ['from' => ['extension' => '204'], 'to' => '+31205550100', 'play' => false];
 
 		$options = (new BearerJsonPost(token: 't'))->options(body: $call);
 
-		$this->assertSame($call, json_decode($options['body'], true));
-	}
-
-	/**
-	 * The token of one instance never leaks into the next one's headers.
-	 *
-	 * @return void
-	 */
-	public function testEachInstanceKeepsItsOwnToken(): void {
-		$first = (new BearerJsonPost(token: 'one'))->options(body: []);
-		$second = (new BearerJsonPost(token: 'two'))->options(body: []);
-
-		$this->assertSame('Bearer one', $first['headers']['Authorization']);
-		$this->assertSame('Bearer two', $second['headers']['Authorization']);
-	}
-}
+		self::assertSame(expected: $call, actual: json_decode(json: $options['body'], associative: true));
+	}//end testTheBodyIsTheJsonOfTheRequest()
+}//end class

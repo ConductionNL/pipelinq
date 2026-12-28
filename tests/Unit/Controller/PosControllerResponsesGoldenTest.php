@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every outcome of requireUserId() and run() in each POS controller.
@@ -67,9 +68,8 @@ class PosControllerResponsesGoldenTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider loginProvider
 	 */
+	#[DataProvider('loginProvider')]
 	public function testLoginCheck(string $class): void {
 		$response = $this->call(controller: $this->controller(class: $class, user: false), method: 'requireUserId', args: []);
 		$this->assertInstanceOf(JSONResponse::class, $response);
@@ -111,9 +111,8 @@ class PosControllerResponsesGoldenTest extends TestCase {
 	 * @param int                     $status   The success status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runProvider
 	 */
+	#[DataProvider('runProvider')]
 	public function testRunOutcomes(string $class, array $extra, callable $envelope, int $status): void {
 		$controller = $this->controller(class: $class, user: true);
 		$response = $this->call(controller: $controller, method: 'run', args: array_merge([static fn (): array => ['id' => 7], 'open'], $extra));

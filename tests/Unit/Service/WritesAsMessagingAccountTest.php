@@ -21,6 +21,7 @@ use RuntimeException;
  * The messaging-account runner and the contact lookup by phone number.
  *
  * @covers \OCA\Pipelinq\Service\WritesAsMessagingAccount
+ * @uses   \OCA\Pipelinq\Service\PhoneNeedles
  */
 class WritesAsMessagingAccountTest extends TestCase {
 	private function host(ContainerInterface $container, ?object $objectService = null, ?LoggerInterface $logger = null): object {

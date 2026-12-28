@@ -50,6 +50,7 @@ pipelinq stores no knowledge content. A linked page is the leaf's own reference 
 The knowledge widget SHALL search xWiki through the leaf and SHALL list each hit with its title and when it was last updated. The operational dashboard's widget SHALL name xWiki as the source. During a call the KCC workplace SHALL suggest pages based on the conversation summary.
 
 #### Scenario: A team lead searches the knowledge base on the operational dashboard
+@e2e exclude covered in part by tests/e2e/spec-coverage/kennisbank.spec.ts (playwright): the knowledge-base widget mounts on the dashboard and the search proxy answers with its results envelope. That each hit shows its title with its source and date ("xWiki · bijgewerkt 2 okt") is not asserted by any test yet
 
 
 - **GIVEN** the xwiki leaf is registered
