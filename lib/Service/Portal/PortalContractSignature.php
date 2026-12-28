@@ -154,14 +154,8 @@ final class PortalContractSignature {
 	 * @return array<string, mixed> What the write returns, or `not_open`.
 	 */
 	private function underContractLock(PortalContractAnswer $answer, callable $write): array {
-		if ($answer->contractId === '') {
-			return $write();
-		}
-
 		$key = 'pipelinq/contract-signature/' . $answer->contractId;
-		try {
-			$this->locking->acquireLock($key, ILockingProvider::LOCK_EXCLUSIVE);
-		} catch (LockedException) {
+		if ($this->tryLock(key: $key) === false) {
 			return ['status' => 'not_open'];
 		}
 
@@ -171,6 +165,23 @@ final class PortalContractSignature {
 			$this->locking->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
 		}
 	}//end underContractLock()
+
+	/**
+	 * Take the exclusive lock, or report it is held.
+	 *
+	 * @param string $key The lock key.
+	 *
+	 * @return bool True when the lock is now ours.
+	 */
+	private function tryLock(string $key): bool {
+		try {
+			$this->locking->acquireLock($key, ILockingProvider::LOCK_EXCLUSIVE);
+		} catch (LockedException) {
+			return false;
+		}
+
+		return true;
+	}//end tryLock()
 
 	/**
 	 * The client's own contract that waits for its signature, or the refusal.
