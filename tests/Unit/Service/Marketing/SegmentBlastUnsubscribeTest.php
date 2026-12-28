@@ -117,9 +117,10 @@ class SegmentBlastUnsubscribeTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()),
-			new RegisterResolverService($appConfig),);
-		$blast = new BlastService($container, $appConfig, $segments, $mailTransport, $logger);
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
+			new RegisterResolverService($appConfig),
+		);
+		$blast = new BlastService($container, $appConfig, $segments, $mailTransport, $logger, new RegisterResolverService(appConfig: $appConfig));
 
 		$audience = (new ReflectionMethod($blast, 'resolveAudience'))->invoke($blast, 'seg-1', '', 'email');
 		$member = $audience['members'][0];
