@@ -106,6 +106,16 @@ describe('ticket handover history', () => {
 		})
 	})
 
+	it('words a change of team next to a handover', () => {
+		const rules = full.content.changeLabels
+		const handover = rules.findIndex((rule) => rule.field === 'assignee')
+		expect(rules[handover + 1]).toEqual({
+			action: 'update',
+			field: 'team',
+			label: 'Moved to team {to} by {actor}',
+		})
+	})
+
 	it('words every status of the ticket schema, for updates only', () => {
 		const statusRules = full.content.changeLabels.filter(
 			(rule) => rule.field === 'status',
