@@ -101,10 +101,9 @@ describe('portal shell', () => {
 				'--portal-brand-primary',
 			),
 		).toBe('')
-		expect(wrapper.find('a[href="/delegations"]').exists()).toBe(false)
 	})
 
-	it('shows the shared-access link only to a business account', async () => {
+	it('lists the signed-in navigation for a business and a consumer account alike', async () => {
 		vi.spyOn(portalApi, 'tenantConfig').mockResolvedValue({
 			displayName: 'Gemeente Zuiddrecht',
 		})
@@ -115,16 +114,15 @@ describe('portal shell', () => {
 
 		const business = (await mountApp()).wrapper
 		expect(business.find('.portal-brand').text()).toBe('Gemeente Zuiddrecht')
-		expect(business.find('a[href="/delegations"]').exists()).toBe(true)
-
 		const consumer = (await mountApp()).wrapper
-		expect(consumer.find('a[href="/delegations"]').exists()).toBe(false)
-		expect(consumer.findAll('nav a').map((a) => a.attributes('href'))).toEqual([
-			'/dashboard',
-			'/requests',
-			'/profile',
-			'/export',
-		])
+		for (const wrapper of [business, consumer]) {
+			expect(wrapper.findAll('nav a').map((a) => a.attributes('href'))).toEqual([
+				'/dashboard',
+				'/requests',
+				'/profile',
+				'/export',
+			])
+		}
 	})
 
 	it('logs out, even when the server call fails, and goes to the login page', async () => {

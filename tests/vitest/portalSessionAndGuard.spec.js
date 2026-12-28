@@ -19,7 +19,6 @@ for (const view of [
 	'../../src/views/portal/BookingPortal.vue',
 	'../../src/views/surveys/PublicSurveyForm.vue',
 	'../../src/portal/views/PortalDashboard.vue',
-	'../../src/portal/views/PortalDelegations.vue',
 	'../../src/portal/views/PortalExport.vue',
 	'../../src/portal/views/PortalLogin.vue',
 	'../../src/portal/views/PortalPasswordReset.vue',

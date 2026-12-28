@@ -16,7 +16,6 @@ import BookingPortal from '../views/portal/BookingPortal.vue'
 import PublicSurveyForm from '../views/surveys/PublicSurveyForm.vue'
 import PortalAccountClose from './views/PortalAccountClose.vue'
 import PortalDashboard from './views/PortalDashboard.vue'
-import PortalDelegations from './views/PortalDelegations.vue'
 import PortalExport from './views/PortalExport.vue'
 import PortalLogin from './views/PortalLogin.vue'
 import PortalPasswordReset from './views/PortalPasswordReset.vue'
@@ -54,7 +53,6 @@ export const portalRoutes = [
 	{ path: '/dashboard', component: PortalDashboard },
 	{ path: '/requests', component: PortalRequests },
 	{ path: '/profile', component: PortalProfile },
-	{ path: '/delegations', component: PortalDelegations },
 	{ path: '/export', component: PortalExport },
 ]
 

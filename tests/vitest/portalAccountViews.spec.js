@@ -23,9 +23,6 @@ const api = vi.hoisted(() => ({
 		requestExport: vi.fn(),
 		requestClose: vi.fn(),
 		confirmClose: vi.fn(),
-		delegations: vi.fn(),
-		grantDelegation: vi.fn(),
-		revokeDelegation: vi.fn(),
 		profile: vi.fn(),
 		updateProfile: vi.fn(),
 	},
@@ -46,8 +43,6 @@ const { default: PortalPasswordReset } =
 	await import('../../src/portal/views/PortalPasswordReset.vue')
 const { default: PortalExport } =
 	await import('../../src/portal/views/PortalExport.vue')
-const { default: PortalDelegations } =
-	await import('../../src/portal/views/PortalDelegations.vue')
 const { default: PortalProfile } =
 	await import('../../src/portal/views/PortalProfile.vue')
 const { default: PortalAccountClose } =
@@ -303,123 +298,6 @@ describe('privacy and data', () => {
 		])
 		await wrapper.vm.requestClose()
 		expect(wrapper.vm.error).toBe('Could not request account closure.')
-	})
-})
-
-describe('delegations', () => {
-	it('lists each delegation with its scopes and end date, or none', async () => {
-		api.portalApi.delegations.mockResolvedValueOnce({
-			delegations: [
-				{
-					id: 'd1',
-					granteeEmail: 'piet@example.nl',
-					scopes: ['view-invoices', 'submit-requests'],
-					validUntil: '2026-12-31',
-				},
-				{ granteeEmail: 'kees@example.nl' },
-			],
-		})
-		const wrapper = mountView(PortalDelegations)
-		await flushPromises()
-		const rows = wrapper.findAll('tbody tr')
-
-		expect(
-			rows.map((row) =>
-				row
-					.findAll('td')
-					.slice(0, 3)
-					.map((td) => td.text()),
-			),
-		).toEqual([
-			['piet@example.nl', 'view-invoices, submit-requests', '2026-12-31'],
-			['kees@example.nl', '', 'No end date'],
-		])
-	})
-
-	it('draws no table without delegations, and shows a failed read', async () => {
-		api.portalApi.delegations
-			.mockResolvedValueOnce({})
-			.mockRejectedValueOnce(new Error('Session expired.'))
-		const wrapper = mountView(PortalDelegations)
-		await flushPromises()
-		expect(wrapper.find('table').exists()).toBe(false)
-
-		await wrapper.vm.load()
-		expect(wrapper.vm.error).toBe('Session expired.')
-	})
-
-	it('grants access, clears the form and reloads', async () => {
-		api.portalApi.delegations.mockResolvedValue({ delegations: [] })
-		api.portalApi.grantDelegation.mockResolvedValueOnce({})
-		const wrapper = mountView(PortalDelegations)
-		await flushPromises()
-		wrapper.vm.form = {
-			granteeEmail: 'piet@example.nl',
-			scopes: ['view-contracts'],
-			validUntil: '',
-		}
-
-		await wrapper.vm.grant()
-		await flushPromises()
-
-		expect(api.portalApi.grantDelegation).toHaveBeenCalledWith({
-			granteeEmail: 'piet@example.nl',
-			scopes: ['view-contracts'],
-			validUntil: null,
-		})
-		expect(wrapper.vm.message).toBe('Access has been granted.')
-		expect(wrapper.vm.form).toEqual({
-			granteeEmail: '',
-			scopes: [],
-			validUntil: '',
-		})
-		expect(api.portalApi.delegations).toHaveBeenCalledTimes(2)
-	})
-
-	it('keeps the form when granting fails, and says why', async () => {
-		api.portalApi.delegations.mockResolvedValue({ delegations: [] })
-		api.portalApi.grantDelegation
-			.mockRejectedValueOnce(new Error('Unknown colleague.'))
-			.mockRejectedValueOnce(new Error(''))
-		const wrapper = mountView(PortalDelegations)
-		await flushPromises()
-		wrapper.vm.form = {
-			granteeEmail: 'x@example.nl',
-			scopes: [],
-			validUntil: '2027-01-01',
-		}
-
-		await wrapper.vm.grant()
-		expect(wrapper.vm.error).toBe('Unknown colleague.')
-		expect(wrapper.vm.form.granteeEmail).toBe('x@example.nl')
-		await wrapper.vm.grant()
-		expect(wrapper.vm.error).toBe('Could not grant access.')
-		expect(api.portalApi.grantDelegation.mock.calls[0][0].validUntil).toBe(
-			'2027-01-01',
-		)
-	})
-
-	it('revokes by id or by the record id, reloads, and shows a failed revoke', async () => {
-		api.portalApi.delegations.mockResolvedValue({
-			delegations: [{ id: 'd1', granteeEmail: 'piet@example.nl' }],
-		})
-		api.portalApi.revokeDelegation
-			.mockResolvedValueOnce({})
-			.mockResolvedValueOnce({})
-			.mockRejectedValueOnce(new Error('Not yours.'))
-		const wrapper = mountView(PortalDelegations)
-		await flushPromises()
-
-		await wrapper.find('tbody button').trigger('click')
-		await flushPromises()
-		await wrapper.vm.revoke({ '@self': { id: 'd2' } })
-		await wrapper.vm.revoke({ id: 'd3' })
-
-		expect(
-			api.portalApi.revokeDelegation.mock.calls.map((call) => call[0]),
-		).toEqual(['d1', 'd2', 'd3'])
-		expect(api.portalApi.delegations).toHaveBeenCalledTimes(3)
-		expect(wrapper.vm.error).toBe('Not yours.')
 	})
 })
 

@@ -76,11 +76,11 @@ describe('portalFetch', () => {
 
 	it('sends no token, tenant or body when there are none', async () => {
 		const fetchMock = answer(200, [1])
-		expect(await portalFetch({ method: 'GET', path: '/delegations' })).toEqual([
+		expect(await portalFetch({ method: 'GET', path: '/requests' })).toEqual([
 			1,
 		])
 		expect(fetchMock).toHaveBeenCalledWith(
-			'/index.php/apps/pipelinq/portal/api/delegations',
+			'/index.php/apps/pipelinq/portal/api/requests',
 			{
 				method: 'GET',
 				headers: { Accept: 'application/json' },
@@ -188,19 +188,6 @@ describe('portalApi', () => {
 				'POST',
 				'/documents/sign',
 				{ objectId: 'o1', objectType: 'contract' },
-			],
-			[() => portalApi.delegations(), 'GET', '/delegations', undefined],
-			[
-				() => portalApi.grantDelegation({ g: 1 }),
-				'POST',
-				'/delegations',
-				{ g: 1 },
-			],
-			[
-				() => portalApi.revokeDelegation('d/1'),
-				'DELETE',
-				'/delegations/d%2F1',
-				undefined,
 			],
 			[() => portalApi.requestExport(), 'POST', '/exports', undefined],
 			[() => portalApi.requestClose(), 'POST', '/accounts/close', undefined],

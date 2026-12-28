@@ -38,9 +38,6 @@ vi.mock('../../src/views/surveys/PublicSurveyForm.vue', () =>
 	view('PublicSurveyForm'),
 )
 vi.mock('../../src/portal/views/PortalDashboard.vue', () => view('PortalDashboard'))
-vi.mock('../../src/portal/views/PortalDelegations.vue', () =>
-	view('PortalDelegations'),
-)
 vi.mock('../../src/portal/views/PortalExport.vue', () => view('PortalExport'))
 vi.mock('../../src/portal/views/PortalLogin.vue', () => view('PortalLogin'))
 vi.mock('../../src/portal/views/PortalPasswordReset.vue', () =>
@@ -130,7 +127,6 @@ describe('portal routes', () => {
 			'/dashboard': false,
 			'/requests': false,
 			'/profile': false,
-			'/delegations': false,
 			'/export': false,
 		})
 	})

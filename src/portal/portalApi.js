@@ -195,13 +195,6 @@ export const portalApi = {
 	},
 	signDocument: (objectId, objectType) =>
 		post('/documents/sign', { objectId, objectType }),
-	delegations: () => get('/delegations'),
-	grantDelegation: (payload) => post('/delegations', payload),
-	revokeDelegation: (id) =>
-		portalFetch({
-			method: 'DELETE',
-			path: `/delegations/${encodeURIComponent(id)}`,
-		}),
 	requestExport: () => post('/exports'),
 	requestClose: () => post('/accounts/close'),
 	confirmClose: (token) => post('/accounts/close/confirm', { token }),

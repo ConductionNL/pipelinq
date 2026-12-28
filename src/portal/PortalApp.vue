@@ -19,9 +19,6 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 				<router-link to="/profile">
 					{{ t('pipelinq', 'My details') }}
 				</router-link>
-				<router-link v-if="isB2b" to="/delegations">
-					{{ t('pipelinq', 'Shared access') }}
-				</router-link>
 				<router-link to="/export">
 					{{ t('pipelinq', 'Privacy') }}
 				</router-link>

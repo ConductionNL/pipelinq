@@ -5,7 +5,7 @@
  *
  * The customer portal's own views, driven through their methods against a
  * stubbed portalApi: signing in (including the two-factor states), password
- * reset, the data export and account closure, delegations, the profile, and
+ * reset, the data export and account closure, the profile, and
  * the embeddable widget's messages to its host page.
  *
  * @spec exclude client-side behaviour of the customer portal views; no requirement governs it (customer-portal)
@@ -28,9 +28,6 @@ const portalApi = vi.hoisted(() => ({
 	passwordReset: vi.fn(),
 	requestExport: vi.fn(),
 	requestClose: vi.fn(),
-	delegations: vi.fn(),
-	grantDelegation: vi.fn(),
-	revokeDelegation: vi.fn(),
 	profile: vi.fn(),
 	updateProfile: vi.fn(),
 }))
@@ -46,8 +43,6 @@ const { default: PortalPasswordReset } =
 	await import('../../src/portal/views/PortalPasswordReset.vue')
 const { default: PortalExport } =
 	await import('../../src/portal/views/PortalExport.vue')
-const { default: PortalDelegations } =
-	await import('../../src/portal/views/PortalDelegations.vue')
 const { default: PortalProfile } =
 	await import('../../src/portal/views/PortalProfile.vue')
 const { default: PortalWidget } =
@@ -258,63 +253,6 @@ describe('PortalExport', () => {
 		portalApi.requestClose.mockRejectedValue(new Error(''))
 		await vm.requestClose()
 		expect(vm.error).toBe('Could not request account closure.')
-	})
-})
-
-describe('PortalDelegations', () => {
-	it('loads the delegations, none when the answer has none', async () => {
-		portalApi.delegations.mockResolvedValue({ delegations: [{ id: 'd1' }] })
-		const vm = context(PortalDelegations)
-		await vm.load()
-		expect(vm.delegations).toEqual([{ id: 'd1' }])
-		portalApi.delegations.mockResolvedValue({})
-		await vm.load()
-		expect(vm.delegations).toEqual([])
-		portalApi.delegations.mockRejectedValue(new Error('Session expired.'))
-		await vm.load()
-		expect(vm.error).toBe('Session expired.')
-	})
-
-	it('grants access, clears the form and reloads', async () => {
-		portalApi.grantDelegation.mockResolvedValue({})
-		portalApi.delegations.mockResolvedValue({ delegations: [{ id: 'd2' }] })
-		const vm = context(PortalDelegations)
-		vm.form = { granteeEmail: 'b@c.nl', scopes: ['requests'], validUntil: '' }
-		await vm.grant()
-		expect(portalApi.grantDelegation).toHaveBeenCalledWith({
-			granteeEmail: 'b@c.nl',
-			scopes: ['requests'],
-			validUntil: null,
-		})
-		expect(vm.message).toBe('Access has been granted.')
-		expect(vm.form).toEqual({ granteeEmail: '', scopes: [], validUntil: '' })
-		expect(vm.delegations).toEqual([{ id: 'd2' }])
-	})
-
-	it('a refused grant keeps the form and says why', async () => {
-		portalApi.grantDelegation.mockRejectedValue(new Error(''))
-		const vm = context(PortalDelegations)
-		vm.form = { granteeEmail: 'b@c.nl', scopes: [], validUntil: '2027-01-01' }
-		await vm.grant()
-		expect(portalApi.grantDelegation.mock.calls[0][0].validUntil).toBe(
-			'2027-01-01',
-		)
-		expect(vm.error).toBe('Could not grant access.')
-		expect(vm.form.granteeEmail).toBe('b@c.nl')
-		expect(portalApi.delegations).not.toHaveBeenCalled()
-	})
-
-	it('revokes by id or by the object id, then reloads', async () => {
-		portalApi.revokeDelegation.mockResolvedValue({})
-		portalApi.delegations.mockResolvedValue({ delegations: [] })
-		const vm = context(PortalDelegations)
-		await vm.revoke({ id: 'd1' })
-		await vm.revoke({ '@self': { id: 'd2' } })
-		expect(portalApi.revokeDelegation.mock.calls).toEqual([['d1'], ['d2']])
-		expect(portalApi.delegations).toHaveBeenCalledTimes(2)
-		portalApi.revokeDelegation.mockRejectedValue(new Error('Not yours.'))
-		await vm.revoke({ id: 'd3' })
-		expect(vm.error).toBe('Not yours.')
 	})
 })
 
