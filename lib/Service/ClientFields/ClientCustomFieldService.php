@@ -28,10 +28,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\ClientFields;
 
 use OCA\Pipelinq\BackgroundJob\ClientCustomFieldPurgeJob;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientCustomFieldServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\BackgroundJob\IJobList;
-use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Override;
@@ -95,18 +94,20 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig         $appConfig The app config.
+	 * @param ClientCustomFieldStore $store The app-config side of the fields.
 	 * @param ContainerInterface $container Resolves OpenRegister's services.
 	 * @param IJobList           $jobList   Queues the clearing of a deleted field.
 	 * @param LoggerInterface    $logger    The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function __construct(
-		private readonly IAppConfig $appConfig,
+		private readonly ClientCustomFieldStore $store,
 		private readonly ContainerInterface $container,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		$this->rules  = new ClientCustomFields();
 		$this->values = new ClientFieldValues(logger: $logger);
@@ -122,7 +123,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	#[Override]
 	public function fields(): array {
 		return $this->rules->fromStored(
-			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, ClientCustomFields::KEY, '')
+			stored: $this->store->read()
 		);
 	}//end fields()
 
@@ -299,11 +300,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 * @return void
 	 */
 	private function store(array $fields): void {
-		$this->appConfig->setValueString(
-			AppIdentity::APP_ID,
-			ClientCustomFields::KEY,
-			(string) json_encode(array_values($fields), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
-		);
+		$this->store->write(fields: $fields);
 	}//end store()
 
 	/**
@@ -314,8 +311,8 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 * @throws ClientCustomFieldException With 503 when Pipelinq is not configured or OpenRegister is missing.
 	 */
 	private function clientSchema(): object {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		$register = $this->registerResolver->resolve();
+		$schema = $this->store->clientSchemaId();
 		if ($register === '' || $schema === '') {
 			throw new ClientCustomFieldException(message: 'The client schema is not configured yet.', httpStatus: 503);
 		}

@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * Runs import() or remove() against a scripted descriptor and scripted
@@ -394,7 +395,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 		return new DemoRegisterImporter(
 			descriptor: new DemoRecordsDescriptor(appManager: $c['appManager'], userFields: $c['userFields'], logger: $c['logger']),
 			configurationService: $c['configurationService'],
-			sweeper: new DemoRecordSweeper(appConfig: $c['appConfig'], schemaMapper: $c['schemaMapper'], objectService: $c['objectService']),
+			sweeper: new DemoRecordSweeper(registerResolver: new RegisterResolverService(appConfig: $c['appConfig']), schemaMapper: $c['schemaMapper'], objectService: $c['objectService']),
 			logger: $c['logger'],
 		);
 	}//end makeImporter()

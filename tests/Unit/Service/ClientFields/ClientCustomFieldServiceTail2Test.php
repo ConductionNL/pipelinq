@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service\ClientFields;
 
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException;
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService;
+use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldStore;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -71,10 +73,11 @@ final class ClientCustomFieldServiceTail2Test extends TestCase {
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		return new ClientCustomFieldService(
-			appConfig: $appConfig,
+			store: new ClientCustomFieldStore(appConfig: $appConfig),
 			container: $container,
 			jobList: $this->createMock(originalClassName: IJobList::class),
-			logger: $this->logger
+			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig)
 		);
 	}//end service()
 

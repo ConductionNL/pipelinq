@@ -34,6 +34,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
@@ -175,7 +176,7 @@ class DemoRegisterImporterTest extends TestCase {
 		return new DemoRegisterImporter(
 			descriptor: new DemoRecordsDescriptor(appManager: $appManager, userFields: $userFields, logger: $logger),
 			configurationService: $configuration,
-			sweeper: new DemoRecordSweeper(appConfig: $appConfig, schemaMapper: $schemaMapper, objectService: $objectService),
+			sweeper: new DemoRecordSweeper(registerResolver: new RegisterResolverService(appConfig: $appConfig), schemaMapper: $schemaMapper, objectService: $objectService),
 			logger: $logger,
 		);
 	}//end importer()

@@ -25,6 +25,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service\ClientFields;
 use OCA\Pipelinq\BackgroundJob\ClientCustomFieldPurgeJob;
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException;
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService;
+use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldStore;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -206,10 +208,11 @@ final class ClientCustomFieldServiceTest extends TestCase {
 		);
 
 		return new ClientCustomFieldService(
-			appConfig: $appConfig,
+			store: new ClientCustomFieldStore(appConfig: $appConfig),
 			container: $container,
 			jobList: $jobList,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig)
 		);
 	}//end service()
 
