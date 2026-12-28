@@ -24,6 +24,7 @@ would return 500 on every route in this app rather than only the store's.
 @e2e exclude Structural, not behavioural. That the controller INJECTS GenericStoreService rather than extending it, and that no file builds an OpenRegister objects-API URL, are properties of the source tree, proven by StoreControllerTest over the descriptor the engine is called with. A browser cannot see which class a response came from.
 
 #### Scenario: The controller injects the engine client
+@e2e exclude covered by StoreControllerTest::testEngineClientIsComposedNotExtended (phpunit): reflection on StoreController finds GenericStoreService among its constructor parameter types and a parent class outside the OCA\OpenRegister namespace; extending an OpenRegister class or dropping the parameter fails it.
 
 - **GIVEN** `StoreController`
 - **THEN** it MUST take `GenericStoreService` as a constructor parameter

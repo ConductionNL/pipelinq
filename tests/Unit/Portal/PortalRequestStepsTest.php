@@ -42,6 +42,8 @@ class PortalRequestStepsTest extends TestCase {
 		$this->assertTrue(condition: $steps[2]['review']);
 		$this->assertArrayNotHasKey(key: 'fields', array: $steps[2]);
 		$this->assertSame(expected: 'requestType', actual: $steps[0]['fields'][0]);
+		$this->assertSame(expected: 'Verder naar bijlagen', actual: $steps[0]['nextLabel']);
+		$this->assertArrayNotHasKey(key: 'nextLabel', array: $steps[1]);
 	}//end testTheRequestRunsInThreeSteps()
 
 	/**
@@ -75,4 +77,17 @@ class PortalRequestStepsTest extends TestCase {
 		$this->assertTrue(condition: $config['multiple']);
 		$this->assertSame(expected: 20, actual: $config['maxSizeMb']);
 	}//end testTheAttachmentsAreAFileField()
+	/**
+	 * The request may be kept as a draft for thirty days, with the board's
+	 * "Bewaar als concept" on its button.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestKeepsADraftWithTheBoardsLabel(): void {
+		$action = PortalRequestTypes::withSteps(action: ['fields' => ['title'], 'fieldConfigs' => []]);
+		$this->assertSame(expected: ['retentionDays' => 30], actual: $action['draft']);
+		$this->assertSame(expected: 'Bewaar als concept', actual: $action['draftLabel']);
+		$this->assertSame(expected: ['title', 'attachmentIds'], actual: $action['fields']);
+	}//end testTheRequestKeepsADraftWithTheBoardsLabel()
+
 }//end class

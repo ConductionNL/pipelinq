@@ -27,6 +27,7 @@ use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCA\Pipelinq\Util\SerialisedToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,8 @@ use Throwable;
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
  */
 class MirroredCallReader {
+
+	use ResolvesRegister;
 	use SerialisedToArray;
 	use ContainerObjectServiceLookup;
 
@@ -93,7 +96,7 @@ class MirroredCallReader {
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
 	public function isActive(): bool {
-		if ($this->appConfig->getValueString(Application::APP_ID, 'register', '') === '') {
+		if ($this->resolvedRegisterId() === '') {
 			return false;
 		}
 
@@ -186,7 +189,7 @@ class MirroredCallReader {
 	private function mirrorQuery(string $agentId): array {
 		return [
 			'filters' => [
-				'register' => $this->appConfig->getValueString(Application::APP_ID, 'register', ''),
+				'register' => $this->resolvedRegisterId(),
 				'schema' => $this->appConfig->getValueString(Application::APP_ID, 'mirroredCall_schema', ''),
 				'agentId' => $agentId,
 			],

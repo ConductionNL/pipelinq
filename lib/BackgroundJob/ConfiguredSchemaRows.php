@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 
 /**
  * Reads every object of the schema an app-config key names, in this app's register.
@@ -42,10 +43,12 @@ final class ConfiguredSchemaRows {
 	 *
 	 * @param ObjectService $objectService OpenRegister's object service.
 	 * @param IAppConfig    $appConfig     The app config.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -61,7 +64,7 @@ final class ConfiguredSchemaRows {
 	 * @spec openspec/changes/archive/2026-06-14-pos-end-of-day-bookkeeping-post/tasks.md#3.1
 	 */
 	public function rows(string $schemaKey): mixed {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];

@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Sla\SlaEscalation;
 use OCA\Pipelinq\Service\Sla\SlaTrackedObject;
 use OCA\Pipelinq\Service\SlaEngineService;
@@ -85,6 +86,7 @@ class SlaEngineDispatchTest extends TestCase {
 			$appConfig,
 			$this->createMock(INotificationManager::class),
 			$logger,
+			new RegisterResolverService($appConfig),
 		);
 	}//end makeEngine()
 

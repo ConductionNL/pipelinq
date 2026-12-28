@@ -154,6 +154,7 @@ Notes MUST support basic rich text formatting using Markdown syntax, rendered in
 Notes MUST be displayed in a timeline format that provides clear chronological context and visual differentiation between note authors.
 
 #### Scenario: Relative timestamp display
+@e2e exclude covered by tests/vitest/entityNotes.spec.js 'tells a time as just now, minutes, hours, then a date' (vitest): under a minute reads 'Just now', 1 and 45 minutes read '1 minute ago' and '45 minutes ago', 3 hours reads '3 hours ago', and an older time reads as a full date with the year
 - **GIVEN** a note was created at various times in the past
 - **WHEN** the note is displayed
 - **THEN** the timestamp MUST use relative formatting:

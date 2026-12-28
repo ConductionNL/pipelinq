@@ -16,6 +16,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\LeadPipelineDefault;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\LeadFormWrites;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormLeadDefaults;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class WebFormLeadFormsTest extends TestCase {
 
@@ -97,7 +99,7 @@ class WebFormLeadFormsTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('20');
 
-		return new WebFormLeadDefaults($finder, $container, $config, $this->createMock(LoggerInterface::class));
+		return new WebFormLeadDefaults($finder, $container, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end defaults()
 
 	/**
@@ -189,9 +191,7 @@ class WebFormLeadFormsTest extends TestCase {
 		];
 	}//end customisations()
 
-	/**
-	 * @dataProvider customisations
-	 */
+	#[DataProvider('customisations')]
 	public function testACustomisedFormIsLeftAlone(callable $customise): void {
 		$saves = [];
 		$result = $this->defaults(form: $customise($this->oldTicketForm()), saves: $saves)->run();
