@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pipelinq PortalRequestAttachments.
+ * Pipelinq TicketUploads.
  *
  * Checks a file a client sends with a portal message and stores it on the
  * ticket, in OpenRegister's file store, so the handler finds it with the
@@ -28,12 +28,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Service\Portal;
+namespace OCA\Pipelinq\Service\Ticket;
 
+use finfo;
+use OCA\Pipelinq\Service\Portal\PortalException;
 use OCP\AppFramework\Http;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use finfo;
 use Throwable;
 
 /**
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
-class PortalRequestAttachments {
+class TicketUploads {
 
 	/**
 	 * Largest file a client may attach, in bytes (25 MB).

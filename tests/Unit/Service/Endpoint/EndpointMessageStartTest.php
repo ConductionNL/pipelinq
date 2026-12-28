@@ -28,7 +28,7 @@ use DateTime;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Endpoint\EndpointMessageReply;
 use OCA\Pipelinq\Service\Endpoint\EndpointMessageStart;
-use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
+use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -48,9 +48,9 @@ class EndpointMessageStartTest extends TestCase {
 	private MainRegisterReader $reader;
 
 	/**
-	 * @var PortalRequestAttachments&MockObject
+	 * @var TicketUploads&MockObject
 	 */
-	private PortalRequestAttachments $attachments;
+	private TicketUploads $attachments;
 
 	/**
 	 * Set up the doubles.
@@ -59,7 +59,7 @@ class EndpointMessageStartTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->reader      = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->attachments = $this->createMock(originalClassName: PortalRequestAttachments::class);
+		$this->attachments = $this->createMock(originalClassName: TicketUploads::class);
 	}//end setUp()
 
 	/**

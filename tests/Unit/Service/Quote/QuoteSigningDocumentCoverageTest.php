@@ -34,7 +34,7 @@ use RuntimeException;
  * Finding the quote's PDF, copying it for signing and storing the signed copy.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteSigningDocument
- * @uses   \OCA\Pipelinq\Service\Portal\PortalRequestAttachments
+ * @uses   \OCA\Pipelinq\Service\Ticket\TicketUploads
  */
 class QuoteSigningDocumentCoverageTest extends TestCase {
 

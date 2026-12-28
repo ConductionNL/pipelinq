@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for PortalRequestAttachments.
+ * Unit tests for TicketUploads.
  *
  * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service\Portal
@@ -22,10 +22,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Service\Ticket;
 
 use OCA\Pipelinq\Service\Portal\PortalException;
-use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
+use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,7 +37,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
-class PortalRequestAttachmentsTest extends TestCase {
+class TicketUploadsTest extends TestCase {
 
 	/**
 	 * A minimal valid PDF.
@@ -103,7 +103,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testAFileTooLargeMissingOrEmptyIsRefused(): void {
-		$big = $this->upload(name: 'groot.pdf', content: self::PDF . str_repeat('0', PortalRequestAttachments::MAX_BYTES));
+		$big = $this->upload(name: 'groot.pdf', content: self::PDF . str_repeat('0', TicketUploads::MAX_BYTES));
 		$this->assertRefused(code: 'fileTooLarge', status: 413, call: fn () => $this->build(ticket: [])->checkedFile(upload: $big));
 		$this->assertRefused(
 			code: 'fileTooLarge',
@@ -146,8 +146,8 @@ class PortalRequestAttachmentsTest extends TestCase {
 
 		$this->assertSame(expected: 'besluit (3).pdf', actual: $result[1]);
 		$this->assertSame(expected: 'besluit (3).pdf', actual: $this->stored[0]['fileName']);
-		$this->assertSame(expected: 'foto.png', actual: PortalRequestAttachments::freeName(name: 'foto.png', taken: ['besluit.pdf']));
-		$this->assertSame(expected: 'README (2)', actual: PortalRequestAttachments::freeName(name: 'README', taken: ['readme']));
+		$this->assertSame(expected: 'foto.png', actual: TicketUploads::freeName(name: 'foto.png', taken: ['besluit.pdf']));
+		$this->assertSame(expected: 'README (2)', actual: TicketUploads::freeName(name: 'README', taken: ['readme']));
 	}//end testANameAlreadyOnTheRequestGetsANumber()
 
 	/**
@@ -171,11 +171,11 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testTheStoredNameIsSafe(): void {
-		$this->assertSame(expected: 'passwd.txt', actual: PortalRequestAttachments::safeName(name: '../../etc/passwd.txt'));
-		$this->assertSame(expected: 'brief.pdf', actual: PortalRequestAttachments::safeName(name: 'C:\\Users\\henk\\brief.pdf'));
-		$this->assertSame(expected: 'ab.pdf', actual: PortalRequestAttachments::safeName(name: "a\x00b.pdf"));
-		$this->assertSame(expected: 'bijlage', actual: PortalRequestAttachments::safeName(name: ' .. '));
-		$long = PortalRequestAttachments::safeName(name: str_repeat('a', 300) . '.pdf');
+		$this->assertSame(expected: 'passwd.txt', actual: TicketUploads::safeName(name: '../../etc/passwd.txt'));
+		$this->assertSame(expected: 'brief.pdf', actual: TicketUploads::safeName(name: 'C:\\Users\\henk\\brief.pdf'));
+		$this->assertSame(expected: 'ab.pdf', actual: TicketUploads::safeName(name: "a\x00b.pdf"));
+		$this->assertSame(expected: 'bijlage', actual: TicketUploads::safeName(name: ' .. '));
+		$long = TicketUploads::safeName(name: str_repeat('a', 300) . '.pdf');
 		$this->assertSame(expected: 200, actual: mb_strlen($long));
 		$this->assertStringEndsWith(suffix: '.pdf', string: $long);
 	}//end testTheStoredNameIsSafe()
@@ -228,19 +228,19 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 * @param bool                 $storeFails Whether OpenRegister's file service throws.
 	 * @param array<int, mixed>    $onTicket   The names of the files already on the ticket (or rows as arrays).
 	 *
-	 * @return PortalRequestAttachments
+	 * @return TicketUploads
 	 */
-	private function build(array $ticket, bool $storeFails = false, array $onTicket = []): PortalRequestAttachments {
+	private function build(array $ticket, bool $storeFails = false, array $onTicket = []): TicketUploads {
 		$this->stored = [];
 
 		$test = $this;
 		$fileService = new class($test, $storeFails, $onTicket) {
 			/**
-			 * @param PortalRequestAttachmentsTest $test  The test, which records the calls.
+			 * @param TicketUploadsTest $test  The test, which records the calls.
 			 * @param bool                         $fails Whether to throw.
 			 * @param array<int, mixed>            $names The names (or file rows) already on the object.
 			 */
-			public function __construct(private PortalRequestAttachmentsTest $test, private bool $fails, private array $names) {
+			public function __construct(private TicketUploadsTest $test, private bool $fails, private array $names) {
 			}
 
 			/**
@@ -308,7 +308,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->with('OCA\\OpenRegister\\Service\\FileService')->willReturn($fileService);
 
-		return new PortalRequestAttachments(
+		return new TicketUploads(
 			container: $container,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);

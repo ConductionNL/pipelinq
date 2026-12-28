@@ -26,7 +26,7 @@ namespace OCA\Pipelinq\Service\Endpoint;
 
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalException;
-use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
+use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -56,13 +56,13 @@ class EndpointMessageStart {
 	 * Constructor.
 	 *
 	 * @param MainRegisterReader       $reader      Reads the client.
-	 * @param PortalRequestAttachments $attachments Checks the files.
+	 * @param TicketUploads $attachments Checks the files.
 	 * @param EndpointMessageReply       $replies     Saves a portal message with its files.
 	 * @param ITimeFactory             $time        The clock.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $reader,
-		private readonly PortalRequestAttachments $attachments,
+		private readonly TicketUploads $attachments,
 		private readonly EndpointMessageReply $replies,
 		private readonly ITimeFactory $time,
 	) {

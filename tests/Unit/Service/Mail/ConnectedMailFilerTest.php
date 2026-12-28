@@ -19,7 +19,7 @@ use Psr\Container\ContainerInterface;
  *
  * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailFiler
  * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailReader
- * @uses   \OCA\Pipelinq\Service\Portal\PortalRequestAttachments
+ * @uses   \OCA\Pipelinq\Service\Ticket\TicketUploads
  */
 class ConnectedMailFilerTest extends TestCase {
 
