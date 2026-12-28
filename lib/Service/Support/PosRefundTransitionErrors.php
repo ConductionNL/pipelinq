@@ -29,7 +29,6 @@ namespace OCA\Pipelinq\Service\Support;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
-use ReflectionClass;
 
 /**
  * Authorization denials answer 403; invalid-state, cap and guard denials 422;
@@ -53,7 +52,7 @@ class PosRefundTransitionErrors {
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.3
 	 */
 	public function map(\Throwable $e): \Throwable {
-		$short = (new ReflectionClass($e))->getShortName();
+		$short = substr(strrchr('\\' . get_class($e), '\\'), 1);
 		$message = $e->getMessage();
 
 		// Per-object RBAC denial → 403.

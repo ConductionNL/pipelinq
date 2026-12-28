@@ -57,9 +57,7 @@
   entry that a fix has retired.
 -->
 <phpmd-baseline>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Repair/UnifyClientContactIdentity.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/NotificationService.php"/>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Service/TimeBillingHandoffService.php"/>
   <!--
     Added 23 Dec 2026 (main green). The refactoring and performance promotions
     (#5531, #5530) reached main without CI and left two class-level findings,

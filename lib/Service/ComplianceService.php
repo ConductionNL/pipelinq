@@ -95,33 +95,6 @@ class ComplianceService implements ComplianceServiceInterface {
 	private const DEFAULT_CONSENT_RECORD_SCHEMA_SLUG = 'consentRecord';
 
 	/**
-	 * Default BlastDelivery schema slug — used by withdrawal to skip
-	 * queued rows. Wired through to BlastService in member 04.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
-
-	/**
-	 * Delivery statuses that should be transitioned to
-	 * "unsubscribed-before-send" on a withdrawal — the queue is still
-	 * upstream of the provider, so the message has not left the system.
-	 *
-	 * @var array<int, string>
-	 */
-	private const QUEUED_DELIVERY_STATUSES = ['queued'];
-
-	/**
-	 * The withdrawal-side delivery status applied by
-	 * `recordConsentWithdrawal()` to queued rows.
-	 */
-	private const STATUS_UNSUBSCRIBED_BEFORE_SEND = 'unsubscribed-before-send';
-
-	/**
-	 * The token every compliant email body must embed (the renderer
-	 * substitutes the unsubscribe URL on send).
-	 */
-	private const UNSUBSCRIBE_TOKEN = '{{'.'unsubscribe_link}}';
-
-	/**
 	 * Lawful-basis values that DO satisfy marketing consent gating.
 	 *
 	 * "imported" is intentionally NOT on this list — ADR-005 fail-safe
