@@ -34,6 +34,7 @@ use Throwable;
  * The status a caller gets when asking for a client's history.
  *
  * @covers \OCA\Pipelinq\Service\Support\ClientHistoryAccess
+ * @uses   \OCA\Pipelinq\Service\RegisterSchema
  */
 class ClientHistoryAccessTest extends TestCase {
 

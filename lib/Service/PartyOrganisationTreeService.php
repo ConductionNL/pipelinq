@@ -50,6 +50,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyOrganisationTreeServiceInterface;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCA\Pipelinq\Util\PartyObjectRead;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -62,6 +63,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class PartyOrganisationTreeService implements PartyOrganisationTreeServiceInterface {
+	use ResolvesRegister;
 	use JsonSerializableToArray;
 	use PartyObjectRead;
 
@@ -389,7 +391,7 @@ class PartyOrganisationTreeService implements PartyOrganisationTreeServiceInterf
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-organisations-shall-nest-as-a-guarded-tree-carrying-their-own-fields-req-pfi-005
 	 */
 	public function descendantsOf(string $path): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '' || trim($path, self::PATH_SEPARATOR) === '') {
 			return [];
@@ -480,7 +482,7 @@ class PartyOrganisationTreeService implements PartyOrganisationTreeServiceInterf
 				object: $object,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(
-							register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+							register: $this->resolvedRegisterId(),
 							schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '')
 						),
 					uuid: $uuid

@@ -11,6 +11,7 @@ pipelinq SHALL NOT store marketing articles. Where pipelinq needs an article (an
 
 #### Scenario: A template renders a portaliq article
 @e2e exclude covered by tests/Unit/Service/ArticleServiceTest.php::testArticlesAreReadFromPortaliqInTheNamedOrder and ::testHtmlBlockRendersTitleSummaryAndHero and tests/Unit/Controller/TemplateControllerPreviewTest.php::testPreviewExpandsBothBodies (phpunit): the template's articles are read from portaliq's article schema in the order named, the `{{articles}}` marker is replaced by each article's title and summary in the HTML and text bodies, and the preview answer carries both expanded bodies with the articles' titles and summaries. The preview screen itself is not driven.
+@e2e exclude covered by ArticleServiceTest::testHtmlBlockRendersTitleSummaryAndHero and ::testTextBlockRendersTitleAndSummary (phpunit): the article block of a template shows the title and summary in both bodies where the `{{articles}}` marker stood; and by TemplateControllerPreviewTest::testPreviewExpandsBothBodies (phpunit): the preview of a template loads the template's `articleIds`, expands both bodies with them and returns each article's title and summary. The preview test replaces the marker expansion with a stub, so only the two tests together prove the scenario end to end; no test previews a real article through the blast wizard
 
 - **GIVEN** a published article in portaliq, and a campaign template whose `articleIds` names it and whose body carries `{{articles}}`
 - **WHEN** a marketer previews a blast built on that template

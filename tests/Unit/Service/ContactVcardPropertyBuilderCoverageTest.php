@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\ContactVcardPropertyBuilder
  * @uses   \OCA\Pipelinq\Util\ResultToArray
  * @uses   \OCA\Pipelinq\Util\InjectedObjectService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ContactVcardPropertyBuilderCoverageTest extends TestCase {
 

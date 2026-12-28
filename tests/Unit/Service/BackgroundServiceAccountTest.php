@@ -20,6 +20,7 @@ use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
 use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The real account class over a fake Nextcloud.
@@ -130,9 +131,8 @@ class BackgroundServiceAccountTest extends TestCase {
 	 * @param string $reason The reason expected in the log and the status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusable
 	 */
+	#[DataProvider('unusable')]
 	public function testAnUnusableAccountRefusesAndSaysSoInTheLog(callable $arrange, string $reason): void {
 		$world = new FakeBackgroundAccount($this);
 		$arrange($world);

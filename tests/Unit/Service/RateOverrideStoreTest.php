@@ -23,6 +23,7 @@ use OCA\Pipelinq\Service\RateOverrideStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Overrides keep a positive rate per currency, with its reason and the day it was set.
@@ -93,9 +94,8 @@ class RateOverrideStoreTest extends TestCase {
 	 * @param string $message The expected refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidOverrideProvider
 	 */
+	#[DataProvider('invalidOverrideProvider')]
 	public function testAnInvalidSavedOverrideIsRefused(array $input, string $message): void {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
