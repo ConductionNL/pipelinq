@@ -370,7 +370,7 @@ class BrpCacheServiceTest extends TestCase {
 	}//end testConfiguredTtlFallsBackToADay()
 
 	/**
-	 * Erase deletes each identified row of the BSN and skips rows without an id.
+	 * Erase permanently deletes each identified row of the BSN and skips rows without an id.
 	 *
 	 * @return void
 	 */
@@ -394,13 +394,13 @@ class BrpCacheServiceTest extends TestCase {
 		$deleted = [];
 		$this->objectService->expects(self::exactly(2))->method('deleteObject')->willReturnCallback(
 			function (ObjectDeletion $deletion) use (&$deleted) {
-				$deleted[] = [$deletion->uuid, $deletion->target->register, $deletion->target->schema];
+				$deleted[] = [$deletion->uuid, $deletion->target->register, $deletion->target->schema, $deletion->permanent];
 				return true;
 			}
 		);
 
 		self::assertSame(2, $this->service()->erase(self::BSN));
-		self::assertSame([['self-id', 'pipelinq', 'brpPersoon'], ['plain-id', 'pipelinq', 'brpPersoon']], $deleted);
+		self::assertSame([['self-id', 'pipelinq', 'brpPersoon', true], ['plain-id', 'pipelinq', 'brpPersoon', true]], $deleted);
 	}//end testEraseDeletesEveryIdentifiedRowOfTheBsn()
 
 	/**

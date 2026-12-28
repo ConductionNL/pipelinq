@@ -148,8 +148,13 @@ trait BsnHashRows {
 			return 0;
 		}
 
+		// Permanent: a tombstone keeps the row's personal data, which an AVG art. 17 erasure must remove.
 		$deleted = $this->getObjectService()->deleteObject(
-			new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $target[0], schema: $target[1]))
+			new ObjectDeletion(
+				uuid: $uuid,
+				target: new ObjectFindTarget(register: $target[0], schema: $target[1]),
+				permanent: true
+			)
 		);
 		if ($deleted === false) {
 			// A refused delete must stop the erasure, or the audit trail is pseudonymised while the row stays.
