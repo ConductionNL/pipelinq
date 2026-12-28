@@ -73,7 +73,10 @@ final class SurveyResponseWriteTest extends TestCase {
 		return new class($appConfig, $objectService, ($logger ?? $this->createMock(LoggerInterface::class))) {
 			use SurveyResponseWrite;
 
+			public object $registerResolver;
+
 			public function __construct(public object $appConfig, public object $objectService, public LoggerInterface $logger) {
+				$this->registerResolver = new ConfigRegisterResolver(appConfig: $appConfig);
 			}
 
 			public function write(array $response): string {
