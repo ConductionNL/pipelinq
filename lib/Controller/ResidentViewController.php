@@ -2,11 +2,10 @@
 /**
  * Pipelinq ResidentViewController.
  *
- * What the resident will read of a ticket, for the preview on TicketDetail
- * (portal-resident-view-preview). The panels are built by the portal's own
- * code: the bespoke resident portal through PortalRequestService, the
- * organisation portal (portaliq) through pipelinq's PortalContributionProvider.
- * So the preview changes the moment the portal changes.
+ * What the client will read of a ticket in portaliq, for the preview on
+ * TicketDetail (portal-resident-view-preview). The panel is built by the
+ * portal's own code, pipelinq's PortalContributionProvider, so the preview
+ * changes the moment the portal changes.
  *
  * @category Controller
  * @package  OCA\Pipelinq\Controller
@@ -29,8 +28,6 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
@@ -49,22 +46,6 @@ class ResidentViewController extends Controller {
 	use \OCA\Pipelinq\Service\Support\ResidentTicketLookup;
 
 	/**
-	 * Ticket fields the bespoke portal reads (see PortalRequestService::presentDetail()).
-	 * `assignee` is added when the portal shows the handler's name.
-	 */
-	private const BESPOKE_FIELDS = [
-		'caseReference',
-		'reference',
-		'title',
-		'category',
-		'status',
-		'occurredAt',
-		'description',
-		'customerMessage',
-		'portalReplies',
-	];
-
-	/**
 	 * Keys that identify a ticket rather than say something about it.
 	 */
 	private const IDENTIFIERS = ['@self', 'id', 'uuid', 'ticketType'];
@@ -74,17 +55,13 @@ class ResidentViewController extends Controller {
 	 *
 	 * @param IRequest                   $request  The request.
 	 * @param TicketServiceInterface              $tickets  Register and schema of the ticket supertype, and OpenRegister.
-	 * @param PortalRequestServiceInterface       $requests The resident portal's request presenter.
 	 * @param PortalContributionInterface $portal   pipelinq's contribution to portaliq.
-	 * @param PortalTenantServiceInterface        $tenants  The portal tenant settings.
 	 * @param IAppManager                $apps     Whether portaliq is installed.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly TicketServiceInterface $tickets,
-		private readonly PortalRequestServiceInterface $requests,
 		private readonly PortalContributionInterface $portal,
-		private readonly PortalTenantServiceInterface $tenants,
 		private readonly IAppManager $apps,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -99,7 +76,7 @@ class ResidentViewController extends Controller {
 	 *
 	 * @param string $id The ticket id.
 	 *
-	 * @return JSONResponse `{bespoke, portaliq, internalFields}`, or 404.
+	 * @return JSONResponse `{portaliq, internalFields}`, or 404.
 	 *
 	 * @spec openspec/specs/resident-view-preview/spec.md#requirement-the-preview-respects-the-handlers-own-rights-req-rvp-003
 	 *
@@ -117,45 +94,21 @@ class ResidentViewController extends Controller {
 			return new JSONResponse(['error' => 'Ticket not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$data   = $ticket->getObject();
-		$expose = ($this->tenants->getConfig(PortalTenantServiceInterface::DEFAULT_TENANT)['exposeAssigneeName'] ?? false) === true;
-
-		$bespoke = $this->requests->previewDetail(ticket: $data, exposeAssigneeName: $expose);
-		$shown   = $this->bespokeShown(bespoke: $bespoke, expose: $expose);
+		$data  = $ticket->getObject();
+		$shown = [];
 
 		$portaliq = $this->portaliqPanel(ticket: $data);
 		if ($portaliq !== null) {
-			$shown = array_merge($shown, array_keys($portaliq['fields']));
+			$shown = array_keys($portaliq['fields']);
 		}
 
 		return new JSONResponse(
 			[
-				'bespoke'        => $bespoke,
 				'portaliq'       => $portaliq,
 				'internalFields' => $this->internalFields(ticket: $data, shown: $shown),
 			]
 		);
 	}//end show()
-
-	/**
-	 * The fields the bespoke panel shows.
-	 *
-	 * @param mixed $bespoke The bespoke preview, null when there is none.
-	 * @param bool  $expose  Whether the assignee name is exposed.
-	 *
-	 * @return array<int, string>
-	 */
-	private function bespokeShown(mixed $bespoke, bool $expose): array {
-		$shown = [];
-		if ($bespoke !== null) {
-			$shown = self::BESPOKE_FIELDS;
-			if ($expose === true) {
-				$shown[] = 'assignee';
-			}
-		}
-
-		return $shown;
-	}//end bespokeShown()
 
 	/**
 	 * What an organisation's contact reads of the ticket in portaliq.
