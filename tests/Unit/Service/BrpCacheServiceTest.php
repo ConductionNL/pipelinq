@@ -430,4 +430,19 @@ class BrpCacheServiceTest extends TestCase {
 
 		$this->service()->erase(self::BSN);
 	}//end testEraseLetsAFailedDeleteReachTheCaller()
+
+	/**
+	 * A delete the object service refuses (false) stops the erasure like a thrown one.
+	 *
+	 * @return void
+	 */
+	public function testEraseStopsWhenADeleteIsRefused(): void {
+		$this->objectService->method('findAll')->willReturn([['id' => 'a'], ['id' => 'b']]);
+		$this->objectService->expects(self::once())->method('deleteObject')->willReturn(false);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('could not be deleted');
+
+		$this->service()->erase(self::BSN);
+	}//end testEraseStopsWhenADeleteIsRefused()
 }//end class
