@@ -28,6 +28,7 @@ text, the channels they fit and an optional language. A Saved replies page
 SHALL let a user with CRM access add, edit and switch off a saved reply.
 
 #### Scenario: A team lead adds a saved reply
+@e2e exclude partly covered by tests/Unit/Settings/SavedReplySchemaTest.php::testTheOpeningHoursReplyValidates and ::testTheRegisterCarriesSavedReplies (phpunit): the "Opening hours" reply with the channels SMS and email validates against the savedReply schema, whose channels are the four known ones. Adding it on the Saved replies page and seeing it in the list are not driven.
 
 - GIVEN a team lead on the Saved replies page
 - WHEN they add "Opening hours" with a text and the channels SMS and email
@@ -43,6 +44,7 @@ filled in, and SHALL NOT send anything. A placeholder without a value SHALL
 stay in the text as written.
 
 #### Scenario: An agent answers an SMS with a saved reply
+@e2e exclude covered by tests/vitest/savedReplyPicker.spec.js 'emits the text with the host values and the agent filled in' (vitest: "Opening hours" for SMS comes out as "Dear Jan de Vries, we are open until five.") and 'fills the message from a picked reply on SMS and sends nothing' (vitest: the Send message dialog's message field holds that text and no sent event is emitted until Send is pressed). The Email and ticket composers are not driven.
 
 - GIVEN a saved reply "Opening hours" for SMS with the text "Dear {{contact.name}}, we are open until five."
 - WHEN an agent opens Send message for contact Jan de Vries, picks SMS and picks "Opening hours"
@@ -50,6 +52,7 @@ stay in the text as written.
 - AND nothing is sent until the agent presses Send
 
 #### Scenario: A reply for email only is not offered on WhatsApp
+@e2e exclude covered by tests/vitest/savedReplyPicker.spec.js 'does not offer an email-only reply on WhatsApp' (vitest): the replies offered for WhatsApp do not include the email-only one. On an open WhatsApp session the dialog showing the picker is not driven.
 
 - GIVEN a saved reply whose channels are email only
 - WHEN an agent opens Send message on WhatsApp inside the session window

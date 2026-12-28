@@ -33,6 +33,7 @@ use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\InvoiceSequenceService;
 use OCA\Pipelinq\Service\ReceiptDeliveryService;
 use OCA\Pipelinq\Service\ReceiptService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -147,6 +148,7 @@ class ReceiptScenarioTest extends TestCase {
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
 	}//end delivery()
 
@@ -239,6 +241,35 @@ class ReceiptScenarioTest extends TestCase {
 		$this->assertStringNotContainsString(needle: 'Invoice date', haystack: $text);
 		$this->assertMatchesRegularExpression(pattern: '/^Total +€75,00$/m', string: $text);
 	}//end testASaleBelowTheThresholdIsASimpleReceipt()
+
+	/**
+	 * A line item whose description is longer than the room beside its amount wraps within
+	 * the template's layout width, as text and as an ESC/POS stream.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-receipt-engine/spec.md#requirement-req-pre-006-escpos-printer-protocol-support-mvp
+	 */
+	public function testALongDescriptionWrapsWithinTheLayoutWidth(): void {
+		$sale = $this->sale(total: 75.0, tax: 13.02);
+		$sale['lines'] = [[
+			'description' => 'Handgemaakte zuurdesembrood met zaden en noten uit eigen oven',
+			'quantity' => 2,
+			'lineTotal' => 75.0,
+		]];
+		$template = ['isInvoiceMode' => false, 'layoutWidth' => 42];
+
+		$text   = $this->renderer()->renderText(transaction: $sale, template: $template);
+		$escPos = $this->renderer()->renderEscPos(transaction: $sale, template: $template);
+
+		foreach (explode("\n", $text) as $line) {
+			$this->assertLessThanOrEqual(expected: 42, actual: mb_strlen($line));
+		}
+
+		$this->assertMatchesRegularExpression(pattern: '/^Handgemaakte zuurdesembrood met +75,00$/m', string: $text);
+		$this->assertStringContainsString(needle: "zaden en noten uit eigen oven x2\n", haystack: $text);
+		$this->assertStringContainsString(needle: "zaden en noten uit eigen oven x2\n", haystack: $escPos);
+	}//end testALongDescriptionWrapsWithinTheLayoutWidth()
 
 	/**
 	 * A sale of EUR 125 renders an 80-column invoice with the per-rate BTW

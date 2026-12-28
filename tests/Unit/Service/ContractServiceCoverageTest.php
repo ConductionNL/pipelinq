@@ -41,6 +41,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\ContractService
  * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ContractServiceCoverageTest extends TestCase {
 	/**

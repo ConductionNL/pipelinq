@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RedemptionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -164,7 +165,7 @@ class RedemptionServiceTest extends TestCase {
 			return true;
 		});
 
-		return new RedemptionService(appConfig: $config, accountService: $accounts, ledgerService: $ledger, logger: $this->createMock(LoggerInterface::class), objectService: $objects);
+		return new RedemptionService(appConfig: $config, accountService: $accounts, ledgerService: $ledger, logger: $this->createMock(LoggerInterface::class), objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end service()
 
 	/**
@@ -351,7 +352,7 @@ class RedemptionServiceTest extends TestCase {
 		$accounts->method('getAccount')->willReturn(['currentBalance' => 100]);
 		$store = $this->createMock(ObjectServiceInterface::class);
 		$store->method('findAll')->with(['filters' => ['programmeId' => 'prog-1', 'register' => 'register-id', 'schema' => 'redemptionOption_schema-id'], 'limit' => 200])->willReturn($rows);
-		$options = new RedemptionService(appConfig: $config, accountService: $accounts, ledgerService: $this->createMock(PointsLedgerService::class), logger: $this->createMock(LoggerInterface::class), objectService: $store);
+		$options = new RedemptionService(appConfig: $config, accountService: $accounts, ledgerService: $this->createMock(PointsLedgerService::class), logger: $this->createMock(LoggerInterface::class), objectService: $store, registerResolver: new RegisterResolverService(appConfig: $config));
 
 		self::assertSame(['Koffie', 'Nu'], array_column($options->getValidRedemptionOptions(accountId: 'acc-1', programmeId: 'prog-1'), 'name'));
 	}//end testValidOptionsAreAffordableAndCurrent()

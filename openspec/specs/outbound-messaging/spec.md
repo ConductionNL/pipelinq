@@ -107,7 +107,6 @@ Business-initiated WhatsApp messages (template sends outside the 24h session win
 
 #### Scenario: Opt-out always wins
 
-@e2e exclude covered by ConsentServiceTest::testCanSendIsFalseForOptedOut and ::testCanSendIsPerChannel (phpunit) and SmsAdapterTest::testSendRefusedWhenConsentMissing (phpunit): a contact whose latest sms record is opted-out gets canSend false on sms and true on whatsapp, and the SMS adapter answers consentMissing without creating a provider. The composer and the SLA escalation both send through that adapter; neither route is driven end to end here.
 - **GIVEN** a contact with a latest `opted-out` SMS record
 - **WHEN** any SMS send is attempted (composer or SLA escalation)
 - **THEN** the send MUST be refused with the `consent-missing`/blocked outcome

@@ -46,7 +46,7 @@ trait BerichtenboxShred {
 	 */
 	private function shredSchema(string $schemaKey, string $bsnHash, string $shredBlob): int {
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver()->resolve();
 		if ($schemaId === '' || $registerId === '') {
 			return 0;
 		}

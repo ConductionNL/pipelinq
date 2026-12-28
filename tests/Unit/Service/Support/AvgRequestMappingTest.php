@@ -1,23 +1,19 @@
 <?php
 
 /**
- * Unit tests for the legacy avgVerzoek to data-subject-request mapping.
+ * Unit tests for the AvgRequestMapping trait: an avgVerzoek mapped to a data subject request.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/pipelinq
  *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @spec exclude Mapping helper of the AVG migration, the migration's own spec carries the scenarios.
  *
- * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- *
- * @link https://github.com/ConductionNL/pipelinq
+ * SPDX-License-Identifier: EUPL-1.2
  */
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
-// phpcs:disable PSR1.Classes.ClassDeclaration.MultipleClasses -- the host class carries the trait's lookup tables.
 
 declare(strict_types=1);
 
@@ -27,206 +23,202 @@ use OCA\Pipelinq\Service\Support\AvgRequestMapping;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Host for the trait: it carries the lookup tables the trait reads through self::.
+ * The old avgVerzoek becomes a data subject request with its evidence, redactions and denial ground.
  */
-final class AvgRequestMappingHost {
-	use AvgRequestMapping;
-
-	private const ARTICLE_TYPE = ['art-15-inzage' => 'access', 'art-17-wissing' => 'erasure', 'geen-avg' => 'access'];
-
-	private const STATUS_MAP = ['ingediend' => 'received', 'bewijs-verzamelen' => 'evidence-collection'];
-
-	private const OUTCOME_TERMINAL_STATUS = ['toegekend' => 'fulfilled', 'geweigerd' => 'refused'];
-
-	private const DENIAL_GROUND = ['art-23-lid-1-sub-g' => 'professional-secrecy'];
+class AvgRequestMappingTest extends TestCase {
 
 	/**
-	 * Run the mapping.
+	 * A host of the trait with the constant maps the trait expects.
 	 *
-	 * @param array $request    The legacy request.
-	 * @param array $satellites The satellite records.
-	 *
-	 * @return array
+	 * @return object The host, exposing the trait's methods publicly.
 	 */
-	public function run(array $request, array $satellites=[]): array {
-		return $this->mapRequest(request: $request, satellites: $satellites);
-	}//end run()
-}//end class
+	private function host(): object {
+		return new class () {
+			use AvgRequestMapping;
 
-/**
- * Each mapping decision of a legacy request, run against a request and its satellites.
- *
- * @covers \OCA\Pipelinq\Service\Support\AvgRequestMapping
- */
-final class AvgRequestMappingTest extends TestCase {
+			private const ARTICLE_TYPE = ['art-15-inzage' => 'access', 'art-17-wissing' => 'erasure'];
+			private const STATUS_MAP = ['ingediend' => 'received', 'in-progress' => 'in-progress', 'gearchiveerd' => 'closed'];
+			private const OUTCOME_TERMINAL_STATUS = ['toegekend' => 'fulfilled', 'geweigerd' => 'refused'];
+			private const DENIAL_GROUND = ['art-23-lid-1-sub-f' => 'legal-exemption'];
+
+			/**
+			 * Call a method of the trait.
+			 *
+			 * @param string $method  The method.
+			 * @param mixed  ...$args Its arguments.
+			 *
+			 * @return mixed
+			 */
+			public function call(string $method, mixed ...$args): mixed {
+				return $this->$method(...$args);
+			}
+
+			/**
+			 * Call a method that takes the case by reference.
+			 *
+			 * @param string $method  The method.
+			 * @param array  $case    The case, changed in place.
+			 * @param array  $request The request.
+			 *
+			 * @return array The case after the call.
+			 */
+			public function callOnCase(string $method, array $case, array $request): array {
+				$this->$method($case, $request);
+				return $case;
+			}
+		};
+	}
 
 	/**
-	 * Map a request with the host.
-	 *
-	 * @param array $request    The request.
-	 * @param array $satellites The satellites.
-	 *
-	 * @return array
-	 */
-	private function map(array $request, array $satellites=[]): array {
-		return (new AvgRequestMappingHost())->run($request, $satellites);
-	}//end map()
-
-	/**
-	 * The subject is the contact when there is one, else the BSN, else the name, else unknown.
+	 * A completed request takes its terminal status from the outcome, a no-GDPR request is closed.
 	 *
 	 * @return void
 	 */
-	public function testTheSubjectFallsBackFromContactToBsnToNameToUnknown(): void {
-		$base = ['artikel' => 'art-15-inzage'];
+	public function testMapStatus(): void {
+		$host = $this->host();
 
-		$contact = $this->map($base + ['verzoekerContact' => 'c-1', 'verzoekerBsn' => '123']);
-		$this->assertSame('c-1', $contact['subjectId']);
-		$this->assertSame('contact', $contact['subjectType']);
-
-		$bsn = $this->map($base + ['verzoekerBsn' => '123', 'verzoekerNaam' => 'Jan']);
-		$this->assertSame('123', $bsn['subjectId']);
-		$this->assertSame('natural-person', $bsn['subjectType']);
-
-		$this->assertSame('Jan', $this->map($base + ['verzoekerNaam' => 'Jan'])['subjectId']);
-		$this->assertSame('unknown', $this->map($base)['subjectId']);
-	}//end testTheSubjectFallsBackFromContactToBsnToNameToUnknown()
+		$this->assertSame('received', $host->call('mapStatus', ['status' => 'ingediend']));
+		$this->assertSame('received', $host->call('mapStatus', ['status' => 'unknown']));
+		$this->assertSame('fulfilled', $host->call('mapStatus', ['status' => 'completed', 'outcome' => 'toegekend']));
+		$this->assertSame('closed', $host->call('mapStatus', ['status' => 'completed', 'outcome' => 'other']));
+		$this->assertSame('closed', $host->call('mapStatus', ['status' => 'ingediend', 'artikel' => 'geen-avg']));
+	}
 
 	/**
-	 * The article decides the type, and the case is always filed for the Netherlands.
+	 * The subject is the contact when linked, otherwise the BSN, the name or unknown.
 	 *
 	 * @return void
 	 */
-	public function testTheArticleDecidesTheRequestType(): void {
-		$erasure = $this->map(['artikel' => 'art-17-wissing', 'dpiaFlag' => true, 'behandelaar' => 'h1', 'ingediendOp' => '2026-01-02']);
-		$this->assertSame('erasure', $erasure['type']);
-		$this->assertSame('NL', $erasure['jurisdiction']);
-		$this->assertTrue($erasure['dpiaRequired']);
-		$this->assertSame('h1', $erasure['handler']);
-		$this->assertSame('2026-01-02', $erasure['receivedAt']);
-		$this->assertSame('access', $this->map(['artikel' => 'art-15-inzage'])['type']);
-		$this->assertFalse($this->map(['artikel' => 'art-15-inzage'])['dpiaRequired']);
-	}//end testTheArticleDecidesTheRequestType()
+	public function testSubjectIdentity(): void {
+		$host = $this->host();
+
+		$this->assertSame('C1', $host->call('subjectIdOf', ['verzoekerContact' => 'C1', 'verzoekerBsn' => '123']));
+		$this->assertSame('123', $host->call('subjectIdOf', ['verzoekerBsn' => '123', 'verzoekerNaam' => 'Jan']));
+		$this->assertSame('Jan', $host->call('subjectIdOf', ['verzoekerNaam' => 'Jan']));
+		$this->assertSame('unknown', $host->call('subjectIdOf', []));
+		$this->assertSame('contact', $host->call('subjectTypeOf', ['verzoekerContact' => 'C1']));
+		$this->assertSame('natural-person', $host->call('subjectTypeOf', []));
+	}
 
 	/**
-	 * A completed request takes the status of its outcome; not-GDPR requests and unknown statuses are handled.
+	 * A denial ground maps through the table, an unknown ground is not applicable, no refusal is null.
 	 *
 	 * @return void
 	 */
-	public function testTheStatusFollowsTheSourceStatusAndOutcome(): void {
-		$a = ['artikel' => 'art-15-inzage'];
+	public function testMapDenialGround(): void {
+		$host = $this->host();
 
-		$this->assertSame('evidence-collection', $this->map($a + ['status' => 'bewijs-verzamelen'])['status']);
-		$this->assertSame('received', $this->map($a + ['status' => 'nonsense'])['status']);
-		$this->assertSame('fulfilled', $this->map($a + ['status' => 'completed', 'outcome' => 'toegekend'])['status']);
-		$this->assertSame('refused', $this->map($a + ['status' => 'completed', 'outcome' => 'geweigerd'])['status']);
-		$this->assertSame('closed', $this->map($a + ['status' => 'completed', 'outcome' => 'unknown'])['status'], 'an unknown outcome closes');
-		$this->assertSame('closed', $this->map(['artikel' => 'geen-avg', 'status' => 'ingediend'])['status'], 'a not-GDPR request is closed');
-	}//end testTheStatusFollowsTheSourceStatusAndOutcome()
+		$this->assertNull($host->call('mapDenialGround', []));
+		$this->assertSame('legal-exemption', $host->call('mapDenialGround', ['grond' => 'art-23-lid-1-sub-f']));
+		$this->assertSame('not-applicable', $host->call('mapDenialGround', ['grond' => 'whatever']));
+	}
 
 	/**
-	 * The due date is copied, and an extension moves it by the extra days; a bad due date keeps the reason only.
+	 * A due date is extended by the extension days, and left alone without a reason or a parsable date.
 	 *
 	 * @return void
 	 */
-	public function testAnExtensionMovesTheDueDate(): void {
-		$a = ['artikel' => 'art-15-inzage'];
+	public function testApplyExtension(): void {
+		$host = $this->host();
 
-		$case = $this->map($a + ['wettelijkeTermijnVerloopt' => '2026-03-01T00:00:00+00:00', 'verlengdMet' => 60, 'verlengingsgrond' => 'complex']);
-		$this->assertSame('2026-03-01T00:00:00+00:00', $case['dueAt']);
-		$this->assertSame('complex', $case['extensionReason']);
-		$this->assertSame('2026-04-30T00:00:00+00:00', $case['extendedUntil']);
+		$request = ['wettelijkeTermijnVerloopt' => '2026-12-01T00:00:00+00:00', 'verlengdMet' => 30, 'verlengingsgrond' => 'complex'];
+		$case    = $host->callOnCase('applyExtension', [], $request);
+		$this->assertSame('complex', ($case['extensionReason'] ?? null));
+		$this->assertSame('2026-12-31T00:00:00+00:00', ($case['extendedUntil'] ?? null));
 
-		$bad = $this->map($a + ['wettelijkeTermijnVerloopt' => 'not a date', 'verlengdMet' => 30, 'verlengingsgrond' => 'x']);
-		$this->assertSame('x', $bad['extensionReason']);
+		$this->assertSame([], $host->callOnCase('applyExtension', [], ['verlengdMet' => 0]));
+
+		$bad = $host->callOnCase('applyExtension', [], ['wettelijkeTermijnVerloopt' => 'not a date', 'verlengdMet' => 5]);
 		$this->assertArrayNotHasKey('extendedUntil', $bad);
-
-		$none = $this->map($a + ['wettelijkeTermijnVerloopt' => '2026-03-01', 'verlengdMet' => 0, 'verlengingsgrond' => 'x']);
-		$this->assertArrayNotHasKey('extensionReason', $none);
-		$this->assertArrayNotHasKey('extendedUntil', $none);
-
-		$this->assertArrayNotHasKey('dueAt', $this->map($a));
-	}//end testAnExtensionMovesTheDueDate()
+	}
 
 	/**
-	 * Closing date, outcome and retention are copied only when filled in.
+	 * Evidence and redactions are mapped field by field, with a hash derived from the id when absent.
 	 *
 	 * @return void
 	 */
-	public function testOptionalFieldsAreCopiedOnlyWhenFilled(): void {
-		$case = $this->map(['artikel' => 'art-15-inzage', 'afgerondOp' => '2026-02-01', 'outcome' => 'toegekend', 'retentionTo' => '']);
-		$this->assertSame('2026-02-01', $case['closedAt']);
-		$this->assertSame('toegekend', $case['outcome']);
-		$this->assertArrayNotHasKey('retainUntil', $case);
-	}//end testOptionalFieldsAreCopiedOnlyWhenFilled()
+	public function testMapEvidenceAndRedactions(): void {
+		$host = $this->host();
+
+		$evidence = $host->call('mapEvidence', [['id' => 'e1'], 'junk', ['bronApp' => 'x', 'contentHash' => 'sha256:abc']]);
+		$this->assertCount(2, $evidence);
+		$this->assertSame('pipelinq-crm', $evidence[0]['sourceId']);
+		$this->assertSame('sha256:'.hash('sha256', 'e1'), $evidence[0]['contentHash']);
+		$this->assertSame(['sourceId' => 'x', 'contentHash' => 'sha256:abc', 'status' => 'collected'], $evidence[1]);
+
+		$redactions = $host->call('mapRedactions', [['veldpad' => 'a.b', 'voorWaarde' => 'v', 'naWaarde' => 'n', 'grond' => 'g'], 'junk']);
+		$this->assertSame([['field' => 'a.b', 'before' => 'v', 'after' => 'n', 'ground' => 'g']], $redactions);
+	}
 
 	/**
-	 * A refusal maps its ground (unknown ground becomes not-applicable); no refusal gives no ground.
+	 * Redactions are collected from the satellites of every evidence item that has an id.
 	 *
 	 * @return void
 	 */
-	public function testTheDenialGroundComesFromTheRefusal(): void {
-		$a = ['id' => 'r1', 'artikel' => 'art-15-inzage'];
+	public function testRedactionsOf(): void {
+		$host = $this->host();
 
-		$known = $this->map($a, ['weigering' => ['r1' => ['grond' => 'art-23-lid-1-sub-g', 'weigering' => 'Nee']]]);
-		$this->assertSame('professional-secrecy', $known['denialGround']);
+		$satellites = ['redactie' => ['e1' => [['a' => 1]], 'e2' => [['b' => 2], ['c' => 3]]]];
+		$result     = $host->call('redactionsOf', [['id' => 'e1'], ['uuid' => 'e2'], []], $satellites);
 
-		$unknown = $this->map($a, ['weigering' => ['r1' => ['grond' => 'other']]]);
-		$this->assertSame('not-applicable', $unknown['denialGround']);
-
-		$this->assertArrayNotHasKey('denialGround', $this->map($a));
-	}//end testTheDenialGroundComesFromTheRefusal()
+		$this->assertSame([['a' => 1], ['b' => 2], ['c' => 3]], $result);
+	}
 
 	/**
-	 * Evidence and redactions are gathered per request; evidence gets a hash when it has none.
+	 * Optional fields are copied only when filled, empty collections are not added.
 	 *
 	 * @return void
 	 */
-	public function testEvidenceAndRedactionsAreGatheredForTheRequest(): void {
-		$satellites = [
-			'bewijs' => ['r1' => [['id' => 'e1', 'bronApp' => 'zaken'], ['uuid' => 'e2', 'contentHash' => 'sha256:abc'], ['id' => '']]],
-			'redactie' => [
-				'e1' => [['veldpad' => 'name', 'voorWaarde' => 'Jan', 'naWaarde' => '***', 'grond' => 'third-party']],
-				'other' => [['veldpad' => 'leak']],
-			],
+	public function testOptionalFieldsAndCollections(): void {
+		$host = $this->host();
+
+		$case = $host->call('copyOptionalFields', [], ['afgerondOp' => '2026-01-01', 'outcome' => '', 'retentionTo' => '2030-01-01']);
+		$this->assertSame(['closedAt' => '2026-01-01', 'retainUntil' => '2030-01-01'], $case);
+		$this->assertSame([], $host->call('applyCollection', [], 'evidence', []));
+		$this->assertSame(['evidence' => [1]], $host->call('applyCollection', [], 'evidence', [1]));
+		$this->assertSame(['denialGround' => 'legal-exemption'], $host->call('applyGround', [], ['grond' => 'art-23-lid-1-sub-f']));
+		$this->assertSame([], $host->call('applyGround', [], []));
+	}
+
+	/**
+	 * The whole request maps to a case with type, status, subject, due date, notes and satellites.
+	 *
+	 * @return void
+	 */
+	public function testMapRequest(): void {
+		$host    = $this->host();
+		$request = [
+			'id' => 'R1',
+			'artikel' => 'art-15-inzage',
+			'status' => 'in-progress',
+			'verzoekerContact' => 'C1',
+			'ingediendOp' => '2026-11-01',
+			'behandelaar' => 'alice',
+			'dpiaFlag' => true,
+			'wettelijkeTermijnVerloopt' => '2026-12-01',
+			'kenmerk' => 'K-1',
+		];
+		$sat     = [
+			'bewijs' => ['R1' => [['id' => 'e1']]],
+			'weigering' => ['R1' => ['grond' => 'art-23-lid-1-sub-f', 'weigering' => 'No']],
+			'redactie' => ['e1' => [['veldpad' => 'p']]],
 		];
 
-		$case = $this->map(['id' => 'r1', 'artikel' => 'art-15-inzage'], $satellites);
+		$case = $host->call('mapRequest', $request, $sat);
 
-		$this->assertCount(3, $case['evidence']);
-		$this->assertSame('zaken', $case['evidence'][0]['sourceId']);
-		$this->assertSame('sha256:'.hash('sha256', 'e1'), $case['evidence'][0]['contentHash']);
-		$this->assertSame('pipelinq-crm', $case['evidence'][1]['sourceId']);
-		$this->assertSame('sha256:abc', $case['evidence'][1]['contentHash']);
-		$this->assertSame('collected', $case['evidence'][0]['status']);
-		$this->assertSame([['field' => 'name', 'before' => 'Jan', 'after' => '***', 'ground' => 'third-party']], $case['redactions']);
-
-		$empty = $this->map(['id' => 'r2', 'artikel' => 'art-15-inzage'], $satellites);
-		$this->assertArrayNotHasKey('evidence', $empty);
-		$this->assertArrayNotHasKey('redactions', $empty);
-	}//end testEvidenceAndRedactionsAreGatheredForTheRequest()
-
-	/**
-	 * The notes keep the source id and kenmerk, drop what is null, and add the refusal text when there is one.
-	 *
-	 * @return void
-	 */
-	public function testTheNotesRecordWhereTheCaseCameFrom(): void {
-		$request = ['id' => 'r1', 'artikel' => 'art-15-inzage', 'kenmerk' => 'K-9'];
-
-		$plain = json_decode($this->map($request)['notes'], true);
-		$this->assertSame('pipelinq/avgVerzoek', $plain['migratedFrom']);
-		$this->assertSame('r1', $plain['migratedFromId']);
-		$this->assertSame('K-9', $plain['kenmerk']);
-		$this->assertSame('art-15-inzage', $plain['oorspronkelijkArtikel']);
-		$this->assertArrayNotHasKey('scope', $plain);
-		$this->assertArrayNotHasKey('weigeringTekst', $plain);
-
-		$refused = json_decode(
-			$this->map($request, ['weigering' => ['r1' => ['grond' => 'x', 'weigering' => 'Nee', 'toelichtingAvg23' => 'Art 23']]])['notes'],
-			true
-		);
-		$this->assertSame('Nee', $refused['weigeringTekst']);
-		$this->assertSame('Art 23', $refused['weigeringToelichting']);
-	}//end testTheNotesRecordWhereTheCaseCameFrom()
-}//end class
+		$this->assertSame('access', $case['type']);
+		$this->assertSame('in-progress', $case['status']);
+		$this->assertSame('contact', $case['subjectType']);
+		$this->assertSame('NL', $case['jurisdiction']);
+		$this->assertTrue($case['dpiaRequired']);
+		$this->assertSame('2026-12-01', $case['dueAt']);
+		$this->assertSame('legal-exemption', $case['denialGround']);
+		$this->assertCount(1, $case['evidence']);
+		$this->assertSame('p', $case['redactions'][0]['field']);
+		$notes = json_decode($case['notes'], true);
+		$this->assertSame('R1', $notes['migratedFromId']);
+		$this->assertSame('K-1', $notes['kenmerk']);
+		$this->assertSame('No', $notes['weigeringTekst']);
+		$this->assertArrayNotHasKey('scope', $notes);
+	}
+}

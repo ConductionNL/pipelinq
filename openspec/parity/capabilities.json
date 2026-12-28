@@ -10906,9 +10906,9 @@
 					"openspec/changes/keyboard-accessible-click-toggles"
 				],
 				"requirement": [
-					"openspec/changes/platform-accessibility-statement/specs/accessibility-conformance :: The back office is checked for WCAG 2.1 AA on every nightly run (REQ-PAS-001)",
-					"openspec/changes/platform-accessibility-statement/specs/accessibility-conformance :: Each release carries a conformance report (REQ-PAS-002)",
-					"openspec/changes/platform-accessibility-statement/specs/accessibility-conformance :: A municipality gets a draft toegankelijkheidsverklaring (REQ-PAS-003)"
+					"openspec/specs/accessibility-conformance :: The back office is checked for WCAG 2.1 AA on every nightly run (REQ-PAS-001)",
+					"openspec/specs/accessibility-conformance :: Each release carries a conformance report (REQ-PAS-002)",
+					"openspec/specs/accessibility-conformance :: A municipality gets a draft toegankelijkheidsverklaring (REQ-PAS-003)"
 				]
 			},
 			"note": "no published accessibility statement and no audit evidence for the back office screens. Specified 2026-09-28 in openspec/changes/platform-accessibility-statement (OpenSpec pass).",
