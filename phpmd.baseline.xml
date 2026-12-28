@@ -22,10 +22,10 @@
   `abstract protected function run($argument)`, so a job that needs no argument
   still cannot drop the parameter.
 
-  WHAT REMAINS (30 findings, 27 entries) and why the file is still here:
+  WHAT REMAINS (29 findings, 26 entries) and why the file is still here:
 
-  * 6 x WeightedMethodCount (ExcessiveClassComplexity) — Application 66,
-    SemanticHandoffController 50, MigrateAvgVerzoekenToOrDsar 81,
+  * 5 x WeightedMethodCount (ExcessiveClassComplexity) — Application 66,
+    SemanticHandoffController 50,
     DemoSeedService 62, TimeBillingHandoffService 82, TrackingLinkService 79,
     against a threshold of 50. WMC is the SUM of every method's cyclomatic
     complexity, so it only falls when logic moves to another class — splitting a
@@ -57,7 +57,6 @@
   entry that a fix has retired.
 -->
 <phpmd-baseline>
-  <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/Repair/MigrateAvgVerzoekenToOrDsar.php"/>
   <!--
     Added 23 Dec 2026 (main green). The refactoring and performance promotions
     (#5531, #5530) reached main without CI and left two class-level findings,
