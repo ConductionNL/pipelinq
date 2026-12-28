@@ -80,7 +80,6 @@ use Throwable;
  * @covers \OCA\Pipelinq\Service\PointsLedgerService
  * @covers \OCA\Pipelinq\Service\PointsRuleEngine
  * @covers \OCA\Pipelinq\Service\Portal\MainRegisterReader
- * @covers \OCA\Pipelinq\Service\Portal\PortalCleanupService
  * @covers \OCA\Pipelinq\Service\Portal\PortalObjectRepository
  * @covers \OCA\Pipelinq\Service\Portal\PortalRequestService
  * @covers \OCA\Pipelinq\Service\PosBookkeepingService
@@ -181,7 +180,6 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Service\\PointsLedgerService', 'OCA\\Pipelinq\\Service\\PointsLedgerService', 'toArray'],
 		['OCA\\Pipelinq\\Service\\PointsRuleEngine', 'OCA\\Pipelinq\\Service\\PointsRuleEngine', 'toArray'],
 		['OCA\\Pipelinq\\Service\\Portal\\MainRegisterReader', 'OCA\\Pipelinq\\Service\\Portal\\MainRegisterReader', 'toArray'],
-		['OCA\\Pipelinq\\Service\\Portal\\PortalCleanupService', 'OCA\\Pipelinq\\Service\\Portal\\PortalCleanupService', 'idOf'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'idOf'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'toArray'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalRequestService', 'OCA\\Pipelinq\\Service\\Portal\\PortalRequestService', 'idOf'],

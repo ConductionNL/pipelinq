@@ -246,11 +246,6 @@
       <code><![CDATA[protected function run($argument): void {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/BackgroundJob/PortalCleanupJob.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function run(mixed $argument): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/BackgroundJob/PosRetryBackoffJob.php">
     <MissingOverrideAttribute>
       <code><![CDATA[protected function run(mixed $argument): void {]]></code>
@@ -373,12 +368,6 @@
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Command/EnquiryDrainCommand.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function configure(): void {]]></code>
-      <code><![CDATA[protected function execute(InputInterface $input, OutputInterface $output): int {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Command/PortalCleanupCommand.php">
     <MissingOverrideAttribute>
       <code><![CDATA[protected function configure(): void {]]></code>
       <code><![CDATA[protected function execute(InputInterface $input, OutputInterface $output): int {]]></code>
@@ -2305,11 +2294,6 @@
   <file src="lib/Service/Portal/PortalAuthService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function login(]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/Portal/PortalCleanupService.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function run(): int {]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/Portal/PortalContractService.php">

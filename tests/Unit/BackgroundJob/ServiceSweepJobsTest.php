@@ -25,7 +25,6 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\BackgroundJob\BudgetPeriodResetJob;
 use OCA\Pipelinq\BackgroundJob\CostReconciliationJob;
 use OCA\Pipelinq\BackgroundJob\CtiEventLogCleanupJob;
-use OCA\Pipelinq\BackgroundJob\PortalCleanupJob;
 use OCA\Pipelinq\BackgroundJob\ScheduledTaskJob;
 use OCA\Pipelinq\BackgroundJob\SearchConsoleImportJob;
 use OCA\Pipelinq\BackgroundJob\SocialMetricsPullJob;
@@ -35,7 +34,6 @@ use OCA\Pipelinq\Kernel\Contracts\TaskRecurrenceInterface;
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\CostReconciliationService;
 use OCA\Pipelinq\Service\CtiService;
-use OCA\Pipelinq\Service\Portal\PortalCleanupService;
 use OCA\Pipelinq\Service\ScheduledTaskService;
 use OCA\Pipelinq\Service\SearchConsole\SearchConsoleImportService;
 use OCA\Pipelinq\Service\SocialMetricsService;
@@ -55,7 +53,6 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\BackgroundJob\BudgetPeriodResetJob
  * @covers \OCA\Pipelinq\BackgroundJob\CostReconciliationJob
  * @covers \OCA\Pipelinq\BackgroundJob\CtiEventLogCleanupJob
- * @covers \OCA\Pipelinq\BackgroundJob\PortalCleanupJob
  * @covers \OCA\Pipelinq\BackgroundJob\ScheduledTaskJob
  * @covers \OCA\Pipelinq\BackgroundJob\SearchConsoleImportJob
  * @covers \OCA\Pipelinq\BackgroundJob\SocialMetricsPullJob
@@ -171,37 +168,6 @@ class ServiceSweepJobsTest extends TestCase {
 		$this->runJob(new CtiEventLogCleanupJob($this->createMock(ITimeFactory::class), $service, $this->logger()));
 		$this->assertSame([['error', 'CTI event log cleanup failed', ['exception' => 'locked']]], $this->logs);
 	}//end testCtiCleanupLogsTheDeletedCount()
-
-	/**
-	 * The portal cleanup logs only when it pseudonymised someone.
-	 *
-	 * @return void
-	 */
-	public function testPortalCleanupLogsOnlyAPositiveCount(): void {
-		$service = $this->createMock(PortalCleanupService::class);
-		$service->method('run')->willReturnOnConsecutiveCalls(0, 2);
-		$job = new PortalCleanupJob($this->createMock(ITimeFactory::class), $service, $this->logger());
-
-		$this->runJob($job);
-		$this->assertSame([], $this->logs);
-
-		$this->runJob($job);
-		$this->assertSame(86400, $job->getInterval());
-		$this->assertSame([['info', 'Pipelinq portal: pseudonymised 2 closed-account contacts', []]], $this->logs);
-	}//end testPortalCleanupLogsOnlyAPositiveCount()
-
-	/**
-	 * A failing portal cleanup is logged.
-	 *
-	 * @return void
-	 */
-	public function testPortalCleanupFailureIsLogged(): void {
-		$service = $this->createMock(PortalCleanupService::class);
-		$service->method('run')->willThrowException(new RuntimeException('no mapper'));
-		$this->runJob(new PortalCleanupJob($this->createMock(ITimeFactory::class), $service, $this->logger()));
-
-		$this->assertSame([['error', 'Pipelinq portal: cleanup job failed', ['exception' => 'no mapper']]], $this->logs);
-	}//end testPortalCleanupFailureIsLogged()
 
 	/**
 	 * The scheduled task job runs every five minutes, time-sensitive, and logs
