@@ -589,16 +589,14 @@ class MailTransportService {
 	 * @return mixed The raw stored object, or null.
 	 */
 	private function findTransport(string $id): mixed {
+		$options       = $this->rows->findOptions(register: $this->getRegisterSlug(), schema: $this->getMailTransportSchemaSlug());
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return null;
 		}
 
 		try {
-			return $objectService->find(
-				id: $id,
-				options: $this->rows->findOptions(register: $this->getRegisterSlug(), schema: $this->getMailTransportSchemaSlug())
-			);
+			return $objectService->find(id: $id, options: $options);
 		} catch (Throwable $e) {
 			$this->logger->info('MailTransportService.loadOne: not found', ['id' => $id, 'exception' => $e->getMessage()]);
 			return null;
