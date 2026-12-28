@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Service\Support;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Service\BsnValidationService;
+use Override;
 use SensitiveParameter;
 
 /**
@@ -68,11 +69,14 @@ trait BsnHashRows {
 	 *
 	 * @param string $rawBsn Raw BSN, hashed in-process only.
 	 *
-	 * @return int Number of rows deleted.
+	 * @return int Number of rows deleted; 0 when none exist.
+	 *
+	 * @throws \Throwable When the rows cannot be read or a delete fails; the caller must not treat that as nothing stored.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
-	private function eraseRowsForBsn(#[SensitiveParameter] string $rawBsn): int {
+	#[Override]
+	public function erase(#[SensitiveParameter] string $rawBsn): int {
 		[$register, $schema] = $this->config();
 		$erased = 0;
 		foreach (($this->rowsForBsn(rawBsn: $rawBsn) ?? []) as $row) {
@@ -88,7 +92,7 @@ trait BsnHashRows {
 		}
 
 		return $erased;
-	}//end eraseRowsForBsn()
+	}//end erase()
 
 	/**
 	 * The uuid of a stored row, or an empty string when it has none.

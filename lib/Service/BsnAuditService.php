@@ -36,6 +36,7 @@ use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SensitiveParameter;
@@ -233,7 +234,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
-	#[\Override]
+	#[Override]
 	public function pseudonymise(
 		#[SensitiveParameter]
 		string $rawBsn,
