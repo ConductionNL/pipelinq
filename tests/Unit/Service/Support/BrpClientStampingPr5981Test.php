@@ -65,6 +65,8 @@ class BrpClientStampingPr5981Test extends TestCase {
 
 			public object $logger;
 
+			public object $registerResolver;
+
 			private object $objectService;
 
 			/**
@@ -80,6 +82,14 @@ class BrpClientStampingPr5981Test extends TestCase {
 
 					public function getValueString(string $app, string $key, string $default = ''): string {
 						return ($this->config[$key] ?? $default);
+					}
+				};
+				$this->registerResolver = new class($config) {
+					public function __construct(private array $config) {
+					}
+
+					public function resolve(string $logicalName = 'default'): string {
+						return ($this->config['register'] ?? '');
 					}
 				};
 				$this->logger = new class($self) {
