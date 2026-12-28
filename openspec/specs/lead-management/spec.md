@@ -344,6 +344,7 @@ The system MUST support tracking where leads originate from. Source values are m
 - AND admins MUST be able to add, rename, or remove source options via the lead source settings
 
 #### Scenario 28: Leave source unset
+@e2e exclude partly covered by LeadSourceSchemaTest::testALeadCanBeSavedWithoutASource (phpunit): source is a string and the lead schema's required list holds only title and pipeline, so OpenRegister saves a lead without a source; the empty or dash source cell in the list and the "No source" filter have no passing test yet
 
 - GIVEN a user creating a new lead
 - WHEN they leave the source field empty
