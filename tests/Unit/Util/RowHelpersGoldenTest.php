@@ -82,7 +82,6 @@ use Throwable;
  * @covers \OCA\Pipelinq\Service\Portal\MainRegisterReader
  * @covers \OCA\Pipelinq\Service\Portal\PortalCleanupService
  * @covers \OCA\Pipelinq\Service\Portal\PortalObjectRepository
- * @covers \OCA\Pipelinq\Service\Portal\PortalRequestService
  * @covers \OCA\Pipelinq\Service\PosBookkeepingService
  * @covers \OCA\Pipelinq\Service\PosCustomerLinkService
  * @covers \OCA\Pipelinq\Service\PosPaymentService
@@ -184,7 +183,6 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Service\\Portal\\PortalCleanupService', 'OCA\\Pipelinq\\Service\\Portal\\PortalCleanupService', 'idOf'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'idOf'],
 		['OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'OCA\\Pipelinq\\Service\\Portal\\PortalObjectRepository', 'toArray'],
-		['OCA\\Pipelinq\\Service\\Portal\\PortalRequestService', 'OCA\\Pipelinq\\Service\\Portal\\PortalRequestService', 'idOf'],
 		['OCA\\Pipelinq\\Service\\PosBookkeepingService', 'OCA\\Pipelinq\\Service\\PosBookkeepingService', 'toArray'],
 		['OCA\\Pipelinq\\Service\\PosCustomerLinkService', 'OCA\\Pipelinq\\Service\\PosCustomerLinkService', 'toArray'],
 		['OCA\\Pipelinq\\Service\\PosPaymentService', 'OCA\\Pipelinq\\Service\\PosPaymentService', 'toArray'],

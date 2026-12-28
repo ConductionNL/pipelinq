@@ -180,7 +180,6 @@ use OCA\Pipelinq\Kernel\Contracts\PortalMfaServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalProfileServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalSessionManagerInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosBookkeepingServiceInterface;
@@ -346,7 +345,6 @@ use OCA\Pipelinq\Service\Portal\PortalMfaService;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalProfileService;
 use OCA\Pipelinq\Service\Portal\PortalRequestGuard;
-use OCA\Pipelinq\Service\Portal\PortalRequestService;
 use OCA\Pipelinq\Service\Portal\PortalSessionManager;
 use OCA\Pipelinq\Service\Portal\PortalTenantService;
 use OCA\Pipelinq\Service\Portal\PortalNewsNotice;
@@ -974,7 +972,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(PortalObjectRepositoryInterface::class, PortalObjectRepository::class);
 		$context->registerServiceAlias(PortalProfileServiceInterface::class, PortalProfileService::class);
 		$context->registerServiceAlias(PortalRequestGuardInterface::class, PortalRequestGuard::class);
-		$context->registerServiceAlias(PortalRequestServiceInterface::class, PortalRequestService::class);
 		$context->registerServiceAlias(PortalSessionManagerInterface::class, PortalSessionManager::class);
 		$context->registerServiceAlias(PortalTenantServiceInterface::class, PortalTenantService::class);
 	}//end registerPortalContracts()
