@@ -102,6 +102,7 @@ class BerichtenboxZaakStatusListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->isCaseUpdate(event: $event) === false) {
 			return;

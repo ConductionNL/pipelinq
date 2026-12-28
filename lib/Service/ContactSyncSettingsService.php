@@ -79,6 +79,7 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[\Override]
 	public function writesBack(string $userId): bool {
 		return $this->config->getUserValue(
 			userId: $userId,
@@ -98,6 +99,7 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[\Override]
 	public function saveWriteBack(string $userId, bool $writeBack): void {
 		$value = '0';
 		if ($writeBack === true) {
@@ -121,6 +123,7 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[\Override]
 	public function status(string $userId): array {
 		$addressBook = '';
 		if ($this->contactsManager->isEnabled() === true) {
@@ -145,6 +148,7 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[\Override]
 	public function run(string $userId, string $now): array {
 		$updated = 0;
 		$failed = [];

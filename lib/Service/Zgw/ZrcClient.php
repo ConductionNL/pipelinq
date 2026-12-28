@@ -194,6 +194,7 @@ class ZrcClient implements ZrcClientInterface {
 	 * @return array<string, mixed> Status body.
 	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
 	 */
+	#[\Override]
 	public function getStatus(array $endpoint, string $statusUrl): array {
 		$client = $this->requireClient(endpoint: $endpoint);
 		$response = $this->api->callComponent(

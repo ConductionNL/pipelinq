@@ -65,6 +65,7 @@ class DialLineReader implements DialLineReaderInterface {
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
 	 */
+	#[\Override]
 	public function forAgent(string $userId): array {
 		$off = ['enabled' => false, 'extension' => '', 'busy' => false];
 

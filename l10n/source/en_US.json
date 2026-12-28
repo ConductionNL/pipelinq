@@ -241,7 +241,6 @@
         "Invalid phone format": "Invalid phone format",
         "Invalid URL format": "Invalid URL format",
         "items total": "items total",
-        "Just now": "Just now",
         "just now": "just now",
         "Kanban view": "Kanban view",
         "Keywords": "Keywords",
@@ -548,7 +547,6 @@
         "Verschil": "Difference",
         "Binnen tolerantie": "Within tolerance",
         "Buiten tolerantie": "Outside tolerance",
-        "Add a note…": "Add a note…",
         "Enter channel name…": "Enter channel name…",
         "Enter name…": "Enter name…",
         "Enter source name…": "Enter source name…",
@@ -707,6 +705,7 @@
         "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.": "{email} gets an e-mail with a link to set a password, then signs in to the portal with this address.",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".",
         "Client since": "Client since",
-        "New customer ticket": "New customer ticket"
+        "New customer ticket": "New customer ticket",
+        "VOG screening: Wet justitiële gegevens art. 9": "VOG screening: Wet justitiële gegevens art. 9"
     }
 }

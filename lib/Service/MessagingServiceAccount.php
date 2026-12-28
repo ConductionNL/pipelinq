@@ -59,6 +59,7 @@ class MessagingServiceAccount extends ServiceAccount {
 	 * @return string The key.
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[\Override]
 	protected function configKey(): string {
 		return self::CONFIG_KEY;
 	}//end configKey()
@@ -69,6 +70,7 @@ class MessagingServiceAccount extends ServiceAccount {
 	 * @return string The group id.
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[\Override]
 	public function group(): string {
 		return self::GROUP;
 	}//end group()
@@ -84,6 +86,7 @@ class MessagingServiceAccount extends ServiceAccount {
 	 * @throws ServiceAccountUnavailableException Always.
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[\Override]
 	protected function refuse(string $userId, string $reason): never {
 		$this->logger->error(
 			'Pipelinq messaging: no usable messaging service account, the SMS and WhatsApp webhooks write nothing',

@@ -57,6 +57,7 @@ class CmComSmsClient extends LeafSmsClient {
 	 *
 	 * @return array<string, mixed>
 	 */
+	#[\Override]
 	protected function payloadFor(string $toNumber, string $body): array {
 		return [
 			'from' => $this->fromNumber,
@@ -71,6 +72,7 @@ class CmComSmsClient extends LeafSmsClient {
 	 * @return string `cm-com`.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[\Override]
 	public function getVendor(): string {
 		return 'cm-com';
 	}//end getVendor()

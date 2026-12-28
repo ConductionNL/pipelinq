@@ -234,6 +234,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[\Override]
 	public function listPosts(string $status = ''): array {
 		$filters = [];
 		if ($status !== '') {
@@ -252,6 +253,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[\Override]
 	public function getPost(string $postId): ?array {
 		return $this->store->find(schemaSlug: $this->schema(), id: $postId);
 	}//end getPost()
@@ -267,6 +269,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[\Override]
 	public function createPost(array $payload, string $uid, string $agent = ''): array {
 		if (trim((string)($payload['body'] ?? '')) === '') {
 			return ['error' => 'A post needs something to say.'];
@@ -294,6 +297,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[\Override]
 	public function updatePost(string $postId, array $payload, string $uid): array {
 		$post = $this->getPost(postId: $postId);
 		if ($post === null) {
@@ -387,6 +391,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[\Override]
 	public function submitForApproval(string $postId): array {
 		$post = $this->getPost(postId: $postId);
 		if ($post === null) {
@@ -422,6 +427,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[\Override]
 	public function approve(string $postId, string $uid, string $note = ''): array {
 		return $this->decide(
 			review: new PostReview(postId: $postId, uid: $uid),
@@ -440,6 +446,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-nothing-leaves-the-instance-without-a-human-approval
 	 */
+	#[\Override]
 	public function reject(string $postId, string $uid, string $note = ''): array {
 		return $this->decide(
 			review: new PostReview(postId: $postId, uid: $uid),
@@ -456,6 +463,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
+	#[\Override]
 	public function publishDuePosts(?string $now = null): int {
 		$moment = ($now ?? gmdate('Y-m-d\TH:i:s\Z'));
 		$attempted = 0;
@@ -521,6 +529,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
+	#[\Override]
 	public function retryPublication(string $publicationId, string $uid): array {
 		$publication = $this->publications->find(publicationId: $publicationId);
 		if ($publication === null) {

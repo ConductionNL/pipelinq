@@ -107,6 +107,7 @@ class PipelinqFlowNodeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof RegisterFlowNodesEvent === false) {
 			return;
