@@ -100,6 +100,7 @@ class MailingListService implements MailingListServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[\Override]
 	public function listMailingLists(int $page, int $limit): array {
 		$window = new ListPage(page: max(1, $page), limit: min(100, max(1, $limit)));
 		return $window->slice(rows: $this->loadAll());
@@ -115,6 +116,7 @@ class MailingListService implements MailingListServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[\Override]
 	public function getMailingListById(string $listId): ?array {
 		return $this->store->find(schemaSlug: $this->getMailingListSchemaSlug(), id: $listId);
 	}//end getMailingListById()
@@ -132,6 +134,7 @@ class MailingListService implements MailingListServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[\Override]
 	public function createMailingList(array $payload, string $createdByUid): array {
 		$error = $this->validatePayload(payload: $payload);
 		if ($error !== null) {
@@ -194,6 +197,7 @@ class MailingListService implements MailingListServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
+	#[\Override]
 	public function updateMailingList(string $listId, array $patch): array {
 		$existing = $this->getMailingListById(listId: $listId);
 		if ($existing === null) {

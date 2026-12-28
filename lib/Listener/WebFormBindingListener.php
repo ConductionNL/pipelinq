@@ -93,6 +93,7 @@ class WebFormBindingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->judge(entity: $event->getObject(), event: $event);

@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\Provider\SmsProviderClientInterface;
@@ -250,7 +251,7 @@ class SmsAdapterTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new PhoneNormaliser($this->appConfig, $this->logger),
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**

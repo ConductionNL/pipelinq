@@ -596,6 +596,7 @@ class LogiusConnector implements LogiusConnectorInterface {
 	 * @return bool True iff the signature is valid.
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-BBK-010
 	 */
+	#[\Override]
 	public function handleWebhookSignature(IRequest $request, string $rawBody): bool {
 		$secret = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,

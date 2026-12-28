@@ -57,6 +57,7 @@ class TicketReferenceSequence extends InvoiceSequenceService implements TicketRe
 	 *
 	 * @return string The reference, e.g. "PQ-2026-0402".
 	 */
+	#[\Override]
 	protected function format(int $year, int $number): string {
 		return sprintf('PQ-%04d-%04d', $year, $number);
 	}//end format()

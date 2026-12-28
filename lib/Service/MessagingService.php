@@ -127,6 +127,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
 	 */
+	#[\Override]
 	public function loadContact(string $contactId): ?array {
 		if ($contactId === '') {
 			return null;
@@ -205,6 +206,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
 	 */
+	#[\Override]
 	public function preflight(string $contactId): array {
 		return [
 			'channels' => $this->availableChannels(),
@@ -228,6 +230,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
 	 */
+	#[\Override]
 	public function send(MessageRoute $route, MessageContent $content, string $actor): array {
 		$context = $route->adapterContext(agent: $actor);
 
@@ -264,6 +267,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/messaging-saved-replies/spec.md#requirement-an-agent-sends-a-failed-message-again-req-msr-006
 	 */
+	#[\Override]
 	public function loadMessage(string $messageId): ?array {
 		$objectService = $this->objectService();
 		if ($messageId === '' || $objectService === null) {
@@ -295,6 +299,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/messaging-saved-replies/spec.md#requirement-an-agent-sends-a-failed-message-again-req-msr-006
 	 */
+	#[\Override]
 	public function resendRefusal(array $message): ?string {
 		if (($message['direction'] ?? '') !== 'outbound') {
 			return 'inbound';
@@ -328,6 +333,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/messaging-saved-replies/spec.md#requirement-an-agent-sends-a-failed-message-again-req-msr-006
 	 */
+	#[\Override]
 	public function resend(array $message, array $contact, string $actor): array {
 		$channel = (string)($message['channel'] ?? '');
 
@@ -464,6 +470,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-002-zero-cost-provider-connectivity-test
 	 */
+	#[\Override]
 	public function runProviderTest(array $provider): array {
 		$source = (string)($provider['sourceId'] ?? '');
 		if ($source === '') {

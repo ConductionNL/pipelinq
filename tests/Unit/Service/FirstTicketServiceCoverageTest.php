@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
  * @uses \OCA\Pipelinq\Util\EntityPayload
  * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class FirstTicketServiceCoverageTest extends TestCase {
 

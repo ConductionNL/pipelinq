@@ -68,6 +68,7 @@ class MergedAwayStamp implements MergedAwayStampInterface {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-013-mdm-steward-ui-deep-linked-to-openregister
 	 */
+	#[\Override]
 	public function apply(string $uuid, ObjectsMergedEvent $event): void {
 		if ($this->isParty(record: $this->load(uuid: $uuid)) === false) {
 			return;

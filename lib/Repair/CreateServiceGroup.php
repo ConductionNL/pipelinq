@@ -62,6 +62,7 @@ abstract class CreateServiceGroup implements IRepairStep {
 	 * @return void
  * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$group = $this->serviceAccount->group();
 		if ($this->serviceAccount->ensureGroup() === null) {

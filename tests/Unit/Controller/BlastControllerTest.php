@@ -44,6 +44,7 @@ use OCA\Pipelinq\Service\CampaignPerformanceService;
 use OCA\Pipelinq\Service\CampaignSiteTraffic;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\AppFramework\Http;
@@ -331,7 +332,7 @@ class BlastControllerTest extends TestCase {
 				logger: $logger,
 				addressRenderer: new PhysicalAddressRenderer(),
 				recipientNames: new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()),
-			),
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),),
 			logger: $logger,
 			container: $container,
 		);
@@ -339,7 +340,7 @@ class BlastControllerTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $logger,
 			container: $container,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1788516000);
 

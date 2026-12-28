@@ -110,6 +110,7 @@ class SeedWeeklyReviewAgentTemplate implements IRepairStep {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-ships-as-an-agent-template-with-no-send-tool
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the weekly marketing review agent template into hermiq (idempotent)';
 	}//end getName()
@@ -123,6 +124,7 @@ class SeedWeeklyReviewAgentTemplate implements IRepairStep {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-ships-as-an-agent-template-with-no-send-tool
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->prerequisitesMissing(output: $output) === true) {
 			return;
