@@ -37,6 +37,7 @@ use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Fake OR ObjectService for the coverage tests: answers find() from a queue
@@ -730,9 +731,8 @@ class PosTransactionServiceCoverageTest extends TestCase {
 	 * @param string $message The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider transitionErrorProvider
 	 */
+	#[DataProvider('transitionErrorProvider')]
 	public function testTransitionErrorsAreMapped(Throwable $thrown, string $expected, string $message): void {
 		$this->engine->answer = $thrown;
 
