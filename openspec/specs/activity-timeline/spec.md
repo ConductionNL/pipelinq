@@ -12,7 +12,7 @@ retrofit_extensions:
 
 ## Purpose
 
-Provide a chronological activity feed per contact, organization, and pipeline item in Pipelinq. All interactions -- status changes, notes, emails, calls, document uploads, field changes, and linked case events -- appear in one unified timeline. This gives the complete "klantbeeld" (customer view) that relationship managers need to understand the full history of any entity at a glance.
+Provide a chronological activity feed per contact, organization, and pipeline item in Pipelinq. All interactions -- status changes, notes, emails, calls, document uploads and field changes -- appear in one unified timeline. This gives the complete "klantbeeld" (customer view) that relationship managers need to understand the full history of any entity at a glance.
 
 Activity timelines are the single most requested CRM feature and are implemented in nearly all modern CRM platforms -- they answer "what happened with this contact?" without searching through multiple views. Common approaches include audit-log-style timelines, journal-style activity tracking, and chronological task linking.
 
@@ -26,12 +26,6 @@ Contacts, organizations, and pipeline items each MUST display a unified activity
 - WHEN a user opens Jan's contact detail page
 - THEN the timeline tab MUST show all 15 interactions in reverse chronological order
 - AND each entry MUST display: timestamp, actor (who did it), action type icon, and description
-
-#### Scenario: View organization timeline
-- GIVEN organization `Gemeente Utrecht` has 3 contacts with combined 40 timeline entries
-- WHEN a user opens the organization detail page
-- THEN the timeline MUST show all 40 entries aggregated from all linked contacts
-- AND each entry MUST indicate which contact it relates to
 
 ### Requirement: Timeline MUST capture all interaction types
 The timeline MUST automatically record a comprehensive set of event types.
@@ -70,15 +64,6 @@ The system MUST allow users to find specific interactions quickly through filter
 - GIVEN a contact has timeline entries spanning 2 years
 - WHEN a user filters to "last 30 days"
 - THEN only entries from the last 30 days MUST be shown
-
-### Requirement: Timeline MUST integrate with linked cases
-If a contact has linked Procest cases, case events MUST appear in the contact timeline.
-
-#### Scenario: Case event in contact timeline
-- GIVEN contact `Jan de Vries` is linked to case `zaak-1` in Procest
-- AND case `zaak-1` changes status to `besluit_genomen`
-- THEN the contact timeline MUST show: "Zaak ZK-2026-001: Status gewijzigd naar Besluit genomen"
-- AND clicking the entry MUST navigate to the case in Procest
 
 ### Requirement: Timeline entries MUST be available via API
 The system MUST expose timeline data via API for external systems and dashboards.
@@ -149,32 +134,6 @@ The current ActivityService only publishes events for leads and requests. All Pi
 - AND the event MUST include metadata `{"field": "email", "from": "lisa@old.nl", "to": "lisa@new.nl"}`
 - AND the `ObjectUpdateDiffService` MUST track field changes for client and contact entities, not only assignee/stage/status
 
-### Requirement: Timeline entries MUST be stored as OpenRegister objects
-
-Timeline entries MUST be stored as OpenRegister objects.
-Timeline entries must be queryable per entity, unlike Nextcloud Activity events which are stored in a global stream without per-object query support.
-
-#### Scenario: Timeline entry persisted on note addition
-- GIVEN a user adds a note to lead "Website redesign project"
-- THEN an OpenRegister object MUST be created in the timeline schema with:
-  - `entityType`: "lead"
-  - `entityId`: the lead's OpenRegister object ID
-  - `activityType`: "note"
-  - `content`: the note text
-  - `actor`: the current user's UID
-  - `timestamp`: ISO 8601 creation time
-  - `metadata`: `{}`
-- AND the Nextcloud Activity event MUST still be published in parallel for the global activity stream
-
-#### Scenario: Timeline entry persisted on automatic event
-- GIVEN a request "Aanvraag vergunning" has its status changed from "open" to "in_behandeling"
-- THEN an OpenRegister timeline object MUST be created with:
-  - `activityType`: "status_change"
-  - `entityType`: "request"
-  - `entityId`: the request's object ID
-  - `metadata`: `{"from": "open", "to": "in_behandeling"}`
-- AND the timeline object MUST reference the same register configured in Pipelinq settings
-
 ### Requirement: Timeline API MUST support filtering by type, date range, and actor
 
 Timeline API MUST support filtering by type, date range, and actor.
@@ -227,27 +186,6 @@ The timeline view in entity detail pages must visually group entries by calendar
 - GIVEN a timeline entry was created 3 hours ago
 - THEN the entry MUST display "3u geleden" (or "3h ago" in English)
 - AND hovering over the relative time MUST show the full ISO 8601 timestamp in a tooltip
-
-### Requirement: Cross-entity timeline aggregation MUST link related entities
-
-Cross-entity timeline aggregation MUST link related entities.
-Activities on related entities (client, contacts, leads, requests) must be visible across their linked timelines.
-
-#### Scenario: Client timeline aggregates contact and lead activities
-- GIVEN client "Gemeente Utrecht" has 2 linked contacts and 3 linked leads
-- AND contact "Jan" has 10 timeline entries and contact "Piet" has 8 entries
-- AND leads linked to this client have a combined 12 entries
-- WHEN the user views the client's timeline
-- THEN all 30 entries MUST be shown in unified reverse chronological order
-- AND each entry MUST display a badge indicating its source entity (e.g., "Jan de Vries" or "Lead: Website project")
-
-#### Scenario: Request timeline includes linked client activities
-- GIVEN request "Subsidie aanvraag" is linked to client "Stichting Groen"
-- AND the client has 5 recent timeline entries
-- WHEN the user views the request's timeline
-- THEN the request's own entries MUST appear first
-- AND a "Gerelateerde activiteiten" (Related activities) section MUST show the client's recent entries
-- AND clicking a related entry MUST navigate to the source entity's detail page
 
 ### Requirement: Activity notifications MUST be configurable per type
 
