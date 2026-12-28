@@ -31,6 +31,10 @@ use Override;
 /**
  * The deferred first-response write of a new ticket.
  *
+ * The host class provides a `$registerResolver` property that finds the configured register.
+ *
+ * @property-read \OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface $registerResolver
+ *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait TicketFirstResponseWork {
@@ -46,14 +50,14 @@ trait TicketFirstResponseWork {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
 	 */
 	#[Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid     = (string)($entry['uuid'] ?? '');
 		$schema   = (string)($entry['schema'] ?? '');
 		$at       = (string)($entry['at'] ?? '');
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($uuid === '' || $schema === '' || $at === '' || $register === '') {
 			return;
 		}

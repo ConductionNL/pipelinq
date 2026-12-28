@@ -54,6 +54,11 @@ class ErasureAndMergeListenerRegistrar {
 		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: SurveyDispatchListener::class);
 		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: SurveyDispatchListener::class);
 
+		// BRP retention (REQ-BSN-008-01): a ticket that closes starts the
+		// retention period of the BRP persons fetched for it, in the deferred job.
+		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: BrpRequestClosedListener::class);
+		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: BrpRequestClosedListener::class);
+
 		// Contact erasure keeps the opt-out in integriq (opt-out-before-send REQ-CII-005).
 		// An API delete is a soft delete, which OpenRegister reports as an update
 		// (erase-on-soft-delete REQ-CII-008); the purge is the deleted event.

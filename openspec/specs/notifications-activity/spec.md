@@ -201,23 +201,27 @@ The system MUST send celebratory notifications when leads reach the "Won" stage.
 The system MUST send proactive notifications when items approach or breach service level thresholds.
 
 #### Scenario: Lead approaching stale threshold
+@e2e exclude no test asserts this yet: no job or text in the app warns the assignee that a lead is becoming stale; the stale flag is only drawn on the board and the list (see pipeline-insights)
 - GIVEN a lead has not been modified for 12 days (stale threshold is 14 days)
 - WHEN the system performs a periodic check (via cron background job or on dashboard load)
 - THEN the lead's assignee MUST receive a warning notification: "Lead {title} is becoming stale (12 days without activity)"
 - AND the notification MUST link to the lead detail view
 
 #### Scenario: Request SLA breach
+@e2e exclude no test asserts this yet: SlaDeadlineSweepGoldenTest::testTheSweepMatchesTheGolden (phpunit) checks the scheduled sweep that escalates SLA deadline crossings, but no test or text covers a warning five days before a 30-day threshold on `requestedAt`, nor the "approaches SLA deadline (5 days remaining)" wording
 - GIVEN a request with `requestedAt` 25 days ago and the 30-day SLA threshold
 - WHEN the system checks for upcoming SLA breaches (at 25 days, 5 days before breach)
 - THEN the request's assignee MUST receive a warning: "Request {title} approaches SLA deadline (5 days remaining)"
 
 #### Scenario: Overdue escalation
+@e2e exclude no test asserts this yet: no test covers an escalation to the assignee and a manager seven days after a lead became overdue, or a high-priority flag on it
 - GIVEN a lead is overdue (past expectedCloseDate) and has not been acted on for 7 additional days
 - WHEN the escalation check runs
 - THEN the lead's assignee AND their manager (if configured) SHOULD receive an escalation notification
 - AND the notification MUST be flagged as high priority
 
 #### Scenario: SLA notification deduplication
+@e2e exclude no test asserts this yet: no test covers a stale warning that is not repeated on the next check, or a last-warning timestamp on the object
 - GIVEN a stale warning was sent for a lead 2 days ago
 - WHEN the periodic check runs again
 - THEN the system MUST NOT send another warning for the same lead unless the threshold escalates (e.g., from "approaching" to "breached")
@@ -230,18 +234,21 @@ The system MUST send proactive notifications when items approach or breach servi
 The system MUST provide an in-app activity timeline component for entity detail views.
 
 #### Scenario: Activity timeline on lead detail
+@e2e exclude no test asserts this yet: the only timeline tested is the client's (tests/vitest/clientActivityCard.spec.js); no test covers an activity timeline on the lead detail sidebar
 - GIVEN a lead with multiple activities (created, assigned, stage changed, note added)
 - WHEN the user views the lead detail sidebar
 - THEN an activity timeline MUST be displayed showing all events in reverse chronological order
 - AND each event MUST show: timestamp, user avatar, action description
 
 #### Scenario: Activity timeline on client detail
+@e2e exclude covered in part by tests/vitest/clientActivityCard.spec.js 'reads the merged timeline, newest first, as feed rows with the author by name' (vitest): the client's activity card reads the merged timeline from `/api/timeline` for the client, newest first, as feed rows with the author by name. Not asserted: that the timeline can be filtered by entity type
 - GIVEN a client with linked leads and requests
 - WHEN the user views the client detail
 - THEN the activity timeline SHOULD aggregate activities from all linked entities
 - AND the timeline MUST be filterable by entity type
 
 #### Scenario: Recent Activities dashboard widget
+@e2e exclude covered in part by tests/vitest/recentActivitiesTimeAgo.spec.js 'humanises the time since a change by its largest unit under a week' and 'opens a lead on the leads route and anything else on the tickets route' (vitest), and tests/vitest/myWorkRecentActivity.spec.js 'shows the kind, the title, how long ago, who and what changed, and opens the item' (vitest): an entry shows its kind, title and relative time, and opens the lead or the ticket. The widget reads leads and tickets only, not clients or contacts. Not asserted: the action icon
 - GIVEN the existing `RecentActivitiesWidget` component
 - WHEN the dashboard is loaded
 - THEN the widget MUST show the most recent CRM activities across all entities
@@ -249,6 +256,7 @@ The system MUST provide an in-app activity timeline component for entity detail 
 - AND clicking an entry MUST navigate to the relevant entity detail view
 
 #### Scenario: Activity pagination
+@e2e exclude no test asserts this yet: the Recent Activities widget asks for the latest 10 leads and 10 tickets and has no Load more button, so the 20 events and the older-events fetch of this scenario are not built
 - GIVEN an entity with more than 20 activity events
 - WHEN the timeline is displayed
 - THEN only the most recent 20 events MUST be loaded initially
@@ -261,17 +269,20 @@ The system MUST provide an in-app activity timeline component for entity detail 
 The system MUST integrate with Nextcloud's email notification system for CRM events.
 
 #### Scenario: Email notification for assignments
+@e2e exclude covered in part by tests/Unit/Activity/Setting/PipelinqActivitySettingTest.php::testStreamIsOnByDefaultAndMailIsOffButChangeable (phpunit): the Pipelinq activity settings offer mail, off by default and changeable by the user. The mail itself is sent by Nextcloud's Activity app. Not asserted: the subject line, entity title, link and author in the mail
 - GIVEN a user has enabled email notifications for "Lead & request assignments" in Activity settings
 - WHEN a lead is assigned to them
 - THEN an email notification MUST be sent via Nextcloud's standard email mechanism
 - AND the email MUST include: subject line, entity title, link to the entity, author name
 
 #### Scenario: Email digest for CRM activities
+@e2e exclude covered in part by ProviderSubjectGoldenTest (phpunit, tests/Unit/Activity): the activity provider renders each CRM event's text through `ProviderSubjectHandler`, which is what a digest shows. Not asserted: the digest mail itself, which Nextcloud's Activity app builds
 - GIVEN a user has enabled the Nextcloud Activity email digest
 - THEN CRM activities MUST be included in the periodic email digest
 - AND each CRM event MUST be rendered with the appropriate text from `ProviderSubjectHandler`
 
 #### Scenario: Email notification opt-out
+@e2e exclude covered in part by tests/Unit/Activity/Setting/PipelinqActivitySettingTest.php::testStreamIsOnByDefaultAndMailIsOffButChangeable (phpunit): mail is a per-user setting that the user can switch. Not asserted: that no mail goes out when it is off, or that in-app notifications keep working independently
 - GIVEN a user has disabled email notifications for all Pipelinq categories
 - WHEN CRM events occur
 - THEN no email notifications MUST be sent for Pipelinq events
@@ -284,18 +295,21 @@ The system MUST integrate with Nextcloud's email notification system for CRM eve
 The system MUST support external notification channels for CRM events via n8n workflows.
 
 #### Scenario: Webhook on deal won
+@e2e exclude covered in part by ActivityServiceTest::testPublishDealWon (phpunit): winning a deal publishes a `lead_won` activity event with the lead title and value. Not asserted: an n8n workflow receiving it, or the client, assignee and timestamp in a webhook payload
 - GIVEN an n8n workflow is configured to listen for "lead_won" events
 - WHEN a deal is won
 - THEN the event MUST be available for n8n to process
 - AND the webhook payload MUST include: lead title, value, client, assignee, timestamp
 
 #### Scenario: Slack/Teams notification via n8n
+@e2e exclude no test asserts this yet: no test covers an n8n workflow triggered by the OpenRegister object update on a lead assignment, or the parameters it receives
 - GIVEN an n8n workflow is configured to send Slack messages on lead assignment
 - WHEN a lead is assigned
 - THEN the n8n workflow MUST be triggerable by the OpenRegister object update event
 - AND the workflow MUST have access to the notification parameters (title, assignee, author)
 
 #### Scenario: Custom notification rules
+@e2e exclude no test asserts this yet: no test covers an admin-built n8n rule for leads above EUR 100,000 or its delivery through a channel
 - GIVEN an admin wants to notify a specific user when any lead exceeds EUR 100,000
 - WHEN the admin creates an n8n workflow with this condition
 - THEN the workflow MUST fire on lead creation/update events
@@ -308,6 +322,7 @@ The system MUST support external notification channels for CRM events via n8n wo
 The system MUST track notification effectiveness metrics.
 
 #### Scenario: Notification read rate
+@e2e exclude no test asserts this yet: no test or code tracks how many notifications are read against dismissed
 - GIVEN notifications are sent for CRM events
 - THEN the system SHOULD track how many notifications are read vs dismissed
 - AND the data SHOULD be available for admin review
@@ -332,18 +347,21 @@ The system MUST track notification effectiveness metrics.
 The system MUST handle notification volume gracefully to prevent notification fatigue.
 
 #### Scenario: Rapid successive changes
+@e2e exclude no test asserts this yet: NotificationService has no batching or suppression, and NotificationServiceTest::testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage (phpunit) shows each stage change notifies on its own
 - GIVEN a user changes a lead's stage 3 times in 60 seconds (Prospect -> Qualified -> Proposal)
 - WHEN notifications are dispatched
 - THEN only the most recent stage change notification SHOULD be sent to the assignee
 - AND intermediate notifications SHOULD be suppressed or batched
 
 #### Scenario: Bulk operation notifications
+@e2e exclude no test asserts this yet: NotificationService sends one notification per assignment (NotificationServiceTest::testNotifyAssignmentSendsForLead, phpunit) and has no "{count} leads assigned to you" summary
 - GIVEN an admin reassigns 20 leads to a new user in a bulk operation
 - WHEN notifications are dispatched
 - THEN the system SHOULD batch the notifications into a single summary: "{count} leads assigned to you"
 - AND the notification MUST link to a filtered lead list showing the newly assigned items
 
 #### Scenario: Rate limiting per user
+@e2e exclude no test asserts this yet: NotificationService has no hourly limit or batch mode, so the "You have {count} new Pipelinq updates" summary is not built
 - GIVEN a user would receive more than 50 Pipelinq notifications in a single hour
 - THEN the system SHOULD switch to batch mode for that user
 - AND a summary notification SHOULD be sent: "You have {count} new Pipelinq updates"

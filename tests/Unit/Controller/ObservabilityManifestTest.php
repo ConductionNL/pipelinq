@@ -1,28 +1,15 @@
 <?php
 
 /**
- * Unit tests for the observability block of the manifest.
- *
- * OpenRegister's observability engine serves the metrics and health checks
- * from the `observability` block of src/manifest.json at request time, so the
- * metric names, labels, sums and checks the prometheus-metrics scenarios
- * describe hold exactly as long as that block declares them.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * Unit tests for the observability block Pipelinq ships in its manifest.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
  *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @version GIT: <git-id>
- *
- * @link https://conduction.nl
- *
- * @spec openspec/specs/prometheus-metrics/spec.md
+ * @spec openspec/specs/prometheus-metrics/spec.md#requirement-crm-entity-count-metrics
  */
 
 declare(strict_types=1);
@@ -32,153 +19,126 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for the metrics and health checks the manifest declares.
+ * The metrics and health checks the OpenRegister observability engine renders come from `src/manifest.json`.
  */
 class ObservabilityManifestTest extends TestCase {
-	/**
-	 * The observability block of the shipped manifest.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private array $observability;
 
 	/**
-	 * Load the observability block of the manifest.
+	 * The shipped observability block.
 	 *
-	 * @return void
+	 * @return array<string, mixed>
 	 */
-	protected function setUp(): void {
-		parent::setUp();
-		$manifest = json_decode(
-			(string) file_get_contents(__DIR__.'/../../../src/manifest.json'),
-			true,
-			512,
-			JSON_THROW_ON_ERROR
-		);
-		$this->observability = $manifest['observability'];
-	}//end setUp()
+	private static function observability(): array {
+		$manifest = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/src/manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+
+		return $manifest['observability'];
+	}//end observability()
 
 	/**
-	 * Find a declared metric by name, without the engine's pipelinq_ prefix.
+	 * One declared metric by name.
 	 *
 	 * @param string $name The metric name.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function metric(string $name): array {
-		foreach ($this->observability['metrics'] as $metric) {
+	private static function metric(string $name): array {
+		foreach (self::observability()['metrics'] as $metric) {
 			if ($metric['name'] === $name) {
 				return $metric;
 			}
 		}
 
-		$this->fail('Metric '.$name.' is not declared.');
+		self::fail("The manifest declares no metric '$name'.");
 	}//end metric()
 
 	/**
-	 * Find a declared health check by id.
-	 *
-	 * @param string $id The check id.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function check(string $id): array {
-		foreach ($this->observability['health']['checks'] as $check) {
-			if ($check['id'] === $id) {
-				return $check;
-			}
-		}
-
-		$this->fail('Health check '.$id.' is not declared.');
-	}//end check()
-
-	/**
-	 * Clients and contacts are each counted as one ungrouped gauge.
+	 * Clients and contacts are counted as gauges over their own schemas.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-client-and-contact-totals
 	 */
-	public function testClientsAndContactsAreCountedAsGauges(): void {
+	public function testClientAndContactTotalsAreGaugesOverTheirSchemas(): void {
 		foreach (['clients_total' => 'client', 'contacts_total' => 'contact'] as $name => $schema) {
-			$metric = $this->metric($name);
+			$metric = self::metric(name: $name);
 
-			$this->assertSame('gauge', $metric['type']);
-			$this->assertSame('objectCount', $metric['source']['kind']);
-			$this->assertSame('pipelinq', $metric['source']['register']);
-			$this->assertSame($schema, $metric['source']['schema']);
-			$this->assertArrayNotHasKey('groupBy', $metric['source']);
-			$this->assertArrayNotHasKey('filter', $metric['source']);
+			self::assertSame('gauge', $metric['type']);
+			self::assertSame(['kind' => 'objectCount', 'register' => 'pipelinq', 'schema' => $schema], $metric['source']);
 		}
-	}//end testClientsAndContactsAreCountedAsGauges()
+	}//end testClientAndContactTotalsAreGaugesOverTheirSchemas()
 
 	/**
 	 * Leads are counted per status and pipeline.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-lead-counts-by-status-and-pipeline
 	 */
 	public function testLeadsAreCountedByStatusAndPipeline(): void {
-		$metric = $this->metric('leads_total');
+		$metric = self::metric(name: 'leads_total');
 
-		$this->assertSame('gauge', $metric['type']);
-		$this->assertSame('objectCount', $metric['source']['kind']);
-		$this->assertSame('lead', $metric['source']['schema']);
-		$this->assertSame(['status', 'pipeline'], $metric['source']['groupBy']);
+		self::assertSame('gauge', $metric['type']);
+		self::assertSame('objectCount', $metric['source']['kind']);
+		self::assertSame('lead', $metric['source']['schema']);
+		self::assertSame(['status', 'pipeline'], $metric['source']['groupBy']);
 	}//end testLeadsAreCountedByStatusAndPipeline()
 
 	/**
 	 * Service requests are the tickets of type request, counted per status.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-service-request-counts-by-status
 	 */
-	public function testServiceRequestsAreCountedByStatus(): void {
-		$metric = $this->metric('service_requests_total');
+	public function testServiceRequestsAreRequestTicketsCountedByStatus(): void {
+		$source = self::metric(name: 'service_requests_total')['source'];
 
-		$this->assertSame('objectCount', $metric['source']['kind']);
-		$this->assertSame('ticket', $metric['source']['schema']);
-		$this->assertSame(['ticketType' => 'request'], $metric['source']['filter']);
-		$this->assertSame(['status'], $metric['source']['groupBy']);
-	}//end testServiceRequestsAreCountedByStatus()
+		self::assertSame('objectCount', $source['kind']);
+		self::assertSame('ticket', $source['schema']);
+		self::assertSame(['ticketType' => 'request'], $source['filter']);
+		self::assertSame(['status'], $source['groupBy']);
+	}//end testServiceRequestsAreRequestTicketsCountedByStatus()
 
 	/**
-	 * Pipeline value sums the lead value per pipeline, with no status filter.
+	 * The pipeline value sums the lead value per pipeline, whatever the lead's status.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-pipeline-value-by-pipeline-name
-	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-pipeline-value-excludes-lost-leads
 	 */
 	public function testPipelineValueSumsEveryLeadPerPipeline(): void {
-		$metric = $this->metric('leads_value_total');
+		$source = self::metric(name: 'leads_value_total')['source'];
 
-		$this->assertSame('gauge', $metric['type']);
-		$this->assertSame('objectSum', $metric['source']['kind']);
-		$this->assertSame('lead', $metric['source']['schema']);
-		$this->assertSame('value', $metric['source']['field']);
-		$this->assertSame(['pipeline'], $metric['source']['groupBy']);
-		$this->assertArrayNotHasKey('filter', $metric['source'], 'the full pipeline is tracked, whatever the status');
+		self::assertSame('objectSum', $source['kind']);
+		self::assertSame('lead', $source['schema']);
+		self::assertSame('value', $source['field']);
+		self::assertSame(['pipeline'], $source['groupBy']);
+		self::assertArrayNotHasKey('filter', $source);
 	}//end testPipelineValueSumsEveryLeadPerPipeline()
 
 	/**
-	 * The database check is declared without a lowered severity, and the
-	 * filesystem check only degrades the health.
+	 * Every declared metric has a name, a type and a help text, and no name is declared twice.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-database-failure-produces-error-status
-	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-filesystem-failure-produces-degraded-status
 	 */
-	public function testOnlyTheFilesystemCheckIsDegradedSeverity(): void {
-		$database   = $this->check('database');
-		$filesystem = $this->check('filesystem');
+	public function testEveryMetricIsNamedTypedAndDescribedOnce(): void {
+		$names = [];
+		foreach (self::observability()['metrics'] as $metric) {
+			self::assertNotSame('', (string)($metric['name'] ?? ''));
+			self::assertNotSame('', (string)($metric['type'] ?? ''));
+			self::assertNotSame('', (string)($metric['help'] ?? ''));
+			$names[] = $metric['name'];
+		}
 
-		$this->assertSame('database', $database['type']);
-		$this->assertArrayNotHasKey('severity', $database, 'a database failure keeps the default, failing severity');
-		$this->assertSame('filesystem', $filesystem['type']);
-		$this->assertSame('degraded', $filesystem['severity']);
-	}//end testOnlyTheFilesystemCheckIsDegradedSeverity()
+		self::assertSame(array_values(array_unique($names)), $names);
+	}//end testEveryMetricIsNamedTypedAndDescribedOnce()
+
+	/**
+	 * The health check covers the database and, as degraded only, the filesystem.
+	 *
+	 * @return void
+	 */
+	public function testHealthChecksTheDatabaseAndTheFilesystemAsDegraded(): void {
+		$checks = [];
+		foreach (self::observability()['health']['checks'] as $check) {
+			$checks[$check['id']] = $check;
+		}
+
+		self::assertSame('database', $checks['database']['type']);
+		self::assertArrayNotHasKey('severity', $checks['database']);
+		self::assertSame('filesystem', $checks['filesystem']['type']);
+		self::assertSame('degraded', $checks['filesystem']['severity']);
+	}//end testHealthChecksTheDatabaseAndTheFilesystemAsDegraded()
 }//end class

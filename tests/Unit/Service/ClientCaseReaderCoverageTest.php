@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ClientCaseReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -23,6 +24,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\RegisterSchema
  * @uses   \OCA\Pipelinq\Service\Support\SerialisedCast
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ClientCaseReaderCoverageTest extends TestCase {
 
@@ -90,7 +92,7 @@ class ClientCaseReaderCoverageTest extends TestCase {
 			 * @param object|null        $fakeLeaf  The leaf.
 			 */
 			public function __construct(IAppConfig $config, ContainerInterface $container, LoggerInterface $logger, private ?object $fakeLeaf) {
-				parent::__construct($config, $container, $logger);
+				parent::__construct($config, $container, $logger, new RegisterResolverService($config));
 			}
 
 			/**
@@ -247,7 +249,7 @@ class ClientCaseReaderCoverageTest extends TestCase {
 			throw new RuntimeException('unexpected '.$id);
 		});
 		$logger = $this->createMock(LoggerInterface::class);
-		$reader = new class ($this->config(), $container, $logger) extends ClientCaseReader {
+		$reader = new class ($cfg250 = $this->config(), $container, $logger, new RegisterResolverService($cfg250)) extends ClientCaseReader {
 			/**
 			 * @return object|null
 			 */
@@ -268,7 +270,7 @@ class ClientCaseReaderCoverageTest extends TestCase {
 		$failing->method('get')->willThrowException(new RuntimeException('no leaf'));
 		$logger2 = $this->createMock(LoggerInterface::class);
 		$logger2->expects($this->once())->method('warning')->with('ClientCaseReader: dossiq case leaf unavailable', ['exception' => 'no leaf']);
-		$reader2 = new class ($this->config(), $failing, $logger2) extends ClientCaseReader {
+		$reader2 = new class ($cfg271 = $this->config(), $failing, $logger2, new RegisterResolverService($cfg271)) extends ClientCaseReader {
 			/**
 			 * @return object|null
 			 */

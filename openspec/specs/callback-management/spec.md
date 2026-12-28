@@ -293,17 +293,20 @@ The system MUST send Nextcloud notifications for task assignment, completion, an
 **Feature tier**: MVP
 
 #### Scenario: Notification on task assignment
+@e2e exclude covered by NotificationServiceTest::testNotifyTaskAssignedSendsTheTaskToTheAssignee (phpunit: the assignee gets a `task_assigned` notification carrying the task title, its deadline and its client) and TaskAssignedListenerTest::testATaskForAColleagueNotifiesThemWithDeadlineAndClient (phpunit: a task planned for a colleague reaches that notification); testNotifyTaskAssignedSkipsTheAuthorThemselves asserts that planning a task for yourself notifies nobody
 
 - **WHEN** a task is assigned to a specific user
 - **THEN** the assignee MUST receive a Nextcloud notification via NotificationService with subject, deadline, and client name (if linked)
 
 #### Scenario: Notification on task completion
+@e2e exclude covered by CallbackControllerTest::testCompleteStoresTheResultAndNotifiesTheCreator (phpunit): completing a task notifies its `createdBy` user with the subject and the result text, and the same test sees the task stored as afgerond
 
 - **WHEN** a task is marked as "Afgerond"
 - **THEN** the creating agent (`createdBy`) MUST receive a notification that the callback/task was completed
 - AND the notification MUST include the result text summary
 
 #### Scenario: Notification on task reassignment
+@e2e exclude covered in part by CallbackControllerTest::testReassignRecordsTheAttemptAndNotifiesTheNewAssignee (phpunit): reassigning to a user notifies that user with the task subject and the deadline. Not asserted: that reassigning to a group sends nothing, since the notification is only sent for a user assignee
 
 - **WHEN** a task is reassigned to a new user
 - **THEN** the new assignee MUST receive a notification about the reassignment
@@ -392,13 +395,14 @@ The system MUST provide a `CallbackOverdueJob` background job that checks for ov
 **Feature tier**: MVP
 
 #### Scenario: Detect overdue callbacks
+@e2e exclude covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testAnOverdueCallbackNotifiesItsAssignee, ::testAnOverdueCallbackOfAGroupNotifiesItsMembers and ::testOnlyAnOpenCallbackPastItsDeadlineIsReminded (phpunit; the job runs on cron, so no browser drives it)
 
 - **WHEN** the job runs on its 15-minute interval
-- **THEN** it MUST query OpenRegister for tasks with type "terugbelverzoek", status in ["open", "in_behandeling"], and deadline in the past
+- **THEN** it MUST query OpenRegister for tasks with type `callbackRequest`, status in [`open`, `in_progress`], and deadline in the past
 - AND for each overdue task, it MUST send a notification to the assignee (or group members) via NotificationService
 
 #### Scenario: Skip already-notified tasks
-@e2e exclude partly covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testWasRecentlyNotifiedReturnsTrueForRecent and ::testWasRecentlyNotifiedReturnsFalseForOld (phpunit: a stamp under `callback_notified_{taskId}` an hour old counts as notified, one older than the 24-hour cooldown does not) and CallbackOverdueJobMarkTest::testMarkingStampsAndPrunesOldStamps (marking writes the stamp now). Not asserted: that a full run of the job sends no second notification for a task already stamped.
+@e2e exclude covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testACallbackNotifiedWithinADayIsSkipped (phpunit; the job runs on cron, so no browser drives it)
 
 - **WHEN** the job finds an overdue callback that was already notified in the current 24-hour window
 - **THEN** it MUST NOT send a duplicate notification
