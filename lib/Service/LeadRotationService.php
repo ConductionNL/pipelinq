@@ -35,6 +35,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
  */
 class LeadRotationService implements LeadRotationServiceInterface {
+	use ResolvesRegister;
 	/**
 	 * The app config switch for automatic lead assignment.
 	 *
@@ -230,7 +232,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 * @return array{0: int, 1: string}
 	 */
 	private function recentLeads(string $userId, DateTimeImmutable $cutoff): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
 			return [0, ''];

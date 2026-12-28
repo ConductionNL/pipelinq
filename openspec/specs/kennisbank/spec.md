@@ -50,6 +50,7 @@ pipelinq stores no knowledge content. A linked page is the leaf's own reference 
 The knowledge widget SHALL search xWiki through the leaf and SHALL list each hit with its title and when it was last updated. The operational dashboard's widget SHALL name xWiki as the source. During a call the KCC workplace SHALL suggest pages based on the conversation summary.
 
 #### Scenario: A team lead searches the knowledge base on the operational dashboard
+@e2e exclude covered in part by tests/e2e/spec-coverage/kennisbank.spec.ts (playwright): the knowledge-base widget mounts on the dashboard and the search proxy answers with its results envelope. That each hit shows its title with its source and date ("xWiki · bijgewerkt 2 okt") is not asserted by any test yet
 
 
 - **GIVEN** the xwiki leaf is registered
@@ -70,6 +71,7 @@ pipelinq SHALL NOT offer an article list, an article editor, a category tree, ar
 
 #### Scenario: No knowledge base entry in the menu
 
+@e2e exclude covered by tests/vitest/noKnowledgeBaseMenuEntry.spec.js (vitest): no menu entry, page or route of the bundled manifest and its fragments, and no server route in appinfo/routes.php, names the knowledge base, and the xwiki-knowledge dashboard widget stays mounted; adding any of them, or dropping the widget, fails it.
 
 - **GIVEN** the pipelinq menu
 - **WHEN** a user looks for the knowledge base

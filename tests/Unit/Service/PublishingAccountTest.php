@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Tests for PublishingAccount.
+ * Behavioural tests for PublishingAccount.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service
  *
- * @author    Conduction <info@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -15,9 +15,7 @@
  *
  * @version GIT: <git_id>
  *
- * @link https://github.com/ConductionNL/pipelinq
- *
- * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
+ * @link https://pipelinq.nl
  */
 
 declare(strict_types=1);
@@ -28,25 +26,44 @@ use OCA\Pipelinq\Service\PublishingAccount;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The account a post is published to: its network and how it publishes.
+ * The network and publish mode of a social account row.
+ *
+ * @covers \OCA\Pipelinq\Service\PublishingAccount
  */
-final class PublishingAccountTest extends TestCase {
+class PublishingAccountTest extends TestCase {
 
-	public function testAnAccountThatNoLongerExistsHasNoNetwork(): void {
-		$account = new PublishingAccount(id: 'acc-1', row: null);
+	/**
+	 * An account row gives its network and publish mode.
+	 *
+	 * @return void
+	 */
+	public function testAnAccountRowGivesItsNetworkAndMode(): void {
+		$account = new PublishingAccount(id: 'acc-1', row: ['network' => 'mastodon', 'publishMode' => 'container']);
 
-		$this->assertSame('acc-1', $account->id);
-		$this->assertSame('', $account->network());
-	}//end testAnAccountThatNoLongerExistsHasNoNetwork()
+		$this->assertSame(expected: 'mastodon', actual: $account->network());
+		$this->assertSame(expected: 'container', actual: $account->publishMode());
+	}//end testAnAccountRowGivesItsNetworkAndMode()
 
-	public function testTheNetworkIsReadFromTheRow(): void {
-		$this->assertSame('linkedin', (new PublishingAccount(id: 'a', row: ['network' => 'linkedin']))->network());
-		$this->assertSame('', (new PublishingAccount(id: 'a', row: []))->network());
-	}//end testTheNetworkIsReadFromTheRow()
+	/**
+	 * A row without a publish mode publishes through the api.
+	 *
+	 * @return void
+	 */
+	public function testTheModeDefaultsToApi(): void {
+		$account = new PublishingAccount(id: 'acc-1', row: ['network' => 'linkedin']);
 
-	public function testAnAccountPublishesThroughItsAdapterUnlessItSaysShare(): void {
-		$this->assertSame('api', (new PublishingAccount(id: 'a', row: []))->publishMode());
-		$this->assertSame('api', (new PublishingAccount(id: 'a', row: null))->publishMode());
-		$this->assertSame('share', (new PublishingAccount(id: 'a', row: ['publishMode' => 'share']))->publishMode());
-	}//end testAnAccountPublishesThroughItsAdapterUnlessItSaysShare()
+		$this->assertSame(expected: 'api', actual: $account->publishMode());
+	}//end testTheModeDefaultsToApi()
+
+	/**
+	 * An account that was not found has no network and still publishes through the api.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRowHasNoNetwork(): void {
+		$account = new PublishingAccount(id: 'gone', row: null);
+
+		$this->assertSame(expected: '', actual: $account->network());
+		$this->assertSame(expected: 'api', actual: $account->publishMode());
+	}//end testAMissingRowHasNoNetwork()
 }//end class

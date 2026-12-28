@@ -398,6 +398,8 @@ timeout then releases the slot — losing both the booking and the deposit.
 - **WHEN** a customer submits the booking form
 - **THEN** a Booking MUST be created with `status: "pending-deposit"`, the slot MUST be held for 15 minutes, and a payment session MUST be initiated via openconnector
 
+@e2e exclude partly covered by tests/Unit/Service/BookingServiceTest.php::testCreateBookingCreatesPendingDepositWhenDepositRequired (phpunit: a service that requires a deposit starts the booking in `pending-deposit` with the deposit amount snapshotted), tests/Unit/Service/AppointmentDepositServiceTest.php::testIsDepositExpiredHonoursFifteenMinuteWindow and ::testReleaseExpiredDepositCancelsAsSystem (phpunit: the hold lasts 15 minutes, 899 seconds in and 900 out, and an expired one is cancelled by the system) and PortalControllerTest::testBookDepositServiceOpensPaymentSession (phpunit: the payment session opens). Not asserted: that the slot itself is withheld from availability while the hold lasts, and that the session is started through openconnector.
+
 #### Scenario: Customer is forwarded to the hosted checkout
 @e2e exclude covered by PortalControllerTest::testBookDepositServiceOpensPaymentSession (phpunit): A 20.00 deposit opens the session with 2000 cents and returns its checkout URL as paymentRedirect.
 

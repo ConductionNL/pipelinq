@@ -101,18 +101,14 @@ class BerichtenboxIntegrationTest extends TestCase {
 	}//end testBbk17OutboundConformance()
 
 	/**
-	 * Signing with the dev-fallback path is deterministic for the same
-	 * body (regression guard against accidental randomness leaking into
-	 * the signature shape).
+	 * Signing without a PKI key is refused: no keyless digest is produced.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/berichtenbox-request-signing/specs/berichtenbox/spec.md#scenario-the-keyless-digest-never-reaches-logius
 	 */
-	public function testSignatureIsDeterministicWithoutPkiKey(): void {
-		$connector = $this->buildConnector();
-		$a = $connector->signRequest(['k' => 'v', 'n' => 1], '', '');
-		$b = $connector->signRequest(['k' => 'v', 'n' => 1], '', '');
-		$this->assertSame($a, $b);
-		// Base64 SHA-256 → 44 chars.
-		$this->assertSame(44, strlen($a));
-	}//end testSignatureIsDeterministicWithoutPkiKey()
+	public function testSigningWithoutPkiKeyIsRefused(): void {
+		$this->expectException(exception: \RuntimeException::class);
+		$this->buildConnector()->signRequest(body: ['k' => 'v', 'n' => 1], pkiCertPem: '', pkiKeyPem: '');
+	}//end testSigningWithoutPkiKeyIsRefused()
 }//end class

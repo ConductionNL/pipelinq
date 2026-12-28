@@ -305,6 +305,7 @@ SHALL show the columns the dossiq organisations list shows: Name, KvK
 number, Legal form, Place, Open cases, Open tickets and Last contact.
 
 #### Scenario: Campaigns show five a page
+@e2e exclude covered by tests/vitest/listPageSizes.spec.js 'Campaigns shows the board page size' (vitest): the Campaigns page declares pagination limit 5 and the simple menu layout does not override it, so six campaigns show five rows and the pager offers a second page; the rendered pager itself is the table component's
 
 - **GIVEN** the Zuiddrecht set with six campaigns
 - **WHEN** a user opens Campaigns

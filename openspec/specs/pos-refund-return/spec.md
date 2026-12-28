@@ -67,12 +67,16 @@ mark reasons as active/inactive to control which appear in refund forms.
   - OTHER (Overig)
 - AND all MUST have `isActive: true`
 
+@e2e exclude half covered by tests/Unit/Settings/RefundSeedDataTest.php::testTheStandardReasonsAreSeeded (phpunit: the six reason codes DAMAGED, ERROR, EXPIRED, OTHER, UNWANTED and WRONG are seeded in the pipelinq register, all with isActive true); the Dutch labels are not asserted, and the import running on a fresh install is not driven here
+
 #### Scenario 2: Refund form shows only active reasons
 
 - GIVEN a refund reason with `isActive: false`
 - WHEN the user opens a refund form
 - THEN the inactive reason MUST NOT appear in the reason picker dropdown
 - AND only 5 active reasons MUST be shown
+
+@e2e exclude covered by tests/vitest/posRefundActiveReasons.spec.js 'leaves a reason with isActive false out of the dropdown' and 'hands the picker the active reasons only' (vitest: the form's reason list drops a reason with isActive false and keeps one with no flag)
 
 ---
 
@@ -266,12 +270,16 @@ immutable and MUST NOT trigger any events or stock changes.
   - NOT emit any events
   - NOT change stock
 
+@e2e exclude covered by PosRefundLifecycleTest::testRejectingTakesAPendingRefundToRejectedForManagersOnly (phpunit): the reject transition goes from pending to rejected, for pos_managers only and through PosRefundManagerGuard; PosRefundServiceTest::testRejectSetsStateAndEmitsNoEvents asserts the stored reason and that no event is emitted.
+
 #### Scenario 19: Rejected refund is immutable
 
 - GIVEN a refund with status=rejected
 - WHEN the user tries to edit or delete it
 - THEN the system MUST prevent any modifications
 - AND the detail view MUST display the rejection reason
+
+@e2e exclude partly covered by PosRefundLifecycleTest::testNoTransitionLeavesARejectedOrCompletedRefund (phpunit): both completed and rejected are final statuses and every transition starts from pending only, so no lifecycle transition leaves a rejected refund. Not covered yet: that an edit or delete of a rejected refund is refused, and that the detail view shows the rejection reason; both need a running stack and stay with the story.
 
 ---
 
@@ -477,6 +485,8 @@ The system MUST handle error conditions gracefully.
 - AND the refund status MUST remain "completed" (event emission is async)
 - AND the failure MUST be logged for manual investigation
 
+@e2e exclude partly covered by PosRefundServiceTest::testAFailingEventDeliveryLeavesTheRefundCompletedAndIsLogged (phpunit): when every dispatch throws, confirming a refund still returns it completed and stored completed with no cloud event id, nothing is thrown, and one warning is logged for the reversal event and one for the stock movement. Not covered: the retry after 5 minutes, which OpenRegister's WebhookService owns and which needs a running stack with a failing consumer.
+
 ---
 
 ### Requirement: REQ-REF-015: Refund Statistics and Reporting [V1]
@@ -534,6 +544,7 @@ method the money went back to, and SHALL NOT recompute them in the browser.
 The refund page SHALL list the refundable sales, the refund reasons and the original sale's lines from the object store's collections, which the store keeps as plain arrays.
 
 #### Scenario: A refund from a sale
+@e2e exclude covered by vitest:tests/vitest/posRefundBoardLook.spec.js "lists the original sale and its lines from the store's plain arrays": the form reads the sale and its lines from the object store's plain-array collections; the browser walk from a sale is refund-form.spec.ts "a refund started from a sale has that sale locked in and its lines listed".
 - GIVEN the settled sale POS-2026-1043 with three lines
 - WHEN the cashier opens a new refund from it
 - THEN "Original transaction" shows POS-2026-1043 and the three lines are listed to take back
@@ -542,5 +553,6 @@ The refund page SHALL list the refundable sales, the refund reasons and the orig
 The refund page header SHALL hold only Save, with no More menu.
 
 #### Scenario: Header buttons
+@e2e exclude covered by vitest:tests/vitest/posRefundBoardLook.spec.js "has no More menu in its header, only Save": the page's actions menu has refresh and help links switched off.
 - WHEN the cashier opens a new refund
 - THEN the header shows Save and no More menu

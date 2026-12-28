@@ -44,4 +44,23 @@ test.describe('Leads: Active line and Filter badge', () => {
 		await expect(page.getByTestId('cn-actions-bar-clear-all')).toHaveCount(0)
 		await expect(page.getByTestId('cn-actions-bar-filter-badge')).toHaveCount(0)
 	})
+
+	test('the count line names the pipeline value and forecast, and a row reads client and source', async ({
+		page,
+	}) => {
+		await gotoAppRoute(page, '/leads')
+
+		// "12 van 12 open leads · € 48.000 in de pijplijn, € 21.600 gewogen · winkans eerst"
+		const count = page.locator('.cn-actions-bar__count')
+		await expect(count).toBeVisible({ timeout: 20000 })
+		await expect(count).toHaveText(
+			/\d+ (van|of) \d+ open leads · € ?[\d.,]+ (in de pijplijn|in the pipeline), € ?[\d.,]+ (gewogen|weighted) · (winkans eerst|win chance first)/,
+		)
+
+		// The lead's client and source sit under its title, as "Client · source".
+		const row = page.getByRole('row').filter({ hasText: 'Woonportaal voor huurders' })
+		await expect(row.getByTestId('cn-cell-secondary').first()).toHaveText(
+			'Woningcorporatie Drechtwonen · via het webformulier',
+		)
+	})
 })
