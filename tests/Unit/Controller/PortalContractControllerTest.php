@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  * @uses   \OCA\Pipelinq\Service\Portal\PortalContractAnswer
  * @uses   \OCA\Pipelinq\Controller\Support\TrimmedRequestText
+ * @uses   \OCA\Pipelinq\Controller\Support\RejectedTokenCount
  *
  * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
  */
