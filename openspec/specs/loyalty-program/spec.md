@@ -281,15 +281,14 @@ issuance). PCI-DSS compliance MUST be ensured (no clear card numbers stored, onl
 - AND NO GiftCardTransaction MUST be created
 
 #### Scenario: Gift card activation on successful transaction (REQ-LOY-006-03)
+@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testActivationWritesNoLedgerEntry (phpunit): activation saves only the card with status active and writes no ledger entry
 
 - GIVEN a gift card with status "issued"
 - AND a POS transaction completes successfully with the gift card payment
 - WHEN the transaction is finalized
 - THEN the gift card MUST transition to status "active"
-- AND a GiftCardTransaction of type "issue" MUST be recorded with:
-  - bedrag: 50.00
-  - balansNa: 50.00
-  - posTransactionId: linked to the POS transaction
+- AND NO new GiftCardTransaction MUST be recorded, because the "issue" entry written when the card was issued already holds the card's balance (recording a second one would count the issued value twice)
+- AND the activation MUST be logged with the card and the POS transaction it came from
 
 #### Scenario: PIN hashing prevents plaintext storage (REQ-LOY-006-04)
 @e2e exclude covered by GiftCardLedgerEntryTest::testThePinIsStoredAsABcryptHashOnly and GiftCardServiceRedeemGoldenTest::testWrongPinIsRefused (phpunit): the stored PIN is a $2y$10$ bcrypt hash with no plaintext in the card, and redemption verifies the PIN against it
