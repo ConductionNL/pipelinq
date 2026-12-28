@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportExecutionService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
+use OCA\Pipelinq\Service\Export\ExportOwnerSession;
 use OCA\Pipelinq\Service\Export\ExportRunService;
 use OCA\Pipelinq\Service\Export\ExportUploadService;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
@@ -67,6 +68,7 @@ class ExportExecutionLockTest extends TestCase {
 			data: $this->createMock(ExportDataService::class),
 			uploads: $this->createMock(ExportUploadService::class),
 			destinations: $this->createMock(ExportDestinationService::class),
+			owner: $this->createMock(ExportOwnerSession::class),
 			evolution: $this->createMock(SchemaEvolutionService::class),
 			cacheFactory: $factory,
 			logger: $this->createMock(LoggerInterface::class),

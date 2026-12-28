@@ -198,7 +198,7 @@ class TimeEntryRecordsTest extends TestCase {
 	public function testAFailingSaveIsLogged(): void {
 		$this->objects->failing = true;
 		$this->logger->expects($this->once())->method('warning')->with(
-			$this->stringContains(string: string: 'failed to persist'),
+			$this->stringContains(string: 'failed to persist'),
 			['exception' => 'save failed', 'uuid' => 'e-1']
 		);
 

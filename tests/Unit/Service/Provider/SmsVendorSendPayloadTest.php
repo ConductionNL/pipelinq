@@ -239,7 +239,6 @@ class SmsVendorSendPayloadTest extends TestCase {
 			$client = new TwilioSmsClient(
 				container: $container,
 				logger: $this->createMock(LoggerInterface::class),
-				credentials: [],
 				fromNumber: '+31600000000',
 				webhookSecret: 's',
 				sourceId: $sourceId,
@@ -274,7 +273,6 @@ class SmsVendorSendPayloadTest extends TestCase {
 		return new $class(
 			container: $container,
 			logger: $logger ?? $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: $sourceId,
