@@ -141,7 +141,7 @@ class SchemaEvolutionService implements SchemaEvolutionServiceInterface {
 	 * @return string
 	 */
 	private function mergedType(?string $known, string $seen): string {
-		if ($this->isUntyped(known: $known) === true) {
+		if ($known === null || $known === 'null') {
 			return $seen;
 		}
 
@@ -151,17 +151,6 @@ class SchemaEvolutionService implements SchemaEvolutionServiceInterface {
 
 		return 'string';
 	}//end mergedType()
-
-	/**
-	 * Whether a column has no type yet: it is new, or only nulls were seen.
-	 *
-	 * @param string|null $known The column's type so far.
-	 *
-	 * @return bool
-	 */
-	private function isUntyped(?string $known): bool {
-		return $known === null || $known === 'null';
-	}//end isUntyped()
 
 	/**
 	 * Coarse type name for a value.

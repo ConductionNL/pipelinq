@@ -162,7 +162,9 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 				break;
 			}
 
-			$counts[$outcome]++;
+			if (in_array($outcome, ['named', 'skipped', 'failed'], true) === true) {
+				$counts[$outcome] = ($counts[$outcome] + 1);
+			}
 		}
 
 		return $counts;
