@@ -16,6 +16,7 @@ use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalContractSignature;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Lock\ILockingProvider;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -70,7 +71,7 @@ class PortalContractControllerTest extends TestCase {
 		return new PortalContractController(
 			$request,
 			$this->verifier,
-			new PortalContractSignature(contracts: $this->contracts, time: $time),
+			new PortalContractSignature(contracts: $this->contracts, time: $time, locking: $this->createMock(ILockingProvider::class)),
 			$this->throttler,
 			$this->createMock(LoggerInterface::class),
 		);

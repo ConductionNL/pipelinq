@@ -45,3 +45,10 @@ reason and the moment.
 - **GIVEN** the client contribution
 - **WHEN** portaliq reads `signContract` and `refuseContract`
 - **THEN** both declare `clientRole: administrator`, `scopeClaim: clientId` and are offered only on an awaiting contract
+
+#### Scenario: Two answers at once
+@e2e exclude Concurrency at the server seam; pinned by PortalContractSignatureTest
+
+- **GIVEN** a contract that awaits the client's signature
+- **WHEN** a sign and a refuse arrive at the same moment
+- **THEN** exactly one is recorded and the other is answered 409, because the status check and the save run under one lock on the contract
