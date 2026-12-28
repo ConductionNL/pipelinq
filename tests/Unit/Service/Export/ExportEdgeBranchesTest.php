@@ -35,18 +35,19 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the edge branches of the export services.
- *
- * @covers \OCA\Pipelinq\Service\Export\AbstractExportService
- * @covers \OCA\Pipelinq\Service\Export\ExportRunSummary
- * @covers \OCA\Pipelinq\Service\Export\ExportUploadService
- * @covers \OCA\Pipelinq\Service\Export\SchemaEvolutionService
- * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
- * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
- * @uses   \OCA\Pipelinq\Service\Export\CronExpressionHelper
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportRunSummary::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportUploadService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\SchemaEvolutionService::class)]
+#[UsesClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
 class ExportEdgeBranchesTest extends TestCase {
 
 	/**

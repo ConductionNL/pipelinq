@@ -28,22 +28,23 @@ use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Portal\PortalContribution;
 use OCA\Pipelinq\Portal\PortalContributionProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The in-app contract hands every manifest request to the provider portaliq discovers.
- *
- * @covers \OCA\Pipelinq\Portal\PortalContribution
- * @uses   \OCA\Pipelinq\Portal\PortalContributionProvider
- * @uses   \OCA\Pipelinq\Portal\PortalMessages
- * @uses   \OCA\Pipelinq\Portal\PortalTicketActions
- * @uses   \OCA\Pipelinq\Portal\PortalOrganisationPages
- * @uses   \OCA\Pipelinq\Portal\PortalQuestionActions
- * @uses   \OCA\Pipelinq\Portal\PortalQuotes
- * @uses   \OCA\Pipelinq\Portal\PortalRequestTypes
- * @uses   \OCA\Pipelinq\Portal\PortalRequestSteps
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Portal\PortalOrganisationPages
  */
+#[CoversClass(\OCA\Pipelinq\Portal\PortalContribution::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalContributionProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalMessages::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalTicketActions::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalOrganisationPages::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalQuestionActions::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalQuotes::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalRequestTypes::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalRequestSteps::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalOrganisationPages::class)]
 final class PortalContributionTest extends TestCase {
 	/**
 	 * Every audience gets exactly the provider's manifest.

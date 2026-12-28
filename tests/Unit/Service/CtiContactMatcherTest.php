@@ -22,18 +22,19 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Matching inbound numbers against stored contacts and clients, and the
  * one-off normalisation of the stored numbers.
- *
- * @covers \OCA\Pipelinq\Service\CtiContactMatcher
- * @uses   \OCA\Pipelinq\Service\PhoneNeedles
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\CtiContactMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNeedles::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CtiContactMatcherTest extends TestCase {
 
 	/**

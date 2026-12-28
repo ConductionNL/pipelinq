@@ -35,12 +35,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for HealthController::index.
- *
- * @covers \OCA\Pipelinq\Controller\HealthController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\HealthController::class)]
 class HealthControllerTest extends TestCase {
 
 	/**

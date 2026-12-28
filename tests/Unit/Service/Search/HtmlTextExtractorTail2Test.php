@@ -24,13 +24,13 @@ use DOMText;
 use OCA\Pipelinq\Service\Search\HtmlTextExtractor;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The private helpers called directly: the selector grammar keeps quotes and empty steps
  * out, and the DOM only hands elements and valid UTF-8, so these branches need reflection.
- *
- * @covers \OCA\Pipelinq\Service\Search\HtmlTextExtractor
  */
+#[CoversClass(\OCA\Pipelinq\Service\Search\HtmlTextExtractor::class)]
 final class HtmlTextExtractorTail2Test extends TestCase {
 
 	/**

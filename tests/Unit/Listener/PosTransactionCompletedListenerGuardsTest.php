@@ -35,15 +35,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A deleted transaction and an object without a schema award nothing and
  * never reach the schema map; the configured posTransaction_schema still
  * identifies a transaction the schema map does not know.
- *
- * @covers \OCA\Pipelinq\Listener\PosTransactionCompletedListener
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Listener\PosTransactionCompletedListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class PosTransactionCompletedListenerGuardsTest extends TestCase {
 	/**
 	 * The loyalty engine.

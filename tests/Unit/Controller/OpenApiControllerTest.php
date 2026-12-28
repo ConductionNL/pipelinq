@@ -23,12 +23,12 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins what GET /api/openapi.json serves.
- *
- * @covers \OCA\Pipelinq\Controller\OpenApiController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\OpenApiController::class)]
 class OpenApiControllerTest extends TestCase {
 
 	/**

@@ -26,10 +26,9 @@ use OCA\Pipelinq\Service\ReportingService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ForecastExportService
- */
+#[CoversClass(\OCA\Pipelinq\Service\ForecastExportService::class)]
 class ForecastExportServiceCoverageTest extends TestCase {
 	public function testToCsvFlattensSnapshotsInHeaderOrderWithDefaults(): void {
 		$reporting = $this->createMock(ReportingService::class);

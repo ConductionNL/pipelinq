@@ -33,13 +33,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Registrations read from entities, an unconfigured registration schema, a
  * failed send, and an event without a readable start time.
- *
- * @covers \OCA\Pipelinq\Service\Event\EventReminderService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Event\EventReminderService::class)]
 class EventReminderEdgesTest extends TestCase
 {
 

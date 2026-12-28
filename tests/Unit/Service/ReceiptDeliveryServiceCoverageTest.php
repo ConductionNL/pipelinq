@@ -45,25 +45,26 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Receipt delivery over a mocked register, mailer and invoice sequence.
- *
- * @covers \OCA\Pipelinq\Service\ReceiptDeliveryService
- * @uses   \OCA\Pipelinq\Service\ReceiptService
- * @uses   \OCA\Pipelinq\Service\ReceiptLines
- * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Service\ReceiptAction
- * @uses   \OCA\Pipelinq\Service\ReceiptLayout
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteDocumentData
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ReceiptDeliveryService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptLines::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptAction::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptLayout::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteDocumentData::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ReceiptDeliveryServiceCoverageTest extends TestCase {
 
 	/**

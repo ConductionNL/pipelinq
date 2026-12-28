@@ -29,14 +29,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The branches of the engine not reached by the happy-path suite.
- *
- * @covers \OCA\Pipelinq\Service\RenewalEngineService
- * @uses   \OCA\Pipelinq\Service\ContractSystemStore
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\RenewalEngineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContractSystemStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RenewalEngineServiceTail2Test extends TestCase {
 
 	/**

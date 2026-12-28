@@ -33,6 +33,8 @@ use ReflectionMethod;
 use RuntimeException;
 use Throwable;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every credit, debit, expiry, adjustment and refund: what is written to the
@@ -40,23 +42,23 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * back. Compared with PointsLedgerGolden.json; set POINTS_LEDGER_GOLDEN_RECORD=1
  * to rewrite it, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\PointsLedgerService
- * @uses   \OCA\Pipelinq\Service\Loyalty\LedgerMovement
- * @uses   \OCA\Pipelinq\Service\Loyalty\LedgerOrigin
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
  *
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\PointsLedgerService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Loyalty\LedgerMovement::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Loyalty\LedgerOrigin::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PointsLedgerGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/PointsLedgerGolden.json';
 

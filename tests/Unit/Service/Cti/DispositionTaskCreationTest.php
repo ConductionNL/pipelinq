@@ -32,14 +32,15 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Follow-up task creation on disposition.
- *
- * @covers \OCA\Pipelinq\Service\CtiDispositionService
- * @uses \OCA\Pipelinq\Service\CallDisposition
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\CtiDispositionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallDisposition::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class DispositionTaskCreationTest extends TestCase {
 
 	/**

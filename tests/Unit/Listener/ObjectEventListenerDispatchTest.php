@@ -30,14 +30,15 @@ use OCA\Pipelinq\Listener\ObjectEventListener;
 use OCA\Pipelinq\Service\ObjectEventHandlerService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A created event goes to handleCreated with its object, an updated event to
  * handleUpdated with the new and old objects, and anything else to neither.
- *
- * @covers \OCA\Pipelinq\Listener\ObjectEventListener
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Listener\ObjectEventListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class ObjectEventListenerDispatchTest extends TestCase {
 	/**
 	 * The handler service.

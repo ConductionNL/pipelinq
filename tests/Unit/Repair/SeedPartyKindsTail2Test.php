@@ -32,12 +32,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tail tests for SeedPartyKinds.
- *
- * @covers \OCA\Pipelinq\Repair\SeedPartyKinds
  */
+#[CoversClass(\OCA\Pipelinq\Repair\SeedPartyKinds::class)]
 class SeedPartyKindsTail2Test extends TestCase {
 	/**
 	 * @var ObjectServiceInterface&MockObject

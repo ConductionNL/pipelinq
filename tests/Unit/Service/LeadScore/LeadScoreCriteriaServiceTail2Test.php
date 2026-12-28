@@ -33,15 +33,16 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The probe reads OpenRegister's operator catalogue; a missing lead schema
  * refuses with 503; a missing queue leaves the recalculation to the next save.
- *
- * @covers \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService
- * @uses   \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria
- * @uses   \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException::class)]
 final class LeadScoreCriteriaServiceTail2Test extends TestCase {
 
 	/**

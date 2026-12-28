@@ -28,13 +28,14 @@ use OCA\Pipelinq\Service\ObjectEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An assignee change publishes the activity and notifies the new assignee.
- *
- * @covers \OCA\Pipelinq\Service\ObjectEventDispatcher
- * @uses   \OCA\Pipelinq\Service\ObjectEventTarget
  */
+#[CoversClass(\OCA\Pipelinq\Service\ObjectEventDispatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ObjectEventTarget::class)]
 class ObjectEventDispatcherCoverageTest extends TestCase {
 
 	/**

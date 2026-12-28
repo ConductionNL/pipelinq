@@ -26,19 +26,20 @@ use OCA\Pipelinq\Service\Portal\PortalScopeResolver;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the sales-contract read facade.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalContractService
- * @uses   \OCA\Pipelinq\Service\Portal\AbstractPortalReadFacade
- * @uses   \OCA\Pipelinq\Service\Portal\MainRegisterReader
- * @uses   \OCA\Pipelinq\Service\Portal\PortalDelegationService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalObjectRepository
- * @uses   \OCA\Pipelinq\Service\Portal\PortalScopeResolver
- * @uses   \OCA\Pipelinq\Service\Portal\ScopedOwner
- * @uses   \OCA\Pipelinq\Service\SettingsLoadService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalContractService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\AbstractPortalReadFacade::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\MainRegisterReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalDelegationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalObjectRepository::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalScopeResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\ScopedOwner::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsLoadService::class)]
 class PortalContractServiceTest extends TestCase {
 	/**
 	 * The fake portal repository.

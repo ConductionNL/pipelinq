@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Calls every public method of ScheduledTaskService over configured and
@@ -49,13 +51,12 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * service is built by autowiring from the leaf doubles only. Compared with
  * ScheduledTaskServiceGolden.json; set GOLDEN_RECORD=1 to rewrite it, then run
  * once more without it.
- *
- * @covers \OCA\Pipelinq\Service\ScheduledTaskService
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskRights
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTaskService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskRights::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ScheduledTaskServiceGoldenTest extends TestCase {
 	use ComparesGolden;
 

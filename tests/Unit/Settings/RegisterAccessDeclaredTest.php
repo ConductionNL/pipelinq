@@ -32,12 +32,13 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
- * @coversNothing
  *
  * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-pipelinqs-registers-are-closed-to-everybody-outside-the-staff
  */
+#[CoversNothing]
 class RegisterAccessDeclaredTest extends TestCase {
 
 	/**

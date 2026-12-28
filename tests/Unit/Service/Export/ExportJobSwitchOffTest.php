@@ -39,20 +39,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A succeeded run resets the count, a failed run adds one, a partial run
  * leaves it; an enabled job is switched off at the threshold with its reason
  * and the administrators are told once; switching it on clears it all.
  *
- * @covers \OCA\Pipelinq\Service\Export\ExportJobService
- * @covers \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/exports-switch-off-after-repeated-failure/specs/export-failure-switch-off/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportJobService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ExportJobSwitchOffTest extends TestCase {
 
 	/**

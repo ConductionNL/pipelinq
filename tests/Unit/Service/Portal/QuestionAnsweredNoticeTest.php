@@ -43,11 +43,10 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Portal\QuestionAnsweredNotice
- * @covers \OCA\Pipelinq\Listener\QuestionAnsweredListener
- */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\QuestionAnsweredNotice::class)]
+#[CoversClass(\OCA\Pipelinq\Listener\QuestionAnsweredListener::class)]
 class QuestionAnsweredNoticeTest extends TestCase {
 
 	/**

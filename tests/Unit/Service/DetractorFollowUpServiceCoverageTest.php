@@ -31,14 +31,14 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for DetractorFollowUpService.
- *
- * @covers \OCA\Pipelinq\Service\DetractorFollowUpService
- *
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\DetractorFollowUpService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DetractorFollowUpServiceCoverageTest extends TestCase {
 
 	/**

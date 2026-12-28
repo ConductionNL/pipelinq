@@ -33,14 +33,14 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A manifest step the status omits stays unmet forever and reopens the
  * wizard over every page. A step the status reports but the manifest
  * dropped is dead weight that hides the first mistake.
- *
- * @covers \OCA\Pipelinq\Controller\SetupController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
 class SetupControllerStatusContractTest extends TestCase {
 	/**
 	 * The status step ids equal the manifest's setup step ids.

@@ -28,12 +28,12 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Only the caller's own first ticket; found or not, said plainly.
- *
- * @covers \OCA\Pipelinq\Controller\FirstTicketController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\FirstTicketController::class)]
 class FirstTicketControllerTest extends TestCase {
 	/**
 	 * The controller for a user (null: nobody signed in).

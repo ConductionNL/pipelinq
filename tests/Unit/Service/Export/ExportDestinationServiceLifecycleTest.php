@@ -37,18 +37,19 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the destination lifecycle over an in-memory object store.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportDestinationService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
- * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportDestinationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
 class ExportDestinationServiceLifecycleTest extends TestCase {
 
 	/**

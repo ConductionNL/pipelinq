@@ -25,13 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Rows are looked up by the BSN's hash in the host's register and schema.
- *
- * @covers \OCA\Pipelinq\Service\Support\BsnHashRows
- * @uses \OCA\Pipelinq\Service\BsnValidationService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\BsnHashRows::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
 class BsnHashRowsTest extends TestCase {
 
 	/**

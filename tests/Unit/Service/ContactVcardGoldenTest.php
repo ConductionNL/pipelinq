@@ -39,6 +39,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every call syncToContacts() and provisionContactFromForm() make on the
@@ -47,12 +48,12 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * ContactVcardGolden.json. Set CONTACT_VCARD_GOLDEN_RECORD=1 to rewrite the
  * file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\ContactVcardService
- * @covers \OCA\Pipelinq\Service\ContactObjectReader
- * @covers \OCA\Pipelinq\Util\ResultToArray
  *
  * @spec openspec/specs/contacts-sync/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactVcardService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ContactObjectReader::class)]
+#[CoversClass(\OCA\Pipelinq\Util\ResultToArray::class)]
 class ContactVcardGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/ContactVcardGolden.json';

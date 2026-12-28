@@ -37,14 +37,15 @@ use OCP\IMemcache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The mail branch of an export run.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportExecutionService
- * @uses \OCA\Pipelinq\Service\Export\PendingExportRun
- * @uses   \OCA\Pipelinq\Service\Export\ExportExtraction
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportExecutionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\PendingExportRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportExtraction::class)]
 class ExportExecutionMailTest extends TestCase {
 
 	/**

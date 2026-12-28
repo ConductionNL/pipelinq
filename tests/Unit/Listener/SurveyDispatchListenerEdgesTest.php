@@ -36,15 +36,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A deleted event is ignored, a failing deferral is logged and swallowed,
  * and the deferred work falls back to only the ticket's client when the
  * contact is absent, gone or unreadable, and reads nothing without a register.
- *
- * @covers \OCA\Pipelinq\Listener\SurveyDispatchListener
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SurveyDispatchListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class SurveyDispatchListenerEdgesTest extends TestCase {
 	/**
 	 * The dispatch service.

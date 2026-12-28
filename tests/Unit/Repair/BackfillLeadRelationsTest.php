@@ -41,6 +41,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * In-memory ObjectService double matching OpenRegister's real signatures.
@@ -118,14 +120,13 @@ class FakeBackfillObjectService {
 
 /**
  * Tests for BackfillLeadRelations.
- *
- * @covers \OCA\Pipelinq\Repair\BackfillLeadRelations
- * @uses   \OCA\Pipelinq\Service\LeadStagePlacer
- * @uses   \OCA\Pipelinq\Repair\LeadBackfillPass
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
  */
+#[CoversClass(\OCA\Pipelinq\Repair\BackfillLeadRelations::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\LeadBackfillPass::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
 class BackfillLeadRelationsTest extends TestCase {
 
 	/**

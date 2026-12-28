@@ -27,12 +27,12 @@ use OCA\Pipelinq\Service\CorrespondenceLanguageService;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The wire contract of the correspondence-language surface.
- *
- * @covers \OCA\Pipelinq\Controller\CorrespondenceLanguageController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\CorrespondenceLanguageController::class)]
 class CorrespondenceLanguageControllerTest extends TestCase {
 	/**
 	 * The service double.

@@ -26,12 +26,12 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The stored phone numbers are normalised only where OpenRegister is installed, and a failure is reported.
- *
- * @covers \OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers
  */
+#[CoversClass(\OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers::class)]
 class NormaliseCtiPhoneNumbersTest extends TestCase {
 
 	/**

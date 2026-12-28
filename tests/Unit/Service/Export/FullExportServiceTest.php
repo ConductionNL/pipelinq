@@ -37,18 +37,19 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The archive every schema leaves in, and where it is stored.
- *
- * @covers \OCA\Pipelinq\Service\Export\FullExportService
- * @uses   \OCA\Pipelinq\Service\Export\ExportDataService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\FullExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class FullExportServiceTest extends TestCase {
 
 	/**

@@ -28,15 +28,16 @@ use OCA\Pipelinq\Service\ContactVcardPropertyBuilder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Malformed channel entries and the contact ORG lookup.
- *
- * @covers \OCA\Pipelinq\Service\ContactVcardPropertyBuilder
- * @uses   \OCA\Pipelinq\Util\ResultToArray
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactVcardPropertyBuilder::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResultToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ContactVcardPropertyBuilderCoverageTest extends TestCase {
 
 	/**

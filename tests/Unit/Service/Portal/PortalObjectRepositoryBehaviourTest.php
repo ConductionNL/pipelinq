@@ -35,20 +35,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The repository pins every read and write to the portal register and the
  * asked-for schema, reads without per-user RBAC, and writes only as a usable
  * portal service account, restoring the previous session user afterwards.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalObjectRepository
- * @uses   \OCA\Pipelinq\Service\Portal\PortalServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccount
- * @uses   \OCA\Pipelinq\Service\Portal\PortalException
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\RowIdentity
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalObjectRepository::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
 class PortalObjectRepositoryBehaviourTest extends TestCase {
 
 	/**

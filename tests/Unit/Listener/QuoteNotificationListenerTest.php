@@ -25,11 +25,11 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Listener\QuoteNotificationListener
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteNotificationListener::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
 class QuoteNotificationListenerTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string, 2: array<string, mixed>}> */
 	private array $notified = [];

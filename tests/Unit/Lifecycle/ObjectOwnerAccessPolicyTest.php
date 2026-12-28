@@ -23,10 +23,9 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy::class)]
 class ObjectOwnerAccessPolicyTest extends TestCase {
 
 	/**

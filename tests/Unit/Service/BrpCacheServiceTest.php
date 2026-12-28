@@ -33,20 +33,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The BRP person cache: lookup of the newest unexpired entry by BSN hash,
  * storing with a retention stamp, invalidation, and the configured TTL.
  *
- * @covers \OCA\Pipelinq\Service\BrpCacheService
- * @uses   \OCA\Pipelinq\Service\BsnValidationService
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004
  */
+#[CoversClass(\OCA\Pipelinq\Service\BrpCacheService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BrpCacheServiceTest extends TestCase {
 	private const BSN = '123456782';
 

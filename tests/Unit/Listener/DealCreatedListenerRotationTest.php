@@ -39,6 +39,8 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__.'/RecordingDeferralService.php';
 
@@ -46,13 +48,12 @@ require_once __DIR__.'/RecordingDeferralService.php';
  * With rotation switched off nothing is assigned; switched on, a lead without
  * an assignee is assigned in the same save as the forecast default, and a lead
  * with an assignee keeps it.
- *
- * @covers \OCA\Pipelinq\Listener\DealCreatedListener
- * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
- * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\DealCreatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
 class DealCreatedListenerRotationTest extends TestCase {
 
 	/**

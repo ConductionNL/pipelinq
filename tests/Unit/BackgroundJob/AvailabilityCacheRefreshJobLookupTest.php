@@ -27,12 +27,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the resource lookup of AvailabilityCacheRefreshJob.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob::class)]
 class AvailabilityCacheRefreshJobLookupTest extends TestCase {
 
 	/**

@@ -29,14 +29,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A party that cannot be read is refused; without a field-set schema the
  * panel shows no fields and asks OpenRegister for none.
- *
- * @covers \OCA\Pipelinq\Integration\PartyLeafProvider
- * @uses \OCA\Pipelinq\Util\SerialisedEntity
  */
+#[CoversClass(\OCA\Pipelinq\Integration\PartyLeafProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
 class PartyLeafProviderEdgesTest extends TestCase {
 
 	/**

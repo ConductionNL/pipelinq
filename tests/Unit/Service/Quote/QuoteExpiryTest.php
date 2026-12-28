@@ -31,12 +31,12 @@ use OCA\Pipelinq\Service\Quote\QuoteExpiry;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Sent quotes expire after their date and warn three days before it.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteExpiry
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteExpiry::class)]
 final class QuoteExpiryTest extends TestCase {
 	/**
 	 * Only a sent quote with a date is looked at; past expires, three days warns.

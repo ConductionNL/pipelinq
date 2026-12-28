@@ -30,16 +30,17 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An unconfigured register or schema answers empty on reads and refuses on
  * writes without asking OpenRegister; a failing OpenRegister call answers
  * empty on reads and refuses generically on writes.
- *
- * @covers \OCA\Pipelinq\Service\Portal\MainRegisterReader
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\MainRegisterReader::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class MainRegisterReaderBehaviourTest extends TestCase {
 
 	/**

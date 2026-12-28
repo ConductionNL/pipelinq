@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\SearchConsole;
 
 use OCA\Pipelinq\Service\SearchConsole\ImportWindow;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins the UTC day the window ends on and how far back it starts.
- *
- * @covers \OCA\Pipelinq\Service\SearchConsole\ImportWindow
  */
+#[CoversClass(\OCA\Pipelinq\Service\SearchConsole\ImportWindow::class)]
 class ImportWindowTest extends TestCase {
 
 	/**

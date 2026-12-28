@@ -39,14 +39,15 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The small private rules the timeline and worklog are built from.
- *
- * @covers \OCA\Pipelinq\Service\ActivityTimelineService
- * @uses \OCA\Pipelinq\Service\DateBounds
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ActivityTimelineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DateBounds::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ActivityTimelineRulesTest extends TestCase {
 
 	/**

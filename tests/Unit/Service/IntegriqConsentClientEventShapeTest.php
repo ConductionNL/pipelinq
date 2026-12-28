@@ -18,16 +18,17 @@ use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An event class that is no event, and a handled decision event without decisions,
  * both fail closed.
- *
- * @covers \OCA\Pipelinq\Service\IntegriqConsentClient
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentAsk
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentQuestion
- * @uses   \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Service\IntegriqConsentClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentQuestion::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class IntegriqConsentClientEventShapeTest extends TestCase {
 
 	/**

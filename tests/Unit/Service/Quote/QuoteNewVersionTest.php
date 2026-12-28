@@ -28,12 +28,12 @@ use OCA\Pipelinq\Service\Quote\QuoteNewVersion;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The next version of a quote.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteNewVersion
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteNewVersion::class)]
 final class QuoteNewVersionTest extends TestCase {
 	/**
 	 * A draft is edited, every other status can be versioned.

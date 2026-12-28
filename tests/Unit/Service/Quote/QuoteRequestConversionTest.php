@@ -31,14 +31,15 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An accepted quote becomes a request.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteRequestConversion
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteLinesRead
- * @uses   \OCA\Pipelinq\Util\StoredObjectData
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteRequestConversion::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteLinesRead::class)]
+#[UsesClass(\OCA\Pipelinq\Util\StoredObjectData::class)]
 final class QuoteRequestConversionTest extends TestCase {
 	/**
 	 * An accepted quote is converted, an ordered one again; nothing else.

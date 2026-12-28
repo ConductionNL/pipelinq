@@ -29,19 +29,21 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A client's history can be summarised on request (REQ-CIN-002).
  *
- * @covers \OCA\Pipelinq\Service\ClientHistorySummaryService
- * @uses \OCA\Pipelinq\Repair\UnifyClientContactIdentity
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientHistorySummaryService::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\UnifyClientContactIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ClientHistorySummaryServiceTest extends TestCase {
 
 	/**

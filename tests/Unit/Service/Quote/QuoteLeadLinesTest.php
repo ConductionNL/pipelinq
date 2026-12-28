@@ -29,13 +29,14 @@ use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A quote made from a lead takes over the lead's product lines on request.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteLeadLines
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteRefusedException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteLeadLines::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteRefusedException::class)]
 final class QuoteLeadLinesTest extends TestCase {
 	/**
 	 * The register config every test uses.

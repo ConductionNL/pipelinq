@@ -36,28 +36,29 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for CtiService: webhook dispatch per event type, screen-pop,
  * click-to-dial, presence, the CTI config singleton, the event-log purge and
  * id extraction.
- *
- * @covers \OCA\Pipelinq\Service\CtiService
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- * @uses   \OCA\Pipelinq\Service\Cti\CallAgent
- * @uses   \OCA\Pipelinq\Service\Cti\CallRecording
- * @uses   \OCA\Pipelinq\Service\Cti\CtiWebhookDelivery
- * @uses   \OCA\Pipelinq\Service\Cti\PendingCall
- * @uses   \OCA\Pipelinq\Service\Cti\Result\CtiCallResult
- * @uses   \OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult
- * @uses   \OCA\Pipelinq\Service\Cti\Result\OriginateResult
- * @uses   \OCA\Pipelinq\Service\Cti\Result\ScreenPopResult
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\Cti\EventLogPurge
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\CtiService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\CallAgent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\CallRecording::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\CtiWebhookDelivery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\PendingCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Result\CtiCallResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Result\OriginateResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Result\ScreenPopResult::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\EventLogPurge::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CtiServiceCoverageTest extends TestCase {
 
 	/**

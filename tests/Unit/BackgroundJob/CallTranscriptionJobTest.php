@@ -24,14 +24,15 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The queued job transcribes the ticket its argument names.
  *
- * @covers \OCA\Pipelinq\BackgroundJob\CallTranscriptionJob
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.3
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\CallTranscriptionJob::class)]
 class CallTranscriptionJobTest extends TestCase {
 
 	/**

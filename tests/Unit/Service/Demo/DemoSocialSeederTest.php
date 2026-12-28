@@ -24,14 +24,15 @@ use OCA\Pipelinq\Service\Demo\DemoSocialSeeder;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for DemoSocialSeeder.
- *
- * @covers \OCA\Pipelinq\Service\Demo\DemoSocialSeeder
- * @uses   \OCA\Pipelinq\Service\Demo\DemoSeedValues
- * @uses   \OCA\Pipelinq\Service\Demo\DemoSocialSection
  */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSocialSeeder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoSeedValues::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoSocialSection::class)]
 class DemoSocialSeederTest extends TestCase {
 	/**
 	 * Mocked object store.

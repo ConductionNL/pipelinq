@@ -27,14 +27,14 @@ namespace OCA\Pipelinq\Tests\Unit\Platform;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Licence, required apps, the absence of seat checks and the access posture of every route.
  *
  * Reads files only; executes no app code.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AppInfoPropertiesTest extends TestCase {
 
 	/**

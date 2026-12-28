@@ -28,14 +28,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The default lead pipeline, read from the stored pipelines.
- *
- * @covers \OCA\Pipelinq\Service\LeadPipelineDefault
- * @uses   \OCA\Pipelinq\Service\LeadStagePlacer
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadPipelineDefault::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LeadPipelineDefaultTest extends TestCase {
 
 	/**

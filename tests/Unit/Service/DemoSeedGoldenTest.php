@@ -40,19 +40,20 @@ use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs seed() or remove() over the shipped demo definitions and scripted
  * stores, and compares the result and every write, lookup and delete with
  * DemoSeedGolden.json. Placeholders stay unresolved so the golden does not
  * depend on the date. Set DEMO_SEED_GOLDEN_RECORD=1 to rewrite the file.
- *
- * @covers \OCA\Pipelinq\Service\DemoSeedService
- * @covers \OCA\Pipelinq\Service\Demo\DemoSeedContext
- * @covers \OCA\Pipelinq\Service\Demo\DemoSeedWriter
- * @covers \OCA\Pipelinq\Service\Demo\DemoSeedTarget
- * @uses   \OCA\Pipelinq\Service\Demo\DemoSeedValues
  */
+#[CoversClass(\OCA\Pipelinq\Service\DemoSeedService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSeedContext::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSeedWriter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSeedTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoSeedValues::class)]
 class DemoSeedGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/DemoSeedGolden.json';

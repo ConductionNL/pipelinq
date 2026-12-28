@@ -31,17 +31,18 @@ use OCA\Pipelinq\Service\SettingsValueGuard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A Matomo token in the reference field and an export threshold outside 1 to
  * 10 are refused; everything else passes.
- *
- * @covers \OCA\Pipelinq\Service\SettingsValueGuard
- * @uses   \OCA\Pipelinq\Service\Export\ExportJobService
- * @uses   \OCA\Pipelinq\Service\Matomo\MatomoReportService
- * @uses   \OCA\Pipelinq\Service\Iban
- * @uses \OCA\Pipelinq\Service\Quote\QuoteSettings
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportJobService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Matomo\MatomoReportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Iban::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
 class SettingsValueGuardTest extends TestCase {
 
 	/**

@@ -11,6 +11,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * ADR-042 / ADR-111 — the example-data steps.
@@ -20,9 +21,8 @@ use Psr\Log\NullLogger;
  * decision. So CI seeded 48 demo objects, the `demo-data` step stayed unmet,
  * and CnAppRoot reopened the wizard over every page — which is exactly what
  * the seed script's own assertion caught.
- *
- * @covers \OCA\Pipelinq\Controller\SetupController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
 class SetupControllerDemoDataTest extends TestCase {
 	private array $written = [];
 	private array $config = [];

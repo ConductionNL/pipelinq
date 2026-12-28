@@ -31,6 +31,8 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The currency is the one step the wizard waits for.
@@ -39,12 +41,12 @@ use Psr\Log\NullLogger;
  * app. The other setup tests pin the step list, the example data and the
  * close button; none of them said what makes the wizard done.
  *
- * @covers \OCA\Pipelinq\Controller\SetupController
  *
  * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
- * @uses \OCA\Pipelinq\Service\SettingsValueGuard
- * @uses \OCA\Pipelinq\Service\Quote\QuoteSettings
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
 class SetupControllerCurrencyTest extends TestCase {
 	/**
 	 * The app config the controller reads and writes.

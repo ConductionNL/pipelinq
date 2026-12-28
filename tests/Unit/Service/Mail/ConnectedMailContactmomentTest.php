@@ -22,14 +22,15 @@ use OCA\Pipelinq\Service\Mail\ConnectedMailContactmoment;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A mail connected to a request or complaint is recorded once as its inbound e-mail contactmoment.
  *
- * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailContactmoment
  *
  * @spec openspec/specs/mail-to-ticket-or-lead/spec.md#requirement-a-connected-mail-is-a-contactmoment-on-the-ticket-req-mtl-005
  */
+#[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailContactmoment::class)]
 class ConnectedMailContactmomentTest extends TestCase {
 
 	/**

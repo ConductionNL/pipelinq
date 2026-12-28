@@ -34,14 +34,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Programme lookup guards and the period buckets the max-per-period rule counts from.
- *
- * @covers \OCA\Pipelinq\Service\LoyaltyEngineService
- * @uses   \OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\LoyaltyEngineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LoyaltyEngineServiceTest extends TestCase {
 
 	/**

@@ -33,17 +33,19 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The paths of PortalOwnTicketAction the controller tests do not reach: a
  * refused caller, a step that fails, a request id that is no text and a
  * throttle that fails while counting a refusal.
  *
- * @covers \OCA\Pipelinq\Controller\Support\PortalOwnTicketAction
- * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\PortalOwnTicketAction::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
 class PortalOwnTicketActionTest extends TestCase {
 
 	/**

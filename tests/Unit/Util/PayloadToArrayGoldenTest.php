@@ -29,22 +29,23 @@ use ReflectionClass;
 use ReflectionMethod;
 use stdClass;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs each class's private toArray() on the same representative inputs and
  * compares the result with PayloadToArrayGolden.json. Set
  * PAYLOAD_TO_ARRAY_GOLDEN_RECORD=1 to rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Util\PayloadToArray
- * @covers \OCA\Pipelinq\Util\SerialisedToArray
- * @covers \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @covers \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
  */
+#[CoversClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[CoversClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[CoversClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[CoversClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 class PayloadToArrayGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/PayloadToArrayGolden.json';

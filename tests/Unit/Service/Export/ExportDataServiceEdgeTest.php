@@ -27,13 +27,14 @@ use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Edge cases of ExportDataService's formatting and filtering.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportDataService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
 class ExportDataServiceEdgeTest extends TestCase {
 
 	/**

@@ -36,12 +36,12 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the mails of a campaign event.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\EventEmailService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\EventEmailService::class)]
 class EventEmailServiceTest extends TestCase {
 
 	/**

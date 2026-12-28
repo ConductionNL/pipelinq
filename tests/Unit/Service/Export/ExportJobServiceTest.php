@@ -36,19 +36,20 @@ use Psr\Log\LoggerInterface;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every write disables or schedules the job as its transition requires and
  * saves it under the job schema; a test run reports per-schema samples.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportJobService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Service\Export\CronExpressionHelper
- * @uses   \OCA\Pipelinq\Service\Export\ExportRunSummary
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportJobService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportRunSummary::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ExportJobServiceTest extends TestCase {
 
 	/**

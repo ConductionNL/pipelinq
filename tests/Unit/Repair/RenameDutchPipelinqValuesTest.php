@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The value migration, driven through a mocked connection.
@@ -34,9 +35,8 @@ use ReflectionMethod;
  * not apply to them.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Pipelinq\Repair\RenameDutchPipelinqValues
  */
+#[CoversClass(\OCA\Pipelinq\Repair\RenameDutchPipelinqValues::class)]
 final class RenameDutchPipelinqValuesTest extends TestCase {
 
 	/**

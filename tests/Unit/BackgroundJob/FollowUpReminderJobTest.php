@@ -36,17 +36,18 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Window edges, the once-per-occurrence marker, the no-op without the leaf or register, and group assignees.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\FollowUpReminderJob
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\BackgroundJob\FollowUpSweep
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\FollowUpReminderJob::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\FollowUpSweep::class)]
 class FollowUpReminderJobTest extends TestCase {
 
 	/**

@@ -26,12 +26,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The store against a scripted object service.
- *
- * @covers \OCA\Pipelinq\Service\ContractSystemStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContractSystemStore::class)]
 class ContractSystemStoreTest extends TestCase {
 
 	/**

@@ -33,17 +33,18 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use ReflectionParameter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every OpenRegister call runs inside SystemServiceAccount::runAsSystem and
  * passes `_rbac: true`, so the register's grants to the system account decide.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore
- * @covers \OCA\Pipelinq\Service\Marketing\ListObjectStore
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class SystemAccountObjectStoreTest extends TestCase {
 
 	/**

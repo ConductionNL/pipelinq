@@ -21,12 +21,12 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see MailIntakeAccounts}.
- *
- * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeAccounts
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeAccounts::class)]
 final class MailIntakeAccountsTest extends TestCase {
 
 	/**

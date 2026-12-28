@@ -35,14 +35,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for {@see SurveyResponseService}.
- *
- * @covers \OCA\Pipelinq\Service\SurveyResponseService
- * @uses   \OCA\Pipelinq\Service\RegisterSchema
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SurveyResponseService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SurveyResponseServiceCoverageTest extends TestCase {
 
 	/**

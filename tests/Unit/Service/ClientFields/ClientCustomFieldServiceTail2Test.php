@@ -31,20 +31,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A missing schema or ObjectService answers 503; duplicate rows count once; a failed clear is logged.
  *
- * @covers \OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService
- * @uses   \OCA\Pipelinq\Service\ClientFields\ClientCustomFields
- * @uses   \OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Service\ClientFields\ClientFieldValues
  *
  * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientCustomFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientFieldValues::class)]
 final class ClientCustomFieldServiceTail2Test extends TestCase {
 
 	/**

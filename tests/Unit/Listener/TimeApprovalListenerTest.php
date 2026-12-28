@@ -38,15 +38,16 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for TimeApprovalListener.
- *
- * @covers \OCA\Pipelinq\Listener\TimeApprovalListener
- * @covers \OCA\Pipelinq\Event\TimeEntryApprovedEvent
- * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TimeApprovalListener::class)]
+#[CoversClass(\OCA\Pipelinq\Event\TimeEntryApprovedEvent::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
 class TimeApprovalListenerTest extends TestCase {
 
 	/**

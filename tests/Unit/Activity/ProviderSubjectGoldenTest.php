@@ -29,6 +29,7 @@ use OCP\Activity\IEvent;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every setter call (translation key and parameters included) for every
@@ -37,10 +38,10 @@ use Throwable;
  * PROVIDER_SUBJECT_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Activity\ProviderSubjectHandler
  *
  * @spec openspec/specs/notifications-activity/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Activity\ProviderSubjectHandler::class)]
 class ProviderSubjectGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ProviderSubjectGolden.json';
 

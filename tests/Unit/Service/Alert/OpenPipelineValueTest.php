@@ -21,12 +21,12 @@ use OCA\Pipelinq\Service\Alert\OpenPipelineValue;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Sums the value of the open leads of the configured register and schema.
- *
- * @covers \OCA\Pipelinq\Service\Alert\OpenPipelineValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\Alert\OpenPipelineValue::class)]
 class OpenPipelineValueTest extends TestCase {
 
 	/**

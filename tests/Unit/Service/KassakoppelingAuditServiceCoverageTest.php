@@ -38,19 +38,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for KassakoppelingAuditService.
- *
- * @covers \OCA\Pipelinq\Service\KassakoppelingAuditService
- * @uses \OCA\Pipelinq\Service\KassakoppelingSignatureService
- * @uses \OCA\Pipelinq\Service\BelastingdienstExportService
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\KassakoppelingAuditFilter
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\KassakoppelingAuditService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\KassakoppelingSignatureService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BelastingdienstExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\KassakoppelingAuditFilter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class KassakoppelingAuditServiceCoverageTest extends TestCase {
 
 	/**

@@ -31,13 +31,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Error paths of the contact moment audit write and the permission-checked delete.
- *
- * @covers \OCA\Pipelinq\Service\ContactmomentService
- * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactmomentService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
 class ContactmomentServiceCoverageTest extends TestCase {
 
 	/**

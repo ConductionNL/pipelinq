@@ -34,12 +34,12 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for NormalisePartyFormFields.
- *
- * @covers \OCA\Pipelinq\Repair\NormalisePartyFormFields
  */
+#[CoversClass(\OCA\Pipelinq\Repair\NormalisePartyFormFields::class)]
 class NormalisePartyFormFieldsTest extends TestCase {
 	/**
 	 * A stated language moves into correspondenceLanguage.

@@ -26,18 +26,19 @@ use Psr\Log\LoggerInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 
 /**
  * Tests for {@see MailIntakeService}.
- *
- * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeService
- * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeSender
- * @uses   \OCA\Pipelinq\Service\FetchedMailMessage
- * @uses   \OCA\Pipelinq\Service\MailMessageKey
- * @uses   \OCA\Pipelinq\Service\Support\TicketSenderParties
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeSender::class)]
+#[UsesClass(\OCA\Pipelinq\Service\FetchedMailMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\TicketSenderParties::class)]
 final class MailIntakeServiceTest extends TestCase {
 
 	/** @var MailIntakeAccounts&MockObject */

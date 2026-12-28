@@ -27,12 +27,12 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * SLA type from the ticket label; read/save failures log with the host name.
- *
- * @covers \OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore
  */
+#[CoversClass(\OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore::class)]
 class SlaTrackedObjectStoreTest extends TestCase {
 
 	/**

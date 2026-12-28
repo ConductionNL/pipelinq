@@ -43,6 +43,8 @@ use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Sender lookup, add as contact and log this mail, as the signed-in colleague.
@@ -51,17 +53,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * them answers only for the rows a test says the caller may read, which is how
  * a refused read looks to this service.
  *
- * @covers \OCA\Pipelinq\Service\MailAddIn\OpenMailService
- * @uses   \OCA\Pipelinq\Service\CallerObjectReader
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailAddIn\OpenMailService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallerObjectReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class OpenMailServiceTest extends TestCase {
 	private const ANNA = '11111111-1111-4111-8111-111111111111';
 	private const BAKKERIJ = '22222222-2222-4222-8222-222222222222';

@@ -28,10 +28,9 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\BlastWebhookController
- */
+#[CoversClass(\OCA\Pipelinq\Controller\BlastWebhookController::class)]
 class BlastWebhookControllerCoverageTest extends TestCase {
 	private const SECRET = 'shh';
 

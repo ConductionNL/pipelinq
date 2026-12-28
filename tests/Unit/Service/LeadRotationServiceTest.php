@@ -35,18 +35,19 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The fewest leads in 30 days wins; a cap, a pause or unavailability excludes;
  * a tie goes to the oldest last lead; nobody eligible writes only the reason;
  * a lead with an assignee is left alone.
  *
- * @covers \OCA\Pipelinq\Service\LeadRotationService
  *
  * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md
- *
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadRotationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LeadRotationServiceTest extends TestCase {
 
 	/**

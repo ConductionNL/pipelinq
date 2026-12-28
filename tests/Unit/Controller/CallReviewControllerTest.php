@@ -38,13 +38,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The agent agrees a coaching point of a review of their call.
- *
- * @covers \OCA\Pipelinq\Controller\CallReviewController
- * @uses   \OCA\Pipelinq\Service\CallReview\CoachingPointAgreement
  */
+#[CoversClass(\OCA\Pipelinq\Controller\CallReviewController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallReview\CoachingPointAgreement::class)]
 class CallReviewControllerTest extends TestCase {
 
 	private const NOW = '2026-11-14T10:00:00+00:00';

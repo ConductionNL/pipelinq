@@ -47,21 +47,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins each job's interval, the service call it makes, what it logs on success
  * and that a failure is logged instead of escaping the cron run.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\BudgetPeriodResetJob
- * @covers \OCA\Pipelinq\BackgroundJob\CostReconciliationJob
- * @covers \OCA\Pipelinq\BackgroundJob\CtiEventLogCleanupJob
- * @covers \OCA\Pipelinq\BackgroundJob\PortalCleanupJob
- * @covers \OCA\Pipelinq\BackgroundJob\ScheduledTaskJob
- * @covers \OCA\Pipelinq\BackgroundJob\SearchConsoleImportJob
- * @covers \OCA\Pipelinq\BackgroundJob\SocialMetricsPullJob
- * @covers \OCA\Pipelinq\BackgroundJob\SocialPublishJob
- * @covers \OCA\Pipelinq\BackgroundJob\TemplateApprovalSyncJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\BudgetPeriodResetJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\CostReconciliationJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\CtiEventLogCleanupJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\PortalCleanupJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ScheduledTaskJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SearchConsoleImportJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SocialMetricsPullJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SocialPublishJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\TemplateApprovalSyncJob::class)]
 class ServiceSweepJobsTest extends TestCase {
 
 	/**

@@ -22,10 +22,9 @@ namespace OCA\Pipelinq\Tests\Unit\Event;
 use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Event\TimeEntryApprovedEvent
- */
+#[CoversClass(\OCA\Pipelinq\Event\TimeEntryApprovedEvent::class)]
 class TimeEntryApprovedEventTest extends TestCase {
 
 	/**

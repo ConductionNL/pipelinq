@@ -34,11 +34,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\WorklistController
- * @uses   \OCA\Pipelinq\Service\Worklist\WorkFilters
- */
+#[CoversClass(\OCA\Pipelinq\Controller\WorklistController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkFilters::class)]
 class WorklistControllerItemsTest extends TestCase {
 
 	/**

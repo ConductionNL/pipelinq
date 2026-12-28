@@ -29,16 +29,18 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every writer's ticket is stored with its number in E.164.
  *
- * @covers \OCA\Pipelinq\Listener\TicketPhoneE164Listener
- * @uses   \OCA\Pipelinq\Service\TicketPhoneNumber
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.2
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TicketPhoneE164Listener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketPhoneNumber::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
 class TicketPhoneE164ListenerTest extends TestCase {
 
 	/**

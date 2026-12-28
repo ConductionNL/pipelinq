@@ -33,6 +33,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for LeadService.
@@ -43,9 +44,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * (pipelinq #381, resolved by `plq-mcp-provider-surgery`).
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- *
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LeadServiceTest extends TestCase {
 
 	/**

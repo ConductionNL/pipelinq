@@ -21,14 +21,15 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A task planned for a colleague notifies them with subject, deadline and client.
- *
- * @covers \OCA\Pipelinq\Listener\TaskAssignedListener
- * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TaskAssignedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class TaskAssignedListenerTest extends TestCase {
 
 	/**

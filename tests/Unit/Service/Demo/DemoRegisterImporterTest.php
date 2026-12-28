@@ -34,17 +34,17 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
- * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\Demo\DemoUserFields
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Service\Demo\ExampleUserAccounts
- */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRegisterImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordSweeper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoUserFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\ExampleUserAccounts::class)]
 class DemoRegisterImporterTest extends TestCase {
 	/**
 	 * Calls the fake OpenRegister services received, in order.

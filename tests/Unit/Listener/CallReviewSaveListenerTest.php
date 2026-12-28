@@ -33,13 +33,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A call review gets its total and status on every save; other objects are left alone.
- *
- * @covers \OCA\Pipelinq\Listener\CallReviewSaveListener
- * @uses \OCA\Pipelinq\Service\CallReview\CallReviewTotal
  */
+#[CoversClass(\OCA\Pipelinq\Listener\CallReviewSaveListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallReview\CallReviewTotal::class)]
 class CallReviewSaveListenerTest extends TestCase {
 
 	/**

@@ -40,24 +40,25 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Date bounds on the timeline, worklog durations and the shapes a worklog save answers.
- *
- * @covers \OCA\Pipelinq\Service\ActivityTimelineService
- * @uses \OCA\Pipelinq\Service\ActivityTimelineReader
- * @uses \OCA\Pipelinq\Service\ActivityItemNormalizer
- * @uses \OCA\Pipelinq\Service\DateBounds
- * @uses \OCA\Pipelinq\Service\PageRequest
- * @uses \OCA\Pipelinq\Service\TimelineEntity
- * @uses \OCA\Pipelinq\Service\TimelineFilter
- * @uses \OCA\Pipelinq\Service\TimelinePages
- * @uses \OCA\Pipelinq\Service\TimelineRun
- * @uses \OCA\Pipelinq\Service\TimelineSource
- * @uses \OCA\Pipelinq\Service\ActivityOrigin
- * @uses \OCA\Pipelinq\Service\Support\NonEmptyString
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ActivityTimelineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ActivityTimelineReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ActivityItemNormalizer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DateBounds::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PageRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineEntity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineFilter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelinePages::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineSource::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ActivityOrigin::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\NonEmptyString::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ActivityTimelineServiceCoverageTest extends TestCase {
 
 	/**

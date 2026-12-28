@@ -31,17 +31,18 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Creates what is new, updates what changed, leaves the rest, and refuses when it cannot read what is stored.
- *
- * @covers \OCA\Pipelinq\Service\Upl\UplListImporter
- * @uses   \OCA\Pipelinq\Service\Upl\UplListParser
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Upl\UplListImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Upl\UplListParser::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class UplListImporterTest extends TestCase {
 
 	private const CSV = "UniformeProductnaam,URI,Burger,Bedrijf\n"

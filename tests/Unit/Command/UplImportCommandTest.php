@@ -33,15 +33,16 @@ use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Imports from a file or a download, prints the counts, and fails on any failed write.
- *
- * @covers \OCA\Pipelinq\Command\UplImportCommand
- * @uses   \OCA\Pipelinq\Service\Upl\UplListImporter
- * @uses   \OCA\Pipelinq\Service\Upl\UplListParser
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Command\UplImportCommand::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Upl\UplListImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Upl\UplListParser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class UplImportCommandTest extends TestCase {
 
 	private const CSV = "UniformeProductnaam,URI\npaspoort,http://upl.example.org/paspoort\nrijbewijs,http://upl.example.org/rijbewijs\n";

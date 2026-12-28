@@ -28,14 +28,15 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The name a mail greets its recipient by.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\RecipientNameReader
  *
  * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\RecipientNameReader::class)]
 class RecipientNameReaderTest extends TestCase {
 	/**
 	 * Build a reader over rows keyed `<schema>/<id>`.

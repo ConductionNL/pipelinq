@@ -19,15 +19,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A quote the client accepted sets its lead's value to the quote subtotal
  * (product-catalog-quoting, Accept quote updates lead).
- *
- * @covers \OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
 class QuoteAcceptedLeadValueListenerTest extends TestCase {
 
 	/**

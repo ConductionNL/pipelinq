@@ -39,18 +39,19 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs import() or remove() against a scripted descriptor and scripted
  * OpenRegister services, and compares the result and every call with
  * DemoRegisterImporterGolden.json. Set DEMO_IMPORTER_GOLDEN_RECORD=1 to
  * rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
- * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
  */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRegisterImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordSweeper::class)]
 class DemoRegisterImporterGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/DemoRegisterImporterGolden.json';
