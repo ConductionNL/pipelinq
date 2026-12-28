@@ -296,24 +296,20 @@ export default {
 		 *
 		 * @param {string} pipelineId The pipeline the user asked to delete.
 		 * @return {Promise<boolean>} True when the delete was refused.
+		 * @spec openspec/specs/admin-settings/spec.md#scenario-deleting-a-pipeline-that-holds-items-is-refused
 		 */
 		async refuseWhenItemsRemain(pipelineId) {
-			try {
-				const count = await this.countAffectedItems(pipelineId)
-				if (count > 0) {
-					showError(
-						t(
-							'pipelinq',
-							'Move the leads and requests to another pipeline first, then you can delete this one.',
-						),
-					)
-					return true
-				}
-				this.deleteAffectedCount = count
-			} catch {
-				// Non-blocking: show the dialog even if the count fails
+			const count = await this.countAffectedItems(pipelineId).catch(() => 0)
+			this.deleteAffectedCount = count
+			if (count > 0) {
+				showError(
+					t(
+						'pipelinq',
+						'Move the leads and requests to another pipeline first, then you can delete this one.',
+					),
+				)
 			}
-			return false
+			return count > 0
 		},
 
 		/**
