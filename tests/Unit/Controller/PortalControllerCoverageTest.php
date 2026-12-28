@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\Portal\PortalLinkSigner;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
@@ -104,6 +105,7 @@ class PortalCoverageObjectService {
  * signed-link verification on the public booking read.
  *
  * @covers \OCA\Pipelinq\Controller\PortalController
+ * @uses   \OCA\Pipelinq\Service\Portal\PortalLinkSigner
  * @uses   \OCA\Pipelinq\Util\EntityIdOf
  * @uses   \OCA\Pipelinq\Util\RowIdentity
  * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
@@ -216,8 +218,7 @@ class PortalControllerCoverageTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$time,
-			$this->createMock(ISecureRandom::class),
+			new PortalLinkSigner($appConfig, $time, $this->createMock(ISecureRandom::class)),
 			$this->logger,
 			new RegisterResolverService($appConfig),);
 	}//end controller()

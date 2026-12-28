@@ -27,6 +27,7 @@ use InvalidArgumentException;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\Portal\PortalLinkSigner;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
@@ -139,8 +140,7 @@ class PortalControllerLinkGoldenTest extends TestCase {
 			$container,
 			$this->createConfiguredMock(IAppManager::class, ['getInstalledApps' => ['openregister']]),
 			$this->createMock(IURLGenerator::class),
-			$time,
-			$random,
+			new PortalLinkSigner($appConfig, $time, $random),
 			$logger
 		,
 			new RegisterResolverService($appConfig));

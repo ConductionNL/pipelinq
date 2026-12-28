@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\Portal\PortalLinkSigner;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
@@ -198,8 +199,7 @@ class PortalControllerTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$timeFactory,
-			$secureRandom,
+			new PortalLinkSigner($appConfig, $timeFactory, $secureRandom),
 			$logger
 		,
 			new RegisterResolverService($appConfig));
