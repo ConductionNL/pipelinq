@@ -15,12 +15,13 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { pageLayout, pageWidget } from './support/pageWidgets.js'
 
 const read = (path) => readFileSync(resolve(__dirname, '../../', path), 'utf8')
 const manifest = JSON.parse(read('src/manifest.json'))
 const page = manifest.pages.find((p) => p.id === 'OperationalDashboard')
-const widget = (id) => page.config.widgets.find((w) => w.id === id)
-const layout = (id) => page.config.layout.find((l) => l.widgetId === id)
+const widget = (id) => pageWidget(page, id)
+const layout = (id) => pageLayout(page).find((l) => l.widgetId === id)
 
 const INSET = 'padding: 0 var(--cn-board-dashboard-card-inset, 22px)'
 

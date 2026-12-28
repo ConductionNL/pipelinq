@@ -10,14 +10,13 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { pageWidget } from './support/pageWidgets.js'
 
 const manifest = JSON.parse(
 	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
 )
 const page = manifest.pages.find((p) => p.id === 'OperationalDashboard')
-const chart = page.config.widgets.find(
-	(w) => w.id === 'requests-by-category',
-).content
+const chart = pageWidget(page, 'requests-by-category').content
 
 describe('requests by category', () => {
 	it('names category codes by the ticketCategory vocabulary', () => {

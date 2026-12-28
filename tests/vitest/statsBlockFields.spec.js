@@ -49,12 +49,12 @@ function statsEntries(node, found = []) {
 	if (Array.isArray(node)) {
 		node.forEach((child) => statsEntries(child, found))
 	} else if (node && typeof node === 'object') {
-		if (
-			node.type === 'stats-block'
-			&& node.content
-			&& Array.isArray(node.content.entries)
-		) {
-			node.content.entries.forEach((entry) =>
+		// A typed widget carries `type` and `content`; a canonical entry
+		// carries `widgetKey` and its content under `props`.
+		const isStats = node.type === 'stats-block' || node.widgetKey === 'stats-block'
+		const content = node.widgetKey ? node.props?.content : node.content
+		if (isStats && content && Array.isArray(content.entries)) {
+			content.entries.forEach((entry) =>
 				found.push({ block: node.id, entry }),
 			)
 		}

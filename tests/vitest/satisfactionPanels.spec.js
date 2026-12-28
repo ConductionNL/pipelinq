@@ -14,6 +14,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import fs from 'fs'
 import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { pageLayout, pageWidgets } from './support/pageWidgets.js'
 
 const get = vi.fn()
 vi.mock('@nextcloud/axios', () => ({
@@ -101,10 +102,10 @@ describe('SurveyResponseRateWidget', () => {
 			'SurveyResponseRateWidget',
 		)
 		expect(
-			page.config.widgets.some((w) => w.id === 'survey-response-rate'),
+			pageWidgets(page).some((w) => w.id === 'survey-response-rate'),
 		).toBe(true)
 		expect(
-			page.config.layout.some((l) => l.widgetId === 'survey-response-rate'),
+			pageLayout(page).some((l) => l.widgetId === 'survey-response-rate'),
 		).toBe(true)
 	})
 })

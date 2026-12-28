@@ -11,6 +11,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { pageLayout } from './support/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const pages = JSON.parse(
@@ -25,8 +26,8 @@ describe('cash register audit record beside the list', () => {
 	})
 
 	it('sizes every section of the record to its content', () => {
-		expect(detail.config.layout).toHaveLength(3)
-		for (const cell of detail.config.layout) {
+		expect(pageLayout(detail)).toHaveLength(3)
+		for (const cell of pageLayout(detail)) {
 			expect(cell.sizeToContent).toBe(true)
 		}
 	})

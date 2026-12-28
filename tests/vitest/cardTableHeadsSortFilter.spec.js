@@ -13,6 +13,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { pageWidget } from './support/pageWidgets.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 function readJson(...parts) {
@@ -27,7 +28,7 @@ function readJson(...parts) {
 function widgetOf(file, pageRoute, widgetId) {
 	const manifest = readJson('src', ...file)
 	const page = manifest.pages.find((candidate) => candidate.route === pageRoute)
-	return page.config.widgets.find((widget) => widget.id === widgetId)
+	return pageWidget(page, widgetId)
 }
 
 describe('card tables that sort and filter from their heads', () => {

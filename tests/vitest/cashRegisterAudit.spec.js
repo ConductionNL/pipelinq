@@ -11,6 +11,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { pageWidget } from './support/pageWidgets.js'
 
 const root = resolve(__dirname, '../..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
@@ -40,7 +41,7 @@ describe('the cash register audit', () => {
 			op: 'neq',
 			value: true,
 		})
-		const summary = detail.config.widgets.find((w) => w.id === 'audit-summary')
+		const summary = pageWidget(detail, 'audit-summary')
 		expect(
 			summary.content.fields.find((f) => f.path === 'amount'),
 		).toMatchObject({ format: 'currency', minorUnits: true })
@@ -62,9 +63,7 @@ describe('the cash register audit', () => {
 	 * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
 	 */
 	it("links an entry to the sale it records, by the entry's transactionUuid", () => {
-		const crypto = page('KassakoppelingAuditDetail').config.widgets.find(
-			(w) => w.id === 'audit-crypto',
-		)
+		const crypto = pageWidget(page('KassakoppelingAuditDetail'), 'audit-crypto')
 		expect(crypto.content.link).toEqual({
 			label: 'Open the linked transaction',
 			route: {

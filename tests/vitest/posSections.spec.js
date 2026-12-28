@@ -10,6 +10,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { pageWidgets } from './support/pageWidgets.js'
 
 const root = resolve(__dirname, '../..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
@@ -36,7 +37,7 @@ describe('the cash drawer list', () => {
 describe('the refund totals', () => {
 	// @spec openspec/specs/pos-refund-return/spec.md#requirement-refund-totals-show-what-the-server-booked
 	it('read the amounts the server stored', () => {
-		const totals = page('PosRefundDetail').config.widgets.find(
+		const totals = pageWidgets(page('PosRefundDetail')).find(
 			(w) => w.id === 'pos-refund-totals',
 		)
 		expect(totals.type).toBe('facts')
