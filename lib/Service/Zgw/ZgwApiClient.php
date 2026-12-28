@@ -309,6 +309,7 @@ class ZgwApiClient implements ZgwApiClientInterface {
 	 * @return string The resolved secret (empty string when unresolvable).
 	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
 	 */
+	#[\Override]
 	public function resolveClientSecret(string $reference): string {
 		if ($reference === '') {
 			return '';

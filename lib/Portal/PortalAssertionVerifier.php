@@ -166,6 +166,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
+	#[\Override]
 	public function verify(string $jwt): ?array {
 		$secret = $this->secret();
 		if ($secret === null) {

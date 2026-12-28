@@ -35,7 +35,7 @@ use Throwable;
  * Runs a webhook's writes as the messaging service account.
  *
  * The host class carries `$container` (ContainerInterface), `$logger`, the
- * LOOKUP_SCOPE and DEFAULT_CONTACT_SCHEMA_SLUG constants, and the
+ * LOOKUP_SCOPE constant, and the
  * getObjectService(), getRegisterSlug(), resolveSchemaSlug(), extractId() and
  * toArray() helpers.
  *
@@ -45,6 +45,13 @@ use Throwable;
  * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
  */
 trait WritesAsMessagingAccount {
+	/**
+	 * Default contact schema slug (in the pipelinq register; the
+	 * client-management register may also expose it under a
+	 * different namespace).
+	 */
+	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
+
 	/**
 	 * Run the webhook's writes as the messaging service account.
 	 *

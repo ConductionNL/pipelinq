@@ -109,6 +109,7 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$candidates = $this->loadPendingDeposits();
 		if ($candidates === []) {

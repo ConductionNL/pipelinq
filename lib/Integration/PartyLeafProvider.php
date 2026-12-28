@@ -96,6 +96,7 @@ class PartyLeafProvider implements PartyLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-a-consuming-app-shall-read-party-fields-and-indicators-through-a-leaf-req-pfi-007
 	 */
+	#[\Override]
 	public function describe(string $partyId): array {
 		$partyId = trim($partyId);
 		if ($partyId === '') {

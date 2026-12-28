@@ -33,6 +33,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\CorrespondenceLanguageService
  * @uses   \OCA\Pipelinq\Util\PartyObjectRead
  * @uses   \OCA\Pipelinq\Util\SerialisedEntity
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class CorrespondenceLanguageServiceCoverageTest extends TestCase {
 	private IFactory $factory;

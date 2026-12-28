@@ -30,11 +30,11 @@ namespace OCA\Pipelinq\Service;
 
 use DateInterval;
 use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
+use OCA\Pipelinq\Service\Support\LeadTally;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
  */
 class LeadRotationService implements LeadRotationServiceInterface {
+	use ResolvesRegister;
 	/**
 	 * The app config switch for automatic lead assignment.
 	 *
@@ -102,6 +103,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 *
 	 * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::ENABLED_KEY, 'false') === 'true';
 	}//end isEnabled()
@@ -119,6 +121,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
 	 * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-a-colleague-can-pause-their-share-req-lrt-002
 	 */
+	#[\Override]
 	public function assign(array $lead): ?array {
 		if (trim((string)($lead['assignee'] ?? '')) !== '') {
 			return null;
@@ -230,7 +233,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 * @return array{0: int, 1: string}
 	 */
 	private function recentLeads(string $userId, DateTimeImmutable $cutoff): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
 			return [0, ''];
@@ -241,7 +244,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 			return [0, ''];
 		}
 
-		return $this->tallySince(leads: $leads, cutoff: $cutoff);
+		return (new LeadTally())->since(leads: $leads, cutoff: $cutoff);
 	}//end recentLeads()
 
 	/**
@@ -267,70 +270,6 @@ class LeadRotationService implements LeadRotationServiceInterface {
 			return null;
 		}
 	}//end findAssignedLeads()
-
-	/**
-	 * How many leads were created since the cutoff, and when the last one was ('' when none).
-	 *
-	 * @param iterable<mixed>   $leads  The colleague's leads.
-	 * @param DateTimeImmutable $cutoff The start of the window.
-	 *
-	 * @return array{0: int, 1: string}
-	 */
-	private function tallySince(iterable $leads, DateTimeImmutable $cutoff): array {
-		$count = 0;
-		$last = '';
-		foreach ($leads as $lead) {
-			$created = self::createdAt(lead: $lead);
-			if ($created === null || $created < $cutoff) {
-				continue;
-			}
-
-			$count++;
-			// In UTC, so the ISO strings of different offsets compare in time order.
-			$last = max($last, $created->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM));
-		}
-
-		return [$count, $last];
-	}//end tallySince()
-
-	/**
-	 * When a lead was created, from its metadata.
-	 *
-	 * @param mixed $lead The lead entity or array.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private static function createdAt(mixed $lead): ?DateTimeImmutable {
-		$created = self::createdOf(lead: $lead);
-		if ($created === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($created);
-		} catch (\Exception $e) {
-			return null;
-		}
-	}//end createdAt()
-
-	/**
-	 * The creation moment a lead's metadata records, as stored; '' when it records none.
-	 *
-	 * @param mixed $lead The lead, as an array or a serialisable entity.
-	 *
-	 * @return string The stored creation moment, or ''.
-	 */
-	private static function createdOf(mixed $lead): string {
-		if (is_object($lead) === true && method_exists($lead, 'jsonSerialize') === true) {
-			$lead = $lead->jsonSerialize();
-		}
-
-		if (is_array($lead) === true && is_array($lead['@self'] ?? null) === true) {
-			return (string)($lead['@self']['created'] ?? '');
-		}
-
-		return '';
-	}//end createdOf()
 
 	/**
 	 * Why the lead went to this colleague.

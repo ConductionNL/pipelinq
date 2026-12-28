@@ -93,6 +93,7 @@ class PointsExpiryBatchJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-005
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$programmes = $this->getActiveProgrammes();
 		$now = new DateTimeImmutable('now UTC');

@@ -97,6 +97,7 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function compute(array $params): array {
 		$bucket = self::validOption(params: $params, key: 'bucket');
 		$groupBy = self::validOption(params: $params, key: 'groupBy');

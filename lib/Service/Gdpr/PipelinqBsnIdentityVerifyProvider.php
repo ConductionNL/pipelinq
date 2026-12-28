@@ -119,6 +119,7 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[\Override]
 	public function getProviderId(): string {
 		return self::PROVIDER_ID;
 	}//end getProviderId()
@@ -143,6 +144,7 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[\Override]
 	public function verify(string $caseUuid, array $case): IdentityVerifyResult {
 		[$state, $message] = $this->verdict(caseUuid: $caseUuid, case: $case);
 

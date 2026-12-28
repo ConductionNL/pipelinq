@@ -76,6 +76,7 @@ class SocialInboxJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) A TimedJob takes an argument it does not need here.
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$totals = $this->inbox->run();
