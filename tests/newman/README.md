@@ -7,7 +7,7 @@ environment `ci-seed.sh` writes (`baseUrl`, `username`, `password`, ...).
 ## pipelinq-api-reach-read and pipelinq-api-reach-write
 
 Every route of pipelinq's own API in `appinfo/routes.php`: the admin and user API
-under `/api` and the customer portal API under `/portal/api` (484 routes; the
+under `/api` and the customer portal API under `/portal/api` (479 routes; the
 `/api/v1/` aliases answer from the same controllers and are not counted twice).
 `-read` holds the GET routes, `-write` the POST, PUT, PATCH and DELETE routes,
 one folder per controller. Each route gets:
