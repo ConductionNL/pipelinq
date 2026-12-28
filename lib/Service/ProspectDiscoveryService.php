@@ -75,6 +75,7 @@ class ProspectDiscoveryService implements ProspectDiscoveryServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — $refresh is a simple cache bypass toggle
 	 * @spec                                        openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-prospect/tasks.md#task-15
 	 */
+	#[\Override]
 	public function discover(bool $refresh=false, int $limit=10): array {
 		$result        = $this->collect(refresh: $refresh, limit: $limit);
 		$result['icp'] = $this->icpConfig->getCriteria();

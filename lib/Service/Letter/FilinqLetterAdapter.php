@@ -101,6 +101,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-without-filinq-no-letter-is-offered-or-faked-req-wlt-003
      */
+    #[\Override]
     public function unavailableReason(): ?string
     {
         if ($this->templateService() === null || $this->documentService() === null) {
@@ -120,6 +121,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[\Override]
     public function listTemplates(): array
     {
         $service = $this->requireService(service: $this->templateService());
@@ -163,6 +165,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[\Override]
     public function findTemplate(string $templateId): ?array
     {
         $service = $this->requireService(service: $this->templateService());
@@ -201,6 +204,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[\Override]
     public function render(
         string $templateId,
         array $dataRefs,
@@ -425,6 +429,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @spec openspec/specs/client-letters/spec.md
      */
+    #[\Override]
     public function preview(string $templateId, array $dataRefs): array
     {
         $result = $this->mergePreview(templateId: $templateId, dataRefs: $dataRefs);

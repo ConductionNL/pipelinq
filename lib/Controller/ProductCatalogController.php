@@ -234,24 +234,54 @@ class ProductCatalogController extends Controller {
 		}
 
 		$productId = $this->productIdOf(product: $product);
-		if ($productId === '' && $isPos === true) {
+		if ($productId === '') {
+			return $this->productWithoutId(isPos: $isPos, product: $product);
+		}
+
+		return $this->storedProduct(productId: $productId);
+	}//end productToPrice()
+
+
+	/**
+	 * The product to price when no id is given: the till prices the object it
+	 * sends, anyone else is refused with a 403.
+	 *
+	 * @param bool                 $isPos   Whether the caller is a POS operator.
+	 * @param array<string, mixed> $product The product object sent, if any.
+	 *
+	 * @return array<string, mixed>|JSONResponse The product, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-1
+	 */
+	private function productWithoutId(bool $isPos, array $product): array|JSONResponse {
+		if ($isPos === true) {
 			return $product;
 		}
 
-		if ($productId === '') {
-			return new JSONResponse(
-				['error' => $this->l10n->t('POS access is required for the product catalogue')],
-				Http::STATUS_FORBIDDEN
-			);
-		}
+		return new JSONResponse(
+			['error' => $this->l10n->t('POS access is required for the product catalogue')],
+			Http::STATUS_FORBIDDEN
+		);
+	}//end productWithoutId()
 
+
+	/**
+	 * The stored product, read with the caller's rights, or a 404.
+	 *
+	 * @param string $productId The product's id.
+	 *
+	 * @return array<string, mixed>|JSONResponse The product, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-1
+	 */
+	private function storedProduct(string $productId): array|JSONResponse {
 		$stored = $this->reader->read(id: $productId, schemaKey: 'product_schema');
 		if ($stored === null) {
 			return new JSONResponse(['error' => $this->l10n->t('Product not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return $stored;
-	}//end productToPrice()
+	}//end storedProduct()
 
 
 	/**

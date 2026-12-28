@@ -1,0 +1,75 @@
+<?php
+
+/**
+ * Unit tests for the period rules of the opt-out flag.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Service\Support
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-01
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service\Support;
+
+use OCA\Pipelinq\Service\Support\OptOutPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A flag counts from its effective date until its end date.
+ */
+#[CoversClass(OptOutPeriod::class)]
+class OptOutPeriodTest extends TestCase {
+	/**
+	 * Today is a UTC date.
+	 *
+	 * @return void
+	 */
+	public function testTodayIsAUtcDate(): void {
+		$this->assertSame(expected: gmdate('Y-m-d'), actual: (new OptOutPeriod())->today());
+	}//end testTodayIsAUtcDate()
+
+	/**
+	 * Only a row that has started and not ended is active; the first such row is returned.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstActiveRowIsReturned(): void {
+		$rows = [
+			['id' => 'future', 'effectiveDate' => gmdate('Y-m-d', time() + 172800)],
+			['id' => 'ended', 'effectiveDate' => '2020-01-01', 'endDate' => '2020-12-31'],
+			['id' => 'no start', 'effectiveDate' => ''],
+			['id' => 'bad start', 'effectiveDate' => 'not a date'],
+			['id' => 'open', 'effectiveDate' => '2020-01-01', 'endDate' => ''],
+			['id' => 'later', 'effectiveDate' => '2020-01-01'],
+		];
+
+		$this->assertSame(expected: 'open', actual: (new OptOutPeriod())->firstActive(results: $rows)['id']);
+	}//end testTheFirstActiveRowIsReturned()
+
+	/**
+	 * An unreadable end date does not end the flag, and no rows give null.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableEndDateKeepsTheFlagAndNoRowsGiveNull(): void {
+		$rows = [['id' => 'odd end', 'effectiveDate' => '2020-01-01', 'endDate' => 'garbage']];
+
+		$this->assertSame(expected: 'odd end', actual: (new OptOutPeriod())->firstActive(results: $rows)['id']);
+		$this->assertNull(actual: (new OptOutPeriod())->firstActive(results: null));
+		$this->assertNull(actual: (new OptOutPeriod())->firstActive(results: []));
+	}//end testAnUnreadableEndDateKeepsTheFlagAndNoRowsGiveNull()
+}//end class

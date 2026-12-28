@@ -107,6 +107,7 @@ class JourneyStepRunner implements JourneyStepRunnerInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-refuses-a-send-without-consent-and-names-the-contact
 	 */
+	#[\Override]
 	public function run(string $journeyId, array $subject = [], string $flowRunUuid = ''): array {
 		$journey = $this->journeys->find(journeyId: $journeyId);
 		if ($journey === null) {

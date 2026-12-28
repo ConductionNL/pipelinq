@@ -109,6 +109,7 @@ class CampaignPerformanceService implements CampaignPerformanceServiceInterface 
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-campaign-performance-joins-site-sessions-to-a-blast
 	 */
+	#[\Override]
 	public function forBlast(string $blastId, ?string $from=null, ?string $to=null): ?array {
 		return $this->performanceOf(blastId: $blastId, requested: ['from' => $from, 'to' => $to]);
 	}//end forBlast()

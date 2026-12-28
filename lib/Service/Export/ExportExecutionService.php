@@ -61,6 +61,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 	 * @param ExportDataService $data The data extraction service.
 	 * @param ExportUploadService $uploads The upload service.
 	 * @param ExportDestinationService $destinations The destination service.
+	 * @param ExportOwnerSession       $owner        Runs the extraction as the job's owner.
 	 * @param SchemaEvolutionService $evolution The schema-evolution service.
 	 * @param ICacheFactory $cacheFactory The distributed cache factory (lock).
 	 * @param LoggerInterface $logger The logger.
@@ -72,6 +73,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 		private ExportDataService $data,
 		private ExportUploadService $uploads,
 		private ExportDestinationService $destinations,
+		private ExportOwnerSession $owner,
 		private SchemaEvolutionService $evolution,
 		private ICacheFactory $cacheFactory,
 		private LoggerInterface $logger,
@@ -94,6 +96,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-02
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-03
 	 */
+	#[\Override]
 	public function executeRun(array $run): array {
 		$pending = new PendingExportRun(run: $run);
 		$runId = $pending->runId();
@@ -158,7 +161,8 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 			pending: $pending,
 			job: array_merge($job, ['compression' => $destination['compression']])
 		);
-		$this->extractSources(extraction: $extraction);
+		// Read as the job's owner, never with the cron process's own rights (REQ-DPE-001).
+		$this->owner->runAs(job: $job, operation: fn () => $this->extractSources(extraction: $extraction));
 
 		$upload = $this->uploads->uploadFiles(
 			destination: $destination,

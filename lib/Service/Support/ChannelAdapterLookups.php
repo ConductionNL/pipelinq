@@ -36,14 +36,18 @@ use Throwable;
  * save of a channel adapter. The host class provides IAppConfig `$appConfig`,
  * ContainerInterface `$container` and LoggerInterface `$logger` properties,
  * getObjectService(), getRegisterSlug(), toArray(), extractId() and
- * openConversation() steps and DEFAULT_MESSAGE_SCHEMA_SLUG and
- * DEFAULT_CONVERSATION_SCHEMA_SLUG constants.
+ * openConversation() steps and DEFAULT_MESSAGE_SCHEMA_SLUG constant.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait ChannelAdapterLookups {
 	use ConfiguredTenantId;
 	use ConfiguredSchemaSlug;
+
+	/**
+	 * Default conversation schema slug.
+	 */
+	private const DEFAULT_CONVERSATION_SCHEMA_SLUG = 'channelConversation';
 
 	/**
 	 * The contact moment service, resolved lazily; null when it is absent.

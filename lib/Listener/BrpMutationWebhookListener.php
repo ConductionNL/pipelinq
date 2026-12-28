@@ -82,6 +82,7 @@ class BrpMutationWebhookListener implements BrpMutationWebhookListenerInterface 
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 	 */
+	#[\Override]
 	public function handle(string $rawBody, string $signature): array {
 		if ($this->isSignatureAccepted(rawBody: $rawBody, signature: $signature) === false) {
 			return $this->outcome(result: self::RESULT_FORBIDDEN, invalidated: 0);
