@@ -160,17 +160,35 @@ class DataDeletionService {
 			return ['persons' => 0, 'optOuts' => 0, 'auditRecords' => 0];
 		}
 
-		try {
-			$summary = $this->container->get(BsnErasure::class)->erase(rawBsn: $rawBsn);
-		} catch (Throwable $e) {
-			$this->logger->error('Pipelinq: AVG BSN erasure failed, the audit trail was left as it was', ['error' => $e->getMessage()]);
-			throw new RuntimeException('The BSN erasure failed; nothing was pseudonymised.', 0, $e);
-		}
+		$summary = $this->runBsnErasure(rawBsn: $rawBsn);
 
 		$this->logger->info('Pipelinq: AVG BSN erasure completed', ['summary' => $summary]);
 
 		return $summary;
 	}//end eraseBsnData()
+
+	/**
+	 * Run the BSN erasure; a failure is logged and rethrown without a completed line.
+	 *
+	 * @param string $rawBsn Raw BSN of the citizen whose erasure request was granted.
+	 *
+	 * @return array{persons: int, optOuts: int, auditRecords: int} Rows touched per kind.
+	 *
+	 * @throws RuntimeException When a delete fails; the audit records are then left as they were.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function runBsnErasure(
+		#[SensitiveParameter]
+		string $rawBsn,
+	): array {
+		try {
+			return $this->container->get(BsnErasure::class)->erase(rawBsn: $rawBsn);
+		} catch (Throwable $e) {
+			$this->logger->error('Pipelinq: AVG BSN erasure failed, the audit trail was left as it was', ['error' => $e->getMessage()]);
+			throw new RuntimeException('The BSN erasure failed; nothing was pseudonymised.', 0, $e);
+		}
+	}//end runBsnErasure()
 
 	/**
 	 * Erase a subject's data via OR's legal-hold-aware field-level pseudonymise.

@@ -77,22 +77,37 @@ trait BsnHashRows {
 	 */
 	#[Override]
 	public function erase(#[SensitiveParameter] string $rawBsn): int {
-		[$register, $schema] = $this->config();
+		$target = $this->config();
 		$erased = 0;
 		foreach (($this->rowsForBsn(rawBsn: $rawBsn) ?? []) as $row) {
-			$uuid = $this->rowUuid(row: $this->toArray(value: $row));
-			if ($uuid === '') {
-				continue;
-			}
-
-			$this->getObjectService()->deleteObject(
-				new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $register, schema: $schema))
-			);
-			$erased++;
+			$erased += $this->deleteRow(row: $this->toArray(value: $row), target: $target);
 		}
 
 		return $erased;
 	}//end erase()
+
+	/**
+	 * Delete one stored row.
+	 *
+	 * @param array<string, mixed> $row    The row as an array.
+	 * @param array{0: string, 1: string} $target The register and schema it is stored in.
+	 *
+	 * @return int 1 when the row was deleted, 0 when it has no uuid.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function deleteRow(array $row, array $target): int {
+		$uuid = $this->rowUuid(row: $row);
+		if ($uuid === '') {
+			return 0;
+		}
+
+		$this->getObjectService()->deleteObject(
+			new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $target[0], schema: $target[1]))
+		);
+
+		return 1;
+	}//end deleteRow()
 
 	/**
 	 * The uuid of a stored row, or an empty string when it has none.
