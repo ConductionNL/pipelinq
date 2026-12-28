@@ -306,7 +306,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - AND BsnAuditRecord blijft behouden, maar BSN wordt gepseudonimiseerd (hash)
 
 #### Scenario: AVG art. 17 verwijderverzoek (Right-to-be-forgotten) (REQ-BSN-008-02)
-<!-- @e2e exclude covered by tests/Unit/Service/BsnErasureTest.php::testErasureDeletesPersonAndOptOutThenPseudonymisesTheAudit (phpunit) and tests/Unit/Service/DataDeletionServiceTest.php::testEraseBsnDataRunsEveryBsnStep (phpunit) - the erasure deletes the BrpPersoon and OptOutVlag rows and pseudonymises the audit records of the BSN; each step goes red when it is skipped, and the BrpCacheService and OptOutService erase tests assert the deletes -->
+<!-- @e2e exclude covered by tests/Unit/Service/BsnErasureTest.php::testErasureDeletesPersonAndOptOutThenPseudonymisesTheAudit (phpunit) and tests/Unit/Service/DataDeletionServiceTest.php::testEraseBsnDataRunsEveryBsnStep (phpunit) and tests/Unit/Listener/BsnErasureRequestListenerTest.php::testAnErasedBsnRunsTheBsnErasure (phpunit, a carried-out OpenRegister erasure of a BSN reaches the erasure) - the erasure deletes the BrpPersoon and OptOutVlag rows and pseudonymises the audit records of the BSN; each step goes red when it is skipped, and the BrpCacheService and OptOutService erase tests assert the deletes -->
 
 - GIVEN een burger doet een art. 17-verzoek en dit wordt toegekend
 - WHEN de behandelaar het verwijderverzoek uitvoert via AVG-workflow

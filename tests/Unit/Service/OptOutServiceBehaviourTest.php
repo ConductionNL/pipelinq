@@ -129,6 +129,7 @@ class OptOutServiceBehaviourTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'optOutVlag',
 				],
+				'limit' => 500,
 			]
 		)->willReturn([]);
 
@@ -313,6 +314,7 @@ class OptOutServiceBehaviourTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'optOutVlag',
 				],
+				'limit' => 500,
 			]
 		)->willReturn(
 			[

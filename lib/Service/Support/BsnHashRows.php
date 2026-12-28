@@ -40,6 +40,13 @@ use SensitiveParameter;
 trait BsnHashRows {
 
 	/**
+	 * Rows read per pass when looking a BSN's rows up by hash.
+	 *
+	 * @var int
+	 */
+	private const BSN_ROWS_PAGE = 500;
+
+	/**
 	 * The rows for a raw BSN, looked up by its hash.
 	 *
 	 * @param string $rawBsn Raw BSN — hashed in-process only.
@@ -60,6 +67,7 @@ trait BsnHashRows {
 					'register' => $register,
 					'schema' => $schema,
 				],
+				'limit' => self::BSN_ROWS_PAGE,
 			]
 		);
 	}//end rowsForBsn()
@@ -79,12 +87,35 @@ trait BsnHashRows {
 	public function erase(#[SensitiveParameter] string $rawBsn): int {
 		$target = $this->config();
 		$erased = 0;
-		foreach (($this->rowsForBsn(rawBsn: $rawBsn) ?? []) as $row) {
-			$erased += $this->deleteRow(row: $this->toArray(value: $row), target: $target);
-		}
+		// A page is capped: while a pass fills the page and deletes something, read again.
+		do {
+			$rows = ($this->rowsForBsn(rawBsn: $rawBsn) ?? []);
+			$pass = $this->deletePage(rows: $rows, target: $target);
+			$erased += $pass;
+			$more   = ($pass > 0 && is_countable($rows) === true && count($rows) >= self::BSN_ROWS_PAGE);
+		} while ($more === true);
 
 		return $erased;
 	}//end erase()
+
+	/**
+	 * Delete the rows of one page.
+	 *
+	 * @param iterable<mixed>             $rows   The rows found.
+	 * @param array{0: string, 1: string} $target The register and schema they are stored in.
+	 *
+	 * @return int Number of rows deleted.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function deletePage(iterable $rows, array $target): int {
+		$deleted = 0;
+		foreach ($rows as $row) {
+			$deleted += $this->deleteRow(row: $this->toArray(value: $row), target: $target);
+		}
+
+		return $deleted;
+	}//end deletePage()
 
 	/**
 	 * Delete one stored row.

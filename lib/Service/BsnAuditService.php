@@ -66,6 +66,13 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	private const RETENTION_YEARS = 5;
 
 	/**
+	 * Audit records read per pass when a BSN's records are pseudonymised.
+	 *
+	 * @var int
+	 */
+	private const RECORDS_PAGE = 500;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig App config for register/schema resolution.
@@ -278,8 +285,16 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		$newHash = hash_hmac('sha256', $rawBsn, $secret);
 
 		$scope = ['register' => $register, 'schema' => $schema];
-		$records = $this->recordsWithHash(hash: $oldHash, scope: $scope);
-		return $this->rewriteRecords(records: $records, target: ['bsnHash' => $newHash] + $scope);
+		$count = 0;
+		// A page is capped: while a pass fills the page and rewrites something, read again.
+		do {
+			$records = $this->recordsWithHash(hash: $oldHash, scope: $scope);
+			$pass = $this->rewriteRecords(records: $records, target: ['bsnHash' => $newHash] + $scope);
+			$count += $pass;
+			$more   = ($pass > 0 && is_countable($records) === true && count($records) >= self::RECORDS_PAGE);
+		} while ($more === true);
+
+		return $count;
 	}//end pseudonymiseRecords()
 
 	/**
@@ -319,6 +334,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		return $this->getObjectService()->findAll(
 			config: [
 				'filters' => ['bsnHash' => $hash] + $scope,
+				'limit' => self::RECORDS_PAGE,
 			]
 		);
 	}//end recordsWithHash()

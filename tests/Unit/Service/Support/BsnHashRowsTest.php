@@ -86,7 +86,7 @@ class BsnHashRowsTest extends TestCase {
 
 		$this->assertSame([['id' => 'row']], $host->rows('111222333'));
 		$this->assertSame(
-			['filters' => ['bsnHash' => BsnValidationService::hash('111222333'), 'register' => 'reg', 'schema' => 'sch']],
+			['filters' => ['bsnHash' => BsnValidationService::hash('111222333'), 'register' => 'reg', 'schema' => 'sch'], 'limit' => 500],
 			$store->config
 		);
 	}//end testLookupByHash()

@@ -127,6 +127,7 @@ class BrpCacheServiceTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'brpPersoon',
 				],
+				'limit' => 500,
 			]
 		)->willReturn([]);
 
@@ -381,6 +382,7 @@ class BrpCacheServiceTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'brpPersoon',
 				],
+				'limit' => 500,
 			]
 		)->willReturn(
 			[
@@ -400,6 +402,19 @@ class BrpCacheServiceTest extends TestCase {
 		self::assertSame(2, $this->service()->erase(self::BSN));
 		self::assertSame([['self-id', 'pipelinq', 'brpPersoon'], ['plain-id', 'pipelinq', 'brpPersoon']], $deleted);
 	}//end testEraseDeletesEveryIdentifiedRowOfTheBsn()
+
+	/**
+	 * A full page is followed by another read, so a citizen with more rows than a page is erased completely.
+	 *
+	 * @return void
+	 */
+	public function testEraseReadsAgainWhenAPageWasFull(): void {
+		$page = array_fill(0, 500, ['id' => 'row']);
+		$this->objectService->expects(self::exactly(2))->method('findAll')->willReturnOnConsecutiveCalls($page, [['id' => 'last']]);
+		$this->objectService->expects(self::exactly(501))->method('deleteObject')->willReturn(true);
+
+		self::assertSame(501, $this->service()->erase(self::BSN));
+	}//end testEraseReadsAgainWhenAPageWasFull()
 
 	/**
 	 * A failing delete reaches the caller, so a failed erasure is never read as "nothing stored".
