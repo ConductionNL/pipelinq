@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pipelinq PortalOwnTicketAction.
+ * Pipelinq EndpointOwnTicketAction.
  *
  * Runs one step on an organisation's own request for a client-portal endpoint:
  * the portal assertion first, then the step, then its answer.
@@ -44,7 +44,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
  */
-final class PortalOwnTicketAction {
+final class EndpointOwnTicketAction {
 
 	/**
 	 * The claim that names the caller's organisation.
@@ -124,7 +124,7 @@ final class PortalOwnTicketAction {
 	 */
 	public function run(string $action, callable $step): JSONResponse {
 		$throttle = self::ACTIONS[$action]['throttle'];
-		$gate     = new PortalAssertionGate(verifier: $this->verifier, throttler: $this->throttler);
+		$gate     = new EndpointAssertionGate(verifier: $this->verifier, throttler: $this->throttler);
 		$claims   = $gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: $throttle);
 		if ($claims instanceof JSONResponse) {
 			return $claims;

@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 
-use OCA\Pipelinq\Controller\Support\PortalOwnTicketAction;
+use OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -35,16 +35,16 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * The paths of PortalOwnTicketAction the controller tests do not reach: a
+ * The paths of EndpointOwnTicketAction the controller tests do not reach: a
  * refused caller, a step that fails, a request id that is no text and a
  * throttle that fails while counting a refusal.
  *
- * @covers \OCA\Pipelinq\Controller\Support\PortalOwnTicketAction
- * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
+ * @covers \OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction
+ * @uses   \OCA\Pipelinq\Controller\Support\EndpointAssertionGate
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
  */
-class PortalOwnTicketActionTest extends TestCase {
+class EndpointOwnTicketActionTest extends TestCase {
 
 	/**
 	 * The brute-force throttle.
@@ -77,9 +77,9 @@ class PortalOwnTicketActionTest extends TestCase {
 	 * @param array<string, mixed>|null $claims What the verifier answers.
 	 * @param mixed                     $sent   The posted `request` parameter.
 	 *
-	 * @return PortalOwnTicketAction
+	 * @return EndpointOwnTicketAction
 	 */
-	private function action(?array $claims, mixed $sent='r-1'): PortalOwnTicketAction {
+	private function action(?array $claims, mixed $sent='r-1'): EndpointOwnTicketAction {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnMap([['request', null, $sent]]);
@@ -88,7 +88,7 @@ class PortalOwnTicketActionTest extends TestCase {
 		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn($claims);
 
-		return new PortalOwnTicketAction(request: $request, verifier: $verifier, throttler: $this->throttler, logger: $this->logger);
+		return new EndpointOwnTicketAction(request: $request, verifier: $verifier, throttler: $this->throttler, logger: $this->logger);
 	}//end action()
 
 	/**
@@ -157,7 +157,7 @@ class PortalOwnTicketActionTest extends TestCase {
 	 */
 	public function testANotFoundStandsWhenTheThrottleFails(): void {
 		$this->throttler->expects($this->once())->method('registerAttempt')
-			->with(PortalOwnTicketAction::THROTTLE_APPROVE, '10.0.0.1')
+			->with(EndpointOwnTicketAction::THROTTLE_APPROVE, '10.0.0.1')
 			->willThrowException(new RuntimeException('cache down'));
 
 		$response = $this->action(claims: ['audience' => 'client', 'clientId' => 'org-1'])->run(

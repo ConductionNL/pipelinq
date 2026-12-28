@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\EndpointMessageController;
-use OCA\Pipelinq\Controller\Support\PortalAssertionGate;
-use OCA\Pipelinq\Controller\Support\PortalUploads;
+use OCA\Pipelinq\Controller\Support\EndpointAssertionGate;
+use OCA\Pipelinq\Controller\Support\EndpointUploads;
 use OCA\Pipelinq\Portal\PortalAssertionVerifier;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalAnswer;
@@ -100,7 +100,7 @@ class EndpointMessageControllerTest extends TestCase {
 
 		return new EndpointMessageController(
 			request: $request,
-			gate: new PortalAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
+			gate: new EndpointAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			replies: $this->replies,
 			starts: $this->starts
@@ -331,11 +331,11 @@ class EndpointMessageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUploadsAreFlattenedIntoAList(): void {
-		$this->assertSame(expected: [], actual: PortalUploads::listOf(uploaded: null, keep: 6));
-		$this->assertSame(expected: [], actual: PortalUploads::listOf(uploaded: ['tmp_name' => '', 'error' => 4], keep: 6));
+		$this->assertSame(expected: [], actual: EndpointUploads::listOf(uploaded: null, keep: 6));
+		$this->assertSame(expected: [], actual: EndpointUploads::listOf(uploaded: ['tmp_name' => '', 'error' => 4], keep: 6));
 
 		$one = ['name' => 'a.pdf', 'type' => 'application/pdf', 'tmp_name' => '/tmp/a', 'error' => 0, 'size' => 1];
-		$this->assertSame(expected: [$one], actual: PortalUploads::listOf(uploaded: $one, keep: 6));
+		$this->assertSame(expected: [$one], actual: EndpointUploads::listOf(uploaded: $one, keep: 6));
 
 		$many = ['name' => [], 'type' => [], 'tmp_name' => [], 'error' => [], 'size' => []];
 		for ($i = 0; $i < 8; $i++) {
@@ -349,7 +349,7 @@ class EndpointMessageControllerTest extends TestCase {
 			$many['size'][] = 1;
 		}
 
-		$list = PortalUploads::listOf(uploaded: $many, keep: 6);
+		$list = EndpointUploads::listOf(uploaded: $many, keep: 6);
 		// The empty entry is left out, and no more than `keep` are kept.
 		$this->assertCount(expectedCount: 6, haystack: $list);
 		$this->assertSame(expected: 'f1.pdf', actual: $list[0]['name']);

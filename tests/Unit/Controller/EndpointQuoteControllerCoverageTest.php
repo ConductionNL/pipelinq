@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Controller\EndpointQuoteController
  * @uses   \OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance
- * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
+ * @uses   \OCA\Pipelinq\Controller\Support\EndpointAssertionGate
  */
 class EndpointQuoteControllerCoverageTest extends TestCase {
 

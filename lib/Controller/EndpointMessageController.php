@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\Controller\Support\PortalAssertionGate;
-use OCA\Pipelinq\Controller\Support\PortalUploads;
+use OCA\Pipelinq\Controller\Support\EndpointAssertionGate;
+use OCA\Pipelinq\Controller\Support\EndpointUploads;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Portal\PortalMessages;
 use OCA\Pipelinq\Service\Portal\PortalAnswer;
@@ -51,7 +51,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Most of the count is the
  *  OCP attribute and response classes a public portal endpoint carries; the
  *  collaborators are only the gate, the reply service and the logger.
- * @SuppressWarnings(PHPMD.StaticAccess) PortalUploads::listOf() is a stateless
+ * @SuppressWarnings(PHPMD.StaticAccess) EndpointUploads::listOf() is a stateless
  *  normaliser of the raw multipart array; there is nothing to inject.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
@@ -82,14 +82,14 @@ class EndpointMessageController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest            $request The request.
-	 * @param PortalAssertionGate $gate    Verifies portaliq's assertion and counts rejected calls.
+	 * @param EndpointAssertionGate $gate    Verifies portaliq's assertion and counts rejected calls.
 	 * @param LoggerInterface     $logger  Logger.
 	 * @param PortalMessageReply  $replies Writes the reply.
 	 * @param PortalMessageStart  $starts  Writes a new message.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly PortalAssertionGate $gate,
+		private readonly EndpointAssertionGate $gate,
 		private readonly LoggerInterface $logger,
 		private readonly PortalMessageReply $replies,
 		private readonly PortalMessageStart $starts,
@@ -203,7 +203,7 @@ class EndpointMessageController extends Controller {
 	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
 	 */
 	private function uploads(): array {
-		return PortalUploads::listOf(
+		return EndpointUploads::listOf(
 			uploaded: $this->request->getUploadedFile(self::FILES_FIELD),
 			keep: (PortalMessages::REPLY_MAX_FILES + 1)
 		);

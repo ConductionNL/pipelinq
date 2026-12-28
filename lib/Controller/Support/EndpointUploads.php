@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pipelinq PortalUploads.
+ * Pipelinq EndpointUploads.
  *
  * The files an endpoint action portaliq forwards carries, as a list.
  *
@@ -33,7 +33,7 @@ namespace OCA\Pipelinq\Controller\Support;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
-final class PortalUploads {
+final class EndpointUploads {
 	/**
 	 * The keys of one upload descriptor.
 	 *

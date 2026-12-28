@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
+use OCA\Pipelinq\Controller\Support\VerifiesEndpointAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\PortalQuoteSigning;
@@ -47,7 +47,7 @@ use OCP\Security\Bruteforce\IThrottler;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
  */
 class EndpointQuoteSigningController extends Controller {
-	use VerifiesPortalAssertion;
+	use VerifiesEndpointAssertion;
 	use \OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 
 	/**

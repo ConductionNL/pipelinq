@@ -45,10 +45,10 @@ Slices: #6320 login and account, #6321 administration, tenants, delegation, audi
 | `lib/Controller/PortalRequestAttachmentController.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Controller/PortalRequestController.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Controller/PortalTenantController.php` | remove | #6321 | Reached only from the in-app portal. |
-| `lib/Controller/Support/PortalAssertionGate.php` | move | #6322 | Used by the endpoint-action receivers above. |
-| `lib/Controller/Support/PortalOwnTicketAction.php` | move | #6322 | Used by the endpoint-action receivers above. |
-| `lib/Controller/Support/PortalUploads.php` | move | #6322 | Used by the endpoint-action receivers above. |
-| `lib/Controller/Support/VerifiesPortalAssertion.php` | move | #6322 | Used by the endpoint-action receivers above. |
+| `lib/Controller/Support/EndpointAssertionGate.php` | move | #6322 | Used by the endpoint-action receivers above. |
+| `lib/Controller/Support/EndpointOwnTicketAction.php` | move | #6322 | Used by the endpoint-action receivers above. |
+| `lib/Controller/Support/EndpointUploads.php` | move | #6322 | Used by the endpoint-action receivers above. |
+| `lib/Controller/Support/VerifiesEndpointAssertion.php` | move | #6322 | Used by the endpoint-action receivers above. |
 | `lib/Event/PortalRequestSubmittedEvent.php` | remove | #6322 | Dispatched only by `PortalRequestService::create()`; no listener outside it. |
 | `lib/Kernel/Contracts/PortalAccountServiceInterface.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Kernel/Contracts/PortalAssertionVerifierInterface.php` | keep | - | Read by the contribution (`lib/Portal`). |

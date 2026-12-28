@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pipelinq VerifiesPortalAssertion.
+ * Pipelinq VerifiesEndpointAssertion.
  *
  * The verified claims of portaliq's assertion on a portal endpoint action.
  *
@@ -30,7 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * Shared opening of the portal endpoint actions: portaliq's assertion,
- * verified through PortalAssertionGate with the host's AUDIENCES and
+ * verified through EndpointAssertionGate with the host's AUDIENCES and
  * THROTTLE_ACTION constants.
  *
  * @property-read \OCP\IRequest                                                 $request
@@ -39,7 +39,7 @@ use OCP\AppFramework\Http\JSONResponse;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
  */
-trait VerifiesPortalAssertion {
+trait VerifiesEndpointAssertion {
 	/**
 	 * The verified claims, or the refusal: 401 (counted by the brute-force
 	 * throttler) without a valid assertion, 403 for another audience.
@@ -47,7 +47,7 @@ trait VerifiesPortalAssertion {
 	 * @return array<string, mixed>|JSONResponse The claims, or the refusal.
 	 */
 	private function requirePortalClaims(): array|JSONResponse {
-		$gate = new PortalAssertionGate(verifier: $this->verifier, throttler: $this->throttler);
+		$gate = new EndpointAssertionGate(verifier: $this->verifier, throttler: $this->throttler);
 		return $gate->claims(request: $this->request, audiences: self::AUDIENCES, throttle: self::THROTTLE_ACTION);
 	}//end requirePortalClaims()
 }//end trait

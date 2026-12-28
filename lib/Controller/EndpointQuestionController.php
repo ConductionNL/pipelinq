@@ -37,7 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
+use OCA\Pipelinq\Controller\Support\VerifiesEndpointAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DossierQuestionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
@@ -60,7 +60,7 @@ use RuntimeException;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
 class EndpointQuestionController extends Controller {
-	use VerifiesPortalAssertion;
+	use VerifiesEndpointAssertion;
 	/**
 	 * The portal audiences that may ask and reply (C4: citizen AND client).
 	 *

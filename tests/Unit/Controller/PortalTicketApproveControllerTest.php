@@ -27,7 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\Pipelinq\Controller\EndpointOwnTicketController;
-use OCA\Pipelinq\Controller\Support\PortalOwnTicketAction;
+use OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalTicketApproval;
@@ -98,7 +98,7 @@ class PortalTicketApproveControllerTest extends TestCase {
 
 		return new EndpointOwnTicketController(
 			request: $request,
-			action: new PortalOwnTicketAction(
+			action: new EndpointOwnTicketAction(
 				request: $request,
 				verifier: $verifier,
 				throttler: $this->createMock(originalClassName: IThrottler::class),

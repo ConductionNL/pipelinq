@@ -1,7 +1,7 @@
 <?php
 
 /**
- * PortalAssertionGate: a missing assertion is refused even when throttling fails.
+ * EndpointAssertionGate: a missing assertion is refused even when throttling fails.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller\Support
@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 
-use OCA\Pipelinq\Controller\Support\PortalAssertionGate;
+use OCA\Pipelinq\Controller\Support\EndpointAssertionGate;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -31,9 +31,9 @@ use RuntimeException;
 /**
  * The gate over a verifier that accepts nothing and a throttler that fails.
  *
- * @covers \OCA\Pipelinq\Controller\Support\PortalAssertionGate
+ * @covers \OCA\Pipelinq\Controller\Support\EndpointAssertionGate
  */
-class PortalAssertionGateTest extends TestCase {
+class EndpointAssertionGateTest extends TestCase {
 
 	/**
 	 * A failing throttler does not turn the 401 into an error.
@@ -50,7 +50,7 @@ class PortalAssertionGateTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('203.0.113.9');
 
-		$result = (new PortalAssertionGate(verifier: $verifier, throttler: $throttler))
+		$result = (new EndpointAssertionGate(verifier: $verifier, throttler: $throttler))
 			->claims(request: $request, audiences: ['client'], throttle: 'portal-message');
 
 		$this->assertInstanceOf(JSONResponse::class, $result);

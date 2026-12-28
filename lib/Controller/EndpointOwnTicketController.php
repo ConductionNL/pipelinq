@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\Controller\Support\PortalOwnTicketAction;
+use OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Portal\PortalTicketApproval;
 use OCA\Pipelinq\Service\Portal\PortalTicketResolution;
@@ -44,7 +44,7 @@ use OCP\IRequest;
  * `POST /api/portal/requests/approve`: an organisation's contact approves one
  * of its own requests that waits for it (board commonground/PtTickets "Akkoord geven").
  *
- * Public pages like every portal endpoint: PortalOwnTicketAction proves the
+ * Public pages like every portal endpoint: EndpointOwnTicketAction proves the
  * caller by portaliq's signed assertion and checks the request is theirs.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
@@ -56,13 +56,13 @@ class EndpointOwnTicketController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest               $request    The request.
-	 * @param PortalOwnTicketAction  $action     Proves the caller and answers for the step.
+	 * @param EndpointOwnTicketAction  $action     Proves the caller and answers for the step.
 	 * @param PortalTicketResolution $resolution Resolves the request.
 	 * @param PortalTicketApproval   $approval   Approves the request.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly PortalOwnTicketAction $action,
+		private readonly EndpointOwnTicketAction $action,
 		private readonly PortalTicketResolution $resolution,
 		private readonly PortalTicketApproval $approval,
 	) {
@@ -80,7 +80,7 @@ class EndpointOwnTicketController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
-	#[BruteForceProtection(action: PortalOwnTicketAction::THROTTLE_RESOLVE)]
+	#[BruteForceProtection(action: EndpointOwnTicketAction::THROTTLE_RESOLVE)]
 	public function resolve(): JSONResponse {
 		return $this->action->run(
 			action: 'resolve',
@@ -99,7 +99,7 @@ class EndpointOwnTicketController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
-	#[BruteForceProtection(action: PortalOwnTicketAction::THROTTLE_APPROVE)]
+	#[BruteForceProtection(action: EndpointOwnTicketAction::THROTTLE_APPROVE)]
 	public function approve(): JSONResponse {
 		return $this->action->run(
 			action: 'approve',

@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
+use OCA\Pipelinq\Controller\Support\VerifiesEndpointAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
@@ -48,7 +48,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
  */
 class EndpointQuoteController extends Controller {
-	use VerifiesPortalAssertion;
+	use VerifiesEndpointAssertion;
 	use \OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 	/**
 	 * The portal audience that may accept a quote.

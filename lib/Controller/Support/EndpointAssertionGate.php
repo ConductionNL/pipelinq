@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pipelinq PortalAssertionGate.
+ * Pipelinq EndpointAssertionGate.
  *
  * The verified portal claims of an endpoint action portaliq forwards, or the
  * refusal to answer.
@@ -41,7 +41,7 @@ use Throwable;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
-final class PortalAssertionGate {
+final class EndpointAssertionGate {
 	/**
 	 * Constructor.
 	 *
