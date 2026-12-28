@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Pipelinq\Controller\PortalQuoteController
  * @uses   \OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance
  * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
+ * @uses   \OCA\Pipelinq\Controller\Support\TrimmedRequestText
+ * @uses   \OCA\Pipelinq\Controller\Support\RejectedTokenCount
  */
 class PortalQuoteControllerCoverageTest extends TestCase {
 
