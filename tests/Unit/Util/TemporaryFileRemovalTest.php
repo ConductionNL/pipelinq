@@ -98,7 +98,7 @@ class TemporaryFileRemovalTest extends TestCase {
 			->method(constraint: 'error')
 			->with('could not delete', ['exception' => 'disk gone']);
 		$file = $this->createMock(originalClassName: File::class);
-		$file->method(constraint: 'delete')->willThrowException(exception: new RuntimeException(message: 'disk gone'));
+		$file->expects($this->once())->method(constraint: 'delete')->willThrowException(exception: new RuntimeException(message: 'disk gone'));
 
 		$this->host(logger: $logger)->remove(file: $file, failure: 'could not delete');
 	}//end testAFailedDeleteIsLoggedNotThrown()
