@@ -183,11 +183,12 @@ final class PortalRequestTypes {
 	/**
 	 * Where the environment choices come from: the client's own environments
 	 * in stackiq (`clientEnvironments`, scoped to the signed-in client by
-	 * portaliq), valued by object id and named by host. No escapes: the
-	 * ticket's `environment` is a uuid reference to a stackiq object, so an
-	 * unknown or unrelated environment is left empty.
+	 * portaliq), valued by object id and named by host, then Anders and
+	 * N.v.t. (board PtTicketNew). The ticket's `environment` holds either a
+	 * stackiq object id or one of those two keys; TicketRelationsListener
+	 * reads only an id.
 	 *
-	 * @return array<string, string> The `optionsFrom` declaration.
+	 * @return array<string, string|array<int, array{value: string, label: string}>> The `optionsFrom` declaration.
 	 *
 	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
 	 */
@@ -197,8 +198,25 @@ final class PortalRequestTypes {
 			'collection' => self::ENVIRONMENTS_COLLECTION,
 			'value' => 'id',
 			'label' => 'host',
+			'extra' => self::escapeOptions(),
 		];
 	}//end environmentOptions()
+
+	/**
+	 * Anders and N.v.t. as option objects, in that order.
+	 *
+	 * @return array<int, array{value: string, label: string}> The options.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
+	 */
+	private static function escapeOptions(): array {
+		$options = [];
+		foreach (self::ESCAPES as $value => $label) {
+			$options[] = ['value' => $value, 'label' => $label];
+		}
+
+		return $options;
+	}//end escapeOptions()
 
 	/**
 	 * Where the app choices come from: the apps installed on the environment
@@ -210,11 +228,6 @@ final class PortalRequestTypes {
 	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
 	 */
 	public static function environmentAppOptions(): array {
-		$extra = [];
-		foreach (self::ESCAPES as $value => $label) {
-			$extra[] = ['value' => $value, 'label' => $label];
-		}
-
 		return [
 			'app' => self::ENVIRONMENTS_APP,
 			'collection' => self::ENVIRONMENTS_COLLECTION,
@@ -222,7 +235,7 @@ final class PortalRequestTypes {
 			'label' => 'name',
 			'list' => 'apps',
 			'dependsOn' => 'environment',
-			'extra' => $extra,
+			'extra' => self::escapeOptions(),
 		];
 	}//end environmentAppOptions()
 
@@ -236,9 +249,9 @@ final class PortalRequestTypes {
 	 */
 	public static function fieldConfigs(): array {
 		return self::withEnvironmentOptions(configs: self::withTypeConditions(configs: [
-			'requestType' => ['label' => 'Soort verzoek'],
-			'environment' => ['label' => 'Omgeving', 'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.'],
-			'affectedApp' => ['label' => 'App', 'help' => 'Bij een bug of storing: de app die het niet goed doet.'],
+			'requestType' => ['label' => 'Soort ticket'],
+			'environment' => ['label' => 'Waar gebeurde het?', 'help' => 'De omgeving waar het om gaat, of Anders of N.v.t.'],
+			'affectedApp' => ['label' => 'In welke app?', 'help' => 'De app die het niet goed doet.'],
 			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
 			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
 			'noticedAt' => ['label' => 'Wanneer zag je het?', 'input' => 'datetime'],
