@@ -131,19 +131,32 @@ final class PortalContractSignature {
 			return 'incomplete';
 		}
 
-		$signers = array_values(array_filter((array)($contract['signers'] ?? []), 'is_array'));
-		$index   = self::waitingSigner(signers: $signers, name: $name);
-		if ($index === null) {
-			return null;
-		}
-
-		$bound = (string)($signers[$index]['subjectRef'] ?? '');
-		if ($bound !== '' && $bound !== $answer->subjectRef) {
+		if (self::boundToAnother(signers: (array)($contract['signers'] ?? []), answer: $answer) === true) {
 			return 'not_signer';
 		}
 
 		return null;
 	}//end signRefusal()
+
+	/**
+	 * Whether the typed name is a waiting signer bound to another portal subject.
+	 *
+	 * @param array<int, mixed>    $signers The contract's signers.
+	 * @param PortalContractAnswer $answer  The answer: the typed name and the assertion's subject.
+	 *
+	 * @return bool True when the matched signer's `subjectRef` is set and is not the assertion's.
+	 */
+	private static function boundToAnother(array $signers, PortalContractAnswer $answer): bool {
+		$signers = array_values(array_filter($signers, 'is_array'));
+		$index   = self::waitingSigner(signers: $signers, name: mb_substr(trim($answer->text), 0, 255));
+		if ($index === null) {
+			return false;
+		}
+
+		$bound = (string)($signers[$index]['subjectRef'] ?? '');
+
+		return $bound !== '' && $bound !== $answer->subjectRef;
+	}//end boundToAnother()
 
 	/**
 	 * The client's own contract that waits for its signature, or the refusal.
