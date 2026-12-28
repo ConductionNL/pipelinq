@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketReferenceSequenceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Repair\BackfillTicketReferences;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
@@ -42,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\TicketService
  * @uses   \OCA\Pipelinq\Mcp\McpAnswer
  * @uses   \OCA\Pipelinq\Util\IsoDateTimes
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/archive/2026-11-26-ticket-leaf-closed-reference-assignee/tasks.md#task-3.1
  */
@@ -139,7 +141,7 @@ class BackfillTicketReferencesTest extends TestCase {
 		});
 
 		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$group = $this->createMock(originalClassName: IGroup::class);
 		$admins = [];

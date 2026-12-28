@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -278,7 +279,7 @@ class ComplianceServiceTest extends TestCase {
 			$this->logger,
 			$this->signals,
 			new \OCA\Pipelinq\Service\IntegriqMarketingConsent(\OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($this->appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($this->container, $this->appConfig, new \Psr\Log\NullLogger())),
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**

@@ -28,6 +28,7 @@ use OCA\Pipelinq\SetupCheck\ServiceAccountCheck;
 use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The exact wording, severity and category each service account check gives
@@ -104,10 +105,9 @@ class ServiceAccountCheckTest extends TestCase {
 	 * @param string|null $reason   The account's refusal reason.
 	 * @param string      $expected The full warning.
 	 *
-	 * @dataProvider refusals
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testAnUnusableAccountWarnsWithItsReason(string $kind, ?string $reason, string $expected): void {
 		$result = $this->check(kind: $kind, status: ['userId' => 'svc', 'usable' => false, 'reason' => $reason])->run();
 

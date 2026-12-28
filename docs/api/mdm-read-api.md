@@ -23,7 +23,7 @@ GET /apps/openregister/api/objects/{register}/masterEntity?<filters>
 The returned object carries the golden record plus the OR-materialised
 `qualityScore` (previously projected app-side as `dataQualityScore`). Natural-key
 lookups (KvK, VAT, email, phone, SKU) are expressed as object filters against the
-golden-record fields — see the OpenRegister object-API documentation for filter
+golden-record fields. See the OpenRegister object-API documentation for filter
 syntax, pagination, and authentication (session or bearer token).
 
 ## Why the change
@@ -35,5 +35,5 @@ use the same object-API client they already use for every other OR-backed read.
 
 ## See also
 
-- [Master Data Management — administrator guide](../admin/master-data-management.md)
+- [Master Data Management: administrator guide](../admin/master-data-management.md)
 - OpenRegister object-API documentation (register/schema object reads + filters)
