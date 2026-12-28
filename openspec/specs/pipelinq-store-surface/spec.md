@@ -46,6 +46,7 @@ A local-only card grid is a Templates page. It may only be labelled "Marketplace
 because the registry path exists and is merely unconfigured.
 
 #### Scenario: An unconfigured instance stays offline
+@e2e exclude covered by StoreControllerTest::testAnUnconfiguredRegistryAnswersNotConfigured (phpunit): the engine's not_configured answer reaches the page as outcome not_configured with no cards and the registry is not noted as checked; seen failing when the outcome was forced to ok and when every search was marked checked. The no-request half is the engine's (OpenRegister's GenericStoreService returns not_configured before any HTTP call); pipelinq's controller makes no request of its own.
 
 - **GIVEN** an instance with no `registry_url` set
 - **WHEN** the marketplace surface is opened
@@ -246,6 +247,7 @@ After an install that wrote every component, pipelinq MUST record the item's slu
 Pipelinq MUST list the local configuration objects a marketplace item of a kind may carry. It MUST publish an item whose components are copies of the chosen objects without their identity, to the configured registry, and only for a user OpenRegister's `canPublish()` admits. An object outside the kind, or one that is not on this instance, MUST refuse the publish.
 
 #### Scenario: publish the Woo pipeline
+@e2e exclude covered by StoreControllerTest::testPublishSendsTheItemWithTheAssembledComponents and StoreTemplateAssemblerTest::testTheChosenObjectsBecomeComponentsWithoutTheirIdentity (phpunit): the Woo item is sent to the engine's publish with the chosen pipeline as its one component, and the assembler drops id, owner and the other identity keys; seen failing with the identity strip removed.
 
 
 - GIVEN the pipeline "Woo-vragen" on this instance and the store's registry is `local`
