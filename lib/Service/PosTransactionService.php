@@ -282,15 +282,15 @@ class PosTransactionService implements PosTransactionServiceInterface {
 
 		$mode = $this->normalizePriceMode(mode: ($priceMode ?? ($lineData['priceMode'] ?? null)));
 
-		$amount = ($quantity * $unitPrice * (1 - ($discount / 100)));
+		$amount = ($quantity * $unitPrice * (1.0 - ($discount / 100.0)));
 
 		// Default ('excl'): entered amount is the net base, BTW added on top.
 		$net = $amount;
-		$taxAmount = ($net * ($taxRate / 100));
+		$taxAmount = ($net * ($taxRate / 100.0));
 
 		if ($mode === 'incl') {
 			// Entered amount is BTW-inclusive: extract the net base out of it.
-			$net = ($amount / (1 + ($taxRate / 100)));
+			$net = ($amount / (1.0 + ($taxRate / 100.0)));
 			$taxAmount = ($amount - $net);
 		}
 
@@ -461,7 +461,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 		$gross = ($quantity * $unitPrice);
 
 		if ($mode === 'incl') {
-			return ($gross / (1 + ($taxRate / 100)));
+			return ($gross / (1.0 + ($taxRate / 100.0)));
 		}
 
 		return $gross;
