@@ -91,6 +91,7 @@ class Application extends App implements IBootstrap {
 	 *  its own register() had run — the load-order hazard the prelude exists to
 	 *  avoid.
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		$this->registerContractsAndBindings(context: $context);
 		$this->registerOpenRegisterHost(context: $context);
@@ -207,13 +208,13 @@ class Application extends App implements IBootstrap {
 			listener: PipelinqFlowNodeListener::class
 		);
 
-		// The keepiq "Deel via link met een klant" dialog asks which contact
-		// persons match a search; named by string, so with keepiq absent the
-		// event is never dispatched (link-share-contacts).
-		$context->registerEventListener(
-			event: \OCA\Pipelinq\Listener\LinkShareContactsListener::EVENT,
-			listener: \OCA\Pipelinq\Listener\LinkShareContactsListener::class
-		);
+		// Keepiq asks which contact persons match a search (link-share-contacts) and
+		// which client organisations a staff member may hand credentials over to
+		// (keepiq-client-organisations). Named by string, so with keepiq absent
+		// neither event is ever dispatched.
+		foreach ([\OCA\Pipelinq\Listener\LinkShareContactsListener::class, \OCA\Pipelinq\Listener\ClientOrganisationsListener::class] as $keepiqListener) {
+			$context->registerEventListener(event: $keepiqListener::EVENT, listener: $keepiqListener);
+		}
 
 		(new DashboardRegistrar())->register(context: $context);
 
@@ -332,6 +333,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		$server = $context->getServerContainer();
 

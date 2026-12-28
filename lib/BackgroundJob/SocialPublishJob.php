@@ -78,6 +78,7 @@ class SocialPublishJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$attempted = $this->posts->publishDuePosts();

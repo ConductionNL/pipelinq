@@ -141,6 +141,7 @@ class BrokerHttpTransport implements HttpTransport {
 	 *
 	 * @spec openspec/changes/pos-psp-keys-via-broker/tasks.md#task-1-brokerhttptransport
 	 */
+	#[\Override]
 	public function request(string $method, string $url, array $headers = [], ?string $body = null): array {
 		if ($this->brokerUsable() === false) {
 			return self::NO_RESPONSE;

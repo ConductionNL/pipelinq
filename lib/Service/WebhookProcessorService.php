@@ -47,6 +47,7 @@ use Closure;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
 use OCA\Pipelinq\Service\Support\BlastDeliveryLookup;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
@@ -125,6 +126,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 * @param AttributionService $attributionService Click attribution sink.
 	 * @param BlastService $blastService Totals re-computation sink.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
@@ -135,6 +137,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 		private AttributionService $attributionService,
 		private BlastService $blastService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -154,6 +157,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
+	#[\Override]
 	public function processEvent(array $event, string $provider): bool {
 		$eventType = strtolower((string)($event['eventType'] ?? $event['event'] ?? ''));
 		if ($eventType === '') {
@@ -555,6 +559,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
+	#[\Override]
 	public function normaliseSendGrid(array $event): array {
 		$type = strtolower((string)($event['event'] ?? ''));
 		if ($type === 'spamreport') {

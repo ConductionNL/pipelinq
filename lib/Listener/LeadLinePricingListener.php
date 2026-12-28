@@ -72,6 +72,7 @@ class LeadLinePricingListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent) {
 			$this->priceLine(event: $event, entity: $event->getNewObject(), old: $event->getOldObject()?->getObject());

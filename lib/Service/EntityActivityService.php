@@ -127,6 +127,7 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-entity-notes/tasks.md#task-2
 	 */
+	#[\Override]
 	public function isAllowedEntityType(string $entityType): bool {
 		return in_array($entityType, self::ALLOWED_ENTITY_TYPES, true);
 	}//end isAllowedEntityType()
@@ -149,6 +150,7 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-entity-notes/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getActivity(
 		string $entityType,
 		string $entityId,

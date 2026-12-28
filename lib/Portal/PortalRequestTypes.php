@@ -142,8 +142,8 @@ final class PortalRequestTypes {
 	}//end fields()
 
 	/**
-	 * The createRequest action with the attachments field and the steps
-	 * (PortalRequestSteps). Kept here so the provider depends on one
+	 * The createRequest action with the attachments field, the steps and the
+	 * draft (PortalRequestSteps). Kept here so the provider depends on one
 	 * request-form class only.
 	 *
 	 * @param array<string, mixed> $action The action without them.
@@ -159,6 +159,8 @@ final class PortalRequestTypes {
 		$action['fields'][] = PortalRequestSteps::ATTACHMENTS;
 		$action['fieldConfigs'][PortalRequestSteps::ATTACHMENTS] = PortalRequestSteps::attachmentsConfig();
 		$action['steps'] = PortalRequestSteps::steps();
+		$action['draft'] = PortalRequestSteps::DRAFT;
+		$action['draftLabel'] = PortalRequestSteps::DRAFT_LABEL;
 		return $action;
 	}//end withSteps()
 

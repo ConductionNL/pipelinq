@@ -193,6 +193,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
+	#[\Override]
 	public function listProviders(): array {
 		$providers = [];
 		foreach (self::PROVIDERS as $name) {
@@ -214,6 +215,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-cashier-reads-the-payment-methods-of-the-active-providers
 	 */
+	#[\Override]
 	public function listPaymentMethods(): array {
 		$methods = [];
 		foreach (self::PROVIDERS as $name) {
@@ -267,6 +269,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *  fields are present at all (mask vs omit), not a behavioural branch
 	 *  worth splitting into two public methods.
 	 */
+	#[\Override]
 	public function getProviderConfig(string $name, bool $includeMaskedSecrets = true): array {
 		$this->assertKnownProvider(name: $name);
 
@@ -314,6 +317,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-002
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
+	#[\Override]
 	public function updateProvider(string $name, array $data): array {
 		$this->assertKnownProvider(name: $name);
 
@@ -487,7 +491,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @throws OCSNotFoundException When the broker is not available or no credential is selected.
 	 */
 	private function requireCredentialId(string $name): string {
-		if (BrokerHttpTransport::isAvailable() === false) {
+		if (class_exists(BrokerHttpTransport::BROKER_CLASS) === false) {
 			throw new OCSNotFoundException(
 				'Payment provider ' . $name . ' cannot be used: the OpenRegister credential broker is not available.'
 			);
@@ -563,6 +567,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-003
 	 */
+	#[\Override]
 	public function initiatePayment(string $transactionId, string $providerName, string $paymentMethod): array {
 		$transaction = $this->loadTransaction(id: $transactionId);
 		$status = (string)($transaction['status'] ?? '');
@@ -644,6 +649,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-004
 	 */
+	#[\Override]
 	public function capturePayment(string $transactionId): array {
 		$transaction = $this->loadTransaction(id: $transactionId);
 		$sessionId = (string)($transaction['paymentSessionId'] ?? '');
@@ -704,6 +710,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-005
 	 * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-payment-is-reversed-only-with-a-reason
 	 */
+	#[\Override]
 	public function refundPayment(string $transactionId, string $reason, string $userId): array {
 		$this->assertMayRefund(userId: $userId, reason: $reason);
 
@@ -844,6 +851,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
+	#[\Override]
 	public function handleWebhook(string $providerName, string $rawPayload, string $signature): array {
 		if (in_array(needle: $providerName, haystack: self::PROVIDERS, strict: true) === false) {
 			return $this->invalidWebhook(error: 'Unknown provider');
@@ -1098,6 +1106,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
+	#[\Override]
 	public function testConnection(string $name): array {
 		$this->assertKnownProvider(name: $name);
 
@@ -1640,7 +1649,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 			return $current;
 		}
 
-		$saved = $this->persistTransaction(current: $current, id: $id, target: new ObjectFindTarget(register: $register, schema: $schema));
+		$saved = $this->persistTransaction(current: $current, where: ['id' => $id, 'target' => new ObjectFindTarget(register: $register, schema: $schema)]);
 
 		return ($saved ?? $current);
 	}//end saveTransaction()
@@ -1648,18 +1657,18 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	/**
 	 * Write a transaction to OpenRegister; null (after a warning) when the write fails.
 	 *
-	 * @param array<string, mixed> $current The transaction as it should be stored.
-	 * @param string               $id      The transaction uuid.
-	 * @param ObjectFindTarget     $target  The register and schema it goes into.
+	 * @param array<string, mixed>                       $current The transaction as it should be stored.
+	 * @param array{id: string, target: ObjectFindTarget} $where   The transaction uuid and the register and schema
+	 *                                                             it goes into.
 	 *
 	 * @return array<string, mixed>|null The saved transaction, or the given one when OpenRegister answers nothing; null on failure.
 	 */
-	private function persistTransaction(array $current, string $id, ObjectFindTarget $target): ?array {
+	private function persistTransaction(array $current, array $where): ?array {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-			$saved = $objectService->saveObject(object: $current, options: new ObjectSaveOptions(target: $target, uuid: $id));
+			$saved = $objectService->saveObject(object: $current, options: new ObjectSaveOptions(target: $where['target'], uuid: $where['id']));
 		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq POS payment: saveTransaction failed', ['transactionId' => $id]);
+			$this->logger->warning('Pipelinq POS payment: saveTransaction failed', ['transactionId' => $where['id']]);
 			return null;
 		}
 

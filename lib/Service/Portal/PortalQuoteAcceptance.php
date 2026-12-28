@@ -80,8 +80,8 @@ final class PortalQuoteAcceptance {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
 	 */
 	public function accept(string $clientRef, string $quoteId, string $name, array $ticked): array {
-		$quote = $this->quotes->find(schemaKey: self::QUOTE, id: $quoteId);
-		if ($quote === null || $clientRef === '' || (string)($quote['client'] ?? '') !== $clientRef) {
+		$quote = $this->clientsQuote(clientRef: $clientRef, quoteId: $quoteId);
+		if ($quote === null) {
 			return ['status' => 'not_found'];
 		}
 
@@ -103,4 +103,21 @@ final class PortalQuoteAcceptance {
 
 		return ['status' => 'accepted', 'id' => $quoteId, 'acceptedAt' => $acceptedAt];
 	}//end accept()
+
+	/**
+	 * The quote, when it belongs to the calling client.
+	 *
+	 * @param string $clientRef The caller's client (portal claim).
+	 * @param string $quoteId   The quote's id.
+	 *
+	 * @return array<string, mixed>|null The quote, or null when it is not found or not the client's.
+	 */
+	private function clientsQuote(string $clientRef, string $quoteId): ?array {
+		$quote = $this->quotes->find(schemaKey: self::QUOTE, id: $quoteId);
+		if ($quote === null || $clientRef === '' || (string)($quote['client'] ?? '') !== $clientRef) {
+			return null;
+		}
+
+		return $quote;
+	}//end clientsQuote()
 }//end class
