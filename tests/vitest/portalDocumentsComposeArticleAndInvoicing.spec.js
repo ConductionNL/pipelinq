@@ -69,7 +69,6 @@ const portalApi = vi.hoisted(() => ({
 	contracts: vi.fn(),
 	orders: vi.fn(),
 	signDocument: vi.fn(),
-	tenantConfig: vi.fn(),
 }))
 vi.mock('../../src/portal/portalApi.js', () => ({ portalApi }))
 const socialApi = vi.hoisted(() => ({
@@ -177,16 +176,7 @@ describe('PortalDashboard', () => {
 		expect(none.tableCaption).toBe('My documents')
 	})
 
-	it('offers only the record types the tenant switched on when no features are given', async () => {
-		portalApi.tenantConfig.mockResolvedValueOnce({
-			enabledFeatures: [
-				'invoices',
-				'contracts',
-				'requests',
-				'documents',
-				'profile',
-			],
-		})
+	it('offers invoices, contracts and orders when no features are given', async () => {
 		portalApi.invoices.mockResolvedValueOnce({ items: [{ id: 'f1' }] })
 		const d = context(PortalDashboard, { features: null })
 		await PortalDashboard.mounted.call(d)
@@ -196,19 +186,7 @@ describe('PortalDashboard', () => {
 			d.activeTab,
 			d.rows,
 			portalApi.orders.mock.calls.length,
-		]).toEqual([['invoices', 'contracts'], 'invoices', [{ id: 'f1' }], 0])
-	})
-
-	it('offers the three record types when the tenant configuration cannot be read', async () => {
-		portalApi.tenantConfig.mockRejectedValueOnce(new Error('offline'))
-		portalApi.invoices.mockResolvedValueOnce({ items: [] })
-		const d = context(PortalDashboard, { features: null })
-		await PortalDashboard.mounted.call(d)
-		expect(d.availableTabs.map((tab) => tab.key)).toEqual([
-			'invoices',
-			'contracts',
-			'orders',
-		])
+		]).toEqual([['invoices', 'contracts', 'orders'], 'invoices', [{ id: 'f1' }], 0])
 	})
 
 	it('says when a tab cannot be loaded', async () => {

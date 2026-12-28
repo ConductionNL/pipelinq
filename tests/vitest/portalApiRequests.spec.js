@@ -120,7 +120,6 @@ describe('portalApi', () => {
 	it('asks each endpoint with its method, path and body', async () => {
 		const fetchMock = answer(200, {})
 		const calls = [
-			[() => portalApi.tenantConfig(), 'GET', '/tenant-config', undefined],
 			[
 				() =>
 					portalApi.login({

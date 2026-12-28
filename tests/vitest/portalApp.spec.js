@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The portal shell: tenant branding applied as CSS variables, the header
+ * The portal shell: the header
  * only for a signed-in visitor, the shared-access link only for a business
  * account, and logout.
  *
@@ -63,57 +63,33 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('portal shell', () => {
-	it('applies the tenant branding and shows no header to a visitor who is not signed in', async () => {
-		vi.spyOn(portalApi, 'tenantConfig').mockResolvedValue({
-			displayName: 'Gemeente Zuiddrecht',
-			brandPrimaryColor: '#004488',
-			brandSecondaryColor: '#ffcc00',
-		})
+	it('shows no header to a visitor who is not signed in and does not read the profile', async () => {
 		const profile = vi.spyOn(portalApi, 'profile')
 
 		const { wrapper } = await mountApp()
 
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-primary',
-			),
-		).toBe('#004488')
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-secondary',
-			),
-		).toBe('#ffcc00')
 		expect(wrapper.find('header').exists()).toBe(false)
 		expect(profile).not.toHaveBeenCalled()
 		expect(wrapper.find('.session-warning').exists()).toBe(true)
 	})
 
-	it('keeps the default branding when the tenant config cannot be read', async () => {
-		vi.spyOn(portalApi, 'tenantConfig').mockRejectedValue(new Error('offline'))
+	it('keeps the default brand name when the profile cannot be read', async () => {
 		setToken('tok-1')
 		vi.spyOn(portalApi, 'profile').mockRejectedValue(new Error('offline'))
 
 		const { wrapper } = await mountApp()
 
 		expect(wrapper.find('.portal-brand').text()).toBe('Customer portal')
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-primary',
-			),
-		).toBe('')
 	})
 
 	it('lists the signed-in navigation for a business and a consumer account alike', async () => {
-		vi.spyOn(portalApi, 'tenantConfig').mockResolvedValue({
-			displayName: 'Gemeente Zuiddrecht',
-		})
 		setToken('tok-1')
 		vi.spyOn(portalApi, 'profile')
 			.mockResolvedValueOnce({ accountType: 'b2b' })
 			.mockResolvedValueOnce({ accountType: 'b2c' })
 
 		const business = (await mountApp()).wrapper
-		expect(business.find('.portal-brand').text()).toBe('Gemeente Zuiddrecht')
+		expect(business.find('.portal-brand').text()).toBe('Customer portal')
 		const consumer = (await mountApp()).wrapper
 		for (const wrapper of [business, consumer]) {
 			expect(wrapper.findAll('nav a').map((a) => a.attributes('href'))).toEqual([
@@ -126,7 +102,6 @@ describe('portal shell', () => {
 	})
 
 	it('logs out, even when the server call fails, and goes to the login page', async () => {
-		vi.spyOn(portalApi, 'tenantConfig').mockResolvedValue({ displayName: 'X' })
 		setToken('tok-1')
 		vi.spyOn(portalApi, 'profile').mockResolvedValue({ accountType: 'b2c' })
 		const logout = vi

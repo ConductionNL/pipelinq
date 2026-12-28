@@ -8,7 +8,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 			{{ t('pipelinq', 'Skip to main content') }}
 		</a>
 		<header v-if="!embedded && authenticated" class="portal-header">
-			<span class="portal-brand">{{ branding.displayName }}</span>
+			<span class="portal-brand">{{ brandName }}</span>
 			<nav class="portal-nav" :aria-label="t('pipelinq', 'Portal navigation')">
 				<router-link to="/dashboard">
 					{{ t('pipelinq', 'Documents') }}
@@ -44,11 +44,7 @@ export default {
 	components: { PortalSessionWarning },
 	data() {
 		return {
-			branding: {
-				displayName: t('pipelinq', 'Customer portal'),
-				brandPrimaryColor: '#21468B',
-			},
-
+			brandName: t('pipelinq', 'Customer portal'),
 			isB2b: false,
 			embedded: window.self !== window.top,
 		}
@@ -61,16 +57,9 @@ export default {
 	},
 
 	/**
-	 * @spec exclude loads best-effort tenant branding; no requirement governs portal
-	 *   branding, and the portal renders with defaults when it fails
+	 * @spec exclude the shell reads the signed-in client's account type; no requirement governs it
 	 */
 	async mounted() {
-		try {
-			this.branding = await portalApi.tenantConfig()
-			this.applyBranding()
-		} catch {
-			// Branding is best-effort; the portal still works with defaults.
-		}
 		if (this.authenticated) {
 			try {
 				const profile = await portalApi.profile()
@@ -82,22 +71,6 @@ export default {
 	},
 
 	methods: {
-		applyBranding() {
-			const root = document.documentElement
-			if (this.branding.brandPrimaryColor) {
-				root.style.setProperty(
-					'--portal-brand-primary',
-					this.branding.brandPrimaryColor,
-				)
-			}
-			if (this.branding.brandSecondaryColor) {
-				root.style.setProperty(
-					'--portal-brand-secondary',
-					this.branding.brandSecondaryColor,
-				)
-			}
-		},
-
 		/**
 		 * @spec exclude portal session handling has no owning requirement. customer-portal
 		 *   specifies only the origin allow-list, portal-contribution only

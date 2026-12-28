@@ -4,8 +4,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * The customer portal's shell: which routes are public, the guard that sends
- * a visitor without a live session to sign-in, and the app frame that loads
- * the tenant's branding and signs out. The session is the real portalApi
+ * a visitor without a live session to sign-in, and the app frame that reads
+ * the account type and signs out. The session is the real portalApi
  * token in sessionStorage; only the network calls are stubbed.
  *
  * @spec exclude client-side portal session handling; no requirement governs it (customer-portal)
@@ -20,7 +20,6 @@ vi.hoisted(() => {
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 
 const remote = vi.hoisted(() => ({
-	tenantConfig: vi.fn(),
 	profile: vi.fn(),
 	logout: vi.fn(),
 }))
@@ -162,59 +161,27 @@ describe('portal session', () => {
 })
 
 describe('PortalApp', () => {
-	it('applies the tenant branding colours and reads the account type when signed in', async () => {
+	it('reads the account type when signed in and keeps the default brand name', async () => {
 		setToken('tok')
-		remote.tenantConfig.mockResolvedValue({
-			displayName: 'Gemeente',
-			brandPrimaryColor: '#123456',
-			brandSecondaryColor: '#abcdef',
-		})
 		remote.profile.mockResolvedValue({ accountType: 'b2b' })
 		const vm = app()
-		expect(vm.branding).toEqual({
-			displayName: 'Customer portal',
-			brandPrimaryColor: '#21468B',
-		})
+		expect(vm.brandName).toBe('Customer portal')
 		await PortalApp.mounted.call(vm)
-		expect(vm.branding.displayName).toBe('Gemeente')
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-primary',
-			),
-		).toBe('#123456')
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-secondary',
-			),
-		).toBe('#abcdef')
 		expect(vm.isB2b).toBe(true)
 		expect(vm.hasToken()).toBe(true)
 	})
 
-	it('keeps the default branding and skips the profile when signed out or failing', async () => {
-		remote.tenantConfig.mockRejectedValue(new Error('offline'))
+	it('skips the profile when signed out and stays a consumer when it fails', async () => {
 		const vm = app()
 		await PortalApp.mounted.call(vm)
-		expect(vm.branding.brandPrimaryColor).toBe('#21468B')
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-primary',
-			),
-		).toBe('')
 		expect(remote.profile).not.toHaveBeenCalled()
 		expect(vm.hasToken()).toBe(false)
 
 		setToken('tok')
-		remote.tenantConfig.mockResolvedValue({ displayName: 'Gemeente' })
 		remote.profile.mockRejectedValue(new Error('expired'))
 		const signedIn = app()
 		await PortalApp.mounted.call(signedIn)
 		expect(signedIn.isB2b).toBe(false)
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-primary',
-			),
-		).toBe('')
 	})
 
 	it('signing out clears the session even when the server call fails', async () => {

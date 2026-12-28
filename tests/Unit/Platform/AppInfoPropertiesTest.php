@@ -56,7 +56,6 @@ class AppInfoPropertiesTest extends TestCase {
 		'WebChatController::send' => 'the chat\'s visitor secret, checked against its stored hash; rate-limited per anonymous caller (AnonRateLimit)',
 		'WebChatController::poll' => 'the chat\'s visitor secret, checked against its stored hash; rate-limited per anonymous caller (AnonRateLimit)',
 		'PosPaymentController::webhook' => 'the payment terminal provider\'s webhook signature',
-		'PortalTenantController::config' => 'the portal tenant (requireTenant); returns its public configuration only',
 		'PortalAuthController::login' => 'the portal tenant and credentials, then the portal session token (requireTenant, requireSession)',
 		'PortalAuthController::logout' => 'the portal tenant and credentials, then the portal session token (requireTenant, requireSession)',
 		'PortalAuthController::extendSession' => 'the portal tenant and credentials, then the portal session token (requireTenant, requireSession)',

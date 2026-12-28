@@ -513,9 +513,6 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // PortalRequestGuard. Static routes precede {id} wildcards (ADR-016).
         // ---------------------------------------------------------------------
 
-        // Public (pre-login) tenant branding.
-        ['name' => 'portalTenant#config', 'url' => '/portal/api/tenant-config', 'verb' => 'GET'],
-
         // Auth (unauthenticated entry / token-authenticated session actions).
         ['name' => 'portalAuth#login',                'url' => '/portal/api/auth/login',                  'verb' => 'POST'],
         ['name' => 'portalAuth#logout',               'url' => '/portal/api/auth/logout',                 'verb' => 'POST'],

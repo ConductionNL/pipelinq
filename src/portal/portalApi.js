@@ -152,7 +152,6 @@ function post(path, body) {
 }
 
 export const portalApi = {
-	tenantConfig: () => get('/tenant-config'),
 	login: (credentials) =>
 		post('/auth/login', {
 			email: credentials.email,

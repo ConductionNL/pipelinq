@@ -103,7 +103,7 @@ import { portalApi } from '../portalApi.js'
 export default {
 	name: 'PortalDashboard',
 	props: {
-		/** The record types to offer; when not given, the tenant's switched-on features decide. */
+		/** The record types to offer; when not given, invoices, contracts and orders. */
 		features: {
 			type: Array,
 			default: null,
@@ -116,13 +116,12 @@ export default {
 			rows: [],
 			loading: false,
 			error: '',
-			tenantFeatures: null,
 		}
 	},
 
 	computed: {
 		/**
-		 * The record-type tabs to offer: the given `features`, else the tenant's switched-on ones.
+		 * The record-type tabs to offer: the given `features`, else invoices, contracts and orders.
 		 *
 		 * @return {Array<{key: string, label: string}>}
 		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
@@ -133,7 +132,7 @@ export default {
 				{ key: 'contracts', label: t('pipelinq', 'Contracts') },
 				{ key: 'orders', label: t('pipelinq', 'Orders') },
 			]
-			const enabled = this.features ?? this.tenantFeatures ?? []
+			const enabled = this.features ?? ['invoices', 'contracts', 'orders']
 			return all.filter((tab) => enabled.includes(tab.key))
 		},
 
@@ -148,40 +147,18 @@ export default {
 	},
 
 	/**
-	 * Learn the tenant's switched-on record types when none are given, then open the first tab.
+	 * Open the first record-type tab.
 	 *
-	 * @return {Promise<void>}
+	 * @return {void}
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
-	async mounted() {
-		if (this.features === null) {
-			await this.loadTenantFeatures()
-		}
+	mounted() {
 		if (this.availableTabs.length) {
 			this.select(this.availableTabs[0].key)
 		}
 	},
 
 	methods: {
-		/**
-		 * Read which record types the tenant has switched on, so a type it has
-		 * not switched on gets no tab. When the configuration cannot be read
-		 * the three types are offered and the server answers for each.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
-		 */
-		async loadTenantFeatures() {
-			try {
-				const config = await portalApi.tenantConfig()
-				this.tenantFeatures = Array.isArray(config?.enabledFeatures)
-					? config.enabledFeatures
-					: ['invoices', 'contracts', 'orders']
-			} catch {
-				this.tenantFeatures = ['invoices', 'contracts', 'orders']
-			}
-		},
-
 		onTabKeydown(event, key) {
 			// WAI-ARIA Authoring Practices: tab roving focus on Arrow keys.
 			const keys = this.availableTabs.map((tab) => tab.key)

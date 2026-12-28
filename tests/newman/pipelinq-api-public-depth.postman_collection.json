@@ -1849,41 +1849,6 @@
       }
     },
     {
-      "name": "portal tenant config: shape",
-      "protocolProfileBehavior": {
-        "disableCookies": true
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('status 200', () => pm.expect(pm.response.code).to.eql(200));",
-              "pm.test('has tenantId and displayName', () => { const b = pm.response.json(); pm.expect(b).to.have.property('tenantId'); pm.expect(b).to.have.property('displayName'); });"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "OCS-APIRequest",
-            "value": "true"
-          },
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/index.php/apps/pipelinq/portal/api/tenant-config",
-        "auth": {
-          "type": "noauth"
-        }
-      }
-    },
-    {
       "name": "portal booking services: shape",
       "protocolProfileBehavior": {
         "disableCookies": true
