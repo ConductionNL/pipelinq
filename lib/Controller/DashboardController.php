@@ -131,6 +131,27 @@ class DashboardController extends Controller {
 	 * @spec            openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
 	 */
 	public function page(): TemplateResponse {
+		$this->provideMenuStates();
+		$this->initialState->provideInitialState(
+			'version',
+			$this->appManager->getAppVersion(appId: AppIdentity::APP_ID)
+		);
+		$this->initialState->provideInitialState('case_target', $this->caseTarget());
+		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
+		$this->initialState->provideInitialState(self::SUPPORT_NOTE_KEY, $this->showsSupportNote());
+		$this->provideLazyStates();
+
+		return new TemplateResponse(AppIdentity::APP_ID, 'index');
+	}//end page()
+
+	/**
+	 * Provide the stored menu structure and module selection, normalised.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/simple-structure-profile/specs/navigation-ia/spec.md#REQ-NIA-101
+	 */
+	private function provideMenuStates(): void {
 		$this->initialState->provideInitialState(
 			MenuStructureInterface::KEY,
 			$this->menuStructure->normalise(
@@ -143,21 +164,32 @@ class DashboardController extends Controller {
 				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::MODULES_KEY, '')
 			)
 		);
+	}//end provideMenuStates()
 
-		$this->initialState->provideInitialState(
-			'version',
-			$this->appManager->getAppVersion(appId: AppIdentity::APP_ID)
-		);
-
-		$caseTarget = [];
+	/**
+	 * The register and schema of the app that implements cases, or an empty array when none does.
+	 *
+	 * @return array<string, mixed> The case register and schema.
+	 *
+	 * @spec openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
+	 */
+	private function caseTarget(): array {
 		$location = $this->handoffService->implementerLocation(kindUri: self::KIND_CASE);
-		if ($location !== null) {
-			$caseTarget = ['caseRegister' => $location['register'], 'caseSchema' => $location['schema']];
+		if ($location === null) {
+			return [];
 		}
 
-		$this->initialState->provideInitialState('case_target', $caseTarget);
-		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
-		$this->initialState->provideInitialState(self::SUPPORT_NOTE_KEY, $this->showsSupportNote());
+		return ['caseRegister' => $location['register'], 'caseSchema' => $location['schema']];
+	}//end caseTarget()
+
+	/**
+	 * Provide the states that are only computed when the page reads them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reverse-2026-05-26-be-dashboard-pipeline/tasks.md#task-1
+	 */
+	private function provideLazyStates(): void {
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
 		if ($this->setupStatus !== null) {
@@ -166,9 +198,7 @@ class DashboardController extends Controller {
 
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
 		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
-
-		return new TemplateResponse(AppIdentity::APP_ID, 'index');
-	}//end page()
+	}//end provideLazyStates()
 
 	/**
 	 * Whether the first-open support note may open: only the app setting `show_support_note` = `false` turns it off.

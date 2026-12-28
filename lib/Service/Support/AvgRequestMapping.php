@@ -69,14 +69,10 @@ trait AvgRequestMapping {
 	 * @return array<string, mixed> The case without extension, optional fields, ground or collections.
 	 */
 	private function baseCase(array $request, array $weigering): array {
-		$dueAt = (string)($request['wettelijkeTermijnVerloopt'] ?? '');
-
 		// Guaranteed present: migrateRequest() refuses an unmappable article before
 		// we get here, rather than defaulting it to 'access' and filing an
 		// erasure request as an access request.
-		$case = [
-			'subjectId' => $this->subjectIdOf(request: $request),
-			'subjectType' => $this->subjectTypeOf(request: $request),
+		return $this->subjectOf(request: $request) + [
 			'jurisdiction' => 'NL',
 			'type' => self::ARTICLE_TYPE[(string)($request['artikel'] ?? '')],
 			'status' => $this->mapStatus(request: $request),
@@ -84,14 +80,38 @@ trait AvgRequestMapping {
 			'handler' => (string)($request['behandelaar'] ?? ''),
 			'dpiaRequired' => (bool)($request['dpiaFlag'] ?? false),
 			'notes' => $this->migrationNotes(request: $request, weigering: $weigering),
-		];
+		] + $this->dueAtOf(request: $request);
+	}//end baseCase()
 
-		if ($dueAt !== '') {
-			$case['dueAt'] = $dueAt;
+	/**
+	 * The subject fields of a DSAR case.
+	 *
+	 * @param array<string, mixed> $request The source object.
+	 *
+	 * @return array{subjectId: string, subjectType: string} The subject id and type.
+	 */
+	private function subjectOf(array $request): array {
+		return [
+			'subjectId' => $this->subjectIdOf(request: $request),
+			'subjectType' => $this->subjectTypeOf(request: $request),
+		];
+	}//end subjectOf()
+
+	/**
+	 * The statutory deadline of a verzoek as a dueAt field, or nothing when it has none.
+	 *
+	 * @param array<string, mixed> $request The source object.
+	 *
+	 * @return array<string, string> ['dueAt' => ...] or [].
+	 */
+	private function dueAtOf(array $request): array {
+		$dueAt = (string)($request['wettelijkeTermijnVerloopt'] ?? '');
+		if ($dueAt === '') {
+			return [];
 		}
 
-		return $case;
-	}//end baseCase()
+		return ['dueAt' => $dueAt];
+	}//end dueAtOf()
 
 	/**
 	 * The data subject of a verzoek: its contact, else its BSN, else its name.
