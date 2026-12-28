@@ -103,11 +103,9 @@ class PortalOwnTicketController extends Controller {
 	public function approve(): JSONResponse {
 		return $this->action->run(
 			action: 'approve',
-			step: fn (string $clientId, string $requestId, string $subjectRef): array => $this->approval->approve(
-				clientId: $clientId,
-				requestId: $requestId,
-				subjectRef: $subjectRef
-			)
+			step: fn (string $clientId, string $requestId, string $subjectRef): array => $this->approval
+				->withSubject(subjectRef: $subjectRef)
+				->approve(clientId: $clientId, requestId: $requestId)
 		);
 	}//end approve()
 }//end class

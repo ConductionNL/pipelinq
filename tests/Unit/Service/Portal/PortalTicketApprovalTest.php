@@ -179,7 +179,7 @@ class PortalTicketApprovalTest extends TestCase {
 			->willReturn([['name' => 'Fatima El-Amrani', 'client' => 'org-1', 'portalSubject' => 'sub-fatima']]);
 		$base = ['ticketType' => 'request', 'client' => 'org-1', 'status' => 'awaiting_customer', 'title' => 'Opslag'];
 
-		$result = $this->service($base + ['reporterName' => 'Jan Reporter'])->approve('org-1', 'r-1', 'sub-fatima');
+		$result = $this->service($base + ['reporterName' => 'Jan Reporter'])->withSubject('sub-fatima')->approve('org-1', 'r-1');
 
 		$this->assertSame('approved', $result['status']);
 		$this->assertSame('Fatima El-Amrani', $saved[0]['reporterName']);
@@ -200,7 +200,7 @@ class PortalTicketApprovalTest extends TestCase {
 			->willReturn([['name' => 'Someone Else', 'client' => 'org-2', 'portalSubject' => 'sub-fatima']]);
 		$base = ['ticketType' => 'request', 'client' => 'org-1', 'status' => 'awaiting_customer', 'title' => 'Opslag'];
 
-		$this->service($base + ['reporterName' => 'Jan Reporter'])->approve('org-1', 'r-1', 'sub-fatima');
+		$this->service($base + ['reporterName' => 'Jan Reporter'])->withSubject('sub-fatima')->approve('org-1', 'r-1');
 
 		$this->assertSame('Jan Reporter', $saved[0]['reporterName']);
 	}//end testAContactOfAnotherClientDoesNotNameTheAgreement()
@@ -219,7 +219,7 @@ class PortalTicketApprovalTest extends TestCase {
 		$this->tickets->method('findAll')->willReturn([]);
 		$base = ['ticketType' => 'request', 'client' => 'org-1', 'status' => 'awaiting_customer', 'title' => 'Opslag'];
 
-		$result = $this->service($base)->approve('org-1', 'r-1', 'sub-unknown');
+		$result = $this->service($base)->withSubject('sub-unknown')->approve('org-1', 'r-1');
 
 		$this->assertSame('approved', $result['status']);
 		$this->assertCount(1, $saved);
