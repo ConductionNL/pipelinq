@@ -161,6 +161,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 	 * @return array<string, mixed>|null Row or null.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[\Override]
 	public function findById(string $id): ?array {
 		return $this->lookup(id: $id, scope: []);
 	}//end findById()

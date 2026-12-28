@@ -229,38 +229,60 @@ class ProductCatalogController extends Controller {
 	private function productToPrice(string $uid): array|JSONResponse {
 		$product = (array)$this->request->getParam('product', []);
 		$isPos   = $this->policy->isPosUser(userId: $uid);
-		$productId = $this->productIdOf(product: $product);
-		if (self::posPassesThrough(isPos: $isPos, product: $product, productId: $productId) === true) {
+		if ($isPos === true && $product !== []) {
 			return $product;
 		}
 
+		$productId = $this->productIdOf(product: $product);
 		if ($productId === '') {
-			return new JSONResponse(
-				['error' => $this->l10n->t('POS access is required for the product catalogue')],
-				Http::STATUS_FORBIDDEN
-			);
+			return $this->productWithoutId(isPos: $isPos, product: $product);
 		}
 
+		return $this->storedProduct(productId: $productId);
+	}//end productToPrice()
+
+
+	/**
+	 * The product to price when no id is given: the till prices the object it
+	 * sends, anyone else is refused with a 403.
+	 *
+	 * @param bool                 $isPos   Whether the caller is a POS operator.
+	 * @param array<string, mixed> $product The product object sent, if any.
+	 *
+	 * @return array<string, mixed>|JSONResponse The product, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-1
+	 */
+	private function productWithoutId(bool $isPos, array $product): array|JSONResponse {
+		if ($isPos === true) {
+			return $product;
+		}
+
+		return new JSONResponse(
+			['error' => $this->l10n->t('POS access is required for the product catalogue')],
+			Http::STATUS_FORBIDDEN
+		);
+	}//end productWithoutId()
+
+
+	/**
+	 * The stored product, read with the caller's rights, or a 404.
+	 *
+	 * @param string $productId The product's id.
+	 *
+	 * @return array<string, mixed>|JSONResponse The product, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-1
+	 */
+	private function storedProduct(string $productId): array|JSONResponse {
 		$stored = $this->reader->read(id: $productId, schemaKey: 'product_schema');
 		if ($stored === null) {
 			return new JSONResponse(['error' => $this->l10n->t('Product not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		return $stored;
-	}//end productToPrice()
+	}//end storedProduct()
 
-	/**
-	 * Whether a POS user's product is priced as sent: it has data, or it names no stored product.
-	 *
-	 * @param bool                 $isPos     Whether the user may price at the point of sale.
-	 * @param array<string, mixed> $product   The product sent with the request.
-	 * @param string               $productId The stored product it names, or ''.
-	 *
-	 * @return bool True when the sent product is used as it is.
-	 */
-	private static function posPassesThrough(bool $isPos, array $product, string $productId): bool {
-		return $isPos === true && ($product !== [] || $productId === '');
-	}//end posPassesThrough()
 
 	/**
 	 * The id of the product to price: the productId parameter, else the id

@@ -225,7 +225,7 @@ class ResidentViewController extends Controller {
 	private function internalFields(array $ticket, array $shown): array {
 		$internal = [];
 		foreach ($ticket as $key => $value) {
-			if (self::isInternal(key: $key, value: $value, shown: $shown) === true) {
+			if ($this->isInternal(key: $key, value: $value, shown: $shown) === true) {
 				$internal[] = (string)$key;
 			}
 		}
@@ -236,15 +236,15 @@ class ResidentViewController extends Controller {
 	}//end internalFields()
 
 	/**
-	 * Whether a ticket field is internal: not an identifier, not already shown, and filled.
+	 * Whether a ticket field is internal: not an identifier, not on a panel, and holding a value.
 	 *
-	 * @param int|string    $key   The field name.
-	 * @param mixed         $value The field value.
-	 * @param array<string> $shown The fields already shown.
+	 * @param int|string         $key   The field name, as the ticket array keys it.
+	 * @param mixed              $value The field's value.
+	 * @param array<int, string> $shown The fields a panel shows.
 	 *
-	 * @return bool True when the field is listed as internal.
+	 * @return bool
 	 */
-	private static function isInternal(int|string $key, mixed $value, array $shown): bool {
+	private function isInternal(int|string $key, mixed $value, array $shown): bool {
 		if (in_array($key, self::IDENTIFIERS, true) === true || in_array($key, $shown, true) === true) {
 			return false;
 		}

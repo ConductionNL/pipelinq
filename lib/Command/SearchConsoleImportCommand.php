@@ -58,6 +58,7 @@ class SearchConsoleImportCommand extends Command {
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:marketing:search-console:import')
 			->setDescription('Import Search Console query rows for every configured property (service account).')
@@ -74,6 +75,7 @@ class SearchConsoleImportCommand extends Command {
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($this->importer->hasKey() === false) {
 			$output->writeln('<error>No service account key is configured (search.gsc.service_account_key).</error>');

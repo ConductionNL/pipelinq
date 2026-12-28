@@ -76,6 +76,7 @@ class NoteEventService implements NoteEventServiceInterface {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
+	#[\Override]
 	public function triggerNoteEvents(string $objectType, string $objectId): void {
 		try {
 			$entityType = self::TYPE_MAP[$objectType] ?? null;

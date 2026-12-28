@@ -104,6 +104,7 @@ class DeliverabilityCheckService implements DeliverabilityCheckServiceInterface 
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $forceRefresh is the documented
 	 *  cache-bypass request, not a behaviour switch.
 	 */
+	#[\Override]
 	public function checkTransportById(string $id, bool $forceRefresh = false): ?array {
 		$transport = $this->loadOne(id: $id);
 		if ($transport === null) {

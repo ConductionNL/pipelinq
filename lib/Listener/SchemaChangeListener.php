@@ -66,6 +66,7 @@ class SchemaChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-009
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof SchemaUpdatedEvent) === false) {
 			return;

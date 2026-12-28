@@ -115,16 +115,6 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	private const DEFAULT_MESSAGE_SCHEMA_SLUG = 'channelMessage';
 
 	/**
-	 * Default conversation schema slug.
-	 */
-	private const DEFAULT_CONVERSATION_SCHEMA_SLUG = 'channelConversation';
-
-	/**
-	 * Default contact schema slug.
-	 */
-	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
 	 * Default messageTemplate schema slug.
 	 */
 	private const DEFAULT_TEMPLATE_SCHEMA_SLUG = 'messageTemplate';
@@ -862,6 +852,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[\Override]
 	public function handleInboundWebhook(string $rawBody, string $signature, string $providerId): array {
 		// The webhook is a PublicPage with no user. The provider lookup is a
 		// read without RBAC and its row stays in-process; after the signature

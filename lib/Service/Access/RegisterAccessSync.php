@@ -142,6 +142,7 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
 	 */
+	#[\Override]
 	public function sync(bool $force=false): int {
 		$groups = $this->groupSettings();
 		if ($force === false && $groups['crm'] === $groups['crmApplied'] && $groups['read'] === $groups['readApplied']) {
@@ -423,7 +424,7 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 			}
 
 			$rules = self::withoutPrevious(rules: $rules, plan: $plan);
-			if (self::addsGroup(verb: $verb, rules: $rules, plan: $plan) === true) {
+			if (in_array($verb, self::READ_VERBS, true) === true && self::joins(rules: $rules, plan: $plan) === true) {
 				$rules[] = $group;
 			}
 
@@ -434,21 +435,19 @@ class RegisterAccessSync implements RegisterAccessSyncInterface {
 	}//end readBlock()
 
 	/**
-	 * Whether the plan's group joins this verb's rules: the plan may add it, the verb is a read
-	 * that staff have, and the group is not there yet.
+	 * Whether the plan's group joins a read verb's rules: the plan may add it, staff have the
+	 * verb, and the group is not there yet.
 	 *
-	 * @param int|string           $verb  The authorization verb.
 	 * @param array<int, mixed>    $rules The verb's rules, without the previous group.
 	 * @param array<string, mixed> $plan  The access plan.
 	 *
 	 * @return bool True when the group is added.
 	 */
-	private static function addsGroup(int|string $verb, array $rules, array $plan): bool {
+	private static function joins(array $rules, array $plan): bool {
 		return $plan['addable'] === true
-			&& in_array($verb, self::READ_VERBS, true) === true
 			&& in_array(self::STAFF_GROUP, $rules, true) === true
 			&& in_array($plan['group'], $rules, true) === false;
-	}//end addsGroup()
+	}//end joins()
 
 	/**
 	 * A setting's trimmed value.

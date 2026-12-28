@@ -254,6 +254,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function createBooking(array $data, string $source): string {
 		$fields = $this->requiredBookingFields(data: $data);
 		$draft = array_merge($data, $fields, ['source' => $this->normaliseSource(source: $source)]);
@@ -423,6 +424,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function getAvailableSlots(string $serviceId, string $date): array {
 		if ($serviceId === '' || $this->isValidDate(value: $date) === false) {
 			return [];
@@ -529,6 +531,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function confirmBooking(string $bookingId, string $reason): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
 		$current = (string)($booking['status'] ?? '');
@@ -572,6 +575,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function rescheduleBooking(string $bookingId, string $newStartAt): string {
 		if ($this->isValidIso(value: $newStartAt) === false) {
 			throw new InvalidArgumentException('newStartAt must be an ISO-8601 timestamp');
@@ -765,6 +769,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function cancelBooking(string $bookingId, string $reason, string $cancelledBy): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
 
@@ -858,6 +863,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function markNoShow(string $bookingId, string $staffUserId): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
 		$current = (string)($booking['status'] ?? '');
@@ -899,6 +905,7 @@ class BookingService implements BookingServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function completeBooking(string $bookingId): void {
 		$booking = $this->loadBooking(bookingId: $bookingId);
 		$current = (string)($booking['status'] ?? '');

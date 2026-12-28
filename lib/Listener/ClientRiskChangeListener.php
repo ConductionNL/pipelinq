@@ -75,6 +75,7 @@ class ClientRiskChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$change = self::changeOf(event: $event);
 		if ($change === null) {
@@ -111,7 +112,7 @@ class ClientRiskChangeListener implements IEventListener {
 			$change = [$event->getObject(), []];
 		}
 
-		if ($change === null || $change[0] === null) {
+		if ($change === null) {
 			return null;
 		}
 
@@ -130,14 +131,12 @@ class ClientRiskChangeListener implements IEventListener {
 	private function clientOf(ObjectEntity $entity, array $before): string {
 		$after  = $entity->getObject();
 		$schema = (string) $entity->getSchema();
-		$contractSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contract_schema', '');
-		$surveySchema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
 
-		$statusChanged = ($before['status'] ?? null) !== ($after['status'] ?? null);
+		$statusChanged   = ($before['status'] ?? null) !== ($after['status'] ?? null);
 		$becameDetractor = ($after['classification'] ?? null) === 'detractor' && ($before['classification'] ?? null) !== 'detractor';
 
-		if (self::changedOn(schema: $schema, configured: $contractSchema, changed: $statusChanged) === true
-			|| self::changedOn(schema: $schema, configured: $surveySchema, changed: $becameDetractor) === true
+		if (($this->isSchema(schema: $schema, configKey: 'contract_schema') === true && $statusChanged === true)
+			|| ($this->isSchema(schema: $schema, configKey: 'surveyResponse_schema') === true && $becameDetractor === true)
 		) {
 			return (string) ($after['clientRef'] ?? '');
 		}
@@ -146,15 +145,16 @@ class ClientRiskChangeListener implements IEventListener {
 	}//end clientOf()
 
 	/**
-	 * Whether the object is of the configured schema and the change that matters for it happened.
+	 * Whether the saved object's schema is the one an app-config key names; never when the key is unset.
 	 *
-	 * @param string $schema     The object's schema id.
-	 * @param string $configured The configured schema id; empty when not set up.
-	 * @param bool   $changed    Whether the relevant change happened.
+	 * @param string $schema    The saved object's schema id.
+	 * @param string $configKey The app-config key of the schema, e.g. `contract_schema`.
 	 *
-	 * @return bool True when the schema is set up, matches and changed.
+	 * @return bool
 	 */
-	private static function changedOn(string $schema, string $configured, bool $changed): bool {
-		return $configured !== '' && $schema === $configured && $changed === true;
-	}//end changedOn()
+	private function isSchema(string $schema, string $configKey): bool {
+		$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, $configKey, '');
+
+		return $configured !== '' && $schema === $configured;
+	}//end isSchema()
 }//end class

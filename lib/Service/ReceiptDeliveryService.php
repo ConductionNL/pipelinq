@@ -122,6 +122,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#4.1
 	 */
+	#[\Override]
 	public function preview(string $transactionId, ?string $templateId = null, string $userId = ''): array {
 		$transaction = $this->loadTransactionWithLines(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
@@ -166,6 +167,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md#requirement-a-transaction-page-shows-its-receipt-history
 	 */
+	#[\Override]
 	public function receiptLog(string $transactionId, string $userId): array {
 		$transaction = $this->loadTransactionWithLines(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
@@ -244,6 +246,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 */
+	#[\Override]
 	public function emailReceipt(
 		string $transactionId,
 		?string $templateId,
@@ -363,6 +366,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 */
+	#[\Override]
 	public function printReceipt(string $transactionId, ?string $templateId, string $userId): array {
 		$transaction = $this->loadReceiptableTransaction(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
@@ -637,22 +641,17 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 */
 	private function logEntry(ReceiptAction $action, array $fields): array {
 		$transaction = $action->transaction;
-		$template    = $action->template;
-		$status      = $fields['status'];
+		$entry       = [
+			'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
+			'template' => (string)($action->template['id'] ?? $action->template['uuid'] ?? ''),
+			'action' => $action->action,
+			'status' => $fields['status'],
+			'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
+			'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+		];
 		unset($fields['status']);
 
-		return array_merge(
-			[
-				'transaction' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
-				'template' => (string)($template['id'] ?? $template['uuid'] ?? ''),
-				'action' => $action->action,
-				'status' => $status,
-				'invoiceNumber' => (string)($transaction['invoiceNumber'] ?? ''),
-				'printedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			],
-			$fields,
-			['actor' => $action->userId]
-		);
+		return array_merge($entry, $fields, ['actor' => $action->userId]);
 	}//end logEntry()
 
 	/**

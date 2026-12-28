@@ -107,6 +107,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[\Override]
 	public function sendConfirmation(array $event, array $registration): bool {
 		if ((string)($registration['status'] ?? '') === 'waitlist') {
 			return $this->dispatch(registration: $registration, mail: $this->waitlistMail(event: $event, registration: $registration));
@@ -167,6 +168,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[\Override]
 	public function sendPlaceFreed(array $event, array $registration): bool {
 		$title = $this->title(event: $event);
 		$body = $this->l10n->t(
@@ -193,6 +195,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
+	#[\Override]
 	public function sendClosed(array $event, array $person): bool {
 		$title = $this->title(event: $event);
 		return $this->dispatch(
@@ -217,6 +220,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/tasks.md#3.1
 	 */
+	#[\Override]
 	public function sendEventCancelled(array $event, array $registration): bool {
 		$title = $this->title(event: $event);
 		return $this->dispatch(
@@ -242,6 +246,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[\Override]
 	public function sendReminder(array $event, array $registration): bool {
 		$title = $this->title(event: $event);
 		$body = $this->l10n->t('A reminder: %1$s is on %2$s.', [$title, $this->when(event: $event)]);
@@ -279,6 +284,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
+	#[\Override]
 	public function verifyCancelToken(string $token): ?string {
 		$parts = $this->cancelTokenParts(token: $token);
 		if ($parts === null) {
@@ -350,7 +356,7 @@ class EventEmailService implements EventEmailServiceInterface {
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
 	public function ics(array $event, array $registration): string {
-		return $this->calendar->render(event: $event, registration: $registration, stamp: $this->time->getTime());
+		return $this->calendar->stampedAt(stamp: $this->time->getTime())->render(event: $event, registration: $registration);
 	}//end ics()
 
 

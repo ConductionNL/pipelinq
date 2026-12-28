@@ -78,6 +78,7 @@ class EnquiryDrainCommand extends Command {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:enquiry:drain')
 			->setDescription(
@@ -102,6 +103,7 @@ class EnquiryDrainCommand extends Command {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$enquiry = $this->appConfig->getValueString(AppIdentity::APP_ID, 'enquiry_schema', '');

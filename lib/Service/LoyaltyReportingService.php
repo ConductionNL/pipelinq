@@ -98,6 +98,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
+	#[\Override]
 	public function lastDaysWindow(int $days): array {
 		$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 
@@ -117,6 +118,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
+	#[\Override]
 	public function kpisToCsv(array $kpis): string {
 		$rows = [];
 		foreach ($kpis as $metric => $value) {
@@ -138,6 +140,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
+	#[\Override]
 	public function tiersToCsv(array $tiers): string {
 		$rows = [];
 		foreach ($tiers as $tier) {
@@ -158,6 +161,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
 	 */
+	#[\Override]
 	public function getKpis(string $programmeId, ?string $from = null, ?string $to = null): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 		$totals = $this->accountTotals(accounts: $accounts);
@@ -302,6 +306,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-009-01
 	 */
+	#[\Override]
 	public function getLiabilitySnapshot(string $programmeId): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 
@@ -334,6 +339,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function getTierReport(string $programmeId): array {
 		// Push the per-tier account COUNT down into OpenRegister: COUNT grouped
 		// by `currentTierId`, filtered to the programme. The prior PHP path
@@ -456,6 +462,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function getExpiryForecast(string $programmeId, int $days = 30): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 
@@ -579,18 +586,13 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		$totalCost = 0.0;
 		$sales = [];
 		foreach ($debits as $entry) {
-			$source = ($entry['sourceDocument'] ?? []);
-			if (is_array($source) === false || isset($source['optionId']) === false) {
+			$redeemed = $this->redeemedOption(entry: $entry);
+			if ($redeemed === null) {
 				continue;
 			}
 
-			$option = $this->getOption(optionId: (string)$source['optionId']);
-			if ($option === null) {
-				continue;
-			}
-
-			$totalCost += (float)($option['costBasisEur'] ?? 0);
-			$sales += $this->associatedSale(redemptionId: (string)($source['redemptionId'] ?? ''));
+			$totalCost += (float)($redeemed['option']['costBasisEur'] ?? 0);
+			$sales += $this->associatedSale(redemptionId: $redeemed['redemptionId']);
 		}
 
 		$salesTotal = (float)array_sum($sales);
@@ -600,6 +602,27 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 
 		return round(($totalCost / $salesTotal) * 100, 2);
 	}//end estimateProgrammeCostPercent()
+
+	/**
+	 * The redemption option a debit entry paid for, with the redemption it came from.
+	 *
+	 * @param array<string, mixed> $entry The debit ledger entry.
+	 *
+	 * @return array{option: array<string, mixed>, redemptionId: string}|null Null when the entry names no option that exists.
+	 */
+	private function redeemedOption(array $entry): ?array {
+		$source = ($entry['sourceDocument'] ?? []);
+		if (is_array($source) === false || isset($source['optionId']) === false) {
+			return null;
+		}
+
+		$option = $this->getOption(optionId: (string)$source['optionId']);
+		if ($option === null) {
+			return null;
+		}
+
+		return ['option' => $option, 'redemptionId' => (string)($source['redemptionId'] ?? '')];
+	}//end redeemedOption()
 
 	/**
 	 * The POS sale a redemption was used in, as [posTransactionId => total], or [] when it has none.

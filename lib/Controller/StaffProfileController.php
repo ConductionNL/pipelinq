@@ -24,9 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCP\Accounts\IAccount;
-use OCP\Accounts\IAccountManager;
-use OCP\Accounts\PropertyDoesNotExistException;
+use OCA\Pipelinq\Service\StaffProfileFields;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
@@ -46,19 +44,11 @@ use OCP\Share\IManager as IShareManager;
  */
 class StaffProfileController extends Controller {
 	/**
-	 * The answered fields and the profile properties they come from.
-	 */
-	private const FIELDS = [
-		'function'   => IAccountManager::PROPERTY_HEADLINE,
-		'department' => IAccountManager::PROPERTY_ORGANISATION,
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
 	 * @param IUserManager $userManager Finds the account.
-	 * @param IAccountManager $accountManager Reads its profile properties.
+	 * @param StaffProfileFields $fields Reads the fields the visitor may see of a profile.
 	 * @param IUserSession $userSession The visiting user.
 	 * @param IProfileManager $profileManager Profile and per-field visibility.
 	 * @param IShareManager $shareManager Whether the visitor may discover the account.
@@ -66,7 +56,7 @@ class StaffProfileController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly IUserManager $userManager,
-		private readonly IAccountManager $accountManager,
+		private readonly StaffProfileFields $fields,
 		private readonly IUserSession $userSession,
 		private readonly IProfileManager $profileManager,
 		private readonly IShareManager $shareManager,
@@ -104,7 +94,7 @@ class StaffProfileController extends Controller {
 			return $this->notFound();
 		}
 
-		return new JSONResponse(data: $this->visibleFields(target: $user, visitor: $visitor));
+		return new JSONResponse(data: $this->fields->visibleTo(target: $user, visitor: $visitor));
 	}//end show()
 
 	/**
@@ -137,48 +127,4 @@ class StaffProfileController extends Controller {
 		$response->throttle();
 		return $response;
 	}//end notFound()
-
-	/**
-	 * Each field as the target's profile shows it to the visitor: its public
-	 * value when the profile shows that field to the visitor, else ''.
-	 *
-	 * @param IUser $target The colleague.
-	 * @param IUser $visitor The signed-in user.
-	 *
-	 * @return array<string, string> The value of each field.
-	 */
-	private function visibleFields(IUser $target, IUser $visitor): array {
-		$account = $this->accountManager->getAccount(user: $target);
-		$fields  = [];
-		foreach (self::FIELDS as $field => $name) {
-			$fields[$field] = '';
-			if ($this->profileManager->isProfileFieldVisible(profileField: $name, targetUser: $target, visitingUser: $visitor) === true) {
-				$fields[$field] = $this->publicValue(account: $account, name: $name);
-			}
-		}
-
-		return $fields;
-	}//end visibleFields()
-
-	/**
-	 * A profile property's value when its scope is not private, else ''.
-	 *
-	 * @param IAccount $account The account.
-	 * @param string $name The property name.
-	 *
-	 * @return string The value, or ''.
-	 */
-	private function publicValue(IAccount $account, string $name): string {
-		try {
-			$property = $account->getProperty(property: $name);
-		} catch (PropertyDoesNotExistException) {
-			return '';
-		}
-
-		if ($property->getScope() === IAccountManager::SCOPE_PRIVATE) {
-			return '';
-		}
-
-		return trim($property->getValue());
-	}//end publicValue()
 }//end class

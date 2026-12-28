@@ -40,6 +40,27 @@ use Throwable;
  */
 trait ComplianceWithdrawal {
 	/**
+	 * Default BlastDelivery schema slug — used by withdrawal to skip
+	 * queued rows. Wired through to BlastService in member 04.
+	 */
+	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
+
+	/**
+	 * Delivery statuses that should be transitioned to
+	 * "unsubscribed-before-send" on a withdrawal — the queue is still
+	 * upstream of the provider, so the message has not left the system.
+	 *
+	 * @var array<int, string>
+	 */
+	private const QUEUED_DELIVERY_STATUSES = ['queued'];
+
+	/**
+	 * The withdrawal-side delivery status applied by
+	 * `recordConsentWithdrawal()` to queued rows.
+	 */
+	private const STATUS_UNSUBSCRIBED_BEFORE_SEND = 'unsubscribed-before-send';
+
+	/**
 	 * Withdraw consent for a (contact, channel) pair and skip any
 	 * queued BlastDelivery rows for that contact.
 	 *
