@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin page as tabs (boards PqAdmin, PqAdminConnections,
- * PqAdminPointOfSale, PqAdminMarketing, PqAdminPortal): the shell draws an
+ * PqAdminPointOfSale, PqAdminMarketing): the shell draws an
  * underline tab strip, mounts only the open tab, and every section sits on
  * the tab its board draws it on.
  *
@@ -71,7 +71,7 @@ describe('the admin page tabs', () => {
 		expect(template).toMatch(/@tabChange="onTabChange"/)
 	})
 
-	it('has the seven tabs in the board order, Algemeen first', () => {
+	it('has the six tabs in the board order, Algemeen first', () => {
 		expect(adminTabs().map((entry) => entry.id)).toEqual([
 			'general',
 			'connections',
@@ -79,7 +79,6 @@ describe('the admin page tabs', () => {
 			'pos',
 			'pos-lookup',
 			'marketing',
-			'portal',
 		])
 	})
 
@@ -200,10 +199,6 @@ describe('the admin page tabs', () => {
 	it('puts the till customer lookup on its own tab', () => {
 		expect(tab('pos-lookup')).toContain('<PosCustomerSettings')
 		expect(source).toContain("return '#pos-lookup'")
-	})
-
-	it('puts the customer portal on Klantportaal', () => {
-		expect(tab('portal')).toContain('<PortalSettings')
 	})
 
 	it('reads the open tab from the fragment the shell writes', () => {

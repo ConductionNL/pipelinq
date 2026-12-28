@@ -80,9 +80,6 @@ vi.mock('../../src/components/admin/AgentProfileSettings.vue', async () => ({
 vi.mock('../../src/components/admin/ForecastSettings.vue', async () => ({
 	default: named('ForecastSettings', (await import('vue')).h),
 }))
-vi.mock('../../src/components/admin/PortalSettings.vue', async () => ({
-	default: named('PortalSettings', (await import('vue')).h),
-}))
 vi.mock('../../src/components/admin/SkillSettings.vue', async () => ({
 	default: named('SkillSettings', (await import('vue')).h),
 }))

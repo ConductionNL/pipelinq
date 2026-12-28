@@ -175,13 +175,6 @@ class AppInfoPropertiesTest extends TestCase {
 		'backgroundServiceAccount#save',
 		'berichtenboxAdmin#retry',
 		'berichtenboxAdmin#stats',
-		'portalAdmin#getConfig',
-		'portalAdmin#saveConfig',
-		'portalAdmin#accounts',
-		'portalAdmin#tenants',
-		'portalAdmin#auditEvents',
-		'portalAdmin#getServiceAccount',
-		'portalAdmin#saveServiceAccount',
 	];
 
 	/**

@@ -57,7 +57,6 @@ vi.mock('@nextcloud/initial-state', () => ({
 }))
 vi.mock('../../src/components/admin/AgentProfileSettings.vue', () => stub('A'))
 vi.mock('../../src/components/admin/ForecastSettings.vue', () => stub('B'))
-vi.mock('../../src/components/admin/PortalSettings.vue', () => stub('C'))
 vi.mock('../../src/components/admin/SkillSettings.vue', () => stub('D'))
 vi.mock('../../src/views/admin/PosCustomerSettings.vue', () => stub('E'))
 vi.mock('../../src/views/settings/CtiEventLog.vue', () => stub('F'))
@@ -228,8 +227,8 @@ afterEach(() => {
 
 describe('tabs', () => {
 	it('opens the tab named in the fragment, else the first', () => {
-		window.history.replaceState({}, '', '/#portal')
-		expect(Settings.data().activeTab).toBe('portal')
+		window.history.replaceState({}, '', '/#marketing')
+		expect(Settings.data().activeTab).toBe('marketing')
 		expect(Settings.data().pendingSection).toBe('')
 		window.history.replaceState({}, '', '/#nope')
 		expect(Settings.data().activeTab).toBe('general')
@@ -256,11 +255,11 @@ describe('tabs', () => {
 		window.history.replaceState(
 			{},
 			'',
-			'/settings/admin/pipelinq?tab=portal&subtab=audit',
+			'/settings/admin/pipelinq?tab=marketing&subtab=audit',
 		)
-		expect(Settings.data().activeTab).toBe('portal')
+		expect(Settings.data().activeTab).toBe('marketing')
 		expect(window.location.search).toBe('?subtab=audit')
-		expect(window.location.hash).toBe('#portal')
+		expect(window.location.hash).toBe('#marketing')
 	})
 
 	it('scrolls to the section an old link named once, and drops a missing one', () => {
@@ -289,7 +288,6 @@ describe('tabs', () => {
 			'pos',
 			'pos-lookup',
 			'marketing',
-			'portal',
 		])
 		expect([p.pageTitle, p.breadcrumbs.length, p.breadcrumbNote]).toEqual([
 			'Pipelinq settings',
@@ -343,7 +341,6 @@ describe('tabs', () => {
 			'GeneralTab',
 			'IntegrationsTab',
 			'MarketingTab',
-			'PortalSettings',
 			'PosCustomerSettings',
 			'PosTab',
 		])
