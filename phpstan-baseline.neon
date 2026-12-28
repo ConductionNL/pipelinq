@@ -67,11 +67,6 @@ parameters:
 			count: 2
 			path: lib/Controller/PosBookkeepingConfigController.php
 
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\EmailSyncService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/EmailSyncService.php
-
 		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
 		# (same documented stub mistype as the other settings controllers above).
 
@@ -89,11 +84,6 @@ parameters:
 
 		# Pre-existing BI-export debt (feat c9713bf0) surfaced by the pre-merge check:strict
 		# gate; untouched by the forecast change. Tracked under issue #496.
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\TwilioSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/TwilioSmsClient.php
 
 		# New AuthorizedAdminSetting attribute false positives — same stub mistype as existing
 		# entries (runtime accepts plain string; nextcloud/ocp stub requires class-string).
@@ -185,26 +175,6 @@ parameters:
 			path: lib/Service/ChannelProviderRepository.php
 
 		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:QUEUED_DELIVERY_STATUSES is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:STATUS_UNSUBSCRIBED_BEFORE_SEND is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:UNSUBSCRIBE_TOKEN is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/ComplianceService.php
@@ -243,16 +213,6 @@ parameters:
 			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\MailTransportService\\:\\:DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\\.$#"
 			count: 1
 			path: lib/Service/Marketing/MailTransportService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:DEFAULT_CONVERSATION_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/SmsAdapter.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:DEFAULT_CONTACT_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/SmsAdapter.php
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$container is never read, only written\\.$#"
@@ -298,11 +258,6 @@ parameters:
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WebhookProcessorService\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/WebhookProcessorService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\WhatsAppAdapter\\:\\:DEFAULT_CONTACT_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/WhatsAppAdapter.php
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WhatsAppAdapter\\:\\:\\$container is never read, only written\\.$#"

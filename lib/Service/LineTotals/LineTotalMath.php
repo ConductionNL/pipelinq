@@ -42,7 +42,7 @@ class LineTotalMath {
 	public function quoteLineTotal(array $line): float {
 		$gross    = ((float)($line['quantity'] ?? 0) * (float)($line['unitPrice'] ?? 0));
 		$discount = (float)($line['discount'] ?? 0);
-		return round($gross * (1 - $discount / 100), 2);
+		return round($gross * (1.0 - $discount / 100.0), 2);
 	}//end quoteLineTotal()
 
 	/**

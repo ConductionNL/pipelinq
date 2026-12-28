@@ -235,7 +235,7 @@ class RecurringRevenueService implements RecurringRevenueServiceInterface {
 		$closed = ($tally['renewed'] + $tally['churned']);
 		$renewalRate = 0.0;
 		if ($closed > 0) {
-			$renewalRate = round((($tally['renewed'] / $closed) * 100.0), 1);
+			$renewalRate = round((((float)$tally['renewed'] / (float)$closed) * 100.0), 1);
 		}
 
 		return [
