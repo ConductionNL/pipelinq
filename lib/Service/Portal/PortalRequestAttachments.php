@@ -105,6 +105,8 @@ class PortalRequestAttachments {
 	 *
 	 * @param ContainerInterface            $container Resolves OpenRegister's file service.
 	 * @param LoggerInterface               $logger    The logger.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public function __construct(
 		private ContainerInterface $container,

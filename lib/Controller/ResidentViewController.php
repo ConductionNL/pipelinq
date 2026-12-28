@@ -57,6 +57,8 @@ class ResidentViewController extends Controller {
 	 * @param TicketServiceInterface              $tickets  Register and schema of the ticket supertype, and OpenRegister.
 	 * @param PortalContributionInterface $portal   pipelinq's contribution to portaliq.
 	 * @param IAppManager                $apps     Whether portaliq is installed.
+	 *
+	 * @spec openspec/specs/resident-view-preview/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
