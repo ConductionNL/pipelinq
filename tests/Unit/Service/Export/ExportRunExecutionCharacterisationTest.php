@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportExecutionService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
+use OCA\Pipelinq\Service\Export\ExportOwnerSession;
 use OCA\Pipelinq\Service\Export\ExportRunService;
 use OCA\Pipelinq\Service\Export\ExportUploadService;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
@@ -459,7 +460,11 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			});
 		}
 
-		return new class($jobs, $runs, $data, $uploads, $destinations, $evolution, $factory, $logger, $this) extends ExportExecutionService {
+		// The owner session passes the operation through: this test traces the run, not the session.
+		$owner = $this->createMock(ExportOwnerSession::class);
+		$owner->method('runAs')->willReturnCallback(static fn (array $job, callable $operation): mixed => $operation());
+
+		return new class($jobs, $runs, $data, $uploads, $destinations, $owner, $evolution, $factory, $logger, $this) extends ExportExecutionService {
 			/**
 			 * Record the answer as the last trace entry.
 			 *
