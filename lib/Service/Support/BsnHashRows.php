@@ -93,11 +93,23 @@ trait BsnHashRows {
 			$rows = ($this->rowsForBsn(rawBsn: $rawBsn) ?? []);
 			$pass = $this->deletePage(rows: $rows, target: $target);
 			$erased += $pass;
-			$more   = ($pass > 0 && is_countable($rows) === true && count($rows) >= self::BSN_ROWS_PAGE);
-		} while ($more === true);
+		} while ($pass > 0 && $this->pageWasFull(rows: $rows) === true);
 
 		return $erased;
 	}//end erase()
+
+	/**
+	 * Whether a read filled its page, so more rows may follow.
+	 *
+	 * @param mixed $rows The rows a read returned.
+	 *
+	 * @return bool True when the page was full.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function pageWasFull(mixed $rows): bool {
+		return is_countable($rows) === true && count($rows) >= self::BSN_ROWS_PAGE;
+	}//end pageWasFull()
 
 	/**
 	 * Delete the rows of one page.

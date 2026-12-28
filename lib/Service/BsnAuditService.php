@@ -285,17 +285,44 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		$newHash = hash_hmac('sha256', $rawBsn, $secret);
 
 		$scope = ['register' => $register, 'schema' => $schema];
+
+		return $this->rewritePages(hash: $oldHash, target: ['bsnHash' => $newHash] + $scope, scope: $scope);
+	}//end pseudonymiseRecords()
+
+	/**
+	 * Rewrite a BSN's records page by page, reading again while a pass filled the page and rewrote something.
+	 *
+	 * @param string                $hash   The bsnHash the records carry now.
+	 * @param array<string, string> $target The pseudonym hash (`bsnHash`), the register id and the schema id.
+	 * @param array<string, string> $scope  The register id and the audit record schema id.
+	 *
+	 * @return int Number of records saved.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function rewritePages(string $hash, array $target, array $scope): int {
 		$count = 0;
-		// A page is capped: while a pass fills the page and rewrites something, read again.
 		do {
-			$records = $this->recordsWithHash(hash: $oldHash, scope: $scope);
-			$pass = $this->rewriteRecords(records: $records, target: ['bsnHash' => $newHash] + $scope);
+			$records = $this->recordsWithHash(hash: $hash, scope: $scope);
+			$pass = $this->rewriteRecords(records: $records, target: $target);
 			$count += $pass;
-			$more   = ($pass > 0 && is_countable($records) === true && count($records) >= self::RECORDS_PAGE);
-		} while ($more === true);
+		} while ($pass > 0 && $this->pageWasFull(records: $records) === true);
 
 		return $count;
-	}//end pseudonymiseRecords()
+	}//end rewritePages()
+
+	/**
+	 * Whether a read filled its page, so more records may follow.
+	 *
+	 * @param mixed $records The records a read returned.
+	 *
+	 * @return bool True when the page was full.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function pageWasFull(mixed $records): bool {
+		return is_countable($records) === true && count($records) >= self::RECORDS_PAGE;
+	}//end pageWasFull()
 
 	/**
 	 * Read the configured pseudonym secret, warning when none is set.
