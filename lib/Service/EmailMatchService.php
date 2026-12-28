@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\LinkTarget;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\EmailMatchServiceInterface;
 use OCA\Pipelinq\Util\AnyPayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -61,6 +62,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.TooManyMethods) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class EmailMatchService implements EmailMatchServiceInterface {
+	use ResolvesRegister;
 	use AnyPayloadToArray;
 	use RowIdOf;
 
@@ -471,6 +473,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function runForUser(string $userId): array {
 		$settings = $this->getSettings(userId: $userId);
 		if ($this->mayRun(userId: $userId, settings: $settings) === false) {
@@ -555,6 +558,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function getSettings(string $userId): array {
 		$decoded = $this->storedJson(key: $this->settingsKeyFor(userId: $userId));
 
@@ -578,6 +582,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function listAccounts(string $userId): array {
 		try {
 			$qb = $this->db->getQueryBuilder();
@@ -615,6 +620,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function ownsAccount(string $userId, int $accountId): bool {
 		foreach ($this->listAccounts(userId: $userId) as $account) {
 			if ($account['id'] === $accountId) {
@@ -636,6 +642,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function writeSettings(string $userId, array $settings): void {
 		$payload = [
 			'account' => (int)$settings['account'],
@@ -661,6 +668,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function getStatus(string $userId): array {
 		$decoded = $this->storedJson(key: $this->statusKeyFor(userId: $userId));
 
@@ -711,6 +719,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function writeStatus(string $userId, int $linked, int $scanned, ?string $error = null): void {
 		$payload = ['lastRunAt' => gmdate('c'), 'linked' => $linked, 'scanned' => $scanned, 'error' => $error];
 
@@ -954,7 +963,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 * @return string The configured register slug, or '' when unconfigured.
 	 */
 	private function registerSlug(): string {
-		$registerSlug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerSlug = $this->resolvedRegisterId();
 		if ($registerSlug === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "register" is not configured; OpenRegister calls are refused, not run unscoped'

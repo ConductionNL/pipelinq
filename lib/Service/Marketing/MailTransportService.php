@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit;
@@ -95,17 +96,6 @@ class MailTransportService {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default MailTransport schema slug used when no `mailTransport_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG = 'mailTransport';
-
-	/**
-	 * Default BlastDelivery schema slug used when no `blastDelivery_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Fallback rate limit (messages per second) when neither the transport
@@ -153,6 +143,7 @@ class MailTransportService {
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhysicalAddressRenderer $addressRenderer Puts the template's physical address into each body.
 	 * @param RecipientNameReader $recipientNames Reads the name a recipient is greeted by.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -163,6 +154,7 @@ class MailTransportService {
 		private LoggerInterface $logger,
 		private PhysicalAddressRenderer $addressRenderer,
 		private RecipientNameReader $recipientNames,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
 		$this->dailySends = new DailySendCounter();

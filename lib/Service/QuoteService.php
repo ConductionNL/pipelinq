@@ -100,7 +100,7 @@ class QuoteService {
 			$key  = (string) $rate;
 			$groups[$key] ??= ['rate' => $rate, 'net' => 0.0, 'vat' => 0.0];
 			$groups[$key]['net'] += $net;
-			$groups[$key]['vat'] += round($net * (float) $rate / 100, 2);
+			$groups[$key]['vat'] += round($net * (float) $rate / 100.0, 2);
 		}
 
 		usort($groups, static fn (array $a, array $b): int => ((float) $b['rate'] <=> (float) $a['rate']));

@@ -79,6 +79,7 @@ class DocumentSigningService implements DocumentSigningServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function generateUrl(
 		string $objectId,
 		string $objectType,
@@ -140,6 +141,7 @@ class DocumentSigningService implements DocumentSigningServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function validateToken(string $token): array|string|null {
 		$parts = explode('.', $token);
 		if (count($parts) !== 2) {

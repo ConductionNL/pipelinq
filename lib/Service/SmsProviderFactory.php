@@ -87,7 +87,6 @@ class SmsProviderFactory {
 		return new $clientClass(
 			container: $this->container,
 			logger: $this->logger,
-			credentials: (array)($channelProvider['credentials'] ?? []),
 			fromNumber: (string)($channelProvider['phoneNumber'] ?? ''),
 			webhookSecret: (string)($channelProvider['webhookSecret'] ?? ''),
 			sourceId: $this->sourceIdOf(channelProvider: $channelProvider),

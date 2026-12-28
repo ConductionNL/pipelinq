@@ -44,7 +44,7 @@ trait SurveyResponseWrite {
 	 * @return string The response's uuid, or '' when it could not be written.
 	 */
 	private function writeResponse(array $response): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
 		if ($register === '' || $schema === '') {
 			return '';

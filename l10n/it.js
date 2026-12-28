@@ -948,7 +948,6 @@ OC.L10N.register(
         "JavaScript": "JavaScript",
         "Job disabled": "Processo disattivato",
         "Job enabled": "Processo attivato",
-        "Just now": "Proprio ora",
         "Justification": "Giustificazione",
         "Justification is required to modify SLA policies": "È richiesta una giustificazione per modificare le politiche SLA",
         "Justification required for large commitment": "Giustificazione richiesta per un impegno elevato",
@@ -2191,7 +2190,6 @@ OC.L10N.register(
         "{linked} new links created across {scanned} messages.": "{linked} nuovi collegamenti creati su {scanned} messaggi.",
         "{minutes}m ago": "{minutes}m fa",
         "{value} of {quota} on track ({percent}%)": "{value} di {quota} in linea ({percent}%)",
-        "Add a note…": "Aggiungi una nota…",
         "Creating…": "Creazione in corso…",
         "Enter channel name…": "Inserisci il nome del canale…",
         "Enter name…": "Inserisci il nome…",
@@ -2615,7 +2613,8 @@ OC.L10N.register(
         "Note": "Nota",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "La data in cui questa organizzazione è diventata cliente. Un portale clienti la mostra come \"klant sinds 2024\".",
         "Client since": "Cliente dal",
-        "New customer ticket": "Nuovo ticket cliente"
+        "New customer ticket": "Nuovo ticket cliente",
+        "VOG screening: Wet justitiële gegevens art. 9": "Verifica VOG: Wet justitiële gegevens art. 9"
     },
     "nplurals=2; plural=(n != 1);"
 )

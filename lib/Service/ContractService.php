@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContractServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,6 +49,7 @@ use Throwable;
  * @spec openspec/specs/openregister-integration/spec.md
  */
 class ContractService implements ContractServiceInterface {
+	use ResolvesRegister;
 	/**
 	 * Schema slug whose `x-openregister-lifecycle` declares the contract status graph.
 	 *
@@ -152,6 +154,7 @@ class ContractService implements ContractServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
 	 */
+	#[\Override]
 	public function assertTransitionAllowed(array $contract, string $newStatus, bool $byEngine = false): void {
 		if (in_array($newStatus, self::VALID_STATES, true) === false) {
 			throw new InvalidArgumentException(sprintf('Unknown contract status "%s".', $newStatus));
@@ -249,6 +252,7 @@ class ContractService implements ContractServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
 	 */
+	#[\Override]
 	public function generateContractNumber(array $existing, ?int $year = null): string {
 		$year ??= (int)date('Y');
 		$prefix = sprintf('C-%d-', $year);
@@ -286,6 +290,7 @@ class ContractService implements ContractServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
+	#[\Override]
 	public function buildSuccessorDraft(array $predecessor): array {
 		$successorStart = '';
 		$endDate = (string)($predecessor['endDate'] ?? '');
@@ -332,8 +337,9 @@ class ContractService implements ContractServiceInterface {
 	 *
 	 * @spec exclude config-key plumbing — resolves the OR register/schema ids the lifecycle ops scope to
 	 */
+	#[\Override]
 	public function getRegisterAndSchema(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contract_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(
@@ -354,6 +360,7 @@ class ContractService implements ContractServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
 	 */
+	#[\Override]
 	public function save(array $data, ?string $uuid = null): ?array {
 		[$registerId, $schemaId] = $this->getRegisterAndSchema();
 		if ($registerId === '' || $schemaId === '') {
@@ -403,6 +410,7 @@ class ContractService implements ContractServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-recurring-revenue-roll-up
 	 */
+	#[\Override]
 	public function loadAll(): array {
 		[$registerId, $schemaId] = $this->getRegisterAndSchema();
 		if ($registerId === '' || $schemaId === '') {

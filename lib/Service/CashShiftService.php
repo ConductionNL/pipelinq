@@ -161,6 +161,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function openShift(
 		string $drawer,
 		float $floatAmount,
@@ -222,6 +223,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function recordDrop(string $shiftId, float $amount, string $reason, string $userId): array {
 		$this->requirePosUser(userId: $userId);
 
@@ -266,6 +268,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function recordCount(string $shiftId, float $amount, string $userId, string $notes = ''): array {
 		$shift    = $this->countableShift(shiftId: $shiftId, counted: ['amount' => $amount, 'by' => $userId]);
 		$closedAt = $this->now();
@@ -392,7 +395,7 @@ class CashShiftService implements CashShiftServiceInterface {
 		$tolerance = self::DEFAULT_TOLERANCE_PCT;
 		$result    = ['diffPercentage' => null, 'tolerancePercentage' => $tolerance, 'withinTolerance' => false];
 		if ($expected !== 0.0) {
-			$result['diffPercentage'] = round((($diff / $expected) * 100), 2);
+			$result['diffPercentage'] = round((($diff / $expected) * 100.0), 2);
 			$result['withinTolerance'] = (abs($result['diffPercentage']) <= $tolerance);
 		}
 
@@ -417,6 +420,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function approveDiff(string $diffId, string $userId): array {
 		$this->requireManager(userId: $userId);
 
@@ -461,6 +465,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function pendingDiffId(string $shiftId): string {
 		$diff = $this->findPendingDiff(shiftId: $shiftId);
 		$diffId = (string)($diff['id'] ?? $diff['uuid'] ?? '');
@@ -491,6 +496,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function rejectDiff(string $diffId, string $reason, string $userId): array {
 		$this->requireManager(userId: $userId);
 
@@ -695,7 +701,7 @@ class CashShiftService implements CashShiftServiceInterface {
 			'time' => $approvedAt,
 			'subject' => (string)($shift['reference'] ?? ($shift['id'] ?? '')),
 			'datacontenttype' => 'application/json',
-			'data' => $this->diffEventData(shift: $shift, approved: $diff + ['approvedBy' => $userId, 'approvedAt' => $approvedAt]),
+			'data' => $this->diffEventData(shift: $shift, approved: ['approvedBy' => $userId, 'approvedAt' => $approvedAt] + $diff),
 		];
 
 		try {

@@ -107,6 +107,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
 	 */
+	#[\Override]
 	public function available(): bool {
 		return ($this->provider() !== null);
 	}//end available()
@@ -125,6 +126,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
 	 */
+	#[\Override]
 	public function summarise(string $clientId, string $viewer, ?DateTimeImmutable $now = null): array {
 		$factory = $this->provider();
 		if ($factory === null) {

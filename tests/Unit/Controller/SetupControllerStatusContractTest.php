@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
@@ -59,10 +60,9 @@ class SetupControllerStatusContractTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(SettingsService::class),
-			$demoSeed,
+			new DemoDataSetup($this->createMock(IAppConfig::class), $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
 			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->createMock(DemoRegisterImporter::class)
+			new NullLogger()
 		);
 
 		$reported = array_keys($controller->status()->getData()['steps']);

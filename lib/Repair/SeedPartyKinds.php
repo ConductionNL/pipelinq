@@ -156,6 +156,7 @@ class SeedPartyKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the party kinds the fleet already uses';
 	}//end getName()
@@ -189,6 +190,7 @@ class SeedPartyKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyKind_schema', '');
