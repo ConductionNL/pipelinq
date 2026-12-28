@@ -53,6 +53,17 @@ class FilterBehaviourTest extends TestCase {
 		$this->assertSame($expected, $filter->filterTypes(types: []));
 	}
 
+	/**
+	 * Every declared Activity setting's type passes the filter.
+	 *
+	 * @uses \OCA\Pipelinq\Activity\Setting\AssignmentSetting
+	 * @uses \OCA\Pipelinq\Activity\Setting\StageStatusSetting
+	 * @uses \OCA\Pipelinq\Activity\Setting\NoteSetting
+	 * @uses \OCA\Pipelinq\Activity\Setting\DealSetting
+	 * @uses \OCA\Pipelinq\Activity\Setting\QuoteSetting
+	 *
+	 * @return void
+	 */
 	public function testEveryDeclaredActivitySettingPassesTheFilter(): void {
 		$l10n     = $this->createMock(originalClassName: IL10N::class);
 		$declared = [];
