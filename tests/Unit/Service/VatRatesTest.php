@@ -84,7 +84,7 @@ class VatRatesTest extends TestCase {
 		$service = new ProductCatalogService(
 			appConfig: $appConfig,
 			logger: new NullLogger(),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 

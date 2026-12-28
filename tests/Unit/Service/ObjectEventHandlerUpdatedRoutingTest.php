@@ -40,11 +40,11 @@ class ObjectEventHandlerUpdatedRoutingTest extends TestCase {
 	 * @return ObjectEventHandlerService
 	 */
 	private function buildService(string $entityType, ObjectUpdateDiffService $diffService): ObjectEventHandlerService {
-		$schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
+		$schemaMap = $this->createMock(type: SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturn($entityType);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willReturn($this->createMock(originalClassName: ObjectEventDispatcher::class));
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willReturn($this->createMock(type: ObjectEventDispatcher::class));
 
 		return new ObjectEventHandlerService(
 			schemaMapService: $schemaMap,
@@ -105,7 +105,7 @@ class ObjectEventHandlerUpdatedRoutingTest extends TestCase {
 	 * @return void
 	 */
 	public function testLeadUpdateChecksAssigneeAndStage(): void {
-		$diff = $this->createMock(originalClassName: ObjectUpdateDiffService::class);
+		$diff = $this->createMock(type: ObjectUpdateDiffService::class);
 		$diff->expects($this->once())->method('dispatchAssigneeChangeIfNeeded');
 		$diff->expects($this->once())->method('dispatchStageChangeIfNeeded');
 		$diff->expects($this->never())->method('dispatchStatusChangeIfNeeded');
@@ -122,7 +122,7 @@ class ObjectEventHandlerUpdatedRoutingTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequestUpdateChecksAssigneeAndStatus(): void {
-		$diff = $this->createMock(originalClassName: ObjectUpdateDiffService::class);
+		$diff = $this->createMock(type: ObjectUpdateDiffService::class);
 		$diff->expects($this->once())->method('dispatchAssigneeChangeIfNeeded');
 		$diff->expects($this->never())->method('dispatchStageChangeIfNeeded');
 		$diff->expects($this->once())->method('dispatchStatusChangeIfNeeded');

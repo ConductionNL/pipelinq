@@ -121,7 +121,7 @@ class ExportSchemaFieldsTest extends TestCase {
 					return $this->answer;
 				}
 			};
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->willReturn($mapper);
 
 			$this->assertNull(actual: (new ExportSchemaFields(container: $container))->fieldsOf(schemaId: '166'));
@@ -193,12 +193,12 @@ class ExportSchemaFieldsTest extends TestCase {
 	 * @return ExportDataService
 	 */
 	private function service(array $rows, ?array $properties): ExportDataService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '28', 'ticket_schema' => '166'][$key] ?? $default)
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn($rows);
 
 		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects);
@@ -248,7 +248,7 @@ class ExportSchemaFieldsTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\\OpenRegister\\Db\\SchemaMapper')->willReturn($mapper);
 		return $container;
 	}//end container()

@@ -117,7 +117,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 * @return ClientCustomFieldService
 	 */
 	private function service(): ClientCustomFieldService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -128,7 +128,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 			}
 		);
 
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function ($job, $argument = null): void {
 				$this->jobs[] = [$job, $argument];
@@ -196,7 +196,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match (true) {
 				str_ends_with($id, 'CalculationRematerialiser') => $rematerialiser,
@@ -209,7 +209,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 			appConfig: $appConfig,
 			container: $container,
 			jobList: $jobList,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end service()
 

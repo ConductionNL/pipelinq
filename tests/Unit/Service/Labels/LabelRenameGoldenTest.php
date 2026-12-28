@@ -227,17 +227,17 @@ class LabelRenameGoldenTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($store);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
-		$jobs = $this->createMock(originalClassName: IJobList::class);
+		$jobs = $this->createMock(type: IJobList::class);
 		$jobs->method('add')->willReturnCallback(
 			static function (string $job, mixed $argument): void {
 				LabelRenameGoldenTest::$calls[] = ['jobAdd' => $job, 'argument' => $argument];
@@ -250,7 +250,7 @@ class LabelRenameGoldenTest extends TestCase {
 			userSession: $session,
 			groupManager: $groups,
 			jobList: $jobs,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 }//end class

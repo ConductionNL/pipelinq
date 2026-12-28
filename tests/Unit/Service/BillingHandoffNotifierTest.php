@@ -47,18 +47,18 @@ class BillingHandoffNotifierTest extends TestCase {
 	public function testNotifyFailureNotifiesEveryAdmin(): void {
 		$users = [];
 		foreach (['admin', 'beheer'] as $uid) {
-			$user = $this->createStub(originalClassName: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$users[] = $user;
 		}
 
-		$group = $this->createStub(originalClassName: IGroup::class);
+		$group = $this->createStub(type: IGroup::class);
 		$group->method('getUsers')->willReturn($users);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->expects($this->once())->method('get')->with('admin')->willReturn($group);
 
 		$sent          = [];
-		$notifications = $this->createMock(originalClassName: NotificationService::class);
+		$notifications = $this->createMock(type: NotificationService::class);
 		$notifications->expects($this->exactly(count: 2))->method('sendNotification')->willReturnCallback(
 			static function (...$args) use (&$sent): void {
 				$sent[] = $args;

@@ -64,18 +64,18 @@ final class ClientCustomFieldServiceTail2Test extends TestCase {
 	 * @return ClientCustomFieldService
 	 */
 	private function service(callable $get): ClientCustomFieldService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '7', 'client_schema' => '3'][$key] ?? $default)
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback($get);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		return new ClientCustomFieldService(
 			appConfig: $appConfig,
 			container: $container,
-			jobList: $this->createMock(originalClassName: IJobList::class),
+			jobList: $this->createMock(type: IJobList::class),
 			logger: $this->logger
 		);
 	}//end service()

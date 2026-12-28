@@ -60,7 +60,7 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 		$entity->setUuid('prog-1');
 		$entity->setObject($programme);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($entity);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config = []) use ($rules, $options): array {
@@ -83,7 +83,7 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'pipelinq',
@@ -95,7 +95,7 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 
 		return new LoyaltyProgrammeService(
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objects,
 			lifecycleGraph: new SchemaLifecycleGraph(settingsDir: __DIR__.'/../../../lib/Settings'),
 			registerResolver: new RegisterResolverService(appConfig: $config),

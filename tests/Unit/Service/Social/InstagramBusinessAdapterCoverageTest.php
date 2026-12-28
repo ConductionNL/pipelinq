@@ -51,7 +51,7 @@ class InstagramBusinessAdapterCoverageTest extends TestCase {
 	 * @return InstagramBusinessAdapter
 	 */
 	private function adapter(string $state='ready'): InstagramBusinessAdapter {
-		$gateway = $this->createMock(originalClassName: SocialBrokerGateway::class);
+		$gateway = $this->createMock(type: SocialBrokerGateway::class);
 		$gateway->method('readiness')->willReturn(['state' => $state, 'reason' => 'No broker for meta-graph.']);
 		$gateway->expects($this->never())->method('request');
 

@@ -73,15 +73,15 @@ class ContactAddressLookupTest extends TestCase {
 				return $this->rows[$options->schema] ?? null;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 
 		return new ContactAddressLookup(
 			container: $container,
 			appConfig: $config,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end lookup()
 
@@ -104,7 +104,7 @@ class ContactAddressLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadFallsThroughToTheClient(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with('ContactAddressLookup: not found in contact', ['contactId' => 'c-1']);
 		$calls  = [];
 		$lookup = $this->lookup(rows: ['contact' => 'throw'], logger: $logger, calls: $calls);

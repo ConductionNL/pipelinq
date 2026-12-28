@@ -47,9 +47,9 @@ class WorkClientNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnconfiguredSchemaReadsEachClientAndFailuresNameNobody(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
 		$objects->expects($this->exactly(count: 2))->method('find')->willReturnCallback(
 			static function (string $id): ObjectEntity {
@@ -62,7 +62,7 @@ class WorkClientNamesTest extends TestCase {
 				return $entity;
 			}
 		);
-		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
+		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(type: LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$items = $names->named(
 			[

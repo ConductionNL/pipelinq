@@ -117,9 +117,9 @@ class WebChatStoreTail2Test extends TestCase {
 			}
 		};
 		$this->objects = $objects;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		return new WebChatStore(container: $container, appConfig: $config);
 	}//end store()

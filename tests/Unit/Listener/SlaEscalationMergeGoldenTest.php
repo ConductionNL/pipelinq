@@ -73,7 +73,7 @@ class SlaEscalationMergeGoldenTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testTheMergeMatchesTheGolden(array $slaStatus, array $result): void {
-		$engine = $this->createMock(originalClassName: SlaEngineService::class);
+		$engine = $this->createMock(type: SlaEngineService::class);
 		$engine->method('executeEscalations')->willReturn($result);
 
 		$reflection = new ReflectionClass(SlaObjectUpdatedListener::class);

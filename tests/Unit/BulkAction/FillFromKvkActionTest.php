@@ -79,14 +79,14 @@ class FillFromKvkActionTest extends TestCase {
 	 * @return FillFromKvkAction The action.
 	 */
 	private function action(array $answer, bool $writeFails = false): FillFromKvkAction {
-		$identifiers = $this->createMock(originalClassName: ClientIdentifierServiceInterface::class);
+		$identifiers = $this->createMock(type: ClientIdentifierServiceInterface::class);
 		$identifiers->method('kvkFacts')->willReturnCallback(
 			function (string $value) use ($answer): array {
 				$this->lookedUp[] = $value;
 				return $answer;
 			}
 		);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('patchObject')->willReturnCallback(
 			function (ObjectPatch $patch) use ($writeFails) {
 				if ($writeFails === true) {
@@ -94,14 +94,14 @@ class FillFromKvkActionTest extends TestCase {
 				}
 
 				$this->patches[] = $patch;
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
 
 		return new FillFromKvkAction(
 			identifiers: $identifiers,
 			objectService: $objects,
-			logger: $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class)
+			logger: $this->createMock(type: \Psr\Log\LoggerInterface::class)
 		);
 	}//end action()
 
@@ -137,7 +137,7 @@ class FillFromKvkActionTest extends TestCase {
 			'legalForm' => 'eenmanszaak',
 			'identifiers' => [['scheme' => 'kvk', 'value' => '1234 5678']],
 		]);
-		$actor = $this->createMock(originalClassName: IUser::class);
+		$actor = $this->createMock(type: IUser::class);
 
 		$preview = $action->apply(new BulkStep(object: $object, parameters: [], commit: false, actor: $actor));
 		$this->assertTrue(condition: $preview->isApplied());
@@ -294,7 +294,7 @@ class FillFromKvkActionTest extends TestCase {
 		$this->assertStringEndsWith(suffix: 'Fields that hold a value are never overwritten.', string: $action->getDescription());
 		$action->validateParameters(parameters: ['ignored' => true]);
 
-		$event = $this->createMock(originalClassName: BulkActionRegistrationEvent::class);
+		$event = $this->createMock(type: BulkActionRegistrationEvent::class);
 		$event->expects($this->once())->method('registerAction')->with($action);
 		(new FillFromKvkRegistrationListener(action: $action))->handle($event);
 	}//end testTheActionIsRegisteredWithOpenRegister()

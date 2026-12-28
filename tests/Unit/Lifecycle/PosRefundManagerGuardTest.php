@@ -157,7 +157,7 @@ class PosRefundManagerGuardTest extends TestCase {
 		parent::setUp();
 		$this->objects = new RefundGuardFakeObjectService();
 		$this->objects->transactions['tx-1'] = ['id' => 'tx-1', 'total' => 100.0];
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -166,18 +166,18 @@ class PosRefundManagerGuardTest extends TestCase {
 	 * @return PosRefundManagerGuard The guard.
 	 */
 	private function guard(): PosRefundManagerGuard {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => ($uid === 'manager' && $group === 'pos-managers')
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
 
 		return new PosRefundManagerGuard(

@@ -73,9 +73,9 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->engine = $this->createMock(originalClassName: LoyaltyEngineService::class);
-		$this->schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->engine = $this->createMock(type: LoyaltyEngineService::class);
+		$this->schemaMap = $this->createMock(type: SchemaMapService::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'posTransaction_schema' ? 's-pos' : $default)
 		);
@@ -84,7 +84,7 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 			container: new FakeContainer(services: [LoyaltyEngineServiceInterface::class => $this->engine]),
 			schemaMapService: $this->schemaMap,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -137,9 +137,9 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEngineIsOnlyBuiltForATransaction(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'posTransaction_schema' ? 's-pos' : $default)
 		);
@@ -147,7 +147,7 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 			container: $container,
 			schemaMapService: $this->schemaMap,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$listener->handle(event: new ObjectCreatedEvent(object: $this->transaction(schema: 's-client')));

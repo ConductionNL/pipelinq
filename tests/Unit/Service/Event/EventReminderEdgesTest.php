@@ -66,7 +66,7 @@ class EventReminderEdgesTest extends TestCase
     protected function setUp(): void
     {
         $this->bodies = [];
-        $this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+        $this->logger = $this->createMock(type: LoggerInterface::class);
 
     }//end setUp()
 
@@ -78,7 +78,7 @@ class EventReminderEdgesTest extends TestCase
      */
     public function testNoRegistrationSchemaRemindsNobody(): void
     {
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createMock(type: ObjectServiceInterface::class);
         $objects->expects($this->once())->method('saveObject');
         $objects->expects($this->never())->method('findAll');
 
@@ -97,7 +97,7 @@ class EventReminderEdgesTest extends TestCase
      */
     public function testEntityRowsAreRead(): void
     {
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createMock(type: ObjectServiceInterface::class);
         $objects->expects($this->once())->method('findAll')->with(
             [
                 'filters' => ['register' => '7', 'schema' => '22', 'event' => 'event-1', 'status' => 'confirmed'],
@@ -119,7 +119,7 @@ class EventReminderEdgesTest extends TestCase
      */
     public function testAFailedSendIsSkippedAndLogged(): void
     {
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createMock(type: ObjectServiceInterface::class);
         $objects->method('findAll')->willReturn([['email' => 'first@example.org'], ['email' => 'second@example.org']]);
         $this->logger->expects($this->once())->method('error')->with(
             'Pipelinq: an event reminder could not be sent',
@@ -161,7 +161,7 @@ class EventReminderEdgesTest extends TestCase
     #[DataProvider('startTimes')]
     public function testAStartTimeThatCannotBeFormatted(array $event, string $body): void
     {
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createMock(type: ObjectServiceInterface::class);
         $objects->method('findAll')->willReturn([['email' => 'ada@example.org']]);
 
         $this->service(objects: $objects, mailer: $this->mailer(), event: $event)->send('event-1');
@@ -181,11 +181,11 @@ class EventReminderEdgesTest extends TestCase
     private function mailer(?string $failFor=null): IMailer
     {
         $sent   = [];
-        $mailer = $this->createMock(originalClassName: IMailer::class);
+        $mailer = $this->createMock(type: IMailer::class);
         $mailer->method('validateMailAddress')->willReturnCallback(static fn(string $a): bool => str_contains($a, '@'));
         $mailer->method('createMessage')->willReturnCallback(
             function () use (&$sent): IMessage {
-                $message = $this->createMock(originalClassName: IMessage::class);
+                $message = $this->createMock(type: IMessage::class);
                 $id      = spl_object_id($message);
                 $sent[$id] = ['to' => [], 'body' => ''];
                 $message->method('setTo')->willReturnCallback(
@@ -279,11 +279,11 @@ class EventReminderEdgesTest extends TestCase
         string $registrationSchema='22',
         array $event=['title' => 'Avond', 'venue' => 'Zaal', 'startAt' => '2026-11-12T19:30:00+01:00'],
     ): EventReminderService {
-        $reader = $this->createMock(originalClassName: CallerObjectReader::class);
+        $reader = $this->createMock(type: CallerObjectReader::class);
         $reader->method('read')->willReturn($event);
         $reader->method('register')->willReturn('7');
 
-        $config = $this->createMock(originalClassName: IAppConfig::class);
+        $config = $this->createMock(type: IAppConfig::class);
         $config->method('getValueString')->willReturnCallback(
             static fn(string $app, string $key, string $default=''): string => match ($key) {
                 'campaignEvent_schema' => '21',
@@ -292,7 +292,7 @@ class EventReminderEdgesTest extends TestCase
             }
         );
 
-        $l10n = $this->createMock(originalClassName: IL10N::class);
+        $l10n = $this->createMock(type: IL10N::class);
         $l10n->method('t')->willReturnCallback(static fn(string $text, array $params=[]): string => vsprintf($text, $params));
         $l10n->method('l')->willReturn('12 november 2026 19:30');
 

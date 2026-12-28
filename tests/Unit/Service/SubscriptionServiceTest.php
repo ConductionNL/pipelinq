@@ -149,7 +149,7 @@ class SubscriptionServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$names = $this->createMock(originalClassName: RecipientNameReader::class);
+		$names = $this->createMock(type: RecipientNameReader::class);
 		$names->method('fullName')->willReturnCallback(
 			fn (string $id): string => (['contact-1' => 'Bakkerij De Graaf'][$id] ?? '')
 		);

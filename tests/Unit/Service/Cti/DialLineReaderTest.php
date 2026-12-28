@@ -96,14 +96,14 @@ class DialLineReaderTest extends TestCase {
 	}//end installedApps()
 
 	private function reader(): DialLineReader {
-		$cti = $this->createMock(originalClassName: CtiService::class);
+		$cti = $this->createMock(type: CtiService::class);
 		$cti->method('loadConfig')->willReturnCallback(fn (): array => $this->cti);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->appValues[$key] ?? $default)
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->store);
 
 		return new DialLineReader(

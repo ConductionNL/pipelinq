@@ -74,7 +74,7 @@ class ReceiptScenarioTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -87,7 +87,7 @@ class ReceiptScenarioTest extends TestCase {
 	 * @return ReceiptService
 	 */
 	private function renderer(): ReceiptService {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, $params = []): string => vsprintf($text, (array)$params));
 		return new ReceiptService(appConfig: $this->appConfig(), l10n: $l10n);
 	}//end renderer()
@@ -98,7 +98,7 @@ class ReceiptScenarioTest extends TestCase {
 	 * @return ReceiptDeliveryService
 	 */
 	private function delivery(): ReceiptDeliveryService {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 				$payload = match ($options?->schema) {
@@ -135,18 +135,18 @@ class ReceiptScenarioTest extends TestCase {
 			}
 		);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
 		$groups->method('isInGroup')->willReturn(false);
 
 		return new ReceiptDeliveryService(
 			receiptService: $this->renderer(),
-			invoiceSequence: $this->createMock(originalClassName: InvoiceSequenceService::class),
-			mailer: $this->createMock(originalClassName: IMailer::class),
+			invoiceSequence: $this->createMock(type: InvoiceSequenceService::class),
+			mailer: $this->createMock(type: IMailer::class),
 			appConfig: $this->appConfig(),
 			policy: new PosAccessPolicy(appConfig: $this->appConfig(), groupManager: $groups),
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			l10n: $this->createMock(type: IL10N::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objects,
 			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
@@ -195,8 +195,8 @@ class ReceiptScenarioTest extends TestCase {
 		$this->assertSame(expected: '192.168.1.100:9100', actual: $logs[0]['printerDevice']);
 		$this->assertSame(expected: 'success', actual: $logs[0]['status']);
 		$printedAt = (new DateTimeImmutable($logs[0]['printedAt']))->getTimestamp();
-		$this->assertGreaterThanOrEqual(expected: ($before - 1), actual: $printedAt);
-		$this->assertLessThanOrEqual(expected: (time() + 1), actual: $printedAt);
+		$this->assertGreaterThanOrEqual(minimum: ($before - 1), actual: $printedAt);
+		$this->assertLessThanOrEqual(maximum: (time() + 1), actual: $printedAt);
 	}//end testAPrintIsLoggedWithTransactionTemplateDeviceStatusAndTime()
 
 	/**

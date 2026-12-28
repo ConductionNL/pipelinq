@@ -165,10 +165,10 @@ class QuoteSenderTest extends TestCase {
 			['name' => 'Advies', 'product' => self::ADVICE, 'quantity' => 10, 'unitPrice' => 100, 'total' => 1000],
 			['name' => 'Handboek', 'product' => self::BOOK, 'quantity' => 20, 'unitPrice' => 25, 'total' => 500],
 		];
-		$this->letters  = $this->createMock(originalClassName: FilinqLetterAdapter::class);
-		$this->mailer   = $this->createMock(originalClassName: QuoteMailer::class);
-		$this->tickets  = $this->createMock(originalClassName: TicketService::class);
-		$this->numbers  = $this->createMock(originalClassName: QuoteNumberSequence::class);
+		$this->letters  = $this->createMock(type: FilinqLetterAdapter::class);
+		$this->mailer   = $this->createMock(type: QuoteMailer::class);
+		$this->tickets  = $this->createMock(type: TicketService::class);
+		$this->numbers  = $this->createMock(type: QuoteNumberSequence::class);
 	}//end setUp()
 
 	/**
@@ -180,7 +180,7 @@ class QuoteSenderTest extends TestCase {
 		$folder  = $this->folder;
 		$company  = $this->company;
 		$sqSchema = $this->salesQuoteSchema;
-		$config   = $this->createMock(originalClassName: IAppConfig::class);
+		$config   = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'quote_pdf_folder' => $folder,
@@ -195,7 +195,7 @@ class QuoteSenderTest extends TestCase {
 		);
 
 		$readable      = $this->readable;
-		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id) use ($readable): ?ObjectEntity {
 				if (isset($readable[$id]) === false) {
@@ -236,24 +236,24 @@ class QuoteSenderTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$catalog = new ProductCatalogService(
 			appConfig: $config,
 			logger: $logger,
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 		$quotes  = new QuoteService(catalog: $catalog, numbers: $this->numbers, math: new LineTotalMath());
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(
 			static fn (string $uid): ?string => (['joost' => 'Joost Hermans'][$uid] ?? null)
 		);

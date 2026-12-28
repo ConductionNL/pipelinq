@@ -64,8 +64,8 @@ class PortalMessageReplyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader      = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->attachments = $this->createMock(originalClassName: PortalRequestAttachments::class);
+		$this->reader      = $this->createMock(type: MainRegisterReader::class);
+		$this->attachments = $this->createMock(type: PortalRequestAttachments::class);
 	}//end setUp()
 
 	/**
@@ -74,7 +74,7 @@ class PortalMessageReplyTest extends TestCase {
 	 * @return PortalMessageReply
 	 */
 	private function service(): PortalMessageReply {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: self::NOW));
 		return new PortalMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
 	}//end service()

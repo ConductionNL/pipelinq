@@ -46,7 +46,7 @@ class FacebookPageAdapterCoverageTest extends TestCase {
 	 * @return FacebookPageAdapter
 	 */
 	private function adapter(): FacebookPageAdapter {
-		$gateway = $this->createMock(originalClassName: SocialBrokerGateway::class);
+		$gateway = $this->createMock(type: SocialBrokerGateway::class);
 
 		return new class($gateway) extends FacebookPageAdapter {
 			/**

@@ -66,11 +66,11 @@ final class MailIntakeServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->accounts = $this->createMock(originalClassName: MailIntakeAccounts::class);
-		$this->reader = $this->createMock(originalClassName: MailIntakeReader::class);
-		$this->matcher = $this->createMock(originalClassName: EmailMatchService::class);
-		$this->intake = $this->createMock(originalClassName: InboundTicketService::class);
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->accounts = $this->createMock(type: MailIntakeAccounts::class);
+		$this->reader = $this->createMock(type: MailIntakeReader::class);
+		$this->matcher = $this->createMock(type: EmailMatchService::class);
+		$this->intake = $this->createMock(type: InboundTicketService::class);
+		$this->config = $this->createMock(type: IAppConfig::class);
 		$this->accounts->method('mailboxes')->willReturn([
 			['id' => 3, 'address' => 'Service@Gemeente.nl', 'name' => 'Service', 'owner' => 'functional'],
 		]);
@@ -174,7 +174,7 @@ final class MailIntakeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedIntakeLinksNothingAndAnEmptyInboxWritesNoCursor(): void {
-		$intake = $this->createMock(originalClassName: InboundTicketService::class);
+		$intake = $this->createMock(type: InboundTicketService::class);
 		$intake->method('tryReceive')->willReturn('');
 		$this->reader->method('inboxSince')->willReturnOnConsecutiveCalls([self::row(id: 31, thread: 'x', subject: 'S')], []);
 		$this->reader->method('senderOf')->willReturn('a@b.nl');

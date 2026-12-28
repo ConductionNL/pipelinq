@@ -106,17 +106,17 @@ class RenderedMailGoldenTest extends TestCase {
 	 * @return MailTransportService
 	 */
 	private function service(): MailTransportService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => $default
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$logger    = $this->createMock(type: LoggerInterface::class);
 
 		return new MailTransportService(
 			container: $container,
 			appConfig: $appConfig,
-			mailer: $this->createMock(originalClassName: IMailer::class),
+			mailer: $this->createMock(type: IMailer::class),
 			articleService: $this->portaliqArticleService(),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $logger,

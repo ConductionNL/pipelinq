@@ -99,7 +99,7 @@ class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 				methods: ['loadActivePolicies', 'policyIdentity', 'evaluateTargets', 'executeEscalations', 'markTargetMet', 'pauseTimer', 'resumeTimer']
 			)
 			->getMock();
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->deferral = new RecordingDeferralService();
 		$this->objects  = new class {
 			/**
@@ -204,21 +204,21 @@ class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 	 * @return SlaObjectUpdatedListener
 	 */
 	private function listener(): SlaObjectUpdatedListener {
-		$map = $this->createMock(originalClassName: SchemaMapService::class);
+		$map = $this->createMock(type: SchemaMapService::class);
 		$map->method('resolveEntityType')->willReturnCallback(
 			static fn (string $schemaId): ?string => match ($schemaId) {
 				'schema-ticket' => 'ticket',
 				default => 'lead',
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $this->register,
 				default => $this->values[$key] ?? $default,
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id): object => match ($id) {
 				SlaEngineServiceInterface::class => $this->engine,

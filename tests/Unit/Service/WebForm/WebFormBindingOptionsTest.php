@@ -60,7 +60,7 @@ class WebFormBindingOptionsTest extends TestCase {
 	 * @return WebFormBindingOptions The options.
 	 */
 	private function options(bool $formsInstalled = true, bool $withMapper = true): WebFormBindingOptions {
-		$reader = $this->createMock(originalClassName: FormsQuestionReader::class);
+		$reader = $this->createMock(type: FormsQuestionReader::class);
 		$reader->method('available')->willReturn($formsInstalled);
 		$reader->method('questions')->willReturnCallback(
 			static function (int $formId): array {
@@ -134,7 +134,7 @@ class WebFormBindingOptionsTest extends TestCase {
 		$container = new FakeContainer(services: $services);
 		$check = new WebFormBindingCheck(
 			container: $container,
-			finder: $this->createMock(originalClassName: WebFormFinder::class),
+			finder: $this->createMock(type: WebFormFinder::class),
 			questions: $reader
 		);
 

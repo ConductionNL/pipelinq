@@ -542,11 +542,11 @@ class ScheduledTaskServiceTest extends TestCase {
 	 */
 	public function testExpiredTaskAlsoEscalatesToTheEscalationGroup(): void {
 		$this->config['task_expiry.escalation_group'] = 'teamleads';
-		$lead = $this->createMock(originalClassName: IUser::class);
+		$lead = $this->createMock(type: IUser::class);
 		$lead->method('getUID')->willReturn('marleen');
-		$alice = $this->createMock(originalClassName: IUser::class);
+		$alice = $this->createMock(type: IUser::class);
 		$alice->method('getUID')->willReturn('alice');
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn([$lead, $alice]);
 		$this->groupManager->method('get')->with('teamleads')->willReturn($group);
 

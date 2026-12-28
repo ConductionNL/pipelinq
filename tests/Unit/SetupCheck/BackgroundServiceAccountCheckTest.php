@@ -70,7 +70,7 @@ class BackgroundServiceAccountCheckTest extends TestCase {
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('status')->willReturn($status);
 		$account->method('configuredUserId')->willReturn($status['userId']);
-		$addressBooks = $this->createMock(originalClassName: AccountAddressBook::class);
+		$addressBooks = $this->createMock(type: AccountAddressBook::class);
 		$addressBooks->method('owns')->willReturnMap([[$status['userId'], $addressBook]]);
 		$account->method('group')->willReturn(BackgroundServiceAccount::GROUP);
 		$l10n = $this->createMock(IL10N::class);

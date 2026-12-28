@@ -64,12 +64,12 @@ class HealthControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getAppValue')->with('pipelinq', 'installed_version', '')->willReturn('1.4.0');
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 
 		$this->controller = new HealthController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			config: $config,
 			container: $this->container
 		);

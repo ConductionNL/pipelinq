@@ -76,7 +76,7 @@ class AvgLocalSurfaceRetirementTest extends TestCase {
 	 */
 	public function testNoRouteTargetsARetiredAvgCaseController(): void {
 		$names = $this->routeNames();
-		$this->assertGreaterThan(expected: 100, actual: count($names), message: 'routes.php was read');
+		$this->assertGreaterThan(minimum: 100, actual: count($names), message: 'routes.php was read');
 
 		foreach ($names as $name) {
 			$controller = strtok($name, '#');

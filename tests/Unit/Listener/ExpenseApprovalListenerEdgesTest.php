@@ -101,10 +101,10 @@ class ExpenseApprovalListenerEdgesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		DeferredWorkGuard::reset();
-		$this->schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
-		$this->apService = $this->createMock(originalClassName: ShillinqApService::class);
-		$this->deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->schemaMap = $this->createMock(type: SchemaMapService::class);
+		$this->apService = $this->createMock(type: ShillinqApService::class);
+		$this->deferral = $this->createMock(type: ListenerDeferralService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -115,20 +115,20 @@ class ExpenseApprovalListenerEdgesTest extends TestCase {
 	 * @return ExpenseApprovalListener The listener.
 	 */
 	private function listener(array $config = ['register' => 'reg-1', 'expense_schema' => 'sch-expense']): ExpenseApprovalListener {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): ?object => $this->objectService);
 
 		return new ExpenseApprovalListener(
 			schemaMapService: $this->schemaMap,
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			eventDispatcher: $this->createMock(type: IEventDispatcher::class),
 			container: new ServiceMapContainer(
 				services: [
 					ShillinqApServiceInterface::class => $this->apService,
-					ApSyncNotifierInterface::class => $this->createMock(originalClassName: ApSyncNotifier::class),
+					ApSyncNotifierInterface::class => $this->createMock(type: ApSyncNotifier::class),
 				],
 				fallback: $container
 			),

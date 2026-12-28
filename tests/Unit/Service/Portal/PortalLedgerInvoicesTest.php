@@ -47,7 +47,7 @@ class PortalLedgerInvoicesTest extends TestCase {
 	 */
 	private function invoices(array $invoices): PortalLedgerInvoices {
 		$reader = new FakeMainRegisterReader(
-			appConfig: InstalledAppConfig::wire(config: $this->createMock(originalClassName: IAppConfig::class))
+			appConfig: InstalledAppConfig::wire(config: $this->createMock(type: IAppConfig::class))
 		);
 		$reader->seed('client', 'org-a', ['shillinqOrganisationRef' => 'cust-a']);
 		$ledger = new FakeShillinqInvoiceReader();

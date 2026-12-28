@@ -72,8 +72,8 @@ class StageLimitGuardEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->counted = [];
 	}//end setUp()
 
@@ -85,15 +85,15 @@ class StageLimitGuardEdgesTest extends TestCase {
 	 * @return StageLimitGuard The guard.
 	 */
 	private function guard(array $config = ['register' => 'r-1', 'pipeline_schema' => 's-pipeline', 'lead_schema' => 's-lead']): StageLimitGuard {
-		$schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
+		$schemaMap = $this->createMock(type: SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(
 			static fn (?string $id): ?string => ['s-lead' => 'lead'][$id] ?? null
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		return new StageLimitGuard(

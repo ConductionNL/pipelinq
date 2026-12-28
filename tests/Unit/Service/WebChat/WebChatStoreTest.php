@@ -114,9 +114,9 @@ class WebChatStoreTest extends TestCase {
 				return array_merge($object, ['id' => ($options->uuid ?? 'new-id')]);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		return new WebChatStore(container: $container, appConfig: $config);
 	}//end store()
@@ -233,9 +233,9 @@ class WebChatStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegister(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('absent'));
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		$store = new WebChatStore(container: $container, appConfig: $config);
 

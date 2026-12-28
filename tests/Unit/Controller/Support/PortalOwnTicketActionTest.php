@@ -69,8 +69,8 @@ class PortalOwnTicketActionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->throttler = $this->createMock(type: IThrottler::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -82,12 +82,12 @@ class PortalOwnTicketActionTest extends TestCase {
 	 * @return PortalOwnTicketAction
 	 */
 	private function action(?array $claims, mixed $sent='r-1'): PortalOwnTicketAction {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnMap([['request', null, $sent]]);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn($claims);
 
 		return new PortalOwnTicketAction(request: $request, verifier: $verifier, throttler: $this->throttler, logger: $this->logger);

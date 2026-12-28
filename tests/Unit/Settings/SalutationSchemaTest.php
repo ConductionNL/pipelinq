@@ -44,7 +44,7 @@ class SalutationSchemaTest extends TestCase {
 	 * @return array<string, mixed> The schema.
 	 */
 	private function schema(string $key): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

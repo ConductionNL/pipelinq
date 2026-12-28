@@ -53,11 +53,11 @@ class EstimationScaleAdminTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->portfolio = $this->createMock(originalClassName: ProgrammePortfolioService::class);
+		$this->portfolio = $this->createMock(type: ProgrammePortfolioService::class);
 		$estimation = new ProgrammeEstimationService(
 			portfolio: $this->portfolio,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			userSession: $this->createMock(type: IUserSession::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 		$this->admin = new EstimationScaleAdmin(portfolio: $this->portfolio, estimation: $estimation);
 	}//end setUp()

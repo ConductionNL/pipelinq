@@ -69,10 +69,10 @@ class MainRegisterReaderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
 	 */
 	public function testAWriteForAnOrganisationRunsInItsContext(): void {
-		$saved = $this->createMock(originalClassName: \OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$saved = $this->createMock(type: \OCA\OpenRegister\Contract\ObjectEntityInterface::class);
 		$saved->method('jsonSerialize')->willReturn(['id' => 't-2']);
 
-		$objectService = $this->createMock(originalClassName: OrganisationContextObjectService::class);
+		$objectService = $this->createMock(type: OrganisationContextObjectService::class);
 		$inContext = false;
 		$objectService->expects($this->once())
 			->method('runForOrganisation')
@@ -96,7 +96,7 @@ class MainRegisterReaderTest extends TestCase {
 
 		$reader = new MainRegisterReader(
 			appConfig: $this->ticketConfig(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objectService
 		);
 		$this->assertSame(
@@ -114,24 +114,24 @@ class MainRegisterReaderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
 	 */
 	public function testAWriteWithoutAnOrganisationIsAPlainSave(): void {
-		$saved = $this->createMock(originalClassName: \OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$saved = $this->createMock(type: \OCA\OpenRegister\Contract\ObjectEntityInterface::class);
 		$saved->method('jsonSerialize')->willReturn(['id' => 't-3']);
 
-		$withContext = $this->createMock(originalClassName: OrganisationContextObjectService::class);
+		$withContext = $this->createMock(type: OrganisationContextObjectService::class);
 		$withContext->expects($this->never())->method('runForOrganisation');
 		$withContext->expects($this->once())->method('saveObject')->willReturn($saved);
 		$reader = new MainRegisterReader(
 			appConfig: $this->ticketConfig(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $withContext
 		);
 		$reader->save(schemaKey: 'ticket', data: ['title' => 'Vraag']);
 
-		$withoutContext = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$withoutContext = $this->createMock(type: ObjectServiceInterface::class);
 		$withoutContext->expects($this->once())->method('saveObject')->willReturn($saved);
 		$reader = new MainRegisterReader(
 			appConfig: $this->ticketConfig(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $withoutContext
 		);
 		$this->assertSame(
@@ -146,7 +146,7 @@ class MainRegisterReaderTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function ticketConfig(): IAppConfig {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '7',
@@ -209,7 +209,7 @@ class MainRegisterReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmployeesReadKeepsTheirRbacAndOrganisation(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '7',
@@ -218,7 +218,7 @@ class MainRegisterReaderTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->expects($this->once())
 			->method('find')
 			->with(...LegacyObjectArgs::with(method: 'find', expected: [
@@ -232,7 +232,7 @@ class MainRegisterReaderTest extends TestCase {
 				]))
 			->willReturn(null);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$reader = new MainRegisterReader(appConfig: $appConfig, logger: $logger, objectService: $objectService);
 		$this->assertNull(actual: $reader->findAsCaller(schemaKey: 'ticket', id: 't-other-organisation'));
 	}//end testAnEmployeesReadKeepsTheirRbacAndOrganisation()

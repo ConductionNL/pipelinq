@@ -255,7 +255,7 @@ class CampaignPerformanceGoldenTest extends TestCase {
 			}//end findAll()
 		};
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($case): string {
 				if ($key === 'blast.traffic_portal') {
@@ -266,16 +266,16 @@ class CampaignPerformanceGoldenTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
-		$blastService = $this->createMock(originalClassName: BlastService::class);
+		$blastService = $this->createMock(type: BlastService::class);
 		$blastService->method('getBlastById')->willReturn($case['blast']);
 
-		$attribution = $this->createMock(originalClassName: AttributionService::class);
+		$attribution = $this->createMock(type: AttributionService::class);
 		$attribution->method('getBlastAttributionSummary')->willReturn($case['deals']);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($case, $objectService): object {
 				$this->recordCall(call: 'container.get', args: ['id' => $id]);
@@ -287,7 +287,7 @@ class CampaignPerformanceGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context=[]): void {
 				$this->recordCall(call: 'log.warning', args: ['message' => (string) $message, 'context' => $context]);

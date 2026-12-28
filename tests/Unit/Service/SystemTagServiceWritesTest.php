@@ -67,8 +67,8 @@ class SystemTagServiceWritesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->crud = $this->createMock(originalClassName: SystemTagCrudService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->crud = $this->createMock(type: SystemTagCrudService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->service = new SystemTagService(tagCrudService: $this->crud, logger: $this->logger);
 	}//end setUp()
 

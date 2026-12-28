@@ -79,7 +79,7 @@ class MyWorkCalendarServiceTest extends TestCase {
 	 * @return MyWorkCalendarService The service.
 	 */
 	private function service(array $calendars, array $results, array $records = []): MyWorkCalendarService {
-		$query = $this->createMock(originalClassName: ICalendarQuery::class);
+		$query = $this->createMock(type: ICalendarQuery::class);
 		$query->method('addSearchCalendar')->willReturnCallback(function (string $uri): void {
 			$this->asked['calendars'][] = $uri;
 		});
@@ -99,22 +99,22 @@ class MyWorkCalendarServiceTest extends TestCase {
 		$owned = [];
 		foreach ($calendars as [$uri, $shared]) {
 			$owned[] = $this->createConfiguredMock(
-				originalClassName: SharedAwareCalendar::class,
+				type: SharedAwareCalendar::class,
 				configuration: ['getUri' => $uri, 'isShared' => $shared]
 			);
 		}
 
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn($owned);
 		$manager->method('newQuery')->with('principals/users/daan')->willReturn($query);
 		$manager->method('searchForPrincipal')->willReturn($results);
 
-		$reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$reader = $this->createMock(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturnCallback(static fn (string $id): ?array => $records[$id] ?? null);
 
 		return new MyWorkCalendarService(
 			calendars: $manager,
-			time: $this->createConfiguredMock(originalClassName: ITimeFactory::class, configuration: ['getTime' => self::NOW]),
+			time: $this->createConfiguredMock(type: ITimeFactory::class, configuration: ['getTime' => self::NOW]),
 			records: $reader,
 			links: new MeetingRecordLink(),
 		);

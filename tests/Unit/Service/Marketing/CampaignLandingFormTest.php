@@ -43,10 +43,10 @@ class CampaignLandingFormTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFormCreatesALeadInTheDefaultPipeline(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		$l10n->method('getLanguageCode')->willReturn('nl');
-		$pipelines = $this->createMock(originalClassName: LeadPipelineDefault::class);
+		$pipelines = $this->createMock(type: LeadPipelineDefault::class);
 		$pipelines->method('pipelineId')->willReturn('pipe-sales');
 
 		$forms = new CampaignLandingForm(l10n: $l10n, destinations: new CampaignFormDestination(pipelines: $pipelines));

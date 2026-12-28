@@ -158,7 +158,7 @@ class AvailabilityCacheGoldenTest extends TestCase {
 			],
 			$config
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
@@ -176,7 +176,7 @@ class AvailabilityCacheGoldenTest extends TestCase {
 			]
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($resource);
 		$objects->method('findAll')->willReturn([]);
 		$objects->method('saveObject')->willReturnCallback(
@@ -190,7 +190,7 @@ class AvailabilityCacheGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
 				$this->events[] = ['warning' => (string)$message, 'context' => $context];
@@ -199,7 +199,7 @@ class AvailabilityCacheGoldenTest extends TestCase {
 
 		return new AvailabilityService(
 			appConfig: $appConfig,
-			cacheFactory: $this->createMock(originalClassName: ICacheFactory::class),
+			cacheFactory: $this->createMock(type: ICacheFactory::class),
 			logger: $logger,
 			objectService: $objects,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),);

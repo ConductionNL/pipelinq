@@ -185,7 +185,7 @@ class ConnectionsDeclarationTest extends TestCase {
 
 			$this->assertNotSame(expected: '', actual: trim((string)($connection['title'] ?? '')), message: $key . ' has no title');
 			$this->assertIsInt(actual: $connection['order']);
-			$this->assertGreaterThan(expected: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
+			$this->assertGreaterThan(minimum: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
 			$previousOrder = $connection['order'];
 
 			if (array_key_exists('settingsUrl', $connection) === true) {

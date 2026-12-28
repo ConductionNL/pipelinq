@@ -155,13 +155,13 @@ class ExportExtractGoldenTest extends TestCase {
 		};
 
 		$config = ['register' => 'reg-1', 'lead_schema' => 'sch-lead'];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		$service = new ExportDataService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $store,
 		);

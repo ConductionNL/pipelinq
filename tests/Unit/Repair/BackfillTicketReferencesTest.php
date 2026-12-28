@@ -102,12 +102,12 @@ class BackfillTicketReferencesTest extends TestCase {
 		?IUser $admin = null,
 		bool $seqFailing = false,
 	): BackfillTicketReferences {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->reads[] = [$config, $_rbac, $_multitenancy];
@@ -128,11 +128,11 @@ class BackfillTicketReferencesTest extends TestCase {
 
 				$this->saved[] = [$args[0], $args[4], $args[5], $args[6], ($args[10] ?? null)];
 				$this->store[$args[4]] = $args[0];
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
 
-		$sequence = $this->createMock(originalClassName: TicketReferenceSequenceInterface::class);
+		$sequence = $this->createMock(type: TicketReferenceSequenceInterface::class);
 		$sequence->method('next')->willReturnCallback(function () use ($seqFailing): string {
 			if ($seqFailing === true) {
 				throw new RuntimeException('counter locked');
@@ -142,17 +142,17 @@ class BackfillTicketReferencesTest extends TestCase {
 			return sprintf('PQ-2026-%04d', $this->counter);
 		});
 
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(type: LoggerInterface::class);
 		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$admins = [];
 		if ($admin !== null) {
 			$admins = [$admin];
 		}
 		
 		$group->method('getUsers')->willReturn($admins);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('get')->willReturn($group);
 
 		return new BackfillTicketReferences(ticketService: $tickets, sequence: $sequence, groupManager: $groups, logger: $logger);
@@ -166,7 +166,7 @@ class BackfillTicketReferencesTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function collectingOutput(array &$lines): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(static function (string $line) use (&$lines): void {
 			$lines[] = $line;
 		});
@@ -188,7 +188,7 @@ class BackfillTicketReferencesTest extends TestCase {
 			't-4' => ['id' => 't-4', 'ticketType' => 'contactmoment'],
 			't-5' => ['id' => 't-5', 'title' => 'Geen type'],
 		];
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin = $this->createMock(type: IUser::class);
 		$lines = [];
 
 		$this->step(admin: $admin)->run(output: $this->collectingOutput(lines: $lines));
@@ -224,7 +224,7 @@ class BackfillTicketReferencesTest extends TestCase {
 		];
 		$lines = [];
 
-		$this->step(admin: $this->createMock(originalClassName: IUser::class))->run(output: $this->collectingOutput(lines: $lines));
+		$this->step(admin: $this->createMock(type: IUser::class))->run(output: $this->collectingOutput(lines: $lines));
 
 		$this->assertSame(expected: ['t-1'], actual: array_column($this->saved, 1));
 		$this->assertSame(expected: '2026-01-02T10:00:00+00:00', actual: $this->saved[0][0]['occurredAt']);

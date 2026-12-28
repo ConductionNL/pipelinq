@@ -70,7 +70,7 @@ final class ClientCustomFieldTakenKeyTest extends TestCase {
 		};
 		$before = $schema->properties;
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '7',
@@ -116,7 +116,7 @@ final class ClientCustomFieldTakenKeyTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match (true) {
 				str_ends_with($id, 'CalculationRematerialiser') => $rematerialiser,
@@ -127,8 +127,8 @@ final class ClientCustomFieldTakenKeyTest extends TestCase {
 		$service = new ClientCustomFieldService(
 			appConfig: $appConfig,
 			container: $container,
-			jobList: $this->createMock(originalClassName: IJobList::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			jobList: $this->createMock(type: IJobList::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		try {

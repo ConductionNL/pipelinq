@@ -55,11 +55,11 @@ class LeadRelatedSummaryLookupTest extends TestCase {
 	 * @return LeadRelatedSummary The summary.
 	 */
 	private function summary(array $config, array $bySchema): LeadRelatedSummary {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf(format: $text, values: $parameters));
 		$l10n->method('n')->willReturnCallback(
 			static function (string $one, string $many, int $count): string {
@@ -71,7 +71,7 @@ class LeadRelatedSummaryLookupTest extends TestCase {
 				return str_replace(search: '%n', replace: (string) $count, subject: $form);
 			}
 		);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $query = []) use ($bySchema): array {
 				$this->queries[] = $query;

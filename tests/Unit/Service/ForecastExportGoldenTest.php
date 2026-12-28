@@ -133,12 +133,12 @@ class ForecastExportGoldenTest extends TestCase {
 		];
 
 		$config = ['register' => 'pipelinq', 'forecastSnapshot_schema' => 'forecastSnapshot', ...($case['config'] ?? [])];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$forecast = $this->createMock(originalClassName: ForecastService::class);
+		$forecast = $this->createMock(type: ForecastService::class);
 		$forecast->method('applyOverrides')->willReturnArgument(0);
 		$forecast->method('computeRollUp')->willReturnCallback(
 			static function (string $ownerId, string $periodId, string $level): array {
@@ -214,8 +214,8 @@ class ForecastExportGoldenTest extends TestCase {
 		return new ForecastExportService(
 			appConfig: $appConfig,
 			forecastService: $forecast,
-			reportingService: $this->createMock(originalClassName: ReportingService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			reportingService: $this->createMock(type: ReportingService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $store,
 		);
 	}//end service()

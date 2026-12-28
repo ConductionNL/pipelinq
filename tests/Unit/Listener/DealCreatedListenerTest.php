@@ -116,19 +116,19 @@ class DealCreatedListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		DeferredWorkGuard::reset();
-		$this->schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
+		$this->schemaMap = $this->createMock(type: SchemaMapService::class);
 		$this->schemaMap->method('resolveEntityType')->willReturnCallback(
 			callback: static fn (?string $schemaId): ?string => match ($schemaId) {
 				'schema-lead' => 'lead',
 				default => 'client',
 			}
 		);
-		$this->deals     = $this->createMock(originalClassName: ForecastDealService::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->deals     = $this->createMock(type: ForecastDealService::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->configure(register: 'reg-1', schema: 'lead-schema');
 		$this->deferral = new RecordingDeferralService();
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new DealCreatedListener(
 			schemaMapService: $this->schemaMap,
 			container: $this->container,
@@ -364,7 +364,7 @@ class DealCreatedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeferredWorkNeedsTheRegisterConfigured(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(value: '');
 		$this->container->expects($this->never())->method('get');
 		$this->deals->expects($this->never())->method('applyDefaultCategory');

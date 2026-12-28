@@ -49,7 +49,7 @@ class LeadPipelineDefaultTest extends TestCase {
 	 * @return LeadPipelineDefault
 	 */
 	private function lookup(array $config, callable $findAll, ?LoggerInterface $logger = null): LeadPipelineDefault {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -77,13 +77,13 @@ class LeadPipelineDefaultTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new LeadPipelineDefault(
 			appConfig: $appConfig,
 			container: $container,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
 		);
 	}//end lookup()
 
@@ -141,7 +141,7 @@ class LeadPipelineDefaultTest extends TestCase {
 		$unconfigured = $this->lookup(config: [], findAll: fn (array $config): array => $this->fail(message: 'Nothing is read without a register.'));
 		$this->assertSame(expected: '', actual: $unconfigured->pipelineId());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$failing = $this->lookup(
 			config: ['register' => '27', 'pipeline_schema' => '45'],

@@ -47,12 +47,12 @@ class ExportSourceCredentialsScenarioTest extends TestCase {
 	 * @return ExportSourceCredentialsScenarioHost
 	 */
 	private function host(array $source): ExportSourceCredentialsScenarioHost {
-		$register = $this->createStub(originalClassName: ConnectorSourceRegister::class);
+		$register = $this->createStub(type: ConnectorSourceRegister::class);
 		$register->method('slugOrNull')->willReturn('openconnector');
 
 		return new ExportSourceCredentialsScenarioHost(
 			connectorRegister: $register,
-			logger: $this->createStub(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(type: LoggerInterface::class),
 			source: $source
 		);
 	}//end host()

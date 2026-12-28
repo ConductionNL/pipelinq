@@ -28,7 +28,7 @@ class SlaTermTest extends TestCase {
 	 * @return SlaTerm
 	 */
 	private function terms(): SlaTerm {
-		return new SlaTerm(engine: $this->createMock(originalClassName: SlaEngineServiceInterface::class));
+		return new SlaTerm(engine: $this->createMock(type: SlaEngineServiceInterface::class));
 	}//end terms()
 
 	/**

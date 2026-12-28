@@ -193,7 +193,7 @@ class SemanticHandoffControllerTest extends TestCase {
 
 	private function rebuildControllerWithGroupManager(IGroupManager $groupManager): void {
 		$this->controller = new SemanticHandoffController(
-			request: ($this->requestMock ?? $this->createMock(originalClassName: IRequest::class)),
+			request: ($this->requestMock ?? $this->createMock(type: IRequest::class)),
 			handoffService: $this->handoffService,
 			handover: new SemanticHandover(
 				handoffService: $this->handoffService,
@@ -202,15 +202,15 @@ class SemanticHandoffControllerTest extends TestCase {
 				ticketService: $this->ticketService,
 				accessPolicy: new ObjectOwnerAccessPolicy(
 					groupManager: $groupManager,
-					appConfig: $this->createMock(originalClassName: IAppConfig::class)
+					appConfig: $this->createMock(type: IAppConfig::class)
 				),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(type: LoggerInterface::class),
 				l10n: $this->l10n(),
 			),
 			appConfig: $this->appConfig,
 			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
 				groupManager: $groupManager,
-				appConfig: $this->createMock(originalClassName: IAppConfig::class)
+				appConfig: $this->createMock(type: IAppConfig::class)
 			)),
 		);
 	}//end rebuildControllerWithGroupManager()
@@ -344,7 +344,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 */
 	public function testConvertCarriesTheCaseTypeAndCanKeepTheRequestOpen(): void {
 		$caseType = '0f9c2a1e-5b7d-4c3e-9a8b-1d2e3f4a5b6c';
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => (['caseType' => $caseType, 'keepOpen' => 'true'][$key] ?? $default)
 		);
@@ -376,7 +376,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
 	public function testConvertRefusesAMalformedCaseType(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => (['caseType' => 'not-a-uuid'][$key] ?? $default)
 		);
@@ -734,7 +734,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		return $l10n;
 	}//end l10n()
@@ -748,7 +748,7 @@ class SemanticHandoffControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testConvertCanInformTheCustomerOfTheCaseNumber(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => (['informCustomer' => 'true'][$key] ?? $default)
 		);

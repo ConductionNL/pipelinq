@@ -56,7 +56,7 @@ class MergedAwayStampLabelTest extends TestCase {
 	 * @return MergedAwayStamp
 	 */
 	private function stamp(array $records, array $settings=['client_schema' => '10', 'contact_schema' => '20']): MergedAwayStamp {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function (int|string $id) use ($records): ?ObjectEntity {
 				if (isset($records[$id]) === false) {
@@ -75,7 +75,7 @@ class MergedAwayStampLabelTest extends TestCase {
 				return new ObjectEntity();
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($settings): string {
 				self::assertSame(expected: 'pipelinq', actual: $app);
@@ -117,7 +117,7 @@ class MergedAwayStampLabelTest extends TestCase {
 		$this->assertSame(expected: 'Jan de Vries', actual: $data['mergedIntoLabel']);
 		$at = DateTimeImmutable::createFromFormat(DATE_ATOM, $data['mergedAt']);
 		$this->assertInstanceOf(expected: DateTimeImmutable::class, actual: $at);
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $at->getTimestamp());
+		$this->assertGreaterThanOrEqual(minimum: $before->getTimestamp(), actual: $at->getTimestamp());
 	}//end testAContactIsStampedWithTheNameAlone()
 
 	/**

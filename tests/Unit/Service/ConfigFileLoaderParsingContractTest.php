@@ -69,7 +69,7 @@ class ConfigFileLoaderParsingContractTest extends TestCase {
 			file_put_contents(filename: $this->root . '/lib/Settings/pipelinq_register.json', data: $content);
 		}
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->expects($this->once())
 			->method('getAppPath')
 			->with('pipelinq')

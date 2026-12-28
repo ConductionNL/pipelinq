@@ -67,8 +67,8 @@ class EmailSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->service = new EmailSyncService(config: $this->config, logger: $this->logger);
 	}//end setUp()
 

@@ -88,11 +88,11 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatch = $this->createMock(originalClassName: SurveyDispatchService::class);
-		$this->schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatch = $this->createMock(type: SurveyDispatchService::class);
+		$this->schemaMap = $this->createMock(type: SchemaMapService::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->deferral = $this->createMock(type: ListenerDeferralService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -103,7 +103,7 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 	 * @return SurveyDispatchListener The listener.
 	 */
 	private function listener(string $register = 'reg-1'): SurveyDispatchListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $register,

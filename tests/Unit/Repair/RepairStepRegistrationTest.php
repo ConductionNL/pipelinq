@@ -204,7 +204,7 @@ class RepairStepRegistrationTest extends TestCase {
 		$this->assertNotFalse(condition: $seed, message: 'SeedPartyKinds does not run on a fresh install.');
 		$this->assertNotFalse(condition: $import, message: 'InitializeSettings does not run on a fresh install.');
 		$this->assertGreaterThan(
-			expected: $import,
+			minimum: $import,
 			actual: $seed,
 			message: 'SeedPartyKinds must run after the register is imported.'
 		);

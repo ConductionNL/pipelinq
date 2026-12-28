@@ -413,12 +413,12 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function collaborators(array $scenario): array {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => (string) ($scenario['config'][$key] ?? $default)
 		);
 
-		$engine = $this->createMock(originalClassName: SlaEngineService::class);
+		$engine = $this->createMock(type: SlaEngineService::class);
 		$engine->method('loadActivePolicies')->willReturnCallback(
 			function () use ($scenario): array {
 				$this->record(call: 'loadActivePolicies', args: []);
@@ -459,7 +459,7 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 			}
 		);
 
-		$complaintSla = $this->createMock(originalClassName: ComplaintSlaService::class);
+		$complaintSla = $this->createMock(type: ComplaintSlaService::class);
 		$complaintSla->method('isOverdue')->willReturnCallback(
 			function (array $complaint, ?DateTimeInterface $now=null) use ($scenario): bool {
 				$this->record(call: 'isOverdue', args: ['complaint' => $complaint, 'now' => $now]);
@@ -467,11 +467,11 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 			}
 		);
 
-		$ticketService = $this->createMock(originalClassName: TicketService::class);
+		$ticketService = $this->createMock(type: TicketService::class);
 		$ticketService->method('getSchemaId')->willReturn($scenario['ticketSchema']);
 
 		$objectService = $this->objectService(scenario: $scenario);
-		$container     = $this->createMock(originalClassName: ContainerInterface::class);
+		$container     = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($scenario, $objectService): object {
 				$this->record(call: 'container.get', args: ['id' => $id]);
@@ -483,7 +483,7 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context=[]) use ($level): void {
@@ -493,7 +493,7 @@ class SlaDeadlineSweepGoldenTest extends TestCase {
 		}
 
 		return [
-			'time'          => $this->createMock(originalClassName: ITimeFactory::class),
+			'time'          => $this->createMock(type: ITimeFactory::class),
 			'appConfig'     => $appConfig,
 			'engine'        => $engine,
 			'complaintSla'  => $complaintSla,

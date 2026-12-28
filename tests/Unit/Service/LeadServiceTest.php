@@ -86,9 +86,9 @@ class LeadServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -130,7 +130,7 @@ class LeadServiceTest extends TestCase {
 	 * @return ObjectServiceInterface&MockObject
 	 */
 	private function mockObjectService(): ObjectServiceInterface {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$this->container->method('get')->willReturn($objectService);
 
 		return $objectService;
@@ -399,7 +399,7 @@ class LeadServiceTest extends TestCase {
 		$this->assertSame(expected: 'sch-lead', actual: $captured['schema']);
 		$this->assertSame(expected: 'proposal', actual: $captured['object']['stage']);
 		$this->assertSame(expected: 'Portal', actual: $captured['object']['title'], message: 'unchanged fields are kept');
-		$this->assertGreaterThanOrEqual(expected: $before, actual: strtotime($captured['object']['stageEnteredAt']));
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: strtotime($captured['object']['stageEnteredAt']));
 		$this->assertSame(expected: 'proposal', actual: $result['lead']['stage']);
 	}//end testUpdateLeadStageChangeStampsStageEnteredAt()
 
@@ -525,7 +525,7 @@ class LeadServiceTest extends TestCase {
 				return $moved;
 			}
 		};
-		$engines = $this->createMock(originalClassName: ContainerInterface::class);
+		$engines = $this->createMock(type: ContainerInterface::class);
 		$engines->method('get')->willReturn($engine);
 		$service = new LeadService(
 			container: $this->container,
