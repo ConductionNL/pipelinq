@@ -105,7 +105,7 @@ class LoyaltyPaymentService implements LoyaltyPaymentServiceInterface {
 
 		return [
 			'points'         => $points,
-			'amount'         => round($points * $pointValue, 2),
+			'amount'         => round((float)$points * $pointValue, 2),
 			'currentBalance' => $balance['balance'] - $points,
 		];
 	}//end spend()

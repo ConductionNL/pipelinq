@@ -88,17 +88,6 @@
       <code><![CDATA[array_sum($window) / 4]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/LineTotals/LineTotalMath.php">
-    <InvalidOperand>
-      <code><![CDATA[$discount / 100]]></code>
-      <code><![CDATA[1 - $discount / 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/LoyaltyPaymentService.php">
-    <InvalidOperand>
-      <code><![CDATA[$points * $pointValue]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/LoyaltyReportingService.php">
     <InvalidOperand>
       <code><![CDATA[$outstanding * $pointValue]]></code>
@@ -124,20 +113,9 @@
       <code><![CDATA[$value + 0]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/NaviRowCounts.php">
-    <InvalidOperand>
-      <code><![CDATA[$won * 100.0]]></code>
-      <code><![CDATA[($won * 100.0) / $total]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/Payment/AbstractPaymentAdapter.php">
     <InvalidOperand>
       <code><![CDATA[$amount * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/Portal/PortalRequestService.php">
-    <InvalidOperand>
-      <code><![CDATA[$size / 1024 / 1024]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/PosRefundService.php">
