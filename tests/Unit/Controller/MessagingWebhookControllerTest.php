@@ -50,6 +50,7 @@ use OCA\Pipelinq\Service\WhatsAppProviderClient;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -61,6 +62,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
+#[CoversClass(\OCA\Pipelinq\Controller\MessagingWebhookController::class)]
 class MessagingWebhookControllerTest extends TestCase {
 	/**
 	 * The provider row's shared webhook secret used across the tests.
@@ -599,8 +601,6 @@ class MessagingWebhookControllerTest extends TestCase {
 	/**
 	 * A received delivery is answered 200 with the adapter's result, and a missing
 	 * messaging service account 503 without the reason.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\MessagingWebhookController
 	 *
 	 * @return void
 	 */

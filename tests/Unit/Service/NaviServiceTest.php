@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -41,6 +42,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * OpenRegister ObjectService is faked through the DI container so the tests run
  * without the OR app installed.
  */
+#[CoversClass(\OCA\Pipelinq\Service\NaviService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NaviConversationStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class NaviServiceTest extends TestCase {
 	/**
@@ -737,9 +740,6 @@ class NaviServiceTest extends TestCase {
 	/**
 	 * A findAll() that throws mid-query surfaces as the Navi query failure,
 	 * carrying the original cause.
-	 *
-	 * @covers \OCA\Pipelinq\Service\NaviService
-	 * @uses   \OCA\Pipelinq\Service\NaviConversationStore
 	 *
 	 * @return void
 	 */

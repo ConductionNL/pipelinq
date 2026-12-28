@@ -33,6 +33,7 @@ use OCA\Pipelinq\Repair\DrainMdmSyncQueue;
 use OCA\Pipelinq\Tests\Unit\Service\Mdm\InMemoryMdmObjectRepository;
 use OCP\EventDispatcher\Event;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -42,6 +43,7 @@ require_once __DIR__ . '/../Service/Mdm/InMemoryMdmObjectRepository.php';
 /**
  * Tests for DrainMdmSyncQueue.
  */
+#[CoversClass(\OCA\Pipelinq\Repair\DrainMdmSyncQueue::class)]
 final class DrainMdmSyncQueueTest extends TestCase {
 	/**
 	 * The in-memory repository.
@@ -331,8 +333,6 @@ final class DrainMdmSyncQueueTest extends TestCase {
 	/**
 	 * The repair step names what it does.
 	 *
-	 * @covers \OCA\Pipelinq\Repair\DrainMdmSyncQueue
-	 *
 	 * @return void
 	 */
 	public function testNameSaysWhatIsDrained(): void {
@@ -344,8 +344,6 @@ final class DrainMdmSyncQueueTest extends TestCase {
 
 	/**
 	 * A row without an id is dispatched and saved as sent under a fresh id, not under ''.
-	 *
-	 * @covers \OCA\Pipelinq\Repair\DrainMdmSyncQueue
 	 *
 	 * @return void
 	 */

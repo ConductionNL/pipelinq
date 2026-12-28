@@ -27,6 +27,8 @@ use OCA\Pipelinq\Controller\SystemTagKind;
 use OCA\Pipelinq\Kernel\Contracts\SystemTagServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,6 +36,8 @@ use RuntimeException;
 /**
  * SystemTagActions answers the tag endpoints for one object type.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SystemTagActions::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\SystemTagKind::class)]
 class SystemTagActionsTest extends TestCase {
 
 	/**
@@ -118,9 +122,6 @@ class SystemTagActionsTest extends TestCase {
 
 	/**
 	 * Deleting a tag that does not exist answers 404 and logs nothing.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\SystemTagActions
-	 * @uses   \OCA\Pipelinq\Controller\SystemTagKind
 	 *
 	 * @return void
 	 */

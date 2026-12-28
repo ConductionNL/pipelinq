@@ -27,6 +27,7 @@ use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpTransition;
 use OCA\Pipelinq\Service\LeadService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,6 +46,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpRecordUpdate::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LeadServiceTest extends TestCase {
 
@@ -574,10 +578,6 @@ class LeadServiceTest extends TestCase {
 	/**
 	 * updateLead() on an unconfigured install is not_configured and reads nothing.
 	 *
-	 * @covers \OCA\Pipelinq\Service\LeadService
-	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
-	 * @uses   \OCA\Pipelinq\Mcp\McpRecordUpdate
-	 *
 	 * @return void
 	 */
 	public function testUpdateLeadWithoutConfigIsNotConfigured(): void {
@@ -592,9 +592,6 @@ class LeadServiceTest extends TestCase {
 	/**
 	 * pipelineForecast() answers internal_error, and logs the operation, when
 	 * the lead read throws or OpenRegister cannot be resolved at all.
-	 *
-	 * @covers \OCA\Pipelinq\Service\LeadService
-	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 *
 	 * @return void
 	 */

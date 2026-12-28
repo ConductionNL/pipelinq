@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\DossierQuestionService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PortalQuestionController::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalAssertionVerifier::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
 class PortalQuestionControllerTest extends TestCase {
 
@@ -243,9 +246,6 @@ class PortalQuestionControllerTest extends TestCase {
 	/**
 	 * A failed reply save answers 503 without leaking the reason.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\PortalQuestionController
-	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
-	 *
 	 * @return void
 	 */
 	public function testAFailedReplySaveIsUnavailable(): void {
@@ -261,9 +261,6 @@ class PortalQuestionControllerTest extends TestCase {
 
 	/**
 	 * A throttler that cannot count the attempt does not turn a refusal into an error.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\PortalQuestionController
-	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
 	 *
 	 * @return void
 	 */

@@ -32,6 +32,8 @@ use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../Support/InMemoryListObjectStore.php';
@@ -41,6 +43,8 @@ require_once __DIR__ . '/../Support/InMemoryListObjectStore.php';
  *
  * @spec openspec/changes/marketing-campaigns/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
  */
+#[CoversClass(\OCA\Pipelinq\Service\CampaignService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CampaignLinkDecorator::class)]
 class CampaignServiceTest extends TestCase {
 
 	/**
@@ -195,9 +199,6 @@ class CampaignServiceTest extends TestCase {
 	 * Unknown or blank ids find nothing and edit nothing; a vocabulary of only
 	 * separators falls back to the built-in one.
 	 *
-	 * @covers \OCA\Pipelinq\Service\CampaignService
-	 * @uses   \OCA\Pipelinq\Service\CampaignLinkDecorator
-	 *
 	 * @return void
 	 */
 	public function testUnknownIdsAndAnEmptyVocabulary(): void {
@@ -215,9 +216,6 @@ class CampaignServiceTest extends TestCase {
 
 	/**
 	 * A store that cannot write answers write_failed with the campaign name.
-	 *
-	 * @covers \OCA\Pipelinq\Service\CampaignService
-	 * @uses   \OCA\Pipelinq\Service\CampaignLinkDecorator
 	 *
 	 * @return void
 	 */

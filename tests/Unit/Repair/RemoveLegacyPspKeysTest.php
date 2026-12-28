@@ -26,6 +26,7 @@ use OCA\Pipelinq\Repair\RemoveLegacyPspKeys;
 use OCA\Pipelinq\Service\PosPaymentService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,6 +34,7 @@ use RuntimeException;
 /**
  * Pins which retired PSP keys are deleted, in which order, and every output and log line.
  */
+#[CoversClass(\OCA\Pipelinq\Repair\RemoveLegacyPspKeys::class)]
 final class RemoveLegacyPspKeysTest extends TestCase {
 	/**
 	 * Run the step over the given stored keys.
@@ -113,8 +115,6 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 
 	/**
 	 * The repair step names what it removes.
-	 *
-	 * @covers \OCA\Pipelinq\Repair\RemoveLegacyPspKeys
 	 *
 	 * @return void
 	 */

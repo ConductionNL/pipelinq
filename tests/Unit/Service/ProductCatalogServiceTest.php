@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ProductCatalogService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,6 +38,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for ProductCatalogService.
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
 class ProductCatalogServiceTest extends TestCase {
 
 	/**
@@ -124,8 +126,6 @@ class ProductCatalogServiceTest extends TestCase {
 
 	/**
 	 * A tier that is not an array is dropped instead of breaking the sort.
-	 *
-	 * @covers \OCA\Pipelinq\Service\ProductCatalogService
 	 *
 	 * @return void
 	 */

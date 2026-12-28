@@ -36,6 +36,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\Pipelinq\Service\DataDeletionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -47,6 +48,7 @@ use Psr\Log\NullLogger;
  * is erased (row retained) unless its uuid is held, in which case it is reported
  * back in the `held` bucket and never mutated.
  */
+#[CoversClass(\OCA\Pipelinq\Service\DataDeletionService::class)]
 class FakeBookingErase {
 
 	/**
@@ -263,8 +265,6 @@ class DataDeletionServiceTest extends TestCase {
 
 	/**
 	 * An OR erase that throws is logged and degrades to an empty summary.
-	 *
-	 * @covers \OCA\Pipelinq\Service\DataDeletionService
 	 *
 	 * @return void
 	 */
