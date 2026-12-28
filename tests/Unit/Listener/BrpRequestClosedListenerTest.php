@@ -180,4 +180,68 @@ class BrpRequestClosedListenerTest extends TestCase {
 			actual: $this->saved
 		);
 	}//end testTheDeferredWorkSetsTheConfiguredRetentionDate()
+
+	/**
+	 * Moving out of a closed status queues a reopen entry, not a close.
+	 *
+	 * @return void
+	 */
+	public function testAReopenedTicketIsQueuedAsAReopen(): void {
+		$listener = $this->listener();
+		$listener->handle(new ObjectUpdatedEvent(
+			$this->ticket(data: ['status' => 'in_progress']),
+			$this->ticket(data: ['status' => 'closed', 'resolvedAt' => '2026-12-03T10:00:00+00:00'])
+		));
+
+		$this->assertSame(
+			expected: [['handler' => 'brp-request-closed', 'uuid' => 't-1', 'reopened' => true]],
+			actual: $this->deferral->entries
+		);
+	}//end testAReopenedTicketIsQueuedAsAReopen()
+
+	/**
+	 * A move between closed statuses, a ticket created open and another schema queue no reopen.
+	 *
+	 * @return void
+	 */
+	public function testNoReopenIsQueuedUnlessATicketLeftAClosedStatus(): void {
+		$listener = $this->listener();
+		$listener->handle(new ObjectUpdatedEvent($this->ticket(data: ['status' => 'resolved']), $this->ticket(data: ['status' => 'closed'])));
+		$listener->handle(new ObjectCreatedEvent($this->ticket(data: ['status' => 'new'])));
+		$listener->handle(
+			new ObjectUpdatedEvent(
+				$this->ticket(data: ['status' => 'new'], schema: 'sch-contact'),
+				$this->ticket(data: ['status' => 'closed'], schema: 'sch-contact')
+			)
+		);
+
+		$this->assertSame(expected: [], actual: $this->deferral->entries);
+	}//end testNoReopenIsQueuedUnlessATicketLeftAClosedStatus()
+
+	/**
+	 * The deferred reopen removes the retention date, so BrpRetentionJob keeps the person.
+	 *
+	 * @return void
+	 */
+	public function testTheDeferredReopenClearsTheRetentionDate(): void {
+		$this->listener()->runDeferredWork(['handler' => 'brp-request-closed', 'uuid' => 't-1', 'reopened' => true]);
+
+		$this->assertSame(expected: [['p-1', ['lookupRequestId' => 'look-1']]], actual: $this->saved);
+	}//end testTheDeferredReopenClearsTheRetentionDate()
+
+	/**
+	 * Closing again after a reopen starts a fresh period from the new closing moment.
+	 *
+	 * @return void
+	 */
+	public function testClosingAgainAfterAReopenSetsANewRetentionDate(): void {
+		$listener = $this->listener(days: 7);
+		$listener->runDeferredWork(['handler' => 'brp-request-closed', 'uuid' => 't-1', 'reopened' => true]);
+		$listener->runDeferredWork(['handler' => 'brp-request-closed', 'uuid' => 't-1', 'closedAt' => '2026-12-20T09:00:00+00:00']);
+
+		$this->assertSame(
+			expected: [['p-1', ['lookupRequestId' => 'look-1']], ['p-1', ['lookupRequestId' => 'look-1', 'retentionTo' => '2026-12-27T09:00:00+00:00']]],
+			actual: $this->saved
+		);
+	}//end testClosingAgainAfterAReopenSetsANewRetentionDate()
 }//end class
