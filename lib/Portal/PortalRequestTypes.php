@@ -188,7 +188,7 @@ final class PortalRequestTypes {
 	 * stackiq object id or one of those two keys; TicketRelationsListener
 	 * reads only an id.
 	 *
-	 * @return array<string, string> The `optionsFrom` declaration.
+	 * @return array<string, string|array<int, array{value: string, label: string}>> The `optionsFrom` declaration.
 	 *
 	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
 	 */
