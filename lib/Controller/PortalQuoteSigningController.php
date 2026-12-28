@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\Controller\Support\RejectedTokenCount;
 use OCA\Pipelinq\Controller\Support\TrimmedRequestText;
 use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
@@ -40,6 +39,7 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use Throwable;
 
 /**
  * `sign`, `decline` and `viewDocument`, portaliq's endpoint actions on the
@@ -51,7 +51,6 @@ use OCP\Security\Bruteforce\IThrottler;
 class PortalQuoteSigningController extends Controller {
 	use TrimmedRequestText;
 	use VerifiesPortalAssertion;
-	use RejectedTokenCount;
 
 	/**
 	 * The portal audience that signs a quote in the sign dialog.
@@ -137,11 +136,24 @@ class PortalQuoteSigningController extends Controller {
 		}
 
 		if ($status === 'not_found') {
-			$this->registerRejectedToken();
+			$this->registerRejected();
 		}
 
 		return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
 	}//end respond()
+
+	/**
+	 * Count a rejected call for brute-force protection; throttling is best effort.
+	 *
+	 * @return void
+	 */
+	private function registerRejected(): void {
+		try {
+			$this->throttler->registerAttempt(action: self::THROTTLE_ACTION, ip: (string)$this->request->getRemoteAddress());
+		} catch (Throwable) {
+			// Throttling is best effort.
+		}
+	}//end registerRejected()
 
 	/**
 	 * The client's own quote as its PDF, to read in the sign dialog.
