@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\CallbackOverdueJob::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\OverdueCallbackFinder::class)]
 class CallbackOverdueJobMarkTest extends TestCase {
 
 	/**
@@ -85,7 +86,7 @@ class CallbackOverdueJobMarkTest extends TestCase {
 			}
 		);
 
-		return new CallbackOverdueJob($this->createMock(ITimeFactory::class), $appConfig, $this->createMock(NotificationService::class), ($logger ?? $this->createMock(LoggerInterface::class)), new RegisterResolverService($appConfig));
+		return new CallbackOverdueJob($this->createMock(ITimeFactory::class), $appConfig, $this->createMock(NotificationService::class), ($logger ?? $this->createMock(LoggerInterface::class)), new RegisterResolverService($appConfig), new \OCA\Pipelinq\BackgroundJob\OverdueCallbackFinder($this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class), $this->createMock(\OCP\IGroupManager::class)));
 	}//end job()
 
 	/**

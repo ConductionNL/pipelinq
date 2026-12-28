@@ -2542,7 +2542,6 @@
   <file src="lib/Service/ProgrammeEstimationService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function chartFor(array $cycle, array $tasks): array {]]></code>
-      <code><![CDATA[public function closeCycle(array $cycle, array $tasks): array {]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/ProgrammePortfolioService.php">

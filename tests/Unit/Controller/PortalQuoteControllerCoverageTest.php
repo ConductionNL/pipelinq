@@ -42,6 +42,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Controller\PortalQuoteController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
 class PortalQuoteControllerCoverageTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */
