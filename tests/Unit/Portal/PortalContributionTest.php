@@ -44,7 +44,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Portal\PortalRequestTypes::class)]
 #[UsesClass(\OCA\Pipelinq\Portal\PortalRequestSteps::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
-#[UsesClass(\OCA\Pipelinq\Portal\PortalOrganisationPages::class)]
 final class PortalContributionTest extends TestCase {
 	/**
 	 * Every audience gets exactly the provider's manifest.

@@ -102,12 +102,12 @@ class TemplateApprovalSyncServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->providers = $this->createMock(originalClassName: ChannelProviderRepository::class);
-		$this->client = $this->createMock(originalClassName: WhatsAppProviderClient::class);
-		$this->notifications = $this->createMock(originalClassName: NotificationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->providers = $this->createMock(type: ChannelProviderRepository::class);
+		$this->client = $this->createMock(type: WhatsAppProviderClient::class);
+		$this->notifications = $this->createMock(type: NotificationService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new TemplateApprovalSyncService(
 			container: $this->container,

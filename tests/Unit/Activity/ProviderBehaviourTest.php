@@ -34,7 +34,7 @@ class ProviderBehaviourTest extends TestCase {
 	 * @param array  $params  The subject parameters.
 	 */
 	private function event(string $subject, array $params = []): IEvent {
-		$event = $this->createMock(originalClassName: IEvent::class);
+		$event = $this->createMock(type: IEvent::class);
 		$event->method('getApp')->willReturn('pipelinq');
 		$event->method('getSubject')->willReturn($subject);
 		$event->method('getSubjectParameters')->willReturn($params);
@@ -46,16 +46,16 @@ class ProviderBehaviourTest extends TestCase {
 	 * A URL generator that resolves the app icon.
 	 */
 	private function urls(): IURLGenerator {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => '/apps/'.$app.'/img/'.$file);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.example'.$path);
 		return $urls;
 	}
 
 	public function testAnUnknownSubjectIsRefusedBeforeTranslating(): void {
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->expects($this->never())->method('get');
-		$handler = $this->createMock(originalClassName: ProviderSubjectHandler::class);
+		$handler = $this->createMock(type: ProviderSubjectHandler::class);
 		$handler->expects($this->never())->method('applySubjectText');
 
 		$provider = new Provider(l10nFactory: $factory, urlGenerator: $this->urls(), subjectHandler: $handler);
@@ -65,13 +65,13 @@ class ProviderBehaviourTest extends TestCase {
 	}
 
 	public function testAnotherAppsEventIsRefusedEvenWithAKnownSubject(): void {
-		$event = $this->createMock(originalClassName: IEvent::class);
+		$event = $this->createMock(type: IEvent::class);
 		$event->method('getApp')->willReturn('files');
 		$event->method('getSubject')->willReturn('lead_created');
-		$handler = $this->createMock(originalClassName: ProviderSubjectHandler::class);
+		$handler = $this->createMock(type: ProviderSubjectHandler::class);
 		$handler->expects($this->never())->method('applySubjectText');
 
-		$provider = new Provider(l10nFactory: $this->createMock(originalClassName: IFactory::class), urlGenerator: $this->urls(), subjectHandler: $handler);
+		$provider = new Provider(l10nFactory: $this->createMock(type: IFactory::class), urlGenerator: $this->urls(), subjectHandler: $handler);
 
 		$this->expectException(UnknownActivityException::class);
 		$provider->parse('en', $event);
@@ -87,11 +87,11 @@ class ProviderBehaviourTest extends TestCase {
 
 	#[DataProvider('handledSubjects')]
 	public function testAHandledSubjectIsTranslatedInTheReadersLanguageAndGetsTheIcon(string $subject): void {
-		$l10n    = $this->createMock(originalClassName: IL10N::class);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$l10n    = $this->createMock(type: IL10N::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->expects($this->once())->method('get')->with('pipelinq', 'nl')->willReturn($l10n);
 		$event   = $this->event(subject: $subject, params: ['title' => 'Acme']);
-		$handler = $this->createMock(originalClassName: ProviderSubjectHandler::class);
+		$handler = $this->createMock(type: ProviderSubjectHandler::class);
 		$handler->expects($this->once())->method('applySubjectText')->with($event, $l10n, ['title' => 'Acme']);
 		$event->expects($this->once())->method('setIcon')->with('https://cloud.example/apps/pipelinq/img/app.svg');
 
@@ -101,9 +101,9 @@ class ProviderBehaviourTest extends TestCase {
 	}
 
 	public function testTheRealHandlerSetsTheParsedAndRichSubject(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 		$event = $this->event(subject: 'lead_stage_changed', params: ['title' => 'Acme', 'stage' => 'Proposal']);
 		$event->expects($this->once())->method('setParsedSubject')->with('Lead Acme moved to Proposal');

@@ -401,7 +401,7 @@ class BerichtenboxServiceTest extends TestCase {
 		$email = $this->createMock(EmailFallbackSender::class);
 		$email->expects($this->once())
 			->method('send')
-			->with($this->isType('array'), 'burger@example.nl', false)
+			->with($this->isArray(), 'burger@example.nl', false)
 			->willReturn(true);
 
 		$audit = $this->createMock(DeliveryAuditLogger::class);

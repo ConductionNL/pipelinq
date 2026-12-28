@@ -95,7 +95,7 @@ class ProviderSubjectGoldenTest extends TestCase {
 	 */
 	private function apply(string $subject, array $params): array {
 		$this->calls = [];
-		$event = $this->createMock(originalClassName: IEvent::class);
+		$event = $this->createMock(type: IEvent::class);
 		$event->method('getSubject')->willReturn($subject);
 		$event->method('getObjectId')->willReturn(17);
 		foreach (['setParsedSubject', 'setRichSubject'] as $setter) {
@@ -107,7 +107,7 @@ class ProviderSubjectGoldenTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => 'T[' . $text . ']' . json_encode($parameters)
 		);
