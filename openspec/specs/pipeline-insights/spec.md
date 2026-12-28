@@ -117,7 +117,7 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
 Overdue items MUST be visually prominent across all views.
 
 #### Scenario: Overdue card styling on kanban board
-- GIVEN a lead's `expectedCloseDate` has passed, or a request's `requestedAt` is more than 30 days ago
+- GIVEN a lead's `expectedCloseDate` has passed, or a request's `occurredAt` (formerly `requestedAt`) is more than 30 days ago
 - WHEN the item is displayed on the kanban board
 - THEN the card MUST have a red left border (via `pipeline-card--overdue` class)
 - AND the date MUST be shown in red (via `card-date--overdue` class)
@@ -134,13 +134,15 @@ Overdue items MUST be visually prominent across all views.
 - AND the overdue count MUST be shown in the dashboard KPI widget
 
 #### Scenario: Closed/terminal items are not overdue
+@e2e exclude covered by pipelineCardActions.spec.js::calls an open lead overdue after its close date, never a settled one and pipelineCardActions.spec.js::never calls a completed, rejected or converted request overdue, and keeps new and in progress ones overdue (vitest): a lead in a won or lost stage and a request that is completed, rejected or converted compute isOverdue false; seen failing with the terminal-status check switched off.
 - GIVEN a lead is in a closed pipeline stage (where `stage.isClosed === true`)
 - THEN the item MUST NOT be shown as overdue regardless of dates
 - AND requests with terminal status (completed, rejected, converted) MUST NOT be shown as overdue
 
 #### Scenario: Overdue request calculation
-- GIVEN a request with `requestedAt` field
-- WHEN the current date is more than 30 days after `requestedAt`
+@e2e exclude covered by pipelineCardActions.spec.js::calls a request overdue after thirty days and pipelineCardActions.spec.js::never calls a completed, rejected or converted request overdue, and keeps new and in progress ones overdue (vitest): a request older than 30 days is overdue while new or in progress, and not at 29 days or with no date.
+- GIVEN a request with `occurredAt` field (formerly `requestedAt`)
+- WHEN the current date is more than 30 days after `occurredAt`
 - AND the request status is "new" or "in_progress"
 - THEN the request MUST be flagged as overdue
 
@@ -399,7 +401,7 @@ Operations for dashboard page render and pipeline stage aggregation MUST tolerat
   - List view: `list-row--overdue` background tint, `overdue-date` red text.
   - Dashboard: overdue items counted in KPI widget, shown in My Work with overdue items sorted first.
   - Lead overdue: `expectedCloseDate < today`.
-  - Request overdue: `requestedAt` more than 30 days ago and status is new/in_progress.
+  - Request overdue: `occurredAt` more than 30 days ago and status is new/in_progress.
 - **Pipeline Value KPI:** Dashboard shows total pipeline value via `CnStatsBlock`.
 - **MetricsRepository:** `lib/Service/MetricsRepository.php` provides database-level lead count, lead value, and request count queries for Prometheus metrics.
 

@@ -32,6 +32,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Registrations read from entities, an unconfigured registration schema, a
@@ -155,10 +156,9 @@ class EventReminderEdgesTest extends TestCase
      * @param array<string, string> $event The event.
      * @param string                $body  The expected body.
      *
-     * @dataProvider startTimes
-     *
      * @return void
      */
+    #[DataProvider('startTimes')]
     public function testAStartTimeThatCannotBeFormatted(array $event, string $body): void
     {
         $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);

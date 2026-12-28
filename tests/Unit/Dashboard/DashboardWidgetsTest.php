@@ -36,6 +36,7 @@ use OCA\Pipelinq\Dashboard\StartRequestWidget;
 use OCP\Dashboard\IWidget;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for the dashboard widgets' metadata.
@@ -70,9 +71,8 @@ class DashboardWidgetsTest extends TestCase {
 	 * @param int    $order The expected order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider widgets
 	 */
+	#[DataProvider('widgets')]
 	public function testWidgetMetadata(string $class, string $id, string $title, int $order): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->once())->method('t')->with($title)->willReturn('translated:'.$title);

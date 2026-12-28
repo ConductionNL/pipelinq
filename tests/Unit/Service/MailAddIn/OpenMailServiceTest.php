@@ -42,6 +42,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Sender lookup, add as contact and log this mail, as the signed-in colleague.
@@ -355,9 +356,8 @@ class OpenMailServiceTest extends TestCase {
 	 * @param string $sentAt The date.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusableLogs
 	 */
+	#[DataProvider('unusableLogs')]
 	public function testAnUnusableLogIsRefused(string $type, string $subject, string $sentAt): void {
 		$service = $this->service();
 		$this->readable = ['contact/' . self::ANNA => ['name' => 'Anna Bakker']];

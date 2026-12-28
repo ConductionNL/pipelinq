@@ -35,6 +35,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Pipelinq\Controller\PosPaymentController
@@ -110,9 +111,8 @@ class PosPaymentControllerFailureTest extends TestCase {
 	 * @param string $service The service method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider providerEndpoints
 	 */
+	#[DataProvider('providerEndpoints')]
 	public function testARefusedProviderRequestIs422(string $action, string $service): void {
 		$this->request->method('getParams')->willReturn(['apiKey' => 'x']);
 		$this->service->method($service)->willThrowException(new OCSBadRequestException('Unknown provider: acme'));
@@ -131,9 +131,8 @@ class PosPaymentControllerFailureTest extends TestCase {
 	 * @param string $service The service method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider providerEndpoints
 	 */
+	#[DataProvider('providerEndpoints')]
 	public function testAFailingProviderRequestIs500(string $action, string $service): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->service->method($service)->willThrowException(new RuntimeException('secret key sk_live_123 rejected'));

@@ -152,7 +152,8 @@ final class PortalContributionProviderTest extends TestCase {
 	/**
 	 * A client organisation accepts its own quotes in the portal (lane
 	 * contract-flow: the signed quote is the contract): the quotes and their
-	 * lines on the client's clientId claim, acceptQuote, and both pages off
+	 * lines on the client's clientId claim, the sign/decline/viewDocument
+	 * signing contract (board conduction/PtContractSign), and both pages off
 	 * the menu so a portal names them where it wants them.
 	 *
 	 * @return void
@@ -168,7 +169,12 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame('client', $collections['myQuotes']['scopeField']);
 		$this->assertSame('clientId', $collections['myQuotes']['scopeClaim']);
-		$this->assertArrayHasKey('acceptQuote', $this->indexById($manifest['actions']));
+		$actions = $this->indexById($manifest['actions']);
+		foreach (['sign', 'decline', 'viewDocument'] as $id) {
+			$this->assertArrayHasKey($id, $actions);
+		}
+
+		$this->assertArrayNotHasKey('acceptQuote', $actions, 'a client signs in the sign dialog (PtContractSign)');
 		$pages = $this->indexById($manifest['pages']);
 		$this->assertFalse($pages['quotes']['menu']);
 		$this->assertFalse($pages['quote']['menu']);
@@ -435,6 +441,29 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testCustomerHasNoActionsAfterDsarMovedToOr()
 
 	/**
+	 * The organisation record declares the service-levels block, whose provider hands the organisation id to the service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 */
+	public function testClientServiceLevelsDelegatesToTheService(): void {
+		$service = $this->createMock(originalClassName: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
+		$service->expects($this->once())->method('forClient')->with('client-7')->willReturn([['kind' => 'firstResponse']]);
+		$provider = new PortalContributionProvider(serviceLevels: $service);
+
+		$this->assertSame([['kind' => 'firstResponse']], $provider->clientServiceLevels(clientId: 'client-7'));
+		$this->assertSame([], (new PortalContributionProvider())->clientServiceLevels(clientId: 'client-7'));
+
+		// Declared on the organisation's own record, whose id is the caller's clientId.
+		$organisation = $this->indexById($provider->getContribution(self::CLIENT_SUBJECT)['collections'])['clientOrganisation'];
+		$this->assertSame('id', $organisation['scopeField']);
+		$this->assertSame('clientId', $organisation['scopeClaim']);
+		$this->assertSame('clientServiceLevels', $organisation['serviceLevels']['provider']);
+		$this->assertTrue(method_exists($provider, $organisation['serviceLevels']['provider']));
+	}//end testClientServiceLevelsDelegatesToTheService()
+
+	/**
 	 * Scenario: Unknown audience yields null (fail-closed).
 	 *
 	 * @return void
@@ -472,7 +501,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/(accept|sign|decline|document)|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);
@@ -1562,4 +1591,21 @@ final class PortalContributionProviderTest extends TestCase {
 			$last
 		);
 	}//end testAnOrganisationTicketCarriesItsConversation()
+
+	/**
+	 * Every ticket status the client can read in Dutch has its English words.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ticket-timeline-english/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testEveryTicketStatusHasEnglishWords(): void {
+		$english = PortalContributionProvider::STATUS_LABELS_IN['en'];
+		$this->assertSame(expected: array_keys(PortalContributionProvider::STATUS_LABELS), actual: array_keys($english));
+		$this->assertSame(expected: 'In progress', actual: $english['in_progress']);
+		$this->assertSame(expected: 'Waiting for you', actual: $english['awaiting_customer']);
+		foreach ($english as $status => $words) {
+			$this->assertNotSame(expected: PortalContributionProvider::STATUS_LABELS[$status], actual: $words, message: $status.' reads Dutch in English');
+		}
+	}//end testEveryTicketStatusHasEnglishWords()
 }//end class

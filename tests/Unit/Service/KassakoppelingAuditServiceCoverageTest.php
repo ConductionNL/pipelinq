@@ -37,6 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Coverage tests for KassakoppelingAuditService.
@@ -250,9 +251,8 @@ class KassakoppelingAuditServiceCoverageTest extends TestCase {
 	 * @param string $to The to date.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badRangeProvider
 	 */
+	#[DataProvider('badRangeProvider')]
 	public function testExportRejectsBadRange(string $from, string $to): void {
 		$service = $this->service();
 		$this->objects->expects($this->never())->method('findAll');

@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The refusals of the mail add-in (which one wins, and what it says), and the
@@ -139,12 +140,12 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusals
 	 *
 	 * @param callable(OpenMailService): mixed $call      The call to make.
 	 * @param class-string                     $exception The expected exception.
 	 * @param string                           $message   The expected message.
 	 */
+	#[DataProvider('refusals')]
 	public function testEachRefusalSaysWhatIsWrongAndWritesNothing(callable $call, string $exception, string $message): void {
 		$service        = $this->service();
 		$this->readable = ['contact/'.self::ANNA => ['name' => 'Anna']];

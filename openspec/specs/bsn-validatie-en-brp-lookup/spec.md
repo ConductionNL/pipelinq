@@ -296,6 +296,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 **Files**: `lib/Job/BrpRetentionJob.php`, admin settings
 
 #### Scenario: Configureerbare retentie per organisatie (REQ-BSN-008-01)
+@e2e exclude covered by BrpRequestClosedListenerTest (closing a ticket queues it; the deferred work sets retentionTo to the days set on the admin page (`brp.retention_days`, default 7) after the closing), BrpRequestClosureRetentionTest (the ticket's lookups lead to its persons), BrpClosureRetentionTest (the date rule) and BrpRetentionJobTest::testDeletesOnlyExpiredPersons and testResetsTheLinkedContact (the daily job deletes the expired person, sets verifiedBSN false and keeps brpPersonId) (phpunit); BsnAuditServiceCoverageTest::testRecordLookupPersistsRecordAndReturnsUuid shows the audit record keeps only the BSN hash. A browser cannot wait the days out.
 
 - GIVEN organisatie heeft retentie ingesteld op 7 dagen na afhandeling verzoek
 - WHEN een verzoek wordt gesloten
@@ -320,6 +321,15 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - THEN wordt Contact gemarkeerd met overledenOp: {datum}
 - AND lopende geautomatiseerde communicaties naar dit Contact worden gestopt
 - AND na 1 jaar (gemeente-instelbaar) wordt volledige persoonsdossier verwijderd (niet alleen BrpPersoon, ook Contact-gerelateerde data)
+
+#### Scenario: Heropenen stopt de retentieklok (REQ-BSN-008-04)
+@e2e exclude covered by BrpRequestClosedListenerTest (a ticket leaving a closed status queues a reopen; the deferred reopen saves its persons without `retentionTo`; closing again sets a fresh date from the new closing moment) (phpunit); a background job with no screen of its own.
+
+- GIVEN een gesloten verzoek waarvan de BrpPersoon een retentiedatum heeft, geteld vanaf het sluiten
+- WHEN het verzoek wordt heropend (verlaat resolved, completed, closed of handled)
+- THEN wordt `retentionTo` van de personen van zijn lookups gewist, zodat BrpRetentionJob ze niet verwijdert zolang het verzoek open is
+- AND sluiten van het verzoek opnieuw start de retentieperiode vanaf het nieuwe sluitmoment
+- AND een heropend verzoek haalt zijn gegevens bij de volgende lezing opnieuw bij de BRP, omdat een persoon zonder retentiedatum als verlopen telt in de cache
 
 ### Requirement: BSN-veld nooit in plain-text in logs of URLs (REQ-BSN-009)
 
