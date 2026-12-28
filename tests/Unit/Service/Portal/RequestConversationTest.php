@@ -147,6 +147,36 @@ class RequestConversationTest extends TestCase {
 	}//end testTheConversationNamesTheReporterOrganisationAndTheHandler()
 
 	/**
+	 * Answers carry the handler's full name from the latest assignment, and
+	 * fall back to the first name when that assignment is someone else.
+	 *
+	 * @return void
+	 */
+	public function testTheConversationNamesTheHandlerInFull(): void {
+		$request = [
+			'ticketType'    => 'request',
+			'client'        => 'org-1',
+			'handlerName'   => 'Jules',
+			'assignments'   => [
+				['name' => 'Noor de Vries', 'at' => '2026-12-09T10:00:00+00:00'],
+				['name' => 'Jules Bakker', 'at' => '2026-12-09T11:00:00+00:00'],
+			],
+			'portalAnswers' => [['message' => 'Ik zie het ook.', 'createdAt' => '2026-12-09T12:05:00+00:00']],
+		];
+
+		$messages = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
+		$this->assertSame(expected: 'Jules Bakker', actual: $messages[0]['senderName']);
+
+		$request['assignments'][] = ['name' => 'Noor de Vries', 'at' => '2026-12-09T13:00:00+00:00'];
+		$stale = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
+		$this->assertSame(expected: 'Jules', actual: $stale[0]['senderName'], message: 'an assignment that is not the current handler is not used');
+
+		$request['portalSender'] = 'Conduction support';
+		$chosen = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
+		$this->assertSame(expected: 'Conduction support', actual: $chosen[0]['senderName'], message: 'a chosen portal sender still wins');
+	}//end testTheConversationNamesTheHandlerInFull()
+
+	/**
 	 * The latest answer is not repeated when a dated answer already holds it.
 	 *
 	 * @return void
@@ -215,7 +245,7 @@ class RequestConversationTest extends TestCase {
 				],
 			],
 			rows: []
-		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+		)->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']]);
 
 		$this->assertSame(
 			[
@@ -261,7 +291,7 @@ class RequestConversationTest extends TestCase {
 				],
 			],
 			rows: []
-		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+		)->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']]);
 
 		$this->assertSame(
 			[
@@ -272,6 +302,76 @@ class RequestConversationTest extends TestCase {
 			$timeline
 		);
 	}//end testTheTimelineNamesEachHandlerBetweenTheStatuses()
+
+	/**
+	 * Asked for English, each entry carries its English words beside the Dutch:
+	 * the status from the English labels, the handler as 'Assigned to <name>'.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ticket-timeline-english/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testTheTimelineCarriesItsEnglishWords(): void {
+		$timeline = $this->conversation(
+			request: [
+				'ticketType' => 'request',
+				'client' => 'org-1',
+				'statusChanges' => [
+					['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00'],
+					['status' => 'in_progress', 'at' => '2026-12-09T12:05:00+00:00'],
+					['status' => 'onbekend', 'at' => '2026-12-09T13:00:00+00:00'],
+				],
+				'assignments' => [
+					['name' => 'Sam Pieters', 'at' => '2026-12-09T11:34:00+00:00'],
+				],
+			],
+			rows: []
+		)->timeline(
+			requestId: 'req-1',
+			labels: [
+				'nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling'],
+				'en' => ['new' => 'Received', 'in_progress' => 'In progress'],
+			]
+		);
+
+		$assigned = ['en' => 'Assigned to Sam Pieters'];
+		$this->assertSame(
+			expected: [
+				['id' => 'status-0', 'occurredAt' => '2026-12-09T11:20:00+00:00', 'message' => 'Ontvangen', 'messages' => ['en' => 'Received']],
+				['id' => 'assigned-0', 'occurredAt' => '2026-12-09T11:34:00+00:00', 'message' => 'Toegewezen aan Sam Pieters', 'messages' => $assigned],
+				['id' => 'status-1', 'occurredAt' => '2026-12-09T12:05:00+00:00', 'message' => 'In behandeling', 'messages' => ['en' => 'In progress']],
+				['id' => 'status-2', 'occurredAt' => '2026-12-09T13:00:00+00:00', 'message' => 'onbekend', 'messages' => ['en' => 'onbekend']],
+			],
+			actual: $timeline
+		);
+	}//end testTheTimelineCarriesItsEnglishWords()
+
+	/**
+	 * A language without assignment words gives the handler entry no words in
+	 * it, and without languages the entries read Dutch only, as before.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAskedLanguagesAreWorded(): void {
+		$request = [
+			'ticketType' => 'request',
+			'client' => 'org-1',
+			'statusChanges' => [['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00']],
+			'assignments' => [['name' => 'Sam Pieters', 'at' => '2026-12-09T11:34:00+00:00']],
+		];
+
+		$timeline = $this->conversation(request: $request, rows: [])->timeline(
+			requestId: 'req-1',
+			labels: ['nl' => ['new' => 'Ontvangen'], 'de' => ['new' => 'Eingegangen']]
+		);
+		$this->assertSame(expected: ['de' => 'Eingegangen'], actual: $timeline[0]['messages']);
+		$this->assertArrayNotHasKey(key: 'messages', array: $timeline[1]);
+
+		$dutch = $this->conversation(request: $request, rows: [])->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen']]);
+		$this->assertSame(expected: ['Ontvangen', 'Toegewezen aan Sam Pieters'], actual: array_column($dutch, 'message'));
+		$this->assertArrayNotHasKey(key: 'messages', array: $dutch[0]);
+		$this->assertArrayNotHasKey(key: 'messages', array: $dutch[1]);
+	}//end testOnlyAskedLanguagesAreWorded()
 
 	/**
 	 * The file names reader over a stub of OpenRegister's file service.

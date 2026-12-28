@@ -33,6 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * An unexpected failure is logged with its context and answered with a
@@ -116,9 +117,8 @@ class PosTenderControllerFailureTest extends TestCase {
 	 * @param array<string, string> $context The ids the log entry carries.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider failures
 	 */
+	#[DataProvider('failures')]
 	public function testUnexpectedFailureIsALogged500(string $action, array $args, string $method, string $message, array $context): void {
 		$this->service->method($method)->willThrowException(new RuntimeException('db down'));
 		$this->logger->expects($this->once())->method('error')->with(

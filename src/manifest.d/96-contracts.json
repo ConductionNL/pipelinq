@@ -257,6 +257,13 @@
 								"noticePeriodDays",
 								"cancellationReason",
 								"renewalLeadOutcome",
+								"responseTimeHours",
+								"availability",
+								"paymentTermDays",
+								"pageCount",
+								"signers",
+								"preparedByName",
+								"preparedAt",
 								"notes"
 							],
 							"overrides": {

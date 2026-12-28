@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Pipelinq in Outlook — user guide
+# Pipelinq in Outlook: user guide
 
 With the Pipelinq add-in you see the sender of a mail in Pipelinq while you read
 it in Outlook, add them as a contact, and log the mail as a contact moment. Your

@@ -1,5 +1,24 @@
 {
     "translations": {
+        "The share of time, in percent, the service is promised to be available.": "The share of time, in percent, the service is promised to be available.",
+        "The signer's name.": "The signer's name.",
+        "When the contract was made ready for signing.": "When the contract was made ready for signing.",
+        "When the signer signed. Empty while the state is waiting.": "When the signer signed. Empty while the state is waiting.",
+        "Availability (%)": "Availability (%)",
+        "Everyone who signs the contract, with the state of each signature. The portal lists them under who signs.": "Everyone who signs the contract, with the state of each signature. The portal lists them under who signs.",
+        "Payment term (days)": "Payment term (days)",
+        "Prepared at": "Prepared at",
+        "Prepared by": "Prepared by",
+        "Prepared by (name)": "Prepared by (name)",
+        "Response time (hours)": "Response time (hours)",
+        "Signed": "Signed",
+        "Signed, or still waiting for the signature.": "Signed, or still waiting for the signature.",
+        "Signers": "Signers",
+        "The days within which an invoice is paid.": "The days within which an invoice is paid.",
+        "The display name of the employee who prepared the contract, kept on the contract so the portal can show it without looking up a user.": "The display name of the employee who prepared the contract, kept on the contract so the portal can show it without looking up a user.",
+        "The employee who made the contract ready for signing.": "The employee who made the contract ready for signing.",
+        "The hours within which the supplier first responds to a request under this contract.": "The hours within which the supplier first responds to a request under this contract.",
+        "The number of pages of the contract document.": "The number of pages of the contract document.",
         "%n request": [
             "%n request",
             "%n requests"
@@ -12024,6 +12043,10 @@
         "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "True when the client archived the message in the portal. It then shows under Gearchiveerd only.",
         "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).": "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).",
         "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.",
+        "Declined at": "Declined at",
+        "When the client declined to sign the quote in the portal.": "When the client declined to sign the quote in the portal.",
+        "Reason for declining": "Reason for declining",
+        "Why the client declined to sign the quote, in their own words.": "Why the client declined to sign the quote, in their own words.",
         "Request type": "Request type",
         "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.": "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.",
         "Affected app": "Affected app",
@@ -12055,6 +12078,7 @@
         "The result of the most recent callback attempt, such as niet_bereikbaar.": "The result of the most recent callback attempt, such as niet_bereikbaar.",
         "The citizen hears their callback is scheduled": "The citizen hears their callback is scheduled",
         "The citizen hears we could not reach them": "The citizen hears we could not reach them",
-        "The citizen hears their callback is done": "The citizen hears their callback is done"
+        "The citizen hears their callback is done": "The citizen hears their callback is done",
+        "VOG screening: Wet justitiële gegevens art. 9": "VOG screening: Wet justitiële gegevens art. 9"
     }
 }

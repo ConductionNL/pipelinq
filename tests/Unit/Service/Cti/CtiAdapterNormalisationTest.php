@@ -34,6 +34,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins every field each adapter derives from a webhook payload and every
@@ -186,9 +187,8 @@ class CtiAdapterNormalisationTest extends TestCase {
 	 * @param string $expected The normalised type.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider asteriskEvents
 	 */
+	#[DataProvider('asteriskEvents')]
 	public function testAsteriskEventMap(string $event, string $expected): void {
 		$this->assertSame($expected, $this->asterisk()->handleInboundWebhook(['Event' => $event])->eventType);
 	}//end testAsteriskEventMap()
