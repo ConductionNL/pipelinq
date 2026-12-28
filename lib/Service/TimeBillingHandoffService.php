@@ -63,6 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TimeBillingHandoffServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\App\IAppManager;
@@ -127,6 +128,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 * @param ContainerInterface $container The DI container (OR ObjectService + shillinq seam lookup).
 	 * @param BillingHandoffNotifier $notifier The admin failure notifier.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -135,6 +137,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 		private ContainerInterface $container,
 		private BillingHandoffNotifier $notifier,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -202,7 +205,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 */
 	private function readTimeEntryRows(string $failureMessage): array|null {
 		$objectService = $this->objectService();
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'timeEntry_schema', '');
 		if ($objectService === null || $register === '' || $schema === '') {
 			return null;
@@ -689,7 +692,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 * @return void
 	 */
 	private function persistEntry(array $entry): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'timeEntry_schema', '');
 		$uuid = (string)($entry['id'] ?? '');
 		if ($register === '' || $schema === '' || $uuid === '') {
@@ -723,7 +726,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 */
 	private function fetchClient(string $clientId): ?array {
 		$objectService = $this->objectService();
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($clientId === '' || $objectService === null || $register === '' || $schema === '') {
 			return null;

@@ -12,6 +12,8 @@ card with the channel strip under them, as DqTeamQueue draws its lenses.
 
 #### Scenario: Board PqQueue rows without column heads
 
+@e2e exclude covered by tests/vitest/queueListCardBoard.spec.js 'keeps the lenses above the card as DqTeamQueue does, the channel strip under them' and 'draws rows without column heads' (vitest): the lenses keep their default place above the card, the channel strip is the filter strip on channel, and the table header is hidden; the Dutch lens labels are not asserted here
+
 - **WHEN** an agent opens the queue
 - **THEN** the lenses "Alle · Verzoeken · Klachten · Contactmomenten" sit above the list card, the channel strip under them
 - **AND** the card holds rows without column heads
@@ -34,6 +36,8 @@ offer no search field, no add button and no column filters.
 
 #### Scenario: Board PqQueue pick up in the row
 
+@e2e exclude partly covered by tests/vitest/queueRowsBoard.spec.js 'shows Take it on and View in the row, View as an eye' and 'has no search field, no add button and no column filters' (vitest): two inline row actions with View as an icon-only eye, and search, add button and column filters switched off in the built simple profile; the Dutch button texts are not asserted
+
 - **WHEN** an agent opens the queue
 - **THEN** each row ends in "In behandeling nemen" and an eye named "Bekijken"
 - **AND** the list has no search field and no "Ticket toevoegen"
@@ -44,6 +48,8 @@ In the simple profile the queue SHALL draw no Filter button, and while its ticke
 end in its note alone, without a count and without page links.
 
 #### Scenario: Board PqQueue no Filter and no pager
+
+@e2e exclude partly covered by tests/vitest/queueNoFilterNoPager.spec.js 'has no filter sidebar, so the toolbar draws no Filter button' and 'ends the card in its note while the queue fits on one page' (vitest): the filter sidebar is disabled, the pager is off on one page and the footer note is set; the exact note text is not asserted
 
 - **WHEN** the agent opens Wachtrij with nine waiting tickets
 - **THEN** the lenses have no Filter button beside them

@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Service\CallerObjectReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,6 +33,7 @@ use RuntimeException;
  * Missing configuration answers null, a refused read is logged, every object shape becomes an array.
  *
  * @covers \OCA\Pipelinq\Service\CallerObjectReader
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class CallerObjectReaderTail2Test extends TestCase {
 
@@ -76,7 +78,7 @@ final class CallerObjectReaderTail2Test extends TestCase {
 		$container->method('get')->willReturn($objects);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new CallerObjectReader(container: $container, appConfig: $appConfig, logger: $this->logger);
+		return new CallerObjectReader(container: $container, appConfig: $appConfig, logger: $this->logger, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end reader()
 
 	/**

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Repair\BackfillTaskNames;
 use OCA\Pipelinq\Service\ObjectEventSilence;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TaskNameBackfillService;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -152,6 +153,7 @@ class TaskNameBackfillServiceTest extends TestCase {
 			silence: $silence,
 			groupManager: $groups,
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 

@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Forecast\CategoryOverride;
 use OCA\Pipelinq\Service\Support\FindAllAsArrays;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
  *   scenario to admin-settings, which never grew one
  */
 class ForecastService implements ForecastServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use FindAllAsArrays;
@@ -362,7 +364,7 @@ class ForecastService implements ForecastServiceInterface {
 	 * @return array<int, array<string, mixed>> The matching objects as arrays.
 	 */
 	private function findObjects(string $schemaKey, array $query): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];

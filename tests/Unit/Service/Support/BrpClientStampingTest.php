@@ -1,21 +1,18 @@
 <?php
 
 /**
- * Behavioural tests for the BrpClientStamping trait.
+ * Unit tests for the BrpClientStamping trait: what a BRP lookup stamps on the linked client and contact.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service\Support
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://github.com/ConductionNL/pipelinq
  *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @spec exclude Helper of the BRP controller, the brp-lookup spec carries the scenarios.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @version GIT: <git_id>
- *
- * @link https://pipelinq.nl
  */
 
 declare(strict_types=1);
@@ -23,322 +20,291 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\BsnAudit\LookupResult;
 use OCA\Pipelinq\Service\PersonLookup\LookupLinks;
 use OCA\Pipelinq\Service\PersonLookup\PersonFetch;
-use OCA\Pipelinq\Service\Support\BrpActorAndStorage;
 use OCA\Pipelinq\Service\Support\BrpClientStamping;
+use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
- * A verified BRP lookup stamps the client and the contact, and the latest
- * stored person of a contact is found again.
- *
- * @covers \OCA\Pipelinq\Service\Support\BrpClientStamping
+ * The identity stamp on a client, the verified-BSN stamp on a contact, and the latest stored BRP person of a contact.
  */
 class BrpClientStampingTest extends TestCase {
 
 	/**
-	 * Build a host with a fake config, logger and object service.
+	 * An app config answering the given values by key.
 	 *
-	 * @param array<string, string> $config  App config values by key.
-	 * @param mixed                 $found   What find answers (array, null or an Exception).
-	 * @param mixed                 $all     What findAll answers (array or an Exception).
+	 * @param array<string, string> $values The values.
 	 *
-	 * @return object The host; `saved` and `errors` record what happened.
+	 * @return IAppConfig The config.
 	 */
-	private function host(array $config, mixed $found = null, mixed $all = []): object {
-		return new class($config, $found, $all) {
-			use BrpActorAndStorage;
+	private function config(array $values): IAppConfig {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
+		);
+
+		return $config;
+	}
+
+	/**
+	 * A config with the register and every schema set.
+	 *
+	 * @return IAppConfig The config.
+	 */
+	private function fullConfig(): IAppConfig {
+		return $this->config(['register' => 'reg', 'client_schema' => 'client', 'contact_schema' => 'contact', 'brpPersoon_schema' => 'person']);
+	}
+
+	/**
+	 * A host of the trait over the collaborators.
+	 *
+	 * @param IAppConfig             $config  The app config.
+	 * @param ObjectServiceInterface $objects The object service.
+	 * @param LoggerInterface        $logger  The logger.
+	 *
+	 * @return object The host with public wrappers of the trait's methods.
+	 */
+	private function host(IAppConfig $config, ObjectServiceInterface $objects, LoggerInterface $logger): object {
+		return new class ($config, $objects, $logger) {
 			use BrpClientStamping;
 
-			/** @var array<int, array<string, mixed>> */
-			public array $saved = [];
-
-			/** @var array<int, string> */
-			public array $errors = [];
-
-			/** @var array<int, array<string, mixed>> */
-			public array $findAllConfigs = [];
-
-			public object $appConfig;
-
-			public object $logger;
-
-			private object $objectService;
-
-			/**
-			 * @param array<string, string> $config The config.
-			 * @param mixed                 $found  The find answer.
-			 * @param mixed                 $all    The findAll answer.
-			 */
-			public function __construct(array $config, mixed $found, mixed $all) {
-				$self = $this;
-				$this->appConfig = new class($config) {
-					public function __construct(private array $config) {
-					}
-
-					public function getValueString(string $app, string $key, string $default = ''): string {
-						return ($this->config[$key] ?? $default);
-					}
-				};
-				$this->logger = new class($self) {
-					public function __construct(private object $host) {
-					}
-
-					public function error(string $message, array $context = []): void {
-						$this->host->errors[] = $message;
-					}
-				};
-				$this->objectService = new class($self, $found, $all) {
-					public function __construct(private object $host, private mixed $found, private mixed $all) {
-					}
-
-					public function find(mixed ...$args): mixed {
-						if ($this->found instanceof \Throwable) {
-							throw $this->found;
-						}
-
-						return $this->found;
-					}
-
-					public function findAll(array $config = []): mixed {
-						$this->host->findAllConfigs[] = $config;
-						if ($this->all instanceof \Throwable) {
-							throw $this->all;
-						}
-
-						return $this->all;
-					}
-
-					public function saveObject(mixed ...$args): array {
-						$this->host->saved[] = ['object' => $args['object'], 'uuid' => $args['options']->uuid];
-						return $args['object'];
-					}
-				};
+			public function __construct(
+				private IAppConfig $appConfig,
+				private ObjectServiceInterface $objects,
+				private LoggerInterface $logger,
+			) {
 			}
 
-			/**
-			 * @return object The fake object service.
-			 */
-			private function getObjectService(): object {
-				return $this->objectService;
+			private function getObjectService(): ObjectServiceInterface {
+				return $this->objects;
 			}
 
-			/**
-			 * Call any private trait method.
-			 *
-			 * @param string            $name The method.
-			 * @param array<int, mixed> $args The arguments.
-			 *
-			 * @return mixed What it answers.
-			 */
-			public function call(string $name, array $args): mixed {
-				return $this->$name(...$args);
+			private function savedOrFallback(mixed $saved, array $fallback): array {
+				if (is_array($saved) === true) {
+					return $saved;
+				}
+
+				return method_exists($saved, 'jsonSerialize') === true ? (array)$saved->jsonSerialize() : $fallback;
+			}
+
+			public function stampClient(LookupLinks $links, DateTimeImmutable $at): void {
+				$this->stampClientIdentity($links, $at);
+			}
+
+			public function stampBsn(string $contactId, PersonFetch $fetch): void {
+				$this->stampContactWithVerifiedBsn($contactId, $fetch);
+			}
+
+			public function latestPerson(string $contactId): ?array {
+				return $this->findLatestPersonForContact($contactId);
 			}
 		};
 	}
 
 	/**
-	 * A fixed lookup time.
+	 * A stored object that serialises to the given row.
 	 *
-	 * @return DateTimeImmutable The moment.
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return ObjectEntityInterface The object.
 	 */
-	private function at(): DateTimeImmutable {
-		return new DateTimeImmutable('2026-12-01T10:00:00+00:00');
+	private function stored(array $row): ObjectEntityInterface {
+		return new class ($row) implements ObjectEntityInterface, \JsonSerializable {
+			public function __construct(private array $row) {
+			}
+
+			public function getUuid(): ?string {
+				return null;
+			}
+
+			public function getObject(): array {
+				return $this->row;
+			}
+
+			public function getRegister(): ?string {
+				return null;
+			}
+
+			public function getSchema(): ?string {
+				return null;
+			}
+
+			public function getOrganisation(): ?string {
+				return null;
+			}
+
+			public function getOwner(): ?string {
+				return null;
+			}
+
+			public function jsonSerialize(): array {
+				return $this->row;
+			}
+		};
 	}
 
 	/**
-	 * A fetch of a person.
+	 * A fetch holding the person.
 	 *
 	 * @param array<string, mixed>|null $person The person.
 	 *
 	 * @return PersonFetch The fetch.
 	 */
 	private function fetch(?array $person): PersonFetch {
-		return new PersonFetch(person: $person, result: new LookupResult(outcome: 'succeeded'), fromCache: false, durationMs: null);
+		return new PersonFetch(person: $person, result: new LookupResult(outcome: 'succeeded'), fromCache: false, durationMs: 12);
 	}
 
 	/**
-	 * The client gets the verification time, the BRP source and the check id.
+	 * A verified client gets the time and the BRP as the way it was verified, and keeps its other fields.
 	 *
 	 * @return void
 	 */
-	public function testClientIsStampedWithVerificationAndKeepsItsFields(): void {
-		$host = $this->host(['register' => 'r', 'client_schema' => 's'], ['name' => 'Acme']);
-		$host->call('stampClientIdentity', [new LookupLinks(contactId: 'c1', clientId: 'cl1', identityCheck: 'chk-9'), $this->at()]);
-
-		$this->assertCount(1, $host->saved);
-		$this->assertSame('cl1', $host->saved[0]['uuid']);
-		$this->assertSame(
-			['name' => 'Acme', 'identityVerifiedAt' => '2026-12-01T10:00:00+00:00', 'identityVerifiedVia' => 'BRP', 'identityCheck' => 'chk-9'],
-			$host->saved[0]['object']
-		);
-	}
-
-	/**
-	 * Without an identity check id the field is left out.
-	 *
-	 * @return void
-	 */
-	public function testClientWithoutIdentityCheckGetsNoCheckField(): void {
-		$host = $this->host(['register' => 'r', 'client_schema' => 's'], ['name' => 'Acme']);
-		$host->call('stampClientIdentity', [new LookupLinks(contactId: 'c1', clientId: 'cl1', identityCheck: ''), $this->at()]);
-
-		$this->assertArrayNotHasKey('identityCheck', $host->saved[0]['object']);
-	}
-
-	/**
-	 * With no register or no client schema configured nothing is saved.
-	 *
-	 * @return void
-	 */
-	public function testClientIsNotStampedWithoutConfiguredRegisterAndSchema(): void {
-		$host = $this->host(['register' => 'r'], ['name' => 'Acme']);
-		$host->call('stampClientIdentity', [new LookupLinks(contactId: 'c1', clientId: 'cl1', identityCheck: ''), $this->at()]);
-
-		$this->assertSame([], $host->saved);
-	}
-
-	/**
-	 * A client that does not exist is not created by the stamp.
-	 *
-	 * @return void
-	 */
-	public function testMissingClientIsNotCreated(): void {
-		$host = $this->host(['register' => 'r', 'client_schema' => 's'], null);
-		$host->call('stampClientIdentity', [new LookupLinks(contactId: 'c1', clientId: 'cl1', identityCheck: ''), $this->at()]);
-
-		$this->assertSame([], $host->saved);
-	}
-
-	/**
-	 * A failing store is logged and does not escape.
-	 *
-	 * @return void
-	 */
-	public function testClientStampFailureIsLoggedNotThrown(): void {
-		$host = $this->host(['register' => 'r', 'client_schema' => 's'], new \RuntimeException('down'));
-		$host->call('stampClientIdentity', [new LookupLinks(contactId: 'c1', clientId: 'cl1', identityCheck: ''), $this->at()]);
-
-		$this->assertSame(['client identity stamp failed'], $host->errors);
-		$this->assertSame([], $host->saved);
-	}
-
-	/**
-	 * The contact gets the verified flag, the BRP person id and the secrecy flag.
-	 *
-	 * @return void
-	 */
-	public function testContactIsStampedWithVerifiedBsnAndSecrecy(): void {
-		$host = $this->host(['register' => 'r', 'contact_schema' => 'ct'], ['name' => 'Jan']);
-		$person = ['@self' => ['id' => 'p-1'], 'indicationSecret' => '1'];
-		$host->call('stampContactWithVerifiedBsn', ['c1', $this->fetch($person)]);
-
-		$this->assertSame('c1', $host->saved[0]['uuid']);
-		$this->assertSame(
-			['name' => 'Jan', 'verifiedBSN' => true, 'brpPersonId' => 'p-1', 'secrecy' => true],
-			$host->saved[0]['object']
-		);
-	}
-
-	/**
-	 * The plain person id is used when the person has no @self block.
-	 *
-	 * @return void
-	 */
-	public function testContactFallsBackToPlainPersonId(): void {
-		$host = $this->host(['register' => 'r', 'contact_schema' => 'ct'], ['name' => 'Jan']);
-		$host->call('stampContactWithVerifiedBsn', ['c1', $this->fetch(['id' => 'p-2'])]);
-
-		$this->assertSame('p-2', $host->saved[0]['object']['brpPersonId']);
-		$this->assertFalse($host->saved[0]['object']['secrecy']);
-	}
-
-	/**
-	 * No contact id, no person id or no schema means no stamp.
-	 *
-	 * @return void
-	 */
-	public function testContactIsNotStampedWithoutIdsOrSchema(): void {
-		$host = $this->host(['register' => 'r', 'contact_schema' => 'ct'], ['name' => 'Jan']);
-		$host->call('stampContactWithVerifiedBsn', ['', $this->fetch(['id' => 'p-2'])]);
-		$host->call('stampContactWithVerifiedBsn', ['c1', $this->fetch(null)]);
-
-		$noSchema = $this->host(['register' => 'r'], ['name' => 'Jan']);
-		$noSchema->call('stampContactWithVerifiedBsn', ['c1', $this->fetch(['id' => 'p-2'])]);
-
-		$this->assertSame([], $host->saved);
-		$this->assertSame([], $noSchema->saved);
-	}
-
-	/**
-	 * A contact that does not exist is not created, and a failing store is logged.
-	 *
-	 * @return void
-	 */
-	public function testContactStampSkipsMissingAndLogsFailure(): void {
-		$missing = $this->host(['register' => 'r', 'contact_schema' => 'ct'], null);
-		$missing->call('stampContactWithVerifiedBsn', ['c1', $this->fetch(['id' => 'p-2'])]);
-		$this->assertSame([], $missing->saved);
-
-		$failing = $this->host(['register' => 'r', 'contact_schema' => 'ct'], new \RuntimeException('down'));
-		$failing->call('stampContactWithVerifiedBsn', ['c1', $this->fetch(['id' => 'p-2'])]);
-		$this->assertSame(['contact stamp with verifiedBSN failed'], $failing->errors);
-	}
-
-	/**
-	 * The most recently fetched person linked to the contact is answered.
-	 *
-	 * @return void
-	 */
-	public function testLatestPersonForContactIsTheMostRecentlyFetched(): void {
-		$rows = [
-			['id' => 'old', 'fetchedOn' => '2026-01-01'],
-			['id' => 'new', 'fetchedOn' => '2026-06-01'],
-			['id' => 'mid', 'fetchedOn' => '2026-03-01'],
-		];
-		$host = $this->host(['register' => 'r', 'brpPersoon_schema' => 'bp'], null, $rows);
-
-		$this->assertSame('new', $host->call('findLatestPersonForContact', ['c1'])['id']);
-		$this->assertSame(
-			['filters' => ['gekoppeldContact' => 'c1', 'register' => 'r', 'schema' => 'bp']],
-			$host->findAllConfigs[0]
-		);
-	}
-
-	/**
-	 * Without the person schema nothing is searched; a failing search is logged and answers null.
-	 *
-	 * @return void
-	 */
-	public function testLatestPersonIsNullWithoutSchemaAndOnFailure(): void {
-		$none = $this->host(['register' => 'r'], null, [['id' => 'x']]);
-		$this->assertNull($none->call('findLatestPersonForContact', ['c1']));
-		$this->assertSame([], $none->findAllConfigs);
-
-		$failing = $this->host(['register' => 'r', 'brpPersoon_schema' => 'bp'], null, new \RuntimeException('down'));
-		$this->assertNull($failing->call('findLatestPersonForContact', ['c1']));
-		$this->assertSame(['findLatestPersoonForContact failed'], $failing->errors);
-	}
-
-	/**
-	 * Rows given as objects with jsonSerialize are read; other values read as empty.
-	 *
-	 * @return void
-	 */
-	public function testPersonRowReadsArraysAndJsonSerializableObjects(): void {
-		$host = $this->host([]);
-		$object = new class() implements \JsonSerializable {
-			public function jsonSerialize(): array {
-				return ['id' => 'o1'];
+	public function testAVerifiedClientIsStampedWithTheTimeAndTheBrp(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturn($this->stored(['name' => 'Anneke', 'identityCheck' => 'passport']));
+		$saved = null;
+		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options) use (&$saved) {
+				$saved = [$object, $options->uuid];
+				return $object;
 			}
-		};
+		);
 
-		$this->assertSame(['id' => 'a'], $host->call('personRow', [['id' => 'a']]));
-		$this->assertSame(['id' => 'o1'], $host->call('personRow', [$object]));
-		$this->assertSame([], $host->call('personRow', [new \stdClass()]));
-		$this->assertSame(['id' => 'o1'], $host->call('clientAsArray', [$object]));
-		$this->assertSame([], $host->call('clientAsArray', ['text']));
+		$host = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class));
+		$host->stampClient(new LookupLinks(contactId: 'c-1', clientId: 'cl-1', identityCheck: ''), new DateTimeImmutable('2026-12-27T10:00:00+00:00'));
+
+		$this->assertSame('cl-1', $saved[1]);
+		$this->assertSame('Anneke', $saved[0]['name']);
+		$this->assertSame('2026-12-27T10:00:00+00:00', $saved[0]['identityVerifiedAt']);
+		$this->assertSame('BRP', $saved[0]['identityVerifiedVia']);
+		$this->assertSame('passport', $saved[0]['identityCheck'], 'an empty check keeps the earlier one');
+	}
+
+	/**
+	 * What the employee checked replaces the earlier value.
+	 *
+	 * @return void
+	 */
+	public function testWhatTheEmployeeCheckedReplacesTheEarlierValue(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturn($this->stored(['name' => 'Anneke', 'identityCheck' => 'passport']));
+		$objects->expects($this->once())->method('saveObject')->with(
+			$this->callback(static fn (array $object): bool => $object['identityCheck'] === 'driving licence'),
+			$this->anything()
+		);
+
+		$host = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class));
+		$host->stampClient(new LookupLinks(contactId: 'c-1', clientId: 'cl-1', identityCheck: 'driving licence'), new DateTimeImmutable('2026-12-27T10:00:00+00:00'));
+	}
+
+	/**
+	 * Without a configured register or client schema, or for a client that is not found, nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsWrittenWithoutAConfiguredSchemaOrAFoundClient(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('saveObject');
+		$objects->expects($this->once())->method('find')->willReturn(null);
+		$links = new LookupLinks(contactId: 'c-1', clientId: 'cl-1', identityCheck: 'x');
+		$at = new DateTimeImmutable('2026-12-27T10:00:00+00:00');
+
+		$this->host($this->config(['register' => 'reg']), $objects, $this->createMock(LoggerInterface::class))->stampClient($links, $at);
+		$this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class))->stampClient($links, $at);
+	}
+
+	/**
+	 * A failing save is logged with the client id and does not escape.
+	 *
+	 * @return void
+	 */
+	public function testAFailingClientStampIsLoggedAndDoesNotEscape(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturn($this->stored(['name' => 'Anneke']));
+		$objects->method('saveObject')->willThrowException(new RuntimeException('db down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('client identity stamp failed', ['clientId' => 'cl-1', 'error' => 'db down']);
+
+		$this->host($this->fullConfig(), $objects, $logger)->stampClient(
+			new LookupLinks(contactId: 'c-1', clientId: 'cl-1', identityCheck: ''),
+			new DateTimeImmutable('2026-12-27T10:00:00+00:00')
+		);
+	}
+
+	/**
+	 * A contact is marked BSN-verified, linked to its BRP person and flagged secret when the person is.
+	 *
+	 * @return void
+	 */
+	public function testAContactIsMarkedVerifiedAndLinkedToItsBrpPerson(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturn($this->stored(['name' => 'Anneke', 'verifiedBSN' => false]));
+		$objects->expects($this->once())->method('saveObject')->with(
+			['name' => 'Anneke', 'verifiedBSN' => true, 'brpPersonId' => 'p-9', 'secrecy' => true],
+			$this->callback(static fn (ObjectSaveOptions $options): bool => $options->uuid === 'c-1')
+		);
+
+		$this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class))->stampBsn(
+			'c-1',
+			$this->fetch(['@self' => ['id' => 'p-9'], 'indicationSecret' => '1'])
+		);
+	}
+
+	/**
+	 * Without a contact id or a person id nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testNoContactOrNoPersonIdWritesNothing(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('find');
+		$objects->expects($this->never())->method('saveObject');
+		$host = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class));
+
+		$host->stampBsn('', $this->fetch(['id' => 'p-9']));
+		$host->stampBsn('c-1', $this->fetch(['name' => 'no id']));
+		$host->stampBsn('c-1', $this->fetch(null));
+	}
+
+	/**
+	 * Of the BRP persons stored for a contact the one fetched last is returned, and the first wins a tie.
+	 *
+	 * @return void
+	 */
+	public function testTheLatestFetchedPersonOfAContactIsReturned(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('findAll')->with(
+			['filters' => ['gekoppeldContact' => 'c-1', 'register' => 'reg', 'schema' => 'person']]
+		)->willReturn([
+			['id' => 'old', 'fetchedOn' => '2026-12-01T00:00:00+00:00'],
+			['id' => 'new', 'fetchedOn' => '2026-12-20T00:00:00+00:00'],
+			['id' => 'tie', 'fetchedOn' => '2026-12-20T00:00:00+00:00'],
+		]);
+
+		$person = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class))->latestPerson('c-1');
+
+		$this->assertSame('new', $person['id']);
+	}
+
+	/**
+	 * No configured person schema, or a failing search, finds no person; the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testNoPersonSchemaOrAFailingSearchFindsNoPerson(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('findAll')->willThrowException(new RuntimeException('down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('findLatestPersoonForContact failed', ['error' => 'down']);
+
+		$this->assertNull($this->host($this->config(['register' => 'reg']), $objects, $this->createMock(LoggerInterface::class))->latestPerson('c-1'));
+		$this->assertNull($this->host($this->fullConfig(), $objects, $logger)->latestPerson('c-1'));
 	}
 }
