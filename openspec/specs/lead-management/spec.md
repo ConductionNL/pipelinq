@@ -182,6 +182,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - THEN the system MUST reject the request with validation error "Probability must be between 0 and 100"
 
 #### Scenario 10: Warn on past expected close date
+@e2e exclude not covered, and not built: LeadForm.vue shows no warning for an expectedCloseDate in the past (the SHOULD line has no code and no test), and nothing in the form or the lead schema validates the date, so saving is allowed (the MUST line holds) but no test asserts it; the list only flags an open lead past its date with the lead-overdue row (tests/vitest/leadListOverdueRow.spec.js)
 
 - GIVEN a user creating a new lead
 - WHEN they set expectedCloseDate to "2025-01-15" (a date in the past)
