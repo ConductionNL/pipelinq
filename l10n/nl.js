@@ -6786,6 +6786,7 @@ OC.L10N.register(
         "Organization": "Organisatie",
         "Original qty": "Origineel aantal",
         "Original receipt is required": "Originele kassabon is verplicht",
+        "Original sale and reason": "Oorspronkelijke verkoop en reden",
         "Original transaction": "Oorspronkelijke transactie",
         "Originele kassabon is verplicht": "Originele kassabon is verplicht",
         "Other": "Overig",

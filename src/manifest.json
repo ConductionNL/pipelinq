@@ -9611,6 +9611,31 @@
 						}
 					},
 					{
+						"id": "pos-refund-context",
+						"type": "object-list",
+						"title": "Original sale and reason",
+						"icon": "Receipt",
+						"content": {
+							"register": "pipelinq",
+							"schema": "posRefund",
+							"filter": { "id": "@objectId" },
+							"columns": [
+								{
+									"key": "originalTransaction",
+									"label": "Original transaction",
+									"widget": "fkResolve",
+									"widgetProps": { "register": "pipelinq", "schema": "posTransaction", "labelField": "reference" }
+								},
+								{
+									"key": "refundReason",
+									"label": "Refund reason",
+									"widget": "fkResolve",
+									"widgetProps": { "register": "pipelinq", "schema": "refundReason", "labelField": "label", "matchField": "slug" }
+								}
+							]
+						}
+					},
+					{
 						"id": "pos-refund-items",
 						"type": "PosRefundItemsWidget",
 						"title": "Returned items",
@@ -9678,10 +9703,18 @@
 						"gridHeight": 3
 					},
 					{
+						"id": "2-4",
+						"widgetId": "pos-refund-context",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
 						"id": "3",
 						"widgetId": "pos-refund-items",
 						"gridX": 0,
-						"gridY": 7,
+						"gridY": 9,
 						"gridWidth": 8,
 						"gridHeight": 5
 					},
@@ -9689,7 +9722,7 @@
 						"id": "4",
 						"widgetId": "pos-refund-related",
 						"gridX": 8,
-						"gridY": 7,
+						"gridY": 9,
 						"gridWidth": 4,
 						"gridHeight": 5
 					},
@@ -9697,7 +9730,7 @@
 						"id": "5",
 						"widgetId": "pos-refund-lines",
 						"gridX": 0,
-						"gridY": 12,
+						"gridY": 14,
 						"gridWidth": 12,
 						"gridHeight": 4
 					}
