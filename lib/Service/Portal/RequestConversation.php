@@ -68,6 +68,13 @@ class RequestConversation {
 	public const ASSIGNED = 'Toegewezen aan %s';
 
 	/**
+	 * The assignment words in each other language the portal can read, keyed by language.
+	 *
+	 * @var array<string, string>
+	 */
+	public const ASSIGNED_IN = ['en' => 'Assigned to %s'];
+
+	/**
 	 * The timeline entry id prefix per history field: a status or an assignment.
 	 *
 	 * @var array<string, string>
@@ -133,13 +140,19 @@ class RequestConversation {
 	 * Read from the ticket's own `statusChanges` (TicketStatusChangesListener),
 	 * which holds a status and a moment only, so nothing about who changed it
 	 * reaches the client, merged with its `assignments`
-	 * (TicketAssignmentsListener), each read as 'Toegewezen aan <name>'. The entries are portaliq's timeline shape, like the
+	 * (TicketAssignmentsListener), each read as 'Toegewezen aan <name>'. The
+	 * entries are portaliq's timeline shape, like the
 	 * question timeline: id, occurredAt, message.
 	 *
-	 * @param string                $requestId The request ticket id, already proven to be the subject's.
-	 * @param array<string, string> $labels    Status value to the words the client reads.
+	 * Each entry also carries `messages`, its words per other language (the
+	 * portal picks the page language's, as it does a block's `labels`), for
+	 * every language in $labels besides Dutch: the status words from that
+	 * language's labels, the assignment from ASSIGNED_IN.
 	 *
-	 * @return array<int, array{id: string, occurredAt: string, message: string}>
+	 * @param string                               $requestId The request ticket id, already proven to be the subject's.
+	 * @param array<string, array<string, string>> $labels    Per language (`nl` is `message`), status value to its words.
+	 *
+	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
@@ -152,14 +165,8 @@ class RequestConversation {
 		}
 
 		$entries = array_merge(
-			array_map(
-				static fn (array $entry): array => array_merge($entry, ['message' => ($labels[$entry['message']] ?? $entry['message'])]),
-				$this->moments(history: $request['statusChanges'], key: 'status')
-			),
-			array_map(
-				static fn (array $entry): array => array_merge($entry, ['message' => sprintf(self::ASSIGNED, $entry['message'])]),
-				$this->moments(history: ($request['assignments'] ?? null), key: 'name')
-			)
+			$this->statusEntries(history: $request['statusChanges'], labels: $labels),
+			$this->assignmentEntries(history: ($request['assignments'] ?? null), languages: array_keys($labels))
 		);
 
 		// Oldest first; entries of one moment keep their order (status before assignment).
@@ -168,6 +175,65 @@ class RequestConversation {
 
 		return $entries;
 	}//end timeline()
+
+	/**
+	 * The status entries, each worded in every language of $labels; a status
+	 * a language has no words for reads as its value.
+	 *
+	 * @param mixed                                $history The stored `statusChanges`.
+	 * @param array<string, array<string, string>> $labels  Per language, status value to its words.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function statusEntries(mixed $history, array $labels): array {
+		return array_map(
+			static fn (array $entry): array => self::worded(
+				entry: $entry,
+				words: array_map(static fn (array $words): string => ($words[$entry['message']] ?? $entry['message']), $labels)
+			),
+			$this->moments(history: $history, key: 'status')
+		);
+	}//end statusEntries()
+
+	/**
+	 * The assignment entries, 'Toegewezen aan <name>' and the same in each
+	 * asked language that has assignment words (ASSIGNED_IN).
+	 *
+	 * @param mixed              $history   The stored `assignments`.
+	 * @param array<int, string> $languages The languages asked.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function assignmentEntries(mixed $history, array $languages): array {
+		$templates = ['nl' => self::ASSIGNED] + array_intersect_key(self::ASSIGNED_IN, array_flip($languages));
+
+		return array_map(
+			static fn (array $entry): array => self::worded(
+				entry: $entry,
+				words: array_map(static fn (string $template): string => sprintf($template, $entry['message']), $templates)
+			),
+			$this->moments(history: $history, key: 'name')
+		);
+	}//end assignmentEntries()
+
+	/**
+	 * One timeline entry with its Dutch words as `message` and the words of
+	 * any other language in `messages`.
+	 *
+	 * @param array{id: string, occurredAt: string, message: string} $entry The entry with what happened as its message.
+	 * @param array<string, string>                                  $words The entry's words per language.
+	 *
+	 * @return array<string, mixed> The worded entry.
+	 */
+	private static function worded(array $entry, array $words): array {
+		$worded = array_merge($entry, ['message' => ($words['nl'] ?? $entry['message'])]);
+		$others = array_diff_key($words, ['nl' => true]);
+		if ($others !== []) {
+			$worded['messages'] = $others;
+		}
+
+		return $worded;
+	}//end worded()
 
 	/**
 	 * Timeline entries from one `{<key>, at}` history on the ticket, with what
