@@ -120,7 +120,7 @@ class BillingBatchPayload {
 		return [
 			'externalId' => (string)($entry['id'] ?? ''),
 			'date' => (string)($entry['date'] ?? ''),
-			'minutes' => (int)round(((float)($entry['hours'] ?? 0)) * 60),
+			'minutes' => (int)round(((float)($entry['hours'] ?? 0)) * 60.0),
 			'description' => (string)($entry['description'] ?? ($entry['title'] ?? '')),
 			'hourlyRate' => null,
 			'rateRef' => null,
