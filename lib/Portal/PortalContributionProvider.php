@@ -993,7 +993,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The rows, one per target kind.
 	 *
-	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
 	 */
 	public function clientServiceLevels(string $clientId): array {
 		return $this->serviceLevels?->forClient(clientId: $clientId) ?? [];
