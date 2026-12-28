@@ -52,7 +52,8 @@ class BrpPersonCacheSchemaTest extends TestCase {
 		$person = $this->person();
 
 		$this->assertSame(expected: 4, actual: $person['properties']['birthCountry']['maxLength']);
-		$this->assertSame(expected: '1.1.0', actual: $person['version']);
+		// The four-digit code shipped in 1.1.0; later schema changes raise the version and keep it.
+		$this->assertTrue(condition: version_compare(version1: $person['version'], version2: '1.1.0', operator: '>='));
 	}//end testTheCountryOfBirthHoldsTheBrpCountryCode()
 
 	/**
