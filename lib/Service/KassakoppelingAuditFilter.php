@@ -141,8 +141,28 @@ final class KassakoppelingAuditFilter {
 			return false;
 		}
 
-		return $criteria['to'] === '' || strcmp($timestamp, $criteria['to']) <= 0;
+		return $this->beforeEnd(timestamp: $timestamp, to: $criteria['to']);
 	}//end matchesWindow()
+
+	/**
+	 * Whether a timestamp is at or before the end of the window; a date-only end covers its whole day.
+	 *
+	 * @param string $timestamp The entry timestamp.
+	 * @param string $to The end filter ('' = none), a date or a full timestamp.
+	 *
+	 * @return bool
+	 */
+	private function beforeEnd(string $timestamp, string $to): bool {
+		if ($to === '') {
+			return true;
+		}
+
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $to) === 1) {
+			return strcmp(substr($timestamp, 0, 10), $to) <= 0;
+		}
+
+		return strcmp($timestamp, $to) <= 0;
+	}//end beforeEnd()
 
 	/**
 	 * Whether an entry matches the verification, export and search filters.

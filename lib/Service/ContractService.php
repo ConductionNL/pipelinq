@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContractServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,6 +49,7 @@ use Throwable;
  * @spec openspec/specs/openregister-integration/spec.md
  */
 class ContractService implements ContractServiceInterface {
+	use ResolvesRegister;
 	/**
 	 * Schema slug whose `x-openregister-lifecycle` declares the contract status graph.
 	 *
@@ -337,7 +339,7 @@ class ContractService implements ContractServiceInterface {
 	 */
 	#[\Override]
 	public function getRegisterAndSchema(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contract_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(

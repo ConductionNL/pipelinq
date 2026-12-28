@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SmsAdapterInterface;
 use OCA\Pipelinq\Service\Provider\InboundWebhookDelivery;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
@@ -95,18 +96,6 @@ class SmsAdapter implements SmsAdapterInterface {
 	private const DEFAULT_MESSAGE_SCHEMA_SLUG = 'channelMessage';
 
 	/**
-	 * Default conversation schema slug.
-	 */
-	private const DEFAULT_CONVERSATION_SCHEMA_SLUG = 'channelConversation';
-
-	/**
-	 * Default contact schema slug (in the pipelinq register; the
-	 * client-management register may also expose it under a
-	 * different namespace).
-	 */
-	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
 	 * Outcome label — sent successfully.
 	 */
 	public const STATUS_SENT = 'sent';
@@ -143,6 +132,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 * @param NotificationService $notificationService Admin notifications.
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhoneNormaliser $phoneNormaliser Normalises an inbound sender to E.164.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -156,6 +146,7 @@ class SmsAdapter implements SmsAdapterInterface {
 		private NotificationService $notificationService,
 		private LoggerInterface $logger,
 		private PhoneNormaliser $phoneNormaliser,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

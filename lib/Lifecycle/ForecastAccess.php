@@ -60,6 +60,7 @@ class ForecastAccess implements ForecastAccessInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-011
 	 */
+	#[\Override]
 	public function actingUserId(): string {
 		return $this->userSession->getUser()?->getUID() ?? '';
 	}//end actingUserId()
@@ -74,6 +75,7 @@ class ForecastAccess implements ForecastAccessInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-011
 	 */
+	#[\Override]
 	public function mayRead(string $uid, ForecastSnapshotQuery $query): bool {
 		$level = $query->level();
 		$ownerId = $query->ownerId();
@@ -95,6 +97,7 @@ class ForecastAccess implements ForecastAccessInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-011
 	 */
+	#[\Override]
 	public function mayOverride(string $uid, string $level): bool {
 		if ($this->accessPolicy->canOverride(userId: $uid, level: $level) === true) {
 			return true;
@@ -115,6 +118,7 @@ class ForecastAccess implements ForecastAccessInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-06
 	 */
+	#[\Override]
 	public function mayDeleteOverride(string $uid, array $override): bool {
 		$level = (string)($override['level'] ?? '');
 		if ($this->accessPolicy->canOverride(userId: $uid, level: $level) === true) {

@@ -23,46 +23,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Controller\\\\BrpController\\:\\:\\$cacheService is never read, only written\\.$#"
-			count: 1
-			path: lib/Controller/BrpController.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Controller\\\\BrpController\\:\\:\\$haalCentraal is never read, only written\\.$#"
-			count: 1
-			path: lib/Controller/BrpController.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$appConfig is never read, only written\\.$#"
-			count: 1
-			path: lib/Listener/TicketFirstResponseListener.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$deferral is never read, only written\\.$#"
-			count: 1
-			path: lib/Listener/TicketFirstResponseListener.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Listener/TicketFirstResponseListener.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketSatisfactionListener\\:\\:\\$deferral is never read, only written\\.$#"
-			count: 1
-			path: lib/Listener/TicketSatisfactionListener.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketSatisfactionListener\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Listener/TicketSatisfactionListener.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SearchConsole\\\\SearchQueryDailyStore\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/SearchConsole/SearchQueryDailyStore.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\BlastSendJob\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/BackgroundJob/BlastSendJob.php
@@ -107,34 +67,16 @@ parameters:
 			count: 2
 			path: lib/Controller/PosBookkeepingConfigController.php
 
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$deferral is never read, only written\\.$#"
-			count: 1
-			path: lib/Listener/TicketFirstResponseListener.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Listener\\\\TicketFirstResponseListener\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Listener/TicketFirstResponseListener.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\CallbackService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/CallbackService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\EmailSyncService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/EmailSyncService.php
-
 		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
 		# (same documented stub mistype as the other settings controllers above).
+
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/ForecastSettingsController.php
 
 		# sla-engine-and-escalation: same AuthorizedAdminSetting app-id-string false positive.
+
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
@@ -142,36 +84,10 @@ parameters:
 
 		# Pre-existing BI-export debt (feat c9713bf0) surfaced by the pre-merge check:strict
 		# gate; untouched by the forecast change. Tracked under issue #496.
-		-
-			message: "#^Comparison operation \"\\>\\=\" between int\\<1, max\\> and 1 is always true\\.$#"
-			count: 1
-			path: lib/Service/Export/CronExpressionHelper.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Export\\\\ExportJobService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Export/ExportJobService.php
-
-		# SMS provider clients: $credentials injected via factory for future wire-up;
-		# current OR-leaf dispatch path handles auth via sourceId (same pattern as
-		# $notificationService, $emailSyncService etc. in the baseline above).
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\CmComSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/CmComSmsClient.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\MessageBirdSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/MessageBirdSmsClient.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\TwilioSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/TwilioSmsClient.php
 
 		# New AuthorizedAdminSetting attribute false positives — same stub mistype as existing
 		# entries (runtime accepts plain string; nextcloud/ocp stub requires class-string).
+
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
@@ -219,6 +135,7 @@ parameters:
 
 		# AppInfo/Application.php: registerEventListener class-string type issue (runtime works;
 		# stub over-constrains the second parameter to IEventListener class-string).
+
 		-
 			message: "#^Parameter \\#2 \\$listener of method OCP\\\\AppFramework\\\\Bootstrap\\\\IRegistrationContext\\:\\:registerEventListener\\(\\) expects class\\-string\\<OCP\\\\EventDispatcher\\\\IEventListener\\<OCP\\\\EventDispatcher\\\\Event\\>\\>,#"
 			count: 1
@@ -226,27 +143,123 @@ parameters:
 
 		# AppInfo/Application.php: OC\App\AppStore\Fetcher\AppFetcher is a server internal
 		# class (not in nextcloud/ocp stubs); used for feature-flags at runtime.
+
 		-
 			message: "#^Class OC\\\\App\\\\AppStore\\\\Fetcher\\\\AppFetcher not found\\.$#"
 			count: 1
 			path: lib/AppInfo/Application.php
 
-		# SetupController: DataResponse generic type mismatch — the OCP stub uses a strict
-		# generic T constraint (DataResponseType) that doesn't match plain arrays. Runtime works.
-		# 6 pre-existing + 3 from the seed-demo-data action (align-claims-and-first-hour)
-		# + 1 from the skip-demo-data action (the optional demo-data step has to be
-		# satisfiable without seeding, or it covers the app with the setup wizard).
 		-
-			message: "#^Parameter \\#1 \\$data of class OCP\\\\AppFramework\\\\Http\\\\DataResponse constructor expects T of OCP\\\\AppFramework\\\\Http\\\\DataResponseType, array<string, .*> given\\.$#"
-			count: 10
-			path: lib/Controller/SetupController.php
-
-		# EmailMatchService: a defensive is_array() on the row returned by
-		# IResult::fetch(). PHPStan calls it redundant only because the narrow
-		# type comes from a PHPDoc ("Because the type is coming from a PHPDoc"),
-		# not from a real signature, so the guard is doing genuine runtime work.
-		# Kept as-is; see https://github.com/ConductionNL/pipelinq/issues/811.
-		-
-			message: "#^Strict comparison using \\=\\=\\= between true and false will always evaluate to false\\.$#"
+			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\WebhookProcessorJob\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
-			path: lib/Service/EmailMatchService.php
+			path: lib/BackgroundJob/WebhookProcessorJob.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\AttributionService\\:\\:DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/AttributionService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\AttributionService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/AttributionService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\BudgetService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/BudgetService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ChannelProviderRepository\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/ChannelProviderRepository.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/ComplianceService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ConsentService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/ConsentService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\CostReconciliationService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/CostReconciliationService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\DeliverabilityCheckService\\:\\:DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/Marketing/DeliverabilityCheckService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\DeliverabilityCheckService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/Marketing/DeliverabilityCheckService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\DeliverabilityCheckService\\:\\:\\$appConfig is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/Marketing/DeliverabilityCheckService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\MailTransportService\\:\\:DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/Marketing/MailTransportService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\MailTransportService\\:\\:DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/Marketing/MailTransportService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/SmsAdapter.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$appConfig is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/SmsAdapter.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\TemplateApprovalSyncService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/TemplateApprovalSyncService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\TrackingLinkService\\:\\:SECRET_CONFIG_KEY is unused\\.$#"
+			count: 1
+			path: lib/Service/TrackingLinkService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\TrackingLinkService\\:\\:DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/TrackingLinkService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\TrackingLinkService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/TrackingLinkService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\TrackingLinkService\\:\\:\\$secureRandom is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/TrackingLinkService.php
+
+		-
+			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\WebhookProcessorService\\:\\:DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\\.$#"
+			count: 1
+			path: lib/Service/WebhookProcessorService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WebhookProcessorService\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/WebhookProcessorService.php
+
+		-
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WhatsAppAdapter\\:\\:\\$container is never read, only written\\.$#"
+			count: 1
+			path: lib/Service/WhatsAppAdapter.php

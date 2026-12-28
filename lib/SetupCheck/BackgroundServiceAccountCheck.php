@@ -88,6 +88,7 @@ class BackgroundServiceAccountCheck extends ServiceAccountCheck {
 	 * @return string The name.
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Pipelinq background service account');
 	}//end getName()
@@ -99,6 +100,7 @@ class BackgroundServiceAccountCheck extends ServiceAccountCheck {
 	 *
 	 * @return string The sentence.
 	 */
+	#[\Override]
 	protected function usableText(string $userId): string {
 		return $this->l10n->t('Incoming calls are logged as %s.', [$userId]);
 	}//end usableText()
@@ -108,6 +110,7 @@ class BackgroundServiceAccountCheck extends ServiceAccountCheck {
 	 *
 	 * @return string The sentence.
 	 */
+	#[\Override]
 	protected function consequenceText(): string {
 		return $this->l10n->t(
 			'Until you choose one in the Pipelinq settings, incoming calls are not logged.'

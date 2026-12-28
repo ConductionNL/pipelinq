@@ -138,6 +138,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -149,6 +150,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Fill in from KvK';
 	}//end getLabel()
@@ -160,6 +162,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Looks each selected organisation up in the KvK by its KvK number and fills its empty place, legal form and industry. '
 			. 'Fields that hold a value are never overwritten.';
@@ -172,6 +175,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -183,6 +187,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [self::GUARD_HOMOGENEITY];
 	}//end getGuards()
@@ -198,6 +203,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 	}//end validateParameters()
 
@@ -212,6 +218,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function apply(BulkStep $step): BulkActionResult {
 		$fill = $this->fillFor(object: $step->object);
 		if ($fill['reason'] !== null) {
@@ -246,6 +253,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function getReversalWindow(): int {
 		return self::REVERSAL_WINDOW;
 	}//end getReversalWindow()
@@ -265,6 +273,7 @@ class FillFromKvkAction implements StepBulkActionInterface, ReversibleBulkAction
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function reversalPlanFor(ObjectEntity $object, array $parameters): array {
 		$patch = $this->fillFor(object: $object)['patch'];
 		$current = $object->getObject();

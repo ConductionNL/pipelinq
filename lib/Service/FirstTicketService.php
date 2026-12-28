@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FirstTicketServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/dashboard/spec.md
  */
 class FirstTicketService implements FirstTicketServiceInterface {
+	use ResolvesRegister;
 	use SerialisedToArray;
 
 	/**
@@ -220,7 +222,7 @@ class FirstTicketService implements FirstTicketServiceInterface {
 			return '';
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			return '';

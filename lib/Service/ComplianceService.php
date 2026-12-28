@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
 use OCA\Pipelinq\Service\Consent\SegmentConsentRun;
 use OCA\Pipelinq\Service\Consent\SendPermitRequest;
@@ -67,6 +68,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Guard-heavy but flat GDPR/CAN-SPAM checks; each operation is independently unit-tested.
  *
  * @spec openspec/specs/marketing-compliance/spec.md#requirement-blast-cannot-send-without-lawful-basis
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
+ *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class ComplianceService implements ComplianceServiceInterface {
 	use ComplianceTemplates;
@@ -89,33 +93,6 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * Default ConsentRecord schema slug — matches the register fragment.
 	 */
 	private const DEFAULT_CONSENT_RECORD_SCHEMA_SLUG = 'consentRecord';
-
-	/**
-	 * Default BlastDelivery schema slug — used by withdrawal to skip
-	 * queued rows. Wired through to BlastService in member 04.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
-
-	/**
-	 * Delivery statuses that should be transitioned to
-	 * "unsubscribed-before-send" on a withdrawal — the queue is still
-	 * upstream of the provider, so the message has not left the system.
-	 *
-	 * @var array<int, string>
-	 */
-	private const QUEUED_DELIVERY_STATUSES = ['queued'];
-
-	/**
-	 * The withdrawal-side delivery status applied by
-	 * `recordConsentWithdrawal()` to queued rows.
-	 */
-	private const STATUS_UNSUBSCRIBED_BEFORE_SEND = 'unsubscribed-before-send';
-
-	/**
-	 * The token every compliant email body must embed (the renderer
-	 * substitutes the unsubscribe URL on send).
-	 */
-	private const UNSUBSCRIBE_TOKEN = '{{'.'unsubscribe_link}}';
 
 	/**
 	 * Lawful-basis values that DO satisfy marketing consent gating.
@@ -178,6 +155,7 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param SegmentSignalService $signals Derived signals, for the dunning state.
 	 * @param IntegriqMarketingConsent $integriq The consent question after the cutover.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/marketing-compliance/spec.md#requirement-blast-cannot-send-without-lawful-basis
 	 */
@@ -188,6 +166,7 @@ class ComplianceService implements ComplianceServiceInterface {
 		private LoggerInterface $logger,
 		private SegmentSignalService $signals,
 		private IntegriqMarketingConsent $integriq,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
