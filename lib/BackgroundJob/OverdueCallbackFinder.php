@@ -81,10 +81,6 @@ class OverdueCallbackFinder {
 			]
 		);
 
-		if (is_array($rows) === false) {
-			return [];
-		}
-
 		$found = [];
 		foreach ($rows as $row) {
 			$task = $this->withRecipients(row: $row);
