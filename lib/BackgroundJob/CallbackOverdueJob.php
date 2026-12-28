@@ -100,17 +100,28 @@ class CallbackOverdueJob extends TimedJob {
 
 		$this->logger->info('CallbackOverdueJob: starting overdue callback check');
 
-		$notified = 0;
-		try {
-			foreach ($this->finder->overdue(register: $register, schema: $schema) as $task) {
-				$notified += $this->remind(task: $task);
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning('CallbackOverdueJob: task query failed', ['exception' => $e]);
-		}
-
+		$notified = $this->remindAll(register: $register, schema: $schema);
 		$this->logger->info('CallbackOverdueJob: completed overdue check cycle', ['notified' => $notified]);
 	}//end run()
+
+	/**
+	 * Remind about every overdue callback; a failed read is logged and counts as none.
+	 *
+	 * @param string $register The register id.
+	 * @param string $schema   The task schema id.
+	 *
+	 * @return int The number of tasks reminded.
+	 */
+	private function remindAll(string $register, string $schema): int {
+		try {
+			$tasks = $this->finder->overdue(register: $register, schema: $schema);
+		} catch (Throwable $e) {
+			$this->logger->warning('CallbackOverdueJob: task query failed', ['exception' => $e]);
+			return 0;
+		}
+
+		return array_sum(array_map(fn (array $task): int => $this->remind(task: $task), $tasks));
+	}//end remindAll()
 
 	/**
 	 * Remind the recipients of one overdue task unless it was reminded within the cooldown.
@@ -125,19 +136,28 @@ class CallbackOverdueJob extends TimedJob {
 			return 0;
 		}
 
-		foreach ($task['recipients'] as $userId) {
-			$this->notificationService->sendNotification(
-				userId: $userId,
-				subject: 'task_expired',
-				parameters: ['title' => (string)($task['subject'] ?? ''), 'deadline' => (string)($task['deadline'] ?? '')],
-				objectType: 'task',
-				objectId: $taskId
-			);
-		}
-
+		array_map(fn (string $userId) => $this->remindUser(task: $task, userId: $userId), $task['recipients']);
 		$this->markNotified(taskId: $taskId);
 		return 1;
 	}//end remind()
+
+	/**
+	 * Send the overdue notice of a task to one user.
+	 *
+	 * @param array<string, mixed> $task   The overdue task.
+	 * @param string               $userId The user to remind.
+	 *
+	 * @return void
+	 */
+	private function remindUser(array $task, string $userId): void {
+		$this->notificationService->sendNotification(
+			userId: $userId,
+			subject: 'task_expired',
+			parameters: ['title' => (string)($task['subject'] ?? ''), 'deadline' => (string)($task['deadline'] ?? '')],
+			objectType: 'task',
+			objectId: (string)$task['id']
+		);
+	}//end remindUser()
 
 	/**
 	 * Check whether a task was already notified within the cooldown period.

@@ -81,15 +81,7 @@ class OverdueCallbackFinder {
 			]
 		);
 
-		$found = [];
-		foreach ($rows as $row) {
-			$task = $this->withRecipients(row: $row);
-			if ($task !== null) {
-				$found[] = $task;
-			}
-		}
-
-		return $found;
+		return array_values(array_filter(array_map(fn (mixed $row): ?array => $this->withRecipients(row: $row), $rows)));
 	}//end overdue()
 
 	/**
