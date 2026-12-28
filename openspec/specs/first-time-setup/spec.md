@@ -245,6 +245,7 @@ pipelinq SHALL declare a `setup` block whose `currency` step is `required: true`
 pipelinq SHALL source the dashboard/report currency from the `currency` app-config value (exposed via initial-state) instead of a hard-coded literal, so commercial `stat`/`chart` widgets format amounts in the chosen currency.
 
 #### Scenario: Dashboard formats amounts in the chosen currency
+@e2e exclude covered by tests/vitest/dashboardCurrencyFromConfig.spec.js (vitest, over the manifest the dashboards render from) and tests/vitest/reportingCurrency.spec.js: the setup step stores the `currency` app config, every amount on the commercial and operational dashboards is formatted with `@config.currency` and none with a literal code, and the formatters follow that setting; a literal currency on a dashboard, or another config key in setup, fails the first.
 
 - **GIVEN** an admin set `currency` to a non-EUR value
 - **WHEN** the commercial dashboard renders revenue/forecast widgets
@@ -270,3 +271,27 @@ The system SHALL open the setup wizard when an administrator opens pipelinq whil
 - GIVEN a fresh install where setup was never completed or dismissed
 - WHEN an administrator opens pipelinq
 - THEN the setup wizard opens at its first step without being asked for
+
+### Requirement: The wizard offers the example sets the app ships
+
+The setup status SHALL list every OpenRegister example set the app ships in
+`lib/Settings/example-sets` as a dataset choice, after "None" and the app's own
+seed. Loading one SHALL install it through OpenRegister's example-set
+service (`ExampleSetAdminServiceInterface`, the code path of its admin HTTP path
+and its occ command), one install at a time. The pick SHALL be recorded only after the set
+loaded. A refused set SHALL write nothing and the response SHALL say why.
+Passwords of accounts the set made SHALL be returned once and stored nowhere.
+A fresh install SHALL load nothing.
+
+#### Scenario: An admin loads the kvk example set
+
+- **GIVEN** OpenRegister with example-set support is installed
+- **WHEN** the admin clicks Load on the card "Example set: Kvk"
+- **THEN** the set is installed through OpenRegister
+- **AND** the step reports done with `kvk` as the dataset
+
+#### Scenario: A set with an invalid value
+
+- **GIVEN** a set OpenRegister refuses
+- **WHEN** the admin loads it
+- **THEN** nothing is written, the pick is not recorded and the message names the refusal
