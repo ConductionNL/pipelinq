@@ -40,6 +40,26 @@ final class PortalRequestSteps {
 	public const ATTACHMENTS = 'attachmentIds';
 
 	/**
+	 * The forward button of the first step, as board conduction/PtTicketNew
+	 * words it. A portal that does not know `nextLabel` keeps its own words.
+	 */
+	public const DETAILS_NEXT_LABEL = 'Verder naar bijlagen';
+
+	/**
+	 * Save and come back ("Bewaar als concept"): portaliq keeps the ticket as
+	 * an OpenRegister draft of the client for this many days. A draft fires
+	 * no ObjectCreatedEvent (OpenRegister decision 227), so it never reaches
+	 * the support queue, its notifications or its response timer until sent.
+	 */
+	public const DRAFT = ['retentionDays' => 30];
+
+	/**
+	 * The words of the save-for-later button, as board conduction/PtTicketNew
+	 * draws it.
+	 */
+	public const DRAFT_LABEL = 'Bewaar als concept';
+
+	/**
 	 * The largest file a client may attach, in megabytes.
 	 */
 	public const MAX_SIZE_MB = 20;
@@ -83,7 +103,12 @@ final class PortalRequestSteps {
 	 */
 	public static function steps(): array {
 		return [
-			['id' => 'details', 'title' => 'Soort en details', 'fields' => self::DETAIL_FIELDS],
+			[
+				'id' => 'details',
+				'title' => 'Soort en details',
+				'nextLabel' => self::DETAILS_NEXT_LABEL,
+				'fields' => self::DETAIL_FIELDS,
+			],
 			['id' => 'attachments', 'title' => 'Bijlagen', 'fields' => [self::ATTACHMENTS]],
 			['id' => 'send', 'title' => 'Verstuur', 'review' => true],
 		];

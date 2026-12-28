@@ -38,6 +38,7 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ContractFiguresService;
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\RecurringRevenueService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -401,6 +402,7 @@ class ContractControllerTest extends TestCase {
 				appConfig: $appConfig,
 				container: $container,
 				logger: $logger,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
 				groupManager: $this->groupManager,
@@ -413,7 +415,7 @@ class ContractControllerTest extends TestCase {
 			container: $container,
 			logger: $logger,
 			figuresService: new ContractFiguresService(
-				revenueService: new RecurringRevenueService(appConfig: $appConfig, container: $container, logger: $logger),
+				revenueService: new RecurringRevenueService(appConfig: $appConfig, container: $container, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 			),
 		);
 	}//end buildController()

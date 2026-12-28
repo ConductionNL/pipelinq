@@ -16,6 +16,7 @@ When decidiq is installed, the ticket page SHALL have a tab Decisions beside Ove
 - AND the tab lists it
 
 #### Scenario: The tab explains the two routes
+@e2e exclude covered by tests/vitest/ticketDecisionsTab.spec.js "gives the leaf the ticket's words for its empty state (board PqTicketDecisions)" (vitest): the ticket's decisions leaf is handed the exact sentence about the two routes, 'No decision linked' and 'Create a proposal for this ticket', each with its Dutch line; the tab itself repeats no second line. Drawing the empty line is decidiq's leaf and is not asserted here.
 - GIVEN a ticket with no decision and no linked case
 - WHEN the Decisions tab opens
 - THEN it reads "A decision can be prepared straight from this ticket as a proposal in decidiq, or the request becomes a case in dossiq first. Either way the decision shows here."

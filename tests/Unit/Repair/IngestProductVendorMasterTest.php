@@ -250,6 +250,9 @@ class IngestProductVendorMasterTest extends TestCase {
 	 * A new product is created and returned in the product FK map.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/product-vendor-master/spec.md#scenario-unmatched-product-is-created
+	 * @spec openspec/specs/product-vendor-master/spec.md#scenario-productid-equals-the-object-uuid-by-default
 	 */
 	public function testIngestCreatesProductAndReturnsFkMap(): void {
 		$os = new FakeIngestObjectService();
@@ -278,6 +281,8 @@ class IngestProductVendorMasterTest extends TestCase {
 	 * Re-ingesting the same export does not create a duplicate product.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/product-vendor-master/spec.md#scenario-unmatched-product-is-created
 	 */
 	public function testIngestIsIdempotentForProducts(): void {
 		$os = new FakeIngestObjectService();
@@ -301,6 +306,8 @@ class IngestProductVendorMasterTest extends TestCase {
 	 * empty supply-master field is filled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/product-vendor-master/spec.md#scenario-existing-product-is-enriched-pricing-untouched
 	 */
 	public function testIngestFillsEmptyFieldsWithoutOverwritingPricing(): void {
 		$os = new FakeIngestObjectService();
@@ -334,6 +341,8 @@ class IngestProductVendorMasterTest extends TestCase {
 	 * the financial AP fields are not stored on the supplier commercial profile.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/product-vendor-master/spec.md#scenario-vendor-maps-onto-an-nc-contact-and-a-supplier-profile
 	 */
 	public function testIngestCreatesSupplierAndKeepsFinancialFieldsOff(): void {
 		$os = new FakeIngestObjectService();

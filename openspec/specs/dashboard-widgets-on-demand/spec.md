@@ -33,12 +33,14 @@ pipelinq's translation catalogue. The catalogue in the page's language SHALL
 load once, before the first pipelinq widget the Dashboard draws is mounted.
 
 #### Scenario: No pipelinq widget on the layout loads no translations
+@e2e exclude covered by tests/vitest/dashboardWidgetEntries.spec.js ("asks no catalogue until a widget is drawn, then once, before it mounts" and "imports nothing heavy itself, so a Dashboard that does not show the widget loads none of it", vitest): no catalogue is requested until a pipelinq widget is drawn. That a real Dashboard page never requests nl.js for a layout without such a widget is not asserted in a browser
 
 - **GIVEN** a Dutch user whose Dashboard layout holds no pipelinq widget
 - **WHEN** the Dashboard loads
 - **THEN** `apps/pipelinq/l10n/nl.js` is not requested
 
 #### Scenario: A pipelinq widget on the layout loads its translations once
+@e2e exclude covered by tests/vitest/dashboardWidgetEntries.spec.js ("asks no catalogue until a widget is drawn, then once, before it mounts", "reads the catalogue next to the entry, in the page language, with its cache key" and "asks no catalogue the page already holds", vitest): the catalogue of the page language is requested once, before the widget mounts. That the widget then shows its Dutch texts is not asserted by a test of its own
 
 - **GIVEN** a Dutch user whose Dashboard layout holds the my leads widget
 - **WHEN** the Dashboard draws it
