@@ -17,6 +17,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Which events the provider parses, in which language, and what it sets on them.
@@ -83,9 +84,7 @@ class ProviderBehaviourTest extends TestCase {
 		return array_combine($subjects, array_map(static fn (string $s): array => [$s], $subjects));
 	}
 
-	/**
-	 * @dataProvider handledSubjects
-	 */
+	#[DataProvider('handledSubjects')]
 	public function testAHandledSubjectIsTranslatedInTheReadersLanguageAndGetsTheIcon(string $subject): void {
 		$l10n    = $this->createMock(originalClassName: IL10N::class);
 		$factory = $this->createMock(originalClassName: IFactory::class);

@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
  * The scheduled runs of the two POS bookkeeping jobs.
@@ -49,6 +50,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\BackgroundJob\PosBookkeepingTimedJob
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class PosJobRunTest extends TestCase {
 
@@ -141,7 +143,8 @@ final class PosJobRunTest extends TestCase {
 			$appConfig,
 			$this->service,
 			$objectService,
-			$logger
+			$logger,
+			new RegisterResolverService($appConfig)
 		);
 	}//end job()
 
