@@ -267,7 +267,7 @@ class BookkeepingSignals {
 			return 0;
 		}
 
-		return (int)floor(($days / self::MONTH));
+		return (int)floor(((float)$days / self::MONTH));
 	}//end monthsSince()
 
 	/**

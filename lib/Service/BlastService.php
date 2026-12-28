@@ -95,11 +95,6 @@ class BlastService implements BlastServiceInterface {
 	 */
 	private const DEFAULT_BLAST_SCHEMA_SLUG = 'blast';
 
-	/**
-	 * Default BlastDelivery schema slug used when no
-	 * `blastDelivery_schema` app config value is set.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Default CampaignTemplate schema slug used when no

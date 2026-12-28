@@ -395,7 +395,7 @@ class CashShiftService implements CashShiftServiceInterface {
 		$tolerance = self::DEFAULT_TOLERANCE_PCT;
 		$result    = ['diffPercentage' => null, 'tolerancePercentage' => $tolerance, 'withinTolerance' => false];
 		if ($expected !== 0.0) {
-			$result['diffPercentage'] = round((($diff / $expected) * 100), 2);
+			$result['diffPercentage'] = round((($diff / $expected) * 100.0), 2);
 			$result['withinTolerance'] = (abs($result['diffPercentage']) <= $tolerance);
 		}
 
