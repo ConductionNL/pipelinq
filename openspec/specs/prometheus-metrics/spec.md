@@ -158,8 +158,7 @@ The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipe
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 200 with `{"status": "ok", "version": "1.2.0", "checks": {"database": "ok", "filesystem": "ok"}}`
 
-@e2e exclude covered by HealthControllerTest::testReportsTheEngineResult (phpunit): a healthy engine result answers HTTP 200 with status ok, the app, its version and every check as the engine reported it
-@e2e exclude covered by tests/Unit/Controller/HealthControllerTest.php::testReportsTheEngineResult (phpunit): a healthy engine result answers HTTP 200 with its status and checks; the manifest names the database and filesystem checks (ObservabilityManifestTest::testHealthChecksTheDatabaseAndTheFilesystemAsDegraded)
+@e2e exclude covered by tests/Unit/Controller/HealthControllerTest.php::testReportsTheEngineResult (phpunit): a healthy engine result answers HTTP 200 with status ok, the app, its version and every check as the engine reported it; the manifest names the database and filesystem checks (ObservabilityManifestTest::testHealthChecksTheDatabaseAndTheFilesystemAsDegraded)
 
 #### Scenario: Database failure produces error status
 - **GIVEN** the database connection has been lost
@@ -167,16 +166,14 @@ The system MUST expose a JSON health check endpoint at `GET /index.php/apps/pipe
 - **THEN** HTTP 503 with `{"status": "error", "checks": {"database": "failed: Connection refused", "filesystem": "ok"}}`
 - **AND** `pipelinq_up` gauge MUST be set to 0 on the next metrics scrape
 
-@e2e exclude covered by HealthControllerTest::testADatabaseFailureIsAnError (phpunit): an error result answers HTTP 503 with status error and the database check reading the failure reason; the pipelinq_up gauge is the engine's and is not part of this test
-@e2e exclude covered by tests/Unit/Controller/HealthControllerTest.php::testAFailingCheckWithCors (phpunit): a failing check keeps the engine's HTTP 503 and status; the failed-text wording is the executor's, and `pipelinq_up` is not declared in the manifest
+@e2e exclude covered by tests/Unit/Controller/HealthControllerTest.php::testADatabaseFailureIsAnError and ::testAFailingCheckWithCors (phpunit): an error result answers HTTP 503 with status error and the database check reading the failure reason, also with CORS headers; the failed-text wording is the executor's, and the `pipelinq_up` gauge is the engine's, not declared in the manifest
 
 #### Scenario: Filesystem failure produces degraded status
 - **GIVEN** the temp directory is not writable but the database is healthy
 - **WHEN** `GET /api/health` is requested
 - **THEN** HTTP 200 with `{"status": "degraded", "checks": {"database": "ok", "filesystem": "failed: cannot write to temp directory"}}`
 
-@e2e exclude covered by HealthControllerTest::testAFilesystemFailureIsDegradedButStillAnswers (phpunit): a degraded result answers HTTP 200 with status degraded and the filesystem check reading the failure reason
-@e2e exclude covered by ObservabilityManifestTest::testHealthChecksTheDatabaseAndTheFilesystemAsDegraded (phpunit): the filesystem check is declared with severity degraded, so its failure degrades and never errors; the executor that reads the severity is OpenRegister's
+@e2e exclude covered by tests/Unit/Controller/HealthControllerTest.php::testAFilesystemFailureIsDegradedButStillAnswers and ObservabilityManifestTest::testHealthChecksTheDatabaseAndTheFilesystemAsDegraded (phpunit): a degraded result answers HTTP 200 with status degraded and the filesystem check reading the failure reason, and the manifest declares the filesystem check with severity degraded, so its failure never errors; the executor that reads the severity is OpenRegister's
 
 #### Scenario: Health check is usable by container orchestrators
 - **GIVEN** a Kubernetes or Docker deployment with liveness probes configured
