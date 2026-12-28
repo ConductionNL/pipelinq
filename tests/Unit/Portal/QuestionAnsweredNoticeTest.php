@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Portal;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Listener\QuestionAnsweredListener;
 use OCA\Pipelinq\Portal\PortalContributionProvider;
-use OCA\Pipelinq\Service\Portal\QuestionAnsweredNotice;
+use OCA\Pipelinq\Portal\QuestionAnsweredNotice;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -45,7 +45,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
- * @covers \OCA\Pipelinq\Service\Portal\QuestionAnsweredNotice
+ * @covers \OCA\Pipelinq\Portal\QuestionAnsweredNotice
  * @covers \OCA\Pipelinq\Listener\QuestionAnsweredListener
  */
 class QuestionAnsweredNoticeTest extends TestCase {

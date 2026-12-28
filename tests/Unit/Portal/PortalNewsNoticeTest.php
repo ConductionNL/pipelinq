@@ -11,14 +11,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Portal;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Command\PortalNewsCommand;
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
-use OCA\Pipelinq\Service\Portal\PortalNewsNotice;
+use OCA\Pipelinq\Portal\PortalNewsNotice;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
