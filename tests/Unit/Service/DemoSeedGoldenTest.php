@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactVcardService;
 use OCA\Pipelinq\Service\Demo\DemoMarketingSeeder;
 use OCA\Pipelinq\Service\Demo\DemoSeedContext;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
 use OCA\Pipelinq\Service\DemoSeedService;
@@ -49,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Pipelinq\Service\DemoSeedService
  * @covers \OCA\Pipelinq\Service\Demo\DemoSeedContext
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  * @covers \OCA\Pipelinq\Service\Demo\DemoSeedWriter
  * @covers \OCA\Pipelinq\Service\Demo\DemoSeedTarget
  * @uses   \OCA\Pipelinq\Service\Demo\DemoSeedValues
@@ -336,7 +338,7 @@ class DemoSeedGoldenTest extends TestCase {
 	 */
 	private function makeService(array $c): DemoSeedService {
 		return new DemoSeedService(
-			context: new DemoSeedContext(appConfig: $c['appConfig'], container: $c['container'], ticketService: $c['tickets'], logger: $c['logger']),
+			context: new DemoSeedContext(appConfig: $c['appConfig'], container: $c['container'], ticketService: $c['tickets'], logger: $c['logger'], registerResolver: new RegisterResolverService(appConfig: $c['appConfig'])),
 			writer: new DemoSeedWriter(ticketService: $c['tickets'], contactVcardService: $c['contacts']),
 			marketingSeeder: $c['marketing'],
 			values: $c['values'],

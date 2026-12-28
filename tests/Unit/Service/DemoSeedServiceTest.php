@@ -38,6 +38,7 @@ use OCA\Pipelinq\Service\Demo\DemoJourneySeeder;
 use OCA\Pipelinq\Service\Demo\DemoMarketingSeeder;
 use OCA\Pipelinq\Service\Demo\DemoSearchSeeder;
 use OCA\Pipelinq\Service\Demo\DemoSeedContext;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
 use OCA\Pipelinq\Service\Demo\DemoSocialSeeder;
@@ -223,7 +224,7 @@ class DemoSeedServiceTest extends TestCase {
 		$values = new DemoSeedValues();
 
 		return new DemoSeedService(
-			context: new DemoSeedContext(appConfig: $this->appConfig, container: $container, ticketService: $this->ticketService, logger: $logger),
+			context: new DemoSeedContext(appConfig: $this->appConfig, container: $container, ticketService: $this->ticketService, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $this->appConfig)),
 			writer: new DemoSeedWriter(ticketService: $this->ticketService, contactVcardService: $contactVcardService),
 			marketingSeeder: new DemoMarketingSeeder(
 				journeySeeder: new DemoJourneySeeder(
