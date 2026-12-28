@@ -161,9 +161,6 @@ export const portalApi = {
 		}),
 	logout: () => post('/auth/logout'),
 	extendSession: () => post('/auth/extend-session'),
-	passwordResetRequest: (email) => post('/auth/password-reset-request', { email }),
-	passwordReset: (token, password) =>
-		post('/auth/password-reset', { token, password }),
 	mfaEnroll: () => post('/auth/mfa-enroll'),
 	mfaVerify: (code) => post('/auth/mfa-verify', { code }),
 	profile: () => get('/accounts/profile'),

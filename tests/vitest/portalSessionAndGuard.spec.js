@@ -22,7 +22,6 @@ for (const view of [
 	'../../src/portal/views/PortalDelegations.vue',
 	'../../src/portal/views/PortalExport.vue',
 	'../../src/portal/views/PortalLogin.vue',
-	'../../src/portal/views/PortalPasswordReset.vue',
 	'../../src/portal/views/PortalProfile.vue',
 	'../../src/portal/views/PortalRequests.vue',
 	'../../src/portal/views/PortalWidget.vue',

@@ -24,8 +24,6 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path
 
 const portalApi = vi.hoisted(() => ({
 	login: vi.fn(),
-	passwordResetRequest: vi.fn(),
-	passwordReset: vi.fn(),
 	requestExport: vi.fn(),
 	requestClose: vi.fn(),
 	delegations: vi.fn(),
@@ -42,8 +40,6 @@ vi.mock('../../src/portal/views/PortalDashboard.vue', () => ({
 
 const { default: PortalLogin } =
 	await import('../../src/portal/views/PortalLogin.vue')
-const { default: PortalPasswordReset } =
-	await import('../../src/portal/views/PortalPasswordReset.vue')
 const { default: PortalExport } =
 	await import('../../src/portal/views/PortalExport.vue')
 const { default: PortalDelegations } =
@@ -161,63 +157,6 @@ describe('PortalLogin', () => {
 		await vm.onSubmit()
 		expect(vm.error).toBe('Email or password is incorrect.')
 		expect(vm.loading).toBe(false)
-	})
-})
-
-describe('PortalPasswordReset', () => {
-	afterEach(() => {
-		vi.useRealTimers()
-		window.history.replaceState({}, '', '/')
-	})
-
-	it('reads the reset token from the link', () => {
-		window.history.replaceState({}, '', '/?token=reset-1')
-		expect(context(PortalPasswordReset).token).toBe('reset-1')
-		window.history.replaceState({}, '', '/')
-		expect(context(PortalPasswordReset).token).toBe('')
-	})
-
-	it('a reset request never says whether the address exists', async () => {
-		portalApi.passwordResetRequest.mockResolvedValue({})
-		const vm = context(PortalPasswordReset)
-		vm.email = 'a@b.nl'
-		await vm.requestReset()
-		expect(portalApi.passwordResetRequest).toHaveBeenCalledWith('a@b.nl')
-		expect(vm.message).toBe(
-			'If that email address exists, a reset link has been sent.',
-		)
-
-		portalApi.passwordResetRequest.mockRejectedValue(
-			new Error('Too many requests.'),
-		)
-		await vm.requestReset()
-		expect(vm.message).toBe('')
-		expect(vm.error).toBe('Too many requests.')
-	})
-
-	it('a reset sets the new password and returns to sign-in after two seconds', async () => {
-		vi.useFakeTimers()
-		portalApi.passwordReset.mockResolvedValue({})
-		const vm = context(PortalPasswordReset, {})
-		Object.assign(vm, { token: 'reset-1', password: 'new-secret' })
-		await vm.doReset()
-		expect(portalApi.passwordReset).toHaveBeenCalledWith('reset-1', 'new-secret')
-		expect(vm.message).toBe('Your password has been reset. You can now sign in.')
-		vi.advanceTimersByTime(1999)
-		expect(vm.$router.push).not.toHaveBeenCalled()
-		vi.advanceTimersByTime(1)
-		expect(vm.$router.push).toHaveBeenCalledWith('/login')
-	})
-
-	it('a refused reset says so', async () => {
-		const vm = context(PortalPasswordReset)
-		portalApi.passwordReset.mockRejectedValue(new Error('The link has expired.'))
-		await vm.doReset()
-		expect(vm.error).toBe('The link has expired.')
-		portalApi.passwordReset.mockRejectedValue(new Error(''))
-		await vm.doReset()
-		expect(vm.error).toBe('Could not reset your password.')
-		expect(vm.message).toBe('')
 	})
 })
 

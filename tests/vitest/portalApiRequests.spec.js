@@ -139,18 +139,6 @@ describe('portalApi', () => {
 				'/auth/extend-session',
 				undefined,
 			],
-			[
-				() => portalApi.passwordResetRequest('a@b.nl'),
-				'POST',
-				'/auth/password-reset-request',
-				{ email: 'a@b.nl' },
-			],
-			[
-				() => portalApi.passwordReset('t', 'p'),
-				'POST',
-				'/auth/password-reset',
-				{ token: 't', password: 'p' },
-			],
 			[() => portalApi.mfaEnroll(), 'POST', '/auth/mfa-enroll', undefined],
 			[
 				() => portalApi.mfaVerify('9'),

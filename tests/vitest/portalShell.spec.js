@@ -43,9 +43,6 @@ vi.mock('../../src/portal/views/PortalDelegations.vue', () =>
 )
 vi.mock('../../src/portal/views/PortalExport.vue', () => view('PortalExport'))
 vi.mock('../../src/portal/views/PortalLogin.vue', () => view('PortalLogin'))
-vi.mock('../../src/portal/views/PortalPasswordReset.vue', () =>
-	view('PortalPasswordReset'),
-)
 vi.mock('../../src/portal/views/PortalProfile.vue', () => view('PortalProfile'))
 vi.mock('../../src/portal/views/PortalRequests.vue', () => view('PortalRequests'))
 vi.mock('../../src/portal/views/PortalWidget.vue', () => view('PortalWidget'))
@@ -121,7 +118,6 @@ describe('portal routes', () => {
 		)
 		expect(isPublic).toEqual({
 			'/login': true,
-			'/password-reset': true,
 			'/account-close': true,
 			'/widget': true,
 			'/book/:serviceSlug': true,

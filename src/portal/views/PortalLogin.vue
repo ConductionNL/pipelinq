@@ -73,11 +73,6 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 				{{ t('pipelinq', 'Sign in') }}
 			</button>
 		</form>
-		<p>
-			<a href="#/password-reset">{{
-				t('pipelinq', 'Forgotten your password?')
-			}}</a>
-		</p>
 	</div>
 </template>
 

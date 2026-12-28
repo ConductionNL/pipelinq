@@ -18,8 +18,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const api = vi.hoisted(() => ({
 	portalApi: {
 		login: vi.fn(),
-		passwordResetRequest: vi.fn(),
-		passwordReset: vi.fn(),
 		requestExport: vi.fn(),
 		requestClose: vi.fn(),
 		confirmClose: vi.fn(),
@@ -42,8 +40,6 @@ globalThis.t = translate
 
 const { default: PortalLogin } =
 	await import('../../src/portal/views/PortalLogin.vue')
-const { default: PortalPasswordReset } =
-	await import('../../src/portal/views/PortalPasswordReset.vue')
 const { default: PortalExport } =
 	await import('../../src/portal/views/PortalExport.vue')
 const { default: PortalDelegations } =
@@ -163,75 +159,6 @@ describe('signing in', () => {
 		await wrapper.vm.onSubmit()
 		expect(wrapper.vm.error).toBe('Email or password is incorrect.')
 		expect(wrapper.vm.loading).toBe(false)
-	})
-})
-
-describe('resetting a password', () => {
-	it('asks for a reset link without a token, and gives the same answer whether the address exists', async () => {
-		api.portalApi.passwordResetRequest.mockResolvedValueOnce({})
-		const wrapper = mountView(PortalPasswordReset)
-		expect(wrapper.find('#portal-new-password').exists()).toBe(false)
-
-		await wrapper.find('#portal-reset-email').setValue('jan@example.nl')
-		await wrapper.find('form').trigger('submit')
-		await flushPromises()
-
-		expect(api.portalApi.passwordResetRequest).toHaveBeenCalledWith(
-			'jan@example.nl',
-		)
-		expect(wrapper.find('[role="status"]').text()).toBe(
-			'If that email address exists, a reset link has been sent.',
-		)
-	})
-
-	it('shows why the reset link could not be requested', async () => {
-		api.portalApi.passwordResetRequest.mockRejectedValueOnce(
-			new Error('Too many requests.'),
-		)
-		const wrapper = mountView(PortalPasswordReset)
-
-		await wrapper.vm.requestReset()
-		await flushPromises()
-
-		expect(wrapper.find('[role="alert"]').text()).toBe('Too many requests.')
-		expect(wrapper.vm.message).toBe('')
-	})
-
-	it('sets the new password with the token from the address, then goes to sign-in after two seconds', async () => {
-		window.history.replaceState(null, '', '/portal?token=abc123')
-		vi.useFakeTimers()
-		api.portalApi.passwordReset.mockResolvedValueOnce({})
-		const wrapper = mountView(PortalPasswordReset)
-
-		await wrapper.find('#portal-new-password').setValue('a-long-password')
-		await wrapper.find('form').trigger('submit')
-		await flushPromises()
-
-		expect(api.portalApi.passwordReset).toHaveBeenCalledWith(
-			'abc123',
-			'a-long-password',
-		)
-		expect(wrapper.vm.message).toBe(
-			'Your password has been reset. You can now sign in.',
-		)
-		vi.advanceTimersByTime(1999)
-		expect(push).not.toHaveBeenCalled()
-		vi.advanceTimersByTime(1)
-		expect(push).toHaveBeenCalledWith('/login')
-	})
-
-	it('shows why the password could not be reset, else a general message', async () => {
-		window.history.replaceState(null, '', '/portal?token=abc123')
-		api.portalApi.passwordReset
-			.mockRejectedValueOnce(new Error('The link has expired.'))
-			.mockRejectedValueOnce(new Error(''))
-		const wrapper = mountView(PortalPasswordReset)
-
-		await wrapper.vm.doReset()
-		expect(wrapper.vm.error).toBe('The link has expired.')
-		await wrapper.vm.doReset()
-		expect(wrapper.vm.error).toBe('Could not reset your password.')
-		expect(push).not.toHaveBeenCalled()
 	})
 })
 
