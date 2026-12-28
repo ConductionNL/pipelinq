@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\TicketService
  * @uses   \OCA\Pipelinq\Mcp\McpAnswer
  * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class TicketServiceCoverageTest extends TestCase {
 
@@ -62,6 +64,7 @@ class TicketServiceCoverageTest extends TestCase {
 			logger: $logger ?? new NullLogger(),
 			objectService: $objects,
 			mcp: new McpAnswer(logger: new NullLogger()),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 

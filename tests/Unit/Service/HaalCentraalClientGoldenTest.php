@@ -34,6 +34,7 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every allowed and refused outcome of lookupPersoon().
@@ -119,9 +120,8 @@ class HaalCentraalClientGoldenTest extends TestCase {
 	 * @param array<string, mixed>|null $leaf The leaf answer, null to throw.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusableLeafProvider
 	 */
+	#[DataProvider('unusableLeafProvider')]
 	public function testUnusableLeafFailsTheLookup(?array $leaf): void {
 		try {
 			$this->client(leaf: $leaf)->lookupPersoon(self::BSN, 'req-7');

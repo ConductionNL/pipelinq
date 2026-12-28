@@ -29,12 +29,14 @@ use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RedemptionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 
 /**
  * The callers of the ledger pass an operation id.
@@ -97,7 +99,8 @@ class LedgerCallersOperationIdTest extends TestCase {
 			accountService: $accounts,
 			ledgerService: $ledger,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $objects
+			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
 
 		$service->initiateRedemption(accountId: 'anna', optionId: 'opt-1');
@@ -127,7 +130,7 @@ class LedgerCallersOperationIdTest extends TestCase {
 		$job = new PointsExpiryBatchJob(
 			time: $this->createMock(originalClassName: ITimeFactory::class),
 			appConfig: $this->appConfig(),
-			container: $container,
+			programmes: new ActiveLoyaltyProgrammes(appConfig: $this->appConfig(), container: $container, registerResolver: new RegisterResolverService($this->appConfig())),
 			loyaltyService: $accounts,
 			ledgerService: $ledger,
 			notificationService: $this->createMock(originalClassName: NotificationService::class),
