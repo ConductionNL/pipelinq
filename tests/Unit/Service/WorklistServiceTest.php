@@ -939,6 +939,63 @@ class WorklistServiceTest extends TestCase {
 	}//end testGroupedItemsCarryTheWeekFigures()
 
 	/**
+	 * The grouped read also answers the header sentence under `text`, equal
+	 * to the summary read: from its own items for the user's own open work,
+	 * and from a read of its own when the page is filtered, so the sentence
+	 * never follows the filter. A list of one bucket carries none.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testGroupedItemsCarryTheHeaderSentence(): void {
+		$collections = [
+			'lead_schema' => [['id' => 'l1', 'title' => 'Catering', 'priority' => 'normal', 'expectedCloseDate' => self::iso(modifier: '+9 days')]],
+			'ticket_schema:request' => [
+				[
+					'id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'priority' => 'urgent',
+					'status' => 'in_progress', 'slaDeadline' => self::iso(modifier: '-1 day'),
+				],
+				[
+					'id' => 't2', 'title' => 'Straatfeest', 'ticketType' => 'request', 'priority' => 'normal',
+					'status' => 'new', 'slaDeadline' => self::iso(modifier: '+2 days'),
+				],
+			],
+		];
+		$expected = 'three items are with you: two tickets and one lead; one must be answered today';
+
+		$service = $this->buildService(byCollection: $collections);
+		self::assertSame(expected: $expected, actual: $service->items(userId: 'pieter', view: ['bucket' => 'grouped', 'sort' => 'newest'])['text']);
+		self::assertSame(expected: $expected, actual: $service->items(userId: 'pieter', view: ['bucket' => 'grouped', 'lens' => 'tickets'])['text']);
+		self::assertSame(expected: $expected, actual: $service->items(userId: 'pieter', view: ['bucket' => 'grouped', 'priority' => 'urgent'])['text']);
+		self::assertSame(expected: $expected, actual: $service->summary(userId: 'pieter'));
+		self::assertArrayNotHasKey(
+			key: 'text',
+			array: $service->items(userId: 'pieter', view: ['bucket' => 'answer-today'])
+		);
+	}//end testGroupedItemsCarryTheHeaderSentence()
+
+	/**
+	 * A grouped read of the user's own open work writes the sentence from the
+	 * items it already read: one read of the leads, not two.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderSentenceOfTheOwnWorkReadsNothingMore(): void {
+		$this->buildService(byCollection: [
+			'lead_schema' => [['id' => 'l1', 'title' => 'Catering', 'expectedCloseDate' => self::iso(modifier: '+9 days')]],
+		])->items(userId: 'pieter', view: ['bucket' => 'grouped']);
+		$leadReads = array_filter(
+			$this->objectService->calls,
+			static fn (array $config): bool => ($config['filters']['schema'] ?? '') === 'lead_schema'
+		);
+
+		self::assertCount(expectedCount: 1, haystack: $leadReads);
+	}//end testTheHeaderSentenceOfTheOwnWorkReadsNothingMore()
+
+	/**
 	 * The header sentence counts the work by kind and what is due today.
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list

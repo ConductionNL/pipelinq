@@ -439,7 +439,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @param string $userId The Nextcloud UID asking.
 	 * @param array<string, mixed> $view The view (the keys above).
 	 *
-	 * @return array{items: array<int, array<string, mixed>>, total: int, buckets?: array<string, mixed>, week?: array<string, mixed>}
+	 * @return array{items: array<int, array<string, mixed>>, total: int, buckets?: array<string, mixed>, week?: array<string, mixed>, text?: string}
 	 *
 	 * @throws RuntimeException When OpenRegister is unreachable.
 	 * @throws InvalidArgumentException For a scope the user may not choose, a member outside their team, or an unknown priority.
@@ -479,6 +479,8 @@ class WorklistService implements WorklistServiceInterface {
 			$result['buckets'] = WorkBuckets::grouped(items: $items);
 			// The week figures of the scope too, so My work's tiles send no request of their own (REQ-MW-090).
 			$result['week'] = $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE));
+			// And the header sentence, so My work's description needs no request of its own either.
+			$result['text'] = $this->headerSentence(userId: $userId, view: $view, items: $items);
 		}
 
 		return $result;
@@ -675,6 +677,31 @@ class WorklistService implements WorklistServiceInterface {
 
 		return (new WorkSummary(l10n: $this->l10n))->sentence(items: $items, counts: $counts);
 	}//end summary()
+
+	/**
+	 * The header sentence for a grouped read: written from the items that read
+	 * already holds when its view covers the user's own open work
+	 * ({@see WorkSummary::coversView()}), else read on its own, so a filtered
+	 * page still shows the same sentence as `/api/worklist/summary`.
+	 *
+	 * @param string                           $userId The Nextcloud UID.
+	 * @param array<string, mixed>             $view   The grouped read's view.
+	 * @param array<int, array<string, mixed>> $items  The grouped read's items.
+	 *
+	 * @return string The sentence.
+	 *
+	 * @throws RuntimeException When OpenRegister is unreachable.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	private function headerSentence(string $userId, array $view, array $items): string {
+		$summary = new WorkSummary(l10n: $this->l10n);
+		if ($summary->coversView(view: $view) === false) {
+			return $this->summary(userId: $userId);
+		}
+
+		return $summary->sentence(items: $items, counts: (new WorkBuckets())->countsByLens(items: $items));
+	}//end headerSentence()
 
 	/**
 	 * Each item with the name of its client (`clientName`), every client of
