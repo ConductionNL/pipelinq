@@ -74,37 +74,23 @@ class UnifyClientContactIdentity implements IRepairStep {
 	use ContainerObjectServiceLookup;
 
 	/**
-	 * The unification the step runs.
-	 *
-	 * @var IdentityUnification
-	 */
-	private readonly IdentityUnification $unification;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager The app manager.
-	 * @param IAppConfig $appConfig The app configuration.
+	 * @param IAppManager                  $appManager          The app manager.
+	 * @param IAppConfig                   $appConfig           The app configuration.
 	 * @param ContactVcardServiceInterface $contactVcardService The existing vCard sync service (reused, no new engine).
-	 * @param ContainerInterface $container The DI container (OR ObjectService + Contacts IManager).
-	 * @param TicketServiceInterface $ticketService Resolver for the unified `ticket` supertype.
-	 * @param LoggerInterface $logger The logger.
+	 * @param ContainerInterface           $container           The DI container (OR ObjectService + Contacts IManager).
+	 * @param TicketServiceInterface       $ticketService       Resolver for the unified `ticket` supertype.
+	 * @param LoggerInterface              $logger              The logger.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
 		private readonly IAppConfig $appConfig,
-		ContactVcardServiceInterface $contactVcardService,
+		private readonly ContactVcardServiceInterface $contactVcardService,
 		private readonly ContainerInterface $container,
-		TicketServiceInterface $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->unification = new IdentityUnification(
-			appConfig: $appConfig,
-			contactVcardService: $contactVcardService,
-			container: $container,
-			ticketService: $ticketService,
-			logger: $logger
-		);
 	}//end __construct()
 
 	/**
@@ -209,7 +195,14 @@ class UnifyClientContactIdentity implements IRepairStep {
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
 	public function migrate(object $objectService, string $register): array {
-		return $this->unification->migrate(objectService: $objectService, register: $register);
+		$unification = new IdentityUnification(
+			appConfig: $this->appConfig,
+			contactVcardService: $this->contactVcardService,
+			container: $this->container,
+			ticketService: $this->ticketService,
+			logger: $this->logger
+		);
+		return $unification->migrate(objectService: $objectService, register: $register);
 	}//end migrate()
 
 	/**

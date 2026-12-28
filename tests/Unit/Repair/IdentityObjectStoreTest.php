@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Repair\IdentityCollection;
 use OCA\Pipelinq\Repair\IdentityObjectStore;
+use OCA\Pipelinq\Repair\IdentityRecord;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -67,8 +68,8 @@ final class IdentityObjectStoreTest extends TestCase {
 		$service = new FakeIdentityObjectService();
 		$store = new IdentityObjectStore(logger: $this->createMock(LoggerInterface::class));
 
-		$store->save(collection: new IdentityCollection(objectService: $service, register: 'r', schema: 's'), object: ['id' => 'o1'], uuid: 'o1');
-		$store->save(collection: new IdentityCollection(objectService: $service, register: 'r', schema: 's'), object: ['new' => true]);
+		$store->save(collection: new IdentityCollection(objectService: $service, register: 'r', schema: 's'), record: new IdentityRecord(object: ['id' => 'o1'], uuid: 'o1'));
+		$store->save(collection: new IdentityCollection(objectService: $service, register: 'r', schema: 's'), record: new IdentityRecord(object: ['new' => true]));
 
 		self::assertSame([['r', 's', 'o1', ['id' => 'o1']], ['r', 's', null, ['new' => true]]], $service->saved);
 		self::assertSame(2, $service->systemRuns);
