@@ -83,6 +83,7 @@ class TemplateInUseGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectDeletingEvent) === false) {
 			return;

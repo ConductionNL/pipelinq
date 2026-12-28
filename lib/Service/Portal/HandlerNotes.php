@@ -75,16 +75,32 @@ final class HandlerNotes {
 
 		$kept = [];
 		foreach ($answers as $answer) {
-			$message = '';
-			if (is_array($answer) === true) {
-				$message = trim((string)($answer['message'] ?? ''));
-			}
-
-			if ($message !== '') {
-				$kept[] = ['author' => 'handler', 'message' => $message, 'createdAt' => ($answer['createdAt'] ?? null)];
+			$note = self::datedNote(answer: $answer);
+			if ($note !== null) {
+				$kept[] = $note;
 			}
 		}
 
 		return $kept;
 	}//end datedAnswers()
+
+	/**
+	 * One portal answer as a handler note, or null when it carries no message.
+	 *
+	 * @param mixed $answer One entry of the ticket's `portalAnswers`.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function datedNote(mixed $answer): ?array {
+		if (is_array($answer) === false) {
+			return null;
+		}
+
+		$message = trim((string)($answer['message'] ?? ''));
+		if ($message === '') {
+			return null;
+		}
+
+		return ['author' => 'handler', 'message' => $message, 'createdAt' => ($answer['createdAt'] ?? null)];
+	}//end datedNote()
 }//end class

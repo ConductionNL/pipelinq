@@ -31,17 +31,15 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Controller\Support\RejectedTokenCount;
+use OCA\Pipelinq\Controller\Support\TrackingResponses;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TrackingLinkServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
-use OCP\AppFramework\Http\DataDisplayResponse;
-use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Http\RedirectResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use Psr\Log\LoggerInterface;
@@ -68,13 +66,6 @@ class BlastTrackingController extends Controller {
 	 */
 	private const THROTTLE_ACTION = 'pipelinq_blast_tracking_token';
 
-	/**
-	 * A minimal 1x1 transparent GIF89a (43 bytes) — the open pixel.
-	 *
-	 * @var string
-	 */
-	private const PIXEL_GIF = "GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff\x21\xf9\x04\x01\x00"
-		. "\x00\x00\x00\x2c\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02\x44\x01\x00\x3b";
 
 	/**
 	 * Constructor.
@@ -115,14 +106,14 @@ class BlastTrackingController extends Controller {
 	 * counter on, and inventing one would leak the very signal the uniform
 	 * response exists to hide. The rate limit is the control here.
 	 *
-	 * @return DataDisplayResponse The 1x1 GIF (200), caching disabled.
+	 * @return Response The 1x1 GIF (200), caching disabled.
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#2.1
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
-	public function open(string $token): DataDisplayResponse {
+	public function open(string $token): Response {
 		try {
 			$payload = $this->trackingLinkService->verifyToken(token: $token);
 			$deliveryId = (string)($payload['d'] ?? '');
@@ -133,15 +124,7 @@ class BlastTrackingController extends Controller {
 			$this->logger->warning('BlastTrackingController.open: record failed', ['exception' => $e->getMessage()]);
 		}
 
-		return new DataDisplayResponse(
-			self::PIXEL_GIF,
-			Http::STATUS_OK,
-			[
-				'Content-Type' => 'image/gif',
-				'Cache-Control' => 'no-store, no-cache, must-revalidate',
-				'Pragma' => 'no-cache',
-			]
-		);
+		return (new TrackingResponses())->pixel();
 	}//end open()
 
 	/**
@@ -155,8 +138,7 @@ class BlastTrackingController extends Controller {
 	 *
 	 * @param string $token The signed click token.
 	 *
-	 * @return JSONResponse|RedirectResponse The 302 redirect, or a 410 on
-	 *                                       an invalid token.
+	 * @return Response The 302 redirect, or a 410 on an invalid token.
 	 *
 	 * @spec openspec/changes/archive/2026-07-12-marketing-email-open-click-tracking/tasks.md#2.1
 	 */
@@ -164,18 +146,18 @@ class BlastTrackingController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
-	public function click(string $token): JSONResponse|RedirectResponse {
+	public function click(string $token): Response {
 		$payload = $this->trackingLinkService->verifyToken(token: $token);
 		if ($payload === null) {
 			$this->registerRejectedToken();
-			return new JSONResponse(['error' => 'Link expired or invalid'], Http::STATUS_GONE);
+			return (new TrackingResponses())->expired();
 		}
 
 		$deliveryId = (string)($payload['d'] ?? '');
 		$targetUrl = (string)($payload['u'] ?? '');
 		if ($deliveryId === '' || $targetUrl === '') {
 			$this->registerRejectedToken();
-			return new JSONResponse(['error' => 'Link expired or invalid'], Http::STATUS_GONE);
+			return (new TrackingResponses())->expired();
 		}
 
 		try {
@@ -184,9 +166,6 @@ class BlastTrackingController extends Controller {
 			$this->logger->warning('BlastTrackingController.click: record failed', ['exception' => $e->getMessage()]);
 		}
 
-		// 302 (Found) per the requirement spec — RedirectResponse defaults
-		// to 303 (See Other), which mail/link scanners are less likely to
-		// treat as a standard link-follow redirect.
-		return new RedirectResponse($targetUrl, Http::STATUS_FOUND);
+		return (new TrackingResponses())->redirect(url: $targetUrl);
 	}//end click()
 }//end class

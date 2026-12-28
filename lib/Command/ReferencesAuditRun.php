@@ -181,17 +181,29 @@ class ReferencesAuditRun {
 				$this->output->writeln($verdict['message']);
 			}
 
-			if ($verdict['outcome'] !== 'backfillable' || $write === false) {
-				continue;
-			}
-
-			if ($this->backfill($verdict['id'], $verdict['owner']) === true) {
+			if ($this->writeVerdict(verdict: $verdict, write: $write) === true) {
 				$counts['written']++;
 			}
 		}//end foreach
 
 		return $counts;
 	}//end audit()
+
+	/**
+	 * Back-fill a backfillable row when this run may write.
+	 *
+	 * @param array{outcome: string, id: string, owner: string, message: string} $verdict The row's verdict.
+	 * @param bool                                                                 $write   Whether this run may write.
+	 *
+	 * @return bool True when the reference was written.
+	 */
+	private function writeVerdict(array $verdict, bool $write): bool {
+		if ($verdict['outcome'] !== 'backfillable' || $write === false) {
+			return false;
+		}
+
+		return $this->backfill($verdict['id'], $verdict['owner']);
+	}//end writeVerdict()
 
 	/**
 	 * Decide what one satellite row is, against the index of owners.

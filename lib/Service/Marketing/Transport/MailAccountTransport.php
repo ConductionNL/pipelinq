@@ -87,6 +87,7 @@ final class MailAccountTransport implements TransportInterface {
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-mail-account-transport-sends-through-the-senders-own-account
 	 */
+	#[\Override]
 	public function send(RenderedMail $mail): SendResult {
 		$accountId = $this->parseAccountId();
 		if ($accountId === null || $this->mailAccountUserId === '') {

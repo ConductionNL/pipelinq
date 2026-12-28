@@ -4140,7 +4140,6 @@ OC.L10N.register(
         "Add product": "Product toevoegen",
         "Add products and then make the quote": "Voeg producten toe en maak dan de offerte",
         "Add Question": "Vraag toevoegen",
-        "Add a note…": "Notitie toevoegen…",
         "Add a webhook subscription to push CRM events to an external system.": "Voeg een webhook-abonnement toe om CRM-gebeurtenissen naar een extern systeem te sturen.",
         "Add action": "Actie toevoegen",
         "Add as client": "Toevoegen als klant",
@@ -5999,7 +5998,6 @@ OC.L10N.register(
         "Journey details": "Journeygegevens",
         "Journey run": "Journey-uitvoering",
         "Journeys": "Journeys",
-        "Just now": "Zojuist",
         "Justification": "Onderbouwing",
         "Justification for the 60-day extension (min. 30 characters)": "Onderbouwing voor de verlenging van 60 dagen (min. 30 tekens)",
         "Justification is required to modify SLA policies": "Onderbouwing is verplicht bij wijzigen van SLA-beleid",
@@ -15472,6 +15470,10 @@ OC.L10N.register(
         "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "Waar wanneer de klant het bericht in het portaal heeft gearchiveerd. Het staat dan alleen nog onder Gearchiveerd.",
         "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).": "Wat de regel is: een product uit de catalogus of een eigen regel, of hoe hij wordt gefactureerd (maandelijks, eenmalig of als urenbundel).",
         "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "Wanneer het antwoord uiterlijk moet komen: de SLA-deadline van het ticket, een moment en verder niets. Ontbreekt wanneer het ticket geen deadline heeft.",
+        "Declined at": "Geweigerd op",
+        "When the client declined to sign the quote in the portal.": "Wanneer de klant in het portaal weigerde de offerte te ondertekenen.",
+        "Reason for declining": "Reden van weigeren",
+        "Why the client declined to sign the quote, in their own words.": "Waarom de klant weigerde de offerte te ondertekenen, in eigen woorden.",
         "Request type": "Soort verzoek",
         "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.": "Het soort verzoek dat een klant in het portaal indiende: bug, storing, vraag of aanvraag. Bepaalt welke van affectedApp, topic en appToInstall gelden.",
         "Affected app": "Getroffen app",
@@ -15496,7 +15498,8 @@ OC.L10N.register(
         "The result of the most recent callback attempt, such as niet_bereikbaar.": "Het resultaat van de laatste terugbelpoging, zoals niet_bereikbaar.",
         "The citizen hears their callback is scheduled": "De burger hoort dat het terugbellen is ingepland",
         "The citizen hears we could not reach them": "De burger hoort dat we hem niet konden bereiken",
-        "The citizen hears their callback is done": "De burger hoort dat het terugbelverzoek is afgehandeld"
+        "The citizen hears their callback is done": "De burger hoort dat het terugbelverzoek is afgehandeld",
+        "VOG screening: Wet justitiële gegevens art. 9": "VOG-screening: Wet justitiële gegevens art. 9"
     },
     "nplurals=2; plural=(n != 1);"
 )

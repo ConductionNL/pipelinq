@@ -63,6 +63,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'ccv';
 	}//end getName()
@@ -72,6 +73,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	protected function label(): string {
 		return 'CCV';
 	}//end label()
@@ -81,6 +83,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return array<string, string> The bearer authorisation header.
 	 */
+	#[\Override]
 	protected function authHeaders(): array {
 		return ['Authorization' => 'Bearer ' . $this->credential(key: 'apiKey')];
 	}//end authHeaders()
@@ -96,6 +99,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-003
 	 */
+	#[\Override]
 	public function initiate(array $transactionData, float $amount, string $paymentMethod): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		$terminalId = $this->configValue(key: 'terminalId');
@@ -162,6 +166,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-004
 	 */
+	#[\Override]
 	public function capture(string $sessionId): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		if ($apiKey === '' || $sessionId === '') {
@@ -183,6 +188,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-005
 	 */
+	#[\Override]
 	public function refund(string $sessionId, string $reason): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		if ($apiKey === '' || $sessionId === '') {
@@ -210,6 +216,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
+	#[\Override]
 	public function validateWebhook(string $rawPayload, string $signature): bool {
 		$secret = $this->webhookSecret(rawPayload: $rawPayload, signature: $signature);
 		if ($secret === '') {
@@ -232,6 +239,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
+	#[\Override]
 	public function parseWebhook(array $payload): array {
 		$sessionId = (string)($payload['reference'] ?? ($payload['paymentId'] ?? ''));
 		$status = (string)($payload['status'] ?? '');
@@ -252,6 +260,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
+	#[\Override]
 	public function testConnection(): array {
 		if ($this->credential(key: 'apiKey') === '') {
 			return $this->notConfigured(message: 'API key niet ingesteld');
@@ -270,6 +279,7 @@ class CcvAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return string The message.
 	 */
+	#[\Override]
 	protected function connectionHttpError(int $status): string {
 		if ($status === 401 || $status === 403) {
 			return 'Fout: Invalid API credentials. Controleer uw API key.';

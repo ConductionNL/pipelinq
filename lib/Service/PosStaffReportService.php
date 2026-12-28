@@ -102,6 +102,7 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
 	 */
+	#[\Override]
 	public function staffSalesReport(): array {
 		$template = $this->template();
 		$period = new ReportPeriod(from: self::ALL_TIME_FROM, to: (new DateTimeImmutable('now'))->format('Y-m-d'));
