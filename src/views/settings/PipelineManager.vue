@@ -284,8 +284,22 @@ export default {
 
 			// W4: Count affected leads/requests before showing dialog
 			this.deleteAffectedCount = 0
+			if (await this.refuseWhenItemsRemain(pipeline.id)) {
+				return
+			}
+
+			this.deletingPipeline = pipeline
+		},
+
+		/**
+		 * Refuse the delete with a toast when the pipeline still holds leads or requests.
+		 *
+		 * @param {string} pipelineId The pipeline the user asked to delete.
+		 * @return {Promise<boolean>} True when the delete was refused.
+		 */
+		async refuseWhenItemsRemain(pipelineId) {
 			try {
-				const count = await this.countAffectedItems(pipeline.id)
+				const count = await this.countAffectedItems(pipelineId)
 				if (count > 0) {
 					showError(
 						t(
@@ -293,14 +307,13 @@ export default {
 							'Move the leads and requests to another pipeline first, then you can delete this one.',
 						),
 					)
-					return
+					return true
 				}
 				this.deleteAffectedCount = count
 			} catch {
-				// Non-blocking — show dialog even if count fails
+				// Non-blocking: show the dialog even if the count fails
 			}
-
-			this.deletingPipeline = pipeline
+			return false
 		},
 
 		/**
