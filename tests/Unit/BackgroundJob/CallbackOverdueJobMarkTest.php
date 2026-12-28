@@ -84,7 +84,7 @@ class CallbackOverdueJobMarkTest extends TestCase {
 			}
 		);
 
-		return new CallbackOverdueJob($this->createMock(ITimeFactory::class), $appConfig, $this->createMock(NotificationService::class), ($logger ?? $this->createMock(LoggerInterface::class)), new RegisterResolverService($appConfig));
+		return new CallbackOverdueJob($this->createMock(ITimeFactory::class), $appConfig, $this->createMock(NotificationService::class), ($logger ?? $this->createMock(LoggerInterface::class)), $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class), $this->createMock(\OCP\IGroupManager::class), new RegisterResolverService($appConfig));
 	}//end job()
 
 	/**

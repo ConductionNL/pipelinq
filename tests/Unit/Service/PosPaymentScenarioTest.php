@@ -462,6 +462,49 @@ class PosPaymentScenarioTest extends TestCase {
 	}//end testAnUnknownProviderIsRefusedWith422AndTheTransactionStaysConfirmed()
 
 	/**
+	 * A provider the admin switched off takes no new payment: initiate answers
+	 * 422 before any adapter is built, saves nothing, and the transaction stays
+	 * confirmed. The same provider's webhooks still settle the transactions it
+	 * already holds (testASignedMolliePaidWebhookSettlesTheTransactionDirectly
+	 * runs with Mollie inactive).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#requirement-provider-configuration-ui-req-pay-007
+	 */
+	public function testADisabledProviderTakesNoNewPayment(): void {
+		$this->rows['tx-6'] = ['status' => 'confirmed', 'total' => 21.53];
+		$this->config['payment_provider.mollie.credentialId'] = 'cred-1';
+		$this->config['payment_provider.mollie.isActive'] = 'false';
+
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => (['providerName' => 'mollie', 'paymentMethod' => 'ideal'][$key] ?? $default)
+		);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('cashier');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		$controller = new PosPaymentController(
+			request: $request,
+			service: $this->service(),
+			session: $session,
+			l10n: $l10n,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+		$response = $controller->initiate('tx-6');
+
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Provider mollie is disabled'], actual: $response->getData());
+		$this->assertSame(expected: [], actual: $this->saves);
+		$this->assertNotContains(needle: BrokerHttpTransport::BROKER_CLASS, haystack: $this->resolved);
+		$this->assertSame(expected: 'confirmed', actual: $this->rows['tx-6']['status']);
+	}//end testADisabledProviderTakesNoNewPayment()
+
+	/**
 	 * A provider with no broker credential fails closed, naming the missing
 	 * credential, before any transport — let alone the broker — is reached.
 	 *
@@ -475,6 +518,7 @@ class PosPaymentScenarioTest extends TestCase {
 		}
 
 		$this->rows['tx-5'] = ['status' => 'confirmed', 'total' => 12.5];
+		$this->config['payment_provider.mollie.isActive'] = 'true';
 
 		try {
 			$this->service()->initiatePayment(transactionId: 'tx-5', providerName: 'mollie', paymentMethod: 'ideal');

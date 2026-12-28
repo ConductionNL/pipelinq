@@ -378,12 +378,14 @@ The system MUST provide a `CallbackOverdueJob` background job that checks for ov
 **Feature tier**: MVP
 
 #### Scenario: Detect overdue callbacks
+@e2e exclude covered by CallbackOverdueJobRunTest::testOverdueCallbacksRemindTheirAssignee and testADepartmentCallbackRemindsItsMembers (phpunit): the run asks OpenRegister for type callbackRequest, status open/in_progress and deadline before now, oldest first, and sends callback_overdue to the assignee (or each member of the assigned group) of every overdue callback only; completed, other-type, future and deadline-less tasks get nothing.
 
 - **WHEN** the job runs on its 15-minute interval
 - **THEN** it MUST query OpenRegister for tasks with type "terugbelverzoek", status in ["open", "in_behandeling"], and deadline in the past
 - AND for each overdue task, it MUST send a notification to the assignee (or group members) via NotificationService
 
 #### Scenario: Skip already-notified tasks
+@e2e exclude covered by CallbackOverdueJobRunTest::testARecentlyRemindedCallbackIsSkipped (phpunit): a callback stamped callback_notified_t-1 an hour ago gets no reminder over two runs, one stamped over 24 hours ago gets exactly one.
 
 - **WHEN** the job finds an overdue callback that was already notified in the current 24-hour window
 - **THEN** it MUST NOT send a duplicate notification

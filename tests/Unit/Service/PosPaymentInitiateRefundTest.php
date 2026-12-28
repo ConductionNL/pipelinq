@@ -255,7 +255,7 @@ class PosPaymentInitiateRefundTest extends TestCase {
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => (['register' => 'pipelinq', 'posTransaction_schema' => 'posTransaction'][$key] ?? $default)
+			static fn (string $app, string $key, string $default = ''): string => (['register' => 'pipelinq', 'posTransaction_schema' => 'posTransaction', 'payment_provider.mollie.isActive' => 'true', 'payment_provider.ccv.isActive' => '1'][$key] ?? $default)
 		);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);

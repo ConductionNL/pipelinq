@@ -699,6 +699,8 @@
         "Quote {title} accepted for %1$s": "Offerte {title} geaccepteerd voor %1$s",
         "This quote has already been converted": "Deze offerte is al omgezet",
         "Recipient": "Ontvanger",
-        "New customer ticket": "Nieuw klantticket"
+        "New customer ticket": "Nieuw klantticket",
+        "Callback overdue: %1$s (deadline: %2$s)": "Terugbelverzoek te laat: %1$s (deadline: %2$s)",
+        "Callback overdue: {title}": "Terugbelverzoek te laat: {title}"
     }
 }

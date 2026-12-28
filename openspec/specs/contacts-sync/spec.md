@@ -338,6 +338,7 @@ The system MUST handle sync failures gracefully without interrupting the user's 
 Users MUST be able to manually trigger a sync operation for any client or contact, independent of the save flow.
 
 #### Scenario: Re-sync button on linked entity
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'writes the record to its card with Update in Contacts' (vitest) and ContactVcardWriterServiceUpdateTest::testEditUpdatesTheExistingCard (phpunit): Update in Contacts on a linked record calls the write-back for it and says 'The card in Contacts is up to date.', the write-back updates the existing card in place with the record's values, and a write that does not complete is reported by contactSyncApi.writeBack's error message.
 - GIVEN a client or contact has a `contactsUid` (is linked)
 - WHEN the user clicks a "Re-sync" or "Update in Contacts" button
 - THEN the system MUST call `/api/contacts-sync/write-back` with the current object data
@@ -345,6 +346,7 @@ Users MUST be able to manually trigger a sync operation for any client or contac
 - AND a success or error notification MUST be shown
 
 #### Scenario: Initial sync button on unlinked entity
+@e2e exclude covered by tests/vitest/contactsSyncCard.spec.js 'shows the new card once a record without one is written to Contacts' (vitest), ContactVcardWriterServiceCoverageTest::testANewCardGoesIntoTheFirstWritableAddressBook and ContactVcardWriterServiceCoverageTest::testStringResultIsStoredOnObject (phpunit): Update in Contacts on a record without a card writes it back, the new card goes into the first writable address book, its UID is saved on the object as contactsUid, and the card reads the status of that UID and turns to 'Synced with Contacts'.
 - GIVEN a client or contact does NOT have a `contactsUid`
 - WHEN the user clicks "Sync to Contacts"
 - THEN the system MUST create a new vCard in the user's addressbook
