@@ -34,6 +34,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A ticket is passed to a colleague with a note, in one save.
@@ -160,10 +161,9 @@ class TicketAssignControllerPassOnTest extends TestCase {
 	 * @param boolean $signedIn Whether a user is signed in.
 	 * @param integer $status   The expected status.
 	 *
-	 * @dataProvider refusedRequests
-	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedRequests')]
 	public function testRefusedRequestsWriteNothing(string $id, string $assignee, string $note, bool $signedIn, int $status): void {
 		$controller = $this->controller(signedIn: $signedIn);
 		$this->objects->expects($this->never())->method('find');

@@ -214,7 +214,7 @@ describe('BrpDoelbindingModal', () => {
 		await w.find('form').trigger('submit')
 		expect(w.emitted('submit')).toBeUndefined()
 
-		await all(w, 'NcSelect')[0].vm.$emit('update:modelValue', 'VOG-screening')
+		await all(w, 'NcSelect')[0].vm.$emit('update:modelValue', 'Overig')
 		expect(retrieve().props('disabled')).toBe(true)
 		await all(w, 'NcSelect')[1].vm.$emit(
 			'update:modelValue',
@@ -238,6 +238,7 @@ describe('BrpDoelbindingModal', () => {
 			'Publieke taak — Wet BRP art. 3.3',
 			'AVG art. 6 lid 1 sub e',
 			'Rechtmatig belang',
+			'VOG-screening — Wet Justitiele Gegevens art. 9',
 			'Overig',
 		])
 		expect(bindings.props('options')[1].label).toBe(
@@ -280,9 +281,44 @@ describe('BrpDoelbindingModal', () => {
 			verzoekreden: 'VOG-screening',
 			purposeBinding: 'Rechtmatig belang',
 			basis: 'Rechtmatig belang',
-			vogScreening: false,
+			vogScreening: true,
 		})
 		expect(w.emitted('close')).toEqual([[]])
+	})
+
+	/**
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#scenario-vog-verwerking-gemarkeerd-req-bsn-007-01
+	 */
+	it('fills the statutory purpose and the Justis flag when the reason is VOG screening', async () => {
+		const w = mountIt(BrpDoelbindingModal)
+		await all(w, 'NcSelect')[0].vm.$emit('update:modelValue', 'VOG-screening')
+
+		expect(all(w, 'NcSelect')[1].props('modelValue')).toBe('VOG-screening — Wet Justitiele Gegevens art. 9')
+		expect(all(w, 'NcCheckboxRadioSwitch')[0].props('modelValue')).toBe(true)
+
+		await w.find('form').trigger('submit')
+		expect(w.emitted('submit')[0][0]).toEqual({
+			verzoekreden: 'VOG-screening',
+			purposeBinding: 'VOG-screening — Wet Justitiele Gegevens art. 9',
+			basis: 'VOG-screening — Wet Justitiele Gegevens art. 9',
+			vogScreening: true,
+		})
+	})
+
+	it('drops the flag and the VOG purpose for another reason, but keeps a purpose the employee chose', async () => {
+		const w = mountIt(BrpDoelbindingModal)
+		const [reasons, bindings] = all(w, 'NcSelect')
+
+		await reasons.vm.$emit('update:modelValue', 'VOG-screening')
+		await reasons.vm.$emit('update:modelValue', 'Overig')
+		expect(bindings.props('modelValue')).toBe('')
+		expect(all(w, 'NcCheckboxRadioSwitch')[0].props('modelValue')).toBe(false)
+
+		await reasons.vm.$emit('update:modelValue', 'VOG-screening')
+		await bindings.vm.$emit('update:modelValue', 'Rechtmatig belang')
+		await reasons.vm.$emit('update:modelValue', 'Reguliere verzoekbehandeling')
+		expect(bindings.props('modelValue')).toBe('Rechtmatig belang')
+		expect(all(w, 'NcCheckboxRadioSwitch')[0].props('modelValue')).toBe(false)
 	})
 })
 

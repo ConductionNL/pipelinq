@@ -42,6 +42,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ActivityTimelineServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\NonEmptyString;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -83,6 +84,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 *                                     `ticketType=contactmoment`, not their own schema.
 	 * @param ActivityTimelineReader $reader Reads the raw rows of every source.
 	 * @param ActivityItemNormalizer $itemNormalizer Turns a source row into an activity item.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -91,6 +93,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 		private TicketService $ticketService,
 		private readonly ActivityTimelineReader $reader,
 		private readonly ActivityItemNormalizer $itemNormalizer,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -108,7 +111,7 @@ class ActivityTimelineService implements ActivityTimelineServiceInterface {
 	 * @return array<string,string> Map of source-key => value.
 	 */
 	private function getConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$task = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		$emailLink = $this->appConfig->getValueString(AppIdentity::APP_ID, 'emailLink_schema', '');
 		$calendarLink = $this->appConfig->getValueString(AppIdentity::APP_ID, 'calendarLink_schema', '');
