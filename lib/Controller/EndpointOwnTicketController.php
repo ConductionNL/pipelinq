@@ -28,8 +28,8 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Service\Portal\PortalTicketApproval;
-use OCA\Pipelinq\Service\Portal\PortalTicketResolution;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketApproval;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketResolution;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
@@ -57,14 +57,14 @@ class EndpointOwnTicketController extends Controller {
 	 *
 	 * @param IRequest               $request    The request.
 	 * @param EndpointOwnTicketAction  $action     Proves the caller and answers for the step.
-	 * @param PortalTicketResolution $resolution Resolves the request.
-	 * @param PortalTicketApproval   $approval   Approves the request.
+	 * @param EndpointTicketResolution $resolution Resolves the request.
+	 * @param EndpointTicketApproval   $approval   Approves the request.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly EndpointOwnTicketAction $action,
-		private readonly PortalTicketResolution $resolution,
-		private readonly PortalTicketApproval $approval,
+		private readonly EndpointTicketResolution $resolution,
+		private readonly EndpointTicketApproval $approval,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()

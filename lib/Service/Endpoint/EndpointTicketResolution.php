@@ -20,17 +20,18 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Service\Portal;
+namespace OCA\Pipelinq\Service\Endpoint;
 
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Portal\PortalTicketResolve;
+use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 
 /**
  * Resolves one of the organisation's own requests through the ticket lifecycle.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  */
-final class PortalTicketResolution {
+final class EndpointTicketResolution {
 
 	/**
 	 * Constructor.

@@ -28,10 +28,10 @@ use OCA\Pipelinq\Controller\Support\EndpointAssertionGate;
 use OCA\Pipelinq\Controller\Support\EndpointUploads;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Portal\PortalMessages;
-use OCA\Pipelinq\Service\Portal\PortalAnswer;
+use OCA\Pipelinq\Service\Endpoint\EndpointAnswer;
 use OCA\Pipelinq\Service\Portal\PortalException;
-use OCA\Pipelinq\Service\Portal\PortalMessageReply;
-use OCA\Pipelinq\Service\Portal\PortalMessageStart;
+use OCA\Pipelinq\Service\Endpoint\EndpointMessageReply;
+use OCA\Pipelinq\Service\Endpoint\EndpointMessageStart;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -84,15 +84,15 @@ class EndpointMessageController extends Controller {
 	 * @param IRequest            $request The request.
 	 * @param EndpointAssertionGate $gate    Verifies portaliq's assertion and counts rejected calls.
 	 * @param LoggerInterface     $logger  Logger.
-	 * @param PortalMessageReply  $replies Writes the reply.
-	 * @param PortalMessageStart  $starts  Writes a new message.
+	 * @param EndpointMessageReply  $replies Writes the reply.
+	 * @param EndpointMessageStart  $starts  Writes a new message.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly EndpointAssertionGate $gate,
 		private readonly LoggerInterface $logger,
-		private readonly PortalMessageReply $replies,
-		private readonly PortalMessageStart $starts,
+		private readonly EndpointMessageReply $replies,
+		private readonly EndpointMessageStart $starts,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -137,7 +137,7 @@ class EndpointMessageController extends Controller {
 		return $this->forClient(
 			write: fn (string $clientRef, array $uploads): array => $this->replies->replyToRequest(
 				clientRef: $clientRef,
-				answer: new PortalAnswer(target: $this->param(name: 'request'), text: $this->param(name: 'description'), uploads: $uploads)
+				answer: new EndpointAnswer(target: $this->param(name: 'request'), text: $this->param(name: 'description'), uploads: $uploads)
 			),
 			failure: 'Pipelinq: portal request answer not saved'
 		);

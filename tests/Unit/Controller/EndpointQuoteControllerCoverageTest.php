@@ -25,7 +25,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Controller\EndpointQuoteController;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteAcceptance;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * Tests for the portal quote acceptance endpoint.
  *
  * @covers \OCA\Pipelinq\Controller\EndpointQuoteController
- * @uses   \OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance
+ * @uses   \OCA\Pipelinq\Service\Endpoint\EndpointQuoteAcceptance
  * @uses   \OCA\Pipelinq\Controller\Support\EndpointAssertionGate
  */
 class EndpointQuoteControllerCoverageTest extends TestCase {
@@ -85,7 +85,7 @@ class EndpointQuoteControllerCoverageTest extends TestCase {
 		return new EndpointQuoteController(
 			$request,
 			$this->verifier,
-			new PortalQuoteAcceptance(quotes: $this->quotes, engine: $this->engine, time: $time),
+			new EndpointQuoteAcceptance(quotes: $this->quotes, engine: $this->engine, time: $time),
 			$this->throttler,
 			$this->logger,
 		);

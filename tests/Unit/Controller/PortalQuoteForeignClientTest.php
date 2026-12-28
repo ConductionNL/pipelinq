@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Controller\EndpointQuoteController;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteAcceptance;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
@@ -82,7 +82,7 @@ class PortalQuoteForeignClientTest extends TestCase {
 		$controller = new EndpointQuoteController(
 			request: $request,
 			verifier: $verifier,
-			acceptance: new PortalQuoteAcceptance(quotes: $quotes, engine: $engine, time: $time),
+			acceptance: new EndpointQuoteAcceptance(quotes: $quotes, engine: $engine, time: $time),
 			throttler: $this->createMock(originalClassName: IThrottler::class),
 			logger: new NullLogger(),
 		);

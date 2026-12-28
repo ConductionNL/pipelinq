@@ -22,8 +22,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Service\Portal;
+namespace OCA\Pipelinq\Service\Endpoint;
 
+use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\Portal\PortalException;
+use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -40,7 +43,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @spec openspec/changes/portal-message-start/tasks.md#task-1
  */
-class PortalMessageStart {
+class EndpointMessageStart {
 
 	/**
 	 * The longest subject, in characters (the ticket schema's limit).
@@ -54,13 +57,13 @@ class PortalMessageStart {
 	 *
 	 * @param MainRegisterReader       $reader      Reads the client.
 	 * @param PortalRequestAttachments $attachments Checks the files.
-	 * @param PortalMessageReply       $replies     Saves a portal message with its files.
+	 * @param EndpointMessageReply       $replies     Saves a portal message with its files.
 	 * @param ITimeFactory             $time        The clock.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $reader,
 		private readonly PortalRequestAttachments $attachments,
-		private readonly PortalMessageReply $replies,
+		private readonly EndpointMessageReply $replies,
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()
@@ -122,7 +125,7 @@ class PortalMessageStart {
 	 *
 	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PortalMessageReply::refusal is a pure rule shared by both writers.
+	 * @SuppressWarnings(PHPMD.StaticAccess) EndpointMessageReply::refusal is a pure rule shared by both writers.
 	 */
 	private static function refusal(array $message): ?string {
 		$subject = trim($message['subject']);
@@ -130,7 +133,7 @@ class PortalMessageStart {
 			return 'incomplete';
 		}
 
-		return PortalMessageReply::refusal(text: trim($message['text']), uploads: $message['uploads']);
+		return EndpointMessageReply::refusal(text: trim($message['text']), uploads: $message['uploads']);
 	}//end refusal()
 
 	/**
@@ -173,7 +176,7 @@ class PortalMessageStart {
 			'title'        => trim($message['subject']),
 			'description'  => trim($message['text']),
 			'occurredAt'   => $now,
-			'portalSender' => PortalMessageReply::OWN_SENDER,
+			'portalSender' => EndpointMessageReply::OWN_SENDER,
 			// The client wrote it, so it is never new to them.
 			'portalReadAt' => $now,
 		];

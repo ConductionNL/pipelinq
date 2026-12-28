@@ -27,8 +27,8 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Controller\Support\VerifiesEndpointAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
-use OCA\Pipelinq\Service\Portal\PortalQuoteSigning;
-use OCA\Pipelinq\Service\Portal\QuoteSigningRequest;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteSigning;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteSigningRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -90,13 +90,13 @@ class EndpointQuoteSigningController extends Controller {
 	 *
 	 * @param IRequest                         $request   The request.
 	 * @param PortalAssertionVerifierInterface $verifier  Verifies portaliq's assertion.
-	 * @param PortalQuoteSigning               $signing   Signs, declines and reads the quote.
+	 * @param EndpointQuoteSigning               $signing   Signs, declines and reads the quote.
 	 * @param IThrottler                       $throttler Counts rejected calls.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalAssertionVerifierInterface $verifier, // @phpstan-ignore property.onlyWritten
-		private readonly PortalQuoteSigning $signing,
+		private readonly EndpointQuoteSigning $signing,
 		private readonly IThrottler $throttler, // @phpstan-ignore property.onlyWritten
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -154,7 +154,7 @@ class EndpointQuoteSigningController extends Controller {
 	public function document(): JSONResponse {
 		return $this->answer(
 			act: fn (array $claims): array => $this->signing->document(
-				request: new QuoteSigningRequest(
+				request: new EndpointQuoteSigningRequest(
 					clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
 					quoteId: $this->text(name: 'quote')
 				)
@@ -177,7 +177,7 @@ class EndpointQuoteSigningController extends Controller {
 		$consent = $this->request->getParam('consent');
 		return $this->answer(
 			act: fn (array $claims): array => $this->signing->sign(
-				request: new QuoteSigningRequest(
+				request: new EndpointQuoteSigningRequest(
 					clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
 					quoteId: $this->text(name: 'quote'),
 					subject: (string)($claims['sub'] ?? ''),
@@ -201,7 +201,7 @@ class EndpointQuoteSigningController extends Controller {
 	public function decline(): JSONResponse {
 		return $this->answer(
 			act: fn (array $claims): array => $this->signing->decline(
-				request: new QuoteSigningRequest(
+				request: new EndpointQuoteSigningRequest(
 					clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
 					quoteId: $this->text(name: 'quote'),
 					reason: $this->text(name: 'reason')

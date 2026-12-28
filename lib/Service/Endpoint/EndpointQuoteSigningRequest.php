@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Service\Portal;
+namespace OCA\Pipelinq\Service\Endpoint;
 
 /**
  * The client and quote from the verified assertion and the body, plus what
@@ -30,7 +30,7 @@ namespace OCA\Pipelinq\Service\Portal;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
  */
-final class QuoteSigningRequest {
+final class EndpointQuoteSigningRequest {
 
 	/**
 	 * Constructor.

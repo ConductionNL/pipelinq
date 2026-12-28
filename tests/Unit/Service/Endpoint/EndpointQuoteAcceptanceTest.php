@@ -1,7 +1,7 @@
 <?php
 
 /**
- * PortalQuoteAcceptance: a client accepts only their own sent quote.
+ * EndpointQuoteAcceptance: a client accepts only their own sent quote.
  *
  * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service\Portal
@@ -18,13 +18,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Service\Endpoint;
 
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Portal\PortalQuotes;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteAcceptance;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The acceptance of a quote from the customer portal.
  */
-class PortalQuoteAcceptanceTest extends TestCase {
+class EndpointQuoteAcceptanceTest extends TestCase {
 	/**
 	 * @var MainRegisterReader&MockObject
 	 */
@@ -56,12 +56,12 @@ class PortalQuoteAcceptanceTest extends TestCase {
 	/**
 	 * The service with a fixed clock.
 	 *
-	 * @return PortalQuoteAcceptance
+	 * @return EndpointQuoteAcceptance
 	 */
-	private function service(): PortalQuoteAcceptance {
+	private function service(): EndpointQuoteAcceptance {
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: '2026-12-05T10:15:00+00:00'));
-		return new PortalQuoteAcceptance(quotes: $this->quotes, engine: $this->engine, time: $time);
+		return new EndpointQuoteAcceptance(quotes: $this->quotes, engine: $this->engine, time: $time);
 	}//end service()
 
 	/**

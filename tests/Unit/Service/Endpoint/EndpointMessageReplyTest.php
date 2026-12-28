@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for PortalMessageReply.
+ * Unit tests for EndpointMessageReply.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Portal
@@ -22,13 +22,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Service\Endpoint;
 
 use DateTime;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalException;
-use OCA\Pipelinq\Service\Portal\PortalAnswer;
-use OCA\Pipelinq\Service\Portal\PortalMessageReply;
+use OCA\Pipelinq\Service\Endpoint\EndpointAnswer;
+use OCA\Pipelinq\Service\Endpoint\EndpointMessageReply;
 use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -36,11 +36,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for PortalMessageReply.
+ * Tests for EndpointMessageReply.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
-class PortalMessageReplyTest extends TestCase {
+class EndpointMessageReplyTest extends TestCase {
 
 	private const NOW = '2026-12-05T10:15:00+00:00';
 
@@ -67,12 +67,12 @@ class PortalMessageReplyTest extends TestCase {
 	/**
 	 * The service with a fixed clock.
 	 *
-	 * @return PortalMessageReply
+	 * @return EndpointMessageReply
 	 */
-	private function service(): PortalMessageReply {
+	private function service(): EndpointMessageReply {
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: self::NOW));
-		return new PortalMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
+		return new EndpointMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
 	}//end service()
 
 	/**
@@ -234,7 +234,7 @@ class PortalMessageReplyTest extends TestCase {
 			actual: $service->reply(
 				clientRef: 'client-wilma',
 				messageId: 'msg-kees',
-				text: str_repeat('a', (PortalMessageReply::MAX_TEXT + 1)),
+				text: str_repeat('a', (EndpointMessageReply::MAX_TEXT + 1)),
 				uploads: []
 			)['status']
 		);
@@ -273,8 +273,8 @@ class PortalMessageReplyTest extends TestCase {
 	/**
 	 * A saved reply without any id cannot carry files: none is stored and the id is empty.
 	 *
-	 * @covers \OCA\Pipelinq\Service\Portal\PortalMessageReply
-	 * @uses   \OCA\Pipelinq\Service\Portal\PortalAnswer
+	 * @covers \OCA\Pipelinq\Service\Endpoint\EndpointMessageReply
+	 * @uses   \OCA\Pipelinq\Service\Endpoint\EndpointAnswer
 	 *
 	 * @return void
 	 */
@@ -342,7 +342,7 @@ class PortalMessageReplyTest extends TestCase {
 		$upload = ['name' => 'scherm.png', 'tmp_name' => '/tmp/u2', 'error' => 0, 'size' => 10];
 		$result = $this->service()->replyToRequest(
 			clientRef: 'client-gemeente',
-			answer: new PortalAnswer(target: 'req-1', text: 'Hier is een schermafdruk.', uploads: [$upload])
+			answer: new EndpointAnswer(target: 'req-1', text: 'Hier is een schermafdruk.', uploads: [$upload])
 		);
 
 		$this->assertSame(expected: ['status' => 'sent', 'id' => 'answer-1', 'attachmentCount' => 1], actual: $result);
@@ -378,13 +378,13 @@ class PortalMessageReplyTest extends TestCase {
 		$this->reader->expects($this->never())->method('save');
 
 		foreach ([1, 2, 3] as $round) {
-			$result = $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: 'req-1', text: 'Hallo', uploads: []));
+			$result = $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new EndpointAnswer(target: 'req-1', text: 'Hallo', uploads: []));
 			$this->assertSame(expected: ['status' => 'not_found'], actual: $result, message: 'round '.$round);
 		}
 
 		$this->assertSame(
 			expected: ['status' => 'not_found'],
-			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: '', text: 'Hallo', uploads: []))
+			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new EndpointAnswer(target: '', text: 'Hallo', uploads: []))
 		);
 	}//end testAnAnswerOnSomeoneElsesRequestIsNotFound()
 
@@ -402,13 +402,13 @@ class PortalMessageReplyTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['status' => 'incomplete'],
-			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new PortalAnswer(target: 'req-1', text: '  ', uploads: []))
+			actual: $this->service()->replyToRequest(clientRef: 'client-gemeente', answer: new EndpointAnswer(target: 'req-1', text: '  ', uploads: []))
 		);
 		$this->assertSame(
 			expected: ['status' => 'too_many_files'],
 			actual: $this->service()->replyToRequest(
 				clientRef: 'client-gemeente',
-				answer: new PortalAnswer(target: 'req-1', text: 'Hallo', uploads: array_fill(0, 6, $upload))
+				answer: new EndpointAnswer(target: 'req-1', text: 'Hallo', uploads: array_fill(0, 6, $upload))
 			)
 		);
 	}//end testAnEmptyAnswerOrTooManyFilesIsRefused()

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for PortalMessageStart.
+ * Unit tests for EndpointMessageStart.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Portal
@@ -22,23 +22,23 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Service\Endpoint;
 
 use DateTime;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalMessageReply;
-use OCA\Pipelinq\Service\Portal\PortalMessageStart;
+use OCA\Pipelinq\Service\Endpoint\EndpointMessageReply;
+use OCA\Pipelinq\Service\Endpoint\EndpointMessageStart;
 use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for PortalMessageStart.
+ * Tests for EndpointMessageStart.
  *
  * @spec openspec/changes/portal-message-start/tasks.md#task-1
  */
-class PortalMessageStartTest extends TestCase {
+class EndpointMessageStartTest extends TestCase {
 
 	private const NOW = '2026-12-23T19:30:00+00:00';
 
@@ -65,13 +65,13 @@ class PortalMessageStartTest extends TestCase {
 	/**
 	 * The service with a fixed clock.
 	 *
-	 * @return PortalMessageStart
+	 * @return EndpointMessageStart
 	 */
-	private function service(): PortalMessageStart {
+	private function service(): EndpointMessageStart {
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: self::NOW));
-		$replies = new PortalMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
-		return new PortalMessageStart(reader: $this->reader, attachments: $this->attachments, replies: $replies, time: $time);
+		$replies = new EndpointMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
+		return new EndpointMessageStart(reader: $this->reader, attachments: $this->attachments, replies: $replies, time: $time);
 	}//end service()
 
 	/**

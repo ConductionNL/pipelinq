@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Service\Portal;
+namespace OCA\Pipelinq\Service\Endpoint;
 
 /**
  * The answer as the portal posted it: the id of the ticket it answers (a
@@ -30,7 +30,7 @@ namespace OCA\Pipelinq\Service\Portal;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
  */
-final class PortalAnswer {
+final class EndpointAnswer {
 	/**
 	 * Constructor.
 	 *

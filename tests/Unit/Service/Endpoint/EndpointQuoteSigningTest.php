@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for PortalQuoteSigning.
+ * Unit tests for EndpointQuoteSigning.
  *
  * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service\Portal
@@ -22,14 +22,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Service\Endpoint;
 
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Portal\PortalQuotes;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalQuoteSigning;
-use OCA\Pipelinq\Service\Portal\QuoteSigningRequest;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteSigning;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteSigningRequest;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Signing, declining and reading the client's own quote in the portal.
  */
-class PortalQuoteSigningTest extends TestCase {
+class EndpointQuoteSigningTest extends TestCase {
 
 	/** @var MainRegisterReader&MockObject */
 	private MainRegisterReader $quotes;
@@ -65,12 +65,12 @@ class PortalQuoteSigningTest extends TestCase {
 	/**
 	 * The service with a fixed clock.
 	 *
-	 * @return PortalQuoteSigning
+	 * @return EndpointQuoteSigning
 	 */
-	private function service(): PortalQuoteSigning {
+	private function service(): EndpointQuoteSigning {
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: '2026-12-23T11:00:00+00:00'));
-		return new PortalQuoteSigning(
+		return new EndpointQuoteSigning(
 			quotes: $this->quotes,
 			engine: $this->engine,
 			document: $this->document,
@@ -233,9 +233,9 @@ class PortalQuoteSigningTest extends TestCase {
 	 *
 	 * @param mixed ...$args The request's named fields.
 	 *
-	 * @return QuoteSigningRequest
+	 * @return EndpointQuoteSigningRequest
 	 */
-	private static function ask(mixed ...$args): QuoteSigningRequest {
-		return new QuoteSigningRequest(...$args);
+	private static function ask(mixed ...$args): EndpointQuoteSigningRequest {
+		return new EndpointQuoteSigningRequest(...$args);
 	}//end ask()
 }//end class

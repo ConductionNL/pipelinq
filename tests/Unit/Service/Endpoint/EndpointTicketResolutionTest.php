@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for PortalTicketResolution.
+ * Tests for EndpointTicketResolution.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -11,19 +11,19 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Service\Endpoint;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalTicketResolution;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketResolution;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An organisation resolves only its own open requests, through the lifecycle.
  */
-class PortalTicketResolutionTest extends TestCase {
+class EndpointTicketResolutionTest extends TestCase {
 
 	/**
 	 * The register.
@@ -54,13 +54,13 @@ class PortalTicketResolutionTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $ticket The ticket `r-1`, or null.
 	 *
-	 * @return PortalTicketResolution
+	 * @return EndpointTicketResolution
 	 */
-	private function service(?array $ticket): PortalTicketResolution {
+	private function service(?array $ticket): EndpointTicketResolution {
 		$this->tickets->method('find')->willReturnCallback(
 			static fn (string $schemaKey, string $id): ?array => ($schemaKey === 'ticket' && $id === 'r-1') ? $ticket : null
 		);
-		return new PortalTicketResolution($this->tickets, $this->engine);
+		return new EndpointTicketResolution($this->tickets, $this->engine);
 	}//end service()
 
 	/**

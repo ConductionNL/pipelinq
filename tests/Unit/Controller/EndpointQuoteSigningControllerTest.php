@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Controller\EndpointQuoteSigningController;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalQuoteSigning;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteSigning;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -101,7 +101,7 @@ class EndpointQuoteSigningControllerTest extends TestCase {
 		return new EndpointQuoteSigningController(
 			$request,
 			$this->verifier,
-			new PortalQuoteSigning(
+			new EndpointQuoteSigning(
 				quotes: $this->quotes,
 				engine: $this->engine,
 				document: $this->document,

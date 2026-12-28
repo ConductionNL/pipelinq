@@ -29,8 +29,8 @@ use OCA\Pipelinq\Controller\EndpointOwnTicketController;
 use OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalTicketApproval;
-use OCA\Pipelinq\Service\Portal\PortalTicketResolution;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketApproval;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketResolution;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -104,8 +104,8 @@ class PortalTicketResolveControllerTest extends TestCase {
 				throttler: $this->createMock(originalClassName: IThrottler::class),
 				logger: new NullLogger()
 			),
-			resolution: new PortalTicketResolution(tickets: $this->tickets, engine: $this->engine),
-			approval: new PortalTicketApproval(tickets: $this->tickets, engine: $this->engine, time: $this->createMock(originalClassName: ITimeFactory::class))
+			resolution: new EndpointTicketResolution(tickets: $this->tickets, engine: $this->engine),
+			approval: new EndpointTicketApproval(tickets: $this->tickets, engine: $this->engine, time: $this->createMock(originalClassName: ITimeFactory::class))
 		);
 	}//end controller()
 

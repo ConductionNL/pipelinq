@@ -81,7 +81,7 @@ Slices: #6320 login and account, #6321 administration, tenants, delegation, audi
 | `lib/Service/Portal/PasswordResetService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalAccountService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalActor.php` | remove | #6321 | Reached only from the in-app portal. |
-| `lib/Service/Portal/PortalAnswer.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointAnswer.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/PortalAuditService.php` | remove | #6321 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalAuthService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalCleanupService.php` | remove | #6321 | Reached only from the in-app portal. |
@@ -95,15 +95,15 @@ Slices: #6320 login and account, #6321 administration, tenants, delegation, audi
 | `lib/Service/Portal/PortalLedgerInvoices.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalLoginRun.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalMailService.php` | remove | #6320 | Reached only from the in-app portal. |
-| `lib/Service/Portal/PortalMessageReply.php` | move | #6322 | Used by the endpoint-action receivers. |
-| `lib/Service/Portal/PortalMessageStart.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointMessageReply.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointMessageStart.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/PortalMfaService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalNewsNotice.php` | move | #6322 | Writes organisation news into the portal message register that portaliq reads for the contribution's `RULE_NEWS`. |
 | `lib/Service/Portal/PortalObjectRepository.php` | remove | #6321 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalOrderService.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalProfileService.php` | remove | #6320 | Reached only from the in-app portal. |
-| `lib/Service/Portal/PortalQuoteAcceptance.php` | move | #6322 | Used by the endpoint-action receivers. |
-| `lib/Service/Portal/PortalQuoteSigning.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointQuoteAcceptance.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointQuoteSigning.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/PortalRequestAttachments.php` | move | #6322 | Its file checks and storage (`checkedFile`, `storeOn`, `safeName`, `freeName`) serve the message receivers, `ConnectedMailFiler` and `QuoteSigningDocument`; they leave for a ticket-uploads class. Only `attach()` and `visibleTicket()` need `PortalRequestServiceInterface` and go with the in-app portal. |
 | `lib/Service/Portal/PortalRequestGuard.php` | remove | #6322 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalRequestService.php` | remove | #6322 | Reached only from the in-app portal. |
@@ -111,12 +111,12 @@ Slices: #6320 login and account, #6321 administration, tenants, delegation, audi
 | `lib/Service/Portal/PortalServiceAccount.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalSessionManager.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/PortalTenantService.php` | remove | #6321 | Reached only from the in-app portal. |
-| `lib/Service/Portal/PortalTicketApproval.php` | move | #6322 | Used by the endpoint-action receivers. |
-| `lib/Service/Portal/PortalTicketResolution.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointTicketApproval.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointTicketResolution.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/PortalTokenService.php` | remove | #6320 | Reached only from the in-app portal. |
 | `lib/Service/Portal/QuestionAnsweredNotice.php` | move | #6322 | Writes the answer message the contribution's question-answered rule announces; used by `QuestionAnsweredListener` and by `PortalNewsNotice`. |
 | `lib/Service/Portal/QuestionDetailService.php` | keep | - | Read by the contribution (`lib/Portal`). Also used by QuestionDetailServiceInterface. |
-| `lib/Service/Portal/QuoteSigningRequest.php` | move | #6322 | Used by the endpoint-action receivers. |
+| `lib/Service/Portal/EndpointQuoteSigningRequest.php` | move | #6322 | Used by the endpoint-action receivers. |
 | `lib/Service/Portal/RequestConversation.php` | keep | - | Read by the contribution (`lib/Portal`). Also used by PortalContributionProvider. |
 | `lib/Service/Portal/ScopedOwner.php` | remove | #6321 | Reached only from the in-app portal. |
 | `lib/Service/Portal/Support/NestedIdValue.php` | remove | #6322 | Reached only from the in-app portal. |

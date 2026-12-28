@@ -27,7 +27,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Controller\Support\VerifiesEndpointAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
-use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteAcceptance;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -88,14 +88,14 @@ class EndpointQuoteController extends Controller {
 	 *
 	 * @param IRequest                         $request    The request.
 	 * @param PortalAssertionVerifierInterface $verifier   Verifies portaliq's assertion.
-	 * @param PortalQuoteAcceptance            $acceptance Writes the acceptance.
+	 * @param EndpointQuoteAcceptance            $acceptance Writes the acceptance.
 	 * @param IThrottler                       $throttler  Counts rejected calls.
 	 * @param LoggerInterface                  $logger     Logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PortalAssertionVerifierInterface $verifier,
-		private readonly PortalQuoteAcceptance $acceptance,
+		private readonly EndpointQuoteAcceptance $acceptance,
 		private readonly IThrottler $throttler,
 		private readonly LoggerInterface $logger,
 	) {

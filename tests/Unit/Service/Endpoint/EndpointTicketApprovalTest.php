@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for PortalTicketApproval.
+ * Tests for EndpointTicketApproval.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -11,12 +11,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+namespace OCA\Pipelinq\Tests\Unit\Service\Endpoint;
 
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalTicketApproval;
+use OCA\Pipelinq\Service\Endpoint\EndpointTicketApproval;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * An organisation approves only its own requests that wait for it: the
  * approval is filed in the conversation and the ticket resumes.
  */
-class PortalTicketApprovalTest extends TestCase {
+class EndpointTicketApprovalTest extends TestCase {
 
 	/**
 	 * The register.
@@ -56,16 +56,16 @@ class PortalTicketApprovalTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $ticket The ticket `r-1`, or null.
 	 *
-	 * @return PortalTicketApproval
+	 * @return EndpointTicketApproval
 	 */
-	private function service(?array $ticket): PortalTicketApproval {
+	private function service(?array $ticket): EndpointTicketApproval {
 		$this->tickets->method('find')->willReturnCallback(
 			static fn (string $schemaKey, string $id): ?array => ($schemaKey === 'ticket' && $id === 'r-1') ? $ticket : null
 		);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-11T09:30:00+00:00'));
 
-		return new PortalTicketApproval($this->tickets, $this->engine, $time);
+		return new EndpointTicketApproval($this->tickets, $this->engine, $time);
 	}//end service()
 
 	/**

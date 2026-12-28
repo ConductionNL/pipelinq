@@ -29,9 +29,9 @@ use OCA\Pipelinq\Controller\Support\EndpointAssertionGate;
 use OCA\Pipelinq\Controller\Support\EndpointUploads;
 use OCA\Pipelinq\Portal\PortalAssertionVerifier;
 use OCA\Pipelinq\Service\Portal\PortalException;
-use OCA\Pipelinq\Service\Portal\PortalAnswer;
-use OCA\Pipelinq\Service\Portal\PortalMessageReply;
-use OCA\Pipelinq\Service\Portal\PortalMessageStart;
+use OCA\Pipelinq\Service\Endpoint\EndpointAnswer;
+use OCA\Pipelinq\Service\Endpoint\EndpointMessageReply;
+use OCA\Pipelinq\Service\Endpoint\EndpointMessageStart;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
@@ -49,11 +49,11 @@ class EndpointMessageControllerTest extends TestCase {
 
 	private const SECRET = 'pipelinq-message-test-secret-0123';
 
-	/** @var PortalMessageReply&MockObject */
-	private PortalMessageReply $replies;
+	/** @var EndpointMessageReply&MockObject */
+	private EndpointMessageReply $replies;
 
-	/** @var PortalMessageStart&MockObject */
-	private PortalMessageStart $starts;
+	/** @var EndpointMessageStart&MockObject */
+	private EndpointMessageStart $starts;
 
 	/** @var IThrottler&MockObject */
 	private IThrottler $throttler;
@@ -65,8 +65,8 @@ class EndpointMessageControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->replies   = $this->createMock(originalClassName: PortalMessageReply::class);
-		$this->starts    = $this->createMock(originalClassName: PortalMessageStart::class);
+		$this->replies   = $this->createMock(originalClassName: EndpointMessageReply::class);
+		$this->starts    = $this->createMock(originalClassName: EndpointMessageStart::class);
 		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
 	}//end setUp()
 
@@ -375,7 +375,7 @@ class EndpointMessageControllerTest extends TestCase {
 		$this->replies->expects($this->never())->method('reply');
 		$this->replies->expects($this->once())->method('replyToRequest')->with(
 			'client-wilma',
-			new PortalAnswer(
+			new EndpointAnswer(
 				target: 'req-1',
 				text: 'Hier is een schermafdruk.',
 				uploads: [['name' => 'scherm.png', 'type' => 'image/png', 'tmp_name' => '/tmp/php-upload-2', 'error' => 0, 'size' => 512]]
@@ -408,7 +408,7 @@ class EndpointMessageControllerTest extends TestCase {
 		)->replyToRequest();
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 
-		$replies = $this->createMock(originalClassName: PortalMessageReply::class);
+		$replies = $this->createMock(originalClassName: EndpointMessageReply::class);
 		$replies->expects($this->never())->method('replyToRequest');
 		$this->replies = $replies;
 		$refused = $this->controller(

@@ -22,9 +22,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Service\Portal;
+namespace OCA\Pipelinq\Service\Endpoint;
 
 use OCA\Pipelinq\Portal\PortalMessages;
+use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\Portal\PortalException;
+use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -43,7 +46,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
-class PortalMessageReply {
+class EndpointMessageReply {
 
 	/**
 	 * The schema a message lives in.
@@ -117,7 +120,7 @@ class PortalMessageReply {
 			return ['status' => 'not_found'];
 		}
 
-		return $this->sendChecked(message: $message, answer: new PortalAnswer(target: $messageId, text: $text, uploads: $uploads));
+		return $this->sendChecked(message: $message, answer: new EndpointAnswer(target: $messageId, text: $text, uploads: $uploads));
 	}//end reply()
 
 	/**
@@ -130,7 +133,7 @@ class PortalMessageReply {
 	 * request still takes the answer: reopening is the handler's call.
 	 *
 	 * @param string       $clientRef The client reference signed into the assertion.
-	 * @param PortalAnswer $answer    The request answered (`target`), the text and the uploads.
+	 * @param EndpointAnswer $answer    The request answered (`target`), the text and the uploads.
 	 *
 	 * @return array{status: string, id?: string, attachmentCount?: int}
 	 *         `sent`, `not_found` (not the client's request), `incomplete` or `too_many_files`.
@@ -139,7 +142,7 @@ class PortalMessageReply {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
 	 */
-	public function replyToRequest(string $clientRef, PortalAnswer $answer): array {
+	public function replyToRequest(string $clientRef, EndpointAnswer $answer): array {
 		$request = $this->ownRequest(clientRef: $clientRef, requestId: $answer->target);
 		if ($request === null) {
 			return ['status' => 'not_found'];
@@ -155,7 +158,7 @@ class PortalMessageReply {
 	 * check the files and send the answer under `$message`.
 	 *
 	 * @param array<string, mixed> $message The ticket answered.
-	 * @param PortalAnswer         $answer  The answer as posted.
+	 * @param EndpointAnswer         $answer  The answer as posted.
 	 *
 	 * @return array{status: string, id?: string, attachmentCount?: int}
 	 *
@@ -163,7 +166,7 @@ class PortalMessageReply {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
 	 */
-	private function sendChecked(array $message, PortalAnswer $answer): array {
+	private function sendChecked(array $message, EndpointAnswer $answer): array {
 		$text    = trim($answer->text);
 		$refusal = self::refusal(text: $text, uploads: $answer->uploads);
 		if ($refusal !== null) {
@@ -228,7 +231,7 @@ class PortalMessageReply {
 
 	/**
 	 * Save a portal message in an organisation and store its checked files on it.
-	 * Shared with PortalMessageStart, which writes a message that opens a conversation.
+	 * Shared with EndpointMessageStart, which writes a message that opens a conversation.
 	 *
 	 * @param array{body: array<string, mixed>, organisation: string|null} $draft The message to save and its organisation.
 	 * @param array<int, array{0: string, 1: string}>                       $files The checked names and contents.

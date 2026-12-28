@@ -22,10 +22,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Service\Portal;
+namespace OCA\Pipelinq\Service\Endpoint;
 
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Portal\PortalTicketApprove;
+use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -36,7 +37,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
  */
-final class PortalTicketApproval {
+final class EndpointTicketApproval {
 
 	/**
 	 * The schema key of a ticket.
@@ -163,7 +164,7 @@ final class PortalTicketApproval {
 			'title'        => mb_substr('Akkoord: '.(string)($ticket['title'] ?? ''), 0, self::MAX_TITLE),
 			'description'  => PortalTicketApprove::WORDS,
 			'occurredAt'   => $approvedAt,
-			'portalSender' => PortalMessageReply::OWN_SENDER,
+			'portalSender' => EndpointMessageReply::OWN_SENDER,
 			// The client gave it, so it is never new to them.
 			'portalReadAt' => $approvedAt,
 		];
