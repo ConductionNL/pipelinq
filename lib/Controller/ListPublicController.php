@@ -264,15 +264,16 @@ class ListPublicController extends Controller {
 	/**
 	 * The form action: this page's own address, as a path on this host.
 	 *
-	 * Leading slashes are collapsed to one, so a request line such as
-	 * `//other.example/x` cannot turn the action into a protocol-relative url.
+	 * Leading slashes and backslashes are collapsed to one slash, so a request
+	 * line such as `//other.example/x` or `/\other.example/x` cannot turn the
+	 * action into a protocol-relative url (browsers read a backslash as a slash).
 	 *
 	 * @return string The escaped path.
 	 *
 	 * @psalm-taint-escape url_scheme
 	 */
 	private function sameOriginAction(): string {
-		return $this->escape(value: '/'.ltrim($this->request->getRequestUri(), '/'));
+		return $this->escape(value: '/'.ltrim($this->request->getRequestUri(), '/\\'));
 	}//end sameOriginAction()
 
 	/**

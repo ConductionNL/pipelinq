@@ -195,6 +195,9 @@ class ListPublicControllerTest extends TestCase {
 		$this->assertStringContainsString('action="/index.php/apps/pipelinq/api/lists/unsubscribe/good"', $own);
 		$this->assertStringContainsString('action="/other.example/x?a=1&amp;b=2"', $crafted);
 		$this->assertStringNotContainsString('action="//', $crafted);
+
+		$backslashed = $this->makeController(requestUri: '/\\other.example/x')->unsubscribePage(token: 'good')->render();
+		$this->assertStringContainsString('action="/other.example/x"', $backslashed);
 	}//end testTheFormActionStaysAPathOnThisHost()
 
 	/**
