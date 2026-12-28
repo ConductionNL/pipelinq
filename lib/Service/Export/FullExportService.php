@@ -37,14 +37,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Export;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FullExportServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
-use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IRootFolder;
-use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -55,17 +52,6 @@ use Throwable;
  * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
  */
 class FullExportService implements FullExportServiceInterface {
-	use CastingPayloadToArray {
-		toArray as private;
-	}
-
-	/**
-	 * Objects read per page.
-	 *
-	 * @var int
-	 */
-	private const PAGE_SIZE = 500;
-
 	/**
 	 * The formats every schema is written in, by file extension.
 	 *
@@ -89,8 +75,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @param ConfigFileLoaderService $configFiles   The register definition, fragments merged.
 	 * @param ExportDataService       $formatter     Writes rows as JSON Lines and CSV.
-	 * @param ObjectServiceInterface  $objectService OpenRegister's object service.
-	 * @param IAppConfig              $appConfig     The configured register and schema ids.
+	 * @param FullExportRows          $rows          Every object of a schema, read past per-user rules.
 	 * @param IRootFolder             $rootFolder    Nextcloud Files, where the archive is stored.
 	 * @param ITimeFactory            $timeFactory   The export time.
 	 * @param ContainerInterface|null $container     The DI container, for OpenRegister's object file reader.
@@ -100,8 +85,7 @@ class FullExportService implements FullExportServiceInterface {
 	public function __construct(
 		private readonly ConfigFileLoaderService $configFiles,
 		private readonly ExportDataService $formatter,
-		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
+		private readonly FullExportRows $rows,
 		private readonly IRootFolder $rootFolder,
 		private readonly ITimeFactory $timeFactory,
 		private readonly ?ContainerInterface $container=null,
@@ -206,7 +190,7 @@ class FullExportService implements FullExportServiceInterface {
 	 * @return array<string, mixed> The schema's manifest entry.
 	 */
 	private function addSchema(array $job, string $slug): array {
-		$rows        = $this->rowsOf(slug: $slug);
+		$rows        = $this->rows->rowsOf(slug: $slug);
 		$attachments = 0;
 		if ($job['reader'] !== null) {
 			$attachments = (new FullExportAttachedFiles())->addAll(
@@ -267,74 +251,6 @@ class FullExportService implements FullExportServiceInterface {
 
 		return $manifest;
 	}//end finishArchive()
-
-	/**
-	 * Every object of a schema, read past per-user rules, or null when this
-	 * instance never configured the schema (so it holds no objects).
-	 *
-	 * @param string $slug The schema slug.
-	 *
-	 * @return list<array<string, mixed>>|null The objects.
-	 *
-	 * @throws RuntimeException When a page cannot be read.
-	 */
-	private function rowsOf(string $slug): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, $slug . '_schema', '');
-		if ($register === '' || $schema === '') {
-			return null;
-		}
-
-		return $this->allRows(slug: $slug, filters: ['register' => $register, 'schema' => $schema]);
-	}//end rowsOf()
-
-	/**
-	 * Every object of a configured schema, page by page, read past per-user rules.
-	 *
-	 * @param string                $slug    The schema slug, for the error.
-	 * @param array<string, string> $filters The register and schema ids.
-	 *
-	 * @return list<array<string, mixed>> The objects.
-	 *
-	 * @throws RuntimeException When a page cannot be read.
-	 */
-	private function allRows(string $slug, array $filters): array {
-		$rows   = [];
-		$offset = 0;
-		do {
-			$page = $this->pageOf(slug: $slug, config: ['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => $offset]);
-			foreach ($page as $object) {
-				$rows[] = $this->toArray(object: $object);
-			}
-
-			$pageSize = count($page);
-			$offset  += self::PAGE_SIZE;
-		} while ($pageSize === self::PAGE_SIZE);
-
-		return $rows;
-	}//end allRows()
-
-	/**
-	 * One page of a schema's objects.
-	 *
-	 * @param string               $slug   The schema slug, for the error.
-	 * @param array<string, mixed> $config The findAll config: filters, limit and offset.
-	 *
-	 * @return array<mixed> The objects on the page.
-	 *
-	 * @throws RuntimeException When the page cannot be read.
-	 */
-	private function pageOf(string $slug, array $config): array {
-		try {
-			return $this->objectService->findAll(
-				config: $config,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			throw new RuntimeException('The objects of schema ' . $slug . ' could not be read: ' . $e->getMessage(), 0, $e);
-		}
-	}//end pageOf()
 
 	/**
 	 * OpenRegister's object file reader, or null when this OpenRegister does not publish it.

@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\Export\FullExportRows;
 use OCA\Pipelinq\Service\Export\FullExportService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -44,6 +45,7 @@ use ZipArchive;
  * @covers \OCA\Pipelinq\Service\Export\FullExportService
  * @uses   \OCA\Pipelinq\Service\Export\ExportDataService
  * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
+ * @uses   \OCA\Pipelinq\Service\Export\FullExportRows
  * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
  * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  * @uses   \OCA\Pipelinq\Util\EntityPayload
@@ -108,8 +110,7 @@ class FullExportServiceTest extends TestCase {
 		return new FullExportService(
 			configFiles: $loader,
 			formatter: $formatter,
-			objectService: $objects,
-			appConfig: $appConfig,
+			rows: new FullExportRows(objectService: $objects, appConfig: $appConfig),
 			rootFolder: ($root ?? $this->createMock(IRootFolder::class)),
 			timeFactory: $time,
 		);
