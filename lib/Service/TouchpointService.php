@@ -174,6 +174,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
+	#[\Override]
 	public function existsForNonce(string $nonce): bool {
 		if (trim($nonce) === '') {
 			return false;
@@ -192,6 +193,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
+	#[\Override]
 	public function append(array $touchpoint): ?array {
 		$kind = (string)($touchpoint['kind'] ?? '');
 		if (in_array($kind, self::KINDS, true) === false) {
@@ -224,6 +226,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-campaign-on-client/specs/marketing-origin-on-client/spec.md
 	 */
+	#[\Override]
 	public function recordSubmission(array $touchpoint, string $landingPage): ?array {
 		$contactId = trim((string)($touchpoint['contactId'] ?? ''));
 		$contact = null;
@@ -326,6 +329,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-one-campaign-report-page
 	 */
+	#[\Override]
 	public function channelForMedium(string $medium): string {
 		$value = strtolower(trim($medium));
 		if ($value === '') {

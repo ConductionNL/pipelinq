@@ -78,6 +78,7 @@ class ExportAccessPolicy implements ExportAccessPolicyInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-001
 	 */
+	#[\Override]
 	public function isExportAdmin(string $userId): bool {
 		return (new ConfiguredGroupGate(appConfig: $this->appConfig, groupManager: $this->groupManager))->admits(
 			userId: $userId,

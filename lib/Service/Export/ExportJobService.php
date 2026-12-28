@@ -119,6 +119,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002
 	 */
+	#[\Override]
 	public function listJobs(): array {
 		return $this->findAllObjects(schemaKey: self::SCHEMA_KEY);
 	}//end listJobs()
@@ -133,6 +134,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @throws OCSNotFoundException When absent.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function getJob(string $id): array {
 		$job = $this->findObjectById(schemaKey: self::SCHEMA_KEY, id: $id);
 		if ($job === null) {
@@ -154,6 +156,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002-01
 	 */
+	#[\Override]
 	public function createJob(array $data, string $userId): array {
 		$this->validateJob(data: $data);
 
@@ -179,6 +182,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @throws OCSNotFoundException When absent.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function updateJob(string $id, array $data): array {
 		$existing = $this->getJob(id: $id);
 		$merged = array_merge($existing, $this->sanitize(data: $data));
@@ -201,6 +205,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @throws OCSNotFoundException When absent.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function deleteJob(string $id): void {
 		$this->getJob(id: $id);
 		$this->deleteObjectById(schemaKey: self::SCHEMA_KEY, id: $id);
@@ -221,6 +226,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-001-02
 	 */
+	#[\Override]
 	public function enableJob(string $id): array {
 		$job = $this->getJob(id: $id);
 		$destinationId = (string)($job['destinationId'] ?? '');
@@ -249,6 +255,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @throws OCSNotFoundException When absent.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function disableJob(string $id): array {
 		$job = $this->getJob(id: $id);
 		$job['enabled'] = false;
@@ -377,6 +384,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-003-01
 	 */
+	#[\Override]
 	public function testRun(array $job): array {
 		$errors = [];
 		$samples = [];
@@ -443,6 +451,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002-03
 	 */
+	#[\Override]
 	public function describeSchedule(string $expression, string $locale = 'en'): string {
 		return $this->cron->describe(expression: $expression, locale: $locale);
 	}//end describeSchedule()
@@ -529,7 +538,9 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @return array<string, mixed> The sanitised payload.
 	 */
 	private function sanitize(array $data): array {
-		unset($data['@self'], $data['id'], $data['uuid']);
+		// The owner is set once, on create: a run reads as that user (REQ-DPE-001),
+		// so a request must never name another one.
+		unset($data['@self'], $data['id'], $data['uuid'], $data['createdBy'], $data['createdAt']);
 
 		return $data;
 	}//end sanitize()

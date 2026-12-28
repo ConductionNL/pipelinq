@@ -85,6 +85,7 @@ class EmailMatchJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$totalLinked = 0;
 		$totalScanned = 0;

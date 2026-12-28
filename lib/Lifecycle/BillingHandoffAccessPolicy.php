@@ -75,6 +75,7 @@ class BillingHandoffAccessPolicy implements BillingHandoffAccessPolicyInterface 
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[\Override]
 	public function isManager(string $userId): bool {
 		return $this->groupGate()->admits(userId: $userId, group: new ConfiguredGroup(key: self::MANAGER_GROUP_KEY));
 	}//end isManager()

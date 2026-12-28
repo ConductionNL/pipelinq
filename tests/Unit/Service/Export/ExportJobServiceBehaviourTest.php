@@ -251,6 +251,21 @@ class ExportJobServiceBehaviourTest extends TestCase {
 	}//end testAnUpdateMergesAndDisables()
 
 	/**
+	 * A request cannot change who owns a job, on update or on create, because a run reads as that owner.
+	 *
+	 * @return void
+	 */
+	public function testARequestCannotNameAnotherOwner(): void {
+		$this->jobs['j-1'] = (self::valid() + ['createdBy' => 'ann', 'createdAt' => '2026-01-01T00:00:00+00:00']);
+
+		$this->service()->updateJob(id: 'j-1', data: ['createdBy' => 'admin', 'createdAt' => '1970-01-01T00:00:00+00:00']);
+		$this->service()->createJob(data: ['createdBy' => 'admin'] + self::valid(), userId: 'bob');
+
+		$this->assertSame(['ann', '2026-01-01T00:00:00+00:00'], [$this->writes[0][4]['createdBy'], $this->writes[0][4]['createdAt']]);
+		$this->assertSame('bob', $this->writes[1][4]['createdBy']);
+	}//end testARequestCannotNameAnotherOwner()
+
+	/**
 	 * Unknown jobs are not found for update, delete, enable, disable or record.
 	 *
 	 * @return void

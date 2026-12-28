@@ -165,4 +165,16 @@ final class CallerObjectReaderTail2Test extends TestCase {
 		$this->assertSame(['from' => 'json'], $reader->readFromSchema(id: 'j', schema: '3'));
 		$this->assertSame([], $reader->readFromSchema(id: 'x', schema: '3'));
 	}//end testEveryShapeBecomesAnArray()
+
+	/**
+	 * The schema id comes from the named app config key, and '' when the key is unset.
+	 *
+	 * @return void
+	 */
+	public function testSchemaNamesTheConfiguredId(): void {
+		$reader = $this->reader(['campaignEvent_schema' => '21']);
+
+		$this->assertSame('21', $reader->schema(schemaKey: 'campaignEvent_schema'));
+		$this->assertSame('', $reader->schema(schemaKey: 'eventRegistration_schema'));
+	}//end testSchemaNamesTheConfiguredId()
 }//end class

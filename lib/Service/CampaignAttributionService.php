@@ -234,7 +234,7 @@ class CampaignAttributionService {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-attribution-is-computed-at-report-time-in-three-models
 	 */
 	private static function evenSplit(array $ids, float $value): array {
-		$share = ($value / count($ids));
+		$share = ($value / (float)count($ids));
 		$split = [];
 		foreach ($ids as $id) {
 			$split[$id] = $share;
@@ -369,14 +369,7 @@ class CampaignAttributionService {
 	 * @return array<string, array<string, mixed>> Lead id to lead row.
 	 */
 	private function leadsFor(string $campaignId, array $touchpoints): array {
-		$leads = [];
-		foreach ($this->store->findAll(schemaSlug: self::LEAD_SCHEMA_SLUG, filters: ['campaignId' => $campaignId]) as $lead) {
-			$id = $this->store->idOf(payload: $lead);
-			if ($id !== '') {
-				$leads[$id] = $lead;
-			}
-		}
-
+		$leads = $this->campaignLeads(campaignId: $campaignId);
 		foreach ($touchpoints as $touchpoint) {
 			$leadId = trim((string)($touchpoint['leadId'] ?? ''));
 			if ($leadId === '' || isset($leads[$leadId]) === true) {
@@ -391,6 +384,25 @@ class CampaignAttributionService {
 
 		return $leads;
 	}//end leadsFor()
+
+	/**
+	 * The leads that name the campaign, by id; a lead without an id is left out.
+	 *
+	 * @param string $campaignId The campaign.
+	 *
+	 * @return array<string, array<string, mixed>> Lead id to lead row.
+	 */
+	private function campaignLeads(string $campaignId): array {
+		$leads = [];
+		foreach ($this->store->findAll(schemaSlug: self::LEAD_SCHEMA_SLUG, filters: ['campaignId' => $campaignId]) as $lead) {
+			$id = $this->store->idOf(payload: $lead);
+			if ($id !== '') {
+				$leads[$id] = $lead;
+			}
+		}
+
+		return $leads;
+	}//end campaignLeads()
 
 	/**
 	 * Close every lead, claiming each invoice once.

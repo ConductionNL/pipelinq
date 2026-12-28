@@ -118,6 +118,7 @@ class ConnectorEgress implements ConnectorEgressInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-every-outbound-read-leaves-through-an-openconnector-source
 	 */
+	#[\Override]
 	public function isConfigured(string $configKey): bool {
 		return ($this->sourceId(configKey: $configKey) !== '');
 	}//end isConfigured()

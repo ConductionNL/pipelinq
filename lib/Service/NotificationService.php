@@ -152,6 +152,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function notifyTaskCompleted(
 		string $title,
 		string $resultText,
@@ -211,6 +212,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function notifyTaskReassigned(
 		string $title,
 		string $assigneeUserId,
@@ -432,6 +434,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-activity-notify/tasks.md#task-3
 	 */
+	#[\Override]
 	public function sendNotification(
 		string $userId,
 		string $subject,

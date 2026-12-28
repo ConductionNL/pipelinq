@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Customer portal — administrator guide
+# Customer portal: administrator guide
 
 The customer portal is a separate-auth-domain self-service site for your B2B and
 B2C customers. Portal accounts are **not** Nextcloud users: a customer signing in
@@ -22,7 +22,7 @@ to the portal never gains any access to your Nextcloud (files, admin, etc.).
 In the admin panel set:
 
 - **Display name**, **logo**, **favicon**
-- **Brand colours** — the primary colour is contrast-validated against the
+- **Brand colours**: the primary colour is contrast-validated against the
   background. A combination below WCAG 2.2 AA (4.5:1) is rejected with a clear
   message, so you cannot ship an inaccessible portal by mistake.
 - **Custom domain** (`klant.example.nl`) or a subdomain.
@@ -56,9 +56,9 @@ admin/DPO you can read a tenant's full trail at **Admin → Audit events** (or
 
 ## AVG (GDPR) requests
 
-- **Data export (Art. 15)** — the customer self-serves from **Privacy → Request
+- **Data export (Art. 15)**: the customer self-serves from **Privacy → Request
   my data**; a 30-day signed download link is emailed.
-- **Account closure (Art. 17)** — the customer self-serves from **Privacy →
+- **Account closure (Art. 17)**: the customer self-serves from **Privacy →
   Close my account** (email-confirmed). The linked contact is retained for legal
   (7-year) retention and pseudonymised later by the nightly cleanup once no
   retention obligation remains. Run it on demand with

@@ -53,6 +53,7 @@ class SystemTagService implements SystemTagServiceInterface {
 	 * @return array<array{id: int, name: string}> The tags.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-tags/tasks.md#task-9
 	 */
+	#[\Override]
 	public function getTags(string $objectType): array {
 		$tagIds = $this->tagCrudService->getTagIdsForType(objectType: $objectType);
 
@@ -78,6 +79,7 @@ class SystemTagService implements SystemTagServiceInterface {
 	 * @throws RuntimeException If tag name already exists for this type.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-tags/tasks.md#task-7
 	 */
+	#[\Override]
 	public function addTag(string $objectType, string $name): array {
 		$name = trim($name);
 		if ($name === '') {
@@ -113,6 +115,7 @@ class SystemTagService implements SystemTagServiceInterface {
 	 * @return void
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-tags/tasks.md#task-10
 	 */
+	#[\Override]
 	public function removeTag(string $objectType, int $tagId): void {
 		$this->tagCrudService->unassignAndCleanup(
 			objectType: $objectType,
@@ -134,6 +137,7 @@ class SystemTagService implements SystemTagServiceInterface {
 	 * @throws RuntimeException If new name already exists for this type.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-tags/tasks.md#task-11
 	 */
+	#[\Override]
 	public function renameTag(string $objectType, int $tagId, string $newName): array {
 		return $this->applyRename(objectType: $objectType, tag: ['id' => $tagId, 'name' => self::nonEmptyName(name: $newName)]);
 	}//end renameTag()

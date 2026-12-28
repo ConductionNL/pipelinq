@@ -88,6 +88,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-007
 	 */
+	#[\Override]
 	public function dispatch(array $abonnement, array $notification): void {
 		$start = microtime(true);
 

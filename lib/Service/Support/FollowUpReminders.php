@@ -50,19 +50,29 @@ trait FollowUpReminders {
 		}
 
 		foreach ($this->rows(sweep: $sweep, schemaKey: 'lead_schema') as $lead) {
-			$assignee = (string)($lead['assignee'] ?? '');
-			$leadId = $this->objectId(row: $lead);
-			if ($assignee === '' || $leadId === '' || (string)($lead['status'] ?? 'open') !== 'open') {
-				continue;
+			$remindable = $this->remindableLead(lead: $lead);
+			if ($remindable !== null) {
+				$this->remindLeadEvents(leaf: $leaf, lead: $remindable, sweep: $sweep);
 			}
-
-			$this->remindLeadEvents(
-				leaf: $leaf,
-				lead: ['id' => $leadId, 'title' => (string)($lead['title'] ?? ''), 'assignee' => $assignee],
-				sweep: $sweep
-			);
 		}
 	}//end remindLeads()
+
+	/**
+	 * An open lead with an id and an assignee, as the reminder reads it.
+	 *
+	 * @param array<string, mixed> $lead The lead row.
+	 *
+	 * @return array<string, string>|null The lead's id, title and assignee, or null when it gets no reminder.
+	 */
+	private function remindableLead(array $lead): ?array {
+		$assignee = (string)($lead['assignee'] ?? '');
+		$leadId = $this->objectId(row: $lead);
+		if ($assignee === '' || $leadId === '' || (string)($lead['status'] ?? 'open') !== 'open') {
+			return null;
+		}
+
+		return ['id' => $leadId, 'title' => (string)($lead['title'] ?? ''), 'assignee' => $assignee];
+	}//end remindableLead()
 
 	/**
 	 * Remind one open lead's assignee of each linked event starting inside the window.
