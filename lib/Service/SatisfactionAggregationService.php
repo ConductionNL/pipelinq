@@ -39,6 +39,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SatisfactionAggregationServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCP\IAppConfig;
@@ -94,11 +95,13 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 	 * @param IAppConfig $appConfig The app config, holding the schema ids.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -401,7 +404,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 	 * @return array<string, string>
 	 */
 	private function clientFilters(string $clientId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
 		if ($clientId === '' || $register === '' || $schema === '') {
 			return [];

@@ -39,6 +39,8 @@ use Psr\Log\LoggerInterface;
  * response shaping and the conversation store behind follow-up questions. The
  * OpenRegister ObjectService is faked through the DI container so the tests run
  * without the OR app installed.
+ *
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class NaviServiceTest extends TestCase {
 	/**

@@ -5,7 +5,7 @@
  * The client page's contacts list hands the library only the row actions the
  * portal-account gate allows, and the manifest declares the gated action.
  *
- * @spec openspec/changes/client-portal-account/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
+ * @spec openspec/specs/client-detail/spec.md#requirement-a-clerk-gives-a-contact-a-portal-account-from-the-client-page-req-cpa-002
  */
 
 import fs from 'fs'

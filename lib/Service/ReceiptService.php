@@ -258,7 +258,7 @@ class ReceiptService {
 	private function bodyLines(array $context, ReceiptLayout $layout): array {
 		$lines = [];
 		foreach ($context['lines'] as $line) {
-			$lines[] = $this->lineRow(line: $line, layout: $layout);
+			array_push($lines, ...$this->lineRow(line: $line, layout: $layout));
 		}
 
 		return $lines;
@@ -525,14 +525,14 @@ class ReceiptService {
 	 * @param array<string, mixed> $line The line context.
 	 * @param ReceiptLayout $layout The layout width and variant.
 	 *
-	 * @return string The row.
+	 * @return array<int, string> The row, on more lines when the description is long.
 	 */
-	private function lineRow(array $line, ReceiptLayout $layout): string {
+	private function lineRow(array $line, ReceiptLayout $layout): array {
 		$qty = rtrim(rtrim(number_format((float)$line['quantity'], 2, '.', ''), '0'), '.');
 		$label = (string)$line['description'] . ' x' . $qty;
 		$price = $this->money(value: (float)$line['lineTotal']);
 
-		return $layout->row(left: $label, right: $price);
+		return $layout->wrappedRow(left: $label, right: $price);
 	}//end lineRow()
 
 	/**

@@ -17,6 +17,7 @@ so the user can assign them. The system SHALL NOT save anything until the user
 saves the create form.
 
 #### Scenario: A sales rep pastes an email signature
+@e2e exclude covered by ContactCaptureServiceTest::testAnEnglishSignatureWithHermiq and ::testADutchSignatureWithoutHermiq (phpunit): a pasted signature proposes the email, the phone in international format, and the name and job title; and by tests/vitest/contactCaptureModal.spec.js ("maps an unassigned line to job title, and Use these fields opens the contact create dialog prefilled", vitest): Use these fields opens the create dialog with those values and does not close or save. Breaking the phone normalisation or the choice of the first number fails 3 of 8 phpunit tests. That the contact list stays unchanged until Save is not asserted by a test of its own
 
 - GIVEN a sales rep on the Contacts list with a signature holding a name, a job title, an email and a mobile number
 - WHEN they choose Paste or scan, paste the signature and press Use these fields
@@ -40,6 +41,7 @@ Without a provider it SHALL say that photos cannot be read and keep the paste
 option.
 
 #### Scenario: A sales rep scans a card at a fair
+@e2e exclude covered by tests/vitest/contactCaptureModal.spec.js ("offers a labelled camera input when photos can be read, and reads a chosen photo", vitest): a chosen photo is sent for reading and the recognised text fills the paste area and the email field; the same text goes through ContactCaptureServiceTest::testACardWithTheAddressOnOneLine (phpunit) for the address and email of a card. The phone and organisation of a scanned card are not asserted by a test yet
 
 - GIVEN a sales rep on their phone on the Clients list, with a recognition provider installed
 - WHEN they choose Paste or scan, take a photo of a business card and press Use these fields

@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\HaalCentraalException;
 use OCA\Pipelinq\Service\OptOutService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -66,6 +67,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
  * @uses   \OCA\Pipelinq\Service\BsnValidationService
  * @uses   \OCA\Pipelinq\Service\HaalCentraalException
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-005-01
  */
@@ -328,6 +330,7 @@ class BrpLookupGoldenTest extends TestCase {
 			$this->createMock(BrpMutationWebhookListener::class),
 			$this->double(class: LoggerInterface::class, methods: ['error', 'warning', 'info']),
 			objectService: $this->double(class: ObjectServiceInterface::class, methods: ['saveObject', 'find', 'findAll']),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end controller()
 

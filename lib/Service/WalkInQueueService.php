@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WalkInQueueServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
@@ -138,12 +139,14 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 * @param AvailabilityService $availabilityService Member 02 — ETA computation source.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private AvailabilityService $availabilityService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -210,7 +213,7 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 			}
 		}
 
-		$saved = $this->saveTicket(payload: $payload, uuid: null);
+		$saved = $this->insertTicket(payload: $payload);
 		$uuid = $this->idOf(object: $saved);
 		if ($uuid === '') {
 			throw new RuntimeException('WalkInTicket save returned no id');
@@ -849,28 +852,55 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	}//end isCandidateResource()
 
 	/**
-	 * Persist a WalkInTicket (create when uuid is null, update otherwise).
+	 * Create a WalkInTicket and return the stored object.
 	 *
-	 * @param array<string, mixed> $payload Ticket payload.
-	 * @param string|null $uuid UUID for updates.
+	 * @param array<string, mixed> $payload WalkInTicket payload.
 	 *
 	 * @return array<string, mixed>|object
 	 */
-	private function saveTicket(array $payload, ?string $uuid): array|object {
+	private function insertTicket(array $payload): array|object {
+		return $this->getObjectService()->saveObject(
+			object: $payload,
+			options: $this->ticketSaveOptions(uuid: null)
+		);
+	}//end insertTicket()
+
+	/**
+	 * Update an existing WalkInTicket.
+	 *
+	 * @param array<string, mixed> $payload WalkInTicket payload.
+	 * @param string $uuid UUID of the WalkInTicket to update.
+	 *
+	 * @return void
+	 */
+	private function saveTicket(array $payload, string $uuid): void {
+		$this->getObjectService()->saveObject(
+			object: $payload,
+			options: $this->ticketSaveOptions(uuid: $uuid)
+		);
+	}//end saveTicket()
+
+	/**
+	 * Build the save options that target the WalkInTicket register and schema.
+	 *
+	 * @param string|null $uuid UUID for updates, null to create.
+	 *
+	 * @return ObjectSaveOptions
+	 *
+	 * @throws RuntimeException When the register or schema is not configured.
+	 */
+	private function ticketSaveOptions(?string $uuid): ObjectSaveOptions {
 		$register = $this->registerId();
 		$schema = $this->schemaId(key: self::TICKET_SCHEMA_KEY);
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('WalkInTicket register/schema not configured');
 		}
 
-		return $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $uuid
-			)
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $register, schema: $schema),
+			uuid: $uuid
 		);
-	}//end saveTicket()
+	}//end ticketSaveOptions()
 
 	/**
 	 * Ensure a row is normalised as a plain array (for in-memory mutation).

@@ -51,6 +51,7 @@ The system MUST provide a LeadProduct entity (line item) stored as an OpenRegist
 - AND the original product's unitPrice MUST NOT be affected
 
 #### Scenario: Apply percentage-based discount to line item
+@e2e exclude covered by tests/Unit/Service/LineTotals/LineTotalMathTest.php::testAPercentDiscountOnALeadLineTakesOffTenPercentOfFiveHundred (phpunit): five at 100 with a 10 percent discount total 450; the line's total is computed by the server and the percent label is the form's
 - GIVEN a LeadProduct line item with quantity 5, unitPrice 100
 - WHEN the user sets discount to 10 (percent)
 - THEN the total MUST be calculated as: 5 * 100 * (1 - 10/100) = 450
@@ -65,6 +66,7 @@ The system MUST provide a LeadProduct entity (line item) stored as an OpenRegist
 - AND the lead's calculated value MUST update to reflect the removal
 
 #### Scenario: Edit line item quantity
+@e2e exclude covered by tests/Unit/Service/LineTotals/LineTotalMathTest.php::testChangingTheQuantityRecalculatesTheLineAndTheLeadValue (phpunit): two at 500 total 1,000, five at 500 total 2,500, and the lead's value patch follows it to 2,500
 - GIVEN a LeadProduct with quantity 2 and unitPrice 500
 - WHEN the user changes quantity to 5
 - THEN the total MUST recalculate to 2,500
