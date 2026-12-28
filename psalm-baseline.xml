@@ -67,16 +67,6 @@
       <code><![CDATA[$value / count($ids)]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/CashShiftService.php">
-    <InvalidOperand>
-      <code><![CDATA[($diff / $expected) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/ContactReportService.php">
-    <InvalidOperand>
-      <code><![CDATA[($resolved / count($moments)) * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/Document/XlsxWorkbook.php">
     <InvalidOperand>
       <code><![CDATA[$value]]></code>
@@ -165,26 +155,9 @@
       <code><![CDATA[$e]]></code>
     </TaintedCallable>
   </file>
-  <file src="lib/Service/ProgrammePortfolioService.php">
-    <InvalidOperand>
-      <code><![CDATA[($booked / $estimated) * 100]]></code>
-      <code><![CDATA[($closed / $total) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/QuotaService.php">
-    <InvalidOperand>
-      <code><![CDATA[($projected / $quota) * 100]]></code>
-      <code><![CDATA[(($repSum - $teamQuota) / $teamQuota) * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/QuoteService.php">
     <InvalidOperand>
       <code><![CDATA[$net * (float) $rate / 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/RecurringRevenueService.php">
-    <InvalidOperand>
-      <code><![CDATA[($tally['renewed'] / $closed) * 100.0]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/ReportingService.php">
@@ -192,12 +165,6 @@
       <code><![CDATA[($resolved / $total) * 100]]></code>
       <code><![CDATA[($totalWithin / $total) * 100]]></code>
       <code><![CDATA[($within / $total) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SatisfactionAggregationService.php">
-    <InvalidOperand>
-      <code><![CDATA[($net / $answered) * 100]]></code>
-      <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/Search/KeywordAnalysisService.php">
@@ -226,11 +193,6 @@
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>|null]]></code>
     </UnusedReturnValue>
-  </file>
-  <file src="lib/Service/SurveyInvitationFigures.php">
-    <InvalidOperand>
-      <code><![CDATA[($counts['responded'] / $delivered) * 100]]></code>
-    </InvalidOperand>
   </file>
   <file src="lib/Service/SurveyResponseService.php">
     <InvalidOperand>

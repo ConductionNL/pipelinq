@@ -327,7 +327,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 
 		return [
 			'mode' => 'fromTasks',
-			'progress' => (int)round((($closed / $total) * 100)),
+			'progress' => (int)round((((float)$closed / (float)$total) * 100.0)),
 			'computable' => true,
 			'reason' => '',
 		];
@@ -354,7 +354,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 
 		$booked = (float)($effort['booked'] ?? 0);
 
-		return ['mode' => 'fromEffort', 'progress' => (int)round((($booked / $estimated) * 100)), 'computable' => true, 'reason' => ''];
+		return ['mode' => 'fromEffort', 'progress' => (int)round((($booked / $estimated) * 100.0)), 'computable' => true, 'reason' => ''];
 	}//end effortProgress()
 
 	/**

@@ -168,7 +168,7 @@ class QuotaService implements QuotaServiceInterface {
 			return false;
 		}
 
-		return $this->belowThresholds(attainmentPercent: (($projected / $quota) * 100), daysRemaining: $daysRemaining);
+		return $this->belowThresholds(attainmentPercent: (($projected / $quota) * 100.0), daysRemaining: $daysRemaining);
 	}//end isAtRisk()
 
 	/**
@@ -211,7 +211,7 @@ class QuotaService implements QuotaServiceInterface {
 
 			$variance = 0.0;
 			if ($teamQuota > 0) {
-				$variance = round((($repSum - $teamQuota) / $teamQuota) * 100, 1);
+				$variance = round((($repSum - $teamQuota) / $teamQuota) * 100.0, 1);
 			}
 
 			$report[] = [
