@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ComplianceServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
 use OCA\Pipelinq\Service\Consent\SegmentConsentRun;
 use OCA\Pipelinq\Service\Consent\SendPermitRequest;
@@ -67,6 +68,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Guard-heavy but flat GDPR/CAN-SPAM checks; each operation is independently unit-tested.
  *
  * @spec openspec/specs/marketing-compliance/spec.md#requirement-blast-cannot-send-without-lawful-basis
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
+ *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class ComplianceService implements ComplianceServiceInterface {
 	use ComplianceTemplates;
@@ -178,6 +182,7 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param SegmentSignalService $signals Derived signals, for the dunning state.
 	 * @param IntegriqMarketingConsent $integriq The consent question after the cutover.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/marketing-compliance/spec.md#requirement-blast-cannot-send-without-lawful-basis
 	 */
@@ -188,6 +193,7 @@ class ComplianceService implements ComplianceServiceInterface {
 		private LoggerInterface $logger,
 		private SegmentSignalService $signals,
 		private IntegriqMarketingConsent $integriq,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

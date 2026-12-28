@@ -47,6 +47,7 @@ The system MUST allow defining a variant matrix on a product so that a single pr
 - AND all other variants retain their existing prices
 
 #### Scenario: Deactivate a variant
+@e2e exclude covered in part by ProductCatalogServiceTest::testResolveEffectivePriceRejectsInactiveVariant and testMatchProductByBarcodeExcludesInactiveVariant (phpunit): an inactive variant is refused when its price is resolved and is skipped by the barcode lookup, while its product and the other variants still resolve; turning the check off fails both. Not covered: the product search list itself and the parent product's stored `status`.
 
 - GIVEN a product with six variants
 - WHEN the user sets one variant's `status` to `inactive`
@@ -54,6 +55,7 @@ The system MUST allow defining a variant matrix on a product so that a single pr
 - AND the parent product MUST remain `active`
 
 #### Scenario: Variant SKU uniqueness
+@e2e exclude covered in part by ProductCatalogServiceTest::testVariantSkusUnique (phpunit): two variants with the same SKU, or an empty one, make variantSkusUnique answer false, so the save can be blocked; dropping the duplicate check fails it. Not covered: the form's message "SKU TSH-S-WIT is already used by another variant".
 
 - GIVEN an existing variant with `sku` "TSH-S-WIT"
 - WHEN the user tries to save a new variant with the same `sku` on the same product
@@ -113,6 +115,7 @@ The system MUST allow defining price tiers so that the unit price automatically 
 - THEN the applied `unitPrice` MUST be €5.49 (tier: qty≥1)
 
 #### Scenario: Tiers stored in ascending order
+@e2e exclude covered in part by ProductCatalogServiceTest::testSortPriceTiersSortsAndCleans (phpunit): tiers saved as 10, 1, 5 come back as 1, 5, 10 and a tier below 1 is dropped; reversing the comparison fails it and four more tests. Not covered: the detail view's display order.
 
 - GIVEN a user saves tiers in the order qty≥10, qty≥1, qty≥5
 - WHEN the object is saved
@@ -120,6 +123,7 @@ The system MUST allow defining price tiers so that the unit price automatically 
 - AND the detail view MUST display them in ascending order
 
 #### Scenario: Delete a tier
+@e2e exclude covered in part by ProductCatalogServiceTest::testRemovingTheMiddleTierLeavesTwoTiersThatStillPrice (phpunit): with the middle tier gone, two tiers remain in order and a quantity of 6 now prices at the lower tier. Not covered: the remove button and the save without error.
 
 - GIVEN a product with three tiers
 - WHEN the user removes the middle tier (qty≥5)
@@ -184,6 +188,7 @@ The system MUST store a barcode per product (and per variant) and MUST allow bar
 - AND if there is exactly one match, the view MUST navigate directly to the product detail
 
 #### Scenario: Scanner lookup — no match
+@e2e exclude covered in part by ProductCatalogControllerTest::testLookupBarcodeMaps404WhenNothingMatches (phpunit): a barcode nothing matches answers 404, with no product and an error that names the scanned code; answering 200 for a miss fails it. Not covered: the empty state wording in the view and clearing the scan.
 
 - GIVEN no product with barcode "9999999999999" exists
 - WHEN the scanner sends "9999999999999"
@@ -191,6 +196,7 @@ The system MUST store a barcode per product (and per variant) and MUST allow bar
 - AND the user MUST be able to clear the scan and search by name instead
 
 #### Scenario: Variant barcode lookup
+@e2e exclude covered in part by ProductCatalogServiceTest::testMatchProductByBarcodeVariantResolvesParentAndIndex and ProductCatalogControllerTest::testLookupBarcodeSurfacesMatchedVariantIndex (phpunit): a variant's barcode returns its parent product with the variant's SKU and its index in the variants list; returning another index fails the service test. Not covered: opening the product detail and highlighting the variant row.
 
 - GIVEN a product "T-shirt Conduction" where variant "M Zwart" has barcode "8712345600008"
 - WHEN the scanner sends "8712345600008"

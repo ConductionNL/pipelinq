@@ -151,6 +151,27 @@ class PortalOwnTicketActionTest extends TestCase {
 	}//end testARequestIdThatIsNoTextIsEmpty()
 
 	/**
+	 * The portal subject reference of the assertion reaches the step as its third argument,
+	 * and as empty when the assertion carries none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/approval-names-the-person/specs/portal-contribution/spec.md#scenario-the-agreement-names-the-person
+	 */
+	public function testTheSubjectReferenceReachesTheStep(): void {
+		$seen = [];
+		$step = static function (string $client, string $request, string $subject) use (&$seen): array {
+			$seen[] = $subject;
+			return ['status' => 'approved', 'id' => $request];
+		};
+
+		$this->action(claims: ['audience' => 'client', 'clientId' => 'org-1', 'sub' => 'sub-fatima'])->run(action: 'approve', step: $step);
+		$this->action(claims: ['audience' => 'client', 'clientId' => 'org-1'])->run(action: 'approve', step: $step);
+
+		$this->assertSame(expected: ['sub-fatima', ''], actual: $seen);
+	}//end testTheSubjectReferenceReachesTheStep()
+
+	/**
 	 * A not-found refusal stays 404 when the throttle fails to count it.
 	 *
 	 * @return void

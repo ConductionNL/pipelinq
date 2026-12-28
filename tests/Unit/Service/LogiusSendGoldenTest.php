@@ -132,7 +132,7 @@ class LogiusSendGoldenTest extends TestCase {
 	}//end testAuthenticateCachesTheToken()
 
 	/**
-	 * The outbound message: body, headers (dev signature), endpoint and receipt.
+	 * The outbound message: body, headers (signed with the tenant key), endpoint and receipt.
 	 *
 	 * @return void
 	 */
@@ -140,7 +140,7 @@ class LogiusSendGoldenTest extends TestCase {
 		$this->config = ['logius_client_id' => 'cid', 'logius_client_secret' => 'sec', 'logius_base_url' => 'https://bbk/v1.7/'];
 		$this->replies = ['{"access_token":"tok-1"}', '{"logiusMessageId":"L-1","status":"queued"}'];
 
-		$result = $this->connector()->sendMessage(self::MESSAGE, '', '');
+		$result = $this->connector()->sendMessage(self::MESSAGE, 'CERT', self::key());
 
 		$body = [
 			'messageId' => 'msg-1',
@@ -165,7 +165,7 @@ class LogiusSendGoldenTest extends TestCase {
 						'X-Message-ID' => 'msg-1',
 						'X-Timestamp' => 'TS',
 						'X-Signature-Algorithm' => 'RSA-SHA256',
-						'X-Signature' => base64_encode(hash('sha256', json_encode($body), true)),
+						'X-Signature' => self::signatureOf(json: json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
 					],
 					'body' => json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
 					'timeout' => 60,
@@ -186,13 +186,13 @@ class LogiusSendGoldenTest extends TestCase {
 		$connector = $this->connector();
 
 		$noUuid = array_diff_key(self::MESSAGE, ['uuid' => 1]);
-		$this->assertSame('M-2', $connector->sendMessage($noUuid, '', '')['logiusMessageId']);
+		$this->assertSame('M-2', $connector->sendMessage($noUuid, 'CERT', self::key())['logiusMessageId']);
 		$this->assertSame('obj-1', $this->trace[1][2]['headers']['X-Message-ID']);
 		$this->assertSame('https://api.logius.nl/berichtenbox/v1.7/messages', $this->trace[1][1]);
 
-		$this->assertRefused('Logius response missing logiusMessageId.', fn () => $connector->sendMessage(array_diff_key($noUuid, ['id' => 1]), '', ''));
+		$this->assertRefused('Logius response missing logiusMessageId.', fn () => $connector->sendMessage(array_diff_key($noUuid, ['id' => 1]), 'CERT', self::key()));
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $this->trace[2][2]['headers']['X-Message-ID']);
-		$this->assertRefused('Logius response missing logiusMessageId.', fn () => $connector->sendMessage(self::MESSAGE, '', ''));
+		$this->assertRefused('Logius response missing logiusMessageId.', fn () => $connector->sendMessage(self::MESSAGE, 'CERT', self::key()));
 	}//end testSendMessageIdsAndReceipts()
 
 	/**
@@ -203,17 +203,59 @@ class LogiusSendGoldenTest extends TestCase {
 	public function testSendMessageFailures(): void {
 		$this->config = ['logius_client_id' => 'cid', 'logius_client_secret' => 'sec'];
 		$this->replies = ['{"access_token":"tok-1"}', null];
-		$this->assertRefused('Logius sendMessage failed: down', fn () => $this->connector()->sendMessage(self::MESSAGE, '', ''));
+		$this->assertRefused('Logius sendMessage failed: down', fn () => $this->connector()->sendMessage(self::MESSAGE, 'CERT', self::key()));
 		$this->assertSame(['error', 'Logius sendMessage transport failure.', ['exception' => 'down', 'messageId' => 'msg-1']], $this->trace[2]);
 
 		$this->trace = [];
-		$this->assertRefused('body must be non-empty XHTML strict.', fn () => $this->connector()->sendMessage(['body' => ''] + self::MESSAGE, '', ''));
+		$this->assertRefused('body must be non-empty XHTML strict.', fn () => $this->connector()->sendMessage(['body' => ''] + self::MESSAGE, 'CERT', self::key()));
 		$this->assertSame([], $this->trace);
 
 		$this->config = [];
-		$this->assertRefused('Logius client credentials are not configured.', fn () => $this->connector()->sendMessage(self::MESSAGE, '', ''));
+		$this->assertRefused('Logius client credentials are not configured.', fn () => $this->connector()->sendMessage(self::MESSAGE, 'CERT', self::key()));
 		$this->assertSame([], $this->trace);
 	}//end testSendMessageFailures()
+
+	/**
+	 * Without a tenant key nothing is signed and nothing is posted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/berichtenbox-request-signing/specs/berichtenbox/spec.md#scenario-the-keyless-digest-never-reaches-logius
+	 */
+	public function testSendMessageWithoutAKeyPostsNothing(): void {
+		$this->config = ['logius_client_id' => 'cid', 'logius_client_secret' => 'sec'];
+		$this->replies = ['{"access_token":"tok-1"}', '{"logiusMessageId":"L-1"}'];
+
+		$this->assertRefused('Refusing to sign a Logius request without a tenant PKI-overheid private key.', fn () => $this->connector()->sendMessage(self::MESSAGE, '', ''));
+		$this->assertSame([], $this->trace);
+	}//end testSendMessageWithoutAKeyPostsNothing()
+
+	/**
+	 * A tenant key for the tests, made once.
+	 *
+	 * @return string The PEM-encoded private key.
+	 */
+	private static function key(): string {
+		static $pem = null;
+		if ($pem === null) {
+			$key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+			openssl_pkey_export($key, $pem);
+		}
+
+		return $pem;
+	}//end key()
+
+	/**
+	 * The base64 RSA-SHA256 signature of a body with the test key.
+	 *
+	 * @param string $json The canonical body.
+	 *
+	 * @return string The signature.
+	 */
+	private static function signatureOf(string $json): string {
+		openssl_sign($json, $signature, self::key(), OPENSSL_ALGO_SHA256);
+		return base64_encode($signature);
+	}//end signatureOf()
 
 	/**
 	 * With a tenant key the body is signed with it (RSA-SHA256 over the unescaped JSON).

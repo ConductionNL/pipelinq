@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
  * The job base class sets its interval and runs the work on the resolved service.
  *
  * @covers \OCA\Pipelinq\BackgroundJob\BerichtenboxTimedJob
+ * @uses   \OCA\Pipelinq\BackgroundJob\BerichtenboxJobPass
  */
 class BerichtenboxTimedJobTest extends TestCase {
 

@@ -52,6 +52,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpRecordUpdate;
 use OCA\Pipelinq\Mcp\McpTransition;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use DateTimeImmutable;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -70,6 +71,7 @@ use Throwable;
  *   through OpenRegister's value objects; each is one MCP tool the scanner reflects on this class.
  */
 class LeadService {
+	use ResolvesRegister;
 
 	/**
 	 * The OpenRegister ObjectService class name (resolved lazily via the container).
@@ -608,7 +610,7 @@ class LeadService {
 	 * @return array<string, mixed> Either ['register' => ..., 'schema' => ...] or an error envelope.
 	 */
 	private function resolveLeadContext(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 
 		if ($register === '' || $schema === '') {
