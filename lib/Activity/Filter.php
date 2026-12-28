@@ -97,7 +97,7 @@ class Filter implements IFilter {
 	 * @spec openspec/specs/activity-stream-publishing/spec.md#requirement-activity-stream-publishing-uses-the-nextcloud-first-party-activity-api
 	 */
 	public function filterTypes(array $types): array {
-		return ['pipelinq_assignment', 'pipelinq_stage_status', 'pipelinq_notes'];
+		return ['pipelinq_assignment', 'pipelinq_stage_status', 'pipelinq_notes', 'pipelinq_deals', 'pipelinq_quotes'];
 	}//end filterTypes()
 
 	/**

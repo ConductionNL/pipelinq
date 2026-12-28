@@ -90,11 +90,11 @@ All significant CRM actions MUST be published to the Nextcloud Activity stream v
 - AND the activity MUST show who added the note and on which entity
 
 #### Scenario: Activity filtering
-@e2e exclude covered by FilterBehaviourTest::testOnlyPipelinqTypesPassWhateverIsAsked (phpunit): the filter passes exactly pipelinq_assignment, pipelinq_stage_status and pipelinq_notes whatever types are asked for, and allows only the pipelinq app.
+@e2e exclude covered by FilterBehaviourTest::testOnlyPipelinqTypesPassWhateverIsAsked (phpunit): the filter passes exactly pipelinq_assignment, pipelinq_stage_status, pipelinq_notes, pipelinq_deals and pipelinq_quotes whatever types are asked for, and allows only the pipelinq app.
 - GIVEN a user views the Activity app
 - WHEN they filter by "Pipelinq" using the `Filter.php` implementation
 - THEN only CRM-related activities MUST be shown
-- AND all three types (assignment, stage_status, notes) MUST be included
+- AND all five types (assignment, stage_status, notes, deals, quotes) MUST be included, the same five the Activity settings declare
 
 #### Scenario: Activity user settings
 @e2e exclude covered by ActivitySettingsGoldenTest::testEveryValue (phpunit): each Pipelinq setting class reports canChangeStream and canChangeMail true, so both the stream and the email toggle are offered.
