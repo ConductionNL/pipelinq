@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\QuotaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -80,7 +81,8 @@ class QuotaServiceLookupTest extends TestCase {
 		$this->service = new QuotaService(
 			appConfig: $this->appConfig,
 			logger: $this->logger,
-			objectService: $this->objectService
+			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 

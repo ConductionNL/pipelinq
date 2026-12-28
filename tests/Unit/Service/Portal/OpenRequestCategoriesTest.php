@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * The ticket categories a customer may pick, and the check on a picked one.
  *
  * @covers \OCA\Pipelinq\Service\Portal\OpenRequestCategories
+ * @uses   \OCA\Pipelinq\Service\Portal\PortalException
  */
 class OpenRequestCategoriesTest extends TestCase {
 

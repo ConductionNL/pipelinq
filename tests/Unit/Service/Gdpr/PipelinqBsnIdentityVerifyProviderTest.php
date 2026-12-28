@@ -29,6 +29,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins how the BSN is found on a case, that the real 11-proef gates the BRP
@@ -118,10 +119,9 @@ class PipelinqBsnIdentityVerifyProviderTest extends TestCase {
 	 *
 	 * @param array<string,mixed> $case The case data.
 	 *
-	 * @dataProvider casesWithoutABsn
-	 *
 	 * @return void
 	 */
+	#[DataProvider('casesWithoutABsn')]
 	public function testACaseWithoutABsnNeedsMore(array $case): void {
 		$this->brp->expects($this->never())->method('isConfigured');
 		$this->brp->expects($this->never())->method('lookupPersoon');
@@ -217,10 +217,9 @@ class PipelinqBsnIdentityVerifyProviderTest extends TestCase {
 	 *
 	 * @param array<string,mixed>|null $answer The BRP answer.
 	 *
-	 * @dataProvider emptyBrpAnswers
-	 *
 	 * @return void
 	 */
+	#[DataProvider('emptyBrpAnswers')]
 	public function testNoBrpRecordFails(?array $answer): void {
 		$this->brp->method('isConfigured')->willReturn(true);
 		$this->brp->method('lookupPersoon')->willReturn($answer);
