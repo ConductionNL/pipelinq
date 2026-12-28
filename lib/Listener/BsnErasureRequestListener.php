@@ -34,6 +34,7 @@ use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\DataDeletionService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * A carried-out erasure of a BSN runs the BSN erasure.
@@ -66,6 +67,7 @@ class BsnErasureRequestListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof DataSubjectErasedEvent) === false) {
 			return;
