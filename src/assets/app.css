@@ -55,7 +55,7 @@
 	margin: -1px;
 }
 
-/* Tab bar (PortalDashboard.vue) — uses native button + role=tab + roving
+/* Tab bar (the in-app portal views) — uses native button + role=tab + roving
  * tabindex. The active tab gets the primary brand colour. */
 .portal-tabs {
 	display: flex;

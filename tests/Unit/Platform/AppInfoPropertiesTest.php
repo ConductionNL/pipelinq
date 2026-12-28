@@ -74,6 +74,7 @@ class AppInfoPropertiesTest extends TestCase {
 		'PortalDelegationController::index' => 'the portal session token (requireSession)',
 		'PortalDelegationController::create' => 'the portal session token (requireSession)',
 		'PortalDelegationController::destroy' => 'the portal session token (requireSession)',
+		'PortalDocumentController::download' => 'the portal session token and the document token (requireSession, validateToken)',
 		'PortalController::services' => 'the signed booking link (validateSignedLink, HMAC)',
 		'PortalController::availability' => 'the signed booking link (validateSignedLink, HMAC)',
 		'PortalController::book' => 'the signed booking link (validateSignedLink, HMAC)',

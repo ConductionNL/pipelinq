@@ -541,6 +541,9 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalDelegation#create',  'url' => '/portal/api/delegations',      'verb' => 'POST'],
         ['name' => 'portalDelegation#destroy', 'url' => '/portal/api/delegations/{id}', 'verb' => 'DELETE'],
 
+        // The signed download link, as in the data export mail.
+        ['name' => 'portalDocument#download', 'url' => '/portal/api/documents/{token}/download',  'verb' => 'GET'],
+
         // Forecast roll-up API (snapshot export + manager overrides). Static
         // paths precede the {id} wildcard (ADR-016); all are #[NoAdminRequired]
         // with per-action scope enforced in ForecastAccessPolicy (ADR-005).
