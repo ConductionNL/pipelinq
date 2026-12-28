@@ -402,18 +402,17 @@ class BrpCacheServiceTest extends TestCase {
 	}//end testEraseDeletesEveryIdentifiedRowOfTheBsn()
 
 	/**
-	 * A failing erase is logged and counts zero.
+	 * A failing delete reaches the caller, so a failed erasure is never read as "nothing stored".
 	 *
 	 * @return void
 	 */
-	public function testEraseLogsAndCountsZeroOnFailure(): void {
+	public function testEraseLetsAFailedDeleteReachTheCaller(): void {
 		$this->objectService->method('findAll')->willReturn([['id' => 'a']]);
 		$this->objectService->method('deleteObject')->willThrowException(new RuntimeException('locked'));
-		$this->logger->expects(self::once())->method('error')->with(
-			'BRP cache erase failed',
-			['error' => 'locked']
-		);
 
-		self::assertSame(0, $this->service()->erase(self::BSN));
-	}//end testEraseLogsAndCountsZeroOnFailure()
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('locked');
+
+		$this->service()->erase(self::BSN);
+	}//end testEraseLetsAFailedDeleteReachTheCaller()
 }//end class

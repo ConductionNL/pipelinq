@@ -67,4 +67,21 @@ class BsnErasureTest extends TestCase {
 		self::assertSame(['persons' => 2, 'optOuts' => 1, 'auditRecords' => 7], $result);
 		self::assertSame(['persons', 'optOuts', 'audit'], $calls);
 	}//end testErasureDeletesPersonAndOptOutThenPseudonymisesTheAudit()
+
+	/**
+	 * A failed delete stops the erasure before the audit trail is pseudonymised.
+	 *
+	 * @return void
+	 */
+	public function testAFailedDeleteLeavesTheAuditTrailAsItWas(): void {
+		$persons = $this->createMock(BrpCacheServiceInterface::class);
+		$persons->method('erase')->willThrowException(new \RuntimeException('locked'));
+		$optOuts = $this->createMock(OptOutServiceInterface::class);
+		$audit = $this->createMock(BsnAuditServiceInterface::class);
+		$audit->expects(self::never())->method('pseudonymise');
+
+		$this->expectException(\RuntimeException::class);
+
+		(new BsnErasure(persons: $persons, optOuts: $optOuts, audit: $audit))->erase(rawBsn: self::BSN);
+	}//end testAFailedDeleteLeavesTheAuditTrailAsItWas()
 }//end class

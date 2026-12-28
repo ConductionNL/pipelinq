@@ -302,7 +302,9 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @param string $rawBsn Raw BSN of the citizen exercising the right to erasure.
 	 *
-	 * @return int Number of rows deleted; 0 when none exist or the delete fails.
+	 * @return int Number of rows deleted; 0 when none exist.
+	 *
+	 * @throws Throwable When the rows cannot be read or a delete fails; the caller must not treat that as nothing stored.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
@@ -311,14 +313,6 @@ class OptOutService implements OptOutServiceInterface {
 		#[SensitiveParameter]
 		string $rawBsn,
 	): int {
-		try {
-			return $this->eraseRowsForBsn(rawBsn: $rawBsn);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'OptOut erase failed',
-				['error' => $e->getMessage()]
-			);
-			return 0;
-		}//end try
+		return $this->eraseRowsForBsn(rawBsn: $rawBsn);
 	}//end erase()
 }//end class

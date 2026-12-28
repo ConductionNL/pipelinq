@@ -54,12 +54,14 @@ class BsnErasure {
 	/**
 	 * Delete the person and opt-out rows of a BSN, then pseudonymise its audit records.
 	 *
-	 * The audit step runs last so a failed delete never leaves a person row whose
-	 * audit trail can no longer be traced.
+	 * The audit step runs last, and a failed delete throws before it, so a person
+	 * row is never left whose audit trail can no longer be traced.
 	 *
 	 * @param string $rawBsn Raw BSN of the citizen whose erasure request was granted.
 	 *
 	 * @return array{persons: int, optOuts: int, auditRecords: int} Rows touched per kind.
+	 *
+	 * @throws \Throwable When a delete fails; nothing is pseudonymised then.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */

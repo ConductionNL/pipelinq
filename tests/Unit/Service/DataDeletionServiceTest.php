@@ -327,4 +327,27 @@ class DataDeletionServiceTest extends TestCase {
 
 		self::assertSame(['persons' => 0, 'optOuts' => 0, 'auditRecords' => 0], $result);
 	}//end testEraseBsnDataIgnoresAnEmptyBsn()
+
+	/**
+	 * A failed erasure is reported to the caller, never logged as completed.
+	 *
+	 * @return void
+	 */
+	public function testEraseBsnDataReportsAFailedErasure(): void {
+		$persons = $this->createMock(BrpCacheServiceInterface::class);
+		$persons->method('erase')->willThrowException(new \RuntimeException('locked'));
+		$audit = $this->createMock(BsnAuditServiceInterface::class);
+		$audit->expects(self::never())->method('pseudonymise');
+		$erasure = new BsnErasure(persons: $persons, optOuts: $this->createMock(OptOutServiceInterface::class), audit: $audit);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($erasure);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::never())->method('info');
+		$logger->expects(self::once())->method('error');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The BSN erasure failed');
+
+		(new DataDeletionService(container: $container, logger: $logger))->eraseBsnData(rawBsn: '123456782');
+	}//end testEraseBsnDataReportsAFailedErasure()
 }//end class
