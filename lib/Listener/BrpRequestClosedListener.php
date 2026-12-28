@@ -126,12 +126,7 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 		try {
 			$entry = $this->closingEntry(event: $event);
 			if ($entry !== null) {
-				$key = self::HANDLER_KEY . '|' . $entry['uuid'];
-				if (($entry['reopened'] ?? false) === true) {
-					$key = self::REOPEN_KEY . '|' . $entry['uuid'];
-				}
-
-				$this->deferral->defer(jobClass: DeferredObjectListenerJob::class, entry: $entry, dedupeKey: $key);
+				$this->deferral->defer(jobClass: DeferredObjectListenerJob::class, entry: $entry, dedupeKey: $this->dedupeKey(entry: $entry));
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -140,6 +135,22 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 			);
 		}
 	}//end queue()
+
+	/**
+	 * The dedupe key of a queued entry; a reopen has its own, so a quick close and reopen both run.
+	 *
+	 * @param array<string, mixed> $entry The queued entry.
+	 *
+	 * @return string
+	 */
+	private function dedupeKey(array $entry): string {
+		$handler = self::HANDLER_KEY;
+		if (($entry['reopened'] ?? false) === true) {
+			$handler = self::REOPEN_KEY;
+		}
+
+		return $handler . '|' . $entry['uuid'];
+	}//end dedupeKey()
 
 	/**
 	 * Set the retention date of the closed ticket's BRP persons, or clear it for a reopened one.
