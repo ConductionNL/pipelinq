@@ -455,12 +455,7 @@ class PortalContributionProvider {
 					'size' => 'large',
 					'placeholder' => 'Waar gaat je verzoek over?',
 				],
-				'description' => [
-					'label' => 'Omschrijving',
-					'required' => true,
-					'size' => 'full',
-					'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
-				],
+				'description' => PortalRequestTypes::descriptionConfig(),
 				'category' => ['label' => 'Categorie'],
 				...PortalRequestTypes::fieldConfigs(),
 			],

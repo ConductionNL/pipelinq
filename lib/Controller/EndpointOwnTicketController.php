@@ -103,7 +103,9 @@ class EndpointOwnTicketController extends Controller {
 	public function approve(): JSONResponse {
 		return $this->action->run(
 			action: 'approve',
-			step: fn (string $clientId, string $requestId): array => $this->approval->approve(clientId: $clientId, requestId: $requestId)
+			step: fn (string $clientId, string $requestId, string $subjectRef): array => $this->approval
+				->withSubject(subjectRef: $subjectRef)
+				->approve(clientId: $clientId, requestId: $requestId)
 		);
 	}//end approve()
 }//end class

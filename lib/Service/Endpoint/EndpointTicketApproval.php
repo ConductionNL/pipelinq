@@ -46,12 +46,21 @@ final class EndpointTicketApproval {
 	 */
 	private const TICKET = 'ticket';
 
+	private const CONTACT = 'contact';
+
 	/**
 	 * The longest title a ticket keeps.
 	 *
 	 * @var integer
 	 */
 	private const MAX_TITLE = 255;
+
+	/**
+	 * The signed-in portal account's subject reference, '' when unknown.
+	 *
+	 * @var string
+	 */
+	private string $subjectRef = '';
 
 	/**
 	 * Constructor.
@@ -66,6 +75,23 @@ final class EndpointTicketApproval {
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()
+
+	/**
+	 * This approval for the signed-in portal account: its subject reference
+	 * names who agreed when a contact person of the client carries it.
+	 *
+	 * @param string $subjectRef The verified portal subject reference, or '' when the assertion carries none.
+	 *
+	 * @return self A copy for that account.
+	 *
+	 * @spec openspec/changes/approval-names-the-person/specs/portal-contribution/spec.md#scenario-the-agreement-names-the-person
+	 */
+	public function withSubject(string $subjectRef): self {
+		$copy             = clone $this;
+		$copy->subjectRef = $subjectRef;
+
+		return $copy;
+	}//end withSubject()
 
 	/**
 	 * Approve the request when it is the caller's organisation's and waits for it.
@@ -152,7 +178,7 @@ final class EndpointTicketApproval {
 	 * @param array<string, mixed> $ticket     The request.
 	 * @param string               $approvedAt The moment.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The message, with `reporterName` when the request names its reporter.
 	 */
 	private function approvalMessage(array $ticket, string $approvedAt): array {
 		return [
@@ -167,8 +193,89 @@ final class EndpointTicketApproval {
 			'portalSender' => EndpointMessageReply::OWN_SENDER,
 			// The client gave it, so it is never new to them.
 			'portalReadAt' => $approvedAt,
-		];
+		] + $this->agreedByField(ticket: $ticket);
 	}//end approvalMessage()
+
+	/**
+	 * `['reporterName' => …]` naming who agreed, or [] when nobody is known.
+	 *
+	 * @param array<string, mixed> $ticket The request.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/approval-names-the-person/specs/portal-contribution/spec.md#scenario-no-name-is-known
+	 */
+	private function agreedByField(array $ticket): array {
+		$name = $this->agreedBy(ticket: $ticket);
+		if ($name === '') {
+			return [];
+		}
+
+		return ['reporterName' => mb_substr($name, 0, self::MAX_TITLE)];
+	}//end agreedByField()
+
+	/**
+	 * Who agreed: the client's contact person linked to the portal subject,
+	 * else the request's reporter, else nobody ('').
+	 *
+	 * @param array<string, mixed> $ticket The request.
+	 *
+	 * @return string The name, or '' when none is known.
+	 *
+	 * @spec openspec/changes/approval-names-the-person/specs/portal-contribution/spec.md#scenario-the-agreement-names-the-person
+	 */
+	private function agreedBy(array $ticket): string {
+		$name = $this->linkedContactName(clientId: (string)$ticket['client']);
+		if ($name !== '') {
+			return $name;
+		}
+
+		return trim((string)($ticket['reporterName'] ?? ''));
+	}//end agreedBy()
+
+	/**
+	 * The name of the client's contact person whose portal subject reference
+	 * is the caller's, or '' when no contact of that client carries it.
+	 *
+	 * @param string $clientId The client the request belongs to.
+	 *
+	 * @return string The contact's name, or ''.
+	 *
+	 * @spec openspec/changes/approval-names-the-person/specs/portal-contribution/spec.md#scenario-the-agreement-names-the-person
+	 */
+	private function linkedContactName(string $clientId): string {
+		if ($this->subjectRef === '' || $clientId === '') {
+			return '';
+		}
+
+		$contacts = $this->tickets->findAll(schemaKey: self::CONTACT, filters: ['portalSubject' => $this->subjectRef]);
+		foreach ($contacts as $contact) {
+			$name = $this->ownContactName(contact: $contact, clientId: $clientId);
+			if ($name !== '') {
+				return $name;
+			}
+		}
+
+		return '';
+	}//end linkedContactName()
+
+	/**
+	 * The contact's name when it belongs to this client and carries the caller's
+	 * subject reference, else ''. The lookup filter only narrows; this check
+	 * keeps a contact of another client from naming the agreement.
+	 *
+	 * @param array<string, mixed> $contact  The contact.
+	 * @param string               $clientId The client the request belongs to.
+	 *
+	 * @return string
+	 */
+	private function ownContactName(array $contact, string $clientId): string {
+		if ((string)($contact['client'] ?? '') !== $clientId || (string)($contact['portalSubject'] ?? '') !== $this->subjectRef) {
+			return '';
+		}
+
+		return trim((string)($contact['name'] ?? ''));
+	}//end ownContactName()
 
 	/**
 	 * The organisation the request belongs to, so the approval lands there too; null without one.

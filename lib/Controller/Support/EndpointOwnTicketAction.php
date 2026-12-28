@@ -54,6 +54,11 @@ final class EndpointOwnTicketAction {
 	public const CLIENT_CLAIM = 'clientId';
 
 	/**
+	 * The assertion claim with the portal subject reference of the signed-in account.
+	 */
+	public const SUBJECT_CLAIM = 'sub';
+
+	/**
 	 * The brute-force action name of resolving.
 	 *
 	 * @var string
@@ -114,7 +119,8 @@ final class EndpointOwnTicketAction {
 	 * Take the action's step for the asserted organisation's request named by `request`.
 	 *
 	 * @param string                                          $action `resolve` or `approve`.
-	 * @param callable(string, string): array<string, mixed> $step   Gets the client id and the request id, answers with a `status`.
+	 * @param callable(string, string, string): array<string, mixed> $step   Gets the client id, the request id and the
+	 *                                                                 portal subject reference; answers with a `status`.
 	 *
 	 * @return JSONResponse The step's result; 401 without a valid assertion; 403 for another
 	 *                      audience; 404 not the caller's; 409 not open; 503 on failure.
@@ -131,7 +137,7 @@ final class EndpointOwnTicketAction {
 		}
 
 		try {
-			$result = $step((string)($claims[self::CLIENT_CLAIM] ?? ''), $this->requestedId());
+			$result = $step((string)($claims[self::CLIENT_CLAIM] ?? ''), $this->requestedId(), (string)($claims[self::SUBJECT_CLAIM] ?? ''));
 		} catch (Throwable $e) {
 			$this->logger->warning(self::ACTIONS[$action]['failure'], ['reason' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
