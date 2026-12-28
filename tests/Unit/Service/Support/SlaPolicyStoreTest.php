@@ -36,6 +36,8 @@ use RuntimeException;
  * Saving an SLA policy with its history and audit line, and finding the one it replaces.
  *
  * @covers \OCA\Pipelinq\Service\Support\SlaPolicyStore
+ * @uses   \OCA\Pipelinq\Service\Sla\SlaPolicyChange
+ * @uses   \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
  */
 class SlaPolicyStoreTest extends TestCase {
 

@@ -42,6 +42,35 @@ describe('Dutch terminology', () => {
 		}
 	})
 
+	it('keeps the twenty core CRM terms', () => {
+		const terms = {
+			Client: 'Klant',
+			Clients: 'Klanten',
+			Contact: 'Contactpersoon',
+			Contacts: 'Contacten',
+			Lead: 'Lead',
+			Leads: 'Leads',
+			Request: 'Verzoek',
+			Requests: 'Verzoeken',
+			Pipeline: 'Pijplijn',
+			Stage: 'Fase',
+			Stages: 'Fasen',
+			Product: 'Product',
+			Products: 'Producten',
+			Deal: 'Deal',
+			Assignee: 'Toegewezen aan',
+			Category: 'Categorie',
+			Channel: 'Kanaal',
+			Source: 'Bron',
+			Priority: 'Prioriteit',
+			Probability: 'Waarschijnlijkheid',
+		}
+		expect(Object.keys(terms)).toHaveLength(20)
+		for (const [english, dutchTerm] of Object.entries(terms)) {
+			expect(nl[english], english).toBe(dutchTerm)
+		}
+	})
+
 	it('keeps the VNG and Common Ground terms', () => {
 		expect(nl['Convert to case']).toBe('Omzetten naar zaak')
 		expect(nl['Customer requests']).toBe('Klantverzoeken')

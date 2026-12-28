@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use InvalidArgumentException;
 use OCA\Pipelinq\Util\ContrastRatioCalculator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Known WCAG ratios either side of the AA line, argument order, the linear sRGB segment and input parsing.
@@ -56,9 +57,8 @@ class ContrastRatioCalculatorWcagTest extends TestCase {
 	 * @param float  $expected   The reference ratio.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider referencePairs
 	 */
+	#[DataProvider('referencePairs')]
 	public function testReferenceRatios(string $foreground, string $background, float $expected): void {
 		$this->assertSame($expected, (new ContrastRatioCalculator())->calculate(color1: $foreground, color2: $background));
 	}//end testReferenceRatios()
@@ -124,9 +124,8 @@ class ContrastRatioCalculatorWcagTest extends TestCase {
 	 * @param string $colour The malformed colour.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedColours
 	 */
+	#[DataProvider('malformedColours')]
 	public function testMalformedColoursAreRefused(string $colour): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid hex colour: ' . $colour);

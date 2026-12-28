@@ -31,6 +31,8 @@ use RuntimeException;
  * The checks, the debit and the replay of a gift card redemption.
  *
  * @covers \OCA\Pipelinq\Service\Support\GiftCardRedeemSteps
+ * @uses   \OCA\Pipelinq\Service\GiftCardDebit
+ * @uses   \OCA\Pipelinq\Service\GiftCardRedemption
  */
 class GiftCardRedeemStepsTest extends TestCase {
 

@@ -31,6 +31,10 @@ use OCA\Pipelinq\Kernel\AppIdentity;
  * either is empty. The host class provides IAppConfig `$appConfig` and
  * LoggerInterface `$logger` properties.
  *
+ * The host class provides a `$registerResolver` property that finds the configured register.
+ *
+ * @property-read \OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface $registerResolver
+ *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait LoggedRegisterSchemaIds {
@@ -53,7 +57,7 @@ trait LoggedRegisterSchemaIds {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function config(string $schemaKey): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(
