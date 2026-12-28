@@ -47,7 +47,7 @@
   so the entries above carry the new names. PHPMD 3 also counts attribute
   classes such as #[NoAdminRequired] as couplings, which puts four unchanged
   controllers at 14 against the threshold of 13 (BlastTrackingController,
-  PortalQuestionController, SetupController, StaffProfileController). Their
+  EndpointQuestionController, SetupController, StaffProfileController). Their
   entries record that metric change on code nobody touched; they are debt to
   burn down like the rest, not new findings. The new MissingImport findings
   were fixed with use statements, not baselined.
@@ -58,7 +58,7 @@
 -->
 <phpmd-baseline>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/BlastTrackingController.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/PortalQuestionController.php"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/EndpointQuestionController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SetupController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/StaffProfileController.php"/>
   <violation rule="PHPMD\Rule\Design\ExcessiveClassComplexity" file="lib/AppInfo/Application.php"/>

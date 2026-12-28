@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Coverage tests for PortalQuoteController: the portal quote acceptance
+ * Coverage tests for EndpointQuoteController: the portal quote acceptance
  * endpoint's assertion, audience, refusal and failure paths.
  *
  * @category Test
@@ -22,7 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCA\Pipelinq\Controller\PortalQuoteController;
+use OCA\Pipelinq\Controller\EndpointQuoteController;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
@@ -37,11 +37,11 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for the portal quote acceptance endpoint.
  *
- * @covers \OCA\Pipelinq\Controller\PortalQuoteController
+ * @covers \OCA\Pipelinq\Controller\EndpointQuoteController
  * @uses   \OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance
  * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  */
-class PortalQuoteControllerCoverageTest extends TestCase {
+class EndpointQuoteControllerCoverageTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */
 	private PortalAssertionVerifierInterface $verifier;
@@ -69,7 +69,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 		$this->logger    = $this->createMock(LoggerInterface::class);
 	}
 
-	private function controller(): PortalQuoteController {
+	private function controller(): EndpointQuoteController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => ($name === PortalAssertionVerifierInterface::HEADER ? 'jwt-token' : '')
@@ -82,7 +82,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-05T10:15:00+00:00'));
 
-		return new PortalQuoteController(
+		return new EndpointQuoteController(
 			$request,
 			$this->verifier,
 			new PortalQuoteAcceptance(quotes: $this->quotes, engine: $this->engine, time: $time),

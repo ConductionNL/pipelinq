@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for PortalQuoteSigningController.
+ * Unit tests for EndpointQuoteSigningController.
  *
  * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Controller
@@ -26,7 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCA\Pipelinq\Controller\PortalQuoteSigningController;
+use OCA\Pipelinq\Controller\EndpointQuoteSigningController;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalQuoteSigning;
@@ -43,7 +43,7 @@ use RuntimeException;
 /**
  * The sign, decline and viewDocument receivers: the assertion gate and the answers.
  */
-class PortalQuoteSigningControllerTest extends TestCase {
+class EndpointQuoteSigningControllerTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */
 	private PortalAssertionVerifierInterface $verifier;
@@ -83,9 +83,9 @@ class PortalQuoteSigningControllerTest extends TestCase {
 	/**
 	 * The controller over a request that carries the assertion header.
 	 *
-	 * @return PortalQuoteSigningController
+	 * @return EndpointQuoteSigningController
 	 */
-	private function controller(): PortalQuoteSigningController {
+	private function controller(): EndpointQuoteSigningController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => ($name === PortalAssertionVerifierInterface::HEADER ? 'jwt-token' : '')
@@ -98,7 +98,7 @@ class PortalQuoteSigningControllerTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-23T11:00:00+00:00'));
 
-		return new PortalQuoteSigningController(
+		return new EndpointQuoteSigningController(
 			$request,
 			$this->verifier,
 			new PortalQuoteSigning(

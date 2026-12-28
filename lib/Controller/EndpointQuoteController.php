@@ -47,7 +47,7 @@ use Throwable;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
  */
-class PortalQuoteController extends Controller {
+class EndpointQuoteController extends Controller {
 	use VerifiesPortalAssertion;
 	use \OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 	/**

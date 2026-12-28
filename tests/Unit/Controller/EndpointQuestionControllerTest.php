@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
-use OCA\Pipelinq\Controller\PortalQuestionController;
+use OCA\Pipelinq\Controller\EndpointQuestionController;
 use OCA\Pipelinq\Portal\PortalAssertionVerifier;
 use OCA\Pipelinq\Service\DossierQuestionService;
 use OCP\AppFramework\Http;
@@ -38,13 +38,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Tests for PortalQuestionController.
+ * Tests for EndpointQuestionController.
  *
  * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  *
  * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  */
-class PortalQuestionControllerTest extends TestCase {
+class EndpointQuestionControllerTest extends TestCase {
 
 	private const SECRET = 'pipelinq-question-test-secret-0123';
 	private const RESIDENT = 'subj-7f3a';
@@ -67,15 +67,15 @@ class PortalQuestionControllerTest extends TestCase {
 	 * @param string               $assertion The X-Portal-Subject header value.
 	 * @param array<string, mixed> $params    The forwarded body.
 	 *
-	 * @return PortalQuestionController
+	 * @return EndpointQuestionController
 	 */
-	private function controller(string $assertion, array $params): PortalQuestionController {
+	private function controller(string $assertion, array $params): EndpointQuestionController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'X-Portal-Subject') ? $assertion : '');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
-		return new PortalQuestionController(
+		return new EndpointQuestionController(
 			request: $request,
 			verifier: new PortalAssertionVerifier(secretOverride: self::SECRET),
 			questions: $this->questions,
@@ -243,7 +243,7 @@ class PortalQuestionControllerTest extends TestCase {
 	/**
 	 * A failed reply save answers 503 without leaking the reason.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\PortalQuestionController
+	 * @covers \OCA\Pipelinq\Controller\EndpointQuestionController
 	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
 	 *
 	 * @return void
@@ -262,7 +262,7 @@ class PortalQuestionControllerTest extends TestCase {
 	/**
 	 * A throttler that cannot count the attempt does not turn a refusal into an error.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\PortalQuestionController
+	 * @covers \OCA\Pipelinq\Controller\EndpointQuestionController
 	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
 	 *
 	 * @return void

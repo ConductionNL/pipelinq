@@ -50,7 +50,7 @@ use OCP\IRequest;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
  */
-class PortalOwnTicketController extends Controller {
+class EndpointOwnTicketController extends Controller {
 
 	/**
 	 * Constructor.

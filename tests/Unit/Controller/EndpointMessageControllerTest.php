@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for PortalMessageController.
+ * Unit tests for EndpointMessageController.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
-use OCA\Pipelinq\Controller\PortalMessageController;
+use OCA\Pipelinq\Controller\EndpointMessageController;
 use OCA\Pipelinq\Controller\Support\PortalAssertionGate;
 use OCA\Pipelinq\Controller\Support\PortalUploads;
 use OCA\Pipelinq\Portal\PortalAssertionVerifier;
@@ -41,11 +41,11 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Tests for PortalMessageController.
+ * Tests for EndpointMessageController.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
-class PortalMessageControllerTest extends TestCase {
+class EndpointMessageControllerTest extends TestCase {
 
 	private const SECRET = 'pipelinq-message-test-secret-0123';
 
@@ -77,9 +77,9 @@ class PortalMessageControllerTest extends TestCase {
 	 * @param array<string, mixed> $params    The forwarded body.
 	 * @param mixed                $files     What getUploadedFile('files') answers.
 	 *
-	 * @return PortalMessageController
+	 * @return EndpointMessageController
 	 */
-	private function controller(string $assertion, array $params, mixed $files = null): PortalMessageController {
+	private function controller(string $assertion, array $params, mixed $files = null): EndpointMessageController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static function (string $name) use ($assertion): string {
 			if ($name === 'X-Portal-Subject') {
@@ -98,7 +98,7 @@ class PortalMessageControllerTest extends TestCase {
 		});
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
-		return new PortalMessageController(
+		return new EndpointMessageController(
 			request: $request,
 			gate: new PortalAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),

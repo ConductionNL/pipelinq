@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Pipelinq PortalMessageController.
+ * Pipelinq EndpointMessageController.
  *
  * @category Controller
  * @package  OCA\Pipelinq\Controller
@@ -56,7 +56,7 @@ use Throwable;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
-class PortalMessageController extends Controller {
+class EndpointMessageController extends Controller {
 	/**
 	 * The portal audiences that may reply to a message.
 	 *

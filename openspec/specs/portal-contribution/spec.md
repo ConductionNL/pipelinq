@@ -664,7 +664,7 @@ The create action `replyToRequest` stays for the answer without files.
 - **AND** the screenshot is stored on that interaction
 
 #### Scenario: Another organisation's ticket takes no answer
-@e2e exclude covered by PortalMessageReplyTest::testAnAnswerOnSomeoneElsesRequestIsNotFound (phpunit) and PortalMessageControllerTest::testARequestAnswerOnSomeoneElsesRequestIsNotFound (phpunit): 404 and nothing is written.
+@e2e exclude covered by PortalMessageReplyTest::testAnAnswerOnSomeoneElsesRequestIsNotFound (phpunit) and EndpointMessageControllerTest::testARequestAnswerOnSomeoneElsesRequestIsNotFound (phpunit): 404 and nothing is written.
 
 - **GIVEN** a request ticket of organisation `org-2`
 - **WHEN** a contact of `org-1` answers it

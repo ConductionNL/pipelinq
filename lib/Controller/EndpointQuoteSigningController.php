@@ -46,7 +46,7 @@ use OCP\Security\Bruteforce\IThrottler;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
  */
-class PortalQuoteSigningController extends Controller {
+class EndpointQuoteSigningController extends Controller {
 	use VerifiesPortalAssertion;
 	use \OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 
@@ -66,7 +66,7 @@ class PortalQuoteSigningController extends Controller {
 
 	/**
 	 * Brute-force throttler action for rejected assertions and foreign quotes:
-	 * the same as PortalQuoteController's, so both quote endpoints share one count.
+	 * the same as EndpointQuoteController's, so both quote endpoints share one count.
 	 *
 	 * @var string
 	 */

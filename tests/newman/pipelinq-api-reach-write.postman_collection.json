@@ -36438,7 +36438,7 @@
 			]
 		},
 		{
-			"name": "portalQuestion",
+			"name": "endpointQuestion",
 			"item": [
 				{
 					"name": "POST /api/portal/questions (anonymous)",
@@ -36568,7 +36568,7 @@
 			]
 		},
 		{
-			"name": "portalQuote",
+			"name": "endpointQuote",
 			"item": [
 				{
 					"name": "POST /api/portal/quotes/accept (anonymous)",
@@ -36636,7 +36636,7 @@
 			]
 		},
 		{
-			"name": "portalMessage",
+			"name": "endpointMessage",
 			"item": [
 				{
 					"name": "POST /api/portal/messages/reply (anonymous)",

@@ -59,7 +59,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
-class PortalQuestionController extends Controller {
+class EndpointQuestionController extends Controller {
 	use VerifiesPortalAssertion;
 	/**
 	 * The portal audiences that may ask and reply (C4: citizen AND client).

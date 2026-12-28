@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit test for PortalQuoteController: another client's quote stays out of reach.
+ * Unit test for EndpointQuoteController: another client's quote stays out of reach.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
@@ -26,7 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCA\Pipelinq\Controller\PortalQuoteController;
+use OCA\Pipelinq\Controller\EndpointQuoteController;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
@@ -79,7 +79,7 @@ class PortalQuoteForeignClientTest extends TestCase {
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-05T10:15:00+00:00'));
 
-		$controller = new PortalQuoteController(
+		$controller = new EndpointQuoteController(
 			request: $request,
 			verifier: $verifier,
 			acceptance: new PortalQuoteAcceptance(quotes: $quotes, engine: $engine, time: $time),
