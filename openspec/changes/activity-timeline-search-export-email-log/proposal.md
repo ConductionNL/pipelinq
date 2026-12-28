@@ -177,3 +177,15 @@ Moved from the living spec's requirement "Timeline MUST support manual entries":
 - THEN the entry MUST be visible on both the contact's and the related pipeline item's timeline
 - GIVEN a user logs a meeting with date, duration, participants and summary
 - THEN a timeline entry of type `meeting` MUST be created, and every participant who is a Pipelinq contact MUST have it on their timeline
+
+### Date groups and relative timestamps on the timeline
+
+Moved from the living spec's requirement "Timeline UI MUST display entries grouped by date": the Activity card draws the timeline as a feed, newest first, and names each row's moment as a day, a short month and a time. It draws no date headers and no relative times.
+
+- GIVEN contact "Maria Bakker" has 5 entries from today, 3 from yesterday, and 2 from last week
+- WHEN the user views Maria's timeline tab
+- THEN entries MUST be grouped under date headers: "Vandaag", "Gisteren", and the specific date (e.g., "13 maart 2026")
+- AND within each group, entries MUST be ordered newest-first
+- GIVEN a timeline entry was created 3 hours ago
+- THEN the entry MUST display "3u geleden" (or "3h ago" in English)
+- AND hovering over the relative time MUST show the full ISO 8601 timestamp in a tooltip
