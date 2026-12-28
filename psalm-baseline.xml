@@ -39,12 +39,6 @@
       <code><![CDATA[array_sum($window) / 4]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Marketing/SegmentQueryCompiler.php">
-    <InvalidOperand>
-      <code><![CDATA[$value + 0]]></code>
-      <code><![CDATA[$value + 0]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/PosTransactionService.php">
     <TaintedCallable>
       <code><![CDATA[$e]]></code>

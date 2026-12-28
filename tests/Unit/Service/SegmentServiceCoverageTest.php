@@ -94,6 +94,7 @@ class CoverageSignalService extends SegmentSignalService {
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
+ * @uses   \OCA\Pipelinq\Service\Marketing\SegmentPlainNumber
  * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  * @uses \OCA\Pipelinq\Service\Marketing\SegmentObjectStore
  * @uses \OCA\Pipelinq\Service\Marketing\SegmentRuleValidator

@@ -78,6 +78,7 @@ class NarrowingSignals extends SegmentSignalService {
  * @covers \OCA\Pipelinq\Service\SegmentService
  * @uses   \OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability
  * @uses   \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
+ * @uses   \OCA\Pipelinq\Service\Marketing\SegmentPlainNumber
  * @uses   \OCA\Pipelinq\Service\Marketing\SegmentRuleTree
  * @uses   \OCA\Pipelinq\Service\SegmentRulePosition
  * @uses   \OCA\Pipelinq\Service\SegmentRuleLeaf
