@@ -42,10 +42,12 @@ admin page instead.
 
 A payment **provider** (the PSP that processes the money) and a POS **tender type**
 (how a customer pays at the till, and the GL account it posts to; its section is
-"Payment methods at the till") are different things. They SHALL be named so, and each SHALL describe itself relative to the
+"Payment methods at the till", in Dutch "Betaalwijzen aan de kassa") are different things. They SHALL be named so, and each SHALL describe itself relative to the
 other.
 
 #### Scenario: Neither reads as "payment methods" twice
+
+@e2e exclude covered by tests/vitest/paymentSurfaceNames.spec.js::names the providers section and the till section apart, names them in Dutch as the payment providers and the payment methods at the till and labels neither section with the old names (vitest)
 
 - **WHEN** an administrator opens the admin page
 - **THEN** one section is "Payment providers (PSP)" and another is "Payment
