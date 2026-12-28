@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Pipelinq\Controller\PortalContractController
  * @uses   \OCA\Pipelinq\Service\Portal\PortalContractSignature
  * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
+ * @uses   \OCA\Pipelinq\Service\Portal\PortalContractAnswer
+ * @uses   \OCA\Pipelinq\Controller\Support\TrimmedRequestText
  *
  * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
  */
