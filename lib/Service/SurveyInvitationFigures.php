@@ -60,7 +60,7 @@ class SurveyInvitationFigures {
 		$delivered = ($counts['sent'] + $counts['responded']);
 		$rate      = 0.0;
 		if ($delivered !== 0) {
-			$rate = round((($counts['responded'] / $delivered) * 100), 1);
+			$rate = round((((float)$counts['responded'] / (float)$delivered) * 100.0), 1);
 		}
 
 		return [

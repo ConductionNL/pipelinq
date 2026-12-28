@@ -121,7 +121,7 @@ abstract class AbstractPaymentAdapter implements PaymentProviderInterface {
 	 * @return int The amount in integer cents.
 	 */
 	protected function toCents(float $amount): int {
-		return (int)round(($amount * 100));
+		return (int)round(($amount * 100.0));
 	}//end toCents()
 
 	/**

@@ -158,6 +158,8 @@ class SchemaEvolutionService implements SchemaEvolutionServiceInterface {
 	 * @param string|null $known The column's type so far.
 	 *
 	 * @return bool
+	 *
+	 * @psalm-assert-if-false string $known
 	 */
 	private function isUntyped(?string $known): bool {
 		return $known === null || $known === 'null';
