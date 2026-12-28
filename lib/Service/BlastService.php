@@ -525,7 +525,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return float
 	 */
 	private function remainingBatchBudget(array $batch, int $rateLimit, float $start): float {
-		$expectedDuration = (count($batch) / max($rateLimit, 1));
+		$expectedDuration = ((float)count($batch) / (float)max($rateLimit, 1));
 		$elapsed = (microtime(true) - $start);
 		return ($expectedDuration - $elapsed);
 	}//end remainingBatchBudget()
@@ -1696,7 +1696,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return void
 	 */
 	protected function throttle(float $seconds): void {
-		$micro = (int)round(($seconds * 1_000_000));
+		$micro = (int)round(($seconds * 1_000_000.0));
 		if ($micro > 0) {
 			usleep($micro);
 		}

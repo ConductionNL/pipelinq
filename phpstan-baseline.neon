@@ -23,14 +23,39 @@
 parameters:
 	ignoreErrors:
 		-
+			message: "#^Class OC\\\\App\\\\AppStore\\\\Fetcher\\\\AppFetcher not found\\.$#"
+			count: 1
+			path: lib/AppInfo/Application.php
+
+		-
+			message: "#^Parameter \\#2 \\$listener of method OCP\\\\AppFramework\\\\Bootstrap\\\\IRegistrationContext\\:\\:registerEventListener\\(\\) expects class\\-string\\<OCP\\\\EventDispatcher\\\\IEventListener\\<OCP\\\\EventDispatcher\\\\Event\\>\\>,#"
+			count: 1
+			path: lib/AppInfo/Application.php
+
+		-
 			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\BlastSendJob\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/BackgroundJob/BlastSendJob.php
 
 		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\WebhookProcessorJob\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
-			path: lib/Controller/MessagingController.php
+			path: lib/BackgroundJob/WebhookProcessorJob.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 2
+			path: lib/Controller/ForecastSettingsController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 3
+			path: lib/Controller/LeadSourceController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 2
+			path: lib/Controller/LoyaltyController.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
@@ -39,8 +64,43 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 4
+			path: lib/Controller/MdmAvgWorkflowController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 2
+			path: lib/Controller/MdmMergeController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 1
+			path: lib/Controller/MdmSyncQueueController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 2
+			path: lib/Controller/MdmTrustConfigController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 1
+			path: lib/Controller/MessagingController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 2
+			path: lib/Controller/PosBookkeepingConfigController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 2
+			path: lib/Controller/PosCustomerSettingsController.php
+
+		-
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 3
-			path: lib/Controller/LeadSourceController.php
+			path: lib/Controller/PosTenderController.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
@@ -65,104 +125,17 @@ parameters:
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
-			path: lib/Controller/PosBookkeepingConfigController.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\EmailSyncService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/EmailSyncService.php
-
-		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
-		# (same documented stub mistype as the other settings controllers above).
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/ForecastSettingsController.php
-
-		# sla-engine-and-escalation: same AuthorizedAdminSetting app-id-string false positive.
+			path: lib/Controller/ShillinqApController.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/SlaPolicyController.php
 
-		# Pre-existing BI-export debt (feat c9713bf0) surfaced by the pre-merge check:strict
-		# gate; untouched by the forecast change. Tracked under issue #496.
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Provider\\\\TwilioSmsClient\\:\\:\\$credentials is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Provider/TwilioSmsClient.php
-
-		# New AuthorizedAdminSetting attribute false positives — same stub mistype as existing
-		# entries (runtime accepts plain string; nextcloud/ocp stub requires class-string).
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/LoyaltyController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 4
-			path: lib/Controller/MdmAvgWorkflowController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/MdmMergeController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/MdmSyncQueueController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/MdmTrustConfigController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/PosCustomerSettingsController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 3
-			path: lib/Controller/PosTenderController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/ShillinqApController.php
-
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 1
 			path: lib/Controller/TimeEntryWipController.php
-
-		# AppInfo/Application.php: registerEventListener class-string type issue (runtime works;
-		# stub over-constrains the second parameter to IEventListener class-string).
-
-		-
-			message: "#^Parameter \\#2 \\$listener of method OCP\\\\AppFramework\\\\Bootstrap\\\\IRegistrationContext\\:\\:registerEventListener\\(\\) expects class\\-string\\<OCP\\\\EventDispatcher\\\\IEventListener\\<OCP\\\\EventDispatcher\\\\Event\\>\\>,#"
-			count: 1
-			path: lib/AppInfo/Application.php
-
-		# AppInfo/Application.php: OC\App\AppStore\Fetcher\AppFetcher is a server internal
-		# class (not in nextcloud/ocp stubs); used for feature-flags at runtime.
-
-		-
-			message: "#^Class OC\\\\App\\\\AppStore\\\\Fetcher\\\\AppFetcher not found\\.$#"
-			count: 1
-			path: lib/AppInfo/Application.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\WebhookProcessorJob\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/WebhookProcessorJob.php
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\AttributionService\\:\\:\\$container is never read, only written\\.$#"
@@ -180,21 +153,6 @@ parameters:
 			path: lib/Service/ChannelProviderRepository.php
 
 		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:QUEUED_DELIVERY_STATUSES is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:STATUS_UNSUBSCRIBED_BEFORE_SEND is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:UNSUBSCRIBE_TOKEN is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/ComplianceService.php
@@ -210,32 +168,22 @@ parameters:
 			path: lib/Service/CostReconciliationService.php
 
 		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\DeliverabilityCheckService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Marketing/DeliverabilityCheckService.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\DeliverabilityCheckService\\:\\:\\$appConfig is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/Marketing/DeliverabilityCheckService.php
 
 		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:DEFAULT_CONVERSATION_SCHEMA_SLUG is unused\\.$#"
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\DeliverabilityCheckService\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
-			path: lib/Service/SmsAdapter.php
+			path: lib/Service/Marketing/DeliverabilityCheckService.php
 
 		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:DEFAULT_CONTACT_SCHEMA_SLUG is unused\\.$#"
+			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$appConfig is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/SmsAdapter.php
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/SmsAdapter.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$appConfig is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/SmsAdapter.php
 
@@ -265,11 +213,23 @@ parameters:
 			path: lib/Service/WebhookProcessorService.php
 
 		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\WhatsAppAdapter\\:\\:DEFAULT_CONTACT_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/WhatsAppAdapter.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WhatsAppAdapter\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/WhatsAppAdapter.php
+
+		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
+		# (same documented stub mistype as the other settings controllers above).
+
+		# sla-engine-and-escalation: same AuthorizedAdminSetting app-id-string false positive.
+
+		# Pre-existing BI-export debt (feat c9713bf0) surfaced by the pre-merge check:strict
+		# gate; untouched by the forecast change. Tracked under issue #496.
+
+		# New AuthorizedAdminSetting attribute false positives — same stub mistype as existing
+		# entries (runtime accepts plain string; nextcloud/ocp stub requires class-string).
+
+		# AppInfo/Application.php: registerEventListener class-string type issue (runtime works;
+		# stub over-constrains the second parameter to IEventListener class-string).
+
+		# AppInfo/Application.php: OC\App\AppStore\Fetcher\AppFetcher is a server internal
+		# class (not in nextcloud/ocp stubs); used for feature-flags at runtime.

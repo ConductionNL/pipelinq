@@ -1363,7 +1363,7 @@
             false
         ]
     },
-    "OCA\\Pipelinq\\Repair\\UnifyClientContactIdentity::toArray": {
+    "OCA\\Pipelinq\\Repair\\IdentityObjectStore::toArray": {
         "empty row": [],
         "id": {
             "id": "top-id"

@@ -208,7 +208,7 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 		$impressions = max(0, (int)($row['impressions'] ?? 0));
 		$entry['clicks'] += max(0, (int)($row['clicks'] ?? 0));
 		$entry['impressions'] += $impressions;
-		$entry['weightedPosition'] += ((float)($row['position'] ?? 0.0) * $impressions);
+		$entry['weightedPosition'] += ((float)($row['position'] ?? 0.0) * (float) $impressions);
 		$page = (string)($row['page'] ?? '');
 		if ($page !== '') {
 			$entry['pages'][$page] = true;
