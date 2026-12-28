@@ -83,6 +83,7 @@ class PosTransactionConfirmGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#2.3
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		return ($this->refusal(object: $object, userId: $userId) ?? GuardResult::allow());
 	}//end check()
