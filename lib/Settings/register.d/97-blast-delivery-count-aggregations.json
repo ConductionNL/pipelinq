@@ -1,0 +1,80 @@
+{
+  "_note": "A Blast's delivery counts per status, declared as aggregations of BlastDelivery filtered on the blast's own id (story pipelinq#5646). They replace the stored totals map that BlastService recounted after every delivery change. The totals property stays on the schema, read-only, for one release (see openspec/changes/blast-delivery-count-aggregations/design.md).",
+  "components": {
+    "schemas": {
+      "blast": {
+        "x-openregister-aggregations": {
+          "queuedCount": {
+            "metric": "count",
+            "from": "blastDelivery",
+            "where": {
+              "blastId": "@self.id",
+              "status": "queued"
+            }
+          },
+          "sentCount": {
+            "metric": "count",
+            "from": "blastDelivery",
+            "where": {
+              "blastId": "@self.id",
+              "status": "sent"
+            }
+          },
+          "deliveredCount": {
+            "metric": "count",
+            "from": "blastDelivery",
+            "where": {
+              "blastId": "@self.id",
+              "status": "delivered"
+            }
+          },
+          "bouncedCount": {
+            "metric": "count",
+            "from": "blastDelivery",
+            "where": {
+              "blastId": "@self.id",
+              "status": "bounced"
+            }
+          },
+          "openedCount": {
+            "metric": "count",
+            "from": "blastDelivery",
+            "where": {
+              "blastId": "@self.id",
+              "status": "opened"
+            }
+          },
+          "clickedCount": {
+            "metric": "count",
+            "from": "blastDelivery",
+            "where": {
+              "blastId": "@self.id",
+              "status": "clicked"
+            }
+          },
+          "unsubscribedCount": {
+            "metric": "count",
+            "from": "blastDelivery",
+            "where": {
+              "blastId": "@self.id",
+              "status": "unsubscribed"
+            }
+          },
+          "complainedCount": {
+            "metric": "count",
+            "from": "blastDelivery",
+            "where": {
+              "blastId": "@self.id",
+              "status": "complained"
+            }
+          }
+        },
+        "properties": {
+          "totals": {
+            "description": "Read-only. No longer written: a blast's counts per status come from the declared aggregations (queuedCount, sentCount, and so on). Kept for one release so API readers can move over, then removed."
+          }
+        }
+      }
+    }
+  }
+}
