@@ -35,7 +35,7 @@ use SensitiveParameter;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface OptOutServiceInterface {
+interface OptOutServiceInterface extends BsnErasableInterface {
 
 	/**
 	 * Record a geheimhouding flag derived from a BRP response (indicatieGeheim).
@@ -72,18 +72,4 @@ interface OptOutServiceInterface {
 		string $actor,
 		?string $note = null,
 	): bool;
-
-	/**
-	 * Delete every OptOutVlag row stored for a BSN (AVG art. 17).
-	 *
-	 * @param string $rawBsn Raw BSN of the citizen exercising the right to erasure.
-	 *
-	 * @return int Number of rows deleted.
-	 *
-	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
-	 */
-	public function erase(
-		#[SensitiveParameter]
-		string $rawBsn,
-	): int;
 }//end interface

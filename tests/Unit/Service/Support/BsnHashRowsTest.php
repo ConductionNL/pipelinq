@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Kernel\Contracts\BsnErasableInterface;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
 use PHPUnit\Framework\TestCase;
 
@@ -51,7 +52,7 @@ class BsnHashRowsTest extends TestCase {
 				return [['id' => 'row']];
 			}
 		};
-		$host = new class($store) {
+		$host = new class($store) implements BsnErasableInterface {
 			use BsnHashRows;
 
 			/**
