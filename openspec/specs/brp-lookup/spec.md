@@ -44,7 +44,7 @@ When the source cannot answer (integriq is absent, the source throws, or the lea
 - **THEN** `HaalCentraalClient::lookupPersoon` returns null (not-found) and makes no direct call
 
 #### Scenario: the raw BSN is never logged on the source path or on a failed lookup
-@e2e exclude log-content assertion with no UI surface: HaalCentraalClientTest::testRawBsnNeverLoggedOnOpenRegisterPath and ::testRawBsnNeverLoggedOnFallbackPath record debug/info/warning/error and assert the BSN appears in no message and in no json_encode($context). Playwright cannot read the server log.
+@e2e exclude log-content assertion with no UI surface: HaalCentraalClientTest::testRawBsnNeverLoggedOnOpenRegisterPath and ::testRawBsnNeverLoggedOnAFailedLookup record debug/info/warning/error and assert the BSN appears in no message and in no json_encode($context). Playwright cannot read the server log.
 
 - **WHEN** a BRP lookup runs through the integriq source, or is refused because the source does not answer
 - **THEN** only the masked BSN appears in any log message or context, the BSN is passed to the OR leaf in the query string only (the leaf places it in the upstream request body and never logs it), and no raw BSN is written to the log on either path
