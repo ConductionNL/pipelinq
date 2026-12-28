@@ -160,10 +160,12 @@ final class PortalContractSignature {
 		}
 
 		try {
-			return $write();
+			$result = $write();
 		} finally {
-			$this->locking->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
+			$this->unlock(key: $key);
 		}
+
+		return $result;
 	}//end underContractLock()
 
 	/**
@@ -174,14 +176,26 @@ final class PortalContractSignature {
 	 * @return bool True when the lock is now ours.
 	 */
 	private function tryLock(string $key): bool {
+		$taken = true;
 		try {
 			$this->locking->acquireLock($key, ILockingProvider::LOCK_EXCLUSIVE);
 		} catch (LockedException) {
-			return false;
+			$taken = false;
 		}
 
-		return true;
+		return $taken;
 	}//end tryLock()
+
+	/**
+	 * Release the exclusive lock.
+	 *
+	 * @param string $key The lock key.
+	 *
+	 * @return void
+	 */
+	private function unlock(string $key): void {
+		$this->locking->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
+	}//end unlock()
 
 	/**
 	 * The client's own contract that waits for its signature, or the refusal.
