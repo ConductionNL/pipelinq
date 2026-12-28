@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Asserts the schema lifecycle and notification annotations are well-formed.
@@ -123,10 +124,9 @@ class RegisterAnnotationsTest extends TestCase {
 	 * @param string $name The schema name.
 	 * @param array<string, mixed> $schema The schema definition.
 	 *
-	 * @dataProvider lifecycleSchemaProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('lifecycleSchemaProvider')]
 	public function testLifecycleAnnotationIsWellFormed(string $name, array $schema): void {
 		$lifecycle = self::annotation(schema: $schema, key: 'x-openregister-lifecycle');
 		$this->assertIsArray(actual: $lifecycle, message: "Schema {$name} lifecycle must be an array.");
