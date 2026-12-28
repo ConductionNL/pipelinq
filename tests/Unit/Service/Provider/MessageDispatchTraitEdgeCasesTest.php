@@ -203,7 +203,6 @@ class MessageDispatchTraitEdgeCasesTest extends TestCase {
 		$client = new CmComSmsClient(
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'cm-sms',
@@ -225,7 +224,6 @@ class MessageDispatchTraitEdgeCasesTest extends TestCase {
 		$client = new CmComSmsClient(
 			container: $container,
 			logger: $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'cm-sms',
@@ -293,7 +291,6 @@ class MessageDispatchTraitEdgeCasesTest extends TestCase {
 		return new CmComSmsClient(
 			container: $container,
 			logger: $logger ?? $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'cm-sms',
