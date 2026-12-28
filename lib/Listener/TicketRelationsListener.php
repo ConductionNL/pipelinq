@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Portal\PortalContributionProvider;
+use OCA\Pipelinq\Portal\PortalRequestTypes;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -211,6 +212,11 @@ class TicketRelationsListener extends TicketSaveListener {
 		$client = $this->text(value: ($ticket['client'] ?? null));
 		$id     = $this->text(value: ($ticket['environment'] ?? null));
 		if (in_array('', [$client, $id], true) === true) {
+			return null;
+		}
+
+		// Anders and N.v.t. name no environment, so there is nothing to read.
+		if (array_key_exists($id, PortalRequestTypes::ESCAPES) === true) {
 			return null;
 		}
 
