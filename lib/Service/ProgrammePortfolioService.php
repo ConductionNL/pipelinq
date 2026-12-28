@@ -354,7 +354,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 
 		$booked = (float)($effort['booked'] ?? 0);
 
-		return ['mode' => 'fromEffort', 'progress' => (int)round((($booked / $estimated) * 100.0)), 'computable' => true, 'reason' => ''];
+		return ['mode' => 'fromEffort', 'progress' => (int)round((((float)$booked / (float)$estimated) * 100.0)), 'computable' => true, 'reason' => ''];
 	}//end effortProgress()
 
 	/**
