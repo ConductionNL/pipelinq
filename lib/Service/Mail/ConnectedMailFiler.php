@@ -212,6 +212,8 @@ class ConnectedMailFiler {
 	 * @return array<int|string, string> The names, keyed like the items.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TicketUploads::freeName is a pure stateless helper.
+	 *
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	private static function freeNames(array $items, array $taken): array {
 		$names = [];
