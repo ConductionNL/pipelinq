@@ -62,4 +62,57 @@ final class ReceiptLayout {
 
 		return $left . str_repeat(' ', $space) . $right;
 	}//end row()
+
+	/**
+	 * A label and a right-aligned value that stays within the layout width.
+	 *
+	 * The label wraps onto further lines when it is longer than the room left beside the
+	 * value; the value stays right-aligned on the first line.
+	 *
+	 * @param string $left  The left label.
+	 * @param string $right The right value.
+	 *
+	 * @return array<int, string> The lines, none wider than the layout width.
+	 *
+	 * @spec openspec/specs/pos-receipt-engine/spec.md
+	 */
+	public function wrappedRow(string $left, string $right): array {
+		$room = ($this->width - mb_strlen($right) - 1);
+		if ($room < 1 || mb_strlen($left) <= $room) {
+			return [$this->row(left: $left, right: $right)];
+		}
+
+		$first     = $this->takeLine(text: $left, room: $room);
+		$remainder = ltrim(mb_substr($left, mb_strlen($first)));
+		$lines     = [$this->row(left: rtrim($first), right: $right)];
+		while ($remainder !== '') {
+			$piece     = $this->takeLine(text: $remainder, room: $this->width);
+			$lines[]   = rtrim($piece);
+			$remainder = ltrim(mb_substr($remainder, mb_strlen($piece)));
+		}
+
+		return $lines;
+	}//end wrappedRow()
+
+	/**
+	 * The longest start of the text that fits the room, cut at a space when it has one.
+	 *
+	 * @param string $text The text to cut.
+	 * @param int    $room The room in characters.
+	 *
+	 * @return string The start of the text.
+	 */
+	private function takeLine(string $text, int $room): string {
+		if (mb_strlen($text) <= $room) {
+			return $text;
+		}
+
+		$head  = mb_substr($text, 0, $room);
+		$space = mb_strrpos($head, ' ');
+		if ($space !== false && $space > 0) {
+			return mb_substr($head, 0, $space);
+		}
+
+		return $head;
+	}//end takeLine()
 }//end class

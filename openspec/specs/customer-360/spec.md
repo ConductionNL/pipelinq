@@ -375,6 +375,8 @@ The system MUST display an at-a-glance summary panel at the top of the customer 
 
 #### Scenario: Display client summary statistics
 
+@e2e exclude covered by Customer360SummaryServiceTest::testOpenLeadCountAndValue and Customer360SummaryServiceTail2Test::testLastActivityIsTheNewestTimelineDate (phpunit): the summary counts the open leads and adds up their value, and takes the last contact from the newest timeline item; the summary bar, the open requests and cases counts, the contact moments of the year, the click-to-scroll and the CnStatsBlock pattern are not asserted.
+
 - GIVEN client "Acme B.V." with various linked entities
 - WHEN the agent opens the customer 360
 - THEN the system MUST display a summary bar showing: Open leads (2, totaal EUR 45.000), Open requests (1), Open cases (3), Contactmomenten (15 dit jaar), Laatste contact (3 dagen geleden)
@@ -404,10 +406,12 @@ the equality-only declarative `summaryAggregates` / `stats-block` primitives can
 express (ADR-031 exception 2).
 
 #### Scenario: Summary counts open matters across ticket types
+@e2e exclude covered by Customer360SummaryServiceTest::testOpenTicketCountSpansAllTicketTypes (phpunit): one request, one complaint, one melding and two contact moments give a single openTicketCount of 5 and a per-type breakdown of 1, 1, 1 and 2
 - **WHEN** the customer 360 summary is requested for a client with open request, complaint, and contactmoment tickets
 - **THEN** the summary returns a single open-ticket count spanning all three `ticketType`s, plus a per-type breakdown
 
 #### Scenario: Summary reports SLA status
+@e2e exclude covered by Customer360SummaryServiceTest::testSlaBreachedForPastDeadline and ::testSlaAtRiskForNearFutureDeadline (phpunit): a deadline two days past counts one breached and none at risk, a deadline two hours ahead counts one at risk and none breached; testSlaOnTrackForFarFutureDeadline asserts a deadline ten days ahead counts as neither
 - **WHEN** the client has open tickets whose `slaDeadline` is in the past or imminent
 - **THEN** the summary returns the count of breached and at-risk tickets
 
