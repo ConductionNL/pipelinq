@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Integration;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Asserts that the five appointment-booking domain schemas materialise in
@@ -98,10 +99,9 @@ class AppointmentBookingRegisterTest extends TestCase {
 	 * @param string $slug The schema slug.
 	 * @param array<int, string> $required The required field names.
 	 *
-	 * @dataProvider bookingSchemaProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('bookingSchemaProvider')]
 	public function testAppointmentBookingSchemaMaterialises(string $slug, array $required): void {
 		$schemas = ($this->config['components']['schemas'] ?? []);
 		$this->assertArrayHasKey($slug,
@@ -177,10 +177,9 @@ class AppointmentBookingRegisterTest extends TestCase {
 	 * @param string $schema The schema slug to query.
 	 * @param int $minHits Minimum number of seed rows expected.
 	 *
-	 * @dataProvider seedObjectProvider
-	 *
 	 * @return void
 	 */
+	#[DataProvider('seedObjectProvider')]
 	public function testSeedObjectsAreFindable(string $register, string $schema, int $minHits): void {
 		$objects = $this->exampleObjects;
 

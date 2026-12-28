@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Sets `retentionTo` on the BRP persons of a closed request.
+ * Sets `retentionTo` on the BRP persons of a closed request, and clears it when the request reopens.
  *
  * A request reaches its persons through the lookups done for it: each
  * `brpLookupVerzoek` names the request in `linkedRequest`, and each
@@ -112,18 +112,52 @@ class BrpRequestClosureRetention {
 			return 0;
 		}
 
-		$retentionTo = $this->retention->retentionTo(closedAt: $closedAt);
-		$updated     = 0;
-		$lookups     = $this->rows(schema: self::LOOKUP, filter: ['linkedRequest' => $requestUuid]);
+		return $this->setRetention(requestUuid: $requestUuid, retentionTo: $this->retention->retentionTo(closedAt: $closedAt));
+	}//end apply()
+
+	/**
+	 * Stop the retention clock of the persons fetched for a request that is open again.
+	 *
+	 * BrpRetentionJob never deletes a person without a retention date, and the next close sets a fresh one.
+	 *
+	 * @param string $requestUuid The reopened request.
+	 *
+	 * @return int The number of persons whose retention date was cleared.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
+	 */
+	public function clear(string $requestUuid): int {
+		if ($requestUuid === '') {
+			return 0;
+		}
+
+		return $this->setRetention(requestUuid: $requestUuid, retentionTo: null);
+	}//end clear()
+
+	/**
+	 * Set or clear `retentionTo` on every person of a request's lookups.
+	 *
+	 * @param string      $requestUuid The request.
+	 * @param string|null $retentionTo The new date, or null to remove it.
+	 *
+	 * @return int The number of persons saved.
+	 */
+	private function setRetention(string $requestUuid, ?string $retentionTo): int {
+		$updated = 0;
+		$lookups = $this->rows(schema: self::LOOKUP, filter: ['linkedRequest' => $requestUuid]);
 		foreach (array_keys($lookups) as $lookupUuid) {
 			foreach ($this->rows(schema: self::PERSON, filter: ['lookupRequestId' => (string)$lookupUuid]) as $personUuid => $person) {
-				$person['retentionTo'] = $retentionTo;
+				unset($person['retentionTo']);
+				if ($retentionTo !== null) {
+					$person['retentionTo'] = $retentionTo;
+				}
+
 				$updated += (int)$this->save(uuid: (string)$personUuid, person: $person);
 			}
 		}
 
 		return $updated;
-	}//end apply()
+	}//end setRetention()
 
 	/**
 	 * The rows of a schema that match the filter, keyed by uuid.
@@ -194,7 +228,7 @@ class BrpRequestClosureRetention {
 	 * Save a person that carries its new retention date.
 	 *
 	 * @param string               $uuid   The person's uuid.
-	 * @param array<string, mixed> $person The person, with its new retentionTo.
+	 * @param array<string, mixed> $person The person, with its new retentionTo or without one.
 	 *
 	 * @return bool Whether it was saved.
 	 */
