@@ -37,7 +37,6 @@ vi.mock('../../src/views/portal/BookingPortal.vue', () => view('BookingPortal'))
 vi.mock('../../src/views/surveys/PublicSurveyForm.vue', () =>
 	view('PublicSurveyForm'),
 )
-vi.mock('../../src/portal/views/PortalDashboard.vue', () => view('PortalDashboard'))
 vi.mock('../../src/portal/views/PortalDelegations.vue', () =>
 	view('PortalDelegations'),
 )
@@ -47,8 +46,6 @@ vi.mock('../../src/portal/views/PortalPasswordReset.vue', () =>
 	view('PortalPasswordReset'),
 )
 vi.mock('../../src/portal/views/PortalProfile.vue', () => view('PortalProfile'))
-vi.mock('../../src/portal/views/PortalRequests.vue', () => view('PortalRequests'))
-vi.mock('../../src/portal/views/PortalWidget.vue', () => view('PortalWidget'))
 vi.mock('../../src/portal/components/PortalSessionWarning.vue', () =>
 	view('PortalSessionWarning'),
 )
@@ -112,8 +109,8 @@ afterEach(() => {
 })
 
 describe('portal routes', () => {
-	it('opens on the dashboard and keeps sign-in, reset, account closing, widget, booking and survey public', () => {
-		expect(portalRoutes[0]).toEqual({ path: '/', redirect: '/dashboard' })
+	it('opens on the profile and keeps sign-in, reset, account closing, booking and survey public', () => {
+		expect(portalRoutes[0]).toEqual({ path: '/', redirect: '/profile' })
 		const isPublic = Object.fromEntries(
 			portalRoutes
 				.filter((r) => r.component)
@@ -123,12 +120,9 @@ describe('portal routes', () => {
 			'/login': true,
 			'/password-reset': true,
 			'/account-close': true,
-			'/widget': true,
 			'/book/:serviceSlug': true,
 			'/booking-confirmation/:bookingId': true,
 			'/survey/:token': true,
-			'/dashboard': false,
-			'/requests': false,
 			'/profile': false,
 			'/delegations': false,
 			'/export': false,

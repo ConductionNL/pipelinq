@@ -90,7 +90,7 @@ afterEach(() => {
 })
 
 describe('signing in', () => {
-	it('stores the token and opens the dashboard once authenticated', async () => {
+	it('stores the token and opens the profile once authenticated', async () => {
 		api.portalApi.login.mockResolvedValueOnce({
 			status: 'authenticated',
 			token: 'tok',
@@ -109,7 +109,7 @@ describe('signing in', () => {
 			totpCode: null,
 		})
 		expect(api.setToken).toHaveBeenCalledWith('tok', '2026-12-01T00:00:00Z')
-		expect(push).toHaveBeenCalledWith('/dashboard')
+		expect(push).toHaveBeenCalledWith('/profile')
 		expect(wrapper.vm.loading).toBe(false)
 	})
 
@@ -132,7 +132,7 @@ describe('signing in', () => {
 		await flushPromises()
 
 		expect(api.portalApi.login.mock.calls[1][0].totpCode).toBe('123456')
-		expect(push).toHaveBeenCalledWith('/dashboard')
+		expect(push).toHaveBeenCalledWith('/profile')
 	})
 
 	it('says when two-factor setup is required, and does not sign in without a token', async () => {

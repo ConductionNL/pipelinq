@@ -120,8 +120,6 @@ describe('portal shell', () => {
 		const consumer = (await mountApp()).wrapper
 		expect(consumer.find('a[href="/delegations"]').exists()).toBe(false)
 		expect(consumer.findAll('nav a').map((a) => a.attributes('href'))).toEqual([
-			'/dashboard',
-			'/requests',
 			'/profile',
 			'/export',
 		])

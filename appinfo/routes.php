@@ -541,26 +541,6 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalDelegation#create',  'url' => '/portal/api/delegations',      'verb' => 'POST'],
         ['name' => 'portalDelegation#destroy', 'url' => '/portal/api/delegations/{id}', 'verb' => 'DELETE'],
 
-        // Documents (signed-URL proxy). Static sign route before the token route.
-        ['name' => 'portalDocument#sign',     'url' => '/portal/api/documents/sign',              'verb' => 'POST'],
-        ['name' => 'portalDocument#download', 'url' => '/portal/api/documents/{token}/download',  'verb' => 'GET'],
-
-        // Requests. Static create/list before {id} detail/reply.
-        ['name' => 'portalRequest#categories', 'url' => '/portal/api/request-categories', 'verb' => 'GET'],
-        ['name' => 'portalRequest#index',  'url' => '/portal/api/requests',           'verb' => 'GET'],
-        ['name' => 'portalRequest#create', 'url' => '/portal/api/requests',           'verb' => 'POST'],
-        ['name' => 'portalRequest#show',   'url' => '/portal/api/requests/{id}',       'verb' => 'GET'],
-        ['name' => 'portalRequest#reply',  'url' => '/portal/api/requests/{id}/reply', 'verb' => 'POST'],
-        ['name' => 'portalRequestAttachment#attach', 'url' => '/portal/api/requests/{id}/attachments', 'verb' => 'POST'],
-
-        // Invoices / contracts / orders. Static list before {id} detail.
-        ['name' => 'portalData#invoices',  'url' => '/portal/api/invoices',       'verb' => 'GET'],
-        ['name' => 'portalData#invoice',   'url' => '/portal/api/invoices/{id}',  'verb' => 'GET'],
-        ['name' => 'portalData#contracts', 'url' => '/portal/api/contracts',      'verb' => 'GET'],
-        ['name' => 'portalData#contract',  'url' => '/portal/api/contracts/{id}', 'verb' => 'GET'],
-        ['name' => 'portalData#orders',    'url' => '/portal/api/orders',         'verb' => 'GET'],
-        ['name' => 'portalData#order',     'url' => '/portal/api/orders/{id}',    'verb' => 'GET'],
-
         // Forecast roll-up API (snapshot export + manager overrides). Static
         // paths precede the {id} wildcard (ADR-016); all are #[NoAdminRequired]
         // with per-action scope enforced in ForecastAccessPolicy (ADR-005).

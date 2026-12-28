@@ -110,7 +110,7 @@ export default {
 				})
 				if (result.status === 'authenticated' && result.token) {
 					setToken(result.token, result.expiresAt)
-					this.$router.push('/dashboard')
+					this.$router.push('/profile')
 					return
 				}
 				if (result.mfaRequired) {

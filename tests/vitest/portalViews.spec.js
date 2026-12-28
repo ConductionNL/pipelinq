@@ -5,8 +5,7 @@
  *
  * The customer portal's own views, driven through their methods against a
  * stubbed portalApi: signing in (including the two-factor states), password
- * reset, the data export and account closure, delegations, the profile, and
- * the embeddable widget's messages to its host page.
+ * reset, the data export and account closure, delegations and the profile.
  *
  * @spec exclude client-side behaviour of the customer portal views; no requirement governs it (customer-portal)
  */
@@ -36,9 +35,6 @@ const portalApi = vi.hoisted(() => ({
 }))
 const tokens = vi.hoisted(() => ({ setToken: vi.fn(), getToken: vi.fn() }))
 vi.mock('../../src/portal/portalApi.js', () => ({ portalApi, ...tokens }))
-vi.mock('../../src/portal/views/PortalDashboard.vue', () => ({
-	default: { name: 'PortalDashboard', render: () => null },
-}))
 
 const { default: PortalLogin } =
 	await import('../../src/portal/views/PortalLogin.vue')
@@ -50,8 +46,6 @@ const { default: PortalDelegations } =
 	await import('../../src/portal/views/PortalDelegations.vue')
 const { default: PortalProfile } =
 	await import('../../src/portal/views/PortalProfile.vue')
-const { default: PortalWidget } =
-	await import('../../src/portal/views/PortalWidget.vue')
 
 /**
  * A component's `this`: its data, bound methods and computed getters.
@@ -81,7 +75,7 @@ beforeEach(() => {
 })
 
 describe('PortalLogin', () => {
-	it('stores the token and opens the dashboard once authenticated', async () => {
+	it('stores the token and opens the profile once authenticated', async () => {
 		portalApi.login.mockResolvedValue({
 			status: 'authenticated',
 			token: 'tok',
@@ -96,7 +90,7 @@ describe('PortalLogin', () => {
 			totpCode: null,
 		})
 		expect(tokens.setToken).toHaveBeenCalledWith('tok', '2026-12-01T00:00:00Z')
-		expect(vm.$router.push).toHaveBeenCalledWith('/dashboard')
+		expect(vm.$router.push).toHaveBeenCalledWith('/profile')
 		expect(vm.loading).toBe(false)
 	})
 
@@ -360,78 +354,5 @@ describe('PortalProfile', () => {
 		await vm.save()
 		expect(vm.error).toBe('Could not save your details.')
 		expect(vm.message).toBe('')
-	})
-})
-
-describe('PortalWidget', () => {
-	const top = window.top
-
-	afterEach(() => {
-		Object.defineProperty(window, 'top', { value: top, configurable: true })
-		vi.restoreAllMocks()
-	})
-
-	it('shows the dashboard with a token and the sign-in without', () => {
-		tokens.getToken.mockReturnValue('tok')
-		expect(context(PortalWidget).innerView).toBe('PortalDashboard')
-		tokens.getToken.mockReturnValue(null)
-		expect(context(PortalWidget).innerView).toBe('PortalLogin')
-	})
-
-	it('posts its height and the logout to the host page only when embedded', () => {
-		const post = vi
-			.spyOn(window.parent, 'postMessage')
-			.mockImplementation(() => {})
-		const vm = context(PortalWidget, { $refs: { root: { scrollHeight: 420 } } })
-		expect(vm.isEmbedded).toBe(false)
-		vm.postResize()
-		vm.onLogout()
-		expect(post).not.toHaveBeenCalled()
-
-		Object.defineProperty(window, 'top', { value: {}, configurable: true })
-		expect(vm.isEmbedded).toBe(true)
-		vm.postResize()
-		vm.onLogout()
-		expect(post.mock.calls).toEqual([
-			[{ type: 'portal:resize', height: 420 }, '*'],
-			[{ type: 'portal:logout' }, '*'],
-		])
-	})
-
-	it('an embedded widget without its root posts no height', () => {
-		const post = vi
-			.spyOn(window.parent, 'postMessage')
-			.mockImplementation(() => {})
-		Object.defineProperty(window, 'top', { value: {}, configurable: true })
-		context(PortalWidget, { $refs: {} }).postResize()
-		expect(post).not.toHaveBeenCalled()
-	})
-
-	it('follows its own size once mounted and stops when unmounted', () => {
-		const observed = []
-		const disconnect = vi.fn()
-		vi.stubGlobal(
-			'ResizeObserver',
-			class {
-				constructor(callback) {
-					this.callback = callback
-				}
-
-				observe(el) {
-					observed.push(el)
-				}
-
-				disconnect() {
-					disconnect()
-				}
-			},
-		)
-		const root = { scrollHeight: 10 }
-		const vm = context(PortalWidget, { $refs: { root } })
-		PortalWidget.mounted.call(vm)
-		expect(observed).toEqual([root])
-		PortalWidget.beforeUnmount.call(vm)
-		expect(disconnect).toHaveBeenCalledTimes(1)
-		vi.unstubAllGlobals()
 	})
 })

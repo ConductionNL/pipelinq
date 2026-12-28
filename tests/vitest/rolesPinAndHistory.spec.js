@@ -5,7 +5,7 @@
  *
  * Lead contact roles, the POS PIN sign-in, the agent performance report,
  * the contact social profile form, the communication history, a customer's
- * bookings and the portal requests page, each run against a plain component
+ * bookings, each run against a plain component
  * context with their stores and services doubled.
  *
  * @spec openspec/specs/lead-management/spec.md
@@ -63,13 +63,6 @@ const session = { openSession: vi.fn() }
 vi.mock('../../src/store/modules/posSessionStore.js', () => ({
 	usePosSessionStore: () => session,
 }))
-const portalApi = vi.hoisted(() => ({
-	requests: vi.fn(),
-	request: vi.fn(),
-	replyRequest: vi.fn(),
-	submitRequest: vi.fn(),
-}))
-vi.mock('../../src/portal/portalApi.js', () => ({ portalApi }))
 
 const { default: LeadContactRoles } =
 	await import('../../src/components/LeadContactRoles.vue')
@@ -82,8 +75,6 @@ const { default: CommunicationHistory } =
 	await import('../../src/components/CommunicationHistory.vue')
 const { default: BookingsCard } =
 	await import('../../src/components/bookings/BookingsCard.vue')
-const { default: PortalRequests } =
-	await import('../../src/portal/views/PortalRequests.vue')
 
 /**
  * A component context: props and extras, methods (mixins first) bound,
@@ -126,12 +117,7 @@ beforeEach(() => {
 	toasts.length = 0
 	openRowTarget.mockReset()
 	session.openSession.mockReset()
-	for (const fn of [
-		http.get,
-		http.post,
-		...Object.values(objectStore),
-		...Object.values(portalApi),
-	]) {
+	for (const fn of [http.get, http.post, ...Object.values(objectStore)]) {
 		fn.mockReset()
 	}
 })
@@ -703,92 +689,5 @@ describe('BookingsCard', () => {
 			c.statusLabel(''),
 			typeof c.formatDateTime('2026-05-15T10:00:00Z'),
 		]).toEqual(['odd', '-', 'string'])
-	})
-})
-
-describe('PortalRequests', () => {
-	const page = () => context(PortalRequests)
-
-	it('loads the requests and opens one', async () => {
-		const p = page()
-		portalApi.requests.mockResolvedValueOnce({ items: [{ id: 'q1' }] })
-		PortalRequests.mounted.call(p)
-		await tick()
-		expect(p.rows).toEqual([{ id: 'q1' }])
-		portalApi.request.mockResolvedValueOnce({ id: 'q1', body: 'Hi' })
-		await p.open('q1')
-		expect(p.detail).toEqual({ id: 'q1', body: 'Hi' })
-		portalApi.request.mockRejectedValueOnce(new Error('Not yours'))
-		await p.open('q2')
-		expect(p.error).toBe('Not yours')
-		portalApi.requests.mockResolvedValueOnce({})
-		await p.load()
-		expect([p.rows, p.error]).toEqual([[], ''])
-		portalApi.requests.mockRejectedValueOnce({})
-		await p.load()
-		expect(p.error).toBe('Could not load requests.')
-	})
-
-	it('replies to the open request and reloads the list', async () => {
-		const p = page()
-		p.detail = { id: 'q1' }
-		p.replyText = 'Thanks'
-		portalApi.replyRequest.mockResolvedValueOnce({ id: 'q1', replies: 1 })
-		portalApi.requests.mockResolvedValue({ items: [] })
-		await p.sendReply()
-		expect([
-			portalApi.replyRequest.mock.calls[0],
-			p.detail,
-			p.replyText,
-			portalApi.requests.mock.calls.length,
-		]).toEqual([['q1', 'Thanks'], { id: 'q1', replies: 1 }, '', 1])
-		portalApi.replyRequest.mockRejectedValueOnce(new Error('Closed'))
-		p.replyText = 'Again'
-		await p.sendReply()
-		expect([p.error, p.replyText]).toEqual(['Closed', 'Again'])
-	})
-
-	it('submits a new request and explains a refusal', async () => {
-		const p = page()
-		Object.assign(p.form, {
-			subject: 'Bin',
-			body: 'Not emptied',
-			categoryId: 'waste',
-		})
-		portalApi.submitRequest.mockResolvedValueOnce({
-			requestId: 'Q-9',
-			estimatedResponseTime: '2 days',
-		})
-		portalApi.requests.mockResolvedValue({ items: [] })
-		await p.submit()
-		expect(portalApi.submitRequest).toHaveBeenCalledWith({
-			subject: 'Bin',
-			body: 'Not emptied',
-			categoryId: 'waste',
-			attachments: [],
-		})
-		expect([p.submitMessage, p.form, p.submitting]).toEqual([
-			'Your request has been submitted (Q-9). Expected response: 2 days.',
-			{ subject: '', body: '', categoryId: '' },
-			false,
-		])
-		portalApi.submitRequest.mockRejectedValueOnce({
-			errorCode: 'rateLimited',
-			message: 'x',
-		})
-		await p.submit()
-		expect(p.error).toBe(
-			'Please wait 60 minutes before submitting another request.',
-		)
-		portalApi.submitRequest.mockRejectedValueOnce({ message: 'Too long' })
-		await p.submit()
-		portalApi.submitRequest.mockRejectedValueOnce({})
-		const q = page()
-		await q.submit()
-		expect([p.error, q.error, q.submitMessage]).toEqual([
-			'Too long',
-			'Could not submit the request.',
-			'',
-		])
 	})
 })

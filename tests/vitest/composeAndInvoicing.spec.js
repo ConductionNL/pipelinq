@@ -3,10 +3,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The portal documents dashboard (tabs, keyboard moves, downloads), the
- * social post composer and the contract invoicing
- * section, each run against a plain component context with their services
- * doubled.
+ * The social post composer and the contract invoicing section, each run
+ * against a plain component context with their services doubled.
  *
  * @spec openspec/specs/customer-portal/spec.md
  */
@@ -64,14 +62,6 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('../../src/components/LabelSelect.vue', () => ({
 	default: stub('LabelSelect'),
 }))
-const portalApi = vi.hoisted(() => ({
-	invoices: vi.fn(),
-	contracts: vi.fn(),
-	orders: vi.fn(),
-	signDocument: vi.fn(),
-	tenantConfig: vi.fn(),
-}))
-vi.mock('../../src/portal/portalApi.js', () => ({ portalApi }))
 const socialApi = vi.hoisted(() => ({
 	createPost: vi.fn(),
 	fetchAccounts: vi.fn(),
@@ -82,8 +72,6 @@ vi.mock('../../src/services/socialApi.js', () => socialApi)
 const portaliqApi = vi.hoisted(() => ({ fetchPortaliqArticles: vi.fn() }))
 vi.mock('../../src/services/portaliqArticles.js', () => portaliqApi)
 
-const { default: PortalDashboard } =
-	await import('../../src/portal/views/PortalDashboard.vue')
 const { default: SocialPostComposeModal } =
 	await import('../../src/modals/SocialPostComposeModal.vue')
 const { default: ContractInvoicingSection } =
@@ -129,7 +117,6 @@ beforeEach(() => {
 	for (const fn of [
 		http.get,
 		http.post,
-		...Object.values(portalApi),
 		...Object.values(socialApi),
 		...Object.values(portaliqApi),
 	]) {
@@ -141,140 +128,6 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks()
 	vi.unstubAllGlobals()
-})
-
-describe('PortalDashboard', () => {
-	const dashboard = (features) =>
-		context(PortalDashboard, {
-			features: features ?? ['invoices', 'contracts', 'orders'],
-		})
-
-	it('shows the enabled tabs and opens the first', async () => {
-		const d = dashboard(['orders', 'contracts'])
-		portalApi.contracts.mockResolvedValueOnce({ items: [{ id: 'k1' }] })
-		PortalDashboard.mounted.call(d)
-		await tick()
-		expect([
-			d.availableTabs.map((tab) => tab.key),
-			d.activeTab,
-			d.rows,
-			d.tableCaption,
-		]).toEqual([
-			['contracts', 'orders'],
-			'contracts',
-			[{ id: 'k1' }],
-			'Contracts',
-		])
-		const none = dashboard([])
-		PortalDashboard.mounted.call(none)
-		expect([
-			none.availableTabs,
-			portalApi.invoices.mock.calls.length,
-			portalApi.contracts.mock.calls.length,
-			portalApi.orders.mock.calls.length,
-		]).toEqual([[], 0, 1, 0])
-		none.activeTab = 'odd'
-		expect(none.tableCaption).toBe('My documents')
-	})
-
-	it('offers only the record types the tenant switched on when no features are given', async () => {
-		portalApi.tenantConfig.mockResolvedValueOnce({
-			enabledFeatures: [
-				'invoices',
-				'contracts',
-				'requests',
-				'documents',
-				'profile',
-			],
-		})
-		portalApi.invoices.mockResolvedValueOnce({ items: [{ id: 'f1' }] })
-		const d = context(PortalDashboard, { features: null })
-		await PortalDashboard.mounted.call(d)
-		await tick()
-		expect([
-			d.availableTabs.map((tab) => tab.key),
-			d.activeTab,
-			d.rows,
-			portalApi.orders.mock.calls.length,
-		]).toEqual([['invoices', 'contracts'], 'invoices', [{ id: 'f1' }], 0])
-	})
-
-	it('offers the three record types when the tenant configuration cannot be read', async () => {
-		portalApi.tenantConfig.mockRejectedValueOnce(new Error('offline'))
-		portalApi.invoices.mockResolvedValueOnce({ items: [] })
-		const d = context(PortalDashboard, { features: null })
-		await PortalDashboard.mounted.call(d)
-		expect(d.availableTabs.map((tab) => tab.key)).toEqual([
-			'invoices',
-			'contracts',
-			'orders',
-		])
-	})
-
-	it('says when a tab cannot be loaded', async () => {
-		const d = dashboard()
-		portalApi.invoices.mockRejectedValueOnce(new Error('Session ended'))
-		await d.select('invoices')
-		portalApi.orders.mockRejectedValueOnce({})
-		const e = dashboard()
-		await e.select('orders')
-		portalApi.orders.mockResolvedValueOnce({})
-		const f = dashboard()
-		await f.select('orders')
-		expect([d.error, e.error, e.rows, f.rows, f.loading]).toEqual([
-			'Session ended',
-			'Could not load data.',
-			[],
-			[],
-			false,
-		])
-	})
-
-	it('moves between tabs with the arrow, Home and End keys and wraps around', () => {
-		const d = dashboard()
-		portalApi.invoices.mockResolvedValue({ items: [] })
-		portalApi.contracts.mockResolvedValue({ items: [] })
-		portalApi.orders.mockResolvedValue({ items: [] })
-		document.body.innerHTML =
-			'<button id="portal-tab-orders"></button><button id="portal-tab-contracts"></button>'
-		const press = (key, from) => {
-			const event = { key, preventDefault: vi.fn() }
-			d.onTabKeydown(event, from)
-			return [d.activeTab, event.preventDefault.mock.calls.length]
-		}
-		expect(press('ArrowLeft', 'invoices')).toEqual(['orders', 1])
-		expect(document.activeElement.id).toBe('portal-tab-orders')
-		expect(press('ArrowRight', 'orders')).toEqual(['invoices', 1])
-		expect(press('End', 'invoices')).toEqual(['orders', 1])
-		expect(press('Home', 'orders')).toEqual(['invoices', 1])
-		expect(press('ArrowRight', 'invoices')).toEqual(['contracts', 1])
-		expect(press('Tab', 'contracts')).toEqual(['contracts', 0])
-		expect(press('ArrowRight', 'unknown')).toEqual(['contracts', 0])
-	})
-
-	it('downloads a document through a signed link', async () => {
-		const d = dashboard()
-		const open = vi.fn()
-		vi.stubGlobal('open', open)
-		portalApi.signDocument.mockResolvedValue({ downloadUrl: '/dl/1' })
-		d.activeTab = 'invoices'
-		await d.download({ id: 'i1' })
-		d.activeTab = 'orders'
-		await d.download({ id: 'o1' })
-		expect(portalApi.signDocument.mock.calls).toEqual([
-			['i1', 'invoice'],
-			['o1', 'order'],
-		])
-		expect(open).toHaveBeenCalledWith('/index.php/apps/pipelinq/dl/1', '_blank')
-		portalApi.signDocument.mockRejectedValueOnce({})
-		await d.download({ id: 'o2' })
-		expect(d.error).toBe('Could not download the document.')
-		expect([
-			d.downloadLabel({ invoiceNumber: 'F-1' }),
-			d.downloadLabel({ orderNumber: 'O-2' }),
-			d.downloadLabel({}),
-		]).toEqual(['Download F-1', 'Download O-2', 'Download '])
-	})
 })
 
 describe('SocialPostComposeModal', () => {

@@ -205,7 +205,6 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Service\\WalkInQueueService', 'OCA\\Pipelinq\\Service\\WalkInQueueService', 'idOf'],
 		['OCA\\Pipelinq\\Service\\WebhookProcessorService', 'OCA\\Pipelinq\\Service\\WebhookProcessorService', 'toArray'],
 		['OCA\\Pipelinq\\Service\\WhatsAppAdapter', 'OCA\\Pipelinq\\Service\\WhatsAppAdapter', 'toArray'],
-		['OCA\\Pipelinq\\Service\\Portal\\AbstractPortalReadFacade', 'OCA\\Pipelinq\\Service\\Portal\\PortalContractService', 'objectId'],
 	];
 
 	/**
