@@ -34,6 +34,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Coverage tests for PosRefundService's failure paths: transition error
@@ -177,12 +178,12 @@ class PosRefundServiceCoverageTest extends TestCase {
 	}//end transitionErrors()
 
 	/**
-	 * @dataProvider transitionErrors
 	 *
 	 * @param \Throwable $thrown The engine error.
 	 * @param class-string $expected Expected exception class.
 	 * @param string $message Expected message.
 	 */
+	#[DataProvider('transitionErrors')]
 	public function testRejectRefundMapsTransitionErrors(\Throwable $thrown, string $expected, string $message): void {
 		$this->rows['posRefund_schema']['r1'] = ['status' => 'pending'];
 		$this->engine->method('transition')->willThrowException($thrown);

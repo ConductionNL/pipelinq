@@ -12043,6 +12043,10 @@
         "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "True when the client archived the message in the portal. It then shows under Gearchiveerd only.",
         "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).": "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).",
         "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.",
+        "Declined at": "Declined at",
+        "When the client declined to sign the quote in the portal.": "When the client declined to sign the quote in the portal.",
+        "Reason for declining": "Reason for declining",
+        "Why the client declined to sign the quote, in their own words.": "Why the client declined to sign the quote, in their own words.",
         "Request type": "Request type",
         "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.": "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.",
         "Affected app": "Affected app",
@@ -12077,6 +12081,7 @@
         "The citizen hears their callback is done": "The citizen hears their callback is done",
         "VOG screening: Wet justitiële gegevens art. 9": "VOG screening: Wet justitiële gegevens art. 9",
         "Municipality's own system": "Municipality's own system",
-        "On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged.": "On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged."
+        "On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged.": "On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged.",
+        "Move the leads and requests to another pipeline first, then you can delete this one.": "Move the leads and requests to another pipeline first, then you can delete this one."
     }
 }

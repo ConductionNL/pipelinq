@@ -25,6 +25,7 @@ use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use SimpleXMLElement;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The load() of both readers.
@@ -46,9 +47,8 @@ class WatchXmlLoadTest extends TestCase {
 	 * @param class-string $class The reader.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readerProvider
 	 */
+	#[DataProvider('readerProvider')]
 	public function testLoad(string $class): void {
 		$reader = new $class(egress: $this->createMock(ConnectorEgress::class));
 		$load = new ReflectionMethod($reader, 'load');

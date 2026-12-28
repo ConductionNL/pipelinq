@@ -67,7 +67,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 */
 	public const DEFAULT_WEIGHTS = [
 		'contract-expiring' => 30,
-		'contract-churned' => 40,
+		'contract-churned' => 60,
 		'detractor' => 25,
 		'open-complaints' => 10,
 		'sla-breached' => 15,

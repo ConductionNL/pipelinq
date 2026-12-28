@@ -2626,7 +2626,8 @@ OC.L10N.register(
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "Das Datum, an dem diese Organisation Kunde wurde. Ein Kundenportal schreibt es als \"klant sinds 2024\".",
         "Client since": "Kunde seit",
         "New customer ticket": "Neues Kundenticket",
-        "VOG screening: Wet justitiële gegevens art. 9": "VOG-Screening: Wet justitiële gegevens Art. 9"
+        "VOG screening: Wet justitiële gegevens art. 9": "VOG-Screening: Wet justitiële gegevens Art. 9",
+        "Move the leads and requests to another pipeline first, then you can delete this one.": "Verschieben Sie die Leads und Anfragen zuerst in eine andere Pipeline, danach können Sie diese löschen."
     },
     "nplurals=2; plural=(n != 1);"
 )
