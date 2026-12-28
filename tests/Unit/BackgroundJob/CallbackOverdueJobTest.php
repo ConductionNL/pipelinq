@@ -25,13 +25,13 @@ use OCA\Pipelinq\BackgroundJob\OverdueCallbackFinder;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IGroup;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -67,11 +67,11 @@ class CallbackOverdueJobTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
-	 * Mock DI container.
+	 * Mock object service.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface $container;
+	private ObjectServiceInterface $objects;
 
 	/**
 	 * Mock group manager.
@@ -90,7 +90,7 @@ class CallbackOverdueJobTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->notificationService = $this->createMock(NotificationService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
 
 		$this->timeFactory->method('getTime')->willReturn(time());
@@ -107,7 +107,7 @@ class CallbackOverdueJobTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new RegisterResolverService($this->appConfig),
-			new OverdueCallbackFinder($this->container, $this->groupManager),
+			new OverdueCallbackFinder($this->objects, $this->groupManager),
 		);
 	}//end buildJob()
 
@@ -197,17 +197,7 @@ class CallbackOverdueJobTest extends TestCase {
 		);
 		$this->appConfig->method('getKeys')->willReturn([]);
 
-		$objectService = new class($rows) {
-			/** @param array<int, array<string, mixed>> $rows */
-			public function __construct(private array $rows) {
-			}
-
-			/** @param array<string, mixed> $config */
-			public function findAll(array $config): array {
-				return $this->rows;
-			}
-		};
-		$this->container->method('get')->willReturn($objectService);
+		$this->objects->method('findAll')->willReturn($rows);
 
 		$job = $this->buildJob();
 		$ref = new \ReflectionMethod($job, 'run');

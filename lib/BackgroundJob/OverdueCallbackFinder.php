@@ -23,8 +23,8 @@ namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Util\RowIdOf;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IGroupManager;
-use Psr\Container\ContainerInterface;
 
 /**
  * Reads the callback tasks from OpenRegister and keeps the overdue ones.
@@ -52,11 +52,11 @@ class OverdueCallbackFinder {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container DI container (OpenRegister's ObjectService).
+	 * @param ObjectServiceInterface $objects OpenRegister's published object service.
 	 * @param IGroupManager $groupManager Lists the members of an assignee group.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objects,
 		private readonly IGroupManager $groupManager,
 	) {
 	}//end __construct()
@@ -74,12 +74,9 @@ class OverdueCallbackFinder {
 	 * @spec openspec/specs/callback-management/spec.md#requirement-callback-overdue-check-job
 	 */
 	public function overdue(string $register, string $schema): array {
-		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		$rows = $objectService->findAll(
-			config: [
-				'register' => $register,
-				'schema' => $schema,
-				'filters' => ['type' => 'callbackRequest'],
+		$rows = $this->objects->findAll(
+			[
+				'filters' => ['register' => $register, 'schema' => $schema, 'type' => 'callbackRequest'],
 				'limit' => self::MAX_TASKS_PER_PASS,
 			]
 		);
