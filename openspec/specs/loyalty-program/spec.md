@@ -281,6 +281,7 @@ issuance). PCI-DSS compliance MUST be ensured (no clear card numbers stored, onl
 - AND NO GiftCardTransaction MUST be created
 
 #### Scenario: Gift card activation on successful transaction (REQ-LOY-006-03)
+@e2e exclude partly covered by GiftCardServiceRedeemGoldenTest::testActivationOutcomes (phpunit): activating an issued card saves it as active, an already active card is returned untouched with nothing saved, and a blocked card is refused; the "issue" transaction the scenario lists is not written on activation: GiftCardService::activateGiftCard writes no ledger entry (its comment says the initial issue entry already records the balance) and only logs the POS transaction id, so that line of the scenario disagrees with the code and no test can pass it until the spec or the code changes
 
 - GIVEN a gift card with status "issued"
 - AND a POS transaction completes successfully with the gift card payment
@@ -310,6 +311,7 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 **Files**: `pipelinq/app/Service/GiftCardService.php`
 
 #### Scenario: Full balance consumption (REQ-LOY-007-01)
+@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testExactRedemptionDepletes (phpunit): a EUR 50 card redeemed for EUR 50 applies 50, answers balanceAfter 0 and status depleted, saves the card at balance 0 and logs a transaction of type redeem; the test does not assert the transaction's own amount and balanceAfter fields
 
 - GIVEN a gift card with currentBalans EUR 50
 - AND a POS transaction of EUR 50
@@ -321,6 +323,7 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 
 
 #### Scenario: Partial balance consumption with remainder (REQ-LOY-007-02)
+@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testPartialRedemption (phpunit): a EUR 50 card redeemed for EUR 20 (the test's amounts, not the 30 and 20 above) applies 20, leaves balance 30 and status active, and logs a partial_redeem transaction with amount 20 and balanceAfter 30; the same rule holds for the amounts named here
 
 - GIVEN a gift card with currentBalans EUR 50
 - AND a POS transaction of EUR 30
