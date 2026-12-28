@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\RejectedTokenCount;
+use OCA\Pipelinq\Controller\Support\TrimmedRequestText;
 use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
@@ -47,8 +49,9 @@ use OCP\Security\Bruteforce\IThrottler;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-signs-or-declines-their-own-quote-in-the-portal
  */
 class PortalQuoteSigningController extends Controller {
+	use TrimmedRequestText;
 	use VerifiesPortalAssertion;
-	use \OCA\Pipelinq\Service\Support\PortalQuoteTicks;
+	use RejectedTokenCount;
 
 	/**
 	 * The portal audience that signs a quote in the sign dialog.
@@ -134,7 +137,7 @@ class PortalQuoteSigningController extends Controller {
 		}
 
 		if ($status === 'not_found') {
-			$this->registerRejected();
+			$this->registerRejectedToken();
 		}
 
 		return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
