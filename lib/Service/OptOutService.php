@@ -36,6 +36,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SensitiveParameter;
@@ -223,6 +224,7 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
 	 */
+	#[Override]
 	public function restrictionsForHash(string $bsnHash): array {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'optOutVlag_schema', '');
 		if ($bsnHash === '' || $schema === '') {
