@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\CashShiftService;
 use OCA\Pipelinq\Service\CashShiftSummaryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -385,6 +386,7 @@ class CashShiftServiceTest extends TestCase {
 			webhookService: $this->webhooks,
 			objectService: $this->objects,
 			aggregationRunner: new CashLiveAggregationRunner(objects: $this->objects),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
@@ -940,6 +942,7 @@ class CashShiftServiceTest extends TestCase {
 			webhookService: $webhooks ?? $this->webhooks,
 			objectService: $objects,
 			aggregationRunner: $runner ?? new CashLiveAggregationRunner(objects: $this->objects),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end serviceWith()
 

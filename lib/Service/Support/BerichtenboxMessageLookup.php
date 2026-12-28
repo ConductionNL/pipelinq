@@ -218,7 +218,7 @@ trait BerichtenboxMessageLookup {
 	 * @return array{register: string, schema: string}|null The scope.
 	 */
 	private function templateScope(): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver()->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'berichtenboxTemplate_schema',

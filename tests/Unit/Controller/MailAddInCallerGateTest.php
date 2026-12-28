@@ -1,21 +1,10 @@
 <?php
 
 /**
- * Unit tests for MailAddInCallerGate.
+ * MailAddInCallerGate tests.
  *
- * @category Test
- * @package  OCA\Pipelinq\Tests\Unit\Controller
- *
- * @author    Conduction <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @version GIT: <git_id>
- *
- * @link https://pipelinq.nl
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
 declare(strict_types=1);
@@ -27,141 +16,89 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The caller check of the mail add-in pane.
+ * Who a mail add-in call comes from: a signed-in user who sent the add-in's app password.
+ *
+ * @covers \OCA\Pipelinq\Controller\MailAddInCallerGate
  */
-class MailAddInCallerGateTest extends TestCase
-{
+class MailAddInCallerGateTest extends TestCase {
 
-    /**
-     * @var IRequest&MockObject
-     */
-    private IRequest $request;
+	/**
+	 * A gate for the given session user, Authorization header and privilege.
+	 *
+	 * @param string|null $uid        The signed-in account, or null for nobody.
+	 * @param string      $header     The Authorization header of the call.
+	 * @param bool        $privileged Whether the policy counts the account as privileged.
+	 *
+	 * @return MailAddInCallerGate
+	 */
+	private function gate(?string $uid, string $header='', bool $privileged=false): MailAddInCallerGate {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getHeader')->with('Authorization')->willReturn($header);
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		if ($uid === null) {
+			$session->method('getUser')->willReturn(null);
+		} else {
+			$user = $this->createMock(originalClassName: IUser::class);
+			$user->method('getUID')->willReturn($uid);
+			$session->method('getUser')->willReturn($user);
+		}
 
-    /**
-     * @var IUserSession&MockObject
-     */
-    private IUserSession $session;
+		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy->method('isPrivileged')->willReturn($privileged);
 
-    /**
-     * @var ObjectOwnerAccessPolicy&MockObject
-     */
-    private ObjectOwnerAccessPolicy $policy;
+		return new MailAddInCallerGate(request: $request, userSession: $session, policy: $policy);
+	}//end gate()
 
-    /**
-     * Build mocks.
-     *
-     * @return void
-     */
-    protected function setUp(): void
-    {
-        $this->request = $this->createMock(IRequest::class);
-        $this->session = $this->createMock(IUserSession::class);
-        $this->policy  = $this->createMock(ObjectOwnerAccessPolicy::class);
-    }//end setUp()
+	/**
+	 * A signed-in user who sent an Authorization header is the caller, with no refusal.
+	 *
+	 * @return void
+	 */
+	public function testASignedInCallerWithTheAppPasswordIsAccepted(): void {
+		[$uid, $refusal] = $this->gate(uid: 'alice', header: 'Basic abc')->caller();
 
-    /**
-     * Build the gate.
-     *
-     * @return MailAddInCallerGate
-     */
-    private function gate(): MailAddInCallerGate
-    {
-        return new MailAddInCallerGate($this->request, $this->session, $this->policy);
-    }//end gate()
+		$this->assertSame(expected: 'alice', actual: $uid);
+		$this->assertNull(actual: $refusal);
+	}//end testASignedInCallerWithTheAppPasswordIsAccepted()
 
-    /**
-     * Sign a user in.
-     *
-     * @param string $uid The user id.
-     *
-     * @return void
-     */
-    private function signIn(string $uid): void
-    {
-        $user = $this->createMock(IUser::class);
-        $user->method('getUID')->willReturn($uid);
-        $this->session->method('getUser')->willReturn($user);
-    }//end signIn()
+	/**
+	 * Nobody signed in is answered 401 and no account.
+	 *
+	 * @return void
+	 */
+	public function testNobodySignedInIsAnswered401(): void {
+		[$uid, $refusal] = $this->gate(uid: null, header: 'Basic abc')->caller();
 
-    /**
-     * Nobody signed in is a 401 and an empty uid.
-     *
-     * @return void
-     */
-    public function testNoUserIsUnauthorized(): void
-    {
-        $this->session->method('getUser')->willReturn(null);
+		$this->assertSame(expected: '', actual: $uid);
+		$this->assertSame(expected: 401, actual: $refusal->getStatus());
+		$this->assertSame(expected: ['error' => 'Sign in first.'], actual: $refusal->getData());
+	}//end testNobodySignedInIsAnswered401()
 
-        [$uid, $refusal] = $this->gate()->caller();
-        $this->assertSame('', $uid);
-        $this->assertSame(401, $refusal->getStatus());
-        $this->assertSame(['error' => 'Sign in first.'], $refusal->getData());
-    }//end testNoUserIsUnauthorized()
+	/**
+	 * A signed-in user whose call carries no Authorization header, or a blank one, is answered 403.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrBlankAuthorizationHeaderIsAnswered403(): void {
+		foreach (['', '   '] as $header) {
+			[$uid, $refusal] = $this->gate(uid: 'alice', header: $header)->caller();
 
-    /**
-     * A session without an Authorization header (a ridden browser session) is a 403.
-     *
-     * @param string $header The Authorization header value.
-     *
-     * @return void
-     */
-    #[\PHPUnit\Framework\Attributes\DataProvider('missingHeaderProvider')]
-    public function testMissingAuthorizationHeaderIsForbidden(string $header): void
-    {
-        $this->signIn('alice');
-        $this->request->method('getHeader')->with('Authorization')->willReturn($header);
+			$this->assertSame(expected: '', actual: $uid);
+			$this->assertSame(expected: 403, actual: $refusal->getStatus());
+			$this->assertSame(expected: ['error' => 'Send the app password of the add-in with this call.'], actual: $refusal->getData());
+		}
+	}//end testAMissingOrBlankAuthorizationHeaderIsAnswered403()
 
-        [$uid, $refusal] = $this->gate()->caller();
-        $this->assertSame('', $uid);
-        $this->assertSame(403, $refusal->getStatus());
-        $this->assertSame(['error' => 'Send the app password of the add-in with this call.'], $refusal->getData());
-    }//end testMissingAuthorizationHeaderIsForbidden()
-
-    /**
-     * Empty and blank header values.
-     *
-     * @return array<string, array{string}>
-     */
-    public static function missingHeaderProvider(): array
-    {
-        return [
-            'empty' => [''],
-            'blank' => ['   '],
-        ];
-    }//end missingHeaderProvider()
-
-    /**
-     * A signed-in user with credentials is the caller.
-     *
-     * @return void
-     */
-    public function testSignedInCallerWithHeaderIsAccepted(): void
-    {
-        $this->signIn('alice');
-        $this->request->method('getHeader')->with('Authorization')->willReturn('Basic abc');
-
-        $this->assertSame(['alice', null], $this->gate()->caller());
-    }//end testSignedInCallerWithHeaderIsAccepted()
-
-    /**
-     * Adding contacts follows the CRM privilege policy.
-     *
-     * @return void
-     */
-    public function testMayAddContactsFollowsThePolicy(): void
-    {
-        $this->policy->method('isPrivileged')->willReturnMap(
-            [
-                ['alice', true],
-                ['bob', false],
-            ]
-        );
-
-        $this->assertTrue($this->gate()->mayAddContacts('alice'));
-        $this->assertFalse($this->gate()->mayAddContacts('bob'));
-    }//end testMayAddContactsFollowsThePolicy()
+	/**
+	 * Adding contacts follows the owner-access policy.
+	 *
+	 * @return void
+	 */
+	public function testAddingContactsFollowsThePolicy(): void {
+		$this->assertTrue(condition: $this->gate(uid: 'alice', privileged: true)->mayAddContacts(uid: 'alice'));
+		$this->assertFalse(condition: $this->gate(uid: 'bob', privileged: false)->mayAddContacts(uid: 'bob'));
+	}//end testAddingContactsFollowsThePolicy()
 }//end class

@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\AttributionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -170,7 +171,7 @@ class AttributionServiceTest extends TestCase {
 		$this->service = new AttributionService($this->container,
 			$this->appConfig,
 			$this->logger,
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**
