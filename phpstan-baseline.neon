@@ -185,26 +185,6 @@ parameters:
 			path: lib/Service/ChannelProviderRepository.php
 
 		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:QUEUED_DELIVERY_STATUSES is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:STATUS_UNSUBSCRIBED_BEFORE_SEND is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:UNSUBSCRIBE_TOKEN is unused\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/ComplianceService.php
