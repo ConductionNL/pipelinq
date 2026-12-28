@@ -152,6 +152,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function createDepositSession(
 		string $bookingId,
 		int $amountCents,
@@ -349,6 +350,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function handlePaymentCallback(string $bookingId, string $status): string {
 		if ($bookingId === '' || $status === '') {
 			throw new InvalidArgumentException('bookingId and status must be non-empty');
@@ -423,6 +425,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function isDepositExpired(string $createdAtIso, ?int $nowEpoch = null): bool {
 		if ($createdAtIso === '') {
 			return false;
@@ -450,6 +453,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function releaseExpiredDeposit(string $bookingId): void {
 		if ($bookingId === '') {
 			return;

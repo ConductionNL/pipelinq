@@ -46,7 +46,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
@@ -72,6 +71,7 @@ class TicketService implements TicketServiceInterface {
 	use \OCA\Pipelinq\Service\Support\TicketSave;
 	use \OCA\Pipelinq\Service\Support\TicketContactmoment;
 
+	use \OCA\Pipelinq\Util\ConfiguredSchemaSlug;
 	use TicketCaseSet;
 	use TicketClientMunicipality;
 
@@ -149,6 +149,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function getObjectService(): \OCA\OpenRegister\Contract\ObjectServiceInterface {
 		// Injected (ADR-083): a property read throws nothing, so the old
 		// catch was unreachable — phpstan reports it as a dead catch.
@@ -170,6 +171,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function getRegisterId(): string {
 		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
@@ -196,8 +198,9 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function getSchemaId(): string {
-		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
+		$schemaId = $this->resolveSchemaSlug(key: 'ticket_schema', default: '');
 		if ($schemaId === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "ticket_schema" is not configured; ticket reads/writes are refused, not run unscoped'
@@ -214,6 +217,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function isConfigured(): bool {
 		return $this->getRegisterId() !== '' && $this->getSchemaId() !== '';
 	}//end isConfigured()
@@ -258,6 +262,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-unified-tickets-workspace
 	 */
+	#[\Override]
 	public function findByType(string $ticketType, array $extraFilters = [], int $limit = 10000, array $sort = []): array {
 		if ($this->isConfigured() === false) {
 			return [];

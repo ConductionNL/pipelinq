@@ -107,6 +107,7 @@ final class ConnectorSourceTransport implements TransportInterface {
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-provider-transport-never-carries-a-credential
 	 */
+	#[\Override]
 	public function send(RenderedMail $mail): SendResult {
 		if ($this->connectorSourceId === '') {
 			$this->logger->warning('ConnectorSourceTransport.send: no connectorSourceId', ['deliveryId' => $mail->deliveryId]);

@@ -87,6 +87,7 @@ class RapportageService implements RapportageServiceInterface {
 	 * @spec openspec/specs/lead-management/spec.md
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 */
+	#[\Override]
 	public function getStageValues(?string $pipelineId = null): array {
 		$leads = $this->fetchLeads();
 		$chances = $this->stageChances(pipelines: $this->fetchLeads(schemaKey: 'pipeline_schema'));
@@ -144,6 +145,7 @@ class RapportageService implements RapportageServiceInterface {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md
 	 */
+	#[\Override]
 	public function getSourcePerformance(?string $dateFrom = null, ?string $dateTo = null): array {
 		$leads = $this->fetchLeads();
 		$byCreated = $this->filterByCreated(leads: $leads, period: ['from' => $dateFrom, 'to' => $dateTo]);
@@ -228,6 +230,7 @@ class RapportageService implements RapportageServiceInterface {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md
 	 */
+	#[\Override]
 	public function getAgingBuckets(): array {
 		$leads = $this->fetchLeads();
 		$now = time();
@@ -306,6 +309,7 @@ class RapportageService implements RapportageServiceInterface {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md
 	 */
+	#[\Override]
 	public function getWinLossAnalysis(?string $dateFrom = null, ?string $dateTo = null): array {
 		$leads = $this->fetchLeads();
 		$closed = [];

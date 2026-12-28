@@ -131,18 +131,30 @@ class ClientRiskChangeListener implements IEventListener {
 	private function clientOf(ObjectEntity $entity, array $before): string {
 		$after  = $entity->getObject();
 		$schema = (string) $entity->getSchema();
-		$contractSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contract_schema', '');
-		$surveySchema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
 
-		$statusChanged = ($before['status'] ?? null) !== ($after['status'] ?? null);
+		$statusChanged   = ($before['status'] ?? null) !== ($after['status'] ?? null);
 		$becameDetractor = ($after['classification'] ?? null) === 'detractor' && ($before['classification'] ?? null) !== 'detractor';
 
-		if (($schema === $contractSchema && $contractSchema !== '' && $statusChanged === true)
-			|| ($schema === $surveySchema && $surveySchema !== '' && $becameDetractor === true)
+		if (($this->isSchema(schema: $schema, configKey: 'contract_schema') === true && $statusChanged === true)
+			|| ($this->isSchema(schema: $schema, configKey: 'surveyResponse_schema') === true && $becameDetractor === true)
 		) {
 			return (string) ($after['clientRef'] ?? '');
 		}
 
 		return '';
 	}//end clientOf()
+
+	/**
+	 * Whether the saved object's schema is the one an app-config key names; never when the key is unset.
+	 *
+	 * @param string $schema    The saved object's schema id.
+	 * @param string $configKey The app-config key of the schema, e.g. `contract_schema`.
+	 *
+	 * @return bool
+	 */
+	private function isSchema(string $schema, string $configKey): bool {
+		$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, $configKey, '');
+
+		return $configured !== '' && $schema === $configured;
+	}//end isSchema()
 }//end class

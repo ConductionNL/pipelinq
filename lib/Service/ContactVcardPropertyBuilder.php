@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\InjectedObjectService;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\ResultToArray;
 use OCP\IAppConfig;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -36,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/specs/contacts-sync/spec.md#requirement-write-back-sync-mvp
  */
 class ContactVcardPropertyBuilder {
+	use ResolvesRegister;
 	use ResultToArray;
 	use InjectedObjectService;
 
@@ -328,7 +330,7 @@ class ContactVcardPropertyBuilder {
 	 */
 	private function resolveClientName(string $clientId): ?string {
 		$objectService = $this->getObjectService();
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 
 		if ($registerId === '' || $schemaId === '') {

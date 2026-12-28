@@ -192,6 +192,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[\Override]
 	public function generateZReport(string $reportDate, ?string $terminalId = null): array {
 		if ($this->isValidDate(value: $reportDate) === false) {
 			throw new OCSBadRequestException('reportDate moet in YYYY-MM-DD formaat zijn.');
@@ -478,6 +479,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-shillinq-hand-offs-follow-the-detected-app
 	 */
+	#[\Override]
 	public function shouldDispatch(): bool {
 		return $this->integrations->shillinq()['installed'] === true;
 	}//end shouldDispatch()
@@ -511,6 +513,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[\Override]
 	public function raiseJournalEntry(string $zReportId, string $userId): array {
 		$this->requireManager(userId: $userId);
 
@@ -538,6 +541,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[\Override]
 	public function dispatchRaise(array $zReport, ?string $idempotencyKey = null): array {
 		if ($idempotencyKey === null || $idempotencyKey === '') {
 			$idempotencyKey = $this->computeIdempotencyKey(zReport: $zReport);

@@ -713,6 +713,14 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertSame(-21.00, $data['reversalTax']);
 		$this->assertSame('card_visa', $data['paymentMethod']);
 		$this->assertSame('VISA-1', $data['paymentReference']);
+		$this->assertSame(
+			[
+				'refundId', 'reference', 'originalTransactionId', 'cashier', 'refundReason',
+				'refundAmount', 'totalTax', 'reversalAmount', 'reversalTax',
+				'paymentMethod', 'paymentReference', 'confirmedAt',
+			],
+			array_keys($data)
+		);
 	}//end testConfirmEmitsReversalEvent()
 
 	/**

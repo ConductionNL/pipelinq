@@ -73,6 +73,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[\Override]
     public function register(): string
     {
         return $this->registerResolver->resolve();
@@ -89,6 +90,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[\Override]
     public function read(string $id, string $schemaKey): ?array
     {
         return $this->readFromSchema(id: $id, schema: $this->schema(schemaKey: $schemaKey));
@@ -121,6 +123,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/record-documents/spec.md#requirement-a-configured-record-type-has-a-document
      */
+    #[\Override]
     public function readFromSchema(string $id, string $schema): ?array
     {
         $register = $this->register();

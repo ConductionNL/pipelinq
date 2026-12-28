@@ -77,6 +77,7 @@ class PortalAuditService implements PortalAuditServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function log(
 		?string $accountId,
 		string $tenantId,
@@ -143,6 +144,7 @@ class PortalAuditService implements PortalAuditServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getForAccount(string $accountId): array {
 		$events = $this->repository->findAll(self::SCHEMA, ['accountId' => $accountId]);
 		return $this->sortByOccurredAtDesc(events: $events);
@@ -159,6 +161,7 @@ class PortalAuditService implements PortalAuditServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getForTenant(string $tenantId): array {
 		$events = $this->repository->findAll(self::SCHEMA, ['tenantId' => $tenantId]);
 		return $this->sortByOccurredAtDesc(events: $events);
@@ -173,6 +176,7 @@ class PortalAuditService implements PortalAuditServiceInterface {
 	 * @return array{events: array<int, array<string, mixed>>, total: int} The events and the total.
 		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 	 */
+	#[\Override]
 	public function getRecent(int $limit): array {
 		$events = $this->sortByOccurredAtDesc(events: $this->repository->findAll(self::SCHEMA));
 		return ['events' => array_slice($events, 0, max(1, $limit)), 'total' => count($events)];

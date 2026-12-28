@@ -258,6 +258,8 @@ The system MUST support standard ESC/POS thermal printers (Star, Epson, AURA) vi
   - Not emit line breaks that exceed the layout width
   - Center or right-align content per Twig template directives
 
+@e2e exclude covered by ReceiptScenarioTest::testALongDescriptionWrapsWithinTheLayoutWidth and ReceiptLayoutTest::testNoWrappedLineExceedsTheWidth (phpunit): at widths 32, 42 and 80 no rendered line, in the text or the ESC/POS stream, is wider than the layout, a long description continues on the next line and the amount stays right-aligned on the first
+
 ---
 
 ### Requirement: REQ-PRE-007: Admin settings for receipt configuration [MVP]

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentEmailServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\InjectedObjectService;
@@ -129,6 +130,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param IntegriqConsentClient $integriq Asks integriq before each mail, as `reminder`.
 	 * @param UnsubscribeMail $unsubscribeMail Puts integriq's link in the body and the headers.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -139,6 +141,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IntegriqConsentClient $integriq,
 		private readonly UnsubscribeMail $unsubscribeMail,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -156,6 +159,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
+	#[\Override]
 	public function lastRefusal(): ?array {
 		return $this->lastRefusal;
 	}//end lastRefusal()
@@ -236,6 +240,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function sendReminder(string $bookingId): bool {
 		if ($bookingId === '') {
 			return false;

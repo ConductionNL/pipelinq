@@ -56,6 +56,8 @@ use OCA\Pipelinq\Service\Demo\DemoSeedContext;
 use OCA\Pipelinq\Service\Demo\DemoSeedTarget;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
+use OCA\Pipelinq\Service\Support\IndexesDemoLookups;
+use OCA\Pipelinq\Service\Support\MapsDemoTickets;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 
 /**
@@ -65,7 +67,9 @@ use OCA\Pipelinq\Util\JsonSerializableToArray;
  * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
  */
 class DemoSeedService implements DemoSeedServiceInterface {
+	use IndexesDemoLookups;
 	use JsonSerializableToArray;
+	use MapsDemoTickets;
 
 	/**
 	 * Marker prefix carried by every seeded object's lookup field.
@@ -268,6 +272,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[\Override]
 	public function listChoices(): array {
 		return self::CHOICES;
 	}//end listChoices()
@@ -279,6 +284,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	public function seed(): array {
 		$context = $this->resolveContext();
 		if ($context === null) {
@@ -536,6 +542,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	public function remove(): array {
 		$context = $this->resolveContext();
 		if ($context === null) {
@@ -646,136 +653,6 @@ class DemoSeedService implements DemoSeedServiceInterface {
 		$context[3] = $this->mapDefinitionsToTickets(definitions: $context[3]);
 		return $context;
 	}//end resolveContext()
-
-	/**
-	 * Scan a schema once and index it by exact lookup-field value.
-	 *
-	 * Deliberately scans and matches in PHP instead of pushing an equality
-	 * filter down: magic-table filterability is schema-dependent (e.g.
-	 * lead.title equality filters silently match nothing on a live install),
-	 * and a false negative here would break idempotency. For the same reason
-	 * the `ticketType` narrowing is applied in PHP over the scanned rows.
-	 *
-	 * @param DemoSeedTarget $target The store, register, schema and ticket subtype (null for own-schema sections).
-	 * @param string $lookupField Field used as the stable demo identifier.
-	 *
-	 * @return array{index: array<string, array<int, string>>, rows: array<string, array<string, mixed>>}
-	 *         Map of lookup value => uuids, and the scanned rows by uuid.
-	 */
-	private function buildLookupIndex(DemoSeedTarget $target, string $lookupField): array {
-		$existing = $target->objectService->findAll(
-			[
-				'filters' => [
-					'register' => $target->registerId,
-					'schema' => $target->schemaId,
-				],
-				'limit' => 2000,
-			]
-		);
-
-		$index = [];
-		$rows = [];
-		if (is_array($existing) === false) {
-			return ['index' => $index, 'rows' => $rows];
-		}
-
-		$lookup = ['field' => $lookupField, 'ticketType' => $target->ticketType];
-		foreach ($existing as $row) {
-			$entry = $this->lookupEntry(row: $row, lookup: $lookup);
-			if ($entry !== null) {
-				$index[$entry['value']][] = $entry['uuid'];
-				$rows[$entry['uuid']] = $entry['data'];
-			}
-		}
-
-		return ['index' => $index, 'rows' => $rows];
-	}//end buildLookupIndex()
-
-	/**
-	 * The lookup value, uuid and data of one scanned row, or null when the row
-	 * is unreadable, of another ticket subtype, or lacks a value or a uuid.
-	 *
-	 * @param mixed $row The scanned row.
-	 * @param array{field: string, ticketType: string|null} $lookup The lookup field and the ticket subtype.
-	 *
-	 * @return array{value: string, uuid: string, data: array<string, mixed>}|null
-	 */
-	private function lookupEntry(mixed $row, array $lookup): ?array {
-		$data = $this->toArray(row: $row);
-		if ($data === null) {
-			return null;
-		}
-
-		if ($lookup['ticketType'] !== null && ($data['ticketType'] ?? null) !== $lookup['ticketType']) {
-			return null;
-		}
-
-		$value = (string)($data[$lookup['field']] ?? '');
-		$uuid = (string)($data['id'] ?? ($data['uuid'] ?? ''));
-		if ($value === '' || $uuid === '') {
-			return null;
-		}
-
-		return ['value' => $value, 'uuid' => $uuid, 'data' => $data];
-	}//end lookupEntry()
-
-	/**
-	 * Rewrite the ticket sections of the seed definitions onto ticket fields.
-	 *
-	 * The shipped seed file still carries the pre-unification field names; this
-	 * renames them (self::TICKET_FIELD_MAP), derives the contactmoment `status`
-	 * from its `outcome`, and stamps the `ticketType` discriminator so both the
-	 * seed and the removal lookup see one ticket-shaped payload.
-	 *
-	 * @param array<string, array<int, array<string, mixed>>> $definitions Raw seed definitions.
-	 *
-	 * @return array<string, array<int, array<string, mixed>>> Ticket-shaped definitions.
-	 */
-	private function mapDefinitionsToTickets(array $definitions): array {
-		foreach (self::SECTIONS as $section => [, , $ticketType]) {
-			if ($ticketType === null || isset($definitions[$section]) === false) {
-				continue;
-			}
-
-			foreach ($definitions[$section] as $i => $definition) {
-				$definitions[$section][$i]['data'] = $this->toTicketData(
-					data: ($definition['data'] ?? []),
-					ticketType: $ticketType,
-				);
-			}
-		}
-
-		return $definitions;
-	}//end mapDefinitionsToTickets()
-
-	/**
-	 * Map one legacy seed payload onto the ticket supertype fields.
-	 *
-	 * @param array<string, mixed> $data Raw definition data (legacy field names).
-	 * @param string $ticketType One of the TicketService TYPE_* values.
-	 *
-	 * @return array<string, mixed> Ticket-shaped payload.
-	 */
-	private function toTicketData(array $data, string $ticketType): array {
-		foreach ((self::TICKET_FIELD_MAP[$ticketType] ?? []) as $legacy => $field) {
-			if (array_key_exists($legacy, $data) === false) {
-				continue;
-			}
-
-			$data[$field] = $data[$legacy];
-			unset($data[$legacy]);
-		}
-
-		// The legacy contactmoment had no status; the ticket supertype does.
-		if ($ticketType === TicketService::TYPE_CONTACTMOMENT && isset($data['status']) === false) {
-			$outcome = (string)($data['outcome'] ?? '');
-			$data['status'] = (self::OUTCOME_STATUS[$outcome] ?? 'new');
-		}
-
-		$data['ticketType'] = $ticketType;
-
-		return $data;
-	}//end toTicketData()
 
 	/**
 	 * Resolve the contact-first identity for a client/contact payload.

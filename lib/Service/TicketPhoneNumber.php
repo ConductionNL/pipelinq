@@ -92,6 +92,7 @@ class TicketPhoneNumber implements TicketPhoneNumberInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function e164(array $ticket): ?string {
 		$raw = $this->rawNumber(ticket: $ticket);
 		if ($raw === null) {
