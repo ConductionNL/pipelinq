@@ -1,29 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
-  <file src="lib/AppInfo/Application.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function boot(IBootContext $context): void {]]></code>
-      <code><![CDATA[public function register(IRegistrationContext $context): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BulkAction/FillFromKvkAction.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function apply(BulkStep $step): BulkActionResult {]]></code>
-      <code><![CDATA[public function getDescription(): string {]]></code>
-      <code><![CDATA[public function getGuards(): array {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getLabel(): string {]]></code>
-      <code><![CDATA[public function getReversalWindow(): int {]]></code>
-      <code><![CDATA[public function requiresJustification(): bool {]]></code>
-      <code><![CDATA[public function reversalPlanFor(ObjectEntity $object, array $parameters): array {]]></code>
-      <code><![CDATA[public function validateParameters(array $parameters): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/BulkAction/FillFromKvkRegistrationListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Controller/ListPublicController.php">
     <TaintedUrlScheme>
       <code><![CDATA[$action]]></code>
@@ -34,177 +10,6 @@
       <code><![CDATA[$depositAmount * 100]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Dashboard/AbstractPipelinqWidget.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getIconClass(): string {]]></code>
-      <code><![CDATA[public function getUrl(): ?string {]]></code>
-      <code><![CDATA[public function load(): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Dashboard/CreateLeadWidget.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function scriptEntry(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getOrder(): int {]]></code>
-      <code><![CDATA[public function getTitle(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Dashboard/DealsOverviewWidget.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function scriptEntry(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getOrder(): int {]]></code>
-      <code><![CDATA[public function getTitle(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Dashboard/FindClientWidget.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function scriptEntry(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getOrder(): int {]]></code>
-      <code><![CDATA[public function getTitle(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Dashboard/MyLeadsWidget.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function scriptEntry(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getOrder(): int {]]></code>
-      <code><![CDATA[public function getTitle(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Dashboard/RecentActivitiesWidget.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function scriptEntry(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getOrder(): int {]]></code>
-      <code><![CDATA[public function getTitle(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Dashboard/StartRequestWidget.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function scriptEntry(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function getOrder(): int {]]></code>
-      <code><![CDATA[public function getTitle(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Flow/CompetitorWatchRunNode.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function execute(FlowNodeCall $call): array {]]></code>
-      <code><![CDATA[public function getDescription(): string {]]></code>
-      <code><![CDATA[public function getDisplayName(): string {]]></code>
-      <code><![CDATA[public function getIcon(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function isAvailableForScope(int $scope): bool {]]></code>
-      <code><![CDATA[public function validateConfig(array $config): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Flow/JourneyActionNode.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function configKeys(): array {]]></code>
-      <code><![CDATA[public function execute(FlowNodeCall $call): array {]]></code>
-      <code><![CDATA[public function getDescription(): string {]]></code>
-      <code><![CDATA[public function getDisplayName(): string {]]></code>
-      <code><![CDATA[public function getIcon(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function isAvailableForScope(int $scope): bool {]]></code>
-      <code><![CDATA[public function validateConfig(array $config): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Flow/PipelinqFlowNodeListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Flow/ProvisionContactIdentityNode.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function configKeys(): array {]]></code>
-      <code><![CDATA[public function execute(FlowNodeCall $call): array {]]></code>
-      <code><![CDATA[public function getDescription(): string {]]></code>
-      <code><![CDATA[public function getDisplayName(): string {]]></code>
-      <code><![CDATA[public function getIcon(): string {]]></code>
-      <code><![CDATA[public function getId(): string {]]></code>
-      <code><![CDATA[public function isAvailableForScope(int $scope): bool {]]></code>
-      <code><![CDATA[public function validateConfig(array $config): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Integration/ContactMomentLeafProvider.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function create(string $hostId, array $payload): array {]]></code>
-      <code><![CDATA[public function list(string $hostId, int $limit = self::DEFAULT_LIMIT, string $partyId = ''): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Integration/PartyLeafProvider.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function describe(string $partyId): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Integration/TicketLeafProvider.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function clientIdsOf(string $ref): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/BillingHandoffAccessPolicy.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function isManager(string $userId): bool {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/ForecastAccess.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function actingUserId(): string {]]></code>
-      <code><![CDATA[public function mayDeleteOverride(string $uid, array $override): bool {]]></code>
-      <code><![CDATA[public function mayOverride(string $uid, string $level): bool {]]></code>
-      <code><![CDATA[public function mayRead(string $uid, ForecastSnapshotQuery $query): bool {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/ForecastAccessPolicy.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function canOverride(string $userId, string $level): bool {]]></code>
-      <code><![CDATA[public function canRead(string $userId, string $level, ?string $ownerId): bool {]]></code>
-      <code><![CDATA[public function canSetQuota(string $userId, string $level): bool {]]></code>
-      <code><![CDATA[public function isManager(string $userId): bool {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/PosAccessPolicy.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function canAccessTransaction(array $object, string $userId): bool {]]></code>
-      <code><![CDATA[public function isManager(string $userId): bool {]]></code>
-      <code><![CDATA[public function isPosUser(string $userId): bool {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/PosRefundManagerGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function check(array $object, string $action, string $userId): GuardResult {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/PosTransactionAccessGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function check(array $object, string $action, string $userId): GuardResult {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/PosTransactionConfirmGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function check(array $object, string $action, string $userId): GuardResult {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/PosTransactionRefundGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function check(array $object, string $action, string $userId): GuardResult {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/SessionUser.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function isAdmin(string $uid): bool {]]></code>
-      <code><![CDATA[public function uid(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Lifecycle/TicketAssigneeGuard.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function check(array $object, string $action, string $userId): GuardResult {]]></code>
-      <code><![CDATA[public function checkTransition(LifecycleGuardContext $context): GuardResult {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Listener/NrcNotificationListener.php">
     <InvalidOperand>
       <code><![CDATA[(microtime(true) - $start) * 1000]]></code>
@@ -214,41 +19,6 @@
     <TaintedCallable>
       <code><![CDATA[$error]]></code>
     </TaintedCallable>
-  </file>
-  <file src="lib/Mcp/PipelinqScannableServices.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getScannableServiceClasses(): array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Middleware/ApiContractMiddleware.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function afterController($controller, $methodName, Response $response): Response {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Notification/Notifier.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getID(): string {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function prepare(INotification $notification, string $languageCode): INotification {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Portal/PortalAssertionVerifier.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function verify(string $jwt): ?array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Portal/PortalContribution.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getContribution(array $subject): ?array {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Sections/SettingsSection.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getID(): string {]]></code>
-      <code><![CDATA[public function getIcon(): string {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-      <code><![CDATA[public function getPriority(): int {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/AnalyticsService.php">
     <InvalidOperand>
@@ -280,11 +50,6 @@
     </InvalidOperand>
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
-  </file>
-  <file src="lib/Service/BookingService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|object]]></code>
     </UnusedReturnValue>
   </file>
   <file src="lib/Service/BudgetService.php">
@@ -327,18 +92,6 @@
       <code><![CDATA[array_sum($values) / count($values)]]></code>
       <code><![CDATA[array_sum($window) / 4]]></code>
     </InvalidOperand>
-  </file>
-  <file src="lib/Service/Gdpr/PipelinqApRegulatorEscalateProvider.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function escalate(string $caseUuid, array $case): RegulatorEscalateResult {]]></code>
-      <code><![CDATA[public function getProviderId(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/Service/Gdpr/PipelinqBsnIdentityVerifyProvider.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getProviderId(): string {]]></code>
-      <code><![CDATA[public function verify(string $caseUuid, array $case): IdentityVerifyResult {]]></code>
-    </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/LineTotals/LineTotalMath.php">
     <InvalidOperand>
@@ -387,13 +140,6 @@
       <code><![CDATA[$amount * 100]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/PipelinqEvidenceSourceProvider.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getSourceId(): string {]]></code>
-      <code><![CDATA[public function harvest(string $caseUuid, array $case): array {]]></code>
-      <code><![CDATA[public function isEnabled(): bool {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Service/Portal/PortalRequestService.php">
     <InvalidOperand>
       <code><![CDATA[$size / 1024 / 1024]]></code>
@@ -404,9 +150,6 @@
       <code><![CDATA[-1 * $refundAmount]]></code>
       <code><![CDATA[-1 * $totalTax]]></code>
     </InvalidOperand>
-    <TaintedCallable>
-      <code><![CDATA[$e]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Service/PosTransactionService.php">
     <InvalidOperand>
@@ -504,50 +247,9 @@
       <code><![CDATA[((float)($entry['hours'] ?? 0)) * 60]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/WalkInQueueService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|object]]></code>
-    </UnusedReturnValue>
-  </file>
   <file src="lib/Service/Worklist/WeekStats.php">
     <InvalidOperand>
       <code><![CDATA[(array_sum($seconds) / count($seconds)) / self::DAY_SECONDS]]></code>
     </InvalidOperand>
-  </file>
-  <file src="lib/Settings/AdminSettings.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getAuthorizedAppConfig(): array {]]></code>
-      <code><![CDATA[public function getForm(): TemplateResponse {]]></code>
-      <code><![CDATA[public function getName(): ?string {]]></code>
-      <code><![CDATA[public function getPriority(): int {]]></code>
-      <code><![CDATA[public function getSection(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/SetupCheck/BackgroundServiceAccountCheck.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function consequenceText(): string {]]></code>
-      <code><![CDATA[protected function usableText(string $userId): string {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/SetupCheck/MessagingServiceAccountCheck.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function consequenceText(): string {]]></code>
-      <code><![CDATA[protected function usableText(string $userId): string {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/SetupCheck/PortalServiceAccountCheck.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[protected function consequenceText(): string {]]></code>
-      <code><![CDATA[protected function usableText(string $userId): string {]]></code>
-      <code><![CDATA[public function getName(): string {]]></code>
-    </MissingOverrideAttribute>
-  </file>
-  <file src="lib/SetupCheck/ServiceAccountCheck.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function getCategory(): string {]]></code>
-      <code><![CDATA[public function run(): SetupResult {]]></code>
-    </MissingOverrideAttribute>
   </file>
 </files>
