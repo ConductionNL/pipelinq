@@ -1,0 +1,98 @@
+{
+    "_meta": {
+        "spdx-license": "EUPL-1.2",
+        "spdx-copyright": "2026 Conduction B.V.",
+        "description": "sync-identity-rights (pipelinq#6384, Ruben 28 Dec 2026: the CRM sync does not run as an administrator). The sync service account is a member of the group `integriq-sync`; this fragment grants that group what the CRM sync needs on lead and ticket and nothing more: create, read and update the record, `assign` to hand it to its assignee (OpenRegister refuses a non-admin `@self.owner` change unless the block declares `assign`), and `noteAs` to file a Jira comment as a note under its author. No delete, no export. `assign` and `noteAs` name only this group, so every other caller keeps the administrator-only behaviour. A schema's authorization lists are replaced, not merged, so this fragment restates the create, read and update lists of 99-zzz-register-access.json, 99-messaging-service-account.json and 99-zzzzzzzzzzzzzzz-collaborators-on-ticket-and-lead.json in full and sorts after every fragment that sets them; a later change to those lists must edit this fragment too. `noteAs` needs OpenRegister with that governed verb (openregister#20685)."
+    },
+    "components": {
+        "schemas": {
+            "lead": {
+                "version": "1.20.0",
+                "authorization": {
+                    "create": [
+                        "public",
+                        "sales",
+                        "user:pipelinq-system",
+                        "integriq-sync"
+                    ],
+                    "read": [
+                        "sales",
+                        "user:pipelinq-system",
+                        {
+                            "group": "authenticated",
+                            "match": {
+                                "collaborators": {
+                                    "$contains": "$userId"
+                                }
+                            }
+                        },
+                        "integriq-sync"
+                    ],
+                    "update": [
+                        "sales",
+                        "user:pipelinq-system",
+                        {
+                            "group": "authenticated",
+                            "match": {
+                                "collaborators": {
+                                    "$contains": "$userId"
+                                }
+                            }
+                        },
+                        "integriq-sync"
+                    ],
+                    "assign": [
+                        "integriq-sync"
+                    ],
+                    "noteAs": [
+                        "integriq-sync"
+                    ]
+                }
+            },
+            "ticket": {
+                "version": "1.36.0",
+                "authorization": {
+                    "create": [
+                        "sales",
+                        "user:pipelinq-system",
+                        "pipelinq-messaging-service",
+                        "integriq-sync"
+                    ],
+                    "read": [
+                        "sales",
+                        "user:pipelinq-system",
+                        {
+                            "group": "authenticated",
+                            "match": {
+                                "collaborators": {
+                                    "$contains": "$userId"
+                                }
+                            }
+                        },
+                        "integriq-sync"
+                    ],
+                    "update": [
+                        "sales",
+                        "user:pipelinq-system",
+                        "pipelinq-messaging-service",
+                        {
+                            "group": "authenticated",
+                            "match": {
+                                "collaborators": {
+                                    "$contains": "$userId"
+                                }
+                            }
+                        },
+                        "integriq-sync"
+                    ],
+                    "assign": [
+                        "integriq-sync"
+                    ],
+                    "noteAs": [
+                        "integriq-sync"
+                    ]
+                }
+            }
+        }
+    }
+}
