@@ -1,5 +1,5 @@
 {
-  "_note": "the-project-above-the-cases. A gemeente programme sits above the zaken: Omgevingswet implementatie, Sloop Kerkstraat, Verkiezingen 2027. It holds work it does not own, a team, its own tasks, a progress figure that names where it came from, and time boxes that snapshot what they showed. SLUG NOTE: the change's proposal names this object `project`, and the slug `project` is already planninq's billable delivery project. A schema slug is GLOBAL per organisation and SchemaMapper::find() matches LOWER(slug), which is the collision the Rename*SchemaSlug repair steps in this app already exist to undo, so these are named `programme*` and the two stay apart. A planninq project is reachable from here as an ordinary work item reference, so nothing is lost by the rename. The head schema then had to move once more: `programme` is learniq's education programme, and this one is the delivery programme above the zaken, so it is `deliveryProgramme`. The two share a word and nothing else. The children keep the `programme` prefix, which no other app claims, and the app-config key stays `programme_schema` because a key is not a slug.",
+  "_note": "the-project-above-the-cases. A gemeente programme sits above the zaken: Omgevingswet implementatie, Sloop Kerkstraat, Verkiezingen 2027. It holds work it does not own, a team, its own tasks, a progress figure that names where it came from, and time boxes that snapshot what they showed. SLUG NOTE: the change's proposal names this object `project`, and the slug `project` is already planninq's billable delivery project. A schema slug is GLOBAL per organisation and SchemaMapper::find() matches LOWER(slug), which is the collision the Rename*SchemaSlug repair steps in this app already exist to undo, so these are named `programme*` and the two stay apart. A planninq project is reachable from here as an ordinary work item reference, so nothing is lost by the rename. The head schema then had to move once more: `programme` is learniq's education programme, and this one is the delivery programme above the zaken, so it is `deliveryProgramme`. The two share a word and nothing else. The children keep the `programme` prefix, which no other app claims, and the app-config key stays `programme_schema` because a key is not a slug. CYCLES: the time box is planninq's `iteration` (decision 28 Dec 2026: `programmeCycle` was folded into it). A programme's cycles are the iterations whose `programme` is the programme's uuid; planninq closes them and writes their snapshots.",
   "components": {
     "registers": {
       "pipelinq": {
@@ -9,8 +9,7 @@
           "programmeTeamMember",
           "programmeWorkItem",
           "estimationScale",
-          "programmeEstimate",
-          "programmeCycle"
+          "programmeEstimate"
         ]
       }
     },
@@ -62,7 +61,7 @@
           "status": { "type": "string", "title": "Status", "enum": ["open", "inProgress", "closed"], "x-enum-labels": { "open": "Not started", "inProgress": "In progress", "closed": "Done" }, "facetable": true, "description": "Where the task stands. `fromTasks` progress counts closed over all." },
           "assignee": { "type": "string", "title": "Assignee", "facetable": true, "description": "Who is doing it." },
           "dueDate": { "type": "string", "title": "Due", "format": "date", "description": "When it is due." },
-          "cycle": { "type": "string", "title": "Cycle", "format": "uuid", "facetable": true, "description": "The time box it is in, when it is in one." }
+          "cycle": { "type": "string", "title": "Cycle", "format": "uuid", "facetable": true, "description": "The planninq iteration (the programme's cycle) the task is in, when it is in one. A uuid of planninq's `iteration` schema; pipelinq does not require planninq, and without it the value stays a plain reference." }
         }
       },
       "programmeTeamMember": {
@@ -135,35 +134,6 @@
           "role": { "type": "string", "title": "Role", "facetable": true, "description": "Whose effort this estimates, for example juridisch or vakafdeling. A bezwaar costs both, and today both are one number." },
           "point": { "type": "string", "title": "Point", "description": "The point's label on the scale." },
           "scale": { "type": "string", "title": "Scale", "format": "uuid", "description": "The scale the point was picked from, recorded so a retired scale still resolves this estimate's meaning." }
-        }
-      },
-      "programmeCycle": {
-        "slug": "programmeCycle",
-        "title": "Programme cycle",
-        "type": "object",
-        "description": "A named time box under a programme. Closing it writes a versioned progress snapshot, and a chart of a closed cycle reads the snapshot, so a later edit to the work beneath it cannot rewrite what the chart showed. The live figures stay readable beside it.",
-        "required": ["programme", "name"],
-        "properties": {
-          "programme": { "type": "string", "title": "Programme", "format": "uuid", "facetable": true, "description": "The programme." },
-          "name": { "type": "string", "title": "Name", "description": "What the cycle is called." },
-          "startDate": { "type": "string", "title": "Start", "format": "date", "description": "When it opens." },
-          "endDate": { "type": "string", "title": "End", "format": "date", "description": "When it closes." },
-          "status": { "type": "string", "title": "Status", "enum": ["open", "closed"], "x-enum-labels": { "open": "Open", "closed": "Closed" }, "facetable": true, "description": "Whether it is still running." },
-          "snapshots": {
-            "type": "array",
-            "title": "Snapshots",
-            "description": "One entry per close, each with its own version. Reopening and closing again appends rather than overwrites, so two closes leave two snapshots and neither is lost.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "version": { "type": "integer", "title": "Version", "description": "1 for the first close, 2 for the next." },
-                "closedAt": { "type": "string", "title": "Closed at", "format": "date-time", "description": "When this close happened." },
-                "closedBy": { "type": "string", "title": "Closed by", "description": "Who closed it." },
-                "done": { "type": "integer", "title": "Done", "description": "Items finished as they stood." },
-                "total": { "type": "integer", "title": "Total", "description": "Items in the cycle as they stood." }
-              }
-            }
-          }
         }
       }
     }
