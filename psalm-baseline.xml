@@ -44,10 +44,6 @@
     </InvalidOperand>
   </file>
   <file src="lib/Service/BlastService.php">
-    <InvalidOperand>
-      <code><![CDATA[$expectedDuration - $elapsed]]></code>
-      <code><![CDATA[$seconds * 1_000_000]]></code>
-    </InvalidOperand>
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>|null]]></code>
     </UnusedReturnValue>
@@ -136,11 +132,6 @@
   <file src="lib/Service/SurveyResponseService.php">
     <InvalidOperand>
       <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/TimeBillingHandoffService.php">
-    <InvalidOperand>
-      <code><![CDATA[((float)($entry['hours'] ?? 0)) * 60]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/Worklist/WeekStats.php">
