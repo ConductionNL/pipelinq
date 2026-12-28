@@ -72,21 +72,4 @@ interface OptOutServiceInterface {
 		string $actor,
 		?string $note = null,
 	): bool;
-
-	/**
-	 * The restrictions of every opt-out flag active today for a BSN hash.
-	 *
-	 * The restrictions are the `limited` values of the flags, for example
-	 * `commerciele-derden`. A hash without an active flag, or an install whose
-	 * opt-out schema is not configured, has none.
-	 *
-	 * @param string $bsnHash The SHA-256 hash of the BSN (never the raw BSN).
-	 *
-	 * @return list<string> The restrictions, each once.
-	 *
-	 * @throws \RuntimeException When the flags cannot be read, so a caller can refuse rather than pass data on unchecked.
-	 *
-	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
-	 */
-	public function restrictionsForHash(string $bsnHash): array;
 }//end interface

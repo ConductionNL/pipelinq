@@ -30,7 +30,6 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BsnAuditServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Service\BsnAudit\LookupAudit;
 use OCA\Pipelinq\Service\BsnAudit\LookupReason;
 use OCA\Pipelinq\Service\BsnAudit\LookupResult;
@@ -91,14 +90,14 @@ class ThirdPartyTransferGuard {
 	 * @param IAppConfig               $appConfig     App config.
 	 * @param LoggerInterface          $logger        Logger.
 	 * @param ObjectServiceInterface   $objectService OpenRegister's published object service.
-	 * @param OptOutServiceInterface   $optOut        Reads the active opt-out restrictions.
+	 * @param OptOutService            $optOut        Reads the active opt-out restrictions.
 	 * @param BsnAuditServiceInterface $audit         Writes the audit entry of a refusal.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly OptOutServiceInterface $optOut,
+		private readonly OptOutService $optOut,
 		private readonly BsnAuditServiceInterface $audit,
 	) {
 	}//end __construct()

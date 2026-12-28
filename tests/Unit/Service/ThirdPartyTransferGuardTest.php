@@ -23,8 +23,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BsnAuditServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Service\BsnAudit\LookupAudit;
+use OCA\Pipelinq\Service\OptOutService;
 use OCA\Pipelinq\Service\ThirdPartyTransferGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -51,8 +51,8 @@ class ThirdPartyTransferGuardTest extends TestCase {
 	/** @var ObjectServiceInterface&MockObject */
 	private ObjectServiceInterface $objectService;
 
-	/** @var OptOutServiceInterface&MockObject */
-	private OptOutServiceInterface $optOut;
+	/** @var OptOutService&MockObject */
+	private OptOutService $optOut;
 
 	/** @var BsnAuditServiceInterface&MockObject */
 	private BsnAuditServiceInterface $audit;
@@ -73,7 +73,7 @@ class ThirdPartyTransferGuardTest extends TestCase {
 		$this->objectService->method('findAll')->willReturnCallback(
 			static fn (array $config): array => ($config['filters']['gekoppeldContact'] ?? '') === 'c-1' ? [['bsnHash' => 'h-1']] : []
 		);
-		$this->optOut = $this->createMock(OptOutServiceInterface::class);
+		$this->optOut = $this->createMock(OptOutService::class);
 		$this->audit = $this->createMock(BsnAuditServiceInterface::class);
 		$this->audit->method('recordLookup')->willReturnCallback(
 			function (string $actor, LookupAudit $lookup): string {
