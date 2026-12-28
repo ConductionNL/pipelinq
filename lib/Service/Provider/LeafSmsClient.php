@@ -85,6 +85,7 @@ abstract class LeafSmsClient implements SmsProviderClientInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-21-pipelinq-messaging-via-or-leaf/tasks.md#1.1
 	 */
+	#[\Override]
 	public function send(string $toNumber, string $body): array {
 		$result = $this->dispatchViaLeaf(
 			source: (string)($this->sourceId ?? ''),
@@ -109,6 +110,7 @@ abstract class LeafSmsClient implements SmsProviderClientInterface {
 	 * @return bool True when authentic.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[\Override]
 	public function verifySignature(string $rawBody, string $signature): bool {
 		if ($this->webhookSecret === '' || $signature === '') {
 			return false;

@@ -114,6 +114,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-01
 	 */
+	#[\Override]
 	public function generate(?DateTimeImmutable $asOf = null): array {
 		$asOf = $asOf ?? new DateTimeImmutable();
 		$periodId = $this->period->currentPeriodId($asOf);

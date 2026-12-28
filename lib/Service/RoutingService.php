@@ -98,6 +98,7 @@ class RoutingService implements RoutingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-skill-routing/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function getSuggestedAgents(string $entityType, string $entityId): array {
 		if ($this->isRoutingConfigured(entityType: $entityType) === false) {
 			return ['suggestions' => [], 'atCapacity' => 0, 'noMatch' => true];

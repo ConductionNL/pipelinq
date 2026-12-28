@@ -154,6 +154,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *
 	 * @spec openspec/specs/resident-view-preview/spec.md#requirement-a-request-ticket-previews-the-residents-view-req-rvp-001
 	 */
+	#[\Override]
 	public function previewDetail(array $ticket, bool $exposeAssigneeName): ?array {
 		if ($this->isRequest(ticket: $ticket) === false) {
 			return null;
@@ -176,6 +177,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getForAccount(array $account, int $page = 1, int $perPage = 10): array {
 		$page = max(1, $page);
 		$perPage = min(100, max(1, $perPage));
@@ -230,6 +232,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getDetailForAccount(array $account, string $requestId, bool $exposeAssigneeName): ?array {
 		$request = $this->reader->find(self::SCHEMA, $requestId);
 		if ($request === null || $this->isRequest(ticket: $request) === false) {
@@ -262,6 +265,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function submit(
 		array $account,
 		string $tenantId,
@@ -446,6 +450,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function addReply(array $account, string $tenantId, string $requestId, string $message): array {
 		$message = trim($message);
 		if ($message === '') {
@@ -612,7 +617,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 					'fileTooLarge',
 					sprintf(
 						'Bestand mag maximaal 25 MB zijn. Dit bestand is %d MB.',
-						(int)ceil($size / 1024 / 1024)
+						(int)ceil((float)$size / 1024.0 / 1024.0)
 					)
 				);
 			}

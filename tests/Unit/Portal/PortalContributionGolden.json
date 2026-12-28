@@ -324,7 +324,11 @@
                     "website",
                     "customerNumber",
                     "portalTeam"
-                ]
+                ],
+                "serviceLevels": {
+                    "label": "De maand tegen de afspraken",
+                    "provider": "clientServiceLevels"
+                }
             },
             {
                 "id": "clientContactmoments",
@@ -569,6 +573,7 @@
                 "aboutLinkField": "portalAboutLink",
                 "tabField": "portalTab",
                 "threadField": "parentTicket",
+                "directionField": "direction",
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"
@@ -1159,6 +1164,7 @@
                     {
                         "id": "details",
                         "title": "Soort en details",
+                        "nextLabel": "Verder naar bijlagen",
                         "fields": [
                             "requestType",
                             "environment",
@@ -1185,7 +1191,11 @@
                         "title": "Verstuur",
                         "review": true
                     }
-                ]
+                ],
+                "draft": {
+                    "retentionDays": 30
+                },
+                "draftLabel": "Bewaar als concept"
             },
             {
                 "id": "replyToRequest",
@@ -1227,7 +1237,7 @@
                         "help": "Een schermafbeelding of document helpt ons het snelst. Niet verplicht.",
                         "type": "file",
                         "multiple": false,
-                        "maxSizeMb": 20
+                        "maxSizeMb": 50
                     }
                 },
                 "submitLabel": "Verstuur antwoord",
@@ -1584,9 +1594,6 @@
                 "successMessage": "Je bericht is verstuurd."
             },
             {
-                "id": "acceptQuote",
-                "label": "Akkoord geven",
-                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/accept",
                 "method": "POST",
                 "attachTo": {
                     "app": "pipelinq",
@@ -1594,55 +1601,65 @@
                     "collection": "myQuotes"
                 },
                 "rowField": "quote",
+                "scopeClaim": "clientId",
                 "rowWhen": {
                     "field": "status",
                     "in": [
                         "sent"
                     ]
                 },
-                "scopeClaim": "clientId",
+                "id": "sign",
+                "label": "Ondertekenen",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/sign",
                 "fields": [
                     "quote",
-                    "statementRead",
-                    "statementTerms",
-                    "statementPayment",
-                    "acceptedName"
+                    "consent"
                 ],
                 "requiredFields": [
-                    "statementRead",
-                    "statementTerms",
-                    "statementPayment",
-                    "acceptedName"
-                ],
-                "fieldConfigs": {
-                    "quote": {
-                        "visible": false,
-                        "required": true
-                    },
-                    "statementRead": {
-                        "label": "Ik heb de offerte gelezen en de prijs is me duidelijk.",
-                        "widget": "tick",
-                        "required": true
-                    },
-                    "statementTerms": {
-                        "label": "Ik ga akkoord met de algemene voorwaarden.",
-                        "widget": "tick",
-                        "required": true
-                    },
-                    "statementPayment": {
-                        "label": "Ik ga akkoord met de betaaltermijnen in de offerte.",
-                        "widget": "tick",
-                        "required": true
-                    },
-                    "acceptedName": {
-                        "label": "Je naam, als handtekening",
-                        "required": true,
-                        "size": "medium",
-                        "help": "Wij slaan je akkoord op met datum en tijd."
-                    }
+                    "consent"
+                ]
+            },
+            {
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "salesQuote",
+                    "collection": "myQuotes"
                 },
-                "submitLabel": "Akkoord geven op deze offerte",
-                "successMessage": "Bedankt voor je akkoord. We bellen je voor een montagedatum."
+                "rowField": "quote",
+                "scopeClaim": "clientId",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "sent"
+                    ]
+                },
+                "id": "decline",
+                "label": "Weigeren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/decline",
+                "fields": [
+                    "quote",
+                    "reason"
+                ],
+                "requiredFields": [
+                    "reason"
+                ]
+            },
+            {
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "salesQuote",
+                    "collection": "myQuotes"
+                },
+                "rowField": "quote",
+                "scopeClaim": "clientId",
+                "id": "viewDocument",
+                "label": "Document bekijken",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/document",
+                "fields": [
+                    "quote"
+                ]
             }
         ],
         "pages": [
@@ -2161,6 +2178,7 @@
                 "aboutLinkField": "portalAboutLink",
                 "tabField": "portalTab",
                 "threadField": "parentTicket",
+                "directionField": "direction",
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"

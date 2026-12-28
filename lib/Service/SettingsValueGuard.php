@@ -75,6 +75,28 @@ class SettingsValueGuard {
 	}//end refuse()
 
 	/**
+	 * The reason a settings write is refused, or null when it may be stored.
+	 *
+	 * The same checks as `refuse()`, for a caller that answers with a message
+	 * instead of handling the exception.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return string|null The refusal message, or null when nothing is refused.
+	 *
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+	 */
+	public function refusalMessage(array $data): ?string {
+		try {
+			$this->refuse(data: $data);
+		} catch (UnexpectedValueException $e) {
+			return $e->getMessage();
+		}
+
+		return null;
+	}//end refusalMessage()
+
+	/**
 	 * Refuse a Matomo `token_auth` pasted into the credential reference field.
 	 *
 	 * Rule 2 of the marketing architecture and ADR-064 say a token lives in

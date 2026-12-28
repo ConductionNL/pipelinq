@@ -84,6 +84,7 @@ class ContactCaptureService implements ContactCaptureServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#requirement-pasted-text-becomes-proposed-contact-fields-req-ccc-001
 	 */
+	#[\Override]
 	public function parse(string $text, ?string $userId = null): array {
 		$run = ['fields' => [], 'emails' => [], 'phones' => [], 'left' => []];
 		foreach ($this->lines(text: $text) as $line) {

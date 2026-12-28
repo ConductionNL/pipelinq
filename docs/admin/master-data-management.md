@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Master Data Management — administrator guide
+# Master Data Management: administrator guide
 
 Master Data Management (MDM) maintains a single authoritative **golden record**
 per master entity (Contact, Account, Product, Vendor) inside Pipelinq, and pushes
@@ -13,7 +13,7 @@ data stewards and Nextcloud administrators.
 
 ## Prerequisites
 
-- **OpenRegister** is installed and enabled — MDM stores its schemas
+- **OpenRegister** is installed and enabled: MDM stores its schemas
   (`master-entity`, `source-record`, `trust-configuration`, `merge-operation`)
   as OpenRegister objects, and delivers all outbound downstream sync through
   OpenRegister's **WebhookService** (durable webhook logs + `WebhookRetryJob`).
@@ -34,7 +34,7 @@ existing `contact` / `account` / `product` schemas, and the default
 trust-configuration seeds are delivered through the additive config fragment
 `lib/Settings/register.d/90-master-data-management.json`. This fragment is merged
 into the Pipelinq register by `ConfigFileLoaderService` and imported by the
-app's repair step on upgrade — there is no separate database migration to run.
+app's repair step on upgrade, so there is no separate database migration to run.
 
 Confirm the schemas were registered after an app upgrade:
 
@@ -74,15 +74,15 @@ Manage it under **Pipelinq → MDM → Trust configuration**, or via the admin A
 
 Each rule has:
 
-- **trustTier** — `gold` (always wins), `silver` (wins if no gold), `bronze`
+- **trustTier**: `gold` (always wins), `silver` (wins if no gold), `bronze`
   (lowest), `discard` (never used).
-- **freshnessDecayDays** — after N days without an update from that source, its
+- **freshnessDecayDays**: after N days without an update from that source, its
   tier drops one level (gold → silver → bronze). Leave empty for no decay.
-- **manualOverrideAllowed** — if `false`, stewards cannot override the rule for an
+- **manualOverrideAllowed**: if `false`, stewards cannot override the rule for an
   individual entity (use for legally binding attributes such as VAT numbers).
-- **rationale** — free text justifying the tier; shown in the conflict-resolution
+- **rationale**: free text justifying the tier; shown in the conflict-resolution
   wizard.
-- **effectiveFrom** — date the rule takes effect (supports backdated recomputation).
+- **effectiveFrom**: date the rule takes effect (supports backdated recomputation).
 
 ### Example: an Account
 
@@ -144,17 +144,17 @@ worst entities. The score is
 
 ## Troubleshooting sync failures
 
-Downstream sync delivery is fully owned by OpenRegister — inspect it in
+Downstream sync delivery is fully owned by OpenRegister. Inspect it in
 **OpenRegister → Webhooks** (webhook logs), not in Pipelinq:
 
-- **A downstream app is not receiving updates** — confirm a webhook consumer is
+- **A downstream app is not receiving updates**: confirm a webhook consumer is
   configured in OpenRegister for the `pipelinq.mdm.sync` event, and check the
   OpenRegister webhook log for the delivery attempt and its response.
-- **Deliveries keep failing** — OpenRegister's `WebhookRetryJob` reschedules
+- **Deliveries keep failing**: OpenRegister's `WebhookRetryJob` reschedules
   failed deliveries via `next_retry_at`; inspect the stored request body and
   response in the webhook log. There is no app-side retry, dead-letter, or
   acknowledgment surface in Pipelinq (retire-mdm-sync-queue).
-- **A master entity is not projecting to OpenRegister** — the projection runs on
+- **A master entity is not projecting to OpenRegister**: the projection runs on
   the merge/mutation event path (`ObjectsMergedSyncListener`), only for entity
   types with a corresponding OR schema. `vendor` has no dedicated OR schema and
   is intentionally excluded from the OR projection.

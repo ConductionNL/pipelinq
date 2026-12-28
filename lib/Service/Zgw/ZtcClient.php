@@ -195,6 +195,7 @@ class ZtcClient implements ZtcClientInterface {
 	 * @return string|null Omschrijving (or null when the lookup fails).
 	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
 	 */
+	#[\Override]
 	public function resolveOmschrijvingFromUrl(array $endpoint, string $statustypeUrl): ?string {
 		$cached = $this->cachedStatustype(endpoint: $endpoint, statustypeUrl: $statustypeUrl);
 		if ($cached !== null) {
@@ -292,6 +293,7 @@ class ZtcClient implements ZtcClientInterface {
 	 * @return void
 	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
 	 */
+	#[\Override]
 	public function invalidateCache(array $endpoint, string $resourceType = '*'): void {
 		$endpointId = (string)($endpoint['id'] ?? '');
 		if ($endpointId === '') {

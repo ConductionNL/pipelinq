@@ -91,6 +91,7 @@ class RenameLoyaltyAccountSchemaSlug extends InPlaceSchemaSlugRename implements 
 	 *  migration. Pointing this at an existing spec would report conformance to a
 	 *  requirement that says nothing about it.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Rename the pipelinq loyalty-account schema slug to English';
 	}//end getName()

@@ -89,6 +89,7 @@ class TimeApprovalListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof TimeEntryApprovedEvent) === false) {
 			return;

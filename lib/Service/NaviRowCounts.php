@@ -74,7 +74,7 @@ final class NaviRowCounts {
 			return 0.0;
 		}
 
-		return round(($won * 100.0) / $total, 1);
+		return round(((float)$won * 100.0) / (float)$total, 1);
 	}//end wonRate()
 
 
