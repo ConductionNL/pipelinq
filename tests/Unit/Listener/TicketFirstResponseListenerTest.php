@@ -15,7 +15,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-the-organisation-first-answered-it
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\Listener\DeferredHandlers;
 use OCA\Pipelinq\Listener\TicketFirstResponseListener;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -85,6 +86,7 @@ class TicketFirstResponseListenerTest extends TestCase {
 			$this->deferral,
 			$time,
 			$this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end listener()
 

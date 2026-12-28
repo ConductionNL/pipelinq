@@ -1,0 +1,11 @@
+{
+  "change": "portal-reply-resumes-ticket",
+  "tracking_issue": 6069,
+  "feature_branch": "feature/6069/portal-reply-resumes-ticket",
+  "tasks": [
+    { "id": 1, "title": "Listener and deferred work that resume a waiting parent ticket", "status": "done" },
+    { "id": 2, "title": "Register it with the ticket listeners and the deferred-handler map", "status": "done" },
+    { "id": 3, "title": "Unit tests", "status": "done" },
+    { "id": 4, "title": "OpenSpec change", "status": "done" }
+  ]
+}
