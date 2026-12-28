@@ -157,6 +157,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
+	#[\Override]
 	public function processEvent(array $event, string $provider): bool {
 		$eventType = strtolower((string)($event['eventType'] ?? $event['event'] ?? ''));
 		if ($eventType === '') {
@@ -558,6 +559,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
+	#[\Override]
 	public function normaliseSendGrid(array $event): array {
 		$type = strtolower((string)($event['event'] ?? ''));
 		if ($type === 'spamreport') {

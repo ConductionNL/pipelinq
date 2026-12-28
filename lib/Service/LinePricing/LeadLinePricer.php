@@ -99,10 +99,7 @@ class LeadLinePricer {
 	 * @return array<string, mixed> The fields to write, or [].
 	 */
 	private function changed(array $line, array $old): array {
-		$typed = self::filled(value: $line['unitPrice'] ?? null) === true
-			&& self::sameNumber(left: $line['unitPrice'], right: $old['unitPrice'] ?? null) === false
-			&& $this->isOwnPrice(line: $line) === false;
-		if ($typed === true) {
+		if ($this->isTypedPrice(line: $line, old: $old) === true) {
 			return self::byHand();
 		}
 
@@ -118,6 +115,20 @@ class LeadLinePricer {
 
 		return [];
 	}//end changed()
+
+	/**
+	 * Whether the line carries a new price that is not the product's own: one the user typed.
+	 *
+	 * @param array<string, mixed> $line The line as it will be stored.
+	 * @param array<string, mixed> $old  The stored line.
+	 *
+	 * @return bool
+	 */
+	private function isTypedPrice(array $line, array $old): bool {
+		return self::filled(value: $line['unitPrice'] ?? null) === true
+			&& self::sameNumber(left: $line['unitPrice'], right: $old['unitPrice'] ?? null) === false
+			&& $this->isOwnPrice(line: $line) === false;
+	}//end isTypedPrice()
 
 	/**
 	 * Whether the line's price is the product's own price: the price stored

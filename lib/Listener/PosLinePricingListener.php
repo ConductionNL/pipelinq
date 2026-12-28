@@ -72,6 +72,7 @@ class PosLinePricingListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-till-server-priced-lines/tasks.md#task-1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false && ($event instanceof ObjectUpdatingEvent) === false) {
 			return;

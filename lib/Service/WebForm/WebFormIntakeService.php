@@ -142,6 +142,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
+	#[\Override]
 	public function submitByKey(string $key, array $payload, ?string $idempotencyKey = null): array {
 		$this->refuseHoneypot(payload: $payload);
 
@@ -192,6 +193,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 * @spec openspec/changes/marketing-campaign-on-client/specs/marketing-origin-on-client/spec.md#requirement-the-website-enquiry-form-keeps-campaign-values-req-moc-003
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
+	#[\Override]
 	public function submit(array $form, array $payload, ?string $idempotencyKey = null): array {
 		$writes = $this->destinationWrites(form: $form);
 		$answers = $this->withFallbacks(answers: $this->clean(payload: $payload), form: $form);

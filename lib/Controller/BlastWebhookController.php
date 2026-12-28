@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastSendJobInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
+use OCA\Pipelinq\Service\Marketing\PostmarkEventShape;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -134,19 +135,6 @@ class BlastWebhookController extends Controller {
 		'unsubscribed' => 'unsubscribe',
 		'opened' => 'open',
 		'click' => 'click',
-	];
-
-	/**
-	 * Postmark's record types mapped to our event types.
-	 *
-	 * @var array<string, string>
-	 */
-	private const POSTMARK_EVENT_TYPES = [
-		'Delivery' => 'delivered',
-		'Bounce' => 'bounce',
-		'SpamComplaint' => 'complaint',
-		'Open' => 'open',
-		'Click' => 'click',
 	];
 
 	/**
@@ -364,7 +352,7 @@ class BlastWebhookController extends Controller {
 			return $event;
 		}
 
-		$this->blastSendJob->enqueueWebhookEvent(provider: 'postmark', event: $this->normalisePostmarkEvent(event: $event));
+		$this->blastSendJob->enqueueWebhookEvent(provider: 'postmark', event: (new PostmarkEventShape())->normalise(event: $event));
 
 		return new JSONResponse(['ok' => true, 'accepted' => 1]);
 	}//end postmark()
@@ -539,74 +527,6 @@ class BlastWebhookController extends Controller {
 
 		return (string)$value;
 	}//end isoTimestamp()
-
-	/**
-	 * Normalise a Postmark event into our internal event shape.
-	 *
-	 * @param array<string, mixed> $event Raw Postmark event.
-	 *
-	 * @return array<string, mixed> Normalised event.
-	 */
-	private function normalisePostmarkEvent(array $event): array {
-		return [
-			'eventType' => self::postmarkEventType(event: $event),
-			'bounceType' => self::postmarkBounceType(type: (string)($event['Type'] ?? '')),
-			'providerId' => (string)($event['MessageID'] ?? ''),
-			'email' => self::firstSet(event: $event, keys: ['Email', 'Recipient']),
-			'timestamp' => self::firstSet(event: $event, keys: ['DeliveredAt', 'BouncedAt', 'ReceivedAt']),
-			'reason' => (string)($event['Description'] ?? ''),
-		];
-	}//end normalisePostmarkEvent()
-
-	/**
-	 * A Postmark event's type: its RecordType mapped, and a subscription change that suppresses sending an unsubscribe.
-	 *
-	 * @param array<string, mixed> $event The Postmark event.
-	 *
-	 * @return string The normalised event type.
-	 */
-	private static function postmarkEventType(array $event): string {
-		$recordType = (string)($event['RecordType'] ?? '');
-		if ($recordType === 'SubscriptionChange' && (bool)($event['SuppressSending'] ?? false) === true) {
-			return 'unsubscribe';
-		}
-
-		return (self::POSTMARK_EVENT_TYPES[$recordType] ?? strtolower($recordType));
-	}//end postmarkEventType()
-
-	/**
-	 * A Postmark bounce's severity: hard for a hard bounce or a block, soft otherwise.
-	 *
-	 * @param string $type The Postmark bounce Type.
-	 *
-	 * @return string 'hard' or 'soft'.
-	 */
-	private static function postmarkBounceType(string $type): string {
-		$type = strtolower($type);
-		if (str_contains($type, 'hard') === true || $type === 'blocked') {
-			return 'hard';
-		}
-
-		return 'soft';
-	}//end postmarkBounceType()
-
-	/**
-	 * The first of the keys that holds a value, as text, or '' when none does.
-	 *
-	 * @param array<string, mixed> $event The provider event.
-	 * @param array<int, string>   $keys  The keys, in order of preference.
-	 *
-	 * @return string The value as text.
-	 */
-	private static function firstSet(array $event, array $keys): string {
-		foreach ($keys as $key) {
-			if (isset($event[$key]) === true) {
-				return (string)$event[$key];
-			}
-		}
-
-		return '';
-	}//end firstSet()
 
 	/**
 	 * Normalise + enqueue a SendGrid event batch.

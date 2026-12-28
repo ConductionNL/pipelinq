@@ -71,6 +71,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	use \OCA\Pipelinq\Service\Support\BerichtenboxShred;
 	use \OCA\Pipelinq\Service\Support\BerichtenboxMessageLookup;
 	use \OCA\Pipelinq\Service\Support\BerichtenboxPersistence;
+	use \OCA\Pipelinq\Service\Support\BerichtenboxReplyLinking;
 	use OptionalPayloadToArray;
 
 	/**
@@ -86,6 +87,13 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @var array<int, int>
 	 */
 	public const RETRY_BACKOFF_SECONDS = [60, 300, 900, 3600, 14400];
+
+	/**
+	 * The fallback reason, by whether the burger opted out: no-mailbox (0) or opted-out (1).
+	 *
+	 * @var list<string>
+	 */
+	private const FALLBACK_REASON = ['no-mailbox', 'opted-out'];
 
 	/**
 	 * Default tenant id when none is configured.
@@ -144,6 +152,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 *
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
+	#[\Override]
 	public function queueOutboundMessage(CaseStatusMessage $message, MessageOptions $options = new MessageOptions()): array {
 		$tenantId  = $this->resolveTenantId();
 		$template  = $this->templateFor(message: $message, options: $options);
@@ -251,6 +260,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return int Number of messages processed.
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function dispatchQueuedMessages(int $limit = 100): int {
 		$messages = $this->findDispatchableMessages(limit: $limit);
 		$processed = 0;
@@ -318,6 +328,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return bool True iff a matching message was found and updated.
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function handleReadReceipt(string $logiusMessageId, string $readAtIso): bool {
 		$message = $this->findMessageByLogiusId(logiusMessageId: $logiusMessageId);
 		if ($message === null) {
@@ -345,6 +356,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return int Number of fallback emails sent.
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function processFallbackQueue(): int {
 		$unread = $this->findUnreadSentMessages();
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
@@ -373,6 +385,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @throws RuntimeException If the parent cannot be found.
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
 	 */
+	#[\Override]
 	public function handleInboundReply(
 		string $parentMessageId,
 		string $logiusReplyId,
@@ -399,81 +412,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 
 		return $reply;
 	}//end handleInboundReply()
-
-	/**
-	 * Start a BerichtenboxReply for a parent message, re-encrypting the parent's BSN.
-	 *
-	 * @param array  $parent          The parent BerichtenboxMessage.
-	 * @param string $parentMessageId Parent BerichtenboxMessage uuid.
-	 * @param string $logiusReplyId   Logius reply id.
-	 *
-	 * @return array The reply without its body and attachments.
-	 */
-	private function newReply(array $parent, string $parentMessageId, string $logiusReplyId): array {
-		$tenantId = $this->resolveTenantId();
-		$bsnPlain = $this->decryptBsn(row: $parent, tenantId: $tenantId);
-		$bsnHash = $this->encryption->hashBsn($bsnPlain, $tenantId);
-		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-
-		return [
-			'uuid' => $this->logius->newUuidV4(),
-			'parentMessageId' => $parentMessageId,
-			'logiusReplyId' => $logiusReplyId,
-			'receivedAt' => $now->format(DATE_ATOM),
-			'bsn' => $this->encryption->encrypt($bsnPlain, $tenantId),
-			'bsnHash' => $bsnHash,
-		];
-	}//end newReply()
-
-	/**
-	 * Save a new reply and link it to a Contactmoment; a failure in either step is audited and rethrown.
-	 *
-	 * @param array $parent The parent BerichtenboxMessage.
-	 * @param array $reply  The new reply, with its bodyText.
-	 *
-	 * @return array The saved and linked reply.
-	 *
-	 * @throws \Throwable When the reply cannot be saved or linked.
-	 */
-	private function saveAndLinkReply(array $parent, array $reply): array {
-		$bodyText = (string)$reply['bodyText'];
-		try {
-			$reply = $this->saveReply(payload: $reply);
-			return $this->linkReplyToContactmoment(parent: $parent, reply: $reply);
-		} catch (\Throwable $e) {
-			$this->auditLogger->logProcessingError(
-				messageId: $reply['uuid'],
-				reason: $e->getMessage(),
-				payloadHash: $this->auditLogger->hashPayload($bodyText)
-			);
-			throw $e;
-		}
-	}//end saveAndLinkReply()
-
-	/**
-	 * Create the Contactmoment for a saved reply and record it on the reply.
-	 *
-	 * @param array $parent The parent BerichtenboxMessage.
-	 * @param array $reply  The saved reply.
-	 *
-	 * @return array The updated reply.
-	 *
-	 * @throws \Throwable When the Contactmoment cannot be created; the error is saved on the reply, and the caller audits it.
-	 */
-	private function linkReplyToContactmoment(array $parent, array $reply): array {
-		try {
-			$interactionId = $this->createContactmomentFromReply(parent: $parent, reply: $reply);
-			$reply['createdInteractionId'] = $interactionId;
-			$reply['processedAt'] = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM);
-			$this->saveReply(payload: $reply);
-		} catch (\Throwable $e) {
-			$reply['processingError'] = $e->getMessage();
-			$this->saveReply(payload: $reply);
-			throw $e;
-		}
-
-		return $reply;
-	}//end linkReplyToContactmoment()
 
 	/**
 	 * Crypto-shred (re-encrypt with a destruction key) all rows for the
@@ -613,7 +551,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		string $bodyHash,
 		bool $optedOut,
 	): void {
-		$reason = $this->fallbackReason(optedOut: $optedOut);
+		$reason = self::FALLBACK_REASON[(int) $optedOut];
 
 		$burgerEmail = (string)($message['burgerEmail'] ?? '');
 
@@ -637,22 +575,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	}//end dispatchFallback()
 
 	/**
-	 * The fallback reason for a message: opted-out or no-mailbox.
-	 *
-	 * @param bool $optedOut Whether the burger opted out.
-	 *
-	 * @return string
-	 */
-	private function fallbackReason(bool $optedOut): string {
-		$reason = 'no-mailbox';
-		if ($optedOut === true) {
-			$reason = 'opted-out';
-		}
-
-		return $reason;
-	}//end fallbackReason()
-
-	/**
 	 * Log a fallback skipped for want of an email; an opted-out message is marked so.
 	 *
 	 * @param array  $message   Message payload.
@@ -665,7 +587,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	private function skipFallbackWithoutEmail(array $message, string $messageId, string $bodyHash, bool $optedOut): void {
 		$this->logger->warning(
 			'Berichtenbox fallback skipped: no email available.',
-			['messageId' => $messageId, 'reason' => $this->fallbackReason(optedOut: $optedOut)]
+			['messageId' => $messageId, 'reason' => self::FALLBACK_REASON[(int) $optedOut]]
 		);
 		if ($optedOut === true) {
 			$message['deliveryStatus'] = 'opted-out';
@@ -758,68 +680,6 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 
 		return $this->encryption->decrypt($ciphertext, $tenantId);
 	}//end decryptBsn()
-
-	/**
-	 * Create a Contactmoment row from an inbound reply, routed via
-	 * skill-routing.
-	 *
-	 * The contactmoment is a `ticket` with `ticketType: contactmoment`
-	 * (unify-ticket-supertype); the write is delegated to TicketService, which
-	 * resolves the unified schema and stamps the discriminator. The legacy
-	 * contactmoment fields are written under their ticket names
-	 * (subject -> title, summary -> description).
-	 *
-	 * @param array $parent Parent BerichtenboxMessage.
-	 * @param array $reply Reply payload.
-	 *
-	 * @return string Contactmoment uuid.
-	 *
-	 * @throws RuntimeException If the ticket register or schema is not configured.
-	 */
-	private function createContactmomentFromReply(array $parent, array $reply): string {
-		if ($this->ticketService->isConfigured() === false) {
-			throw new RuntimeException('Contactmoment register or schema not configured.');
-		}
-
-		$payload = [
-			'title' => 'Re: ' . ((string)($parent['subject'] ?? '')),
-			'description' => (string)($reply['bodyText'] ?? ''),
-			'channel' => 'berichtenbox',
-			// A Berichtenbox reply is the citizen writing to us, so the
-			// direction is fixed rather than passed in: there is no path
-			// through this method that records an outbound message.
-			'direction' => 'inbound',
-			'outcome' => 'opvolging-nodig',
-			'caseId' => (string)($parent['caseId'] ?? ''),
-			'parentMessageId' => (string)($parent['uuid'] ?? ''),
-			'berichtenboxReplyId' => (string)($reply['uuid'] ?? ''),
-		];
-
-		$saved = $this->ticketService->save(
-			ticketType: TicketService::TYPE_CONTACTMOMENT,
-			payload: $payload,
-			uuid: null
-		);
-		$savedArray = $this->toArray(object: $saved);
-		$uuid = (string)($savedArray['uuid'] ?? $savedArray['id'] ?? '');
-
-		// Routing — best-effort; the skill-routing service is optional in dev.
-		try {
-			if ($this->container->has('OCA\\Pipelinq\\Service\\QueueRoutingService') === true) {
-				$router = $this->container->get('OCA\\Pipelinq\\Service\\QueueRoutingService');
-				if (method_exists($router, 'route') === true) {
-					$router->route($savedArray);
-				}
-			}
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Berichtenbox reply routing failed.',
-				['exception' => $e->getMessage()]
-			);
-		}
-
-		return $uuid;
-	}//end createContactmomentFromReply()
 
 	/**
 	 * Resolve the tenant id from app config.

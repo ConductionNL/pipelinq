@@ -57,6 +57,7 @@ class SessionUser implements SessionUserInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-2
 	 */
+	#[\Override]
 	public function uid(): string {
 		$user = $this->userSession->getUser();
 		if ($user instanceof IUser) {
@@ -75,6 +76,7 @@ class SessionUser implements SessionUserInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-2
 	 */
+	#[\Override]
 	public function isAdmin(string $uid): bool {
 		return $this->groupManager->isAdmin($uid);
 	}//end isAdmin()

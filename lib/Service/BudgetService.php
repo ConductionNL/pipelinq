@@ -220,6 +220,7 @@ class BudgetService implements BudgetServiceInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[\Override]
 	public function resetPeriods(): int {
 		$rows = $this->loadAllBudgets();
 		if ($rows === []) {

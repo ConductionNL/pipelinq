@@ -132,7 +132,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 			return null;
 		}
 
-		return round((($net / $answered) * 100), 1);
+		return round((((float)$net / (float)$answered) * 100.0), 1);
 	}//end npsOf()
 
 	/**
@@ -165,6 +165,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 	 *
 	 * @spec openspec/specs/customer-360/spec.md#requirement-per-client-satisfaction-panel
 	 */
+	#[\Override]
 	public function forClient(string $clientId, ?DateTimeImmutable $now = null): array {
 		$responses = $this->responsesFor(clientId: $clientId);
 
@@ -266,7 +267,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 			return null;
 		}
 
-		return round((array_sum($ratings) / count($ratings)), 2);
+		return round(((float)array_sum($ratings) / (float)count($ratings)), 2);
 	}//end averageRating()
 
 	/**

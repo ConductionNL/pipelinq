@@ -45,6 +45,7 @@ class AssignmentSetting extends PipelinqActivitySetting {
 	 * @return string The setting identifier.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
+	#[\Override]
 	public function getIdentifier(): string {
 		return 'pipelinq_assignment';
 	}//end getIdentifier()
@@ -55,6 +56,7 @@ class AssignmentSetting extends PipelinqActivitySetting {
 	 * @return string The setting name.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l->t('Lead & request assignments');
 	}//end getName()
@@ -65,6 +67,7 @@ class AssignmentSetting extends PipelinqActivitySetting {
 	 * @return int The priority.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 50;
 	}//end getPriority()
@@ -74,6 +77,7 @@ class AssignmentSetting extends PipelinqActivitySetting {
 	 *
 	 * @return IL10N The localization service.
 	 */
+	#[\Override]
 	protected function l10n(): IL10N {
 		return $this->l;
 	}//end l10n()

@@ -72,6 +72,7 @@ class PreferenceCentreService implements PreferenceCentreServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 	 */
+	#[\Override]
 	public function preferencesUrlFor(string $contactId): string {
 		return $this->tokens->preferencesUrl(
 			token: $this->tokens->signPreferencesToken(contactId: $contactId),
@@ -92,6 +93,7 @@ class PreferenceCentreService implements PreferenceCentreServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 	 */
+	#[\Override]
 	public function preferencesForToken(string $token): ?array {
 		$contactId = $this->contactIdFor(token: $token);
 		if ($contactId === null) {
@@ -157,6 +159,7 @@ class PreferenceCentreService implements PreferenceCentreServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 	 */
+	#[\Override]
 	public function savePreferences(string $token, array $selectedListIds): array {
 		$contactId = $this->contactIdFor(token: $token);
 		if ($contactId === null) {

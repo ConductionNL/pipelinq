@@ -111,6 +111,7 @@ abstract class AbstractPortalReadFacade implements PortalReadFacadeInterface {
 	 * @return array{total: int, page: int, perPage: int, items: array<int, array<string, mixed>>}
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
+	#[\Override]
 	public function getForAccount(array $account, int $page = 1, int $perPage = 10): array {
 		$page = max(1, $page);
 		$perPage = min(100, max(1, $perPage));
@@ -144,6 +145,7 @@ abstract class AbstractPortalReadFacade implements PortalReadFacadeInterface {
 	 * @return array<string, mixed>|null The row, or null.
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
+	#[\Override]
 	public function getOneForAccount(array $account, string $id): ?array {
 		$object = $this->reader->find($this->schemaKey(), $id);
 		if ($object === null) {

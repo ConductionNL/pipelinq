@@ -104,6 +104,7 @@ class TemplateApprovalSyncService implements TemplateApprovalSyncServiceInterfac
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[\Override]
 	public function syncAll(): array {
 		$providers = array_merge(
 			$this->providerRepo->listActive(kind: 'whatsapp-cloud-api'),
