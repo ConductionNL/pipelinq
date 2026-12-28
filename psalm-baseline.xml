@@ -45,11 +45,6 @@
       <code><![CDATA[$value + 0]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/PosTransactionService.php">
-    <TaintedCallable>
-      <code><![CDATA[$e]]></code>
-    </TaintedCallable>
-  </file>
   <file src="lib/Service/ReportingService.php">
     <InvalidOperand>
       <code><![CDATA[($resolved / $total) * 100]]></code>
