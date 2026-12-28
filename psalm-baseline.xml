@@ -82,11 +82,6 @@
       <code><![CDATA[$value]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Export/SchemaEvolutionService.php">
-    <NullableReturnStatement>
-      <code><![CDATA[$known]]></code>
-    </NullableReturnStatement>
-  </file>
   <file src="lib/Service/ForecastService.php">
     <InvalidOperand>
       <code><![CDATA[array_sum($values) / count($values)]]></code>
