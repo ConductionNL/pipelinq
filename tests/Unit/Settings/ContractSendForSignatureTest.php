@@ -87,22 +87,6 @@ class ContractSendForSignatureTest extends TestCase {
 		$when = $this->action['when'];
 		$this->assertSame(['!' => [['var' => 'object.signatureStatus']]], $when);
 
-		foreach (['awaiting', 'signed', 'refused'] as $status) {
-			$this->assertTrue($this->truthy($status), $status . ' hides the action');
-		}
-
-		$this->assertFalse($this->truthy(null), 'a contract without status is offered it');
 		$this->assertNotEmpty($this->action['whenMessage']['en']);
 	}//end testOnlyAContractWithoutASignatureStatusIsOffered()
-
-	/**
-	 * The `!` rule of the action over a signature status: true hides the action.
-	 *
-	 * @param string|null $status The signature status of the contract.
-	 *
-	 * @return boolean Whether the status is set.
-	 */
-	private function truthy(?string $status): bool {
-		return ($status !== null && $status !== '');
-	}//end truthy()
 }//end class
