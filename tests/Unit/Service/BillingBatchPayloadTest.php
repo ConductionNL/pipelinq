@@ -91,8 +91,14 @@ class BillingBatchPayloadTest extends TestCase {
 		self::assertSame(expected: ['start' => '2026-12-01', 'end' => '2026-12-31'], actual: $body['period']);
 		self::assertSame(expected: [], actual: $body['expenses']);
 		self::assertSame(expected: [
-				['externalId' => 'e-1', 'date' => '2026-12-03', 'minutes' => 90, 'description' => 'Workshop', 'hourlyRate' => null, 'rateRef' => null, 'projectRef' => 'p-1'],
-				['externalId' => 'e-2', 'date' => '2026-12-04', 'minutes' => 15, 'description' => 'Call', 'hourlyRate' => null, 'rateRef' => null, 'projectRef' => null],
+				[
+					'externalId' => 'e-1', 'date' => '2026-12-03', 'minutes' => 90, 'description' => 'Workshop',
+					'hourlyRate' => null, 'rateRef' => null, 'projectRef' => 'p-1',
+				],
+				[
+					'externalId' => 'e-2', 'date' => '2026-12-04', 'minutes' => 15, 'description' => 'Call',
+					'hourlyRate' => null, 'rateRef' => null, 'projectRef' => null,
+				],
 			], actual: $body['entries']);
 	}//end testTheBodyCarriesThePeriodAndTheEntries()
 }//end class
