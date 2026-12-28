@@ -45,17 +45,17 @@ never logged.
 
 | Provider | Extra fields needed in `paymentProvider.config` |
 |----------|-------------------------------------------------|
-| CCV      | `terminalId` — physical PIN-terminal id (e.g. `kassa-01`); `merchantId` for webhook signature |
-| Adyen    | `merchantAccount` — Adyen merchant account name |
+| CCV      | `terminalId`: physical PIN-terminal id (e.g. `kassa-01`); `merchantId` for webhook signature |
+| Adyen    | `merchantAccount`: Adyen merchant account name |
 
 ### Where to find your credentials
 
-- **Mollie** — Dashboard → Developers → API keys (`live_…` or `test_…`).
+- **Mollie**: Dashboard → Developers → API keys (`live_…` or `test_…`).
   Webhook secret comes from the per-profile webhook settings.
-- **CCV** — Onboarding email lists the API key + the per-terminal `terminalId`.
-- **Adyen** — Customer Area → Developers → API Credentials. Webhook HMAC
+- **CCV**: Onboarding email lists the API key + the per-terminal `terminalId`.
+- **Adyen**: Customer Area → Developers → API Credentials. Webhook HMAC
   secret is set per Standard webhook in Customer Area.
-- **Stripe** — Dashboard → Developers → API keys (`sk_…`). The webhook
+- **Stripe**: Dashboard → Developers → API keys (`sk_…`). The webhook
   signing secret is shown when you create a webhook endpoint.
 
 ## Configuring webhooks
@@ -72,7 +72,7 @@ For example, Mollie's webhook URL is:
 https://nc.example.com/index.php/apps/pipelinq/api/pos-payment-webhook/mollie
 ```
 
-The endpoint is `PublicPage + NoCSRFRequired` — payment providers cannot
+The endpoint is `PublicPage + NoCSRFRequired`, because payment providers cannot
 present a Nextcloud session cookie, so authenticity is enforced via the
 provider-specific HMAC signature. The signature algorithm is provider-
 specific (HMAC-SHA256 for Mollie / Adyen / Stripe; HMAC-SHA512 for CCV).
@@ -96,7 +96,7 @@ transaction state.
    validates the signature, calls `parseWebhook()` to extract the
    normalised status, and persists the update through
    `PosPaymentService::handleSettlement()`. Idempotency is keyed on
-   `paymentWebhookEventId` — a duplicate webhook never re-mutates the
+   `paymentWebhookEventId`: a duplicate webhook never re-mutates the
    transaction.
 
 ### Refunds
@@ -166,7 +166,7 @@ timestamp.
 
 ## Security model
 
-- Credentials encrypted at rest via `ICrypto` — never logged, never
+- Credentials encrypted at rest via `ICrypto`, never logged, never
   returned in API responses.
 - Webhook endpoint is `#[PublicPage] + #[NoCSRFRequired]` with HMAC
   signatures as the sole authenticity boundary (per ADR-005).

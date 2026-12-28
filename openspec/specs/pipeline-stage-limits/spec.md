@@ -21,6 +21,7 @@ SHALL mark a stage that is full.
 - THEN the board's Proposal column header shows the number of deals in it out of 8
 
 #### Scenario: A stage above its limit stays marked full
+@e2e exclude covered by StageLimitGuardTest::testAStageAboveItsLimitStaysFull (phpunit): a stage holding 11 against a limit of 8 still refuses a move in, with 'Stage Proposal is full (11 of 8)'; the refusal changes nothing already in the stage, and the board puts the card back as in tests/vitest/pipelineBoardDrop.spec.js 'shows the server refusal of a full stage and puts the card back' (vitest).
 
 - GIVEN Voorstel holds four leads and an administrator lowers its limit to 3
 - WHEN a user drags Bouwbedrijf Van Dijk into Voorstel

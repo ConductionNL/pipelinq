@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\InjectedObjectService
  * @uses   \OCA\Pipelinq\Service\PosContactSearch
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class PosCustomerLinkServiceCoverageTest extends TestCase {
 

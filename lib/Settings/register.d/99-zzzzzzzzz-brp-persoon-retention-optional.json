@@ -1,0 +1,22 @@
+{
+	"$comment": "brpPersoon.retentionTo is no longer required: a reopened request clears it on its persons (BrpRequestClosureRetention::clear) so BrpRetentionJob, which never deletes a person without a retention date, keeps them while the request is open. The next close sets a fresh date. brpPersoon 1.1.0 -> 1.2.0.",
+	"components": {
+		"schemas": {
+			"brpPersoon": {
+				"slug": "brpPersoon",
+				"version": "1.2.0",
+				"required": [
+					"bsnHash",
+					"givenNames",
+					"surname",
+					"dateOfBirth",
+					"gender",
+					"residence",
+					"indicationSecret",
+					"fetchedOn",
+					"sourceSystem"
+				]
+			}
+		}
+	}
+}
