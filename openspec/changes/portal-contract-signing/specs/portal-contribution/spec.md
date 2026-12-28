@@ -18,6 +18,13 @@ reason and the moment.
 - **WHEN** portaliq forwards `signContract` for client c1 with the confirmation ticked and the name Jan de Vries
 - **THEN** the contract's `signatureStatus` is `signed`, it records the name and the moment, and Jan de Vries reads as signed
 
+#### Scenario: A non-administrator's assertion is refused by the receiver
+@e2e exclude Receiver contract; pinned by PortalContractControllerTest
+
+- **GIVEN** a valid portal assertion for a contact of the organisation whose `clientRole` claim is not `administrator`, or is absent
+- **WHEN** it reaches the sign or refuse receiver
+- **THEN** pipelinq answers 403 and records nothing
+
 #### Scenario: Signing needs the confirmation and a name
 @e2e exclude Receiver contract; pinned by PortalContractSignatureTest and PortalContractControllerTest
 

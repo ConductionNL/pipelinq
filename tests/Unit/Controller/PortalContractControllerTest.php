@@ -77,7 +77,7 @@ class PortalContractControllerTest extends TestCase {
 	}
 
 	private function client(): void {
-		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1']);
+		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'administrator']);
 	}
 
 	private function waiting(string $clientRef = 'c1'): void {
@@ -90,6 +90,21 @@ class PortalContractControllerTest extends TestCase {
 		$this->contracts->expects($this->never())->method('find');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->sign()->getStatus());
+	}
+
+	public function testAValidAssertionWithoutTheAdministratorRoleIsForbiddenAndNothingIsRecorded(): void {
+		foreach ([['audience' => 'client', 'clientId' => 'c1'], ['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'member']] as $claims) {
+			$verifier = $this->createMock(PortalAssertionVerifierInterface::class);
+			$verifier->method('verify')->willReturn($claims);
+			$this->verifier = $verifier;
+			$this->contracts = $this->createMock(MainRegisterReader::class);
+			$this->contracts->expects($this->never())->method('find');
+			$this->contracts->expects($this->never())->method('save');
+			$this->params = ['contract' => 'k1', 'confirmed' => 'true', 'signedName' => 'Jan', 'refusalReason' => 'No'];
+
+			$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->sign()->getStatus());
+			$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->refuse()->getStatus());
+		}
 	}
 
 	public function testAnotherAudienceIsForbidden(): void {
