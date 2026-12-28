@@ -61,7 +61,10 @@ class ErasureAndMergeListenerRegistrar {
 
 		// A carried-out AVG erasure of a BSN erases its BRP rows, opt-outs and audit hashes
 		// (REQ-BSN-008-02). Named by class, so with OpenRegister older than the event it is never dispatched.
-		$context->registerEventListener(event: 'OCA\\OpenRegister\\Event\\DataSubjectErasedEvent', listener: 'OCA\\Pipelinq\\Listener\\BsnErasureRequestListener');
+		$context->registerEventListener(
+			event: 'OCA\\OpenRegister\\Event\\DataSubjectErasedEvent',
+			listener: 'OCA\\Pipelinq\\Listener\\BsnErasureRequestListener'
+		);
 
 		// Contact erasure keeps the opt-out in integriq (opt-out-before-send REQ-CII-005).
 		// An API delete is a soft delete, which OpenRegister reports as an update
