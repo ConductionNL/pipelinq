@@ -70,6 +70,7 @@ abstract class ServiceAccountCheck implements ISetupCheck {
 	 * @return string The category.
  * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return 'system';
 	}//end getCategory()
@@ -82,6 +83,7 @@ abstract class ServiceAccountCheck implements ISetupCheck {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SetupResult's named constructors are the only way OCP offers to build one.
  * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
+	#[\Override]
 	public function run(): SetupResult {
 		$status = $this->serviceAccount->status();
 		if ($status['usable'] === true) {

@@ -99,6 +99,7 @@ class NormalisePartyFormFields implements IRepairStep {
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy a party language into correspondenceLanguage and wrap client industry into a list (idempotent)';
 	}//end getName()
@@ -141,6 +142,7 @@ class NormalisePartyFormFields implements IRepairStep {
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		if ($register === '') {

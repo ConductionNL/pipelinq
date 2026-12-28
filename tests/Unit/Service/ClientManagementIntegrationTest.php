@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\ClientManagementIntegration;
 use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactAddressLookup;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
@@ -57,7 +58,7 @@ class ClientManagementIntegrationTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $a, string $k, string $d = '') => $d);
 		$logger = new NullLogger();
 		$client = FakeIntegriq::client($appConfig, $integriq);
-		$consent = new ConsentService($container, $appConfig, $logger, $client, new ContactAddressLookup($container, $appConfig, $logger));
+		$consent = new ConsentService($container, $appConfig, $logger, $client, new ContactAddressLookup($container, $appConfig, $logger), new RegisterResolverService($appConfig));
 		$integration = new ClientManagementIntegration($consent, $logger, $client);
 
 		$schemaMap = $this->createMock(SchemaMapService::class);

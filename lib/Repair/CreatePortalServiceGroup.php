@@ -58,6 +58,7 @@ class CreatePortalServiceGroup extends CreateServiceGroup {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Create the group the customer portal service account writes with';
 	}//end getName()
@@ -68,6 +69,7 @@ class CreatePortalServiceGroup extends CreateServiceGroup {
 	 * @return string The warning.
 	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
 	 */
+	#[\Override]
 	protected function noAccountWarning(): string {
 		return 'The customer portal has no service account yet, so it refuses every write. Pick one in the Pipelinq admin settings.';
 	}//end noAccountWarning()

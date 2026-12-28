@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ChannelProviderRepositoryInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
@@ -72,6 +73,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 	 * @param ContainerInterface $container DI container.
 	 * @param IAppConfig $appConfig App config.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -79,6 +81,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -158,6 +161,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 	 * @return array<string, mixed>|null Row or null.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[\Override]
 	public function findById(string $id): ?array {
 		return $this->lookup(id: $id, scope: []);
 	}//end findById()

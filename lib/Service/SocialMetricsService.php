@@ -113,6 +113,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[\Override]
 	public function pullAll(): array {
 		$updated = 0;
 		$failed = 0;
@@ -276,6 +277,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-posts-are-ranked-by-engagement-rate-per-network
 	 */
+	#[\Override]
 	public function ranking(string $network = '', int $limit = 50): array {
 		$followers = [];
 		foreach ($this->accounts->listAccounts()['data'] as $account) {
@@ -321,6 +323,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-social-performance-is-summed-per-network-for-a-period
 	 */
+	#[\Override]
 	public function networkTotals(int $days = 30): array {
 		$since = (new DateTimeImmutable('-' . max(1, $days) . ' days'))->getTimestamp();
 

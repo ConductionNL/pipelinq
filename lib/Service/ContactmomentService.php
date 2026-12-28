@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\Contracts\ContactmomentServiceInterface;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCA\Pipelinq\Util\RegisterOptions;
@@ -315,6 +314,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contactmoment-update-and-deletion
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
+	#[\Override]
 	public function delete(string $id, string $currentUserId): bool {
 		$objectService = $this->getObjectService();
 		$config = $this->getConfig();
@@ -353,7 +353,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 		// Fetch the object to check ownership.
 		$object = $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: $config['register'], schema: $config['schema'])
+			options: (new RegisterOptions(register: $config['register']))->findOptions(schema: $config['schema'])
 		);
 
 		if ($object === null) {

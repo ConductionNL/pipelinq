@@ -53,8 +53,7 @@ trait ClientRiskReasons {
 				$expiring[] = $this->rowId(row: $contract);
 			}
 
-			$ended = $this->date(value: ($contract['endDate'] ?? null));
-			if ($status === 'churned' && $ended !== null && $ended >= $since && $ended <= $now) {
+			if ($status === 'churned' && $this->endedWithin(contract: $contract, window: [$since, $now]) === true) {
 				$churned[] = $this->rowId(row: $contract);
 			}
 		}
@@ -64,6 +63,20 @@ trait ClientRiskReasons {
 			$this->once(signal: 'contract-churned', schema: 'contract', records: $churned)
 		);
 	}//end contractReasons()
+
+	/**
+	 * Whether a contract's end date falls between two moments, both included.
+	 *
+	 * @param array<string,mixed>                              $contract The contract.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $window   The start and the end of the window.
+	 *
+	 * @return bool False also when the contract has no readable end date.
+	 */
+	private function endedWithin(array $contract, array $window): bool {
+		[$since, $now] = $window;
+		$ended         = $this->date(value: ($contract['endDate'] ?? null));
+		return $ended !== null && $ended >= $since && $ended <= $now;
+	}//end endedWithin()
 
 	/**
 	 * Detractor answers of the last 180 days, per answer, capped.

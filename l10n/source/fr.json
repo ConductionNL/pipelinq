@@ -935,7 +935,6 @@
         "JavaScript": "JavaScript",
         "Job disabled": "Tâche désactivée",
         "Job enabled": "Tâche activée",
-        "Just now": "À l'instant",
         "Justification": "Justification",
         "Justification is required to modify SLA policies": "Une justification est requise pour modifier les politiques SLA",
         "Justification required for large commitment": "Justification requise pour un engagement important",
@@ -2190,7 +2189,6 @@
         "{linked} new links created across {scanned} messages.": "{linked} nouveaux liens créés sur {scanned} messages.",
         "{minutes}m ago": "il y a {minutes} min",
         "{value} of {quota} on track ({percent}%)": "{value} sur {quota} en bonne voie ({percent} %)",
-        "Add a note…": "Ajouter une note…",
         "Creating…": "Création…",
         "Enter channel name…": "Saisissez le nom du canal…",
         "Enter name…": "Saisissez le nom…",
@@ -2728,7 +2726,8 @@
         "Note": "Remarque",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "La date à laquelle cette organisation est devenue cliente. Un portail client l'affiche comme \"klant sinds 2024\".",
         "Client since": "Client depuis",
-        "New customer ticket": "Nouveau ticket client"
+        "New customer ticket": "Nouveau ticket client",
+        "VOG screening: Wet justitiële gegevens art. 9": "Contrôle VOG : Wet justitiële gegevens art. 9"
     },
     "plurals": null
 }

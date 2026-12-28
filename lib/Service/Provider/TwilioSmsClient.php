@@ -65,6 +65,7 @@ class TwilioSmsClient extends LeafSmsClient {
 	 * @return bool True when authentic.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[\Override]
 	public function verifySignature(string $rawBody, string $signature): bool {
 		if ($this->webhookSecret === '' || $signature === '') {
 			return false;
@@ -84,6 +85,7 @@ class TwilioSmsClient extends LeafSmsClient {
 	 *
 	 * @return array<string, string>
 	 */
+	#[\Override]
 	protected function sendHeaders(): array {
 		return ['Content-Type' => 'application/x-www-form-urlencoded'];
 	}//end sendHeaders()
@@ -96,6 +98,7 @@ class TwilioSmsClient extends LeafSmsClient {
 	 *
 	 * @return array<string, mixed>
 	 */
+	#[\Override]
 	protected function payloadFor(string $toNumber, string $body): array {
 		return [
 			'From' => $this->fromNumber,
@@ -110,6 +113,7 @@ class TwilioSmsClient extends LeafSmsClient {
 	 * @return string `twilio`.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
+	#[\Override]
 	public function getVendor(): string {
 		return 'twilio';
 	}//end getVendor()

@@ -95,6 +95,7 @@ class PortalMfaService implements PortalMfaServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function generateSecret(): string {
 		$raw = $this->secureRandom->generate(20, ISecureRandom::CHAR_ALPHANUMERIC);
 		$secret = '';
@@ -129,6 +130,7 @@ class PortalMfaService implements PortalMfaServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function provisioningUri(string $secret, string $accountLabel, string $issuer): string {
 		$label = rawurlencode($issuer) . ':' . rawurlencode($accountLabel);
 		return sprintf(
@@ -152,6 +154,7 @@ class PortalMfaService implements PortalMfaServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function encryptSecret(string $secret): string {
 		return $this->crypto->encrypt($secret);
 	}//end encryptSecret()
@@ -171,6 +174,7 @@ class PortalMfaService implements PortalMfaServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function verifyCode(?string $encryptedSecret, ?string $code): bool {
 		if ($encryptedSecret === null || $encryptedSecret === '' || $code === null) {
 			return false;

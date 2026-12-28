@@ -106,6 +106,7 @@ class FormDestinationBackfill implements FormDestinationBackfillInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
+	#[\Override]
 	public function run(): array {
 		$result = ['status' => 'done', 'named' => 0, 'skipped' => 0, 'failed' => 0];
 		try {

@@ -108,6 +108,7 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)          BsnValidationService::mask is a pure stateless helper.
 	 */
+	#[\Override]
 	public function lookupPersoon(
 		#[SensitiveParameter]
 		string $bsn,

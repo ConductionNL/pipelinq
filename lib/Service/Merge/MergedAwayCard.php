@@ -82,6 +82,7 @@ class MergedAwayCard implements MergedAwayCardInterface {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/tasks.md#2.3
 	 */
+	#[\Override]
 	public function mark(string $contactsUid, string $intoUuid, string $intoName): bool {
 		$line = self::MARKER.$intoUuid.'] '.$this->l10n->t('Merged into %s', [$intoName]);
 		return $this->rewriteNote(
@@ -99,6 +100,7 @@ class MergedAwayCard implements MergedAwayCardInterface {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/tasks.md#2.3
 	 */
+	#[\Override]
 	public function unmark(string $contactsUid): bool {
 		return $this->rewriteNote(
 			contactsUid: $contactsUid,
