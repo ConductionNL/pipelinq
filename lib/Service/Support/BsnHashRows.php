@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Service\BsnValidationService;
 use Override;
+use RuntimeException;
 use SensitiveParameter;
 
 /**
@@ -94,6 +95,8 @@ trait BsnHashRows {
 	 *
 	 * @return int 1 when the row was deleted, 0 when it has no uuid.
 	 *
+	 * @throws RuntimeException When the object service reports the delete as refused.
+	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
 	private function deleteRow(array $row, array $target): int {
@@ -102,9 +105,13 @@ trait BsnHashRows {
 			return 0;
 		}
 
-		$this->getObjectService()->deleteObject(
+		$deleted = $this->getObjectService()->deleteObject(
 			new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $target[0], schema: $target[1]))
 		);
+		if ($deleted === false) {
+			// A refused delete must stop the erasure, or the audit trail is pseudonymised while the row stays.
+			throw new RuntimeException('A stored BSN row could not be deleted.');
+		}
 
 		return 1;
 	}//end deleteRow()
