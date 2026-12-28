@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WalkInQueueService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -71,7 +72,7 @@ class WalkInQueueServiceTest extends TestCase {
 			availabilityService: $availability,
 			logger: $logger,
 			objectService: $objectService,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		return [$service, $objectService, $availability];
 	}//end buildService()

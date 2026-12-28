@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ContractFiguresService;
 use OCA\Pipelinq\Service\RecurringRevenueService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,6 +49,7 @@ class ContractFiguresServiceTest extends TestCase {
 				appConfig: $this->createMock(IAppConfig::class),
 				container: $this->createMock(ContainerInterface::class),
 				logger: $this->createMock(LoggerInterface::class),
+				registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 			),
 		);
 	}//end setUp()

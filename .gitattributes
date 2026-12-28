@@ -1,0 +1,6 @@
+# Binary files are never diffed as text: gate tooling reads git diff output as UTF-8,
+# and a pdf without NUL bytes is otherwise taken for text (pipelinq#5833).
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
