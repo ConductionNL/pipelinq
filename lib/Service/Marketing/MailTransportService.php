@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ArticleService;
@@ -551,7 +550,9 @@ class MailTransportService {
 		}
 
 		try {
-			$rows = $objectService->findAll(config: $this->defaultRowsQuery());
+			$rows = $objectService->findAll(
+				config: $this->rows->defaultQuery(register: $this->getRegisterSlug(), schema: $this->getMailTransportSchemaSlug())
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning('MailTransportService.loadDefaultTransport: findAll failed', ['exception' => $e->getMessage()]);
 			return [];
@@ -559,22 +560,6 @@ class MailTransportService {
 
 		return ($rows ?? []);
 	}//end findDefaultRows()
-
-	/**
-	 * The findAll config that selects the one transport flagged as default.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function defaultRowsQuery(): array {
-		return [
-			'filters' => [
-				'register' => $this->getRegisterSlug(),
-				'schema' => $this->getMailTransportSchemaSlug(),
-				'default' => true,
-			],
-			'limit' => 1,
-		];
-	}//end defaultRowsQuery()
 
 	/**
 	 * Load one `mailTransport` by id.
@@ -610,24 +595,15 @@ class MailTransportService {
 		}
 
 		try {
-			return $objectService->find(id: $id, options: $this->transportFindOptions());
+			return $objectService->find(
+				id: $id,
+				options: $this->rows->findOptions(register: $this->getRegisterSlug(), schema: $this->getMailTransportSchemaSlug())
+			);
 		} catch (Throwable $e) {
 			$this->logger->info('MailTransportService.loadOne: not found', ['id' => $id, 'exception' => $e->getMessage()]);
 			return null;
 		}
 	}//end findTransport()
-
-	/**
-	 * The find options that scope a lookup to the mailTransport schema.
-	 *
-	 * @return ObjectFindOptions
-	 */
-	private function transportFindOptions(): ObjectFindOptions {
-		return new ObjectFindOptions(
-			register: $this->getRegisterSlug(),
-			schema: $this->getMailTransportSchemaSlug()
-		);
-	}//end transportFindOptions()
 
 	/**
 	 * Roll `sentToday` to 0 when `dailyLimitResetAt` falls on an earlier
