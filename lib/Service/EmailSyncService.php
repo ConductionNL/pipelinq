@@ -26,7 +26,6 @@ namespace OCA\Pipelinq\Service;
 use DateTime;
 use OCA\Pipelinq\Kernel\Contracts\EmailSyncServiceInterface;
 use OCP\IConfig;
-use Psr\Log\LoggerInterface;
 
 /**
  * Service for email synchronization with CRM entities.
@@ -41,11 +40,9 @@ class EmailSyncService implements EmailSyncServiceInterface {
 	 * Constructor.
 	 *
 	 * @param IConfig $config The user config.
-	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		private IConfig $config,
-		private LoggerInterface $logger,
 	) {
 	}//end __construct()
 

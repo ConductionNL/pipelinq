@@ -67,11 +67,6 @@ parameters:
 			count: 2
 			path: lib/Controller/PosBookkeepingConfigController.php
 
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\EmailSyncService\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/EmailSyncService.php
-
 		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
 		# (same documented stub mistype as the other settings controllers above).
 
