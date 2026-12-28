@@ -48,6 +48,19 @@ final class PortalRequestTypes {
 	];
 
 	/**
+	 * Per type its card in the form, as board PtTicketNew draws it: a label
+	 * that says what the client does and a line under it.
+	 *
+	 * @var array<string, array{label: string, description: string}>
+	 */
+	public const TYPE_CARDS = [
+		'bug' => ['label' => 'Bug melden', 'description' => 'Iets werkt anders dan het hoort.'],
+		'storing' => ['label' => 'Storing melden', 'description' => 'Iets werkt niet of is niet bereikbaar.'],
+		'vraag' => ['label' => 'Vraag stellen', 'description' => 'Over gebruik, je contract of een factuur.'],
+		'aanvraag' => ['label' => 'App of omgeving aanvragen', 'description' => 'Een app erbij, een omgeving of meer ruimte.'],
+	];
+
+	/**
 	 * Per type, the ticket fields that apply besides title and description.
 	 *
 	 * @var array<string, array<int, string>>
@@ -261,6 +274,42 @@ final class PortalRequestTypes {
 	}//end fieldConfigs()
 
 	/**
+	 * The description field of a client request: required, full width, with
+	 * its label per type (descriptionLabels).
+	 *
+	 * @return array<string, mixed> The field config.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-first-step-of-a-client-request-asks-in-the-words-of-board-ptticketnew
+	 */
+	public static function descriptionConfig(): array {
+		return [
+			'label' => 'Omschrijving',
+			'labelWhen' => self::descriptionLabels(),
+			'required' => true,
+			'size' => 'full',
+			'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
+		];
+	}//end descriptionConfig()
+
+	/**
+	 * The description's label per type, as board PtTicketNew asks it: what
+	 * went wrong for a bug or an outage. Portaliq shows the first label whose
+	 * condition the chosen type meets (`labelWhen`), else "Omschrijving".
+	 *
+	 * @return array<int, array{when: array<string, mixed>, label: string}> The labels.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-first-step-of-a-client-request-asks-in-the-words-of-board-ptticketnew
+	 */
+	public static function descriptionLabels(): array {
+		return [
+			[
+				'when' => ['field' => 'requestType', 'op' => 'in', 'value' => self::typesAsking(field: 'impactScope')],
+				'label' => 'Wat ging er mis?',
+			],
+		];
+	}//end descriptionLabels()
+
+	/**
 	 * Give each field its widget (WIDGETS), and each field that only some
 	 * types ask for a `visibleWhen` on those types.
 	 *
@@ -320,13 +369,29 @@ final class PortalRequestTypes {
 		);
 
 		return [
-			'requestType' => self::provider(labels: self::TYPES),
+			'requestType' => self::typeCards(),
 			'affectedApp' => self::provider(labels: $apps + self::ESCAPES),
 			'topic' => self::provider(labels: self::TOPICS + self::ESCAPES),
 			'appToInstall' => self::provider(labels: $apps + self::ESCAPES),
 			'impactScope' => self::provider(labels: self::IMPACT_SCOPES),
 		];
 	}//end optionsProviders()
+
+	/**
+	 * The request types as a static provider of cards with their line.
+	 *
+	 * @return array{type: string, options: array<int, array{value: string, label: string, description: string}>} The provider.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-first-step-of-a-client-request-asks-in-the-words-of-board-ptticketnew
+	 */
+	private static function typeCards(): array {
+		$options = [];
+		foreach (self::TYPE_CARDS as $value => $card) {
+			$options[] = ['value' => $value, 'label' => $card['label'], 'description' => $card['description']];
+		}
+
+		return ['type' => 'static', 'options' => $options];
+	}//end typeCards()
 
 	/**
 	 * One static provider over a key => label map.
