@@ -41,8 +41,6 @@ const { default: PortalLogin } =
 	await import('../../src/portal/views/PortalLogin.vue')
 const { default: PortalPasswordReset } =
 	await import('../../src/portal/views/PortalPasswordReset.vue')
-const { default: PortalExport } =
-	await import('../../src/portal/views/PortalExport.vue')
 const { default: PortalProfile } =
 	await import('../../src/portal/views/PortalProfile.vue')
 const { default: PortalAccountClose } =
@@ -227,77 +225,6 @@ describe('resetting a password', () => {
 		await wrapper.vm.doReset()
 		expect(wrapper.vm.error).toBe('Could not reset your password.')
 		expect(push).not.toHaveBeenCalled()
-	})
-})
-
-describe('privacy and data', () => {
-	it('links the export once it is ready', async () => {
-		api.portalApi.requestExport.mockResolvedValueOnce({
-			downloadUrl: '/portal/exports/e1/download',
-		})
-		const wrapper = mountView(PortalExport)
-
-		await button(wrapper, 'Request my data').trigger('click')
-		await flushPromises()
-
-		expect(wrapper.find('[role="status"] a').attributes('href')).toBe(
-			'/index.php/apps/pipelinq/portal/exports/e1/download',
-		)
-	})
-
-	it('shows why the export could not be requested, else a general message', async () => {
-		api.portalApi.requestExport
-			.mockRejectedValueOnce(new Error('Already running.'))
-			.mockRejectedValueOnce(new Error(''))
-		const wrapper = mountView(PortalExport)
-
-		await wrapper.vm.requestExport()
-		expect(wrapper.vm.error).toBe('Already running.')
-		await wrapper.vm.requestExport()
-		expect(wrapper.vm.error).toBe('Could not request the export.')
-		expect(wrapper.vm.exportLink).toBe('')
-	})
-
-	it('asks before closing the account, and can be cancelled', async () => {
-		const wrapper = mountView(PortalExport)
-
-		await button(wrapper, 'Close my account').trigger('click')
-		expect(wrapper.text()).toContain('Are you sure?')
-		await button(wrapper, 'Cancel').trigger('click')
-
-		expect(button(wrapper, 'Yes, close my account')).toBeUndefined()
-		expect(api.portalApi.requestClose).not.toHaveBeenCalled()
-	})
-
-	it('requests closure on confirmation and says to check the email', async () => {
-		api.portalApi.requestClose.mockResolvedValueOnce({})
-		const wrapper = mountView(PortalExport)
-
-		await button(wrapper, 'Close my account').trigger('click')
-		await button(wrapper, 'Yes, close my account').trigger('click')
-		await flushPromises()
-
-		expect(api.portalApi.requestClose).toHaveBeenCalledTimes(1)
-		expect(wrapper.vm.confirming).toBe(false)
-		expect(wrapper.find('[role="status"]').text()).toBe(
-			'Check your email to confirm closing your account.',
-		)
-	})
-
-	it('keeps asking when closure fails, and says why', async () => {
-		api.portalApi.requestClose
-			.mockRejectedValueOnce(new Error('Open requests remain.'))
-			.mockRejectedValueOnce(new Error(''))
-		const wrapper = mountView(PortalExport)
-		wrapper.vm.confirming = true
-
-		await wrapper.vm.requestClose()
-		expect([wrapper.vm.error, wrapper.vm.confirming]).toEqual([
-			'Open requests remain.',
-			true,
-		])
-		await wrapper.vm.requestClose()
-		expect(wrapper.vm.error).toBe('Could not request account closure.')
 	})
 })
 

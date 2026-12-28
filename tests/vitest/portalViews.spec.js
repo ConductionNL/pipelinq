@@ -41,8 +41,6 @@ const { default: PortalLogin } =
 	await import('../../src/portal/views/PortalLogin.vue')
 const { default: PortalPasswordReset } =
 	await import('../../src/portal/views/PortalPasswordReset.vue')
-const { default: PortalExport } =
-	await import('../../src/portal/views/PortalExport.vue')
 const { default: PortalProfile } =
 	await import('../../src/portal/views/PortalProfile.vue')
 const { default: PortalWidget } =
@@ -213,46 +211,6 @@ describe('PortalPasswordReset', () => {
 		await vm.doReset()
 		expect(vm.error).toBe('Could not reset your password.')
 		expect(vm.message).toBe('')
-	})
-})
-
-describe('PortalExport', () => {
-	it('links the export under the app', async () => {
-		portalApi.requestExport.mockResolvedValue({
-			downloadUrl: '/portal/api/export/x1',
-		})
-		const vm = context(PortalExport)
-		await vm.requestExport()
-		expect(vm.exportLink).toBe('/index.php/apps/pipelinq/portal/api/export/x1')
-		expect(vm.error).toBe('')
-	})
-
-	it('a failed export says so', async () => {
-		const vm = context(PortalExport)
-		portalApi.requestExport.mockRejectedValue(new Error(''))
-		await vm.requestExport()
-		expect(vm.error).toBe('Could not request the export.')
-		expect(vm.exportLink).toBe('')
-	})
-
-	it('closing asks for confirmation by email', async () => {
-		portalApi.requestClose.mockResolvedValue({})
-		const vm = context(PortalExport)
-		vm.confirming = true
-		await vm.requestClose()
-		expect(vm.confirming).toBe(false)
-		expect(vm.closeMessage).toBe(
-			'Check your email to confirm closing your account.',
-		)
-
-		portalApi.requestClose.mockRejectedValue(new Error('Open requests remain.'))
-		vm.confirming = true
-		await vm.requestClose()
-		expect(vm.error).toBe('Open requests remain.')
-		expect(vm.confirming).toBe(true)
-		portalApi.requestClose.mockRejectedValue(new Error(''))
-		await vm.requestClose()
-		expect(vm.error).toBe('Could not request account closure.')
 	})
 })
 

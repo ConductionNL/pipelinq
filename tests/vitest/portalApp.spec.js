@@ -96,7 +96,6 @@ describe('portal shell', () => {
 				'/dashboard',
 				'/requests',
 				'/profile',
-				'/export',
 			])
 		}
 	})
