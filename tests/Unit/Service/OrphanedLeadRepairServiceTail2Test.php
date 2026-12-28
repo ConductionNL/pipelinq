@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\SystemServiceAccount
  * @uses   \OCA\Pipelinq\Service\OrphanedLeadPlacer
  * @uses   \OCA\Pipelinq\Service\LeadStagePlacer
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class OrphanedLeadRepairServiceTail2Test extends TestCase {
 

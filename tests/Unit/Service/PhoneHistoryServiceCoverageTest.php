@@ -22,6 +22,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\PhoneHistoryService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketPhoneNumber;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -42,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\PayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.4
  */
@@ -78,7 +80,7 @@ class PhoneHistoryServiceCoverageTest extends TestCase {
 		);
 
 		$logger  ??= $this->createMock(LoggerInterface::class);
-		$tickets    = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets    = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$normaliser = new PhoneNormaliser($appConfig, $logger);
 
 		return new PhoneHistoryService($tickets, $normaliser, new TicketPhoneNumber($normaliser), $logger);
@@ -214,7 +216,7 @@ class PhoneHistoryServiceCoverageTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->exactly(2))->method('findAll')->willThrowException(new RuntimeException('register offline'));
 
-		$tickets    = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets    = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$normaliser = new PhoneNormaliser($appConfig, $logger);
 		$service    = new PhoneHistoryService($tickets, $normaliser, new TicketPhoneNumber($normaliser), $logger);
 

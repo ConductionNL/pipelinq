@@ -284,14 +284,32 @@ export default {
 
 			// W4: Count affected leads/requests before showing dialog
 			this.deleteAffectedCount = 0
-			try {
-				const count = await this.countAffectedItems(pipeline.id)
-				this.deleteAffectedCount = count
-			} catch {
-				// Non-blocking — show dialog even if count fails
+			if (await this.refuseWhenItemsRemain(pipeline.id)) {
+				return
 			}
 
 			this.deletingPipeline = pipeline
+		},
+
+		/**
+		 * Refuse the delete with a toast when the pipeline still holds leads or requests.
+		 *
+		 * @param {string} pipelineId The pipeline the user asked to delete.
+		 * @return {Promise<boolean>} True when the delete was refused.
+		 * @spec openspec/specs/admin-settings/spec.md#scenario-deleting-a-pipeline-that-holds-items-is-refused
+		 */
+		async refuseWhenItemsRemain(pipelineId) {
+			const count = await this.countAffectedItems(pipelineId).catch(() => 0)
+			this.deleteAffectedCount = count
+			if (count > 0) {
+				showError(
+					t(
+						'pipelinq',
+						'Move the leads and requests to another pipeline first, then you can delete this one.',
+					),
+				)
+			}
+			return count > 0
 		},
 
 		/**

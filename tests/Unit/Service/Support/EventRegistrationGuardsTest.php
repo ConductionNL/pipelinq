@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * The closed and duplicate refusals, the capacity check and the saved outcome.
  *
  * @covers \OCA\Pipelinq\Service\Support\EventRegistrationGuards
+ * @uses   \OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome
  */
 class EventRegistrationGuardsTest extends TestCase {
 

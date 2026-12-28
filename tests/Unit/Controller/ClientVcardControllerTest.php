@@ -1,21 +1,21 @@
 <?php
 
 /**
- * Behavioural tests for ClientVcardController.
+ * Tests for ClientVcardController.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Test
- * @package  OCA\Pipelinq\Tests\Unit\Service\\Cti\\Adapter
+ * @package  OCA\Pipelinq\Tests\Unit\Controller
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @link https://conduction.nl
  *
- * @version GIT: <git_id>
- *
- * @link https://pipelinq.nl
+ * @spec openspec/specs/client-management/spec.md#requirement-client-export
  */
 
 declare(strict_types=1);
@@ -29,80 +29,117 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A client is exported as a vCard download named after the client; an unreadable client is a 404.
- *
- * @covers \OCA\Pipelinq\Controller\ClientVcardController
+ * A client downloads as a vCard named after it; one the caller may not read is not found.
  */
 class ClientVcardControllerTest extends TestCase {
 
 	/**
-	 * Build the controller around a reader returning the given client.
+	 * The reader the controller asks for the client.
 	 *
-	 * @param array<string,mixed>|null $client The client the reader returns.
-	 *
-	 * @return ClientVcardController The controller.
+	 * @var CallerObjectReaderInterface&MockObject
 	 */
-	private function controller(?array $client): ClientVcardController {
-		$reader = $this->createMock(CallerObjectReaderInterface::class);
-		$reader->method('read')->willReturn($client);
-		$builder = $this->createMock(ClientVcardBuilder::class);
-		$builder->method('build')->willReturn('BEGIN:VCARD');
-
-		return new ClientVcardController($this->createMock(IRequest::class), $reader, $builder);
-	}//end controller()
+	private CallerObjectReaderInterface&MockObject $reader;
 
 	/**
-	 * The response's raw headers (getHeaders needs a running server).
+	 * The vCard writer.
+	 *
+	 * @var ClientVcardBuilder&MockObject
+	 */
+	private ClientVcardBuilder&MockObject $builder;
+
+	/**
+	 * The controller under test.
+	 *
+	 * @var ClientVcardController
+	 */
+	private ClientVcardController $controller;
+
+	/**
+	 * Build the controller over mocked collaborators.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$this->builder = $this->createMock(originalClassName: ClientVcardBuilder::class);
+		$this->controller = new ClientVcardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			reader: $this->reader,
+			builder: $this->builder
+		);
+	}//end setUp()
+
+	/**
+	 * A response's own headers; getHeaders() would also reach for the server container.
 	 *
 	 * @param DataDownloadResponse $response The response.
 	 *
-	 * @return array<string,string> The headers.
+	 * @return array<string, string> The headers.
 	 */
-	private function headers(DataDownloadResponse $response): array {
-		$property = new \ReflectionProperty(\OCP\AppFramework\Http\Response::class, 'headers');
-
-		return $property->getValue($response);
+	private static function headers(DataDownloadResponse $response): array {
+		return (new \ReflectionProperty(class: \OCP\AppFramework\Http\Response::class, property: 'headers'))->getValue(object: $response);
 	}//end headers()
 
 	/**
-	 * A missing client gives a 404 JSON response.
+	 * A client the caller may not read, or that does not exist, is a 404 and no vCard is built.
 	 *
 	 * @return void
 	 */
-	public function testMissingClientIsNotFound(): void {
-		$response = $this->controller(null)->export('x');
+	public function testAnUnreadableClientIsNotFound(): void {
+		$this->reader->expects($this->once())->method('read')->with('c-1', 'client_schema')->willReturn(null);
+		$this->builder->expects($this->never())->method('build');
 
-		$this->assertInstanceOf(JSONResponse::class, $response);
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertSame(['message' => 'Client not found'], $response->getData());
-	}//end testMissingClientIsNotFound()
+		$response = $this->controller->export(id: 'c-1');
+
+		self::assertInstanceOf(expected: JSONResponse::class, actual: $response);
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		self::assertSame(expected: ['message' => 'Client not found'], actual: $response->getData());
+	}//end testAnUnreadableClientIsNotFound()
 
 	/**
-	 * The download carries the built vCard and a file name made safe from the client name.
+	 * The download is the builder's vCard, named after the client with unsafe characters made into dashes.
 	 *
 	 * @return void
 	 */
-	public function testExportNamesFileAfterSanitisedClientName(): void {
-		$response = $this->controller(['name' => 'Acme / Caf B.V.'])->export('c1');
+	public function testTheVcardIsNamedAfterTheClient(): void {
+		$client = ['name' => 'Gemeente De Bilt / Zorg'];
+		$this->reader->method('read')->willReturn($client);
+		$this->builder->expects($this->once())->method('build')->with($client)->willReturn("BEGIN:VCARD\r\nEND:VCARD\r\n");
 
-		$this->assertInstanceOf(DataDownloadResponse::class, $response);
-		$this->assertSame('BEGIN:VCARD', $response->render());
-		$this->assertStringContainsString('Acme-Caf-B.V..vcf', $this->headers($response)['Content-Disposition']);
-		$this->assertStringStartsWith('text/vcard', $this->headers($response)['Content-Type']);
-	}//end testExportNamesFileAfterSanitisedClientName()
+		$response = $this->controller->export(id: 'c-2');
+
+		self::assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
+		self::assertSame(
+			expected: 'attachment; filename=Gemeente-De-Bilt-Zorg.vcf',
+			actual: self::headers(response: $response)['Content-Disposition']
+		);
+		self::assertStringStartsWith(prefix: 'text/vcard; charset=utf-8', string: self::headers(response: $response)['Content-Type']);
+		self::assertSame(expected: "BEGIN:VCARD\r\nEND:VCARD\r\n", actual: $response->render());
+	}//end testTheVcardIsNamedAfterTheClient()
 
 	/**
-	 * A client with no usable name falls back to the file name client.vcf.
+	 * A client without a usable name downloads as client.vcf.
 	 *
 	 * @return void
 	 */
-	public function testNamelessClientFallsBackToClient(): void {
-		foreach ([[], ['name' => '///']] as $client) {
-			$response = $this->controller($client)->export('c1');
-			$this->assertSame('attachment; filename=client.vcf', $this->headers($response)['Content-Disposition']);
+	public function testANamelessClientDownloadsAsClient(): void {
+		foreach ([[], ['name' => ''], ['name' => ' / ']] as $client) {
+			$controller = new ClientVcardController(
+				request: $this->createMock(originalClassName: IRequest::class),
+				reader: $this->createConfiguredMock(originalClassName: CallerObjectReaderInterface::class, configuration: ['read' => $client]),
+				builder: $this->createConfiguredMock(originalClassName: ClientVcardBuilder::class, configuration: ['build' => 'VCARD'])
+			);
+
+			$response = $controller->export(id: 'c-3');
+
+			self::assertSame(
+				expected: 'attachment; filename=client.vcf',
+				actual: self::headers(response: $response)['Content-Disposition']
+			);
 		}
-	}//end testNamelessClientFallsBackToClient()
+	}//end testANamelessClientDownloadsAsClient()
 }//end class

@@ -43,6 +43,7 @@ use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\Provider\SmsProviderClientInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SmsAdapter;
 use OCA\Pipelinq\Service\SmsProviderFactory;
 use OCA\Pipelinq\Service\TicketService;
@@ -209,6 +210,7 @@ class OutboundMessagingContractTest extends TestCase {
 			new TicketService($appConfig, $logger,
 				objectService: $this->objectService,
 				mcp: new McpAnswer(new NullLogger()),
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			$this->createMock(IGroupManager::class),
 			$logger,
@@ -237,11 +239,12 @@ class OutboundMessagingContractTest extends TestCase {
 			$appConfig,
 			$this->providerRepo,
 			$this->providerFactory,
-			new ConsentService($this->container, $appConfig, $logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($this->container, $appConfig, $logger)),
-			new BudgetService($this->container, $appConfig, $this->createMock(NotificationService::class), $logger),
+			new ConsentService($this->container, $appConfig, $logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($this->container, $appConfig, $logger), new RegisterResolverService($appConfig)),
+			new BudgetService($this->container, $appConfig, $this->createMock(NotificationService::class), $logger, new RegisterResolverService($appConfig)),
 			$this->createMock(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
+			new RegisterResolverService($appConfig),
 		);
 	}//end setUp()
 
@@ -350,6 +353,7 @@ class OutboundMessagingContractTest extends TestCase {
 			new TicketService($appConfig, $logger,
 				objectService: $this->createMock(ObjectServiceInterface::class),
 				mcp: new McpAnswer(new NullLogger()),
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 			$this->createMock(IGroupManager::class),
 			$logger,
@@ -374,11 +378,12 @@ class OutboundMessagingContractTest extends TestCase {
 			$appConfig,
 			$this->providerRepo,
 			$this->providerFactory,
-			new ConsentService($container, $appConfig, $logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, $logger)),
-			new BudgetService($container, $appConfig, $this->createMock(NotificationService::class), $logger),
+			new ConsentService($container, $appConfig, $logger, \OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, $logger), new RegisterResolverService($appConfig)),
+			new BudgetService($container, $appConfig, $this->createMock(NotificationService::class), $logger, new RegisterResolverService($appConfig)),
 			$this->createMock(NotificationService::class),
 			$logger,
 			new \OCA\Pipelinq\Service\PhoneNormaliser($appConfig, $logger),
+			new RegisterResolverService($appConfig),
 		);
 
 		$this->providerRepo->method('listActive')->willReturn([
