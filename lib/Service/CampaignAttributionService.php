@@ -234,7 +234,7 @@ class CampaignAttributionService {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-attribution-is-computed-at-report-time-in-three-models
 	 */
 	private static function evenSplit(array $ids, float $value): array {
-		$share = ($value / count($ids));
+		$share = ($value / (float)count($ids));
 		$split = [];
 		foreach ($ids as $id) {
 			$split[$id] = $share;
