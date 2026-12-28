@@ -72,4 +72,19 @@ class LeadSchemaConstraintsTest extends TestCase {
 		$this->assertSame(expected: 'string', actual: $assignee['type']);
 		$this->assertSame(expected: 'user', actual: $assignee['format']);
 	}//end testAssigneeMustBeANextcloudUser()
+
+	/**
+	 * A lead's priority is ranked by its place in the enum, lowest first, and defaults to normal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/lead-management/spec.md
+	 */
+	public function testPriorityIsRankedLowToUrgentAndDefaultsToNormal(): void {
+		$priority = $this->leadProperties()['priority'];
+
+		$this->assertSame(expected: ['low', 'normal', 'high', 'urgent'], actual: $priority['enum']);
+		$this->assertTrue(condition: $priority['x-enum-ranked']);
+		$this->assertSame(expected: 'normal', actual: $priority['default']);
+	}//end testPriorityIsRankedLowToUrgentAndDefaultsToNormal()
 }//end class

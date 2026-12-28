@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\GiftCardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -63,6 +64,7 @@ class GiftCardServiceConfigGuardTest extends TestCase {
 		return new GiftCardService($appConfig,
 			$this->createMock(LoggerInterface::class),
 			objectService: $object,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end buildService()
 
@@ -122,6 +124,7 @@ class GiftCardServiceConfigGuardTest extends TestCase {
 
 		$service = new GiftCardService($appConfig, $logger,
 			objectService: $object,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$this->assertNull($service->getCard('card-1'));

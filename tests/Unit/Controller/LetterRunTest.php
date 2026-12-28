@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for LetterRun.
+ * Unit tests for the Pipelinq LetterRun.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
@@ -12,7 +12,9 @@
  *
  * @version GIT: <git_id>
  *
- * @link https://pipelinq.nl
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/client-letters/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,47 +26,40 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\LetterRun;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 
 /**
- * What one letter request is made from.
+ * A letter run starts empty and keeps the ids it was asked for.
  */
-class LetterRunTest extends TestCase
-{
+class LetterRunTest extends TestCase {
+	/**
+	 * The asked-for ids are kept and nothing is read yet.
+	 *
+	 * @return void
+	 */
+	public function testStartsEmptyWithTheAskedForIds(): void {
+		$run = new LetterRun(clientId: 'c-1', templateId: 't-1');
 
-    /**
-     * A new run knows its client and template and holds nothing read yet.
-     *
-     * @return void
-     */
-    public function testNewRunHoldsOnlyTheRequest(): void
-    {
-        $run = new LetterRun('client-1', 'template-9');
+		$this->assertSame('c-1', $run->clientId);
+		$this->assertSame('t-1', $run->templateId);
+		$this->assertSame([], $run->records);
+		$this->assertSame([], $run->template);
+		$this->assertSame('', $run->filename);
+	}//end testStartsEmptyWithTheAskedForIds()
 
-        $this->assertSame('client-1', $run->clientId);
-        $this->assertSame('template-9', $run->templateId);
-        $this->assertSame([], $run->records);
-        $this->assertSame([], $run->template);
-        $this->assertSame('', $run->filename);
-    }//end testNewRunHoldsOnlyTheRequest()
+	/**
+	 * The ids cannot be changed, the read results can.
+	 *
+	 * @return void
+	 */
+	public function testIdsAreReadOnlyButReadResultsAreFilledIn(): void {
+		$run           = new LetterRun(clientId: 'c-1', templateId: 't-1');
+		$run->filename = 'brief';
+		$run->records  = ['client' => ['name' => 'X']];
 
-    /**
-     * The request is fixed, the read results are filled in afterwards.
-     *
-     * @return void
-     */
-    public function testRequestIsReadOnlyAndResultsAreFilled(): void
-    {
-        $this->assertTrue((new ReflectionProperty(LetterRun::class, 'clientId'))->isReadOnly());
-        $this->assertTrue((new ReflectionProperty(LetterRun::class, 'templateId'))->isReadOnly());
+		$this->assertSame('brief', $run->filename);
+		$this->assertSame('X', $run->records['client']['name']);
 
-        $run           = new LetterRun('c', 't');
-        $run->records  = ['client' => ['id' => 'c']];
-        $run->template = ['id' => 't'];
-        $run->filename = 'letter-c';
-
-        $this->assertSame(['client' => ['id' => 'c']], $run->records);
-        $this->assertSame(['id' => 't'], $run->template);
-        $this->assertSame('letter-c', $run->filename);
-    }//end testRequestIsReadOnlyAndResultsAreFilled()
+		$this->expectException(\Error::class);
+		$run->clientId = 'c-2'; // @phpstan-ignore-line
+	}//end testIdsAreReadOnlyButReadResultsAreFilledIn()
 }//end class

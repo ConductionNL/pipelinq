@@ -1,0 +1,12 @@
+{
+  "change": "ticket-new-step-one",
+  "tracking_issue": 5310,
+  "tracking_repo": "ConductionNL/portaliq",
+  "feature_branch": "feature/5310/ticket-new-step-one",
+  "tasks": [
+    { "id": 1, "title": "Step 1 asks in the words of board PtTicketNew", "status": "done" },
+    { "id": 2, "title": "The environment offers Anders and N.v.t. after the client's environments", "status": "done" },
+    { "id": 3, "title": "The ticket's environment accepts anders and nvt; the relations listener reads only an id", "status": "done" },
+    { "id": 4, "title": "Unit tests and the contribution golden file", "status": "done" }
+  ]
+}

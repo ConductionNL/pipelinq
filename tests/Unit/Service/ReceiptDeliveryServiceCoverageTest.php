@@ -30,6 +30,7 @@ use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\InvoiceSequenceService;
 use OCA\Pipelinq\Service\ReceiptDeliveryService;
 use OCA\Pipelinq\Service\ReceiptService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -61,6 +62,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\ReceiptAction
  * @uses   \OCA\Pipelinq\Service\ReceiptLayout
  * @uses   \OCA\Pipelinq\Service\Quote\QuoteDocumentData
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ReceiptDeliveryServiceCoverageTest extends TestCase {
 
@@ -245,6 +247,7 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 			l10n: $this->l10n,
 			logger: $this->logger,
 			objectService: $this->objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
