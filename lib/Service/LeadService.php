@@ -54,7 +54,6 @@ use OCA\Pipelinq\Mcp\McpRecordUpdate;
 use OCA\Pipelinq\Mcp\McpTransition;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use DateTimeImmutable;
-use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
