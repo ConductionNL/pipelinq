@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OrganisationEnrichmentServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/client-management/spec.md
  */
 class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInterface {
+	use ResolvesRegister;
 
 	/**
 	 * The most organisations one request looks up.
@@ -374,7 +376,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 * @return array{0: string, 1: string}|null Register and schema.
 	 */
 	private function config(): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->debug('Pipelinq: register or client schema not configured, organisation enrichment skipped');

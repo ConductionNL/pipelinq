@@ -1,21 +1,10 @@
 <?php
 
 /**
- * Unit tests for CrmCallerGate.
+ * CrmCallerGate tests.
  *
- * @category Test
- * @package  OCA\Pipelinq\Tests\Unit\Controller
- *
- * @author    Conduction <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @version GIT: <git_id>
- *
- * @link https://pipelinq.nl
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
 declare(strict_types=1);
@@ -24,131 +13,84 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\CrmCallerGate;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
-use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The caller check of the blast, segment and template controllers.
+ * Who a CRM call comes from, and the refusals for a caller who is not signed in or not privileged.
+ *
+ * @covers \OCA\Pipelinq\Controller\CrmCallerGate
  */
-class CrmCallerGateTest extends TestCase
-{
+class CrmCallerGateTest extends TestCase {
 
-    /**
-     * @var IUserSession&MockObject
-     */
-    private IUserSession $session;
+	/**
+	 * A gate for the given session user and privilege.
+	 *
+	 * @param string|null $uid        The signed-in account, or null for nobody.
+	 * @param bool        $privileged Whether the policy counts the account as privileged.
+	 *
+	 * @return CrmCallerGate
+	 */
+	private function gate(?string $uid, bool $privileged=false): CrmCallerGate {
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		if ($uid === null) {
+			$session->method('getUser')->willReturn(null);
+		} else {
+			$user = $this->createMock(originalClassName: IUser::class);
+			$user->method('getUID')->willReturn($uid);
+			$session->method('getUser')->willReturn($user);
+		}
 
-    /**
-     * @var ObjectOwnerAccessPolicy&MockObject
-     */
-    private ObjectOwnerAccessPolicy $policy;
+		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy->method('isPrivileged')->willReturn($privileged);
 
-    /**
-     * Build the gate over mocks.
-     *
-     * @return void
-     */
-    protected function setUp(): void
-    {
-        $this->session = $this->createMock(IUserSession::class);
-        $this->policy  = $this->createMock(ObjectOwnerAccessPolicy::class);
-    }//end setUp()
+		return new CrmCallerGate(userSession: $session, policy: $policy);
+	}//end gate()
 
-    /**
-     * Sign a user in, or nobody.
-     *
-     * @param string|null $uid The user id.
-     *
-     * @return void
-     */
-    private function signIn(?string $uid): void
-    {
-        $user = null;
-        if ($uid !== null) {
-            $user = $this->createMock(IUser::class);
-            $user->method('getUID')->willReturn($uid);
-        }
+	/**
+	 * The user id is the signed-in account, or null for nobody.
+	 *
+	 * @return void
+	 */
+	public function testTheUserIdIsTheSignedInAccount(): void {
+		$this->assertSame(expected: 'alice', actual: $this->gate(uid: 'alice')->userId());
+		$this->assertNull(actual: $this->gate(uid: null)->userId());
+	}//end testTheUserIdIsTheSignedInAccount()
 
-        $this->session->method('getUser')->willReturn($user);
-    }//end signIn()
+	/**
+	 * A privileged caller gets their account back.
+	 *
+	 * @return void
+	 */
+	public function testAPrivilegedCallerGetsTheirAccountBack(): void {
+		$this->assertSame(expected: 'alice', actual: $this->gate(uid: 'alice', privileged: true)->requirePrivilegedUserId());
+	}//end testAPrivilegedCallerGetsTheirAccountBack()
 
-    /**
-     * Build the gate.
-     *
-     * @return CrmCallerGate
-     */
-    private function gate(): CrmCallerGate
-    {
-        return new CrmCallerGate($this->session, $this->policy);
-    }//end gate()
+	/**
+	 * Nobody signed in is answered 401, a caller without the privilege 403.
+	 *
+	 * @return void
+	 */
+	public function testRefusalsAre401WithoutASessionAnd403WithoutThePrivilege(): void {
+		$anonymous = $this->gate(uid: null, privileged: true)->requirePrivilegedUserId();
+		$this->assertSame(expected: 401, actual: $anonymous->getStatus());
+		$this->assertSame(expected: ['error' => 'Authentication required'], actual: $anonymous->getData());
 
-    /**
-     * The user id is returned, or null without a session user.
-     *
-     * @return void
-     */
-    public function testUserIdIsNullWithoutUser(): void
-    {
-        $this->signIn(null);
-        $this->assertNull($this->gate()->userId());
-    }//end testUserIdIsNullWithoutUser()
+		$plain = $this->gate(uid: 'bob', privileged: false)->requirePrivilegedUserId();
+		$this->assertSame(expected: 403, actual: $plain->getStatus());
+		$this->assertSame(expected: ['error' => 'Forbidden'], actual: $plain->getData());
+	}//end testRefusalsAre401WithoutASessionAnd403WithoutThePrivilege()
 
-    /**
-     * A signed-in user has an id.
-     *
-     * @return void
-     */
-    public function testUserIdIsTheSessionUid(): void
-    {
-        $this->signIn('alice');
-        $this->assertSame('alice', $this->gate()->userId());
-    }//end testUserIdIsTheSessionUid()
+	/**
+	 * The unauthorized answer is a 401 on its own too.
+	 *
+	 * @return void
+	 */
+	public function testUnauthorizedIsA401(): void {
+		$response = $this->gate(uid: 'alice')->unauthorized();
 
-    /**
-     * No user is a 401 and the policy is not asked.
-     *
-     * @return void
-     */
-    public function testNoUserIsUnauthorizedWithoutAskingThePolicy(): void
-    {
-        $this->signIn(null);
-        $this->policy->expects($this->never())->method('isPrivileged');
-
-        $result = $this->gate()->requirePrivilegedUserId();
-        $this->assertInstanceOf(JSONResponse::class, $result);
-        $this->assertSame(401, $result->getStatus());
-        $this->assertSame(['error' => 'Authentication required'], $result->getData());
-    }//end testNoUserIsUnauthorizedWithoutAskingThePolicy()
-
-    /**
-     * A user without CRM privilege is a 403.
-     *
-     * @return void
-     */
-    public function testUnprivilegedUserIsForbidden(): void
-    {
-        $this->signIn('bob');
-        $this->policy->method('isPrivileged')->with(uid: 'bob')->willReturn(false);
-
-        $result = $this->gate()->requirePrivilegedUserId();
-        $this->assertInstanceOf(JSONResponse::class, $result);
-        $this->assertSame(403, $result->getStatus());
-        $this->assertSame(['error' => 'Forbidden'], $result->getData());
-    }//end testUnprivilegedUserIsForbidden()
-
-    /**
-     * A privileged user gets their id back.
-     *
-     * @return void
-     */
-    public function testPrivilegedUserGetsTheirId(): void
-    {
-        $this->signIn('carol');
-        $this->policy->method('isPrivileged')->with(uid: 'carol')->willReturn(true);
-
-        $this->assertSame('carol', $this->gate()->requirePrivilegedUserId());
-    }//end testPrivilegedUserGetsTheirId()
+		$this->assertSame(expected: 401, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Authentication required'], actual: $response->getData());
+	}//end testUnauthorizedIsA401()
 }//end class

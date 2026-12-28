@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactDataBuilder;
 use OCA\Pipelinq\Service\ContactImportService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -35,6 +36,7 @@ use RuntimeException;
  * failed lookup or a lookup without a usable uuid creates.
  *
  * @covers \OCA\Pipelinq\Service\ContactImportService
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ContactImportServiceTest extends TestCase {
 	/**
@@ -56,7 +58,7 @@ class ContactImportServiceTest extends TestCase {
 			->with(['FN' => 'Alice'], 'uid-1', 'client-1')
 			->willReturn(['name' => 'Alice', 'contactsUid' => 'card-1']);
 
-		return new ContactImportService($appConfig, $builder, objectService: $object);
+		return new ContactImportService($appConfig, $builder, objectService: $object, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end buildService()
 
 	/**

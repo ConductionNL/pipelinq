@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 
-# Shillinq AP integration — developer architecture
+# Shillinq AP integration: developer architecture
 
 This page documents the event-driven flow that publishes approved pipelinq
 expenses to Shillinq as AP vouchers, and the contracts a Shillinq consumer
@@ -47,7 +47,7 @@ ExpenseApprovalListener::handle()
         │ guards:
         │   - is expense schema?
         │   - status === "approved"?
-        │   - apSyncStatus !== "synced" (idempotent — REQ-AP-002 Scenario 5)
+        │   - apSyncStatus !== "synced" (idempotent, REQ-AP-002 Scenario 5)
         │   - apService->shouldDispatch() (REQ-AP-002 Scenario 6)
         │
         ▼
@@ -68,7 +68,7 @@ ShillinqApService::dispatchApEvent(expense, approvedBy, approvedAt)
                         ApSyncNotifier::notifyFailure(title, uuid)
 ```
 
-The listener catches every `Throwable` and only logs — the originating
+The listener catches every `Throwable` and only logs. The originating
 expense write MUST never fail because the AP integration is unhealthy
 (REQ-AP-002, "MUST NOT block other handlers").
 

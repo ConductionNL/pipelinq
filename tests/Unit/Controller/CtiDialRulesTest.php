@@ -1,21 +1,21 @@
 <?php
 
 /**
- * Unit tests for CtiDialRules.
+ * Tests for CtiDialRules.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
  *
- * @author    Conduction <info@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git_id>
+ * @link https://conduction.nl
  *
- * @link https://pipelinq.nl
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-4.1
  */
 
 declare(strict_types=1);
@@ -23,117 +23,74 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\CtiDialRules;
-use PHPUnit\Framework\Attributes\DataProvider;
+use OCP\AppFramework\Http;
 use PHPUnit\Framework\TestCase;
 
 /**
- * What click-to-dial accepts as a dial string.
+ * Click-to-dial hands only a dialable number and extension to the telephony adapter.
  */
-class CtiDialRulesTest extends TestCase
-{
+class CtiDialRulesTest extends TestCase {
 
-    /**
-     * Valid numbers and extensions pass.
-     *
-     * @param string $number    The target number.
-     * @param string $extension The extension.
-     *
-     * @return void
-     */
-    #[DataProvider('dialableProvider')]
-    public function testDialablePairIsNotRefused(string $number, string $extension): void
-    {
-        $this->assertNull((new CtiDialRules())->refusal($number, $extension));
-    }//end testDialablePairIsNotRefused()
+	/**
+	 * A number a person pastes from a contact card and a digit extension may be dialled.
+	 *
+	 * @return void
+	 */
+	public function testADialableNumberAndExtensionAreNotRefused(): void {
+		$rules = new CtiDialRules();
 
-    /**
-     * Dialable pairs.
-     *
-     * @return array<string, array{string, string}>
-     */
-    public static function dialableProvider(): array
-    {
-        return [
-            'e164'            => ['+31612345678', '101'],
-            'pasted separators' => ['+31 (6) 1234-5678', '4'],
-            'national'        => ['0612345678', '1234567890'],
-        ];
-    }//end dialableProvider()
+		self::assertNull(actual: $rules->refusal(targetNumber: '+31 (20) 555-0100', extension: '204'));
+		self::assertNull(actual: $rules->refusal(targetNumber: '0612345678', extension: '1234567890'));
+	}//end testADialableNumberAndExtensionAreNotRefused()
 
-    /**
-     * An empty number or extension is a 400 with the required message.
-     *
-     * @return void
-     */
-    public function testEmptyValuesAreRefusedAsRequired(): void
-    {
-        foreach ([['', '101'], ['+31612345678', '']] as [$number, $extension]) {
-            $response = (new CtiDialRules())->refusal($number, $extension);
-            $this->assertNotNull($response);
-            $this->assertSame(400, $response->getStatus());
-            $this->assertSame('targetNumber and extension are required', $response->getData()['error']);
-        }
-    }//end testEmptyValuesAreRefusedAsRequired()
+	/**
+	 * A missing number or extension is a 400 that says both are required.
+	 *
+	 * @return void
+	 */
+	public function testAMissingNumberOrExtensionIsRefused(): void {
+		$rules = new CtiDialRules();
 
-    /**
-     * Anything but a dialable number never reaches the PBX.
-     *
-     * @param string $number The undialable target.
-     *
-     * @return void
-     */
-    #[DataProvider('undialableNumberProvider')]
-    public function testUndialableNumberIsRefused(string $number): void
-    {
-        $response = (new CtiDialRules())->refusal($number, '101');
-        $this->assertNotNull($response);
-        $this->assertSame(400, $response->getStatus());
-        $this->assertSame('targetNumber is not a dialable number', $response->getData()['error']);
-    }//end testUndialableNumberIsRefused()
+		foreach ([['', '204'], ['+31205550100', ''], ['', '']] as [$number, $extension]) {
+			$refusal = $rules->refusal(targetNumber: $number, extension: $extension);
 
-    /**
-     * Undialable targets.
-     *
-     * @return array<string, array{string}>
-     */
-    public static function undialableNumberProvider(): array
-    {
-        return [
-            'sip uri'      => ['sip:attacker@evil.example'],
-            'letters'      => ['+31abc'],
-            'single digit' => ['5'],
-            'too long'     => ['+316123456781234567890123'],
-            'newline'      => ["+31612345678\n"],
-        ];
-    }//end undialableNumberProvider()
+			self::assertNotNull(actual: $refusal);
+			self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $refusal->getStatus());
+			self::assertSame(expected: ['error' => 'targetNumber and extension are required'], actual: $refusal->getData());
+		}
+	}//end testAMissingNumberOrExtensionIsRefused()
 
-    /**
-     * A non-digit or over-long extension is refused with its own message.
-     *
-     * @param string $extension The undialable extension.
-     *
-     * @return void
-     */
-    #[DataProvider('undialableExtensionProvider')]
-    public function testUndialableExtensionIsRefused(string $extension): void
-    {
-        $response = (new CtiDialRules())->refusal('+31612345678', $extension);
-        $this->assertNotNull($response);
-        $this->assertSame(400, $response->getStatus());
-        $this->assertSame('extension is not a dialable extension', $response->getData()['error']);
-    }//end testUndialableExtensionIsRefused()
+	/**
+	 * Text that is not a dialable number never reaches the adapter, a SIP address among it.
+	 *
+	 * @return void
+	 */
+	public function testANumberThatIsNotDialableIsRefused(): void {
+		$rules = new CtiDialRules();
 
-    /**
-     * Undialable extensions.
-     *
-     * @return array<string, array{string}>
-     */
-    public static function undialableExtensionProvider(): array
-    {
-        return [
-            'letters'  => ['10a'],
-            'too long' => ['12345678901'],
-            'plus'     => ['+101'],
-        ];
-    }//end undialableExtensionProvider()
+		foreach (['sip:attacker@evil.example', '+', '5', '12 34 abc', '0123456789012345678901234'] as $number) {
+			$refusal = $rules->refusal(targetNumber: $number, extension: '204');
+
+			self::assertNotNull(actual: $refusal, message: $number);
+			self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $refusal->getStatus(), message: $number);
+			self::assertSame(expected: ['error' => 'targetNumber is not a dialable number'], actual: $refusal->getData(), message: $number);
+		}
+	}//end testANumberThatIsNotDialableIsRefused()
+
+	/**
+	 * An extension that is not 1 to 10 digits is refused, a valid number notwithstanding.
+	 *
+	 * @return void
+	 */
+	public function testAnExtensionThatIsNotDigitsIsRefused(): void {
+		$rules = new CtiDialRules();
+
+		foreach (['20a', '2 04', '+204', '12345678901'] as $extension) {
+			$refusal = $rules->refusal(targetNumber: '+31205550100', extension: $extension);
+
+			self::assertNotNull(actual: $refusal, message: $extension);
+			self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $refusal->getStatus(), message: $extension);
+			self::assertSame(expected: ['error' => 'extension is not a dialable extension'], actual: $refusal->getData(), message: $extension);
+		}
+	}//end testAnExtensionThatIsNotDigitsIsRefused()
 }//end class

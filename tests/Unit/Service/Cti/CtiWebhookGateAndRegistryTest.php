@@ -34,6 +34,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each platform's webhook gate refuses when no secret is configured or no
@@ -66,10 +67,9 @@ final class CtiWebhookGateAndRegistryTest extends TestCase {
 	 * @param class-string $class The adapter.
 	 * @param string       $key   Its secret's config key.
 	 *
-	 * @dataProvider adapters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('adapters')]
 	public function testNoConfiguredSecretAcceptsNothing(string $class, string $key): void {
 		$adapter = $this->adapter(class: $class, key: $key, secret: '');
 
@@ -83,10 +83,9 @@ final class CtiWebhookGateAndRegistryTest extends TestCase {
 	 * @param class-string $class The adapter.
 	 * @param string       $key   Its secret's config key.
 	 *
-	 * @dataProvider adapters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('adapters')]
 	public function testAMissingSignatureIsRefused(string $class, string $key): void {
 		$this->assertFalse($this->adapter(class: $class, key: $key, secret: 's3cret')->verifyWebhookSignature('{}', ''));
 	}//end testAMissingSignatureIsRefused()
