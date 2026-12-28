@@ -43,6 +43,8 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
  * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  * @uses   \OCA\Pipelinq\Util\SerialisedToArray
+ * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
+ * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
  */
