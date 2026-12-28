@@ -45,3 +45,25 @@ reason and the moment.
 - **GIVEN** the client contribution
 - **WHEN** portaliq reads `signContract` and `refuseContract`
 - **THEN** both declare `clientRole: administrator`, `scopeClaim: clientId` and are offered only on an awaiting contract
+
+### Requirement: An employee sends a contract for signature from the contract page
+
+The `salesContract` schema SHALL declare the action `send-for-signature` on the contract page header,
+as configuration. Running it SHALL set the contract's `signatureStatus` to `awaiting`, which is what
+offers the client administrator `signContract` and `refuseContract` in the portal. The action SHALL be
+offered only while the contract has no `signatureStatus`, so a contract that waits, is signed or was
+refused cannot be sent again.
+
+#### Scenario: Sending a contract for signature
+@e2e exclude Declaration contract; pinned by ContractSendForSignatureTest, the action run by OpenRegister's object-actions tests
+
+- **GIVEN** a contract with no `signatureStatus`
+- **WHEN** an employee chooses "Send for signature" on the contract page
+- **THEN** its `signatureStatus` is `awaiting`, and the client administrator is offered `signContract` on it in the portal
+
+#### Scenario: Only a contract without a signature status is sent
+@e2e exclude Declaration contract; pinned by ContractSendForSignatureTest
+
+- **GIVEN** a contract whose `signatureStatus` is `awaiting`, `signed` or `refused`
+- **WHEN** an employee opens the contract page
+- **THEN** "Send for signature" is not offered, with the message that the contract was already sent, signed or refused
