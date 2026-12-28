@@ -17,7 +17,6 @@ client, the chosen contact person and, from a ticket, that ticket, and SHALL
 return the letter as a PDF and keep a copy in the user's Files.
 
 #### Scenario: An account manager prints an appointment letter
-@e2e exclude partly covered by tests/Unit/Controller/LetterControllerTest.php::testLetterFromATicketIsRenderedAndLogged (phpunit): the controller has filinq render the chosen template for the client and the contact, and answers the PDF with the file id and path of the copy in Files. Filinq filling in the name and address, and the browser download, are not driven.
 
 - GIVEN filinq is installed with a pipelinq template named Appointment letter
 - WHEN an account manager on ClientDetail chooses Make a letter, picks Appointment letter and presses Make letter
@@ -25,7 +24,6 @@ return the letter as a PDF and keep a copy in the user's Files.
 - AND a copy of the PDF is in the account manager's Files
 
 #### Scenario: A KCC employee writes to the resident about their request
-@e2e exclude partly covered by tests/Unit/Controller/LetterControllerTest.php::testLetterFromATicketIsRenderedAndLogged (phpunit): from a ticket the client, the contact and the ticket are all handed to filinq as the references the template fills from. That the PDF shows the resident's name and the ticket subject is filinq's output and is not driven here.
 
 - GIVEN a request ticket for a resident client
 - WHEN a KCC employee chooses Make a letter on TicketDetail and picks a template that quotes the ticket subject
@@ -38,7 +36,6 @@ on the client with channel letter, naming the template and the file. When the
 letter was made from a ticket, the contact moment SHALL hang under that ticket.
 
 #### Scenario: The timeline shows the letter
-@e2e exclude partly covered by tests/Unit/Controller/LetterControllerTest.php::testLetterFromATicketIsRenderedAndLogged and ::testContactMomentPayloadMatchesTheRealTicketSchema (phpunit): the letter is logged as an outgoing contact moment titled "Letter: Appointment letter" with the letter channel and the file path, under the ticket when it came from one, and the payload validates against the ticket schema. The client's activity list showing it is not driven.
 
 - GIVEN an account manager made an Appointment letter for a client
 - WHEN a colleague opens that client's activity
@@ -51,7 +48,6 @@ the letter endpoint SHALL answer that filinq is unavailable. It SHALL NOT
 return a placeholder document.
 
 #### Scenario: An instance without filinq
-@e2e exclude partly covered by tests/Unit/Controller/LetterControllerTest.php::testCreateWithoutFilinqIs503 (phpunit: the letter endpoint answers 503 naming filinq, renders nothing and saves nothing) and tests/vitest/letterFromTemplate.spec.js 'says so when filinq is not there and offers nothing to make' (vitest: the dialog says filinq is not available and its Make letter button is disabled). Make a letter missing from the Actions menu is not driven.
 
 - GIVEN filinq is not installed
 - WHEN a user opens ClientDetail
