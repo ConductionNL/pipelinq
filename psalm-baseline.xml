@@ -128,34 +128,11 @@
       <code><![CDATA[$e]]></code>
     </TaintedCallable>
   </file>
-  <file src="lib/Service/ProgrammePortfolioService.php">
-    <InvalidOperand>
-      <code><![CDATA[($booked / $estimated) * 100]]></code>
-      <code><![CDATA[($closed / $total) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/QuotaService.php">
-    <InvalidOperand>
-      <code><![CDATA[($projected / $quota) * 100]]></code>
-      <code><![CDATA[(($repSum - $teamQuota) / $teamQuota) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/RecurringRevenueService.php">
-    <InvalidOperand>
-      <code><![CDATA[($tally['renewed'] / $closed) * 100.0]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/ReportingService.php">
     <InvalidOperand>
       <code><![CDATA[($resolved / $total) * 100]]></code>
       <code><![CDATA[($totalWithin / $total) * 100]]></code>
       <code><![CDATA[($within / $total) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SatisfactionAggregationService.php">
-    <InvalidOperand>
-      <code><![CDATA[($net / $answered) * 100]]></code>
-      <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/Search/KeywordAnalysisService.php">
@@ -165,25 +142,10 @@
       <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/ShillinqFxRateReader.php">
-    <InvalidOperand>
-      <code><![CDATA[1 / $reverse['rate']]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SlaAttainmentFigures.php">
-    <InvalidOperand>
-      <code><![CDATA[$overallAttainment * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/SocialAccountService.php">
     <UnusedReturnValue>
       <code><![CDATA[array<string, mixed>|null]]></code>
     </UnusedReturnValue>
-  </file>
-  <file src="lib/Service/SurveyInvitationFigures.php">
-    <InvalidOperand>
-      <code><![CDATA[($counts['responded'] / $delivered) * 100]]></code>
-    </InvalidOperand>
   </file>
   <file src="lib/Service/SurveyResponseService.php">
     <InvalidOperand>
