@@ -332,7 +332,7 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotifyNoteAddedSkipsSelf()
 
 	/**
-	 * Test notifyDealLost sends a lead_lost notification to assignee.
+	 * Test sendNotification sends a lead_lost notification to assignee.
 	 *
 	 * @return void
 	 *
@@ -361,11 +361,12 @@ class NotificationServiceTest extends TestCase {
 				)
 			);
 
-		$this->service->notifyDealLost(
-			title: 'Lost Deal',
-			assigneeUserId: 'user2',
-			objectId: '42',
-			author: 'admin'
+		$this->service->sendNotification(
+			userId: 'user2',
+			subject: 'lead_lost',
+			parameters: ['title' => 'Lost Deal', 'author' => 'admin'],
+			objectType: 'lead',
+			objectId: '42'
 		);
 	}//end testNotifyDealLostSendsNotification()
 
@@ -497,12 +498,12 @@ class NotificationServiceTest extends TestCase {
 			)
 			->willReturnSelf();
 
-		$this->service->notifyDealWon(
-			title: 'Acme renewal',
-			value: 'EUR 50.000',
-			assigneeUserId: 'user2',
-			objectId: '42',
-			author: 'admin'
+		$this->service->sendNotification(
+			userId: 'user2',
+			subject: 'lead_won',
+			parameters: ['title' => 'Acme renewal', 'value' => 'EUR 50.000', 'author' => 'admin'],
+			objectType: 'lead',
+			objectId: '42'
 		);
 	}//end testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue()
 

@@ -290,15 +290,47 @@ class BrokerCredentialReader {
 	 * @return array<string, mixed> The readable subset.
 	 */
 	private function readable(mixed $entity): array {
+		$payload = $this->payloadOf(entity: $entity);
+		if ($payload === null) {
+			return [];
+		}
+
+		$out = $this->readableFields(payload: $payload);
+		if (isset($payload['@self']) === true && is_array($payload['@self']) === true) {
+			$out['id'] = (string)($payload['@self']['id'] ?? ($out['id'] ?? ''));
+		}
+
+		return $out;
+	}//end readable()
+
+	/**
+	 * The entity as an array: serialised when it can serialise itself.
+	 *
+	 * @param mixed $entity The entity or array the register answered with.
+	 *
+	 * @return array<string, mixed>|null The array, or null when it is none.
+	 */
+	private function payloadOf(mixed $entity): ?array {
 		$payload = $entity;
 		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
 			$payload = $entity->jsonSerialize();
 		}
 
 		if (is_array($payload) === false) {
-			return [];
+			return null;
 		}
 
+		return $payload;
+	}//end payloadOf()
+
+	/**
+	 * The properties of the payload Pipelinq may read, in the order of READABLE.
+	 *
+	 * @param array<string, mixed> $payload The credential as an array.
+	 *
+	 * @return array<string, mixed> The readable subset.
+	 */
+	private function readableFields(array $payload): array {
 		$out = [];
 		foreach (self::READABLE as $key) {
 			if (array_key_exists($key, $payload) === true) {
@@ -306,10 +338,6 @@ class BrokerCredentialReader {
 			}
 		}
 
-		if (isset($payload['@self']) === true && is_array($payload['@self']) === true) {
-			$out['id'] = (string)($payload['@self']['id'] ?? ($out['id'] ?? ''));
-		}
-
 		return $out;
-	}//end readable()
+	}//end readableFields()
 }//end class

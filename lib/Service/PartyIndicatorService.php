@@ -143,6 +143,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 *
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-a-partys-indicators-shall-resolve-live-on-every-surface-showing-that-party-req-pfi-003
 	 */
+	#[\Override]
 	public function resolve(string $partyId, ?DateTimeImmutable $onDay = null): array {
 		$partyId = trim($partyId);
 		if ($partyId === '') {
@@ -234,6 +235,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 *
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-pipelinq-shall-answer-whether-an-indicator-blocks-an-act-and-shall-not-intercept-it-req-pfi-004
 	 */
+	#[\Override]
 	public function isBlocked(string $partyId, string $act, ?DateTimeImmutable $onDay = null): array {
 		$effect = (self::ACTS[$act] ?? null);
 		if ($effect === null) {
@@ -277,6 +279,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-the-contact-moment-panel-shall-show-the-partys-indicators-req-cmi-001
 	 */
+	#[\Override]
 	public function acknowledge(string $valueId): array {
 		$valueId = trim($valueId);
 		$schema = $this->schemaId(key: 'partyIndicatorValue_schema');
@@ -472,12 +475,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 		}
 
 		try {
-			$rows = $this->objectService->findAll(
-				[
-					'filters' => array_merge(['register' => $register, 'schema' => $schema], $filters),
-					'limit' => self::VALUE_LIMIT,
-				]
-			);
+			$rows = $this->findRows(filters: array_merge(['register' => $register, 'schema' => $schema], $filters));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'PartyIndicatorService: the indicator read failed',
@@ -489,6 +487,17 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 
 		return $this->plainRows(rows: $rows);
 	}//end read()
+
+	/**
+	 * Find the rows matching the filters, up to the value limit.
+	 *
+	 * @param array<string, mixed> $filters The register, schema and extra filters.
+	 *
+	 * @return mixed What the object service found.
+	 */
+	private function findRows(array $filters): mixed {
+		return $this->objectService->findAll(['filters' => $filters, 'limit' => self::VALUE_LIMIT]);
+	}//end findRows()
 
 	/**
 	 * The pipelinq register id.

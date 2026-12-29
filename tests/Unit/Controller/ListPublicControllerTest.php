@@ -177,6 +177,46 @@ class ListPublicControllerTest extends TestCase {
 	}//end testUnsubscribePageRendersAFormAndChangesNothing()
 
 	/**
+	 * The form posts back to this page's own path, never to another host.
+	 *
+	 * A request line of `//other.example/x` would make a protocol-relative form
+	 * action; the leading slashes collapse to one, and the query stays escaped.
+	 *
+	 * @return void
+	 */
+	public function testTheFormActionStaysAPathOnThisHost(): void {
+		$this->subscriptions->method('peekUnsubscribeToken')->willReturn(
+			['list' => ['id' => 'l1', 'name' => 'Nieuwsbrief', 'description' => ''], 'state' => 'confirmed']
+		);
+
+		$own = $this->makeController()->unsubscribePage(token: 'good')->render();
+		$crafted = $this->makeController(requestUri: '//other.example/x?a=1&b=2')->unsubscribePage(token: 'good')->render();
+
+		$this->assertStringContainsString('action="/index.php/apps/pipelinq/api/lists/unsubscribe/good"', $own);
+		$this->assertStringContainsString('action="/other.example/x?a=1&amp;b=2"', $crafted);
+		$this->assertStringNotContainsString('action="//', $crafted);
+
+		$backslashed = $this->makeController(requestUri: '/\\other.example/x')->unsubscribePage(token: 'good')->render();
+		$this->assertStringContainsString('action="/other.example/x"', $backslashed);
+	}//end testTheFormActionStaysAPathOnThisHost()
+
+	/**
+	 * The page's form offers the confirmation and the opt-out of every other list.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribePageFormCarriesTheConfirmationAndTheGlobalOptOut(): void {
+		$this->subscriptions->method('peekUnsubscribeToken')->willReturn(
+			['list' => ['id' => 'l1', 'name' => 'Nieuwsbrief', 'description' => ''], 'state' => 'confirmed']
+		);
+
+		$html = $this->makeController()->unsubscribePage(token: 'good')->render();
+
+		$this->assertStringContainsString('name="confirmed" value="1"', $html);
+		$this->assertStringContainsString('name="global" value="1"', $html);
+	}//end testUnsubscribePageFormCarriesTheConfirmationAndTheGlobalOptOut()
+
+	/**
 	 * A list name carrying markup is escaped, not rendered.
 	 *
 	 * The page is built in the controller rather than through a template, so
@@ -274,12 +314,14 @@ class ListPublicControllerTest extends TestCase {
 	/**
 	 * Build the controller over the stubs, with a fixed caller address.
 	 *
+	 * @param string $requestUri The address the request was made to.
+	 *
 	 * @return ListPublicController The controller under test.
 	 */
-	private function makeController(): ListPublicController {
+	private function makeController(string $requestUri = '/index.php/apps/pipelinq/api/lists/unsubscribe/good'): ListPublicController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('198.51.100.7');
-		$request->method('getRequestUri')->willReturn('/index.php/apps/pipelinq/api/lists/unsubscribe/good');
+		$request->method('getRequestUri')->willReturn($requestUri);
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(

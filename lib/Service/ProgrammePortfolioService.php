@@ -225,6 +225,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
+	#[\Override]
 	public function presentWorkItem(array $workItem, array $resolvedTitles = [], array $installedApps = []): array {
 		$type = (string)($workItem['domainObjectType'] ?? '');
 		$ref = (string)($workItem['domainObjectRef'] ?? '');
@@ -271,6 +272,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-progress-shall-declare-which-mode-produced-it-req-prj-003
 	 */
+	#[\Override]
 	public function progressFor(array $programme, array $tasks = [], ?array $effort = null): array {
 		$mode = $this->modeFor(programme: $programme);
 
@@ -325,7 +327,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 
 		return [
 			'mode' => 'fromTasks',
-			'progress' => (int)round((($closed / $total) * 100)),
+			'progress' => (int)round((((float)$closed / (float)$total) * 100.0)),
 			'computable' => true,
 			'reason' => '',
 		];
@@ -352,7 +354,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 
 		$booked = (float)($effort['booked'] ?? 0);
 
-		return ['mode' => 'fromEffort', 'progress' => (int)round((($booked / $estimated) * 100)), 'computable' => true, 'reason' => ''];
+		return ['mode' => 'fromEffort', 'progress' => (int)round((((float)$booked / (float)$estimated) * 100.0)), 'computable' => true, 'reason' => ''];
 	}//end effortProgress()
 
 	/**
@@ -379,6 +381,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The work items.
 	 */
+	#[\Override]
 	public function workItemsOf(string $programmeId): array {
 		return $this->read(
 			schemaKey: 'programmeWorkItem_schema',
@@ -411,6 +414,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The tasks.
 	 */
+	#[\Override]
 	public function tasksOf(string $programmeId): array {
 		return $this->read(
 			schemaKey: 'programmeTask_schema',
@@ -430,6 +434,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
+	#[\Override]
 	public function linkWork(
 		string $programmeId,
 		string $domainObjectType,
@@ -489,6 +494,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
+	#[\Override]
 	public function read(string $schemaKey, array $filters): array {
 		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');

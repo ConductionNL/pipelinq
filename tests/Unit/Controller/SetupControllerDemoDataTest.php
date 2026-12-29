@@ -3,6 +3,7 @@
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
@@ -22,6 +23,7 @@ use Psr\Log\NullLogger;
  * the seed script's own assertion caught.
  *
  * @covers \OCA\Pipelinq\Controller\SetupController
+ * @uses \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
 class SetupControllerDemoDataTest extends TestCase {
 	private array $written = [];
@@ -66,10 +68,9 @@ class SetupControllerDemoDataTest extends TestCase {
 			$request,
 			$appConfig,
 			$this->createMock(SettingsService::class),
-			$this->demoSeed,
+			new DemoDataSetup($appConfig, $this->demoSeed, $this->importer, new NullLogger()),
 			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->importer
+			new NullLogger()
 		);
 	}
 

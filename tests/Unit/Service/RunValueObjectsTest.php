@@ -25,6 +25,7 @@ use OCA\Pipelinq\Service\CommercialRecords;
 use OCA\Pipelinq\Service\PublishingAccount;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +34,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\AccountPublishRun
  * @covers \OCA\Pipelinq\Service\AdapterAttempt
  * @covers \OCA\Pipelinq\Service\CommercialRecords
+ * @uses \OCA\Pipelinq\Service\PublishingAccount
+ * @uses \OCA\Pipelinq\Service\Social\SocialPublishRequest
  */
+#[UsesClass(\OCA\Pipelinq\Service\PublishingAccount::class)]
 class RunValueObjectsTest extends TestCase {
 
 	/**

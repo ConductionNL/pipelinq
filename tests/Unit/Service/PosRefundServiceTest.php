@@ -420,6 +420,7 @@ class PosRefundServiceTest extends TestCase {
 			container: $guardContainer,
 			appConfig: $this->appConfig,
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$engine = new FakeRefundTransitionEngine(
@@ -727,6 +728,14 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertSame(-21.00, $data['reversalTax']);
 		$this->assertSame('card_visa', $data['paymentMethod']);
 		$this->assertSame('VISA-1', $data['paymentReference']);
+		$this->assertSame(
+			[
+				'refundId', 'reference', 'originalTransactionId', 'cashier', 'refundReason',
+				'refundAmount', 'totalTax', 'reversalAmount', 'reversalTax',
+				'paymentMethod', 'paymentReference', 'confirmedAt',
+			],
+			array_keys($data)
+		);
 	}//end testConfirmEmitsReversalEvent()
 
 	/**
@@ -901,6 +910,7 @@ class PosRefundServiceTest extends TestCase {
 			container: $guardContainer,
 			appConfig: $this->appConfig,
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$refund = $this->objects->store['posRefund_schema']['ref-1'];

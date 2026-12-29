@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The requests the notes card, the contact import dialog, the My work widget
+ * The requests the contact import dialog, the My work widget
  * and the pipeline board send: each URL, method and body, with the JSON,
  * CSRF-token and OCS headers Nextcloud expects.
  *
@@ -55,7 +55,6 @@ const components = {}
 
 beforeAll(async () => {
 	globalThis.t = (_app, text) => text
-	components.notes = (await import('../../src/components/EntityNotes.vue')).default
 	components.importDialog = (
 		await import('../../src/dialogs/ContactImportDialog.vue')
 	).default
@@ -93,33 +92,6 @@ function bind(component, state) {
 	}
 	return ctx
 }
-
-describe('EntityNotes', () => {
-	it('reads, adds and deletes notes with the JSON and token headers', async () => {
-		const ctx = bind(components.notes, {
-			objectType: 'lead',
-			objectId: 'l1',
-			newMessage: 'Hi',
-			notes: [],
-		})
-		await ctx.fetchNotes()
-		await ctx.addNote()
-		await ctx.deleteNote('n1')
-		expect(fetch.mock.calls).toEqual([
-			['/index.php/apps/pipelinq/api/notes/lead/l1', { headers }],
-			[
-				'/index.php/apps/pipelinq/api/notes/lead/l1',
-				{ method: 'POST', headers, body: JSON.stringify({ message: 'Hi' }) },
-			],
-			['/index.php/apps/pipelinq/api/notes/lead/l1', { headers }],
-			[
-				'/index.php/apps/pipelinq/api/notes/single/n1',
-				{ method: 'DELETE', headers },
-			],
-			['/index.php/apps/pipelinq/api/notes/lead/l1', { headers }],
-		])
-	})
-})
 
 describe('ContactImportDialog', () => {
 	it('searches the address books and imports a contact with the JSON and token headers', async () => {

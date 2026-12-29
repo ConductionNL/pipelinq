@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\Cti\AgentPresenceReader;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -36,7 +37,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Pipelinq\Service\Cti\AgentPresenceReader
+ * @uses \OCA\Pipelinq\Util\SerialisedToArray
  */
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
 class AgentPresenceReaderTest extends TestCase {
 
 	/**

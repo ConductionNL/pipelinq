@@ -97,6 +97,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
+	#[\Override]
 	public function find(string $schema, string $id): ?array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -123,6 +124,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
+	#[\Override]
 	public function findAll(string $schema, array $filters = []): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -196,6 +198,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
+	#[\Override]
 	public function save(string $schema, array $data, ?string $uuid = null): ?array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {

@@ -25,6 +25,7 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\QuestionAnsweredListener;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,7 +36,9 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Listener\QuestionAnsweredListener
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class QuestionAnsweredListenerTest extends TestCase {
 
 	/**

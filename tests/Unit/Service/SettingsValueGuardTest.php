@@ -178,4 +178,25 @@ class SettingsValueGuardTest extends TestCase {
 		$guard->refuse(data: [PipelineValueDropAlert::CONFIG_KEY => '100']);
 		$this->addToAssertionCount(count: 1);
 	}//end testEmptyOrValidValuesOfTheListSettingsPass()
+
+	/**
+	 * A refused write is answered with its message, not an exception.
+	 *
+	 * @return void
+	 */
+	public function testRefusalMessageNamesTheRefusedValue(): void {
+		$message = (new SettingsValueGuard())->refusalMessage(data: [SettingsValueGuard::IBAN_KEY => 'NL92ABNA0417164300']);
+
+		self::assertNotNull($message);
+		self::assertStringContainsString('This IBAN is not valid', $message);
+	}//end testRefusalMessageNamesTheRefusedValue()
+
+	/**
+	 * Data nothing refuses has no message.
+	 *
+	 * @return void
+	 */
+	public function testRefusalMessageIsNullWhenNothingIsRefused(): void {
+		self::assertNull((new SettingsValueGuard())->refusalMessage(data: []));
+	}//end testRefusalMessageIsNullWhenNothingIsRefused()
 }//end class

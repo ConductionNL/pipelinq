@@ -61,6 +61,7 @@ class LoyaltyPaymentService implements LoyaltyPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-transactions/spec.md#requirement-loyalty-points-can-pay-part-of-a-sale
 	 */
+	#[\Override]
 	public function payWithPoints(string $accountId, int $points, string $posTransactionId): array {
 		return $this->payFor(spend: ['accountId' => $accountId, 'points' => $points, 'posTransactionId' => $posTransactionId]);
 	}//end payWithPoints()
@@ -104,7 +105,7 @@ class LoyaltyPaymentService implements LoyaltyPaymentServiceInterface {
 
 		return [
 			'points'         => $points,
-			'amount'         => round($points * $pointValue, 2),
+			'amount'         => round((float)$points * $pointValue, 2),
 			'currentBalance' => $balance['balance'] - $points,
 		];
 	}//end spend()
