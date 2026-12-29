@@ -109,6 +109,7 @@ class DeferredObjectListenerJob extends ActorForwardedJob {
 	 *
 	 * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		// DeferredListenerContext::getEntries() is declared
 		// `array<int, array<string, mixed>>` upstream, so an `is_array($entry)`

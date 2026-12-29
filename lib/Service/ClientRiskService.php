@@ -67,7 +67,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 */
 	public const DEFAULT_WEIGHTS = [
 		'contract-expiring' => 30,
-		'contract-churned' => 40,
+		'contract-churned' => 60,
 		'detractor' => 25,
 		'open-complaints' => 10,
 		'sla-breached' => 15,
@@ -195,6 +195,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
+	#[\Override]
 	public function recompute(string $clientId, ?DateTimeImmutable $now = null): bool {
 		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
@@ -228,6 +229,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
+	#[\Override]
 	public function recomputeAll(?DateTimeImmutable $now = null): array {
 		$tally    = ['written' => 0, 'unchanged' => 0];
 		$register = $this->registerResolver->resolve();

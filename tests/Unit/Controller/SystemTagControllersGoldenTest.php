@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every allowed and refused outcome of both controllers, and the access
@@ -60,9 +61,8 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @param class-string<Controller> $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testAccessAttributes(string $class): void {
 		$attributes = [];
 		foreach (['index', 'create', 'update', 'destroy'] as $action) {
@@ -88,9 +88,8 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @param string                   $type  The tag type.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testIndexNeedsAUser(string $class, string $type): void {
 		$tags = $this->createMock(SystemTagService::class);
 		$tags->expects($this->never())->method('getTags');
@@ -111,9 +110,8 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @param string                   $type  The tag type.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testCreateAndRename(string $class, string $type): void {
 		$tags = $this->createMock(SystemTagService::class);
 		$tags->expects($this->once())->method('addTag')->with($type, 'Phone')->willReturn(['id' => 4, 'name' => 'Phone']);
@@ -146,9 +144,8 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @param string                   $label The log message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testDestroy(string $class, string $type, string $label): void {
 		$tags = $this->createMock(SystemTagService::class);
 		$tags->expects($this->once())->method('removeTag')->with($type, 7);

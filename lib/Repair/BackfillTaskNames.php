@@ -56,6 +56,7 @@ class BackfillTaskNames implements IRepairStep {
 	 *
 	 * @spec openspec/specs/repair-steps/spec.md#requirement-existing-tasks-are-named-after-their-subject-without-telling-anyone
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Name existing tasks after their subject, without notifying anyone';
 	}//end getName()
@@ -69,6 +70,7 @@ class BackfillTaskNames implements IRepairStep {
 	 *
 	 * @spec openspec/specs/repair-steps/spec.md#requirement-existing-tasks-are-named-after-their-subject-without-telling-anyone
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$result = $this->service->backfill();
 

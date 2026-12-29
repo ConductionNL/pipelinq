@@ -31,8 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Upl;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\UplListImporterInterface;
@@ -121,6 +119,7 @@ class UplListImporter implements UplListImporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
+	#[\Override]
 	public function sourceUrl(): string {
 		$url = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'upl_list_url', ''));
 		if ($url === '') {
@@ -141,6 +140,7 @@ class UplListImporter implements UplListImporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
+	#[\Override]
 	public function download(string $url): string {
 		try {
 			$response = $this->clientService->newClient()->get($url, ['timeout' => 60]);
@@ -168,6 +168,7 @@ class UplListImporter implements UplListImporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
+	#[\Override]
 	public function import(string $csv): array {
 		$rows = $this->parser->parse(csv: $csv);
 		$objectService = $this->uplObjectService();
@@ -220,7 +221,7 @@ class UplListImporter implements UplListImporterInterface {
 			return 'unchanged';
 		}
 
-		if ($this->saveUplRow(target: $target, row: $row, existing: $existing) === false) {
+		if ((new UplRowSaver(logger: $this->logger))->save(target: $target, row: $row, existing: $existing) === false) {
 			return 'failed';
 		}
 
@@ -243,34 +244,6 @@ class UplListImporter implements UplListImporterInterface {
 	private function isUnchanged(array|null $existing, array $row): bool {
 		return ($existing !== null && $existing['name'] === $row['name'] && $existing['audience'] === $row['audience']);
 	}//end isUnchanged()
-
-	/**
-	 * Save one row, logging a failed save.
-	 *
-	 * @param array{0: object, 1: string, 2: string} $target   The ObjectService, register and schema.
-	 * @param array<string, mixed>                   $row      The parsed row.
-	 * @param array<string, mixed>|null              $existing The stored entry with the same URI, or null.
-	 *
-	 * @return bool Whether the save landed.
-	 */
-	private function saveUplRow(array $target, array $row, array|null $existing): bool {
-		[$objectService, $register, $schema] = $target;
-		try {
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $existing['id'] ?? null
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-			return true;
-		} catch (Throwable $e) {
-			$this->logger->warning('UplListImporter: could not save ' . $row['uri'], ['exception' => $e->getMessage()]);
-			return false;
-		}
-	}//end saveUplRow()
 
 	/**
 	 * The stored entries by URI.

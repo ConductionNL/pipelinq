@@ -118,6 +118,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function listStaff(): array {
 		[$register, $schema] = $this->config(schemaKey: 'posStaff_schema');
 
@@ -150,6 +151,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function getStaff(string $id): array {
 		$staff = $this->fetchStaff(id: $id);
 		return $this->stripSensitive(staff: $staff);
@@ -172,6 +174,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function saveStaff(array $data, string $id = ''): array {
 		$displayName = trim((string)($data['displayName'] ?? ''));
 		if ($displayName === '') {
@@ -313,6 +316,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function deleteStaff(string $id): void {
 		// Ensure the staff exists first (throws OCSNotFoundException).
 		$this->fetchStaff(id: $id);
@@ -347,6 +351,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function validatePin(string $staffId, string $pin): array {
 		if ($this->isValidPinFormat(pin: $pin) === false) {
 			throw new OCSForbiddenException('PIN onjuist.');
@@ -460,6 +465,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.3
 	 */
+	#[\Override]
 	public function authorizeStaff(string $staffId, string $userId): array {
 		$staff = $this->fetchStaff(id: $staffId);
 		unset($userId);

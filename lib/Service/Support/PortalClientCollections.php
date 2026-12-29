@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
+use OCA\Pipelinq\Portal\PortalContractSigning;
+
 /**
  * The client portal collections: requests, complaints, contracts, organisation and contact moments.
  *
@@ -259,6 +261,11 @@ trait PortalClientCollections {
 		'signers',
 		'preparedByName',
 		'preparedAt',
+		'clientName',
+		'signatureStatus',
+		'signedName',
+		'signedAt',
+		'refusedAt',
 	];
 
 	/**
@@ -307,6 +314,8 @@ trait PortalClientCollections {
 	/**
 	 * The organisation's sales contracts, scoped to its client id.
 	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalContractSigning is the pure declaration of the signing actions, shared with the contribution provider.
 	 */
 	private function clientContractsCollection(): array {
 		return [
@@ -322,6 +331,10 @@ trait PortalClientCollections {
 			'label' => 'Contracten',
 			'listable' => true,
 			'fields' => self::CLIENT_CONTRACT_FIELDS,
+			// Board conduction/PtContractSign 'Ondertekenen': the sign form as a
+			// card under the contract, only while it awaits the client's signature.
+			'rowActions' => PortalContractSigning::rowActionIds(),
+			'detailAction' => PortalContractSigning::detailAction(),
 		];
 	}//end clientContractsCollection()
 
@@ -351,6 +364,12 @@ trait PortalClientCollections {
 			// number the supplier knows them by (board conduction/PtTeam
 			// 'Organisatie' card, Domein and Klantnummer).
 			'fields' => ['name', 'address', 'email', 'website', 'customerNumber', 'portalTeam'],
+			// This month against the agreed service levels (board conduction/
+			// PtTickets, "De maand tegen de afspraken"): computed server-side
+			// over the organisation's own request tickets. The record is the
+			// organisation itself (scoped id = clientId), so portaliq hands the
+			// provider an id it has already proven to be the caller's.
+			'serviceLevels' => ['label' => 'De maand tegen de afspraken', 'provider' => 'clientServiceLevels'],
 		];
 	}//end clientOrganisationCollection()
 

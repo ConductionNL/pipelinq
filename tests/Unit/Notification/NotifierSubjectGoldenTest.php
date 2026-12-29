@@ -48,7 +48,7 @@ class NotifierSubjectGoldenTest extends TestCase {
 
 	private const SUBJECTS = [
 		'lead_assigned', 'request_assigned', 'task_assigned', 'task_completed', 'task_reassigned', 'task_expired',
-		'lead_stage_changed', 'request_status_changed', 'note_added', 'lead_won', 'lead_lost',
+		'ticket_assigned', 'lead_stage_changed', 'request_status_changed', 'ticket_status_changed', 'note_added', 'lead_won', 'lead_lost',
 		'forecast_snapshot_partial_failure', 'wip_sync_failed', 'billing_handoff_failed',
 		'social_share_requested', 'social_relink_needed', 'something_else',
 	];

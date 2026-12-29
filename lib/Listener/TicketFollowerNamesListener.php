@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
@@ -282,40 +283,71 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	 * @return string The name.
 	 */
 	private function nameOf(string $id, string $client): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
-		if ($register === '' || $schema === '') {
-			return '';
-		}
-
-		try {
-			// Server-side derivation of names only, bounded to the ticket's own
-			// client below; the saver (a portal reply, a sweep) need not read contacts.
-			$contact = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TicketFollowerNamesListener: a followed contact could not be read; it is left out',
-				['exception' => $e->getMessage()]
-			);
-			return '';
-		}
-
-		if ($contact === null) {
-			return '';
-		}
-
-		$data = (array)$contact->getObject();
+		$data = $this->contactData(id: $id);
 		if (($data['client'] ?? null) !== $client || is_string($data['name'] ?? null) === false) {
 			return '';
 		}
 
 		return trim($data['name']);
 	}//end nameOf()
+
+	/**
+	 * A contact's stored data, read without the saver's rights.
+	 *
+	 * @param string $id The contact UUID.
+	 *
+	 * @return array<string, mixed> The data, or [] when the register is not set up or the contact cannot be read.
+	 */
+	private function contactData(string $id): array {
+		$options = $this->contactOptions();
+		if ($options === null) {
+			return [];
+		}
+
+		$contact = $this->readContact(id: $id, options: $options);
+		if ($contact === null) {
+			return [];
+		}
+
+		return (array)$contact->getObject();
+	}//end contactData()
+
+	/**
+	 * Where contacts are stored, or null when the register is not set up.
+	 *
+	 * @return ObjectFindOptions|null The register and contact schema.
+	 */
+	private function contactOptions(): ?ObjectFindOptions {
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end contactOptions()
+
+	/**
+	 * One contact, read without the saver's rights, or null when it cannot be read.
+	 *
+	 * @param string            $id      The contact UUID.
+	 * @param ObjectFindOptions $options The register and contact schema.
+	 *
+	 * @return ObjectEntityInterface|null The contact entity.
+	 */
+	private function readContact(string $id, ObjectFindOptions $options): ?ObjectEntityInterface {
+		try {
+			// Server-side derivation of names only, bounded to the ticket's own
+			// client by the caller; the saver (a portal reply, a sweep) need not read contacts.
+			return $this->objectService->find(id: $id, options: $options, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'TicketFollowerNamesListener: a followed contact could not be read; it is left out',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end readContact()
 
 	/**
 	 * The app configuration that names the ticket schema.

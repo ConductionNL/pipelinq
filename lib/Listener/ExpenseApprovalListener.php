@@ -159,6 +159,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-expense-to-shillinq-ap/specs.md#REQ-AP-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false
@@ -215,6 +216,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-expense-to-shillinq-ap/specs.md#REQ-AP-002
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$data = $this->fetch(uuid: $uuid);

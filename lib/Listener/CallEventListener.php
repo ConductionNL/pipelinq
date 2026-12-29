@@ -87,6 +87,7 @@ class CallEventListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false) {
 			return;

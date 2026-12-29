@@ -283,7 +283,7 @@ class QuoteContract {
 	 */
 	public function make(string $quoteId, array $quote): string {
 		$ids   = $this->schemaIds();
-		$lines = $this->linesOfQuote(register: $ids['register'], lineSchema: $ids['line'], quoteId: $quoteId);
+		$lines = $this->linesOfQuote(lineTarget: ['register' => $ids['register'], 'schema' => $ids['line']], quoteId: $quoteId);
 		$id    = $this->createContract(
 			target: new ObjectFindTarget(register: $ids['register'], schema: $ids['contract']),
 			contract: self::contractFrom(quote: ['id' => $quoteId] + $quote, lines: $lines)

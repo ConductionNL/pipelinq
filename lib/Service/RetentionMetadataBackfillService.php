@@ -103,6 +103,7 @@ class RetentionMetadataBackfillService implements RetentionBackfillServiceInterf
 	 *
 	 * @spec openspec/changes/platform-client-retention/tasks.md#3-review-and-back-fill
 	 */
+	#[\Override]
 	public function backfill(array $schemaKeys): array {
 		$counts = ['status' => 'done', 'applied' => 0, 'skipped' => 0, 'failed' => 0];
 

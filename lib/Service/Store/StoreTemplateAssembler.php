@@ -92,6 +92,7 @@ class StoreTemplateAssembler implements StoreTemplateAssemblerInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
+	#[\Override]
 	public function publishable(string $kind): array {
 		$offered = [];
 		foreach ((self::KIND_SCHEMAS[$kind] ?? []) as $slug) {
@@ -124,6 +125,7 @@ class StoreTemplateAssembler implements StoreTemplateAssemblerInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
+	#[\Override]
 	public function components(string $kind, array $chosen): array {
 		$allowed    = (self::KIND_SCHEMAS[$kind] ?? []);
 		$components = [];

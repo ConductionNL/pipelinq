@@ -1,121 +1,125 @@
+# phpstan baseline for pipelinq lint debt.
+#
+# The 22 entries below are tracked in https://github.com/ConductionNL/pipelinq/issues/496
+# and consist of:
+#   - unread DI properties (feature-flag / future-wire-up stubs injected for
+#     forward-compatibility, e.g. loggers, notificationService, appConfig), and
+#   - AuthorizedAdminSetting attribute calls that pass the app-id string, which the
+#     nextcloud/ocp stub mistypes as class-string<IDelegatedSettings> (false positive;
+#     the runtime signature accepts a plain string).
+#
+# Resynced 2026-05-31 (pipelinq-quality-phpstan-burndown): seven stale entries that no
+# longer fire — three unused named-constants now wired up, the CsrfTokenManager
+# invalid-type, and two logic warnings — were resolved in earlier OR-adoption / quality
+# phases and dropped here.
+#
+# Do NOT regenerate this baseline without first triaging issue #496.
+#
+# BlastSendJob::$container (added 2026-12-26, pipelinq#5683) is read by the
+# ContainerObjectService trait; the diff-scoped CI run analyses the job without the
+# trait, so it reports the property as unread. Not lint debt: drop it once phpstan
+# runs with lib/Util in scope.
+#
+# The Export services and BlastService read their constants and `$connectorRegister`
+# through the ExportSourceCredentials and ConfiguredBlastDeliverySchemaSlug traits; a
+# diff-scoped run that touches them analyses the class without the trait and reports
+# them as unused (same cause as above; 2026-12-27).
+
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Class OC\\App\\AppStore\\Fetcher\\AppFetcher not found\.$#'
-			identifier: class.notFound
+			message: "#^Class OC\\\\App\\\\AppStore\\\\Fetcher\\\\AppFetcher not found\\.$#"
 			count: 1
 			path: lib/AppInfo/Application.php
 
 		-
-			message: '#^Parameter \#2 \$listener of method OCP\\AppFramework\\Bootstrap\\IRegistrationContext\:\:registerEventListener\(\) expects class\-string\<OCP\\EventDispatcher\\IEventListener\<OCP\\EventDispatcher\\Event\>\>, ''OCA\\\\Pipelinq…'' given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#2 \\$listener of method OCP\\\\AppFramework\\\\Bootstrap\\\\IRegistrationContext\\:\\:registerEventListener\\(\\) expects class\\-string\\<OCP\\\\EventDispatcher\\\\IEventListener\\<OCP\\\\EventDispatcher\\\\Event\\>\\>,#"
 			count: 1
 			path: lib/AppInfo/Application.php
 
 		-
-			message: '#^Property OCA\\Pipelinq\\BackgroundJob\\CallbackOverdueJob\:\:\$notificationService is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: lib/BackgroundJob/CallbackOverdueJob.php
-
-		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/ForecastSettingsController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 3
 			path: lib/Controller/LeadSourceController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/LoyaltyController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 1
 			path: lib/Controller/MailTransportController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 1
 			path: lib/Controller/MessagingController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/PosCustomerSettingsController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 3
 			path: lib/Controller/PosTenderController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/ProspectSettingsController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 1
 			path: lib/Controller/ReportingController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 3
 			path: lib/Controller/RequestChannelController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
-			count: 3
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 8
 			path: lib/Controller/SettingsController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
-			count: 1
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
+			count: 2
 			path: lib/Controller/ShillinqApController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/SlaPolicyController.php
 
 		-
-			message: '#^Parameter \#1 \$settings of attribute class OCP\\AppFramework\\Http\\Attribute\\AuthorizedAdminSetting constructor expects class\-string\<OCP\\Settings\\IDelegatedSettings\>, string given\.$#'
-			identifier: argument.type
+			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 1
 			path: lib/Controller/TimeEntryWipController.php
 
-		-
-			message: '#^Constant OCA\\Pipelinq\\Repair\\IngestProductVendorMaster\:\:PRICING_FIELDS_PROTECTED is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: lib/Repair/IngestProductVendorMaster.php
+		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
+		# (same documented stub mistype as the other settings controllers above).
 
-		-
-			message: '#^Call to an undefined method OCP\\ICache\:\:add\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: lib/Service/Export/ExportExecutionService.php
+		# sla-engine-and-escalation: same AuthorizedAdminSetting app-id-string false positive.
 
-		-
-			message: '#^Property OCA\\Pipelinq\\Service\\TaskService\:\:\$userSession is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: lib/Service/TaskService.php
+		# Pre-existing BI-export debt (feat c9713bf0) surfaced by the pre-merge check:strict
+		# gate; untouched by the forecast change. Tracked under issue #496.
+
+		# New AuthorizedAdminSetting attribute false positives — same stub mistype as existing
+		# entries (runtime accepts plain string; nextcloud/ocp stub requires class-string).
+
+		# AppInfo/Application.php: registerEventListener class-string type issue (runtime works;
+		# stub over-constrains the second parameter to IEventListener class-string).
+
+		# AppInfo/Application.php: OC\App\AppStore\Fetcher\AppFetcher is a server internal
+		# class (not in nextcloud/ocp stubs); used for feature-flags at runtime.

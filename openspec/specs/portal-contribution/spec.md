@@ -148,7 +148,7 @@ The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_sign
 
 ### Requirement: A client accepts their own quote in the portal
 
-Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of the quotes (`salesQuote`) whose `client` is the client the portal account names (`clientRef`), a page `quotes` that lists them with the one opened, and an endpoint action `acceptQuote` on a quote of that collection whose status is `sent`. The action MUST ask three statements as required ticks and the client's name as a signature. The receiver (`POST /api/portal/quotes/accept`) MUST take the subject and the client only from portaliq's verified assertion, MUST answer 404 for a quote whose `client` is not that client, 409 for a quote that is not `sent` and 422 for a missing statement or a blank name, and otherwise MUST store `acceptedName`, `acceptedAt` and `acceptedStatements` (in the words on the form) and move the quote along its lifecycle's `accept` transition, approved by pipelinq.
+Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of the quotes (`salesQuote`) whose `client` is the client the portal account names (`clientId`), a page `quotes` that lists them with the one opened, and an endpoint action `acceptQuote` on a quote of that collection whose status is `sent`. The action MUST ask three statements as required ticks and the client's name as a signature. The receiver (`POST /api/portal/quotes/accept`) MUST take the subject and the client only from portaliq's verified assertion, MUST answer 404 for a quote whose `client` is not that client, 409 for a quote that is not `sent` and 422 for a missing statement or a blank name, and otherwise MUST store `acceptedName`, `acceptedAt` and `acceptedStatements` (in the words on the form) and move the quote along its lifecycle's `accept` transition, approved by pipelinq.
 
 The collection MUST declare `openedAtField: openedAt`, so portaliq writes the first moment the client opens a quote (portaliq's portal-contribution-contract requirement "A collection may record when its owner first opened a record") and the lead and quote pages read when the client opened it.
 
@@ -169,11 +169,33 @@ The collection MUST declare `openedAtField: openedAt`, so portaliq writes the fi
 - WHEN Ahmed Benali opens it in Mijn Zuidwaard, and opens it again later
 - THEN `openedAt` holds the moment of the first open and the second open leaves it
 
+### Requirement: A client signs or declines their own quote in the portal
+
+Pipelinq MUST contribute to the `client` audience the portal's signing contract on `myQuotes`: endpoint row actions `sign` (fields `quote`, `consent`), `decline` (fields `quote`, `reason`), both only on a quote whose status is `sent`, and `viewDocument` (field `quote`), each with `rowField: quote` and `scopeClaim: clientId`, so portaliq's sign dialog shows the quote's PDF and asks the one statement "Ik heb dit document gelezen en ik onderteken het." (board conduction/PtContractSign). The signed quote is the contract. The receivers (`POST /api/portal/quotes/sign`, `/decline`, `/document`) MUST take the subject and the client only from portaliq's verified assertion and MUST answer 404 for a quote whose `client` is not that client. `sign` MUST answer 409 for a quote that is not `sent` and 422 without the consent, and otherwise MUST store `signingStatus: signed`, `signedAt`, `signedBy` (the assertion's subject), `acceptedAt` and `acceptedStatements` and move the quote along its `accept` transition. `decline` MUST answer 409 for a quote that is not `sent` and 422 for a blank reason, and otherwise MUST store `signingStatus: declined`, `declinedAt` and `declineReason` and move the quote along its `reject` transition. `viewDocument` MUST answer the quote's PDF as `documentName`, `mimeType` and `contentBase64`, or 404 when the quote has none.
+
+#### Scenario: Gemeente Zuiddrecht signs its hosting quote in Mijn Conduction
+@e2e exclude covered by PortalQuoteSigningTest::testSigningStoresTheSignatureAndAcceptsTheQuote (phpunit): the sent quote is saved signed by the assertion's subject, then the accept transition runs.
+- GIVEN the Zuiddrecht contact's portal account names its client and the hosting quote is sent
+- WHEN they open Documenten, Contracten, read the quote in the sign dialog, tick "Ik heb dit document gelezen en ik onderteken het." and sign
+- THEN the quote is accepted, signed by them at that moment, and becomes the contract
+
+#### Scenario: The contact declines with a reason
+@e2e exclude covered by PortalQuoteSigningTest::testDecliningKeepsTheReasonAndRejectsTheQuote (phpunit): the reason and moment are saved, then the reject transition runs.
+- GIVEN a sent quote of the contact's client
+- WHEN they choose "Weiger met deze reden" and give a reason
+- THEN the quote is rejected with the moment and the reason
+
+#### Scenario: Another client's quote cannot be signed, declined or read
+@e2e exclude covered by PortalQuoteSigningTest::testAnotherClientsQuoteIsNotFoundAndNothingIsWritten (phpunit): a quote of another client answers not_found with no save and no transition.
+- GIVEN a quote whose client is someone else
+- WHEN its id is sent to a receiver under the contact's assertion
+- THEN the answer is 404 and nothing is written
+
 ### Requirement: a client reads their messages in the customer portal (REQ-CMP-001)
 
 The customer contribution MUST declare a `kind: inbox` collection over the client's portal
 interactions: tickets with `ticketType` interaction and `channel` portal whose `client` is the
-client the portal account names (`clientRef`). It MUST project only the message's own fields
+client the portal account names (`clientId`). It MUST project only the message's own fields
 (title, text, moment, direction and the `portal*` fields), never the assignee, notes or call
 internals. The portal reads the sender from `portalSender`, the about line and its link from
 `portalAbout` and `portalAboutLink`, the filter chip from `portalTab`, and treats a message without
@@ -216,7 +238,7 @@ answered by Joost.
 
 The customer contribution MUST declare an endpoint row action on the `myMessages` inbox that lets
 the client reply to one of their own portal messages, with up to five files. The receiver MUST
-take the client only from the verified portal assertion (`clientRef`), MUST refuse a message that
+take the client only from the verified portal assertion (`clientId`), MUST refuse a message that
 is not a portal interaction on that client (404, nothing written), and MUST write the reply as a
 new inbound portal interaction on the same client: linked to the conversation through
 `parentTicket` (the replied message's own parent, or the message itself when it opens the
@@ -237,7 +259,7 @@ anything is written.
 #### Scenario: another client's message
 @e2e exclude covered by PortalMessageReplyTest::testAnotherClientsMessageIsNotFound (phpunit): a message of another client answers not_found and nothing is saved or checked.
 
-- GIVEN a portal account whose `clientRef` is not the message's client
+- GIVEN a portal account whose `clientId` is not the message's client
 - WHEN it sends a reply to that message
 - THEN the reply is refused as not found and nothing is written
 
@@ -878,6 +900,23 @@ A request's conversation SHALL name the sender of the handler's answers by the f
 - **GIVEN** a request with `handlerName` "Jules" whose latest assignment is "Noor de Vries"
 - **WHEN** the organisation reads the conversation
 - **THEN** the handler's answer is sent by "Jules"
+
+### Requirement: every pipelinq portal declaration reads the client from the one client claim
+
+Every collection and action pipelinq contributes to a portal that scopes on the client MUST read the
+client from the claim `clientId` in pipelinq's claim namespace (`claims.pipelinq.clientId`): the
+claim portaliq's client link writes when a portal account signs in, and the one the client
+audience's collections already read. No declaration MAY scope on a second name for the same client
+(such as `clientRef`), because an account carries only the claim the link wrote and a collection on
+another name reads nothing. A receiver that takes the client from the verified portal assertion
+MUST read that same claim.
+
+#### Scenario: Berichten on Mijn Conduction shows the seeded messages
+@e2e exclude covered by PortalContributionProviderTest::testEveryClientScopeReadsTheOneClientClaim (phpunit): every scopeClaim of the client and customer contributions is clientId, contactId or customerUid, never clientRef.
+- GIVEN a portal account whose client link wrote `claims.pipelinq.clientId`
+- AND portal messages seeded on that client
+- WHEN the account opens Berichten
+- THEN the `myMessages` inbox reads those messages, because it scopes on `clientId`
 
 ### Requirement: A client request names its type and the fields of that type
 

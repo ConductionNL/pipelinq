@@ -21,11 +21,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\ReadsCarriedPageState;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
 use OCA\Pipelinq\Service\AdministratorSetupStatus;
-use OCA\Pipelinq\Util\PlainResponseData;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -41,7 +41,7 @@ use OCP\IRequest;
  * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
  */
 class DashboardController extends Controller {
-	use PlainResponseData;
+	use ReadsCarriedPageState;
 
 	/**
 	 * The semantic kind a case answers to, whichever app implements it.
@@ -131,33 +131,27 @@ class DashboardController extends Controller {
 	 * @spec            openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
 	 */
 	public function page(): TemplateResponse {
-		$this->provideMenuState();
+		$this->provideMenuStates();
 		$this->initialState->provideInitialState(
 			'version',
 			$this->appManager->getAppVersion(appId: AppIdentity::APP_ID)
 		);
-
 		$this->initialState->provideInitialState('case_target', $this->caseTarget());
 		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
 		$this->initialState->provideInitialState(self::SUPPORT_NOTE_KEY, $this->showsSupportNote());
-		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
-		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
-		if ($this->setupStatus !== null) {
-			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatus->forSignedInAdministrator());
-		}
-
-		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
-		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
+		$this->provideLazyStates();
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
 
 	/**
-	 * Provide the stored menu structure and its modules as initial state.
+	 * Provide the stored menu structure and module selection, normalised.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/simple-structure-profile/specs/navigation-ia/spec.md#REQ-NIA-101
 	 */
-	private function provideMenuState(): void {
+	private function provideMenuStates(): void {
 		$this->initialState->provideInitialState(
 			MenuStructureInterface::KEY,
 			$this->menuStructure->normalise(
@@ -170,12 +164,14 @@ class DashboardController extends Controller {
 				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, MenuStructureInterface::MODULES_KEY, '')
 			)
 		);
-	}//end provideMenuState()
+	}//end provideMenuStates()
 
 	/**
-	 * Where a case is created: the register and schema of the case implementer, or nothing.
+	 * The register and schema of the app that implements cases, or an empty array when none does.
 	 *
-	 * @return array<string,string> The target, empty without an implementer.
+	 * @return array<string, mixed> The case register and schema.
+	 *
+	 * @spec openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
 	 */
 	private function caseTarget(): array {
 		$location = $this->handoffService->implementerLocation(kindUri: self::KIND_CASE);
@@ -185,6 +181,24 @@ class DashboardController extends Controller {
 
 		return ['caseRegister' => $location['register'], 'caseSchema' => $location['schema']];
 	}//end caseTarget()
+
+	/**
+	 * Provide the states that are only computed when the page reads them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/reverse-2026-05-26-be-dashboard-pipeline/tasks.md#task-1
+	 */
+	private function provideLazyStates(): void {
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
+		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
+		if ($this->setupStatus !== null) {
+			$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatus->forSignedInAdministrator());
+		}
+
+		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
+		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
+	}//end provideLazyStates()
 
 	/**
 	 * Whether the first-open support note may open: only the app setting `show_support_note` = `false` turns it off.
@@ -254,59 +268,6 @@ class DashboardController extends Controller {
 
 		return ['seen' => $seen, 'progress' => $progress];
 	}//end walkthroughPreferences()
-
-	/**
-	 * The reader's stored preferences in the shape nextcloud-vue reads from the page, or null.
-	 *
-	 * `values` is always a JSON object (an empty map too), because the library
-	 * only answers from a carried object; null means it asks the endpoint.
-	 *
-	 * @return array{values: object}|null The carried preferences, or null.
-	 *
-	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
-	 */
-	private function userPreferences(): ?array {
-		if ($this->preferences === null) {
-			return null;
-		}
-
-		try {
-			$values = $this->preferences->storedPreferences();
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		if ($values === null) {
-			return null;
-		}
-
-		return ['values' => (object) $values];
-	}//end userPreferences()
-
-	/**
-	 * The answer `GET /api/settings` gives the signed-in user, or null when it is not a plain answer.
-	 *
-	 * The endpoint's own read, so the config map, `openRegisters` and
-	 * `isAdmin` are exactly what the settings store would have fetched.
-	 * Null means the store asks the endpoint as before.
-	 *
-	 * @return array<string, mixed>|null The settings answer, or null.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md
-	 */
-	private function settingsAnswer(): ?array {
-		if ($this->settings === null) {
-			return null;
-		}
-
-		try {
-			$response = $this->settings->index();
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		return $this->plainData(response: $response);
-	}//end settingsAnswer()
 
 	/**
 	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.

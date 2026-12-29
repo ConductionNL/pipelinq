@@ -428,43 +428,18 @@ class QuoteSender {
 		array $recipient,
 		array $document=[]
 	): array {
-		$totals     = $priced['totals'];
-		$lines      = $priced['lines'];
 		$term = trim((string) ($document['paymentTerm'] ?? ''));
-		$data = new QuoteDocumentData();
+		$data = new QuoteTemplateData();
 
 		return [
-			'quote'           => self::quoteBlock(head: $quote + ['recipient' => $recipient], document: $document),
-			'totals'          => $data->labelledTotals(totals: $totals),
-			'lines'           => $data->describedLines(lines: $lines),
-			'instalments'     => (new PaymentInstalments())->parse(term: $term, total: (float) ($totals['totalInclVat'] ?? 0)),
+			'quote' => $data->quoteHeader(quote: $quote, document: $document) + [
+				'recipient' => $data->recipientOf(recipient: $recipient, document: $document),
+			],
+		] + $data->pricedData(priced: $priced, term: $term) + [
 			'paymentTermText' => $term,
 			'sender'          => (array) ($document['sender'] ?? []),
 		];
 	}//end templateData()
-
-	/**
-	 * The `quote` block of the template data: number, title, version, adviser, dates and the recipient.
-	 *
-	 * @param array<string, mixed> $head     The `number`, `validUntil` and `recipient`.
-	 * @param array<string, mixed> $document The document metadata (see document()).
-	 *
-	 * @return array<string, mixed> The block.
-	 */
-	private static function quoteBlock(array $head, array $document): array {
-		return [
-			'number'     => $head['number'],
-			'title'      => (string) ($document['title'] ?? ''),
-			'version'    => (int) ($document['version'] ?? 1),
-			'adviser'    => (string) ($document['adviser'] ?? ''),
-			'date'       => (new DateTimeImmutable())->format('Y-m-d'),
-			'validUntil' => $head['validUntil'],
-			'recipient'  => $head['recipient'] + [
-				'salutationName' => (string) ($document['salutationName'] ?? ''),
-				'address'        => (array) ($document['address'] ?? []),
-			],
-		];
-	}//end quoteBlock()
 
 	/**
 	 * The quote's metadata, the recipient's salutation name and address, and the sender.
