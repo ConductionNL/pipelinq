@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Demo;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Demo\DemoSeedContext;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -36,7 +37,7 @@ class DemoSeedContextTest extends TestCase {
 	/**
 	 * Build the context over a config holding the given values.
 	 *
-	 * @param array<string, string> $config        The app config by key.
+	 * @param array<string, string> $config        The app config by key; its `register` is what the register resolver finds.
 	 * @param ContainerInterface    $container     The container.
 	 * @param string                $ticketSchema  What TicketService answers as the ticket schema.
 	 * @param LoggerInterface|null  $logger        The logger.
@@ -51,7 +52,10 @@ class DemoSeedContextTest extends TestCase {
 		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('getSchemaId')->willReturn($ticketSchema);
 
-		return new DemoSeedContext($appConfig, $container, $tickets, $logger ?? $this->createStub(LoggerInterface::class));
+		$resolver = $this->createStub(RegisterResolverServiceInterface::class);
+		$resolver->method('resolve')->willReturn($config['register'] ?? '');
+
+		return new DemoSeedContext($appConfig, $container, $tickets, $logger ?? $this->createStub(LoggerInterface::class), $resolver);
 	}
 
 	/**
