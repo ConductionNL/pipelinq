@@ -82,6 +82,7 @@ The system MUST allow agents to create callback requests (terugbelverzoeken) wit
 - AND the agent MUST only need to add subject, assignee, priority, and deadline
 
 #### Scenario: Validate required fields on creation
+@e2e exclude covered in part by tests/Unit/Settings/CrmTaskSchemaTest.php::testTheTaskSchemaIsRegisteredWithItsCoreFields (phpunit): crmTask requires exactly subject and type, so a task without a subject is refused by the register. Not covered and not met by the schema: an assignee is not required (neither assigneeUserId nor assigneeGroupId is), and the deadline has no default of the next business day at 17:00; the inline errors on the form are not asserted either
 
 - **WHEN** an agent attempts to save a task without subject or assignee
 - **THEN** the system MUST display inline validation errors for the missing required fields
