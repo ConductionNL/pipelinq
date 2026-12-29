@@ -18,11 +18,6 @@
       <code><![CDATA[ceil($start / $intervalMinutes) * $intervalMinutes]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/BlastService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
-  </file>
   <file src="lib/Service/BudgetService.php">
     <InvalidOperand>
       <code><![CDATA[$maxMessages * $thresholdPct]]></code>

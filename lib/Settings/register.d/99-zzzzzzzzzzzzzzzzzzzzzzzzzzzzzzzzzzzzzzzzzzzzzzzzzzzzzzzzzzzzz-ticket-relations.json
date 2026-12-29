@@ -9,8 +9,8 @@
           "environment": {
             "type": "string",
             "title": "Environment",
-            "description": "The client's environment this ticket is about. References a stackiq environment object (ADR-066 cross-app reference); stackiq owns the environment.",
-            "format": "uuid",
+            "description": "The client's environment this ticket is about: a stackiq environment object id (ADR-066 cross-app reference; stackiq owns the environment), or anders or nvt when the client chose Anders or N.v.t.",
+            "pattern": "^(anders|nvt|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
             "x-external-register": "stackiq"
           },
           "relations": {
