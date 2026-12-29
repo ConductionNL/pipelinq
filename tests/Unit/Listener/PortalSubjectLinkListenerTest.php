@@ -61,8 +61,9 @@ class PortalSubjectLinkListenerTest extends TestCase {
 	public function testLinkWritesTheSubjectOnTheContact(): void {
 		$register = $this->createMock(MainRegisterReader::class);
 		$register->method('findAll')->willReturn([]);
+		$register->method('find')->willReturn(['name' => 'Fatima', 'email' => 'f@example.nl']);
 		$register->expects($this->once())->method('save')
-			->with('contact', ['portalSubject' => 'sub-1'], 'c-1');
+			->with('contact', ['name' => 'Fatima', 'email' => 'f@example.nl', 'portalSubject' => 'sub-1'], 'c-1');
 
 		(new PortalSubjectLinkListener($register, $this->createMock(LoggerInterface::class)))
 			->handle($this->event(PortalSubjectLinkListener::LINKED_EVENT, 'c-1', 'sub-1'));
@@ -76,6 +77,7 @@ class PortalSubjectLinkListenerTest extends TestCase {
 	public function testLinkToTheHoldingContactStillWrites(): void {
 		$register = $this->createMock(MainRegisterReader::class);
 		$register->method('findAll')->willReturn([['id' => 'c-1']]);
+		$register->method('find')->willReturn(['name' => 'Fatima', 'portalSubject' => 'sub-1']);
 		$register->expects($this->once())->method('save');
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
@@ -107,9 +109,9 @@ class PortalSubjectLinkListenerTest extends TestCase {
 	 */
 	public function testUnlinkClearsTheSubject(): void {
 		$register = $this->createMock(MainRegisterReader::class);
-		$register->method('find')->willReturn(['portalSubject' => 'sub-1']);
+		$register->method('find')->willReturn(['name' => 'Fatima', 'portalSubject' => 'sub-1']);
 		$register->expects($this->once())->method('save')
-			->with('contact', ['portalSubject' => ''], 'c-1');
+			->with('contact', ['name' => 'Fatima', 'portalSubject' => ''], 'c-1');
 
 		(new PortalSubjectLinkListener($register, $this->createMock(LoggerInterface::class)))
 			->handle($this->event(PortalSubjectLinkListener::UNLINKED_EVENT, 'c-1', 'sub-1'));
@@ -137,6 +139,7 @@ class PortalSubjectLinkListenerTest extends TestCase {
 	public function testOtherEventsEmptyIdsAndFailuresAreHarmless(): void {
 		$register = $this->createMock(MainRegisterReader::class);
 		$register->method('findAll')->willReturn([]);
+		$register->method('find')->willReturn(['name' => 'Fatima']);
 		$register->method('save')->willThrowException(new RuntimeException('down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
@@ -146,4 +149,19 @@ class PortalSubjectLinkListenerTest extends TestCase {
 		$listener->handle($this->event(PortalSubjectLinkListener::LINKED_EVENT, '', 'sub-1'));
 		$listener->handle($this->event(PortalSubjectLinkListener::LINKED_EVENT, 'c-1', 'sub-1'));
 	}//end testOtherEventsEmptyIdsAndFailuresAreHarmless()
+
+	/**
+	 * A link to a contact that no longer exists writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testLinkToAMissingContactWritesNothing(): void {
+		$register = $this->createMock(MainRegisterReader::class);
+		$register->method('findAll')->willReturn([]);
+		$register->method('find')->willReturn(null);
+		$register->expects($this->never())->method('save');
+
+		(new PortalSubjectLinkListener($register, $this->createMock(LoggerInterface::class)))
+			->handle($this->event(PortalSubjectLinkListener::LINKED_EVENT, 'c-1', 'sub-1'));
+	}//end testLinkToAMissingContactWritesNothing()
 }//end class

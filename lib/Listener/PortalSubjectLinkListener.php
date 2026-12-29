@@ -110,7 +110,7 @@ class PortalSubjectLinkListener implements IEventListener
     }//end handle()
 
     /**
-     * Store the subject on the contact, unless another contact already holds it.
+     * Store the subject on the contact, unless another contact already holds it or the contact is gone.
      *
      * @param string $contactId  The contact id.
      * @param string $subjectRef The portal subject reference.
@@ -130,7 +130,15 @@ class PortalSubjectLinkListener implements IEventListener
             }
         }
 
-        $this->register->save(schemaKey: self::CONTACT, data: ['portalSubject' => $subjectRef], id: $contactId);
+        // A save replaces the whole object (missing properties become null), so the
+        // stored contact is written back with only its subject changed.
+        $contact = $this->register->find(schemaKey: self::CONTACT, id: $contactId);
+        if ($contact === null) {
+            return;
+        }
+
+        $contact['portalSubject'] = $subjectRef;
+        $this->register->save(schemaKey: self::CONTACT, data: $contact, id: $contactId);
 
     }//end link()
 
@@ -149,7 +157,8 @@ class PortalSubjectLinkListener implements IEventListener
             return;
         }
 
-        $this->register->save(schemaKey: self::CONTACT, data: ['portalSubject' => ''], id: $contactId);
+        $contact['portalSubject'] = '';
+        $this->register->save(schemaKey: self::CONTACT, data: $contact, id: $contactId);
 
     }//end unlink()
 }//end class
