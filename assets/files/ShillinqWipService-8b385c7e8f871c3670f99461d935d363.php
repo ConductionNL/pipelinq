@@ -80,6 +80,7 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-shillinq-hand-offs-follow-the-detected-app
 	 */
+	#[\Override]
 	public function shouldDispatch(): bool {
 		return $this->integrations->shillinq()['installed'] === true;
 	}//end shouldDispatch()
@@ -98,6 +99,7 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-001
 	 */
+	#[\Override]
 	public function dispatchWipEvent(array $timeEntry, string $approvedBy, string $approvedAt): bool {
 		if ($this->shouldDispatch() === false) {
 			return false;
@@ -165,6 +167,7 @@ class ShillinqWipService implements ShillinqWipServiceInterface {
 	 * @return string The ISO 8601 timestamp.
 	 * @spec openspec/specs/time-approval-workflow/spec.md#requirement-approved-time-entries-are-emitted-to-shillinqs-time-intake
 	 */
+	#[\Override]
 	public function now(): string {
 		return $this->cloudEvents()->now();
 	}//end now()
