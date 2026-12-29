@@ -24,6 +24,8 @@ use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RenewalEngineService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,12 +34,11 @@ use RuntimeException;
 
 /**
  * The branches of the engine not reached by the happy-path suite.
- *
- * @covers \OCA\Pipelinq\Service\RenewalEngineService
- * @uses   \OCA\Pipelinq\Service\ContractSystemStore
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
+#[CoversClass(\OCA\Pipelinq\Service\RenewalEngineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContractSystemStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class RenewalEngineServiceTail2Test extends TestCase {
 
 	/**

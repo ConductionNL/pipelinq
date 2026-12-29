@@ -14,13 +14,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ExistingClientNames;
 use OCA\Pipelinq\Service\ProspectRanking;
 use OCA\Pipelinq\Service\ProspectScoringService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How prospects are ranked: existing clients out, scored, inactive ones dropped.
- *
- * @covers \OCA\Pipelinq\Service\ProspectRanking
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProspectRanking::class)]
 class ProspectRankingTest extends TestCase {
 
 	/**

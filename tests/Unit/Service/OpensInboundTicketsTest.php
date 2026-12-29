@@ -22,15 +22,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\OpensInboundTickets;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * A message becomes a ticket through the intake service; no conversation or no intake means no ticket.
- *
- * @covers \OCA\Pipelinq\Service\OpensInboundTickets
  */
+#[CoversClass(\OCA\Pipelinq\Service\OpensInboundTickets::class)]
 class OpensInboundTicketsTest extends TestCase {
 
 	/**

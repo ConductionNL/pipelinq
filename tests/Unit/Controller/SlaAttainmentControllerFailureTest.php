@@ -29,13 +29,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An unexpected failure is logged and answered with a fixed code, never the
  * exception text; a privilege refusal is answered before anything is computed.
- *
- * @covers \OCA\Pipelinq\Controller\SlaAttainmentController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SlaAttainmentController::class)]
 class SlaAttainmentControllerFailureTest extends TestCase {
 
 	/**

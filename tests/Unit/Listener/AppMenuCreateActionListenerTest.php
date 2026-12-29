@@ -18,12 +18,12 @@ use OCP\IURLGenerator;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pipelinq declares New lead and New customer ticket as app-menu actions, each opening its own create dialog.
- *
- * @covers \OCA\Pipelinq\Listener\AppMenuCreateActionListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\AppMenuCreateActionListener::class)]
 class AppMenuCreateActionListenerTest extends TestCase {
 
 	/** @var INavigationManager&MockObject */

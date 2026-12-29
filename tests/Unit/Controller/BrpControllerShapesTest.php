@@ -40,14 +40,15 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the controller makes of an object-service answer that is an array, a
  * serialisable entity or neither, and of a BRP-persoon save that throws.
- *
- * @covers \OCA\Pipelinq\Controller\BrpController
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BrpController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BrpControllerShapesTest extends TestCase {
 
 	/**

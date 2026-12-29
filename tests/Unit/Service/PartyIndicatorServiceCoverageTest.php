@@ -32,14 +32,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Error paths and edge cases of the party indicator service.
- *
- * @covers \OCA\Pipelinq\Service\PartyIndicatorService
- * @uses \OCA\Pipelinq\Util\SerialisedEntity
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\PartyIndicatorService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyIndicatorServiceCoverageTest extends TestCase {
 	/**
 	 * The app-config contents.

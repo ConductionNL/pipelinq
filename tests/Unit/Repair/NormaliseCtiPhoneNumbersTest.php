@@ -23,17 +23,18 @@ use OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers;
 use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The stored phone numbers are normalised only where OpenRegister is installed, and a failure is reported.
- *
- * @covers \OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
+#[CoversClass(\OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class NormaliseCtiPhoneNumbersTest extends TestCase {
 
 	/**

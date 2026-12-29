@@ -28,13 +28,14 @@ use OCA\Pipelinq\Service\WebChat\WebChatMessages;
 use OCA\Pipelinq\Service\WebChat\WebChatWindow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * WebChatWindow with an in-memory store and mocked message views, assistant and routing.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatWindow
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatWindow::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatStore::class)]
 class WebChatWindowCoverageTest extends TestCase {
 
 	/**

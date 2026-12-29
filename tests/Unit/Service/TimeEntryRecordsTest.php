@@ -27,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\TimeEntryRecords;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -102,15 +104,15 @@ class TimeEntryRecordsFakeObjectService {
 /**
  * The client lookup and the time entry write-back of a billing handoff.
  *
- * @covers \OCA\Pipelinq\Service\TimeEntryRecords
- * @uses \OCA\Pipelinq\Service\PosRefundService
- * @uses \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/time-approval-workflow/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\TimeEntryRecords::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PosRefundService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class TimeEntryRecordsTest extends TestCase {
 
 	/**

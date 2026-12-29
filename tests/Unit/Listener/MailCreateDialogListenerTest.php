@@ -16,12 +16,12 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pipelinq offers its New ticket and New lead dialogs on Mail's page, for a signed-in user, and nowhere else.
- *
- * @covers \OCA\Pipelinq\Listener\MailCreateDialogListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\MailCreateDialogListener::class)]
 class MailCreateDialogListenerTest extends TestCase {
 
 	/**

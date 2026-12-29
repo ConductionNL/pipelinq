@@ -22,15 +22,17 @@ use OCA\Pipelinq\Service\Product\VariantCombinations;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A product save that repeats a combination or a code is refused, naming it; nothing else is.
  *
- * @covers \OCA\Pipelinq\Listener\ProductVariantGuard
- * @uses   \OCA\Pipelinq\Service\Product\VariantCombinations
  *
  * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
+#[CoversClass(\OCA\Pipelinq\Listener\ProductVariantGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Product\VariantCombinations::class)]
 class ProductVariantGuardTest extends TestCase {
 	/**
 	 * The guard, with `s-product` as the product schema.

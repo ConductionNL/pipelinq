@@ -31,15 +31,16 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Exact repository writes for extending and revoking sessions, and the
  * refusals for unknown or revoked ones.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalSessionManager
- * @uses   \OCA\Pipelinq\Service\Portal\PortalException
- * @uses   \OCA\Pipelinq\Service\Portal\PortalTokenService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalSessionManager::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalTokenService::class)]
 class PortalSessionLifecycleTest extends TestCase {
 	/**
 	 * Repository mock.

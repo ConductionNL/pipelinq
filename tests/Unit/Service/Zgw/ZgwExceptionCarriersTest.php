@@ -14,14 +14,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Zgw;
 use OCA\Pipelinq\Service\Zgw\ClockSkewException;
 use OCA\Pipelinq\Service\Zgw\OptimisticLockException;
 use OCA\Pipelinq\Service\Zgw\ZgwException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A stale write and a skewed clock each keep what the caller needs, and both are ZGW exceptions.
- *
- * @covers \OCA\Pipelinq\Service\Zgw\ClockSkewException
- * @covers \OCA\Pipelinq\Service\Zgw\OptimisticLockException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ClockSkewException::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\OptimisticLockException::class)]
 class ZgwExceptionCarriersTest extends TestCase {
 	/**
 	 * An optimistic lock failure keeps both representations and the field in conflict.

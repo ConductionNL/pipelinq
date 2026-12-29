@@ -28,12 +28,13 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\BackgroundJob\ConfiguredSchemaRows;
 use OCA\Pipelinq\Tests\Unit\Service\Support\ConfigRegisterResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Pipelinq\BackgroundJob\ConfiguredSchemaRows
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ConfiguredSchemaRows::class)]
 class ConfiguredSchemaRowsTest extends TestCase {
 
 	/**

@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ObjectEntityData;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Whatever shape an object comes in, its data comes out as a plain array.
- *
- * @covers \OCA\Pipelinq\Service\Support\ObjectEntityData
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\ObjectEntityData::class)]
 class ObjectEntityDataTest extends TestCase {
 
 	/**

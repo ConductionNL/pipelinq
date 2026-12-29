@@ -26,16 +26,18 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Taking a ticket on unassigned assigns it to the person taking it on.
  *
- * @covers \OCA\Pipelinq\Listener\TicketTakeOnListener
- * @uses   \OCA\Pipelinq\Listener\ObjectSave
- * @uses   \OCA\Pipelinq\Listener\TicketSaveListener
  *
  * @spec openspec/specs/mail-to-ticket-or-lead/spec.md#requirement-taking-a-ticket-on-assigns-it-req-mtl-006
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TicketTakeOnListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\TicketSaveListener::class)]
 class TicketTakeOnListenerTest extends TestCase {
 
 	/**

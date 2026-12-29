@@ -34,16 +34,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The threshold reads 3 by default, takes a whole number from 1 to 10 and
  * refuses anything else without changing the stored value.
- *
- * @covers \OCA\Pipelinq\Service\SettingsService
- * @uses   \OCA\Pipelinq\Service\Export\ExportJobService
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
- * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportJobService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 class SettingsServiceExportThresholdTest extends TestCase {
 
 	/**

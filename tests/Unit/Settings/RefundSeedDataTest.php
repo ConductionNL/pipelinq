@@ -24,16 +24,17 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * OpenRegister matches seed objects on their slug, so a second import of the same
  * register changes nothing as long as every refund reason has one unique slug
  * and one unique code.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class RefundSeedDataTest extends TestCase {
 
 	/**

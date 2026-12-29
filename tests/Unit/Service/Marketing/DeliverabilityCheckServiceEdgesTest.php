@@ -29,14 +29,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the check does when the transport, OpenRegister or the save is not
  * there, and which id and slugs it writes back under.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\DeliverabilityCheckService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\DeliverabilityCheckService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DeliverabilityCheckServiceEdgesTest extends TestCase {
 
 	/**

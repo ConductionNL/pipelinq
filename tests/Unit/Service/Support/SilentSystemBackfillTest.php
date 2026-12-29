@@ -25,13 +25,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ObjectEventSilence;
 use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A backfill runs as the system only when a silent path exists, and says why it did not.
- *
- * @covers \OCA\Pipelinq\Service\Support\SilentSystemBackfill
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\SilentSystemBackfill::class)]
 class SilentSystemBackfillTest extends TestCase {
 
 	/**

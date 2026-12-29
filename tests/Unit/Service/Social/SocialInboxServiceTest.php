@@ -30,6 +30,8 @@ use OCA\Pipelinq\Service\Social\SocialInboxService;
 use OCA\Pipelinq\Service\SocialAccountService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,18 +39,17 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see SocialInboxService}.
- *
- * @covers \OCA\Pipelinq\Service\Social\SocialInboxService
- * @covers \OCA\Pipelinq\Service\Social\ReadsMetaConversations
- * @uses   \OCA\Pipelinq\Service\SocialAccountService
- * @uses   \OCA\Pipelinq\Service\Social\FacebookPageAdapter
- * @uses   \OCA\Pipelinq\Service\Social\InstagramBusinessAdapter
- * @uses   \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
- * @uses   \OCA\Pipelinq\Service\Social\SocialGatewayResult
- * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\SocialInboxService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SocialAccountService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\InstagramBusinessAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class SocialInboxServiceTest extends TestCase {
 
 	/** @var InMemoryObjectStore */

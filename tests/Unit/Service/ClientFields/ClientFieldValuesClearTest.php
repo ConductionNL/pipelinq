@@ -20,6 +20,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\ClientFields;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\ClientFields\ClientFieldValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -27,10 +28,10 @@ use RuntimeException;
 /**
  * Emptying a deleted custom field on one client.
  *
- * @covers \OCA\Pipelinq\Service\ClientFields\ClientFieldValues
  *
  * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientFields\ClientFieldValues::class)]
 class ClientFieldValuesClearTest extends TestCase {
 
 	/**

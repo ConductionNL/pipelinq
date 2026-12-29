@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Cti\Adapter;
 
 use OCA\Pipelinq\Service\Cti\Adapter\BearerJsonPost;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request options carry the bearer token and the body as JSON.
- *
- * @covers \OCA\Pipelinq\Service\Cti\Adapter\BearerJsonPost
  */
+#[CoversClass(\OCA\Pipelinq\Service\Cti\Adapter\BearerJsonPost::class)]
 class BearerJsonPostPr5981Test extends TestCase {
 
 	/**

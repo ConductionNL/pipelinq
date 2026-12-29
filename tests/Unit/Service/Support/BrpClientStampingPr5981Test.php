@@ -28,18 +28,19 @@ use OCA\Pipelinq\Service\PersonLookup\LookupLinks;
 use OCA\Pipelinq\Service\PersonLookup\PersonFetch;
 use OCA\Pipelinq\Service\Support\BrpActorAndStorage;
 use OCA\Pipelinq\Service\Support\BrpClientStamping;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A verified BRP lookup stamps the client and the contact, and the latest
  * stored person of a contact is found again.
- *
- * @covers \OCA\Pipelinq\Service\Support\BrpClientStamping
- * @uses \OCA\Pipelinq\Service\BsnAudit\LookupResult
- * @uses \OCA\Pipelinq\Service\PersonLookup\LookupLinks
- * @uses \OCA\Pipelinq\Service\PersonLookup\PersonFetch
- * @uses \OCA\Pipelinq\Service\Support\BrpActorAndStorage
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\BrpClientStamping::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupLinks::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\PersonFetch::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\BrpActorAndStorage::class)]
 class BrpClientStampingPr5981Test extends TestCase {
 
 	/**

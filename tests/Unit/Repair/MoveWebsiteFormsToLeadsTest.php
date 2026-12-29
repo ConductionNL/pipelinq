@@ -25,13 +25,13 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\Pipelinq\Repair\MoveWebsiteFormsToLeads;
 use OCA\Pipelinq\Service\WebForm\WebFormLeadDefaults;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The repair step that moves the shipped website forms to leads.
- *
- * @covers \OCA\Pipelinq\Repair\MoveWebsiteFormsToLeads
  */
+#[CoversClass(\OCA\Pipelinq\Repair\MoveWebsiteFormsToLeads::class)]
 class MoveWebsiteFormsToLeadsTest extends TestCase {
 
 	/**

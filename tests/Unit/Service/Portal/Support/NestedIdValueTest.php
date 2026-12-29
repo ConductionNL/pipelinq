@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal\Support;
 
 use OCA\Pipelinq\Service\Portal\Support\NestedIdValue;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * String ids, {id|uuid} references and empty values.
- *
- * @covers \OCA\Pipelinq\Service\Portal\Support\NestedIdValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\Support\NestedIdValue::class)]
 class NestedIdValueTest extends TestCase {
 
 	/**

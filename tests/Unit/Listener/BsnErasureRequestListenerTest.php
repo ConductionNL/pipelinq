@@ -22,16 +22,17 @@ use OCA\Pipelinq\Listener\BsnErasureRequestListener;
 use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\DataDeletionService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A carried-out erasure of a BSN reaches the BSN erasure steps.
- *
- * @covers \OCA\Pipelinq\Listener\BsnErasureRequestListener
- * @uses \OCA\Pipelinq\Service\BsnValidationService
  */
+#[CoversClass(\OCA\Pipelinq\Listener\BsnErasureRequestListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
 class BsnErasureRequestListenerTest extends TestCase {
 
 	/**
