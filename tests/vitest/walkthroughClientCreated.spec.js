@@ -8,7 +8,7 @@
  * with register `pipelinq` and schema `client`, which is what the tour waits
  * for. A save that returns no client signals nothing.
  *
- * @spec openspec/specs/walkthrough/spec.md#requirement-req-wt-001-the-tour-starts-with-a-client
+ * @spec openspec/specs/walkthrough/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
