@@ -27,6 +27,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Controller\QuoteLeadLinesController
  * @uses   \OCA\Pipelinq\Service\Quote\QuoteLeadLines
+ * @uses \OCA\Pipelinq\Service\Quote\QuoteRefusedException
  */
 class QuoteLeadLinesControllerTest extends TestCase {
 	private IUserSession&MockObject $session;

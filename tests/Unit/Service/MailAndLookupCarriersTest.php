@@ -30,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\EmailLeaf
  * @covers \OCA\Pipelinq\Service\MessageLinkRun
  * @covers \OCA\Pipelinq\Service\RegisterSchema
+ * @uses \OCA\Pipelinq\Service\FetchedMailMessage
+ * @uses \OCA\Pipelinq\Service\MailMessageKey
  */
 class MailAndLookupCarriersTest extends TestCase {
 	/**
