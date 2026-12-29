@@ -12,6 +12,8 @@
  *
  * @param {object} query The route's query.
  * @return {object} The other parameters.
+ *
+ * @spec openspec/specs/lead-management/spec.md
  */
 function withoutNew(query) {
 	const rest = { ...query }
@@ -24,6 +26,8 @@ function withoutNew(query) {
  *
  * @param {object} route The current route.
  * @return {boolean} True for `?new=1`.
+ *
+ * @spec openspec/specs/lead-management/spec.md
  */
 export function wantsCreate(route) {
 	return String(route?.query?.new ?? '') === '1'
@@ -32,7 +36,8 @@ export function wantsCreate(route) {
 /**
  * Open the create dialog of an index page when the address asks for it, then
  * take `new` out of the address, so a reload or Back does not open it again.
- * Without the right to create nothing opens and the list shows as normal.
+ * The helper takes a `canCreate` flag for a future right check; today nothing
+ * passes one, and OpenRegister refuses the save of a user who may not create.
  *
  * @param {object} options The route, the router, the index page and the right to create.
  * @param {object} options.route The current route.
@@ -40,6 +45,8 @@ export function wantsCreate(route) {
  * @param {object} options.index The index page, which has `openFormDialog(item)`.
  * @param {boolean} [options.canCreate] Whether the user may create; defaults to true.
  * @return {boolean} Whether the dialog was opened.
+ *
+ * @spec openspec/specs/lead-management/spec.md
  */
 export function openCreateFromLink({ route, router, index, canCreate = true }) {
 	if (!wantsCreate(route)) {
@@ -63,6 +70,8 @@ export function openCreateFromLink({ route, router, index, canCreate = true }) {
  * @param {object} to The route being entered.
  * @param {object|undefined} page The manifest page of that route, if any.
  * @return {object|null} The location to go to instead, or null to carry on.
+ *
+ * @spec openspec/specs/ticket-list/spec.md
  */
 export function createLinkRedirect(to, page) {
 	if (!wantsCreate(to) || !page?.config?.createModal || to.query.action) {

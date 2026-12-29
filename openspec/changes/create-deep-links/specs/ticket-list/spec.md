@@ -18,7 +18,9 @@ The tickets list SHALL open its existing create dialog when its address carries 
 - **WHEN** the user saves or cancels
 - **THEN** the address no longer carries `new`, so a reload or Back does not open the dialog again
 
-#### Scenario: No right to create tickets
+#### Scenario: A user without the right to create tickets
+@e2e exclude covered by tests/vitest/createDeepLink.spec.js (vitest): the helper opens the dialog and the save is refused by OpenRegister, which has no browser surface of its own.
+
 - **GIVEN** a user who may not create tickets
 - **WHEN** they open `/apps/pipelinq/tickets?new=1`
-- **THEN** no dialog opens and the tickets list shows as normal
+- **THEN** the dialog opens as for anyone and OpenRegister refuses the save

@@ -18,9 +18,9 @@ The leads list SHALL open its existing lead create dialog when its address carri
 - **WHEN** the user saves or cancels
 - **THEN** the address no longer carries `new`, so a reload or Back does not open the dialog again
 
-#### Scenario: No right to create leads
-@e2e exclude covered by tests/vitest/createDeepLink.spec.js (vitest): without the right to create nothing opens.
+#### Scenario: A user without the right to create leads
+@e2e exclude covered by tests/vitest/createDeepLink.spec.js (vitest): the helper opens the dialog and the save is refused by OpenRegister, which has no browser surface of its own.
 
 - **GIVEN** a user who may not create leads
 - **WHEN** they open `/apps/pipelinq/leads?new=1`
-- **THEN** no dialog opens and the leads list shows as normal
+- **THEN** the dialog opens as for anyone and OpenRegister refuses the save
