@@ -1,0 +1,20 @@
+## ADDED Requirements
+
+### Requirement: A link opens the New ticket dialog
+
+The tickets list SHALL open its existing create dialog when its address carries `new=1`, for a user who may create tickets. It SHALL then remove `new` from the address and keep every other query parameter, so a reload or Back does not open the dialog again. For a user who may not create tickets the list SHALL show as normal and no dialog SHALL open.
+
+#### Scenario: New ticket from a link
+- **GIVEN** a user who may create tickets
+- **WHEN** they open `/apps/pipelinq/tickets?new=1`
+- **THEN** the tickets list opens with `RequestCreateDialog` open
+
+#### Scenario: Closing the dialog leaves a clean address
+- **GIVEN** the New ticket dialog opened from such a link
+- **WHEN** the user saves or cancels
+- **THEN** the address no longer carries `new`, so a reload or Back does not open the dialog again
+
+#### Scenario: No right to create tickets
+- **GIVEN** a user who may not create tickets
+- **WHEN** they open `/apps/pipelinq/tickets?new=1`
+- **THEN** no dialog opens and the tickets list shows as normal
