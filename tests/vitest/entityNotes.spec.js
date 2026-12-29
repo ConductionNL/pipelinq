@@ -202,7 +202,9 @@ describe('EntityNotes', () => {
 		const image = '<img src=x onerror="window.hacked = 1">'
 		fetchMock.mockResolvedValue(
 			answer(true, {
-				notes: [{ id: 1, message: script + ' ' + image, authorName: 'ruben' }],
+				notes: [
+					{ id: 1, message: script + ' ' + image, authorName: 'ruben' },
+				],
 			}),
 		)
 		const w = await notes()
