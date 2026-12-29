@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * @covers \OCA\Pipelinq\Portal\QuestionAnsweredNotice
  * @covers \OCA\Pipelinq\Listener\QuestionAnsweredListener
+ * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
 class QuestionAnsweredNoticeTest extends TestCase {
 
