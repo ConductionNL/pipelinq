@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * The wire contract of the correspondence-language surface.
  *
  * @covers \OCA\Pipelinq\Controller\CorrespondenceLanguageController
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class CorrespondenceLanguageControllerTest extends TestCase {
 	/**

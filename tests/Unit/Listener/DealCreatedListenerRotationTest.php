@@ -52,6 +52,8 @@ require_once __DIR__.'/RecordingDeferralService.php';
  * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
  * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
  * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class DealCreatedListenerRotationTest extends TestCase {
 

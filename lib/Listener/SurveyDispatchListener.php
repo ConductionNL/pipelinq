@@ -38,6 +38,7 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCA\Pipelinq\Listener\Support\QuietWrite;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -63,6 +64,7 @@ use Throwable;
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
  */
 class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use DefersObjectWork;
 
 	/**
@@ -292,7 +294,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 	 * @return array<string, mixed>|null The data.
 	 */
 	private function read(string $uuid, string $schema): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($uuid === '' || $schema === '' || $register === '') {
 			return null;
 		}

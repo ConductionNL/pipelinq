@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * Only the caller's own first ticket; found or not, said plainly.
  *
  * @covers \OCA\Pipelinq\Controller\FirstTicketController
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class FirstTicketControllerTest extends TestCase {
 	/**

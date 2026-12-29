@@ -125,6 +125,8 @@ class FakeBackfillObjectService {
  * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class BackfillLeadRelationsTest extends TestCase {
 

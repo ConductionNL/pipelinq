@@ -52,6 +52,8 @@ use Throwable;
  * @covers \OCA\Pipelinq\Service\ForecastOverrideDesk
  * @covers \OCA\Pipelinq\Service\ForecastSnapshotQuery
  * @covers \OCA\Pipelinq\Util\ReadsTypedRequestParameters
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ForecastControllerGoldenTest extends TestCase {
 	use ComparesGolden;
