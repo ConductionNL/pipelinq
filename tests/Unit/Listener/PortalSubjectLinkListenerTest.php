@@ -109,7 +109,7 @@ class PortalSubjectLinkListenerTest extends TestCase {
 		$register = $this->createMock(MainRegisterReader::class);
 		$register->method('find')->willReturn(['portalSubject' => 'sub-1']);
 		$register->expects($this->once())->method('save')
-			->with('contact', ['portalSubject' => null], 'c-1');
+			->with('contact', ['portalSubject' => ''], 'c-1');
 
 		(new PortalSubjectLinkListener($register, $this->createMock(LoggerInterface::class)))
 			->handle($this->event(PortalSubjectLinkListener::UNLINKED_EVENT, 'c-1', 'sub-1'));

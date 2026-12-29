@@ -135,7 +135,7 @@ class PortalSubjectLinkListener implements IEventListener
     }//end link()
 
     /**
-     * Clear the subject from the contact, only while it still holds the unlinked subject.
+     * Clear the subject (an empty string, as the schema is not nullable) from the contact, only while it still holds the unlinked subject.
      *
      * @param string $contactId  The contact id.
      * @param string $subjectRef The portal subject reference that was unlinked.
@@ -149,7 +149,7 @@ class PortalSubjectLinkListener implements IEventListener
             return;
         }
 
-        $this->register->save(schemaKey: self::CONTACT, data: ['portalSubject' => null], id: $contactId);
+        $this->register->save(schemaKey: self::CONTACT, data: ['portalSubject' => ''], id: $contactId);
 
     }//end unlink()
 }//end class
