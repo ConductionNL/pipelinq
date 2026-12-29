@@ -26,7 +26,6 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
 use OCA\Pipelinq\Service\AdministratorSetupStatus;
-use OCA\Pipelinq\Util\PlainResponseData;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -42,7 +41,6 @@ use OCP\IRequest;
  * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
  */
 class DashboardController extends Controller {
-	use PlainResponseData;
 	use ReadsCarriedPageState;
 
 	/**
