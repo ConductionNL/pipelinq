@@ -94,10 +94,6 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default BlastDelivery schema slug.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * App-config key holding the soft-bounce threshold (default 5).

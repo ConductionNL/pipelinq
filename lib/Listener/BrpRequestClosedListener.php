@@ -4,7 +4,7 @@
  * Pipelinq BrpRequestClosedListener.
  *
  * Starts the retention period of the BRP persons fetched for a request when
- * that request reaches a closed status.
+ * that request reaches a closed status, and stops it when the request reopens.
  *
  * @category Listener
  * @package  OCA\Pipelinq\Listener
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * A ticket entering a closed status starts the retention of its BRP persons.
+ * A ticket entering a closed status starts the retention of its BRP persons; leaving one stops it.
  *
  * The listener only queues the work; the deferred job follows the ticket's
  * lookups to their persons (ADR-078).
@@ -57,6 +57,13 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	 * @var string
 	 */
 	public const HANDLER_KEY = 'brp-request-closed';
+
+	/**
+	 * Key of this handler's reopen entries, kept apart so a quick close and reopen both run.
+	 *
+	 * @var string
+	 */
+	private const REOPEN_KEY = 'brp-request-reopened';
 
 	/**
 	 * App-config key for the days a BRP person is kept after its request closes.
@@ -119,8 +126,7 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 		try {
 			$entry = $this->closingEntry(event: $event);
 			if ($entry !== null) {
-				$key = self::HANDLER_KEY . '|' . $entry['uuid'];
-				$this->deferral->defer(jobClass: DeferredObjectListenerJob::class, entry: $entry, dedupeKey: $key);
+				$this->deferral->defer(jobClass: DeferredObjectListenerJob::class, entry: $entry, dedupeKey: $this->dedupeKey(entry: $entry));
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -131,9 +137,25 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	}//end queue()
 
 	/**
-	 * Set the retention date of the closed ticket's BRP persons.
+	 * The dedupe key of a queued entry; a reopen has its own, so a quick close and reopen both run.
 	 *
-	 * @param array<string, mixed> $entry The queued entry: uuid and closedAt.
+	 * @param array<string, mixed> $entry The queued entry.
+	 *
+	 * @return string
+	 */
+	private function dedupeKey(array $entry): string {
+		$handler = self::HANDLER_KEY;
+		if (($entry['reopened'] ?? false) === true) {
+			$handler = self::REOPEN_KEY;
+		}
+
+		return $handler . '|' . $entry['uuid'];
+	}//end dedupeKey()
+
+	/**
+	 * Set the retention date of the closed ticket's BRP persons, or clear it for a reopened one.
+	 *
+	 * @param array<string, mixed> $entry The queued entry: uuid and closedAt, or uuid and reopened.
 	 *
 	 * @return void
 	 *
@@ -146,6 +168,11 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 			days: (int)$this->appConfig->getValueString(AppIdentity::APP_ID, self::DAYS_KEY, (string)BrpRequestClosureRetention::DEFAULT_DAYS),
 			logger: $this->logger
 		);
+		if (($entry['reopened'] ?? false) === true) {
+			$retention->clear(requestUuid: (string)($entry['uuid'] ?? ''));
+			return;
+		}
+
 		$retention->apply(
 			requestUuid: (string)($entry['uuid'] ?? ''),
 			closedAt: (string)($entry['closedAt'] ?? '')
@@ -153,18 +180,17 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	}//end runDeferredWork()
 
 	/**
-	 * The entry to queue when the event closes a ticket, else null.
+	 * The entry to queue when the event closes or reopens a ticket, else null.
 	 *
 	 * @param ObjectCreatedEvent|ObjectUpdatedEvent $event The object event.
 	 *
-	 * @return array{handler: string, uuid: string, closedAt: string}|null
+	 * @return array{handler: string, uuid: string, closedAt?: string, reopened?: bool}|null
 	 */
 	private function closingEntry(ObjectCreatedEvent|ObjectUpdatedEvent $event): ?array {
-		$entity = $event->getObject();
-		$before = [];
-		if ($event instanceof ObjectUpdatedEvent) {
-			$entity = $event->getNewObject();
-			$before = ($event->getOldObject()?->getObject() ?? []);
+		[$entity, $before] = $this->savedState(event: $event);
+
+		if ($this->reopens(entity: $entity, before: $before) === true) {
+			return ['handler' => self::HANDLER_KEY, 'uuid' => (string)$entity->getUuid(), 'reopened' => true];
 		}
 
 		if ($this->closes(entity: $entity, before: $before) === false) {
@@ -187,6 +213,48 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 			&& $this->isTicket(schemaId: (string)$entity->getSchema()) === true
 			&& $this->justClosed(data: $entity->getObject(), before: $before) === true;
 	}//end closes()
+
+	/**
+	 * The saved object and its data before the save, empty when it was created.
+	 *
+	 * @param ObjectCreatedEvent|ObjectUpdatedEvent $event The object event.
+	 *
+	 * @return array{0: object, 1: array<string, mixed>}
+	 */
+	private function savedState(ObjectCreatedEvent|ObjectUpdatedEvent $event): array {
+		if ($event instanceof ObjectUpdatedEvent) {
+			return [$event->getNewObject(), ($event->getOldObject()?->getObject() ?? [])];
+		}
+
+		return [$event->getObject(), []];
+	}//end savedState()
+
+	/**
+	 * Whether the saved object is a ticket that this save moved out of a closed status.
+	 *
+	 * @param object               $entity The saved object.
+	 * @param array<string, mixed> $before The object before the save, empty when it was created.
+	 *
+	 * @return bool
+	 */
+	private function reopens(object $entity, array $before): bool {
+		return $before !== []
+			&& (string)$entity->getUuid() !== ''
+			&& $this->isTicket(schemaId: (string)$entity->getSchema()) === true
+			&& $this->isClosedStatus(data: $before) === true
+			&& $this->isClosedStatus(data: $entity->getObject()) === false;
+	}//end reopens()
+
+	/**
+	 * Whether the ticket data holds a closed status.
+	 *
+	 * @param array<string, mixed> $data The ticket.
+	 *
+	 * @return bool
+	 */
+	private function isClosedStatus(array $data): bool {
+		return in_array(trim((string)($data['status'] ?? '')), self::CLOSED_STATUSES, true);
+	}//end isClosedStatus()
 
 	/**
 	 * When the ticket closed: its resolvedAt, else now.
@@ -226,9 +294,6 @@ class BrpRequestClosedListener implements IEventListener, DeferredObjectWork {
 	 * @return bool
 	 */
 	private function justClosed(array $data, array $before): bool {
-		$isClosed  = in_array(trim((string)($data['status'] ?? '')), self::CLOSED_STATUSES, true);
-		$wasClosed = in_array(trim((string)($before['status'] ?? '')), self::CLOSED_STATUSES, true);
-
-		return $isClosed === true && $wasClosed === false;
+		return $this->isClosedStatus(data: $data) === true && $this->isClosedStatus(data: $before) === false;
 	}//end justClosed()
 }//end class

@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -73,12 +74,14 @@ class OpenDealsController extends Controller {
 	 * @param IAppConfig             $appConfig     Source of the register and schema ids.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param IUserSession           $userSession   The signed-in user.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserSession $userSession,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -118,7 +121,7 @@ class OpenDealsController extends Controller {
 	 * @spec openspec/specs/client-management/spec.md
 	 */
 	private function leadTarget(string $field): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($field === '' || $register === '' || $leadSchema === '') {
 			return null;
