@@ -261,6 +261,40 @@ class BrpClientStampingTest extends TestCase {
 	}
 
 	/**
+	 * A person found by its plain id links the contact by that id, and no secrecy indication stamps no secrecy.
+	 *
+	 * @return void
+	 */
+	public function testAPlainPersonIdLinksTheContactWithoutSecrecy(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturn($this->stored(['name' => 'Jan']));
+		$objects->expects($this->once())->method('saveObject')->with(
+			['name' => 'Jan', 'verifiedBSN' => true, 'brpPersonId' => 'p-2', 'secrecy' => false],
+			$this->callback(static fn (ObjectSaveOptions $options): bool => $options->uuid === 'c-1')
+		);
+
+		$this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class))->stampBsn('c-1', $this->fetch(['id' => 'p-2']));
+	}
+
+	/**
+	 * A contact that is not found is not created, and a failing stamp is logged instead of thrown.
+	 *
+	 * @return void
+	 */
+	public function testAMissingContactIsNotCreatedAndAFailingStampIsLogged(): void {
+		$missing = $this->createMock(ObjectServiceInterface::class);
+		$missing->method('find')->willReturn(null);
+		$missing->expects($this->never())->method('saveObject');
+		$this->host($this->fullConfig(), $missing, $this->createMock(LoggerInterface::class))->stampBsn('c-1', $this->fetch(['id' => 'p-2']));
+
+		$failing = $this->createMock(ObjectServiceInterface::class);
+		$failing->method('find')->willThrowException(new RuntimeException('down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('contact stamp with verifiedBSN failed', $this->anything());
+		$this->host($this->fullConfig(), $failing, $logger)->stampBsn('c-1', $this->fetch(['id' => 'p-2']));
+	}
+
+	/**
 	 * Without a contact id or a person id nothing is written.
 	 *
 	 * @return void

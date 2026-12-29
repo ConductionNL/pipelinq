@@ -86,6 +86,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	public function network(): string {
 		return 'x';
 	}//end network()
@@ -97,6 +98,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
+	#[\Override]
 	public function brokerProvider(): string {
 		return 'x';
 	}//end brokerProvider()
@@ -109,6 +111,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[\Override]
 	public function bodyLimit(): int {
 		return 280;
 	}//end bodyLimit()
@@ -120,6 +123,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[\Override]
 	public function maxMedia(): int {
 		return 4;
 	}//end maxMedia()
@@ -131,6 +135,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-to-x-stops-at-the-tenants-spend-budget
 	 */
+	#[\Override]
 	public function costPerPost(): float {
 		return self::COST_PER_POST_EUR;
 	}//end costPerPost()
@@ -142,6 +147,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-to-x-stops-at-the-tenants-spend-budget
 	 */
+	#[\Override]
 	public function costPerRead(): float {
 		return self::COST_PER_READ_EUR;
 	}//end costPerRead()
@@ -155,6 +161,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	public function publishCall(SocialPublishRequest $request): SocialAdapterCall {
 		return new SocialAdapterCall(
 			method: 'POST',
@@ -172,6 +179,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	protected function readPublishedId(array $payload): string {
 		$data = ($payload['data'] ?? []);
 		if (is_array($data) === false) {
@@ -191,6 +199,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	protected function readPublishedUrl(array $payload, SocialPublishRequest $request): string {
 		$id = $this->readPublishedId(payload: $payload);
 		$handle = ltrim($request->handle, '@');
@@ -214,6 +223,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) A post is addressed by
 	 *  its own id.
 	 */
+	#[\Override]
 	public function metricsCall(string $externalId, array $account): ?SocialAdapterCall {
 		return $this->postMetricsGet(externalId: $externalId, path: '/2/tweets/' . rawurlencode($externalId) . '?tweet.fields=public_metrics');
 	}//end metricsCall()
@@ -231,6 +241,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Same as above.
 	 */
+	#[\Override]
 	public function normaliseMetrics(array $payload, string $externalId = ''): array {
 		$base = ['data', 'public_metrics'];
 
@@ -255,6 +266,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The credential names the
 	 *  account, so the path takes no argument.
 	 */
+	#[\Override]
 	public function followersCall(array $account): ?SocialAdapterCall {
 		return new SocialAdapterCall(method: 'GET', path: '/2/users/me?user.fields=public_metrics');
 	}//end followersCall()
@@ -268,6 +280,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[\Override]
 	public function readFollowers(array $payload): int {
 		return $this->readInt(payload: $payload, path: ['data', 'public_metrics', 'followers_count']);
 	}//end readFollowers()
@@ -281,6 +294,7 @@ class XAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-an-account-no-application-may-post-to-asks-its-owner-to-share
 	 */
+	#[\Override]
 	public function composerUrl(SocialPublishRequest $request): string {
 		return 'https://x.com/intent/post?text=' . rawurlencode($request->bodyWithLink());
 	}//end composerUrl()

@@ -164,18 +164,18 @@ class QuoteSigningRequester {
 		);
 
 		$signer    = self::signerOf(recipient: $recipient);
-		$level     = $this->level();
-		$requestId = $this->raise(
-			quoteId: $quoteId,
-			label: $this->l10n->t('Quote %s', [$number]),
-			fileId: (string) $pdf->getId(),
-			signer: $signer,
-			level: $level
-		);
+		$request   = [
+			'quoteId' => $quoteId,
+			'label'   => $this->l10n->t('Quote %s', [$number]),
+			'fileId'  => (string) $pdf->getId(),
+			'signer'  => $signer,
+			'level'   => $this->level(),
+		];
+		$requestId = $this->raise(request: $request);
 
 		$this->saveRequested(quote: $quote, signing: ['requestId' => $requestId, 'signer' => $signer]);
 
-		return ['number' => $number, 'signingRequestId' => $requestId, 'signer' => $signer, 'level' => $level];
+		return ['number' => $number, 'signingRequestId' => $requestId, 'signer' => $signer, 'level' => $request['level']];
 	}//end request()
 
 	/**
@@ -306,21 +306,20 @@ class QuoteSigningRequester {
 	/**
 	 * Raise filinq's request and return the id of the request filinq made.
 	 *
-	 * @param string                             $quoteId The quote.
-	 * @param string                             $label   A name for the document, shown to the signer.
-	 * @param string                             $fileId  The PDF in the sender's Files.
-	 * @param array{name: string, email: string} $signer  Who signs.
-	 * @param string                             $level   The signature level.
+	 * @param array{quoteId: string, label: string, fileId: string, signer: array{name: string, email: string}, level: string} $request The request.
 	 *
 	 * @return string The signing request id.
 	 *
 	 * @throws QuoteRefusedException When filinq did not take the request.
 	 */
-	private function raise(string $quoteId, string $label, string $fileId, array $signer, string $level): string {
-		$event     = $this->dispatchRequest(request: compact('quoteId', 'label', 'fileId', 'signer', 'level'));
+	private function raise(array $request): string {
+		$event     = $this->dispatchRequest(request: $request);
 		$requestId = $this->handledRequestId(event: $event);
 		if ($requestId === '') {
-			$this->logger->warning('Pipelinq: filinq did not take the signing request for a quote', ['quote' => $quoteId, 'signingLevel' => $level]);
+			$this->logger->warning(
+				'Pipelinq: filinq did not take the signing request for a quote',
+				['quote' => $request['quoteId'], 'signingLevel' => $request['level']]
+			);
 			throw new QuoteRefusedException(
 				message: $this->l10n->t('filinq did not take the signing request.'),
 				status: Http::STATUS_BAD_GATEWAY

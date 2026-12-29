@@ -89,6 +89,7 @@ final class InstanceMailerTransport implements TransportInterface {
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-header-injection-on-the-instance-mailer-degrades-soft
 	 */
+	#[\Override]
 	public function send(RenderedMail $mail): SendResult {
 		$message = $this->newMessage();
 		if ($message === null) {

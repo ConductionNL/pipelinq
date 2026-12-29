@@ -133,12 +133,7 @@ class WorkFilters {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
 	 */
 	private function passes(array $row): bool {
-		$priority = (string)($row['priority'] ?? '');
-		if ($priority === '') {
-			$priority = 'normal';
-		}
-
-		if ($this->priorities !== [] && in_array($priority, $this->priorities, true) === false) {
+		if ($this->passesPriority(row: $row) === false) {
 			return false;
 		}
 
@@ -149,4 +144,20 @@ class WorkFilters {
 		$record = $row['record'] ?? [];
 		return is_array($record) === true && (string)($record['pipeline'] ?? '') === $this->pipeline;
 	}//end passes()
+
+	/**
+	 * Whether one row passes the priority filter; a row without a priority counts as normal.
+	 *
+	 * @param array<string, mixed> $row The work item.
+	 *
+	 * @return bool
+	 */
+	private function passesPriority(array $row): bool {
+		$priority = (string)($row['priority'] ?? '');
+		if ($priority === '') {
+			$priority = 'normal';
+		}
+
+		return $this->priorities === [] || in_array($priority, $this->priorities, true) === true;
+	}//end passesPriority()
 }//end class

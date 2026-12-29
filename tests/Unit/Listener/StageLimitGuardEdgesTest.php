@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\Pipelinq\Listener\PipelineStageCounter;
 use OCA\Pipelinq\Listener\StageLimitGuard;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
@@ -42,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Listener\PipelineStageEntry
  * @uses   \OCA\Pipelinq\Listener\StagedItemWrite
+ * @uses \OCA\Pipelinq\Listener\PipelineStageCounter
  */
 class StageLimitGuardEdgesTest extends TestCase {
 	/**
@@ -96,11 +98,9 @@ class StageLimitGuardEdgesTest extends TestCase {
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		return new StageLimitGuard(
-			objectService: $this->objects,
 			schemaMap: $schemaMap,
-			appConfig: $appConfig,
 			l10n: $l10n,
-			logger: $this->logger,
+			stages: new PipelineStageCounter(objectService: $this->objects, appConfig: $appConfig, logger: $this->logger),
 		);
 	}//end guard()
 

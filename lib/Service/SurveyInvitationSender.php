@@ -89,6 +89,7 @@ class SurveyInvitationSender implements SurveyInvitationSenderInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
+	#[\Override]
 	public function send(array $invitation, string $address = ''): bool {
 		$channel = trim((string)($invitation['channel'] ?? 'email'));
 		if ($channel !== 'email') {

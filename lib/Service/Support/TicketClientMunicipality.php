@@ -46,14 +46,13 @@ trait TicketClientMunicipality {
 	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
 	 */
 	private function withClientMunicipality(array $payload): array {
-		$given = ($payload['municipality'] ?? null);
-		if (is_string($given) === true && trim($given) !== '') {
+		if (self::filledText(value: ($payload['municipality'] ?? null)) === true) {
 			return $payload;
 		}
 
 		$clientId = ($payload['client'] ?? null);
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-		if (is_string($clientId) === false || trim($clientId) === '' || $schema === '') {
+		if (self::filledText(value: $clientId) === false || $schema === '') {
 			return $payload;
 		}
 
@@ -64,6 +63,19 @@ trait TicketClientMunicipality {
 
 		return $payload;
 	}//end withClientMunicipality()
+
+	/**
+	 * Whether a value is a string with more than whitespace.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $value
+	 */
+	private static function filledText(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end filledText()
 
 	/**
 	 * The municipality of a client, or null when the client cannot be read or has none.

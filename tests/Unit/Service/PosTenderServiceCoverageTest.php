@@ -84,6 +84,13 @@ class TenderCoverageObjectService {
 	public bool $deleteThrows = false;
 
 	/**
+	 * The uuids deleteObject() was asked to delete.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $deleted = [];
+
+	/**
 	 * Saved payloads in call order.
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -151,6 +158,8 @@ class TenderCoverageObjectService {
 		if ($this->deleteThrows === true) {
 			throw new RuntimeException('delete failed');
 		}
+
+		$this->deleted[] = $deletion->uuid;
 	}//end deleteObject()
 }//end class
 
@@ -336,6 +345,15 @@ class PosTenderServiceCoverageTest extends TestCase {
 
 		$this->service()->deleteTenderType('t1');
 	}//end testDeleteTenderTypeProceedsWhenCountingFails()
+
+	public function testDeleteTenderTypeIgnoresTendersOfOtherTypes(): void {
+		$this->objects->byId['posTenderType']['t1'] = ['code' => 'CASH'];
+		$this->objects->findAllResult['posTender'] = [['id' => 'a', 'tenderType' => 'other']];
+
+		$this->service()->deleteTenderType('t1');
+
+		$this->assertSame(['t1'], $this->objects->deleted);
+	}//end testDeleteTenderTypeIgnoresTendersOfOtherTypes()
 
 	public function testGetTendersForTransactionReturnsEmptyWhenFindAllThrows(): void {
 		$this->objects->findAllThrows = ['posTender'];

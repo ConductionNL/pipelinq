@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Listener\PipelineStageCounter;
 use OCA\Pipelinq\Listener\StageLimitGuard;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
@@ -97,7 +98,7 @@ class StageLimitGuardTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		return new StageLimitGuard($objects, $schemaMap, $config, $l10n, $this->createMock(LoggerInterface::class));
+		return new StageLimitGuard($schemaMap, $l10n, new PipelineStageCounter($objects, $config, $this->createMock(LoggerInterface::class)));
 	}//end guard()
 
 	/**

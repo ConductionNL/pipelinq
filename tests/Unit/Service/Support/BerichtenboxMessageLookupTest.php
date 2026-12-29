@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
@@ -87,6 +88,10 @@ class BerichtenboxMessageLookupTest extends TestCase {
 			}
 
 			private function toArray(mixed $object): ?array {
+				if ($object instanceof ObjectEntityInterface) {
+					return $object->getObject();
+				}
+
 				return is_array($object) ? $object : null;
 			}
 
@@ -110,6 +115,10 @@ class BerichtenboxMessageLookupTest extends TestCase {
 
 			public function byLogiusId(string $id): ?array {
 				return $this->findMessageByLogiusId($id);
+			}
+
+			public function byUuid(string $uuid): ?array {
+				return $this->findMessageByUuid($uuid);
 			}
 
 			public function template(CaseStatusMessage $message, MessageOptions $options): ?array {
@@ -197,6 +206,34 @@ class BerichtenboxMessageLookupTest extends TestCase {
 		$this->assertSame('m-1', $host->byLogiusId('L-1')['id']);
 		$this->assertNull($host->byLogiusId('L-2'));
 		$this->assertNull($host->byLogiusId('L-3'));
+	}
+
+	/**
+	 * A message is found by uuid in the message register and schema; a missing or failing read has none.
+	 *
+	 * @return void
+	 */
+	public function testAMessageIsFoundByItsUuid(): void {
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn(['id' => 'u-1']);
+		$seen = [];
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->exactly(3))->method('find')->willReturnCallback(
+			function (string $id, $options) use ($entity, &$seen) {
+				$seen[] = [$options->register, $options->schema];
+				if ($id === 'gone') {
+					throw new RuntimeException('not found');
+				}
+
+				return ($id === 'u-1') ? $entity : null;
+			}
+		);
+		$host = $this->host($this->fullConfig(), $objects, $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(['id' => 'u-1'], $host->byUuid('u-1'));
+		$this->assertNull($host->byUuid('none'));
+		$this->assertNull($host->byUuid('gone'));
+		$this->assertSame(array_fill(0, 3, ['reg', 'message']), $seen);
 	}
 
 	/**

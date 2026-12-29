@@ -66,7 +66,7 @@ class ProviderSubjectHandler {
 	 * @return array{0: string, 1: string}|null
 	 */
 	private function subjectTexts(string $subject, array $context): ?array {
-		['l' => $l, 'params' => $params, 'title' => $title] = $context;
+		['l' => $l, 'title' => $title] = $context;
 		return match ($subject) {
 			'lead_created' => [$l->t('Lead created: %s', [$title]), $l->t('Lead created: {title}')],
 			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
@@ -74,25 +74,37 @@ class ProviderSubjectHandler {
 			'ticket_created' => [$l->t('Ticket created: %s', [$title]), $l->t('Ticket created: {title}')],
 			'ticket_assigned' => [$l->t('Ticket assigned: %s', [$title]), $l->t('Ticket assigned: {title}')],
 			'lead_lost' => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
-			'quote_sent' => [
-				$l->t('Quote %1$s sent for %2$s', [$title, (string)($params['leadTitle'] ?? '')]),
-				$l->t('Quote {title} sent for %1$s', [(string)($params['leadTitle'] ?? '')]),
-			],
-			'quote_accepted' => [
-				$l->t('Quote %1$s accepted for %2$s', [$title, (string)($params['leadTitle'] ?? '')]),
-				$l->t('Quote {title} accepted for %1$s', [(string)($params['leadTitle'] ?? '')]),
-			],
-			'lead_stage_changed' => $this->changeTexts(subject: $subject, context: $context),
-			'request_status_changed' => $this->changeTexts(subject: $subject, context: $context),
-			'ticket_status_changed' => $this->changeTexts(subject: $subject, context: $context),
-			'note_added' => $this->changeTexts(subject: $subject, context: $context),
-			'lead_won' => [
-				$l->t('Deal won: %1$s (EUR %2$s)', [$title, $params['value'] ?? '']),
-				$l->t('Deal won: {title} (EUR %1$s)', [$params['value'] ?? '']),
-			],
+			'quote_sent', 'quote_accepted', 'lead_won' => $this->valueTexts(subject: $subject, context: $context),
+			'lead_stage_changed', 'request_status_changed', 'ticket_status_changed', 'note_added' => $this->changeTexts(
+				subject: $subject,
+				context: $context
+			),
 			default => null,
 		};
 	}//end subjectTexts()
+
+	/**
+	 * The texts of a quote sent or accepted (with its lead's title) or a deal
+	 * won (with its value).
+	 *
+	 * @param string $subject The event subject.
+	 * @param array<string, mixed> $context The translator (`l`), the subject parameters and the title.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function valueTexts(string $subject, array $context): array {
+		['l' => $l, 'params' => $params, 'title' => $title] = $context;
+		$leadTitle = (string)($params['leadTitle'] ?? '');
+		$value = $params['value'] ?? '';
+		return match ($subject) {
+			'quote_sent' => [$l->t('Quote %1$s sent for %2$s', [$title, $leadTitle]), $l->t('Quote {title} sent for %1$s', [$leadTitle])],
+			'quote_accepted' => [
+				$l->t('Quote %1$s accepted for %2$s', [$title, $leadTitle]),
+				$l->t('Quote {title} accepted for %1$s', [$leadTitle]),
+			],
+			default => [$l->t('Deal won: %1$s (EUR %2$s)', [$title, $value]), $l->t('Deal won: {title} (EUR %1$s)', [$value])],
+		};
+	}//end valueTexts()
 
 	/**
 	 * The texts of a stage change, a status change or a new note; the stage,
@@ -105,23 +117,18 @@ class ProviderSubjectHandler {
 	 */
 	private function changeTexts(string $subject, array $context): array {
 		['l' => $l, 'params' => $params, 'title' => $title] = $context;
-		if ($subject === 'lead_stage_changed') {
-			$stage = $this->stringParam(params: $params, key: 'stage');
-			return [$l->t('Lead %1$s moved to %2$s', [$title, $stage]), $l->t('{title} moved to %1$s', [$stage])];
-		}
-
-		if ($subject === 'request_status_changed') {
-			$status = $this->stringParam(params: $params, key: 'status');
-			return [$l->t('Request %1$s: %2$s', [$title, $status]), $l->t('{title}: %1$s', [$status])];
-		}
-
-		if ($subject === 'ticket_status_changed') {
-			$status = $this->stringParam(params: $params, key: 'status');
-			return [$l->t('Ticket %1$s: %2$s', [$title, $status]), $l->t('{title}: %1$s', [$status])];
-		}
-
-		$entityType = $this->stringParam(params: ($params + ['entityType' => 'item']), key: 'entityType');
-		return [$l->t('New note on %1$s: %2$s', [$entityType, $title]), $l->t('New note on %1$s: {title}', [$entityType])];
+		$key = match ($subject) {
+			'lead_stage_changed' => 'stage',
+			'note_added' => 'entityType',
+			default => 'status',
+		};
+		$value = $this->stringParam(params: ($params + ['entityType' => 'item']), key: $key);
+		return match ($subject) {
+			'lead_stage_changed' => [$l->t('Lead %1$s moved to %2$s', [$title, $value]), $l->t('{title} moved to %1$s', [$value])],
+			'request_status_changed' => [$l->t('Request %1$s: %2$s', [$title, $value]), $l->t('{title}: %1$s', [$value])],
+			'ticket_status_changed' => [$l->t('Ticket %1$s: %2$s', [$title, $value]), $l->t('{title}: %1$s', [$value])],
+			default => [$l->t('New note on %1$s: %2$s', [$value, $title]), $l->t('New note on %1$s: {title}', [$value])],
+		};
 	}//end changeTexts()
 
 	/**
