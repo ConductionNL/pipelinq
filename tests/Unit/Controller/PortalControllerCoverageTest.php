@@ -216,7 +216,7 @@ class PortalControllerCoverageTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$time,
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $time),
 			$this->logger,
 			new RegisterResolverService($appConfig),);
 	}//end controller()

@@ -199,7 +199,7 @@ class PortalControllerTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$timeFactory,
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $timeFactory),
 			$logger
 		,
 			new RegisterResolverService($appConfig));
