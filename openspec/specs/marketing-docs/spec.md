@@ -17,7 +17,8 @@ undocumented one. Verified present rather than assumed: `docs/user/marketing-bla
 and `docs/user/marketing-blasts.nl.md` both exist (that pair IS the Dutch/English
 requirement), and `CHANGELOG.md` carries the marketing-blast entry including the
 revenue-attribution line. The honest enforcement for a documentation requirement
-is a file check in CI, not a browser.
+is a file check in CI, not a browser: tests/Unit/Docs/MarketingBlastDocsTest.php reads the files and fails when an
+entry, a guide section or the Dutch counterpart is missing.
 
 The marketing blast feature SHALL be documented in the CHANGELOG and a
 user guide.

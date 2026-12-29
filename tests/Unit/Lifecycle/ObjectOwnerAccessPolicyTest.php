@@ -79,6 +79,22 @@ class ObjectOwnerAccessPolicyTest extends TestCase {
 	}//end testOwnerMayAccess()
 
 	/**
+	 * A contract with an empty or blank owner is open to privileged users only; a colleague who
+	 * is not the owner is refused, and the privileged one is let in.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerlessObjectIsOpenToPrivilegedUsersOnly(): void {
+		$policy = $this->policy(['sam' => ['sales'], 'joe' => ['users']]);
+
+		$this->assertFalse($policy->mayAccess('joe', ['ownerId' => '']));
+		$this->assertFalse($policy->mayAccess('joe', ['ownerId' => '   ']));
+		$this->assertFalse($policy->mayAccess('joe', ['ownerId' => 'alice']));
+		$this->assertTrue($policy->mayAccess('sam', ['ownerId' => '']));
+		$this->assertTrue($policy->mayAccess('sam', ['ownerId' => 'alice']));
+	}//end testAnOwnerlessObjectIsOpenToPrivilegedUsersOnly()
+
+	/**
 	 * A custom owner field is honoured instead of ownerId.
 	 *
 	 * @return void

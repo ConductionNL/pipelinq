@@ -108,6 +108,8 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 - THEN the system returns the same E.164 number unchanged
 - AND the original is still preserved for forensics
 
+@e2e exclude covered by PhoneNormaliserTest::testE164PassesThrough (phpunit): +31612345678 gives the same number as `e164` and as `raw`; reading the leading + as a national number fails it.
+
 #### Scenario: Invalid or unparseable numbers are logged
 
 - GIVEN an inbound call with a number that cannot be parsed: `abc123xyz` or a malformed string
