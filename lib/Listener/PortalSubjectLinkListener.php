@@ -90,8 +90,8 @@ class PortalSubjectLinkListener implements IEventListener
         }
 
         // The portaliq event classes are not a dependency, so read their two getters by name.
-        $contactId  = trim((string) $event->getContactId());
-        $subjectRef = trim((string) $event->getSubjectRef());
+        $contactId  = trim((string) call_user_func([$event, 'getContactId']));
+        $subjectRef = trim((string) call_user_func([$event, 'getSubjectRef']));
         if ($contactId === '' || $subjectRef === '') {
             return;
         }

@@ -145,6 +145,5 @@ class PortalSubjectLinkListenerTest extends TestCase {
 		$listener->handle(new Event());
 		$listener->handle($this->event(PortalSubjectLinkListener::LINKED_EVENT, '', 'sub-1'));
 		$listener->handle($this->event(PortalSubjectLinkListener::LINKED_EVENT, 'c-1', 'sub-1'));
-		$this->addToAssertionCount(1);
 	}//end testOtherEventsEmptyIdsAndFailuresAreHarmless()
 }//end class
