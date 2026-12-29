@@ -89,6 +89,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 * @return string The platform identifier.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
+	#[\Override]
 	public function getPlatform(): string {
 		return 'callvoip';
 	}//end getPlatform()
@@ -108,6 +109,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function handleInboundWebhook(array $payload): CtiWebhookResult {
 		$fields = new WebhookFields(source: $payload);
 		$recording = $fields->part(key: 'recording');
@@ -158,6 +160,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 * @return CtiCallResult The result of the originate request.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
+	#[\Override]
 	public function originateCall(string $extension, string $targetNumber, string $callerId): CtiCallResult {
 		$call = [
 			'extension' => $extension,
@@ -200,6 +203,7 @@ class CallVoipAdapter implements CtiAdapterInterface {
 	 * @return bool True when the signature is valid.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
+	#[\Override]
 	public function verifyWebhookSignature(string $payload, string $signature): bool {
 		$secret = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_callvoip_webhook_secret', '');
 		if ($secret === '' || $signature === '') {

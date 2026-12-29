@@ -103,6 +103,7 @@ class RetentionMetadataBackfillService implements RetentionBackfillServiceInterf
 	 *
 	 * @spec openspec/changes/platform-client-retention/tasks.md#3-review-and-back-fill
 	 */
+	#[\Override]
 	public function backfill(array $schemaKeys): array {
 		$counts = ['status' => 'done', 'applied' => 0, 'skipped' => 0, 'failed' => 0];
 
@@ -189,23 +190,28 @@ class RetentionMetadataBackfillService implements RetentionBackfillServiceInterf
 		}
 
 		$scope = $services + ['register' => $registerEntity, 'schema' => $schemaEntity];
-		$outcomes = [];
-		foreach ($uuids as $uuid) {
-			try {
-				$outcome = $this->backfillRecord(scope: $scope, uuid: $uuid);
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'Pipelinq: could not apply retention metadata to a record',
-					['uuid' => $uuid, 'exception' => $e->getMessage()]
-				);
-				$outcome = 'failed';
-			}
-
-			$outcomes[] = $outcome;
-		}
-
-		return $outcomes;
+		return array_map(fn (string $uuid): string => $this->outcomeOf(scope: $scope, uuid: $uuid), array_values($uuids));
 	}//end backfillSchema()
+
+	/**
+	 * The outcome of one record: what the back-fill did, or failed when it threw.
+	 *
+	 * @param array<string, mixed> $scope OpenRegister's services by role, plus the register and schema entities.
+	 * @param string               $uuid  The record.
+	 *
+	 * @return string applied, skipped or failed.
+	 */
+	private function outcomeOf(array $scope, string $uuid): string {
+		try {
+			return $this->backfillRecord(scope: $scope, uuid: $uuid);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Pipelinq: could not apply retention metadata to a record',
+				['uuid' => $uuid, 'exception' => $e->getMessage()]
+			);
+			return 'failed';
+		}
+	}//end outcomeOf()
 
 	/**
 	 * Apply metadata to one record, unless it has a nomination already.

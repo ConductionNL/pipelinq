@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Portal\PortalClient;
 use OCA\Pipelinq\Service\Portal\PortalLoginRun;
 use OCA\Pipelinq\Service\WebForm\WriteCheck;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +44,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\WebForm\WriteCheck
  * @covers \OCA\Pipelinq\Service\Portal\PortalLoginRun
  * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
+ * @uses \OCA\Pipelinq\Service\Portal\PortalClient
  */
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalClient::class)]
 class RepairAndWebFormValueCarriersTest extends TestCase {
 	/**
 	 * A shard table keeps its name and column order.

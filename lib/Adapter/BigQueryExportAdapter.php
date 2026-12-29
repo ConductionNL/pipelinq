@@ -39,6 +39,7 @@ class BigQueryExportAdapter extends AbstractOpenConnectorSink {
 	 * @return string The type ('bigquery').
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function getType(): string {
 		return 'bigquery';
 	}//end getType()
@@ -50,6 +51,7 @@ class BigQueryExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @return string The load-job id (or a generic ack when absent).
 	 */
+	#[\Override]
 	protected function acknowledge(array $result): string {
 		return (string)($result['loadJobId'] ?? $result['jobId'] ?? ($result['path'] ?? ''));
 	}//end acknowledge()

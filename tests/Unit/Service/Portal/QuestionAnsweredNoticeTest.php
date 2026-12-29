@@ -38,6 +38,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,7 +48,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * @covers \OCA\Pipelinq\Service\Portal\QuestionAnsweredNotice
  * @covers \OCA\Pipelinq\Listener\QuestionAnsweredListener
+ * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class QuestionAnsweredNoticeTest extends TestCase {
 
 	/**

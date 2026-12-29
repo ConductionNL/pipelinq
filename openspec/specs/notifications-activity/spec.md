@@ -191,7 +191,7 @@ The system MUST send celebratory notifications when leads reach the "Won" stage.
 - AND the activity text MUST include the deal value
 
 #### Scenario: Deal lost notification
-@e2e exclude covered by ObjectEventDispatcherTest::testDispatchDealLost, NotificationServiceTest::testNotifyDealLostSendsNotification and NotifierSubjectGoldenTest::testGolden (phpunit): a lead moved to lost calls notifyDealLost, which notifies the assignee (setUser user2) with subject lead_lost and the lead's title, and the Notifier renders it as 'Deal lost: Acme'
+@e2e exclude covered by ObjectEventDispatcherTest::testDispatchDealLost, NotificationServiceTest::testNotifyDealLostSendsNotification and NotifierSubjectGoldenTest::testGolden (phpunit): a lead moved to lost sends a `lead_lost` notice through sendNotification, which notifies the assignee (setUser user2) with subject lead_lost and the lead's title, and the Notifier renders it as 'Deal lost: Acme'
 - GIVEN a lead is moved to the "Lost" stage
 - WHEN the stage change is detected
 - THEN the lead's assignee MUST receive a notification: "Deal lost: {title}"
@@ -373,7 +373,7 @@ The system MUST handle notification volume gracefully to prevent notification fa
 
 ### Requirement: Activity and notification dispatch — documented operations
 
-The activity publishing and notification delivery implemented in this app MUST provide the operations enumerated in this change's tasks.md (for example `publishDealLost`, `notifyDealLost`, `sendNotification`). Each listed method realises an observable part of activity publishing and notification delivery and MUST behave as implemented in the current codebase.
+The activity publishing and notification delivery implemented in this app MUST provide the operations enumerated in this change's tasks.md (for example `publishDealLost`, `sendNotification`; a deal won or lost goes out through `sendNotification` with the subject `lead_won` or `lead_lost`). Each listed method realises an observable part of activity publishing and notification delivery and MUST behave as implemented in the current codebase.
 
 **Feature tier**: V1
 

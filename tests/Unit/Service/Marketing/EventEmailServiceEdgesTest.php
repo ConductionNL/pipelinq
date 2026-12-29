@@ -38,6 +38,7 @@ use RuntimeException;
  * Tests for the EventEmailService paths the main test does not reach.
  *
  * @covers \OCA\Pipelinq\Service\Marketing\EventEmailService
+ * @uses   \OCA\Pipelinq\Service\Marketing\EventCalendarFile
  *
  * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
  */

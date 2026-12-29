@@ -75,6 +75,7 @@ class SocialMetricsPullJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->logger->info('SocialMetricsPullJob complete', $this->metrics->pullAll());

@@ -38,7 +38,6 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyResponseServiceInterface;
 use OCP\IAppConfig;
@@ -54,6 +53,8 @@ use Throwable;
  */
 class SurveyResponseService implements SurveyResponseServiceInterface {
 	use \OCA\Pipelinq\Service\Support\SurveyResponseWrite;
+	use \OCA\Pipelinq\Util\ConfiguredSchemaSlug;
+
 	/**
 	 * App-config key of the satisfaction survey schema.
 	 *
@@ -246,6 +247,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
 	 */
+	#[\Override]
 	public function show(string $token): array {
 		$invitation = $this->invitationFor(token: $token);
 		$state = $this->stateOf(invitation: $invitation);
@@ -388,6 +390,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
 	 */
+	#[\Override]
 	public function submit(string $token, array $answers, ?bool $optOut = null): array {
 		$invitation = $this->invitationFor(token: $token);
 		$state = $this->stateOf(invitation: $invitation);
@@ -480,7 +483,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 */
 	private function readPublic(string $uuid, string $schemaKey): array {
 		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+		$schema = $this->resolveSchemaSlug(key: $schemaKey, default: '');
 		if (trim($uuid) === '' || $register === '' || $schema === '') {
 			return [];
 		}

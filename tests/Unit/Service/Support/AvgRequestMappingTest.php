@@ -82,6 +82,8 @@ class AvgRequestMappingTest extends TestCase {
 		$this->assertSame('fulfilled', $host->call('mapStatus', ['status' => 'completed', 'outcome' => 'toegekend']));
 		$this->assertSame('closed', $host->call('mapStatus', ['status' => 'completed', 'outcome' => 'other']));
 		$this->assertSame('closed', $host->call('mapStatus', ['status' => 'ingediend', 'artikel' => 'geen-avg']));
+		$this->assertSame('refused', $host->call('mapStatus', ['status' => 'completed', 'outcome' => 'geweigerd']));
+		$this->assertSame('closed', $host->call('mapStatus', ['status' => 'gearchiveerd']));
 	}
 
 	/**
@@ -130,6 +132,10 @@ class AvgRequestMappingTest extends TestCase {
 
 		$bad = $host->callOnCase('applyExtension', [], ['wettelijkeTermijnVerloopt' => 'not a date', 'verlengdMet' => 5]);
 		$this->assertArrayNotHasKey('extendedUntil', $bad);
+
+		$reasonOnly = $host->callOnCase('applyExtension', [], ['wettelijkeTermijnVerloopt' => 'not a date', 'verlengdMet' => 5, 'verlengingsgrond' => 'x']);
+		$this->assertSame('x', ($reasonOnly['extensionReason'] ?? null));
+		$this->assertArrayNotHasKey('extendedUntil', $reasonOnly);
 	}
 
 	/**
@@ -200,7 +206,7 @@ class AvgRequestMappingTest extends TestCase {
 		];
 		$sat     = [
 			'bewijs' => ['R1' => [['id' => 'e1']]],
-			'weigering' => ['R1' => ['grond' => 'art-23-lid-1-sub-f', 'weigering' => 'No']],
+			'weigering' => ['R1' => ['grond' => 'art-23-lid-1-sub-f', 'weigering' => 'No', 'toelichtingAvg23' => 'Because']],
 			'redactie' => ['e1' => [['veldpad' => 'p']]],
 		];
 
@@ -219,6 +225,16 @@ class AvgRequestMappingTest extends TestCase {
 		$this->assertSame('R1', $notes['migratedFromId']);
 		$this->assertSame('K-1', $notes['kenmerk']);
 		$this->assertSame('No', $notes['weigeringTekst']);
+		$this->assertSame('Because', $notes['weigeringToelichting']);
+		$this->assertSame('pipelinq/avgVerzoek', $notes['migratedFrom']);
 		$this->assertArrayNotHasKey('scope', $notes);
+
+		$bare = $host->call('mapRequest', ['id' => 'R2', 'artikel' => 'art-17-wissing', 'status' => 'ingediend'], []);
+		$this->assertSame('erasure', $bare['type']);
+		$this->assertSame('received', $bare['status']);
+		foreach (['closedAt', 'denialGround', 'evidence', 'redactions', 'extendedUntil'] as $key) {
+			$this->assertArrayNotHasKey($key, $bare);
+		}
+		$this->assertArrayNotHasKey('kenmerk', json_decode($bare['notes'], true));
 	}
 }
