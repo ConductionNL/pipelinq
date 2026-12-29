@@ -22,10 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
-use DateTimeImmutable;
-use OCA\Pipelinq\Service\BsnAudit\LookupResult;
-use OCA\Pipelinq\Service\PersonLookup\LookupLinks;
-use OCA\Pipelinq\Service\PersonLookup\PersonFetch;
 use OCA\Pipelinq\Service\Support\BrpClientStamping;
 use PHPUnit\Framework\TestCase;
 
