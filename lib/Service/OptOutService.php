@@ -54,6 +54,7 @@ class OptOutService implements OptOutServiceInterface {
 	use SerialisedToArray;
 	use InjectedObjectService;
 	use BsnHashRows;
+	use SerialisedToArray;
 
 	/**
 	 * Constructor.

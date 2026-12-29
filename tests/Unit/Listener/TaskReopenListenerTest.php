@@ -54,8 +54,7 @@ class TaskReopenListenerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$callbacks = new CallbackService(
 			$this->createMock(IGroupManager::class),
-			$session,
-			$this->createMock(LoggerInterface::class)
+			$session
 		);
 
 		return new TaskReopenListener($config, $tasks, $callbacks);

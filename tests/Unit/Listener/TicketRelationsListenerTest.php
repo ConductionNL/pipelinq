@@ -48,6 +48,8 @@ class TicketRelationsListenerTest extends TestCase {
 				'apps'   => [
 					['appId' => 'opencatalogi', 'name' => 'OpenCatalogi', 'installedVersion' => '2.4.0'],
 					['appId' => 'dossiq', 'installedVersion' => '1.2.0'],
+					// No name and no id: never the app of a ticket without a category.
+					['installedVersion' => '9.9.9'],
 				],
 			],
 			'env-other' => ['name' => 'Elders', 'host' => 'elders.example', 'client' => 'org-2'],
