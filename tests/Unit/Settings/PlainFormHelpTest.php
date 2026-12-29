@@ -26,11 +26,11 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class PlainFormHelpTest extends TestCase {
 	/**
 	 * Words that belong to the data model, not to a form.

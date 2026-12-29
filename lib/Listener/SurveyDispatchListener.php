@@ -27,21 +27,18 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
+use OCA\Pipelinq\Listener\Support\QuietWrite;
+use OCA\Pipelinq\Listener\Support\SurveyTicketReader;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Dispatch satisfaction surveys when a ticket reaches a status a rule names.
@@ -91,16 +88,14 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @param SurveyDispatchServiceInterface $dispatchService Matches rules and writes invitations.
 	 * @param SchemaMapServiceInterface $schemaMapService Schema id to entity type.
-	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
-	 * @param IAppConfig $appConfig App config, holding the register and contact schema.
+	 * @param SurveyTicketReader $tickets Reads the ticket and its contact.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
 		private readonly SurveyDispatchServiceInterface $dispatchService,
 		private readonly SchemaMapServiceInterface $schemaMapService,
-		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
+		private readonly SurveyTicketReader $tickets,
 		private readonly ListenerDeferralService $deferral,
 		private readonly LoggerInterface $logger,
 	) {
@@ -125,6 +120,11 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
+		// A ticket a resync re-imports was completed elsewhere; its contact is not surveyed again.
+		if ((new QuietWrite())->silences(event: $event) === true) {
+			return;
+		}
+
 		$this->deferSafely(
 			reader: fn (): ?array => $this->completionEntry(event: $event),
 			failure: 'SurveyDispatchListener: the survey dispatch could not be queued; the ticket is unaffected'
@@ -146,7 +146,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 		$status = (string)($entry['status'] ?? '');
 		$entityType = (string)($entry['entityType'] ?? '');
 
-		$ticket = $this->read(uuid: $uuid, schema: (string)($entry['schema'] ?? ''));
+		$ticket = $this->tickets->read(uuid: $uuid, schema: (string)($entry['schema'] ?? ''));
 		if ($ticket === null || trim((string)($ticket['status'] ?? '')) !== $status) {
 			// Gone, or moved on since the save (ADR-078 Rule 7).
 			return;
@@ -161,7 +161,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 		$this->dispatchService->onInteractionCompleted(
 			entityType: $entityType,
 			entity: $ticket,
-			contact: $this->contactFor(ticket: $ticket),
+			contact: $this->tickets->contactFor(ticket: $ticket),
 		);
 	}//end runDeferredWork()
 
@@ -248,64 +248,4 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 	private function isNewRuleStatus(string $status, string $previousStatus, string $entityType, string $uuid): bool {
 		return ($status === '' || $status === $previousStatus || $entityType === '' || $uuid === '') === false;
 	}//end isNewRuleStatus()
-
-	/**
-	 * The ticket's contact, shaped as the dispatch service reads a recipient.
-	 *
-	 * A ticket without a readable contact still goes to the service, which
-	 * records the invitation as suppressed rather than dropping it.
-	 *
-	 * @param array<string, mixed> $ticket The ticket.
-	 *
-	 * @return array<string, mixed> The contact, or only the ticket's client.
-	 */
-	private function contactFor(array $ticket): array {
-		$client = ['client' => (string)($ticket['client'] ?? '')];
-		$uuid = trim((string)($ticket['contact'] ?? ''));
-		if ($uuid === '') {
-			return $client;
-		}
-
-		$contact = $this->read(
-			uuid: $uuid,
-			schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '')
-		);
-		if ($contact === null) {
-			return $client;
-		}
-
-		return array_merge($client, ['id' => $uuid], $contact);
-	}//end contactFor()
-
-	/**
-	 * Read one object's data, or null when it is gone or unreadable.
-	 *
-	 * @param string $uuid The object uuid.
-	 * @param string $schema The schema id.
-	 *
-	 * @return array<string, mixed>|null The data.
-	 */
-	private function read(string $uuid, string $schema): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		if ($uuid === '' || $schema === '' || $register === '') {
-			return null;
-		}
-
-		try {
-			$object = $this->objectService->find(id: $uuid, options: new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SurveyDispatchListener: an object could not be read for the survey dispatch',
-				['uuid' => $uuid, 'exception' => $e->getMessage()]
-			);
-
-			return null;
-		}
-
-		if ($object === null) {
-			return null;
-		}
-
-		return $object->getObject();
-	}//end read()
 }//end class

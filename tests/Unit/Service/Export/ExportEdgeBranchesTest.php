@@ -30,23 +30,26 @@ use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
 use OCA\Pipelinq\Service\Export\ExportUploadService;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the edge branches of the export services.
- *
- * @covers \OCA\Pipelinq\Service\Export\AbstractExportService
- * @covers \OCA\Pipelinq\Service\Export\ExportRunSummary
- * @covers \OCA\Pipelinq\Service\Export\ExportUploadService
- * @covers \OCA\Pipelinq\Service\Export\SchemaEvolutionService
- * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
- * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
- * @uses   \OCA\Pipelinq\Service\Export\CronExpressionHelper
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportRunSummary::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportUploadService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\SchemaEvolutionService::class)]
+#[UsesClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ExportEdgeBranchesTest extends TestCase {
 
 	/**
@@ -58,7 +61,8 @@ class ExportEdgeBranchesTest extends TestCase {
 		$service = new class(
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
-			$this->createMock(ObjectServiceInterface::class)
+			$this->createMock(ObjectServiceInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class))
 		) extends AbstractExportService {
 			/**
 			 * Expose the protected generator.
@@ -111,6 +115,7 @@ class ExportEdgeBranchesTest extends TestCase {
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $this->createMock(IAppConfig::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 			sinks: new ExportSinkRegistry([]),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $this->createMock(LoggerInterface::class),

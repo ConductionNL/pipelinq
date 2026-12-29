@@ -197,7 +197,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 	 * @return void
 	 */
 	private function warnWhenOverBudget(float $start, array $notification): void {
-		$elapsedMs = (int)round((microtime(true) - $start) * 1000);
+		$elapsedMs = (int)round((microtime(true) - $start) * 1000.0);
 		if ($elapsedMs > self::TARGET_DISPATCH_MS) {
 			$this->logger->warning(
 				'ZGW NRC: dispatch exceeded 5s budget',

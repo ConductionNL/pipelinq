@@ -32,13 +32,13 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The parse route: a signed-in user, some text or a card photo, nothing stored;
  * and the status route the dialog asks whether photos can be read.
- *
- * @covers \OCA\Pipelinq\Controller\ContactCaptureController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ContactCaptureController::class)]
 class ContactCaptureControllerTest extends TestCase {
 
 	/**

@@ -29,15 +29,15 @@ use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use OCA\Pipelinq\Service\Social\XAdapter;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Social\XAdapter
- * @covers \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses \OCA\Pipelinq\Service\Social\SocialAdapterCall
- * @uses \OCA\Pipelinq\Service\Social\SocialPublishRequest
- * @uses \OCA\Pipelinq\Service\Social\SocialPublishOutcome
- * @uses \OCA\Pipelinq\Service\Social\SocialGatewayResult
- */
+#[CoversClass(\OCA\Pipelinq\Service\Social\XAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
 class XAdapterTest extends TestCase {
 
 	/**

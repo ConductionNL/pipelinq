@@ -30,13 +30,14 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WCH-004 on the colleague's routes.
- *
- * @covers \OCA\Pipelinq\Controller\WebChatAgentController
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  */
+#[CoversClass(\OCA\Pipelinq\Controller\WebChatAgentController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
 class WebChatAgentControllerTest extends TestCase {
 
 	/**

@@ -30,14 +30,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every endpoint fails closed: a throwing service is logged, never leaked, and a
  * token endpoint counts the attempt against the throttler.
- *
- * @covers \OCA\Pipelinq\Controller\ListPublicController
- * @uses   \OCA\Pipelinq\Controller\ListPageText
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ListPublicController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\ListPageText::class)]
 class ListPublicControllerFailureTest extends TestCase {
 
 	/**

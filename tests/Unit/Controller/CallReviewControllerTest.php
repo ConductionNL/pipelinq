@@ -27,24 +27,27 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\CallReviewController;
 use OCA\Pipelinq\Service\CallReview\CoachingPointAgreement;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The agent agrees a coaching point of a review of their call.
- *
- * @covers \OCA\Pipelinq\Controller\CallReviewController
- * @uses   \OCA\Pipelinq\Service\CallReview\CoachingPointAgreement
  */
+#[CoversClass(\OCA\Pipelinq\Controller\CallReviewController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallReview\CoachingPointAgreement::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CallReviewControllerTest extends TestCase {
 
 	private const NOW = '2026-11-14T10:00:00+00:00';
@@ -109,6 +112,7 @@ class CallReviewControllerTest extends TestCase {
 			timeFactory: $clock,
 			l10n: $l10n,
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end controller()
 

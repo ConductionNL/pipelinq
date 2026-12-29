@@ -44,11 +44,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\NotesController
- * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- */
+#[CoversClass(\OCA\Pipelinq\Controller\NotesController::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
 class NotesControllerCoverageTest extends TestCase {
 
 	/**

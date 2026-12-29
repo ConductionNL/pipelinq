@@ -26,11 +26,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Locks the reminder's wording and the skip paths.
  */
 #[CoversClass(EventReminderService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
 class EventReminderServiceDeliveryTest extends TestCase
 {
 

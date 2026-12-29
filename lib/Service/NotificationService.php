@@ -72,10 +72,12 @@ class NotificationService implements NotificationServiceInterface {
 	private const SUBJECT_SETTING_MAP = [
 		'lead_assigned' => 'notify_assignments',
 		'request_assigned' => 'notify_assignments',
+		'ticket_assigned' => 'notify_assignments',
 		'task_assigned' => 'notify_assignments',
 		'task_reassigned' => 'notify_assignments',
 		'lead_stage_changed' => 'notify_stage_status',
 		'request_status_changed' => 'notify_stage_status',
+		'ticket_status_changed' => 'notify_stage_status',
 		'task_completed' => 'notify_stage_status',
 		'task_expired' => 'notify_stage_status',
 		'note_added' => 'notify_notes',
@@ -89,7 +91,7 @@ class NotificationService implements NotificationServiceInterface {
 	 * @var array<string, string>
 	 */
 	private const ASSIGNMENT_SUBJECTS = [
-		'request' => 'request_assigned',
+		'ticket' => 'ticket_assigned',
 		'task' => 'task_assigned',
 	];
 
@@ -294,7 +296,7 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyStageChange()
 
 	/**
-	 * Notify a user about a request status change.
+	 * Notify a user about a ticket status change.
 	 *
 	 * @param string $title The entity title.
 	 * @param string $newStatus The new status name.
@@ -314,14 +316,14 @@ class NotificationService implements NotificationServiceInterface {
 		string $author,
 	): void {
 		$notice = new UserNotice(
-			subject: 'request_status_changed',
+			subject: 'ticket_status_changed',
 			parameters: [
 				'title' => $title,
 				'status' => $newStatus,
 				'author' => $author,
 			]
 		);
-		$about = new NoticedObject(objectType: 'request', objectId: $objectId);
+		$about = new NoticedObject(objectType: 'ticket', objectId: $objectId);
 		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyStatusChange()
 
@@ -356,67 +358,6 @@ class NotificationService implements NotificationServiceInterface {
 		$about = new NoticedObject(objectType: $entityType, objectId: $objectId);
 		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyNoteAdded()
-
-	/**
-	 * Notify a user about a deal being won.
-	 *
-	 * @param string $title The lead title.
-	 * @param string $value The deal value.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notifications-activity/spec.md
-	 */
-	public function notifyDealWon(
-		string $title,
-		string $value,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
-		$notice = new UserNotice(
-			subject: 'lead_won',
-			parameters: [
-				'title' => $title,
-				'value' => $value,
-				'author' => $author,
-			]
-		);
-		$about = new NoticedObject(objectType: 'lead', objectId: $objectId);
-		$this->send(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
-	}//end notifyDealWon()
-
-	/**
-	 * Notify a user about a deal being lost.
-	 *
-	 * @param string $title The lead title.
-	 * @param string $assigneeUserId The assignee user ID.
-	 * @param string $objectId The object ID.
-	 * @param string $author The author user ID.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-activity-notify/tasks.md#task-2
-	 */
-	public function notifyDealLost(
-		string $title,
-		string $assigneeUserId,
-		string $objectId,
-		string $author,
-	): void {
-		$notice = new UserNotice(
-			subject: 'lead_lost',
-			parameters: [
-				'title' => $title,
-				'author' => $author,
-			]
-		);
-		$about = new NoticedObject(objectType: 'lead', objectId: $objectId);
-		$this->send(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
-	}//end notifyDealLost()
 
 	/**
 	 * Send a generic notification to a user.

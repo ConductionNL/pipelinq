@@ -26,16 +26,17 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The preview text of every expression in every locale, compared with
  * CronDescribeGolden.json. Set CRON_DESCRIBE_GOLDEN_RECORD=1 to rewrite the
  * file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\Export\CronExpressionHelper
  *
  * @spec openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
 class CronDescribeGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/CronDescribeGolden.json';
 

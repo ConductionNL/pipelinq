@@ -48,10 +48,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Repair;
 
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -71,6 +71,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/unify-client-contact/spec.md
  */
 class UnifyClientContactIdentity implements IRepairStep {
+	use ResolvesRegister;
 	use ContainerObjectServiceLookup;
 
 	/**
@@ -155,7 +156,7 @@ class UnifyClientContactIdentity implements IRepairStep {
 			return self::skipped(output: $output, reason: 'OpenRegister not installed');
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			return self::skipped(output: $output, reason: 'Pipelinq register not configured');
 		}

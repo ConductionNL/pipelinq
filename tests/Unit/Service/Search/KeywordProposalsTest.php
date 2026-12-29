@@ -27,10 +27,9 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Search\KeywordProposals
- */
+#[CoversClass(\OCA\Pipelinq\Service\Search\KeywordProposals::class)]
 class KeywordProposalsTest extends TestCase {
 
 	/**

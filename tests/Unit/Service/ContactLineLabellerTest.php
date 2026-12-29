@@ -24,12 +24,12 @@ use OCA\Pipelinq\Service\ContactLineLabeller;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The labeller over a container answering a provider of the wrong shape.
- *
- * @covers \OCA\Pipelinq\Service\ContactLineLabeller
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactLineLabeller::class)]
 class ContactLineLabellerTest extends TestCase {
 
 	/**

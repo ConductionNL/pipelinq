@@ -18,12 +18,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The unsubscribe body line and headers.
- *
- * @covers \OCA\Pipelinq\Service\UnsubscribeMail
  */
+#[CoversClass(\OCA\Pipelinq\Service\UnsubscribeMail::class)]
 class UnsubscribeMailTest extends TestCase {
 
 	/**

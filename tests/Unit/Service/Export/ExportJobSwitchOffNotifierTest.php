@@ -30,13 +30,13 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every member of the admin group gets one notification naming the job, the
  * failures and the last error; without an admin group nobody is told.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportJobSwitchOffNotifier
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportJobSwitchOffNotifier::class)]
 class ExportJobSwitchOffNotifierTest extends TestCase {
 
 	/**
