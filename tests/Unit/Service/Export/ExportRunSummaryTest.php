@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * What an export job shows about its last run and its next one.
  *
  * @covers \OCA\Pipelinq\Service\Export\ExportRunSummary
+ * @uses \OCA\Pipelinq\Service\Export\CronExpressionHelper
  */
 class ExportRunSummaryTest extends TestCase {
 
