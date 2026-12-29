@@ -98,7 +98,7 @@
     "postcss-html": "^2.0.1",
     "prettier": "^3.10.2",
     "sass": "^1.109.0",
-    "sass-loader": "^17.1.1",
+    "sass-loader": "^17.2.0",
     "style-loader": "~4.0.0",
     "stylelint": "^17.15.0",
     "stylelint-config-html": "^1.1.0",
