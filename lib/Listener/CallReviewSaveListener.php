@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallReviewTotalInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -54,6 +55,7 @@ class CallReviewSaveListener implements IEventListener {
 	 * @param IAppConfig               $appConfig     The app configuration.
 	 * @param CallReviewTotalInterface $rules         The total and status rules.
 	 * @param LoggerInterface          $logger        The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-reviewer-scores-a-call-and-writes-coaching-points-req-crv-002
 	 */
@@ -62,6 +64,7 @@ class CallReviewSaveListener implements IEventListener {
 		private readonly IAppConfig $appConfig,
 		private readonly CallReviewTotalInterface $rules,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -134,7 +137,7 @@ class CallReviewSaveListener implements IEventListener {
 	 * @return array<int, mixed>
 	 */
 	private function criteriaOf(string $scorecardId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'callScorecard_schema', '');
 		if ($scorecardId === '' || $register === '' || $schema === '') {
 			return [];

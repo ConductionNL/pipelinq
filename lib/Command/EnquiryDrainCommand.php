@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Command;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\HeldObjectDrainInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -60,12 +61,14 @@ class EnquiryDrainCommand extends Command {
 	 *
 	 * @param HeldObjectDrainInterface $drain     The drain.
 	 * @param IAppConfig      $appConfig App configuration: register and enquiry schema ids.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
 		private readonly HeldObjectDrainInterface $drain,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct();
 
@@ -104,7 +107,7 @@ class EnquiryDrainCommand extends Command {
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$enquiry = $this->appConfig->getValueString(AppIdentity::APP_ID, 'enquiry_schema', '');
 		if ($register === '') {
 			$output->writeln('<error>The pipelinq register is not configured.</error>');

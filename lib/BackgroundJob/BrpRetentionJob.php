@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -55,21 +56,18 @@ class BrpRetentionJob extends TimedJob {
 	 * @param IAppConfig $appConfig App config.
 	 * @param ContainerInterface $container DI.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(
-			seconds: $this->appConfig->getValueInt(
-				AppIdentity::APP_ID,
-				'brp.retention_interval_seconds',
-				self::DEFAULT_INTERVAL_SECONDS
-			)
-		);
+		$key = 'brp.retention_interval_seconds';
+		$this->setInterval(seconds: $this->appConfig->getValueInt(AppIdentity::APP_ID, $key, self::DEFAULT_INTERVAL_SECONDS));
 	}//end __construct()
 
 	/**
@@ -121,7 +119,7 @@ class BrpRetentionJob extends TimedJob {
 	 * @return array{0: string, 1: string, 2: string}|null The retention configuration.
 	 */
 	private function retentionConfig(): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$personSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'brpPersoon_schema', '');
 		$contactSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 		if ($register === '' || $personSchema === '') {

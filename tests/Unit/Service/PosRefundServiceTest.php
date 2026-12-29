@@ -406,6 +406,7 @@ class PosRefundServiceTest extends TestCase {
 			container: $guardContainer,
 			appConfig: $this->appConfig,
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$engine = new FakeRefundTransitionEngine(
@@ -855,6 +856,7 @@ class PosRefundServiceTest extends TestCase {
 			container: $guardContainer,
 			appConfig: $this->appConfig,
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$refund = $this->objects->store['posRefund_schema']['ref-1'];
