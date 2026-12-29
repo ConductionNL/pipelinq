@@ -25,14 +25,15 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The sweeper on an install without a register.
- *
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordSweeper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DemoRecordSweeperTest extends TestCase {
 
 	/**

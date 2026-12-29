@@ -30,6 +30,8 @@ use OCA\Pipelinq\Service\TierService;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -42,25 +44,25 @@ use Throwable;
  * comes back per programme. Compared with LoyaltyEngineCreditGolden.json; set
  * LOYALTY_CREDIT_GOLDEN_RECORD=1 to rewrite it, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\LoyaltyEngineService
- * @covers \OCA\Pipelinq\Service\Loyalty\PointsCreditRun
- * @covers \OCA\Pipelinq\Service\Loyalty\PointsGrant
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses \OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase
  *
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
+#[CoversClass(\OCA\Pipelinq\Service\LoyaltyEngineService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Loyalty\PointsCreditRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Loyalty\PointsGrant::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class LoyaltyEngineCreditGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/LoyaltyEngineCreditGolden.json';
 

@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every answer (URL or exception), every callComponent() call and every
@@ -40,14 +42,14 @@ use Throwable;
  * scripted ZTC answers, compared with ZtcLookupGolden.json. Set
  * ZTC_LOOKUP_GOLDEN_RECORD=1 to rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\Zgw\ZtcClient
- * @covers \OCA\Pipelinq\Service\Zgw\ZtcLookup
- * @uses   \OCA\Pipelinq\Service\Zgw\BesluittypeNotInCatalogusException
- * @uses   \OCA\Pipelinq\Service\Zgw\ZaaktypeNotInCatalogusException
- * @uses   \OCA\Pipelinq\Service\Zgw\ZgwResourceNotFoundException
  *
  * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-004
  */
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ZtcClient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ZtcLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Zgw\BesluittypeNotInCatalogusException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Zgw\ZaaktypeNotInCatalogusException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Zgw\ZgwResourceNotFoundException::class)]
 class ZtcLookupGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ZtcLookupGolden.json';
 

@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\CallReview;
 
 use OCA\Pipelinq\Service\CallReview\CallReviewTotal;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The weighted total of a call review and when it is agreed.
- *
- * @covers \OCA\Pipelinq\Service\CallReview\CallReviewTotal
  */
+#[CoversClass(\OCA\Pipelinq\Service\CallReview\CallReviewTotal::class)]
 class CallReviewTotalTest extends TestCase {
 
 	private const CRITERIA = [

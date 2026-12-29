@@ -25,23 +25,24 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Repair\NormalisePartyFormFields;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for NormalisePartyFormFields.
- *
- * @covers \OCA\Pipelinq\Repair\NormalisePartyFormFields
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
+#[CoversClass(\OCA\Pipelinq\Repair\NormalisePartyFormFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class NormalisePartyFormFieldsTest extends TestCase {
 	/**
 	 * A stated language moves into correspondenceLanguage.

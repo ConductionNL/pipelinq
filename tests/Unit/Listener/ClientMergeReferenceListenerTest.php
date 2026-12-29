@@ -37,13 +37,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Listener\ClientMergeReferenceListener
- * @covers \OCA\Pipelinq\Service\Merge\PartyReferenceMover
- * @covers \OCA\Pipelinq\Service\Merge\PartyReferences
- * @uses   \OCA\Pipelinq\Listener\MergeMove
- */
+#[CoversClass(\OCA\Pipelinq\Listener\ClientMergeReferenceListener::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Merge\PartyReferenceMover::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Merge\PartyReferences::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\MergeMove::class)]
 class ClientMergeReferenceListenerTest extends TestCase {
 
 	private const CLIENT_SCHEMA = '12';

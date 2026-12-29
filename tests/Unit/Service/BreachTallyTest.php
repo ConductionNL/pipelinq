@@ -15,14 +15,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BreachTally;
 use OCA\Pipelinq\Service\SlaGrouping;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The running count of breach events: totals, open versus closed, per target and per group.
- *
- * @covers \OCA\Pipelinq\Service\BreachTally
- * @uses   \OCA\Pipelinq\Service\SlaGrouping
  */
+#[CoversClass(\OCA\Pipelinq\Service\BreachTally::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SlaGrouping::class)]
 class BreachTallyTest extends TestCase {
 
 	/**

@@ -27,10 +27,9 @@ use OCA\Pipelinq\Service\SystemServiceAccount;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ScheduledTask\TaskRecurrence
- */
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\TaskRecurrence::class)]
 class TaskRecurrenceCoverageTest extends TestCase {
 	private ObjectServiceInterface $objects;
 	private LoggerInterface $logger;

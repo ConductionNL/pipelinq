@@ -20,12 +20,13 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Controller\ClientVcardController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ClientVcardController::class)]
 class ClientVcardControllerPr5985Test extends TestCase {
 
 	private CallerObjectReaderInterface&MockObject $reader;

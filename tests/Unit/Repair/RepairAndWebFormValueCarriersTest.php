@@ -31,20 +31,21 @@ use OCA\Pipelinq\Service\Portal\PortalClient;
 use OCA\Pipelinq\Service\Portal\PortalLoginRun;
 use OCA\Pipelinq\Service\WebForm\WriteCheck;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each carrier hands back exactly what it was built with and refuses to be
  * changed afterwards, so a step that reads it cannot see a different value.
- *
- * @covers \OCA\Pipelinq\Repair\ShardTable
- * @covers \OCA\Pipelinq\Repair\SlugRenameRun
- * @covers \OCA\Pipelinq\Repair\Support\SlugMove
- * @covers \OCA\Pipelinq\Service\WebForm\WriteCheck
- * @covers \OCA\Pipelinq\Service\Portal\PortalLoginRun
- * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
- * @uses \OCA\Pipelinq\Service\Portal\PortalClient
  */
+#[CoversClass(\OCA\Pipelinq\Repair\ShardTable::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\SlugRenameRun::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\Support\SlugMove::class)]
+#[CoversClass(\OCA\Pipelinq\Service\WebForm\WriteCheck::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalLoginRun::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ReminderWindow::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalClient::class)]
 class RepairAndWebFormValueCarriersTest extends TestCase {
 	/**
 	 * A shard table keeps its name and column order.

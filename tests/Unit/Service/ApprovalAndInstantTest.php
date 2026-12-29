@@ -17,12 +17,13 @@ use DateTimeImmutable;
 use Error;
 use OCA\Pipelinq\Service\ShillinqApproval;
 use OCA\Pipelinq\Service\Sla\SlaInstant;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\ShillinqApproval
- * @covers \OCA\Pipelinq\Service\Sla\SlaInstant
  */
+#[CoversClass(\OCA\Pipelinq\Service\ShillinqApproval::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaInstant::class)]
 class ApprovalAndInstantTest extends TestCase {
 
 	/**

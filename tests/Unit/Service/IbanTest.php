@@ -27,13 +27,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\Iban;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Valid IBANs pass however they are spaced or cased; a wrong check digit,
  * a wrong shape or an empty value does not.
- *
- * @covers \OCA\Pipelinq\Service\Iban
  */
+#[CoversClass(\OCA\Pipelinq\Service\Iban::class)]
 class IbanTest extends TestCase {
 
 	/**

@@ -37,12 +37,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for BillingHandoffController.
- *
- * @covers \OCA\Pipelinq\Controller\BillingHandoffController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BillingHandoffController::class)]
 class BillingHandoffControllerTest extends TestCase {
 
 	/**

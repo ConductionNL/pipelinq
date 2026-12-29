@@ -25,13 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Tests\Unit\Util\SchemaRowQueryTest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Matching rows come back as arrays; no service or a failed read is [].
- *
- * @covers \OCA\Pipelinq\Service\Support\SchemaRowArrays
- * @uses \OCA\Pipelinq\Util\SchemaRowQuery
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\SchemaRowArrays::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SchemaRowQuery::class)]
 class SchemaRowArraysTest extends TestCase {
 
 	/**

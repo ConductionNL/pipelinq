@@ -33,12 +33,12 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * `ticket.subjectReference` and `ticket.portalSubject` in the shipped register.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DossierQuestionSchemaTest extends TestCase {
 
 	/**

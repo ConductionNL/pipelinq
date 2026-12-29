@@ -30,15 +30,16 @@ use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Pipelinq\Service\Quote\QuoteExpiry;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Sent quotes expire after their date and warn three days before it.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteExpiry
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteExpiry::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class QuoteExpiryTest extends TestCase {
 	/**
 	 * Only a sent quote with a date is looked at; past expires, three days warns.

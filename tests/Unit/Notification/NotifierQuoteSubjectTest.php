@@ -23,15 +23,16 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a user reads when a quote is sent, accepted, expired or about to expire.
  *
- * @covers \OCA\Pipelinq\Notification\Notifier
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierQuoteSubjectTest extends TestCase {
 
 	/**

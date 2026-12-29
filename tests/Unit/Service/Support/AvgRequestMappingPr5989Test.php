@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\AvgRequestMapping;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Maps a legacy avgVerzoek and its satellites onto an OpenRegister DSAR case.
- *
- * @covers \OCA\Pipelinq\Service\Support\AvgRequestMapping
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\AvgRequestMapping::class)]
 class AvgRequestMappingPr5989Test extends TestCase {
 
 	/**

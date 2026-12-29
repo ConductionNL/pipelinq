@@ -29,13 +29,14 @@ use OCA\Pipelinq\Kernel\Contracts\DemoSeedServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
+#[CoversClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class DemoDataSetupTest extends TestCase {
 
 	/**
