@@ -430,29 +430,14 @@ class QuoteSender {
 		array $recipient,
 		array $document=[]
 	): array {
-		$number     = $quote['number'];
-		$validUntil = $quote['validUntil'];
-		$totals     = $priced['totals'];
-		$lines      = $priced['lines'];
 		$term = trim((string) ($document['paymentTerm'] ?? ''));
-		$data = new QuoteDocumentData();
+		$data = new QuoteTemplateData();
 
 		return [
-			'quote'           => [
-				'number'     => $number,
-				'title'      => (string) ($document['title'] ?? ''),
-				'version'    => (int) ($document['version'] ?? 1),
-				'adviser'    => (string) ($document['adviser'] ?? ''),
-				'date'       => (new DateTimeImmutable())->format('Y-m-d'),
-				'validUntil' => $validUntil,
-				'recipient'  => $recipient + [
-					'salutationName' => (string) ($document['salutationName'] ?? ''),
-					'address'        => (array) ($document['address'] ?? []),
-				],
+			'quote' => $data->quoteHeader(quote: $quote, document: $document) + [
+				'recipient' => $data->recipientOf(recipient: $recipient, document: $document),
 			],
-			'totals'          => $data->labelledTotals(totals: $totals),
-			'lines'           => $data->describedLines(lines: $lines),
-			'instalments'     => (new PaymentInstalments())->parse(term: $term, total: (float) ($totals['totalInclVat'] ?? 0)),
+		] + $data->pricedData(priced: $priced, term: $term) + [
 			'paymentTermText' => $term,
 			'sender'          => (array) ($document['sender'] ?? []),
 		];

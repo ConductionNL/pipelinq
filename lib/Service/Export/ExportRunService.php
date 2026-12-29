@@ -340,10 +340,31 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 * @return bool True when the run is in range.
 	 */
 	private function startedWithin(string $started, array $range): bool {
-		if ($range['from'] !== '' && ($started === '' || strcmp($started, $range['from']) < 0)) {
-			return false;
-		}
-
-		return $range['to'] === '' || ($started !== '' && strcmp($started, $range['to']) <= 0);
+		return $this->notBefore(started: $started, from: $range['from']) === true
+			&& $this->notAfter(started: $started, until: $range['to']) === true;
 	}//end startedWithin()
+
+	/**
+	 * Whether a start stamp lies at or after a lower bound; an empty bound admits every run.
+	 *
+	 * @param string $started The run's startedAt.
+	 * @param string $from    The lower bound.
+	 *
+	 * @return bool True when the run starts at or after the bound.
+	 */
+	private function notBefore(string $started, string $from): bool {
+		return $from === '' || ($started !== '' && strcmp($started, $from) >= 0);
+	}//end notBefore()
+
+	/**
+	 * Whether a start stamp lies at or before an upper bound; an empty bound admits every run.
+	 *
+	 * @param string $started The run's startedAt.
+	 * @param string $until   The upper bound.
+	 *
+	 * @return bool True when the run starts at or before the bound.
+	 */
+	private function notAfter(string $started, string $until): bool {
+		return $until === '' || ($started !== '' && strcmp($started, $until) <= 0);
+	}//end notAfter()
 }//end class

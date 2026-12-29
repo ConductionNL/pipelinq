@@ -188,7 +188,7 @@ class QuoteRequestConversion {
 	 */
 	public function convert(string $quoteId, array $quote): array {
 		[$register, $quoteType, $lineSchema] = $this->quoteSchemas();
-		$lines = $this->linesOfQuote(register: $register, lineSchema: $lineSchema, quoteId: $quoteId);
+		$lines = $this->linesOfQuote(lineTarget: ['register' => $register, 'schema' => $lineSchema], quoteId: $quoteId);
 
 		$request = self::requestFrom(quoteId: $quoteId, quote: $quote, lines: $lines);
 		$saved   = self::dataOf(row: $this->tickets->save(ticketType: 'request', payload: $request));
