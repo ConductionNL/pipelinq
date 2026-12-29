@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  * Each block of the template data, with and without the document's optional fields.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteTemplateData
+ * @uses \OCA\Pipelinq\Service\Quote\PaymentInstalments
+ * @uses \OCA\Pipelinq\Service\Quote\QuoteDocumentData
  */
 class QuoteTemplateDataTest extends TestCase {
 

@@ -149,6 +149,14 @@ final class FailingIdentityStore {
 #[UsesClass(IdentityTally::class)]
 #[UsesClass(EntityPayload::class)]
 #[UsesClass(SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityContactMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityMomentRekeyer::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentitySourceRecordWriter::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityUnification::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\MigratePosBookkeepingToShillinq::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
 final class UnifyClientContactIdentityFailureTest extends TestCase {
 
 	/**

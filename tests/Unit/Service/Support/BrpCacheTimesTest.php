@@ -29,11 +29,13 @@ use DateTimeZone;
 use OCA\Pipelinq\Service\Support\BrpCacheTimes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Entries expire after their time to live and the latest unexpired row wins.
  */
 #[CoversClass(BrpCacheTimes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PosRefundService::class)]
 class BrpCacheTimesTest extends TestCase {
 	/**
 	 * A stamp sets the fetch time once and expires the entry after the time to live, at least an hour.
