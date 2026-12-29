@@ -116,6 +116,7 @@ class PortalCoverageObjectService {
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
 #[UsesClass(\OCA\Pipelinq\Util\Base64UrlDecode::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ManageLinkSigner::class)]
 #[UsesClass(\OCA\Pipelinq\Util\AppointmentServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PortalControllerCoverageTest extends TestCase {
