@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use Closure;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -96,33 +97,31 @@ class PortalSubjectLinkListener implements IEventListener
             return;
         }
 
-        $this->apply(linking: $class === self::LINKED_EVENT, contactId: $contactId, subjectRef: $subjectRef);
+        if ($class === self::LINKED_EVENT) {
+            $this->guarded(work: fn () => $this->link(contactId: $contactId, subjectRef: $subjectRef));
+            return;
+        }
+
+        $this->guarded(work: fn () => $this->unlink(contactId: $contactId, subjectRef: $subjectRef));
 
     }//end handle()
 
     /**
-     * Link or unlink, logging a failed write instead of failing the portaliq action.
+     * Run a write, logging a failure instead of failing the portaliq action.
      *
-     * @param bool   $linking    True for a link, false for an unlink.
-     * @param string $contactId  The contact id.
-     * @param string $subjectRef The portal subject reference.
+     * @param Closure $work The write.
      *
      * @return void
      */
-    private function apply(bool $linking, string $contactId, string $subjectRef): void
+    private function guarded(Closure $work): void
     {
         try {
-            if ($linking === true) {
-                $this->link(contactId: $contactId, subjectRef: $subjectRef);
-                return;
-            }
-
-            $this->unlink(contactId: $contactId, subjectRef: $subjectRef);
+            $work();
         } catch (Throwable $e) {
             $this->logger->warning('Pipelinq could not update the portal subject of a contact: '.$e->getMessage(), ['app' => AppIdentity::APP_ID]);
         }
 
-    }//end apply()
+    }//end guarded()
 
     /**
      * Whether a contact other than this one already holds the subject.
@@ -162,7 +161,7 @@ class PortalSubjectLinkListener implements IEventListener
             return;
         }
 
-        $this->write(contactId: $contactId, subjectRef: $subjectRef, expected: null);
+        $this->write(contactId: $contactId, change: static fn (array $contact): array => ['portalSubject' => $subjectRef] + $contact);
 
     }//end link()
 
@@ -176,30 +175,52 @@ class PortalSubjectLinkListener implements IEventListener
      */
     private function unlink(string $contactId, string $subjectRef): void
     {
-        $this->write(contactId: $contactId, subjectRef: '', expected: $subjectRef);
+        $this->write(
+            contactId: $contactId,
+            change: static fn (array $contact): ?array => self::clearedIfHolding(contact: $contact, subjectRef: $subjectRef)
+        );
 
     }//end unlink()
 
     /**
-     * Write the stored contact back with only its subject changed.
+     * The contact with its subject cleared, or null when it no longer holds that subject.
+     *
+     * @param array<string, mixed> $contact    The stored contact.
+     * @param string               $subjectRef The subject that was unlinked.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function clearedIfHolding(array $contact, string $subjectRef): ?array
+    {
+        if ((string) ($contact['portalSubject'] ?? '') !== $subjectRef) {
+            return null;
+        }
+
+        return ['portalSubject' => ''] + $contact;
+
+    }//end clearedIfHolding()
+
+    /**
+     * Write the stored contact back with the change applied.
      *
      * A save replaces the whole object (missing properties become null), so the contact is read first.
      *
-     * @param string      $contactId  The contact id.
-     * @param string      $subjectRef The subject to store ('' clears it).
-     * @param string|null $expected   The subject the contact must hold now, or null for any.
+     * @param string  $contactId The contact id.
+     * @param Closure $change    Takes the stored contact and returns it changed, or null to write nothing.
      *
      * @return void
      */
-    private function write(string $contactId, string $subjectRef, ?string $expected): void
+    private function write(string $contactId, Closure $change): void
     {
         $contact = $this->register->find(schemaKey: self::CONTACT, id: $contactId);
-        if ($contact === null || ($expected !== null && (string) ($contact['portalSubject'] ?? '') !== $expected)) {
+        if ($contact === null) {
             return;
         }
 
-        $contact['portalSubject'] = $subjectRef;
-        $this->register->save(schemaKey: self::CONTACT, data: $contact, id: $contactId);
+        $changed = $change($contact);
+        if ($changed !== null) {
+            $this->register->save(schemaKey: self::CONTACT, data: $changed, id: $contactId);
+        }
 
     }//end write()
 }//end class
