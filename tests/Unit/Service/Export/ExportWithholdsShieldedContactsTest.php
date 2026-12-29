@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ThirdPartyTransferGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -147,6 +148,6 @@ class ExportWithholdsShieldedContactsTest extends TestCase {
 			fn (string $id): object => $id === ThirdPartyTransferGuard::class ? $this->guard : throw new RuntimeException('not served: '.$id)
 		);
 
-		return new ExportDataService(container: $container, appConfig: $appConfig, objectService: $store);
+		return new ExportDataService(container: $container, appConfig: $appConfig, objectService: $store, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 }//end class
