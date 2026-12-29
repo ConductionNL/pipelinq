@@ -33,6 +33,7 @@ POS amounts SHALL be formatted in the setup currency and the user's own locale. 
 
 
 #### Scenario: Product price and deal lines
+@e2e exclude covered by tests/vitest/posDisplay.spec.js 'shows prices in a currency' and 'names the lead on the Used on deals table' (vitest): the product page formats unitPrice and cost with objectCurrency, and the Used on deals table resolves its lead column to the lead's title through fkResolve.
 
 - GIVEN a product with a unit price that is used on a deal line
 - WHEN a user opens the product
