@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\ContactReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\ContactReport\ContactReportFilter;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -172,7 +173,7 @@ class ReportingController extends Controller {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-sla-configuration
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function updateSla(): JSONResponse {
 		try {
 			return $this->savedSlaTargets(targets: $this->request->getParam('targets', []));

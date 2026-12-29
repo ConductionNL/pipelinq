@@ -29,18 +29,21 @@ parameters:
     ignoreErrors:
         # Traits read these properties: InjectedObjectService::getObjectService() reads
         # $objectService, FindAllAsArrays reads $logger, FirstAdminUser reads $groupManager,
-        # TicketTransitions reads $transitions, ContainerObjectServiceLookup reads $container, BerichtenboxFiveDayFallback reads
-        # $holidayCalendar and DefersObjectWork reads $deferral. A diff-scoped run analyses the changed classes but not the trait's
+        # TicketTransitions reads $transitions, VerifiesPortalAssertion reads $verifier and $throttler, ContainerObjectServiceLookup reads $container,
+        # BerichtenboxFiveDayFallback reads $holidayCalendar and DefersObjectWork reads $deferral. A diff-scoped run analyses the changed classes but not the trait's
         # own file, so PHPStan cannot see that read and reports the property as only written.
         # A full run sees the read, so there the entry matches nothing and must not be
         # reported as unmatched.
         - identifier: property.onlyWritten
-          message: '#^Property OCA\\Pipelinq\\.+::\$(objectService|logger|groupManager|transitions|holidayCalendar|container|deferral) is never read, only written\.$#'
+          message: '#^Property OCA\\Pipelinq\\.+::\$(objectService|logger|groupManager|transitions|holidayCalendar|verifier|throttler|container|deferral) is never read, only written\.$#'
           reportUnmatched: false
         # BookingMinutes reads BookingFiguresService::NOT_TAKING_PLACE and ::WEEK_DAYS; the same
         # trait-blind diff-scoped run reports them as unused.
         - identifier: classConstant.unused
           message: '#^Constant OCA\\Pipelinq\\Service\\BookingFiguresService::(NOT_TAKING_PLACE|WEEK_DAYS) is unused\.$#'
+          reportUnmatched: false
+        - identifier: classConstant.unused
+          message: '#^Constant OCA\\Pipelinq\\Service\\BlastService::DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\.$#'
           reportUnmatched: false
         # ExportUploadService and ExportDestinationService use the ExportSourceCredentials trait, which reads
         # self::OPENCONNECTOR_SOURCE_SCHEMA_SLUG, ::CREDENTIALS_FAILURE_MESSAGE, ::OPENCONNECTOR_LEGACY_SECRET_FIELDS

@@ -25,12 +25,12 @@ use OCA\Pipelinq\Service\WebChat\WebChatAssistantTurn;
 use OCA\Pipelinq\Service\WebChat\WebChatMessages;
 use OCA\Pipelinq\Service\WebChat\WebChatStore;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The assistant turn over mocked collaborators.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatAssistantTurn
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatAssistantTurn::class)]
 class WebChatAssistantTurnTest extends TestCase {
 
 	/**

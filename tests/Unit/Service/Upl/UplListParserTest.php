@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Upl;
 use InvalidArgumentException;
 use OCA\Pipelinq\Service\Upl\UplListParser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Columns are found by header, each URI is kept once, and rows without a usable URI are skipped.
- *
- * @covers \OCA\Pipelinq\Service\Upl\UplListParser
  */
+#[CoversClass(\OCA\Pipelinq\Service\Upl\UplListParser::class)]
 class UplListParserTest extends TestCase {
 
 	/**

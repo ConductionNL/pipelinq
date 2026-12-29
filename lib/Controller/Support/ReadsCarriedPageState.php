@@ -27,7 +27,7 @@ namespace OCA\Pipelinq\Controller\Support;
 /**
  * Reads the preferences and settings controllers for a page that carries their
  * answers. The host class provides the nullable `$preferences` and `$settings`
- * properties and the PlainResponseData trait.
+ * properties.
  *
  * @spec exclude shared plumbing of the class that uses it, no spec surface of its own.
  */
@@ -62,11 +62,12 @@ trait ReadsCarriedPageState {
 	}//end userPreferences()
 
 	/**
-	 * The answer `GET /api/settings` gives the signed-in user, or null when it is not a plain answer.
+	 * The answer `GET /api/settings` gives the signed-in user, without `screenPopPossible`, or null.
 	 *
 	 * The endpoint's own read, so the config map, `openRegisters` and
 	 * `isAdmin` are exactly what the settings store would have fetched.
-	 * Null means the store asks the endpoint as before.
+	 * It reads no OpenRegister object, so a slow or absent OpenRegister
+	 * cannot hold up the page. Null means the store asks the endpoint.
 	 *
 	 * @return array<string, mixed>|null The settings answer, or null.
 	 *
@@ -78,11 +79,9 @@ trait ReadsCarriedPageState {
 		}
 
 		try {
-			$response = $this->settings->index();
+			return $this->settings->pageAnswer();
 		} catch (\Throwable $failure) {
 			return null;
 		}
-
-		return $this->plainData(response: $response);
 	}//end settingsAnswer()
 }//end trait

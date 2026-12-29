@@ -16,13 +16,14 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * How a record read and a record save turn failures into MCP envelopes.
- *
- * @covers \OCA\Pipelinq\Mcp\McpRecordUpdate
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
  */
+#[CoversClass(\OCA\Pipelinq\Mcp\McpRecordUpdate::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
 class McpRecordUpdateTest extends TestCase {
 	/**
 	 * The update helper over a real McpAnswer and the given logger.

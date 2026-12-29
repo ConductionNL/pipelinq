@@ -29,16 +29,18 @@ use OCA\Pipelinq\Service\TouchpointService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the EventRegistrationService branches the main test does not reach.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\EventRegistrationService
- * @uses   \OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome
- * @uses   \OCA\Pipelinq\Service\TouchpointService
  *
  * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\EventRegistrationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TouchpointService::class)]
 class EventRegistrationServiceEdgesTest extends TestCase {
 
 	/**

@@ -199,7 +199,7 @@ class XlsxWorkbook {
 	 */
 	private function cell(string $reference, mixed $value): string {
 		if ((is_int($value) === true || is_float($value) === true) && is_finite((float)$value) === true) {
-			return '<c r="'.$reference.'"><v>'.$value.'</v></c>';
+			return '<c r="'.$reference.'"><v>'.(string)$value.'</v></c>';
 		}
 
 		$text = '';

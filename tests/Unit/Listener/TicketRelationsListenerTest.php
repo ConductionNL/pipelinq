@@ -30,7 +30,7 @@ use RuntimeException;
 class TicketRelationsListenerTest extends TestCase {
 
 	/**
-	 * The listener over environments env-zd (org-1), env-other (org-2), env-broken (throws).
+	 * The listener over environments env-zd (org-1), env-other (org-2), anders (org-1), env-broken (throws).
 	 *
 	 * @return TicketRelationsListener
 	 */
@@ -48,9 +48,13 @@ class TicketRelationsListenerTest extends TestCase {
 				'apps'   => [
 					['appId' => 'opencatalogi', 'name' => 'OpenCatalogi', 'installedVersion' => '2.4.0'],
 					['appId' => 'dossiq', 'installedVersion' => '1.2.0'],
+					// No name and no id: never the app of a ticket without a category.
+					['installedVersion' => '9.9.9'],
 				],
 			],
 			'env-other' => ['name' => 'Elders', 'host' => 'elders.example', 'client' => 'org-2'],
+			// Found if read, so a relation for anders shows the listener read it.
+			'anders'    => ['name' => 'Toevallig', 'host' => 'anders.example', 'client' => 'org-1'],
 		];
 		$contracts    = [
 			'k-sla'      => $this->contract(title: 'SLA Plus 2026', number: 'C-2026-007', counterparty: 'contacts://shillinq/admin/zuiddrecht.vcf'),
@@ -214,6 +218,21 @@ class TicketRelationsListenerTest extends TestCase {
 			$this->assertSame(['relations' => []], $event->getModifiedData(), json_encode($ticket));
 		}
 	}//end testOnlyTheTicketsOwnClientsEnvironmentCounts()
+
+	/**
+	 * Anders and N.v.t. name no environment: nothing is read and no relation is written.
+	 *
+	 * @return void
+	 */
+	public function testAndersAndNvtNameNoEnvironment(): void {
+		foreach (['anders', 'nvt'] as $escape) {
+			$event = new ObjectCreatingEvent($this->entity(schema: '40', data: ['client' => 'org-1', 'environment' => $escape]));
+
+			$this->listener()->handle($event);
+
+			$this->assertSame(expected: [], actual: $event->getModifiedData(), message: $escape);
+		}
+	}//end testAndersAndNvtNameNoEnvironment()
 
 	/**
 	 * The governing customer contract reads as its title over its number, after the environment.

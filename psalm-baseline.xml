@@ -1,54 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
-  <file src="lib/Service/AnalyticsService.php">
-    <InvalidOperand>
-      <code><![CDATA[$closed['wonCount'] * 100.0]]></code>
-      <code><![CDATA[$closed['wonValue'] / $closed['wonCount']]]></code>
-      <code><![CDATA[$part * 100.0]]></code>
-      <code><![CDATA[($closed['wonCount'] * 100.0) / $closedCount]]></code>
-      <code><![CDATA[($completedTs - $requestedTs) / 3600.0]]></code>
-      <code><![CDATA[($part * 100.0) / $total]]></code>
-      <code><![CDATA[(count(array_keys($statuses, 'won', true)) * 100.0) / count($statuses)]]></code>
-      <code><![CDATA[array_sum($values) / count($values)]]></code>
-      <code><![CDATA[count(array_keys($statuses, 'won', true)) * 100.0]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/AvailabilityService.php">
-    <InvalidOperand>
-      <code><![CDATA[ceil($start / $intervalMinutes) * $intervalMinutes]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/BlastService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
-  </file>
-  <file src="lib/Service/BudgetService.php">
-    <InvalidOperand>
-      <code><![CDATA[$maxMessages * $thresholdPct]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/Document/XlsxWorkbook.php">
-    <InvalidOperand>
-      <code><![CDATA[$value]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/ForecastService.php">
-    <InvalidOperand>
-      <code><![CDATA[array_sum($values) / count($values)]]></code>
-      <code><![CDATA[array_sum($window) / 4]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/Marketing/SegmentQueryCompiler.php">
     <InvalidOperand>
       <code><![CDATA[$value + 0]]></code>
       <code><![CDATA[$value + 0]]></code>
     </InvalidOperand>
-  </file>
-  <file src="lib/Service/PosTransactionService.php">
-    <TaintedCallable>
-      <code><![CDATA[$e]]></code>
-    </TaintedCallable>
   </file>
   <file src="lib/Service/ReportingService.php">
     <InvalidOperand>
@@ -56,11 +12,6 @@
       <code><![CDATA[($totalWithin / $total) * 100]]></code>
       <code><![CDATA[($within / $total) * 100]]></code>
     </InvalidOperand>
-  </file>
-  <file src="lib/Service/SocialAccountService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/SurveyResponseService.php">
     <InvalidOperand>

@@ -240,7 +240,7 @@ class ZgwApiClient implements ZgwApiClientInterface {
 		$url = $request['url'];
 
 		try {
-			$response = $this->dispatch(method: $method, url: $url, options: $request['options']);
+			$response = $this->dispatch(method: $method, request: $request);
 		} catch (Throwable $e) {
 			$this->translateTransportError(error: $e, call: ['method' => $method, 'url' => $url]);
 			// TranslateTransportError always throws; this is unreachable but keeps static analysis happy.
@@ -257,15 +257,15 @@ class ZgwApiClient implements ZgwApiClientInterface {
 	/**
 	 * Issue the HTTP request with the verb the caller asked for.
 	 *
-	 * @param string               $method  HTTP method.
-	 * @param string               $url     Target URL.
-	 * @param array<string, mixed> $options Client options.
+	 * @param string                                           $method  HTTP method.
+	 * @param array{url: string, options: array<string, mixed>} $request The target URL and client options.
 	 *
 	 * @return IResponse
 	 *
 	 * @throws ZgwException On an unsupported verb.
 	 */
-	private function dispatch(string $method, string $url, array $options): IResponse {
+	private function dispatch(string $method, array $request): IResponse {
+		['url' => $url, 'options' => $options] = $request;
 		$client = $this->clientService->newClient();
 
 		return match (strtoupper($method)) {
@@ -355,33 +355,26 @@ class ZgwApiClient implements ZgwApiClientInterface {
 
 		$this->throwIfClockSkew(status: $status, context: ['body' => $body, 'message' => $message, 'url' => $url]);
 
-		throw $this->errorForStatus(status: $status, call: $call, error: $error);
+		throw $this->errorForStatus(call: $call + ['status' => $status], error: $error);
 	}//end translateTransportError()
 
 	/**
 	 * The domain exception for a failed call's HTTP status.
 	 *
-	 * @param int                                $status The HTTP status (0 when none).
-	 * @param array{method: string, url: string} $call   HTTP method and target URL.
-	 * @param Throwable                          $error  The underlying exception.
+	 * @param array{method: string, url: string, status: int} $call  HTTP method, target URL and HTTP status (0 when none).
+	 * @param Throwable                                       $error The underlying exception.
 	 *
 	 * @return ZgwException
 	 */
-	private function errorForStatus(int $status, array $call, Throwable $error): ZgwException {
-		['method' => $method, 'url' => $url] = $call;
+	private function errorForStatus(array $call, Throwable $error): ZgwException {
+		['method' => $method, 'url' => $url, 'status' => $status] = $call;
 
 		if ($status === 404) {
 			return new ZgwResourceNotFoundException($url);
 		}
 
 		if ($status === 412) {
-			// The resource client (e.g. ZrcClient) handles the fresh-fetch step;
-			// surface a bare OptimisticLockException with empty payloads.
-			return new OptimisticLockException(
-				sprintf('ZGW: 412 Precondition Failed on %s %s', $method, $url),
-				staleRepresentation: [],
-				freshRepresentation: []
-			);
+			return self::preconditionFailed(method: $method, url: $url);
 		}
 
 		return new ZgwException(
@@ -390,6 +383,23 @@ class ZgwApiClient implements ZgwApiClientInterface {
 			$error
 		);
 	}//end errorForStatus()
+
+	/**
+	 * A bare OptimisticLockException with empty payloads for a 412; the resource
+	 * client (e.g. ZrcClient) handles the fresh-fetch step.
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $url    Target URL.
+	 *
+	 * @return OptimisticLockException
+	 */
+	private static function preconditionFailed(string $method, string $url): OptimisticLockException {
+		return new OptimisticLockException(
+			sprintf('ZGW: 412 Precondition Failed on %s %s', $method, $url),
+			staleRepresentation: [],
+			freshRepresentation: []
+		);
+	}//end preconditionFailed()
 
 	/**
 	 * Throw a ClockSkewException for a 401/403 whose body or message reads as a JWT clock-skew rejection.

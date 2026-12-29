@@ -41,6 +41,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Adapter\ExportSinkInterface;
 use OCA\Pipelinq\Adapter\ExportSinkRegistry;
 use OCA\Pipelinq\Service\Export\ExportUploadService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -72,6 +73,7 @@ class ExportUploadServiceTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			objectService: $objectService ?? $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			sinks: $registry,
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $logger,

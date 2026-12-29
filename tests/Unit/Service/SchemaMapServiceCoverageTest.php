@@ -16,10 +16,9 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\SchemaMapService
- */
+#[CoversClass(\OCA\Pipelinq\Service\SchemaMapService::class)]
 class SchemaMapServiceCoverageTest extends TestCase {
 
 	/**

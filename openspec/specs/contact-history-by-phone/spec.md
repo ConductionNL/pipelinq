@@ -37,6 +37,7 @@ stored number matches in E.164 or by its last nine digits. The page SHALL say it
 searched by phone number.
 
 #### Scenario: A KCC agent types the number with a leading zero and spaces
+@e2e exclude covered by tests/e2e/phone-history.spec.ts ("the Tickets list searches a typed number as a phone number (REQ-CHP-002)", playwright, which types a number the way an agent does and sees the note and the matching contact moments) and by tests/vitest/ticketPhoneSearch.spec.js ("searches a typed number as the normalised phoneE164 with the note", vitest): a typed number is normalised on the server and searched as phoneE164 with the line "Searching by phone number". Dropping the note fails the vitest test
 
 - GIVEN a contact moment stored with number +31612345678
 - WHEN a KCC agent types 06 1234 5678 in the Tickets search box

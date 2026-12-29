@@ -31,6 +31,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Signal double with a fixed catalogue and no real collaborators.
@@ -84,22 +86,21 @@ class CoverageSignalService extends SegmentSignalService {
 /**
  * CRUD, pagination, caching and failure paths of SegmentService that the
  * rule and golden tests leave untouched.
- *
- * @covers \OCA\Pipelinq\Service\SegmentService
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentSignalService
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentRuleTree
- * @uses   \OCA\Pipelinq\Service\SegmentRulePosition
- * @uses   \OCA\Pipelinq\Service\SegmentRuleLeaf
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses \OCA\Pipelinq\Service\Marketing\SegmentObjectStore
- * @uses \OCA\Pipelinq\Service\Marketing\SegmentRuleValidator
- * @uses \OCA\Pipelinq\Service\Marketing\SegmentSettings
- * @uses \OCA\Pipelinq\Service\Marketing\SegmentValueCoercion
  */
+#[CoversClass(\OCA\Pipelinq\Service\SegmentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSignalService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SegmentRulePosition::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SegmentRuleLeaf::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleValidator::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentValueCoercion::class)]
 class SegmentServiceCoverageTest extends TestCase {
 
 	private ContainerInterface $container;

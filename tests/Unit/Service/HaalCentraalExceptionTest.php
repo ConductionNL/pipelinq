@@ -23,12 +23,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\HaalCentraalException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The exception carries the HTTP status and the BRP correlation id it was given.
- *
- * @covers \OCA\Pipelinq\Service\HaalCentraalException
  */
+#[CoversClass(\OCA\Pipelinq\Service\HaalCentraalException::class)]
 class HaalCentraalExceptionTest extends TestCase {
 
 	/**

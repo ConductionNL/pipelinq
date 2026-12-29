@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\Pipelinq\Service\Portal\PortalException;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the safe portal error carrier.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
 class PortalExceptionTest extends TestCase {
 	/**
 	 * The status, code, message and context reach the response body; the

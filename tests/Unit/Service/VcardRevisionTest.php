@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\VcardRevision;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A vCard REV as an ISO moment: the compact form, the extended form, nothing and garbage.
- *
- * @covers \OCA\Pipelinq\Service\VcardRevision
  */
+#[CoversClass(\OCA\Pipelinq\Service\VcardRevision::class)]
 class VcardRevisionTest extends TestCase {
 
 	/**

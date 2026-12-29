@@ -35,6 +35,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every OpenRegister call (findAll configuration, saveObject payload and
@@ -44,21 +46,21 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * limit, compared with LabelRenameGolden.json. Set LABEL_RENAME_GOLDEN_RECORD=1
  * to rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\Labels\LabelRenameService
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\LockedRecord
  *
  * @spec openspec/specs/shared-labels/spec.md#scenario-a-renamed-label-follows-its-items
- * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
+#[CoversClass(\OCA\Pipelinq\Service\Labels\LabelRenameService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\LockedRecord::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
 class LabelRenameGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/LabelRenameGolden.json';
 

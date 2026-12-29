@@ -24,12 +24,12 @@ use OCA\Pipelinq\BackgroundJob\JobRegistrar;
 use OCA\Pipelinq\Kernel\Contracts\BlastSendJobInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for JobRegistrar.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\JobRegistrar
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\JobRegistrar::class)]
 class JobRegistrarTest extends TestCase {
 
 	/**
