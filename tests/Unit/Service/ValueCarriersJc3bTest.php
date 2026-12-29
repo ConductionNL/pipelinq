@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Controller\LetterRun
  * @covers \OCA\Pipelinq\Service\Consent\ConsentWithdrawal
  * @covers \OCA\Pipelinq\Service\Zgw\ClockSkewException
+ * @uses \OCA\Pipelinq\Service\Consent\ConsentRecordKey
+ * @uses \OCA\Pipelinq\Service\PublishingAccount
  */
 class ValueCarriersJc3bTest extends TestCase {
 

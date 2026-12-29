@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\Portal\PortalClient
  * @covers \OCA\Pipelinq\Service\Marketing\PreferenceChoice
  * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
+ * @uses \OCA\Pipelinq\Service\NoticedObject
  */
 class ValueObjectsTest extends TestCase {
 

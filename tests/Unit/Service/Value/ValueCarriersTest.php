@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\ShillinqApproval
  * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
  * @covers \OCA\Pipelinq\Service\Marketing\PreferenceChoice
+ * @uses \OCA\Pipelinq\Service\NoticedObject
  */
 class ValueCarriersTest extends TestCase {
 

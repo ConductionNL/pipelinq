@@ -29,6 +29,8 @@ use ReflectionMethod;
  * Tests for the pure rules of ComplianceWithdrawal, run on a host class that supplies the queued status list.
  *
  * @covers \OCA\Pipelinq\Service\Support\ComplianceWithdrawal
+ * @uses \OCA\Pipelinq\Service\Consent\ConsentRecordKey
+ * @uses \OCA\Pipelinq\Service\Consent\ConsentWithdrawal
  */
 class ComplianceWithdrawalRulesTest extends TestCase {
 

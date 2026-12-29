@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\AccountPublishRun
  * @covers \OCA\Pipelinq\Service\AdapterAttempt
  * @covers \OCA\Pipelinq\Service\CommercialRecords
+ * @uses \OCA\Pipelinq\Service\PublishingAccount
+ * @uses \OCA\Pipelinq\Service\Social\SocialPublishRequest
  */
 class RunValueObjectsTest extends TestCase {
 

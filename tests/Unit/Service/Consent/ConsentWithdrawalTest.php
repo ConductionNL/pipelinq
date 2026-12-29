@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for ConsentWithdrawal.
  *
  * @covers \OCA\Pipelinq\Service\Consent\ConsentWithdrawal
+ * @uses \OCA\Pipelinq\Service\Consent\ConsentRecordKey
  */
 class ConsentWithdrawalTest extends TestCase {
 
