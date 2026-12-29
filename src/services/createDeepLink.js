@@ -8,6 +8,18 @@
  */
 
 /**
+ * A copy of the query without `new`.
+ *
+ * @param {object} query The route's query.
+ * @return {object} The other parameters.
+ */
+function withoutNew(query) {
+	const rest = { ...query }
+	delete rest.new
+	return rest
+}
+
+/**
  * Whether the address asks for the create dialog.
  *
  * @param {object} route The current route.
@@ -33,7 +45,7 @@ export function openCreateFromLink({ route, router, index, canCreate = true }) {
 	if (!wantsCreate(route)) {
 		return false
 	}
-	const { new: _drop, ...query } = route.query
+	const query = withoutNew(route.query)
 	router?.replace?.({ path: route.path, query }).catch?.(() => {})
 
 	if (canCreate !== true || typeof index?.openFormDialog !== 'function') {
@@ -41,4 +53,21 @@ export function openCreateFromLink({ route, router, index, canCreate = true }) {
 	}
 	index.openFormDialog(null)
 	return true
+}
+
+/**
+ * Where a manifest index page with a create modal sends `?new=1`: the library's
+ * index page already opens its create dialog for `?action=create` (and drops it
+ * from the address afterwards), so the link is rewritten to that form.
+ *
+ * @param {object} to The route being entered.
+ * @param {object|undefined} page The manifest page of that route, if any.
+ * @return {object|null} The location to go to instead, or null to carry on.
+ */
+export function createLinkRedirect(to, page) {
+	if (!wantsCreate(to) || !page?.config?.createModal || to.query.action) {
+		return null
+	}
+	const query = withoutNew(to.query)
+	return { path: to.path, query: { ...query, action: 'create' }, replace: true }
 }

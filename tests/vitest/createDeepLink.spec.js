@@ -8,14 +8,16 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { openCreateFromLink, wantsCreate } from '../../src/services/createDeepLink.js'
+import { createLinkRedirect, openCreateFromLink, wantsCreate } from '../../src/services/createDeepLink.js'
 
-const setup = (query, extra = {}) => ({
+function setup (query, extra = {}) {
+  return {
 	route: { path: '/leads', query },
 	router: { replace: vi.fn(() => Promise.resolve()) },
 	index: { openFormDialog: vi.fn() },
 	...extra,
-})
+}
+}
 
 describe('create deep link', () => {
 	it('reads only new=1', () => {
@@ -42,5 +44,25 @@ describe('create deep link', () => {
 		const args = setup({})
 		expect(openCreateFromLink(args)).toBe(false)
 		expect(args.router.replace).not.toHaveBeenCalled()
+	})
+})
+
+describe('create link on a manifest index page', () => {
+	const page = { id: 'tickets-index', config: { createModal: 'RequestCreateDialog' } }
+
+	it('rewrites ?new=1 to the library form, keeping other query', () => {
+		const to = { path: '/tickets', query: { new: '1', _order: 'x' } }
+		expect(createLinkRedirect(to, page)).toEqual({
+			path: '/tickets',
+			query: { _order: 'x', action: 'create' },
+			replace: true,
+		})
+	})
+
+	it('leaves other links alone', () => {
+		expect(createLinkRedirect({ path: '/tickets', query: {} }, page)).toBeNull()
+		expect(createLinkRedirect({ path: '/tickets', query: { new: '1' } }, { config: {} })).toBeNull()
+		expect(createLinkRedirect({ path: '/x', query: { new: '1' } }, undefined)).toBeNull()
+		expect(createLinkRedirect({ path: '/tickets', query: { new: '1', action: 'create' } }, page)).toBeNull()
 	})
 })
