@@ -88,6 +88,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 *
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#scenario-no-recognition-provider
 	 */
+	#[\Override]
 	public function isAvailable(?string $userId): bool {
 		try {
 			$types = $this->taskProcessing->getAvailableTaskTypes(false, $userId);
@@ -109,6 +110,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 *
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#scenario-a-sales-rep-scans-a-card-at-a-fair
 	 */
+	#[\Override]
 	public function read(string $bytes, string $userId): array {
 		if ($this->isAvailable(userId: $userId) === false) {
 			return ['status' => self::STATUS_UNAVAILABLE, 'text' => ''];

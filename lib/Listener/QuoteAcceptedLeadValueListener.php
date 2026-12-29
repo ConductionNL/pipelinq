@@ -131,23 +131,51 @@ class QuoteAcceptedLeadValueListener implements IEventListener {
 			return;
 		}
 
-		$leadId   = self::reference(value: $quote['lead'] ?? null);
-		$subtotal = $quote['subtotal'] ?? null;
-		if ($leadId === '' || is_numeric($subtotal) === false) {
+		$target = self::leadAndValue(quote: $quote);
+		if ($target === null) {
 			return;
 		}
 
+		[$leadId, $value] = $target;
 		$lead = $this->fetch(uuid: $leadId);
 		if ($lead === null) {
 			return;
 		}
 
-		$value = round((float)$subtotal, 2);
-		if (is_numeric($lead['value'] ?? null) === true && round((float)$lead['value'], 2) === $value) {
+		if (self::hasValue(lead: $lead, value: $value) === true) {
 			return;
 		}
 
 		$lead['value'] = $value;
 		$this->persist(uuid: $leadId, data: $lead);
 	}//end handle()
+
+	/**
+	 * The lead a quote names and the value it carries: its subtotal, rounded to cents.
+	 *
+	 * @param array<string, mixed> $quote The accepted quote.
+	 *
+	 * @return array{0: string, 1: float}|null Null when the quote names no lead or has no numeric subtotal.
+	 */
+	private static function leadAndValue(array $quote): ?array {
+		$leadId   = self::reference(value: $quote['lead'] ?? null);
+		$subtotal = $quote['subtotal'] ?? null;
+		if ($leadId === '' || is_numeric($subtotal) === false) {
+			return null;
+		}
+
+		return [$leadId, round((float)$subtotal, 2)];
+	}//end leadAndValue()
+
+	/**
+	 * Whether the lead already carries this value, to the cent.
+	 *
+	 * @param array<string, mixed> $lead  The lead.
+	 * @param float                $value The quote's value.
+	 *
+	 * @return bool True when nothing needs to change.
+	 */
+	private static function hasValue(array $lead, float $value): bool {
+		return is_numeric($lead['value'] ?? null) === true && round((float)$lead['value'], 2) === $value;
+	}//end hasValue()
 }//end class

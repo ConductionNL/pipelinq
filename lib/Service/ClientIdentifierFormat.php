@@ -194,6 +194,17 @@ class ClientIdentifierFormat {
 			return [$this->l10n->t('The identifiers must be a list.')];
 		}
 
+		return array_values(array_unique($this->entryProblems(identifiers: $identifiers)));
+	}//end problemsIn()
+
+	/**
+	 * The problem of each entry of a list of identifiers, for the entries that have one.
+	 *
+	 * @param array<int, mixed> $identifiers The identifiers.
+	 *
+	 * @return array<int, string> The problems, in entry order.
+	 */
+	private function entryProblems(array $identifiers): array {
 		$problems = [];
 		foreach ($identifiers as $identifier) {
 			$problem = $this->entryProblem(identifier: $identifier);
@@ -202,8 +213,8 @@ class ClientIdentifierFormat {
 			}
 		}
 
-		return array_values(array_unique($problems));
-	}//end problemsIn()
+		return $problems;
+	}//end entryProblems()
 
 	/**
 	 * The problem with one entry of the identifiers list, or null.

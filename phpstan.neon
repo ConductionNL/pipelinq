@@ -42,6 +42,19 @@ parameters:
         - identifier: classConstant.unused
           message: '#^Constant OCA\\Pipelinq\\Service\\BookingFiguresService::(NOT_TAKING_PLACE|WEEK_DAYS) is unused\.$#'
           reportUnmatched: false
+        - identifier: classConstant.unused
+          message: '#^Constant OCA\\Pipelinq\\Service\\BlastService::DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG is unused\.$#'
+          reportUnmatched: false
+        # ExportUploadService and ExportDestinationService use the ExportSourceCredentials trait, which reads
+        # self::OPENCONNECTOR_SOURCE_SCHEMA_SLUG, ::CREDENTIALS_FAILURE_MESSAGE, ::OPENCONNECTOR_LEGACY_SECRET_FIELDS
+        # and $this->connectorRegister, each host supplying its own values. A diff-scoped run does not analyse the
+        # trait's file, so it reports them as unused or only written.
+        - identifier: classConstant.unused
+          message: '#^Constant OCA\\Pipelinq\\Service\\Export\\Export(Upload|Destination)Service::(OPENCONNECTOR_SOURCE_SCHEMA_SLUG|CREDENTIALS_FAILURE_MESSAGE|OPENCONNECTOR_LEGACY_SECRET_FIELDS) is unused\.$#'
+          reportUnmatched: false
+        - identifier: property.onlyWritten
+          message: '#^Property OCA\\Pipelinq\\Service\\Export\\Export(Upload|Destination)Service::\$connectorRegister is never read, only written\.$#'
+          reportUnmatched: false
         # ObjectService is not on the analysis path, so PHPStan cannot verify its named
         # parameters. These three are real — they are how OpenRegister sanctions a
         # system-context (CLI / repair-step) read+write, where there is no session and

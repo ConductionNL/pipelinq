@@ -204,6 +204,14 @@ class CommercialAnalyticsServiceTest extends TestCase {
 		$this->assertSame(2750.0, $overview['weightedForecast']);
 		$this->assertArrayHasKey('previousPeriod', $overview);
 		$this->assertSame('month', $overview['period']);
+		$this->assertSame(
+			[
+				'revenue', 'wonValue', 'winRate', 'avgDealSize', 'wonCount', 'lostCount',
+				'weightedForecast', 'openPipelineValue', 'openCount', 'scoredOpenCount', 'wonShareOfOpen',
+				'targetRemaining', 'pipelineCover', 'period', 'previousPeriod',
+			],
+			array_keys($overview)
+		);
 	}
 
 	/**

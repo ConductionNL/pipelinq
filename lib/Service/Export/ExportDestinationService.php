@@ -146,6 +146,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	 *
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#REQ-BIE-001
 	 */
+	#[\Override]
 	public function listDestinations(): array {
 		return $this->findAllObjects(schemaKey: self::SCHEMA_KEY);
 	}//end listDestinations()
@@ -181,6 +182,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	 *
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#REQ-BIE-001
 	 */
+	#[\Override]
 	public function createDestination(array $data): array {
 		$this->validate(data: $data);
 
@@ -212,6 +214,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	 *
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#REQ-BIE-001
 	 */
+	#[\Override]
 	public function updateDestination(string $id, array $data): array {
 		$existing = $this->getDestination(id: $id);
 		$merged = array_merge($existing, $this->sanitize(data: $data));
@@ -235,6 +238,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	 *
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#REQ-BIE-001
 	 */
+	#[\Override]
 	public function deleteDestination(string $id): void {
 		$this->getDestination(id: $id);
 		$this->deleteObjectById(schemaKey: self::SCHEMA_KEY, id: $id);
@@ -255,6 +259,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	 *
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#REQ-BIE-001
 	 */
+	#[\Override]
 	public function testConnection(string $id): bool {
 		$destination = $this->getDestination(id: $id);
 		$type = (string)($destination['type'] ?? '');

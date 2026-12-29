@@ -77,6 +77,7 @@ class CallReviewSaveListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-reviewer-scores-a-call-and-writes-coaching-points-req-crv-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->apply(event: $event, entity: $event->getObject());

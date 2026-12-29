@@ -75,6 +75,7 @@ class QuestionAnsweredListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-the-answer-notice-says-the-question-was-answered
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// A question a resync marks answered was answered elsewhere; the resident is not told again.
 		if ($event instanceof ObjectUpdatedEvent === false || (new QuietWrite())->silences(event: $event) === true) {

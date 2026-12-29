@@ -98,6 +98,7 @@ class PipelinqApRegulatorEscalateProvider implements RegulatorEscalateProvider {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[\Override]
 	public function getProviderId(): string {
 		return self::PROVIDER_ID;
 	}//end getProviderId()
@@ -119,6 +120,7 @@ class PipelinqApRegulatorEscalateProvider implements RegulatorEscalateProvider {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[\Override]
 	public function escalate(string $caseUuid, array $case): RegulatorEscalateResult {
 		$kenmerk = $this->extractReference(case: $case);
 		if ($kenmerk === null) {

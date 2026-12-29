@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\ReadsCarriedPageState;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
@@ -40,6 +41,8 @@ use OCP\IRequest;
  * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
  */
 class DashboardController extends Controller {
+	use ReadsCarriedPageState;
+
 	/**
 	 * The semantic kind a case answers to, whichever app implements it.
 	 */
@@ -265,58 +268,6 @@ class DashboardController extends Controller {
 
 		return ['seen' => $seen, 'progress' => $progress];
 	}//end walkthroughPreferences()
-
-	/**
-	 * The reader's stored preferences in the shape nextcloud-vue reads from the page, or null.
-	 *
-	 * `values` is always a JSON object (an empty map too), because the library
-	 * only answers from a carried object; null means it asks the endpoint.
-	 *
-	 * @return array{values: object}|null The carried preferences, or null.
-	 *
-	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
-	 */
-	private function userPreferences(): ?array {
-		if ($this->preferences === null) {
-			return null;
-		}
-
-		try {
-			$values = $this->preferences->storedPreferences();
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		if ($values === null) {
-			return null;
-		}
-
-		return ['values' => (object) $values];
-	}//end userPreferences()
-
-	/**
-	 * The answer `GET /api/settings` gives the signed-in user, without `screenPopPossible`, or null.
-	 *
-	 * The endpoint's own read, so the config map, `openRegisters` and
-	 * `isAdmin` are exactly what the settings store would have fetched.
-	 * It reads no OpenRegister object, so a slow or absent OpenRegister
-	 * cannot hold up the page. Null means the store asks the endpoint.
-	 *
-	 * @return array<string, mixed>|null The settings answer, or null.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md
-	 */
-	private function settingsAnswer(): ?array {
-		if ($this->settings === null) {
-			return null;
-		}
-
-		try {
-			return $this->settings->pageAnswer();
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end settingsAnswer()
 
 	/**
 	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.

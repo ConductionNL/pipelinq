@@ -63,6 +63,7 @@ class WipSyncNotifier implements WipSyncNotifierInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-003
 	 */
+	#[\Override]
 	public function notifyFailure(string $title, string $uuid): void {
 		$this->notifyAdmins(
 			subject: 'wip_sync_failed',

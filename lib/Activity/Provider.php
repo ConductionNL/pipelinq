@@ -84,6 +84,7 @@ class Provider implements IProvider {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function parse($language, IEvent $event, ?IEvent $previousEvent = null): IEvent {
 		return $this->render(event: self::handled(event: $event), language: $language);
 	}//end parse()
