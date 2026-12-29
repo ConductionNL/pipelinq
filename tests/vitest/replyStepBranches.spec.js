@@ -195,3 +195,31 @@ describe('MessagingConversationSection.resend', () => {
 		expect(http.post).not.toHaveBeenCalled()
 	})
 })
+
+// openspec/specs/messaging-saved-replies/spec.md, scenario "A client who asked for English".
+describe('CustomerReplySection.language: a client who asked for English', () => {
+	it("reads the client's language on a ticket without a contact", () => {
+		expect(
+			reply.computed.language.call({
+				contact: null,
+				client: { name: 'Acme', correspondenceLanguage: 'en' },
+			}),
+		).toBe('en')
+	})
+
+	it("prefers the contact's language over the client's", () => {
+		expect(
+			reply.computed.language.call({
+				contact: { correspondenceLanguage: 'de' },
+				client: { correspondenceLanguage: 'en' },
+			}),
+		).toBe('de')
+	})
+
+	it('reads the older language field and is empty without a party', () => {
+		expect(
+			reply.computed.language.call({ contact: null, client: { language: 'en' } }),
+		).toBe('en')
+		expect(reply.computed.language.call({ contact: null, client: null })).toBe('')
+	})
+})
