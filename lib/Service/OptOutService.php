@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\Support\BsnHashRows;
 use OCA\Pipelinq\Service\Support\OptOutPeriod;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResolvesRegister;
+use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -50,6 +51,7 @@ use Throwable;
  */
 class OptOutService implements OptOutServiceInterface {
 	use ResolvesRegister;
+	use SerialisedToArray;
 	use InjectedObjectService;
 	use BsnHashRows;
 
