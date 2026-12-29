@@ -41,18 +41,19 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 
 /**
  * Tests for SubmissionTouchRecorder.
- *
- * @covers \OCA\Pipelinq\Service\WebForm\SubmissionTouchRecorder
- * @uses   \OCA\Pipelinq\Service\TouchpointService
- * @uses   \OCA\Pipelinq\Service\CampaignService
- * @uses   \OCA\Pipelinq\Service\CampaignLinkDecorator
- * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebForm\SubmissionTouchRecorder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TouchpointService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CampaignService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CampaignLinkDecorator::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
 class SubmissionTouchRecorderTest extends TestCase {
 
 	/**

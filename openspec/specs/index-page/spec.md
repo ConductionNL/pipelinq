@@ -15,6 +15,7 @@ A board-look list SHALL start with at most six data columns. Every other column 
 @e2e exclude covered by tests/vitest/indexColumnsGiveWay.spec.js 'website submissions start without the page and the handler' (vitest): the shown columns are occurredAt, title, reporterName, reporterOrganisation, source and status; sourceUrl and assignee are declared and offered hidden
 
 #### Scenario: Contracts
+@e2e exclude covered in part by tests/vitest/indexColumnsGiveWay.spec.js ("contracts start without the billing period and name the number column briefly", vitest over the contracts list fragment): the contracts list shows exactly number, title, client, status, value per interval and end date. That the billing period is then offered in the Columns menu is not asserted by a test of its own
 - WHEN a user opens the contracts list
 - THEN it shows number, title, client, status, value per interval and end date
 - AND the billing period is offered in the Columns menu

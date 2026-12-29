@@ -1,0 +1,11 @@
+{
+  "$comment": "ticket-new-step-one (board conduction/PtTicketNew, portaliq#5310): the environment of a client request may also be anders or nvt, so the ticket's `environment` reads a pattern instead of format uuid (edited in the ticket-relations fragment). Named to merge after every earlier ticket fragment so its version wins: ticket -> 1.35.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.35.0"
+      }
+    }
+  }
+}

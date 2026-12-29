@@ -33,6 +33,8 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The overview KPIs and their previous-period block for every period, over
@@ -42,19 +44,19 @@ use Psr\Log\LoggerInterface;
  * ANALYTICS_OVERVIEW_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\AnalyticsService
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/dashboard/tasks.md#task-2.2
  */
+#[CoversClass(\OCA\Pipelinq\Service\AnalyticsService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AnalyticsOverviewGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/AnalyticsOverviewGolden.json';
 

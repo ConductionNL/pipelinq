@@ -23,13 +23,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentRuleTree
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentProperty
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentPlainNumber
- */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentProperty::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentPlainNumber::class)]
 class SegmentQueryCompilerTest extends TestCase {
 
 	/**

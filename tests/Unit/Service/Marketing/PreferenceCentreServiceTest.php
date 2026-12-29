@@ -26,13 +26,13 @@ use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
 use OCA\Pipelinq\Service\SubscriptionService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The preferences URL is built from a signed token; the preference list shows
  * every non-archived list with the contact's confirmed state.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\PreferenceCentreService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\PreferenceCentreService::class)]
 class PreferenceCentreServiceTest extends TestCase {
 
 	/**

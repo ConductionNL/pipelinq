@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\Contracts\QuestionAnsweredNoticeInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
+use OCA\Pipelinq\Listener\Support\QuietWrite;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
@@ -76,24 +77,38 @@ class QuestionAnsweredListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatedEvent === false) {
+		// A question a resync marks answered was answered elsewhere; the resident is not told again.
+		if ($event instanceof ObjectUpdatedEvent === false || (new QuietWrite())->silences(event: $event) === true) {
 			return;
 		}
 
 		try {
-			$old = $event->getOldObject();
-			$new = $event->getNewObject();
-			if ($old === null || $this->schemaMap->resolveEntityType(schemaId: (string)$new->getSchema()) !== 'ticket') {
-				return;
-			}
-
-			$after  = $new->getObject();
-			$notice = $this->container->get(QuestionAnsweredNoticeInterface::class);
-			if ($notice->isAnswered(before: $old->getObject(), after: $after) === true) {
-				$notice->tell(ticket: $after, ticketId: (string)$new->getUuid());
-			}
+			$this->noticeIfAnswered(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning('QuestionAnsweredListener: the answer notice was skipped', ['error' => $e->getMessage()]);
 		}
 	}//end handle()
+
+	/**
+	 * Tell the resident when a ticket update answered their question.
+	 *
+	 * @param ObjectUpdatedEvent $event The update.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-questions/spec.md#requirement-the-answer-notice-says-the-question-was-answered
+	 */
+	private function noticeIfAnswered(ObjectUpdatedEvent $event): void {
+		$old = $event->getOldObject();
+		$new = $event->getNewObject();
+		if ($old === null || $this->schemaMap->resolveEntityType(schemaId: (string)$new->getSchema()) !== 'ticket') {
+			return;
+		}
+
+		$after  = $new->getObject();
+		$notice = $this->container->get(QuestionAnsweredNoticeInterface::class);
+		if ($notice->isAnswered(before: $old->getObject(), after: $after) === true) {
+			$notice->tell(ticket: $after, ticketId: (string)$new->getUuid());
+		}
+	}//end noticeIfAnswered()
 }//end class

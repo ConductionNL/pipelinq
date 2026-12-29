@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LeadScore;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -204,7 +205,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 			 * @param bool               $hasLength Whether OpenRegister knows `length`.
 			 */
 			public function __construct(IAppConfig $appConfig, ContainerInterface $container, LoggerInterface $logger, private bool $hasLength) {
-				parent::__construct(appConfig: $appConfig, container: $container, logger: $logger);
+				parent::__construct(appConfig: $appConfig, container: $container, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 			}
 
 			/**

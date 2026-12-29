@@ -24,7 +24,7 @@ The score is a plain sum of named signals. Each weight is app config
 | Signal | Counts when | Default points |
 | --- | --- | --- |
 | `contract-expiring` | a contract of the client is `expiring` | 30 |
-| `contract-churned` | a contract turned `churned` in the last 90 days | 40 |
+| `contract-churned` | a contract turned `churned` in the last 90 days | 60 |
 | `detractor` | a survey answer classified detractor in the last 180 days | 25 each, at most 50 |
 | `open-complaints` | an open complaint ticket | 10 each, at most 30 |
 | `sla-breached` | an open ticket is past its term | 15 |

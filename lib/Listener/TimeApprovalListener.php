@@ -29,6 +29,7 @@ use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqWipServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WipSyncNotifierInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-001
  */
 class TimeApprovalListener implements IEventListener {
+	use ResolvesRegister;
 	use ConfiguredSchemaObjectWrite;
 
 	/**

@@ -26,16 +26,18 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A ticket records when it was resolved, once, with no actor.
  *
- * @covers \OCA\Pipelinq\Listener\TicketResolvedAtListener
- * @uses   \OCA\Pipelinq\Listener\ObjectSave
- * @uses   \OCA\Pipelinq\Listener\TicketSaveListener
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-ticket-records-when-it-was-resolved
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TicketResolvedAtListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\TicketSaveListener::class)]
 class TicketResolvedAtListenerTest extends TestCase {
 
 	/**

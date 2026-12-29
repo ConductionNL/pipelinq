@@ -27,12 +27,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * REQ-WCH-003: the assistant answers only with hermiq present and the channel's assistant on.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\ChatAssistant
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\ChatAssistant::class)]
 class ChatAssistantTest extends TestCase {
 
 	/**

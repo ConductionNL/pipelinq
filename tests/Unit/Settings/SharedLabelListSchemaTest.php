@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Reads the register as the import composes it, with every fragment merged.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SharedLabelListSchemaTest extends TestCase {
 
 	/**

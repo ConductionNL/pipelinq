@@ -18,35 +18,38 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Error paths, draft validation, cancellation and audience resolution of
  * BlastService that the golden and orchestration tests leave untouched.
- *
- * @covers \OCA\Pipelinq\Service\BlastService
- * @uses   \OCA\Pipelinq\Service\Marketing\BlastSendRun
- * @uses   \OCA\Pipelinq\Service\Marketing\ListPage
- * @uses   \OCA\Pipelinq\Service\Marketing\ObjectSelection
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses \OCA\Pipelinq\Service\Marketing\BlastObjectStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\BlastService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\BlastSendRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListPage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ObjectSelection::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\BlastObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BlastServiceCoverageTest extends TestCase {
 
 	private ContainerInterface $container;
@@ -238,6 +241,7 @@ class BlastServiceCoverageTest extends TestCase {
 			$this->segmentService,
 			$this->mailTransport,
 			$this->logger,
+			new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
@@ -717,7 +721,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 * @return array<string, mixed> Audience.
 	 */
 	private function resolveAudience(string $segmentId): array {
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose resolveAudience().
@@ -770,7 +774,7 @@ class BlastServiceCoverageTest extends TestCase {
 				return 'not-an-array';
 			}//end checkSegmentCompliance()
 		};
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose checkSegmentCompliance().
@@ -794,7 +798,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testThrottleSleepsOnlyForAPositiveDuration(): void {
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose throttle().

@@ -245,8 +245,8 @@ class BlastServiceTest extends TestCase {
 	 * @return BlastService
 	 */
 	private function buildService(ContainerInterface $container, IAppConfig $appConfig): BlastService {
-		$mailTransportService = new MailTransportService($container, $appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()), new RegisterResolverService($appConfig));
-		return new BlastService($container, $appConfig, $this->segmentService, $mailTransportService, $this->logger);
+		$mailTransportService = new MailTransportService($container, $appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)), new RegisterResolverService($appConfig));
+		return new BlastService($container, $appConfig, $this->segmentService, $mailTransportService, $this->logger, new RegisterResolverService(appConfig: $appConfig));
 	}//end buildService()
 
 	/**
@@ -311,6 +311,23 @@ class BlastServiceTest extends TestCase {
 		$this->assertSame($first, $second);
 		$this->assertSame($second, $third);
 	}//end testVariantForIsDeterministicPerContact()
+
+	/**
+	 * A contact lands in variant B exactly when its bucket (crc32 of the id, modulo 100)
+	 * is strictly below the split, so the boundary decides and the same contact never flips.
+	 *
+	 * Buckets: contact-40 is 0, contact-55 is 10, contact-143 is 99.
+	 *
+	 * @return void
+	 */
+	public function testVariantForFollowsTheBucketAgainstTheSplit(): void {
+		$this->assertSame('B', $this->service->variantFor('contact-40', 1));
+		$this->assertSame('A', $this->service->variantFor('contact-55', 10));
+		$this->assertSame('B', $this->service->variantFor('contact-55', 11));
+		$this->assertSame('A', $this->service->variantFor('contact-143', 99));
+		$this->assertSame('B', $this->service->variantFor('contact-143', 100));
+		$this->assertSame('A', $this->service->variantFor('contact-143', 50));
+	}//end testVariantForFollowsTheBucketAgainstTheSplit()
 
 	/**
 	 * variantFor approximates the requested split percentage across a
@@ -1068,8 +1085,8 @@ class BlastServiceTest extends TestCase {
 
 		// Use a throttle-counting subclass to assert the rate-limit hook
 		// is invoked between batches without sleeping the test.
-		$mailTransportService = new MailTransportService($this->container, $this->appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()), new RegisterResolverService($this->appConfig));
-		$service = new class($this->container, $this->appConfig, $this->segmentService, $mailTransportService, $this->logger) extends BlastService {
+		$mailTransportService = new MailTransportService($this->container, $this->appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)), new RegisterResolverService($this->appConfig));
+		$service = new class($this->container, $this->appConfig, $this->segmentService, $mailTransportService, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * @var integer

@@ -26,12 +26,21 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\ClientFields;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
+
 /**
  * Pure rules: no storage, no OpenRegister.
  *
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 class ClientCustomFields {
+
+	/**
+	 * The app config the list and the client schema are read from.
+	 *
+	 * @var string
+	 */
+	public const APP = AppIdentity::APP_ID;
 
 	/**
 	 * The app-config key holding the fields as JSON.

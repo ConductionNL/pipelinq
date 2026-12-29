@@ -24,13 +24,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\BookingLink;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkBooking;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The booker's details and the calendar event's text behind a booking link.
- *
- * @covers \OCA\Pipelinq\Service\BookingLink\BookingLinkBooking
- * @uses   \OCA\Pipelinq\Service\BookingLink\BookingLinkText
  */
+#[CoversClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkBooking::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkText::class)]
 class BookingLinkBookingTest extends TestCase {
 
 	/**

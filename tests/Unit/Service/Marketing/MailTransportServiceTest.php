@@ -142,8 +142,9 @@ class MailTransportServiceTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
-			new RegisterResolverService($this->appConfig),);
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
+		);
 	}//end setUp()
 
 	/**
@@ -439,8 +440,9 @@ class MailTransportServiceTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
-			new RegisterResolverService($this->appConfig),);
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
+		);
 
 		$delivery = ['uuid' => 'd-prov', 'email' => 'user@example.com'];
 		$template = ['subject' => 'Hi', 'bodyHtml' => '<p>hi</p>'];
@@ -533,8 +535,9 @@ class MailTransportServiceTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
-			new RegisterResolverService($this->appConfig),);
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
+		);
 
 		$delivery = ['uuid' => 'd-articles', 'email' => 'c1@example.test'];
 		$template = [
@@ -651,6 +654,7 @@ class MailTransportServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
+	 * @spec openspec/specs/client-preferred-name/spec.md#scenario-a-subscriber-known-only-by-an-address-gets-no-name
 	 */
 	public function testSendOneDeliveryGreetsTheRecipientByTheirPreferredName(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -670,8 +674,9 @@ class MailTransportServiceTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $appConfig, new \Psr\Log\NullLogger()),
-			new RegisterResolverService($appConfig),);
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
+			new RegisterResolverService($appConfig),
+		);
 
 		$transport = ['uuid' => 't-name', 'kind' => 'instance', 'dailyLimit' => 0, 'sentToday' => 0];
 		$this->objectService->store['t-name'] = $transport;
