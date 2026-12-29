@@ -32,23 +32,38 @@ use PHPUnit\Framework\TestCase;
  */
 class ManageLinkSignerTest extends TestCase {
 
+	/**
+	 * The clock the signer reads.
+	 *
+	 * @var int
+	 */
 	private int $now = 1700000000;
 
+	/**
+	 * The signing key the config holds.
+	 *
+	 * @var string
+	 */
 	private string $storedKey = '';
 
+	/**
+	 * A signer over a fake config, clock and random source.
+	 *
+	 * @return ManageLinkSigner
+	 */
 	private function signer(): ManageLinkSigner {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn () => $this->storedKey);
 		$appConfig->method('setValueString')->willReturnCallback(function (string $app, string $key, string $value): bool {
 			$this->storedKey = $value;
 			return true;
 		});
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => $this->now);
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createMock(originalClassName: ISecureRandom::class);
 		$random->method('generate')->willReturn(str_repeat('K', 64));
 
-		return new ManageLinkSigner($appConfig, $time, $random);
+		return new ManageLinkSigner(appConfig: $appConfig, time: $time, secureRandom: $random);
 	}
 
 	/**
