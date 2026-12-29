@@ -25,7 +25,6 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
@@ -203,21 +202,4 @@ class PortalSubjectLinkListener implements IEventListener
         $this->register->save(schemaKey: self::CONTACT, data: $contact, id: $contactId);
 
     }//end write()
-
-    /**
-     * Register this listener on both portaliq events.
-     *
-     * @param IRegistrationContext $context The app's registration context.
-     *
-     * @return void
-     *
-     * @spec openspec/changes/contact-keeps-portal-subject/specs/portal-subject/spec.md#requirement-a-contact-linked-to-a-portal-account-keeps-its-portal-subject-reference
-     */
-    public static function registerOn(IRegistrationContext $context): void
-    {
-        foreach ([self::LINKED_EVENT, self::UNLINKED_EVENT] as $event) {
-            $context->registerEventListener(event: $event, listener: self::class);
-        }
-
-    }//end registerOn()
 }//end class
