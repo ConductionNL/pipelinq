@@ -10,13 +10,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createLinkRedirect, openCreateFromLink, wantsCreate } from '../../src/services/createDeepLink.js'
 
-function setup (query, extra = {}) {
-  return {
-	route: { path: '/leads', query },
-	router: { replace: vi.fn(() => Promise.resolve()) },
-	index: { openFormDialog: vi.fn() },
-	...extra,
-}
+function setup(query, extra = {}) {
+	return {
+		route: { path: '/leads', query },
+		router: { replace: vi.fn(() => Promise.resolve()) },
+		index: { openFormDialog: vi.fn() },
+		...extra,
+	}
 }
 
 describe('create deep link', () => {

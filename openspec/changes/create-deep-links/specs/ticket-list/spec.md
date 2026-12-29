@@ -2,7 +2,7 @@
 
 ### Requirement: A link opens the New ticket dialog
 
-The tickets list SHALL open its existing create dialog when its address carries `new=1`, for a user who may create tickets. It SHALL then remove `new` from the address and keep every other query parameter, so a reload or Back does not open the dialog again. For a user who may not create tickets the list SHALL show as normal and no dialog SHALL open.
+The tickets list SHALL open its existing create dialog when its address carries `new=1`, and SHALL then remove `new` from the address and keep every other query parameter, so a reload or Back does not open the dialog again. The dialog opens for every user; OpenRegister refuses the save of a user who may not create.
 
 #### Scenario: New ticket from a link
 @e2e exclude covered by tests/vitest/createDeepLink.spec.js (vitest): `?new=1` on a manifest index page with a createModal is rewritten to the library's `?action=create`.
