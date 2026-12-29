@@ -52,10 +52,34 @@ export function openCreateFromLink({ route, router, index, canCreate = true }) {
 	if (!wantsCreate(route)) {
 		return false
 	}
-	const query = withoutNew(route.query)
-	router?.replace?.({ path: route.path, query }).catch?.(() => {})
+	dropNewFromAddress(route, router)
 
-	if (canCreate !== true || typeof index?.openFormDialog !== 'function') {
+	return canCreate === true && openDialog(index)
+}
+
+/**
+ * Take `new` out of the address, ignoring a navigation that is refused.
+ *
+ * @param {object} route The current route.
+ * @param {object} router The router.
+ * @return {void}
+ *
+ * @spec openspec/specs/lead-management/spec.md
+ */
+function dropNewFromAddress(route, router) {
+	router?.replace?.({ path: route.path, query: withoutNew(route.query) }).catch?.(() => {})
+}
+
+/**
+ * Open the index page's create dialog when it has one.
+ *
+ * @param {object} index The index page, which has `openFormDialog(item)`.
+ * @return {boolean} Whether the dialog was opened.
+ *
+ * @spec openspec/specs/lead-management/spec.md
+ */
+function openDialog(index) {
+	if (typeof index?.openFormDialog !== 'function') {
 		return false
 	}
 	index.openFormDialog(null)
