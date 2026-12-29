@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\TrimmedRequestText;
 use OCA\Pipelinq\Controller\Support\VerifiesPortalAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DossierQuestionServiceInterface;
@@ -61,6 +62,7 @@ use RuntimeException;
  */
 class PortalQuestionController extends Controller {
 	use VerifiesPortalAssertion;
+	use TrimmedRequestText;
 	/**
 	 * The portal audiences that may ask and reply (C4: citizen AND client).
 	 *
@@ -228,20 +230,4 @@ class PortalQuestionController extends Controller {
 
 		return (string)$claims['sub'];
 	}//end subjectRef()
-
-	/**
-	 * A trimmed string parameter, or '' when absent or not a string.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string
-	 */
-	private function text(string $name): string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
 }//end class

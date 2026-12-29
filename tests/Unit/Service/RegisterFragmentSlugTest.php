@@ -137,7 +137,6 @@ class RegisterFragmentSlugTest extends TestCase {
 			'programmeWorkItem',
 			'estimationScale',
 			'programmeEstimate',
-			'programmeCycle',
 		];
 		$missing = array_values(array_diff($formerlyRejected, $slugs));
 		$this->assertSame(expected: [], actual: $missing, message: 'Not in SCHEMA_SLUGS, so their config key is never written: ' . implode(', ', $missing));

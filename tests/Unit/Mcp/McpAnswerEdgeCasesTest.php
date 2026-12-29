@@ -15,6 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Which failures read as forbidden, what the generic failure says and logs,
@@ -33,9 +34,7 @@ class McpAnswerEdgeCasesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testARefusalInAnyCaseIsForbiddenAndNotLogged(string $message): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');

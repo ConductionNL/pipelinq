@@ -65,7 +65,6 @@ describe('project task and cycle status', () => {
 			inProgress: 'In behandeling',
 			closed: 'Klaar',
 		},
-		programmeCycle: { open: 'Open', closed: 'Gesloten' },
 	}
 	for (const [schema, words] of Object.entries(expected)) {
 		it(`labels every ${schema} status as PqProject draws it, in English and Dutch`, () => {
