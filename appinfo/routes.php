@@ -287,7 +287,6 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'programme#linkWork',   'url' => '/api/programmes/{programmeId}/work-items', 'verb' => 'POST'],
         ['name' => 'programme#progress',   'url' => '/api/programmes/{programmeId}/progress',   'verb' => 'GET'],
         ['name' => 'programme#cycleChart', 'url' => '/api/programme-cycles/{cycleId}/chart',    'verb' => 'GET'],
-        ['name' => 'programme#closeCycle', 'url' => '/api/programme-cycles/{cycleId}/close',    'verb' => 'POST'],
 
         // CTI screen-pop / click-to-dial adapter endpoints (cti-screenpop-adapter).
         // Routes are listed BEFORE the SPA / wildcard catch-alls (ADR-016).
@@ -742,6 +741,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'endpointQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
         ['name' => 'endpointQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
         ['name' => 'endpointQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
+        ['name' => 'portalContract#sign',             'url' => '/api/portal/contracts/sign',                'verb' => 'POST'],
+        ['name' => 'portalContract#refuse',           'url' => '/api/portal/contracts/refuse',              'verb' => 'POST'],
         ['name' => 'endpointQuoteSigning#sign',         'url' => '/api/portal/quotes/sign',                   'verb' => 'POST'],
         ['name' => 'endpointQuoteSigning#decline',      'url' => '/api/portal/quotes/decline',                'verb' => 'POST'],
         ['name' => 'endpointQuoteSigning#document',     'url' => '/api/portal/quotes/document',               'verb' => 'POST'],

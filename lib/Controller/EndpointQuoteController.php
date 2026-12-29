@@ -24,12 +24,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\AnswersPortalWrite;
 use OCA\Pipelinq\Controller\Support\VerifiesEndpointAssertion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Endpoint\EndpointQuoteAcceptance;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -38,7 +38,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * `acceptQuote`, portaliq's endpoint action on the client's own quote: the
@@ -49,6 +48,7 @@ use Throwable;
  */
 class EndpointQuoteController extends Controller {
 	use VerifiesEndpointAssertion;
+	use AnswersPortalWrite;
 	use \OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 	/**
 	 * The portal audience that may accept a quote.
@@ -71,17 +71,6 @@ class EndpointQuoteController extends Controller {
 	 * @var string
 	 */
 	private const THROTTLE_ACTION = 'pipelinq_portal_quote';
-
-	/**
-	 * The HTTP status of each refusal.
-	 *
-	 * @var array<string, int>
-	 */
-	private const REFUSALS = [
-		'not_found' => Http::STATUS_NOT_FOUND,
-		'not_open' => Http::STATUS_CONFLICT,
-		'incomplete' => Http::STATUS_UNPROCESSABLE_ENTITY,
-	];
 
 	/**
 	 * Constructor.
@@ -119,27 +108,14 @@ class EndpointQuoteController extends Controller {
 			return $claims;
 		}
 
-		try {
-			$result = $this->acceptance->accept(
+		return $this->answer(
+			write: fn (): array => $this->acceptance->accept(
 				clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
 				quoteId: $this->text(name: 'quote'),
 				name: $this->text(name: 'acceptedName'),
 				ticked: $this->ticked()
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: portal quote acceptance not saved', ['reason' => $e->getMessage()]);
-			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		$status = $result['status'];
-		if (isset(self::REFUSALS[$status]) === true) {
-			if ($status === 'not_found') {
-				$this->registerRejected();
-			}
-
-			return new JSONResponse(['error' => $status], self::REFUSALS[$status]);
-		}
-
-		return new JSONResponse($result, Http::STATUS_OK);
+			),
+			failure: 'Pipelinq: portal quote acceptance not saved'
+		);
 	}//end accept()
 }//end class

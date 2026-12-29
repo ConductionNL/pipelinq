@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Pipelinq\Service\Quote\QuoteExpiry;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * Sent quotes expire after their date and warn three days before it.
  *
  * @covers \OCA\Pipelinq\Service\Quote\QuoteExpiry
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class QuoteExpiryTest extends TestCase {
 	/**
@@ -100,7 +102,7 @@ final class QuoteExpiryTest extends TestCase {
 			}
 		);
 
-		$expiry = new QuoteExpiry($objects, $config, $notifications, $this->createMock(LoggerInterface::class), $lifecycle);
+		$expiry = new QuoteExpiry($objects, $config, $notifications, $this->createMock(LoggerInterface::class), new RegisterResolverService(appConfig: $config), $lifecycle);
 		$today  = new DateTimeImmutable('2026-12-13');
 		$this->assertSame(['expired' => 1, 'warned' => 1], $expiry->run(today: $today));
 		$this->assertSame(
@@ -149,7 +151,7 @@ final class QuoteExpiryTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Pipelinq: quote expiry check failed', $this->callback(static fn (array $c): bool => $c['quote'] === 'q1'));
 
-		$expiry = new QuoteExpiry($objects, $config, $this->createMock(NotificationServiceInterface::class), $logger, $lifecycle);
+		$expiry = new QuoteExpiry($objects, $config, $this->createMock(NotificationServiceInterface::class), $logger, new RegisterResolverService(appConfig: $config), $lifecycle);
 		$this->assertSame(['expired' => 1, 'warned' => 0], $expiry->run(today: new DateTimeImmutable('2026-12-13')));
 	}//end testAFailingCheckIsLoggedAndTheNextQuoteStillRuns()
 
@@ -163,7 +165,7 @@ final class QuoteExpiryTest extends TestCase {
 		$config->method('getValueString')->willReturn('');
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
-		$expiry = new QuoteExpiry($objects, $config, $this->createMock(NotificationServiceInterface::class), $this->createMock(LoggerInterface::class));
+		$expiry = new QuoteExpiry($objects, $config, $this->createMock(NotificationServiceInterface::class), $this->createMock(LoggerInterface::class), new RegisterResolverService(appConfig: $config));
 		$this->assertSame(['expired' => 0, 'warned' => 0], $expiry->run());
 	}//end testUnconfiguredDoesNothing()
 }//end class

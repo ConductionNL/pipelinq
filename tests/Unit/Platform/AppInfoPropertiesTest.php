@@ -119,6 +119,8 @@ class AppInfoPropertiesTest extends TestCase {
 		'EndpointMessageController::reply' => 'the portal assertion header (PortalAssertionVerifier)',
 		'EndpointMessageController::replyToRequest' => 'the portal assertion header (PortalAssertionVerifier)',
 		'EndpointMessageController::send' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalContractController::refuse' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalContractController::sign' => 'the portal assertion header (PortalAssertionVerifier)',
 		'BerichtenboxWebhookController::readReceipt' => 'the Berichtenbox webhook signature (signedPayload)',
 		'BerichtenboxWebhookController::inboundReply' => 'the Berichtenbox webhook signature (signedPayload)',
 		'BrpController::mutationWebhook' => 'the BRP mutation feed\'s X-Signature header',

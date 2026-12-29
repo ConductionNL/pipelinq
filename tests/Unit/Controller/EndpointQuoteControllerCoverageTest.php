@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Pipelinq\Controller\EndpointQuoteController
  * @uses   \OCA\Pipelinq\Service\Endpoint\EndpointQuoteAcceptance
  * @uses   \OCA\Pipelinq\Controller\Support\EndpointAssertionGate
+ * @uses   \OCA\Pipelinq\Controller\Support\TrimmedRequestText
+ * @uses   \OCA\Pipelinq\Controller\Support\RejectedTokenCount
  */
 class EndpointQuoteControllerCoverageTest extends TestCase {
 

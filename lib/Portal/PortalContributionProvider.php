@@ -406,6 +406,8 @@ class PortalContributionProvider {
 			// conduction/PtContractSign); the three-statement acceptQuote
 			// stays the customer audience's (zuidwaard/PtQuoteAccept).
 			...PortalQuotes::signingActions(),
+			PortalContractSigning::signAction(),
+			PortalContractSigning::refuseAction(),
 		];
 	}//end clientActions()
 

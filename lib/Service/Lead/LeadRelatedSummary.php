@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\Lead;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadRelatedSummaryInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use OCP\IL10N;
 
@@ -52,6 +53,7 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 	 * @param IAppConfig             $appConfig     App config (register, schemas).
 	 * @param IL10N                  $l10n          Writes the sentences.
 	 * @param ObjectServiceInterface $objectService OpenRegister objects.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @return void
 	 */
@@ -59,6 +61,7 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 		private IAppConfig $appConfig,
 		private IL10N $l10n,
 		private ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -195,7 +198,7 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 	 * @return array<int, array<string, mixed>> The objects.
 	 */
 	private function find(string $schemaKey, array $filters): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			return [];
