@@ -35,6 +35,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Pipelinq\Service\Cti\AgentPresenceReader
+ * @uses \OCA\Pipelinq\Util\SerialisedToArray
  */
 class AgentPresenceReaderTest extends TestCase {
 

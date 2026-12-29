@@ -34,6 +34,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/marketing-blast/spec.md#requirement-send-via-openconnector-with-per-tenant-provider
+ * @uses \OCA\Pipelinq\Service\ForecastOverrideService
  */
 class BlastObjectStoreTest extends TestCase {
 
