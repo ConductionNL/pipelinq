@@ -82,7 +82,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/compiler-sfc": "^3.5.47",
     "@vue/test-utils": "^2.6.0",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "axe-core": "^4.14.1",
     "babel-loader": "^10.1.1",
