@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Listener\StageLimitGuard
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses   \OCA\Pipelinq\Listener\PipelineStageCounter
  * @uses   \OCA\Pipelinq\Listener\PipelineStageEntry
  * @uses   \OCA\Pipelinq\Listener\StagedItemWrite
  * @uses \OCA\Pipelinq\Service\RegisterResolverService

@@ -143,6 +143,12 @@ final class FailingIdentityStore {
  * The identity pass keeps going when a collaborator fails.
  */
 #[CoversClass(UnifyClientContactIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentitySourceRecordWriter::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityUnification::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityContactMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityMomentRekeyer::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
 #[UsesClass(IdentityCollection::class)]
 #[UsesClass(IdentityKind::class)]
 #[UsesClass(IdentityPass::class)]
