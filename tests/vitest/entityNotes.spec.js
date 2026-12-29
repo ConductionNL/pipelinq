@@ -196,4 +196,21 @@ describe('EntityNotes', () => {
 		expect(w.vm.formatTime('2026-11-12T09:00:00Z')).toBe('3 hours ago')
 		expect(w.vm.formatTime('2026-11-10T09:00:00Z')).toContain('2026')
 	})
+
+	it('shows HTML and script in a note as inert text, never as elements', async () => {
+		const script = '<script>window.hacked = 1</script>'
+		const image = '<img src=x onerror="window.hacked = 1">'
+		fetchMock.mockResolvedValue(
+			answer(true, {
+				notes: [{ id: 1, message: script + ' ' + image, authorName: 'ruben' }],
+			}),
+		)
+		const w = await notes()
+		const message = w.find('.entity-notes__message')
+
+		expect(message.element.children.length).toBe(0)
+		expect(w.find('script').exists()).toBe(false)
+		expect(w.find('img').exists()).toBe(false)
+		expect(message.text()).toBe(script + ' ' + image)
+	})
 })

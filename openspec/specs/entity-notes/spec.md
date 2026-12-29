@@ -128,22 +128,26 @@ The note input MUST provide an inline editing experience that supports structure
 Notes MUST support basic rich text formatting using Markdown syntax, rendered in the note display but stored as plain Markdown in ICommentsManager.
 
 #### Scenario: Markdown rendering in note display
+@e2e exclude not covered, and not met by the code: EntityNotes.vue prints the message as plain text and renders no Markdown, so there is no behaviour for a test to assert yet
 - **GIVEN** a note contains Markdown syntax (e.g., `**bold**`, `_italic_`, `- list item`, `[link](url)`)
 - **WHEN** the note is displayed in the timeline
 - **THEN** the Markdown MUST be rendered as formatted HTML (bold, italic, lists, links)
 - **AND** the raw Markdown MUST be stored in `ICommentsManager` as the comment message
 
 #### Scenario: Code and preformatted text
+@e2e exclude not covered, and not met by the code: EntityNotes.vue prints the message as plain text and renders no Markdown, so there is no behaviour for a test to assert yet
 - **GIVEN** a note contains backtick-enclosed text or triple-backtick code blocks
 - **WHEN** the note is displayed
 - **THEN** the text MUST be rendered in a monospace font with a subtle background color
 
 #### Scenario: Link auto-detection
+@e2e exclude not covered, and not met by the code: EntityNotes.vue prints the message as plain text and renders no Markdown, so there is no behaviour for a test to assert yet
 - **GIVEN** a note contains a bare URL (e.g., `https://example.com`)
 - **WHEN** the note is displayed
 - **THEN** the URL MUST be rendered as a clickable link that opens in a new tab
 
 #### Scenario: XSS prevention in rendered notes
+@e2e exclude covered by tests/vitest/entityNotes.spec.js 'shows HTML and script in a note as inert text, never as elements' (vitest): a note holding a script tag and an img with onerror renders as its literal text, with no child element in the message and no script or img in the card; the test fails when the message is rendered as HTML (seen failing with v-html). Only the sanitising half is met: no Markdown is generated, see the three scenarios above
 - **GIVEN** a note contains HTML tags (e.g., `<script>`, `<img onerror>`)
 - **WHEN** the Markdown is rendered
 - **THEN** all HTML MUST be sanitized to prevent cross-site scripting attacks
