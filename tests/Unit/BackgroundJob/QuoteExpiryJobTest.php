@@ -68,4 +68,20 @@ class QuoteExpiryJobTest extends TestCase {
 		$run = new \ReflectionMethod($job, 'run');
 		$run->invoke($job, ['ignored' => true]);
 	}//end testARunRunsTheExpiryOnce()
+
+	/**
+	 * A failure of the expiry check is not swallowed by the job, so the scheduler sees it.
+	 *
+	 * @return void
+	 */
+	public function testAFailureOfTheCheckReachesTheScheduler(): void {
+		$expiry = $this->createMock(QuoteExpiry::class);
+		$expiry->method('run')->willThrowException(new \RuntimeException('store down'));
+
+		$job = new QuoteExpiryJob($this->createMock(ITimeFactory::class), $expiry);
+		$run = new \ReflectionMethod($job, 'run');
+
+		$this->expectException(\RuntimeException::class);
+		$run->invoke($job, null);
+	}//end testAFailureOfTheCheckReachesTheScheduler()
 }//end class
