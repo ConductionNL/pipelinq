@@ -24,7 +24,9 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\MailTransportController;
 use OCA\Pipelinq\Kernel\Contracts\DeliverabilityCheckServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -69,6 +71,18 @@ class MailTransportControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 		$this->assertSame(expected: ['error' => 'mail-transport-not-found'], actual: $response->getData());
 	}//end testAnUnknownTransportIsNotFound()
+
+	/**
+	 * The admin endpoint names the delegated settings class, so an admin can
+	 * delegate it like the app's other admin endpoints.
+	 *
+	 * @return void
+	 */
+	public function testTheAdminEndpointNamesTheDelegatedSettingsClass(): void {
+		$attributes = (new \ReflectionMethod(MailTransportController::class, 'checkDeliverability'))->getAttributes(AuthorizedAdminSetting::class);
+		$this->assertCount(expectedCount: 1, haystack: $attributes);
+		$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $attributes[0]->getArguments());
+	}//end testTheAdminEndpointNamesTheDelegatedSettingsClass()
 
 	/**
 	 * The controller over the given service.
