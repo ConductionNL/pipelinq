@@ -36,6 +36,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(BrpCacheTimes::class)]
 #[UsesClass(\OCA\Pipelinq\Service\PosRefundService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class BrpCacheTimesTest extends TestCase {
 	/**
 	 * A stamp sets the fetch time once and expires the entry after the time to live, at least an hour.
