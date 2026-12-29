@@ -71,6 +71,8 @@ class ProviderSubjectHandler {
 			'lead_created' => [$l->t('Lead created: %s', [$title]), $l->t('Lead created: {title}')],
 			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
 			'request_created' => [$l->t('Request created: %s', [$title]), $l->t('Request created: {title}')],
+			'ticket_created' => [$l->t('Ticket created: %s', [$title]), $l->t('Ticket created: {title}')],
+			'ticket_assigned' => [$l->t('Ticket assigned: %s', [$title]), $l->t('Ticket assigned: {title}')],
 			'lead_lost' => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
 			'quote_sent' => [
 				$l->t('Quote %1$s sent for %2$s', [$title, (string)($params['leadTitle'] ?? '')]),
@@ -82,6 +84,7 @@ class ProviderSubjectHandler {
 			],
 			'lead_stage_changed' => $this->changeTexts(subject: $subject, context: $context),
 			'request_status_changed' => $this->changeTexts(subject: $subject, context: $context),
+			'ticket_status_changed' => $this->changeTexts(subject: $subject, context: $context),
 			'note_added' => $this->changeTexts(subject: $subject, context: $context),
 			'lead_won' => [
 				$l->t('Deal won: %1$s (EUR %2$s)', [$title, $params['value'] ?? '']),
@@ -110,6 +113,11 @@ class ProviderSubjectHandler {
 		if ($subject === 'request_status_changed') {
 			$status = $this->stringParam(params: $params, key: 'status');
 			return [$l->t('Request %1$s: %2$s', [$title, $status]), $l->t('{title}: %1$s', [$status])];
+		}
+
+		if ($subject === 'ticket_status_changed') {
+			$status = $this->stringParam(params: $params, key: 'status');
+			return [$l->t('Ticket %1$s: %2$s', [$title, $status]), $l->t('{title}: %1$s', [$status])];
 		}
 
 		$entityType = $this->stringParam(params: ($params + ['entityType' => 'item']), key: 'entityType');

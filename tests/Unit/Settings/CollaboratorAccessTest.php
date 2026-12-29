@@ -86,7 +86,7 @@ class CollaboratorAccessTest extends TestCase {
 			foreach (['read', 'update'] as $verb) {
 				$this->assertSame(
 					expected: array_merge($staff[$verb], [self::RULE]),
-					actual: $schemas[$schema]['authorization'][$verb],
+					actual: $this->withoutSyncGroup(rules: $schemas[$schema]['authorization'][$verb]),
 					message: "{$schema}.{$verb}"
 				);
 			}
@@ -103,10 +103,25 @@ class CollaboratorAccessTest extends TestCase {
 		foreach (['ticket', 'lead'] as $schema) {
 			$staff = $this->staffBlock(schema: $schema);
 			foreach (['create', 'delete', 'export'] as $verb) {
-				$this->assertSame(expected: $staff[$verb], actual: $schemas[$schema]['authorization'][$verb], message: "{$schema}.{$verb}");
+				$this->assertSame(
+					expected: $staff[$verb],
+					actual: $this->withoutSyncGroup(rules: $schemas[$schema]['authorization'][$verb]),
+					message: "{$schema}.{$verb}"
+				);
 			}
 		}
 	}//end testOtherVerbsStayWithTheStaff()
+
+	/**
+	 * The rules without the sync group, whose grants SyncIdentityRightsTest holds.
+	 *
+	 * @param array<int, mixed> $rules The verb's rules.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function withoutSyncGroup(array $rules): array {
+		return array_values(array_filter($rules, static fn (mixed $rule): bool => $rule !== 'integriq-sync'));
+	}//end withoutSyncGroup()
 
 	/**
 	 * The record lists its colleagues as Nextcloud user ids.

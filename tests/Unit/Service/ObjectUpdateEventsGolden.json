@@ -59,22 +59,22 @@
             }
         }
     ],
-    "request unchanged": [],
-    "request reassigned": [
+    "ticket unchanged": [],
+    "ticket reassigned": [
         {
             "dispatchAssigneeChange": {
-                "entityType": "request",
+                "entityType": "ticket",
                 "title": "Deal",
                 "objectId": "42",
                 "assignee": "bob"
             }
         }
     ],
-    "request unassigned": [],
-    "request stage moved": [],
-    "request won": [],
-    "request lost": [],
-    "request status moved": [
+    "ticket unassigned": [],
+    "ticket stage moved": [],
+    "ticket won": [],
+    "ticket lost": [],
+    "ticket status moved": [
         {
             "dispatchStatusChange": {
                 "title": "Deal",
@@ -84,10 +84,10 @@
             }
         }
     ],
-    "request everything moved": [
+    "ticket everything moved": [
         {
             "dispatchAssigneeChange": {
-                "entityType": "request",
+                "entityType": "ticket",
                 "title": "Deal",
                 "objectId": "42",
                 "assignee": "bob"
@@ -102,6 +102,14 @@
             }
         }
     ],
+    "request unchanged": [],
+    "request reassigned": [],
+    "request unassigned": [],
+    "request stage moved": [],
+    "request won": [],
+    "request lost": [],
+    "request status moved": [],
+    "request everything moved": [],
     "contact unchanged": [],
     "contact reassigned": [
         {
@@ -155,7 +163,7 @@
         }
     ],
     "lead stage cleared": [],
-    "request status cleared": [],
+    "ticket status cleared": [],
     "lead translated title": [
         {
             "dispatchDealWon": {

@@ -191,7 +191,6 @@ class SettingsLoadService {
 		'programmeWorkItem',
 		'estimationScale',
 		'programmeEstimate',
-		'programmeCycle',
 		// The rest of the slugs whose `<slug>_schema` key a service reads. Every
 		// one below was declared in a fragment and imported, and its key was
 		// never written, because the slug was not listed here; measured on

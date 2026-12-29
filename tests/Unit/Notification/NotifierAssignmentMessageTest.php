@@ -146,6 +146,8 @@ class NotifierAssignmentMessageTest extends TestCase {
 		$cases = [
 			['lead_assigned', 'lead', 'leads'],
 			['request_assigned', 'request', 'requests'],
+			['ticket_assigned', 'ticket', 'tickets'],
+			['ticket_status_changed', 'ticket', 'tickets'],
 			['note_added', 'client', 'clients'],
 			['note_added', 'contact', 'contacts'],
 		];

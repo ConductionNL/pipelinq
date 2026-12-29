@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LineRollUpInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 
 /**
@@ -73,12 +74,14 @@ class LineRollUp implements LineRollUpInterface {
 	 *
 	 * @param ObjectServiceInterface $objects   OpenRegister's object service.
 	 * @param IAppConfig             $appConfig Holds the register and schema ids.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-line-totals-roll-up/tasks.md#task-1
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objects,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		$this->math = new LineTotalMath();
 	}//end __construct()
@@ -104,7 +107,7 @@ class LineRollUp implements LineRollUpInterface {
 			// line's save, and an untargeted patch is validated against the line's
 			// schema (quote and description missing), so the totals never landed.
 			$target = new ObjectFindTarget(
-				register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+				register: $this->registerResolver->resolve(),
 				schema: $this->schemaId(slug: self::PARENT_SCHEMA[$parent->kind])
 			);
 			$this->objects->patchObject(new ObjectPatch(objectId: $parent->parentId, data: $patch, target: $target), _rbac: false, _multitenancy: false);
@@ -191,7 +194,7 @@ class LineRollUp implements LineRollUpInterface {
 	 */
 	private function linesOf(LineParent $parent): array {
 		$filters = [
-			'register'                        => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+			'register'                        => $this->registerResolver->resolve(),
 			'schema'                          => $this->schemaId(slug: $parent->kind),
 			self::PARENT_FIELD[$parent->kind] => $parent->parentId,
 		];
