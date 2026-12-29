@@ -19,11 +19,11 @@ use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\TicketMunicipalityBackfillService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
- */
+#[CoversClass(\OCA\Pipelinq\Service\TicketMunicipalityBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class TicketMunicipalityBackfillServiceCoverageTest extends TestCase {
 
 	/**

@@ -28,11 +28,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Adapter\AbstractOpenConnectorSink
- * @uses   \OCA\Pipelinq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Pipelinq\Adapter\AbstractOpenConnectorSink::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class AbstractOpenConnectorSinkTest extends TestCase {
 
 	/**

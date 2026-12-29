@@ -36,6 +36,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The week and month figures of appointment services and resources.
@@ -43,14 +45,14 @@ use RuntimeException;
  * "Now" is Wednesday 11 November 2026, 10:00 in Amsterdam: this week runs from
  * Monday 9 November 00:00 up to Monday 16 November 00:00, this month is November.
  *
- * @covers \OCA\Pipelinq\Service\BookingFiguresService
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
  */
+#[CoversClass(\OCA\Pipelinq\Service\BookingFiguresService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class BookingFiguresServiceTest extends TestCase {
 
 	/**

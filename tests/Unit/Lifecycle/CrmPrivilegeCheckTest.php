@@ -32,11 +32,11 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @uses   \OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy::class)]
 class CrmPrivilegeCheckTest extends TestCase {
 
 	/**

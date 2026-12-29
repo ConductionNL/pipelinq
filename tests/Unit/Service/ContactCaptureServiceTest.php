@@ -31,14 +31,15 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Real signature and card layouts, with and without hermiq.
- *
- * @covers \OCA\Pipelinq\Service\ContactCaptureService
- * @covers \OCA\Pipelinq\Service\ContactLineLabeller
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactCaptureService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ContactLineLabeller::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
 class ContactCaptureServiceTest extends TestCase {
 
 	/**

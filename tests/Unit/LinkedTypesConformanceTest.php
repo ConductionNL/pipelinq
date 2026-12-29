@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Declared-vs-mounted conformance of the schemas' `linkedTypes`.
@@ -38,9 +39,8 @@ use PHPUnit\Framework\TestCase;
  * and names every declared leaf type that is neither an integration widget
  * placed on the type's detail page nor named, in backticks, in that page's
  * `_linkedTypesNote`.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class LinkedTypesConformanceTest extends TestCase {
 
 	/**

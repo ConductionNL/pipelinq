@@ -37,19 +37,19 @@ use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each widget names a script entry that webpack builds and that has a source file.
- *
- * @covers \OCA\Pipelinq\Dashboard\CreateLeadWidget
- * @covers \OCA\Pipelinq\Dashboard\DealsOverviewWidget
- * @covers \OCA\Pipelinq\Dashboard\FindClientWidget
- * @covers \OCA\Pipelinq\Dashboard\MyLeadsWidget
- * @covers \OCA\Pipelinq\Dashboard\MyRequestsWidget
- * @covers \OCA\Pipelinq\Dashboard\OpenTasksWidget
- * @covers \OCA\Pipelinq\Dashboard\RecentActivitiesWidget
- * @covers \OCA\Pipelinq\Dashboard\StartRequestWidget
  */
+#[CoversClass(\OCA\Pipelinq\Dashboard\CreateLeadWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\DealsOverviewWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\FindClientWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\MyLeadsWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\MyRequestsWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\OpenTasksWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\RecentActivitiesWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\StartRequestWidget::class)]
 class DashboardWidgetScriptEntryTest extends TestCase {
 
 	/**

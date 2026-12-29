@@ -38,20 +38,21 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The scheduled runs of the two POS bookkeeping jobs.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\GenerateZReportJob
- * @covers \OCA\Pipelinq\BackgroundJob\PosRetryBackoffJob
- * @uses   \OCA\Pipelinq\BackgroundJob\ConfiguredSchemaRows
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\BackgroundJob\PosBookkeepingTimedJob
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\GenerateZReportJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\PosRetryBackoffJob::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\ConfiguredSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\PosBookkeepingTimedJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class PosJobRunTest extends TestCase {
 
 	/**

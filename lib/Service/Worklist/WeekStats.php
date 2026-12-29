@@ -266,7 +266,7 @@ final class WeekStats {
 			return null;
 		}
 
-		return round((array_sum($seconds) / count($seconds)) / self::DAY_SECONDS, 1);
+		return round(((float)array_sum($seconds) / (float)count($seconds)) / (float)self::DAY_SECONDS, 1);
 	}//end averageDays()
 
 	/**

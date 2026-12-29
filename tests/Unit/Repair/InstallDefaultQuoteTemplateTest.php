@@ -33,15 +33,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * OpenRegister is faked as one in-memory store: findAll filters on the data
  * fields it is given, saveObject stores what it is handed, and both record
  * whether they ran as the system (RBAC off), as a repair step has no user.
- *
- * @covers \OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate
- * @uses \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class InstallDefaultQuoteTemplateTest extends TestCase {
 
 	/**

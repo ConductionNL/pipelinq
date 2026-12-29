@@ -1,79 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
-  <file src="lib/Controller/PortalController.php">
-    <InvalidOperand>
-      <code><![CDATA[$depositAmount * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Listener/NrcNotificationListener.php">
-    <InvalidOperand>
-      <code><![CDATA[(microtime(true) - $start) * 1000]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/AnalyticsService.php">
-    <InvalidOperand>
-      <code><![CDATA[$closed['wonCount'] * 100.0]]></code>
-      <code><![CDATA[$closed['wonValue'] / $closed['wonCount']]]></code>
-      <code><![CDATA[$part * 100.0]]></code>
-      <code><![CDATA[($closed['wonCount'] * 100.0) / $closedCount]]></code>
-      <code><![CDATA[($completedTs - $requestedTs) / 3600.0]]></code>
-      <code><![CDATA[($part * 100.0) / $total]]></code>
-      <code><![CDATA[(count(array_keys($statuses, 'won', true)) * 100.0) / count($statuses)]]></code>
-      <code><![CDATA[array_sum($values) / count($values)]]></code>
-      <code><![CDATA[count(array_keys($statuses, 'won', true)) * 100.0]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/AppointmentPaymentProvider.php">
-    <InvalidOperand>
-      <code><![CDATA[$amount * 100]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/AvailabilityService.php">
     <InvalidOperand>
       <code><![CDATA[ceil($start / $intervalMinutes) * $intervalMinutes]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/BlastService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
-  </file>
-  <file src="lib/Service/BudgetService.php">
-    <InvalidOperand>
-      <code><![CDATA[$maxMessages * $thresholdPct]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/CashShiftService.php">
-    <InvalidOperand>
-      <code><![CDATA[($diff / $expected) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/ContactReportService.php">
-    <InvalidOperand>
-      <code><![CDATA[($resolved / count($moments)) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/Document/XlsxWorkbook.php">
-    <InvalidOperand>
-      <code><![CDATA[$value]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/ForecastService.php">
-    <InvalidOperand>
-      <code><![CDATA[array_sum($values) / count($values)]]></code>
-      <code><![CDATA[array_sum($window) / 4]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/LoyaltyReportingService.php">
-    <InvalidOperand>
-      <code><![CDATA[$outstanding * $pointValue]]></code>
-      <code><![CDATA[$part / $whole * 100]]></code>
-      <code><![CDATA[($totalCost / $salesTotal) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/Marketing/BookkeepingSignals.php">
-    <InvalidOperand>
-      <code><![CDATA[$days / self::MONTH]]></code>
     </InvalidOperand>
   </file>
   <file src="lib/Service/Marketing/SegmentQueryCompiler.php">
@@ -82,17 +11,6 @@
       <code><![CDATA[$value + 0]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/PosRefundService.php">
-    <InvalidOperand>
-      <code><![CDATA[-1 * $refundAmount]]></code>
-      <code><![CDATA[-1 * $totalTax]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/PosTransactionService.php">
-    <TaintedCallable>
-      <code><![CDATA[$e]]></code>
-    </TaintedCallable>
-  </file>
   <file src="lib/Service/ReportingService.php">
     <InvalidOperand>
       <code><![CDATA[($resolved / $total) * 100]]></code>
@@ -100,26 +18,9 @@
       <code><![CDATA[($within / $total) * 100]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Search/KeywordAnalysisService.php">
-    <InvalidOperand>
-      <code><![CDATA[(float)$entry['weighted'] / $impressions]]></code>
-      <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
-      <code><![CDATA[(float)($row['position'] ?? 0.0) * $impressions]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SocialAccountService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
-  </file>
   <file src="lib/Service/SurveyResponseService.php">
     <InvalidOperand>
       <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/Worklist/WeekStats.php">
-    <InvalidOperand>
-      <code><![CDATA[(array_sum($seconds) / count($seconds)) / self::DAY_SECONDS]]></code>
     </InvalidOperand>
   </file>
 </files>

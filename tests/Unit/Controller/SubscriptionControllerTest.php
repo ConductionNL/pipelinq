@@ -35,11 +35,11 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\SubscriptionController
- * @uses   \OCA\Pipelinq\Controller\CrmUserGuard
- */
+#[CoversClass(\OCA\Pipelinq\Controller\SubscriptionController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CrmUserGuard::class)]
 class SubscriptionControllerTest extends TestCase {
 
 	/**

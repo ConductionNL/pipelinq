@@ -35,17 +35,18 @@ use OCP\IRequest;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Bearer-token authentication through the real session manager and tenant
  * service; only the object repository, clock and request are doubled.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalRequestGuard
- * @uses   \OCA\Pipelinq\Service\Portal\PortalSessionManager
- * @uses   \OCA\Pipelinq\Service\Portal\PortalTokenService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalTenantService
- * @uses   \OCA\Pipelinq\Service\Portal\PortalException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalRequestGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalSessionManager::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalTokenService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalTenantService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
 class PortalRequestGuardAuthenticateTest extends TestCase {
 	/**
 	 * Fixed "now" for the clock double.

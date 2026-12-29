@@ -17,12 +17,12 @@ use OCA\Pipelinq\Service\Search\KeywordTargetService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Reading keyword targets: the list and the confirmed terms a page marks as taken.
- *
- * @covers \OCA\Pipelinq\Service\Search\KeywordTargetService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Search\KeywordTargetService::class)]
 class KeywordTargetServiceReadTest extends TestCase {
 
 	/**

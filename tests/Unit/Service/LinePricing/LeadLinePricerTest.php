@@ -18,12 +18,12 @@ use OCA\Pipelinq\Kernel\Contracts\ProductCatalogServiceInterface;
 use OCA\Pipelinq\Service\LinePricing\LeadLinePricer;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A lead line is priced on the server from the client's lists, and a typed price stays.
- *
- * @covers \OCA\Pipelinq\Service\LinePricing\LeadLinePricer
  */
+#[CoversClass(\OCA\Pipelinq\Service\LinePricing\LeadLinePricer::class)]
 class LeadLinePricerTest extends TestCase {
 
 	/** @var ProductCatalogServiceInterface&MockObject */

@@ -33,13 +33,14 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for SegmentController.
- *
- * @covers \OCA\Pipelinq\Controller\SegmentController
- * @uses   \OCA\Pipelinq\Controller\CrmCallerGate
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SegmentController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CrmCallerGate::class)]
 class SegmentControllerCoverageTest extends TestCase {
 	/**
 	 * The segment service.

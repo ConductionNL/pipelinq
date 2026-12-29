@@ -31,13 +31,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Plain-text portal mail: address validation, delivery result, failure
  * logging and token-link composition.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalMailService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalMailService::class)]
 class PortalMailServiceTest extends TestCase {
 	/**
 	 * Mailer mock.

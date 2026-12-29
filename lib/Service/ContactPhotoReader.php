@@ -36,6 +36,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactPhotoReaderInterface;
+use OCA\Pipelinq\Util\TemporaryFileRemoval;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -52,6 +53,8 @@ use Throwable;
  * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#requirement-a-business-card-photo-is-read-into-the-same-fields-req-ccc-002
  */
 class ContactPhotoReader implements ContactPhotoReaderInterface {
+	use TemporaryFileRemoval;
+
 
 	/**
 	 * The hidden folder in the user's own storage the photo waits in while it is read.
@@ -235,14 +238,6 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 * @return void
 	 */
 	private function deletePhoto(?File $file): void {
-		if ($file === null) {
-			return;
-		}
-
-		try {
-			$file->delete();
-		} catch (Throwable $e) {
-			$this->logger->error('ContactPhotoReader: the temporary photo could not be deleted', ['exception' => $e->getMessage()]);
-		}
+		$this->deleteTemporaryFile(file: $file, failure: 'ContactPhotoReader: the temporary photo could not be deleted');
 	}//end deletePhoto()
 }//end class

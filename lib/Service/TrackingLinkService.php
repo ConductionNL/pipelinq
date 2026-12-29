@@ -124,12 +124,6 @@ class TrackingLinkService implements TrackingLinkServiceInterface {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default BlastDelivery schema slug.
-	 *
-	 * @var string
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * BlastDelivery statuses that `recordOpen()` is allowed to advance to
