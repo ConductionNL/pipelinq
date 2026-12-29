@@ -30,6 +30,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
  * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ConfiguredSchemaObjectWriteTest extends TestCase {
 

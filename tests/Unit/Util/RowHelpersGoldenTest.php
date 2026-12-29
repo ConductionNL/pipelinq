@@ -117,6 +117,8 @@ use Throwable;
  * @covers \OCA\Pipelinq\Util\RowIdentity
  * @covers \OCA\Pipelinq\Util\SerialisedPayload
  * @covers \OCA\Pipelinq\Util\SerialisedToArray
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class RowHelpersGoldenTest extends TestCase {
 	use ComparesGolden;

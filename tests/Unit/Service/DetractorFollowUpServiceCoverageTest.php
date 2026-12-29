@@ -36,8 +36,8 @@ use RuntimeException;
  * Coverage tests for DetractorFollowUpService.
  *
  * @covers \OCA\Pipelinq\Service\DetractorFollowUpService
- *
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class DetractorFollowUpServiceCoverageTest extends TestCase {
 

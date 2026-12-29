@@ -61,6 +61,7 @@ CnAppRoot declares the `notificationLabels` prop, so the labels REQ-RAF-070
 asks for reach the notification preferences.
 
 #### Scenario: A user opens their notification preferences
+@e2e exclude covered by tests/vitest/notificationLabels.spec.js (vitest): every notification rule the register declares has a label, the label is never the rule key, it exists in English and Dutch, and 'A new lead comes in' is the label of lead.newLead; the check reads the real register and catalogues. That the settings page itself shows these labels is the library's rendering and is not driven here.
 - **GIVEN** pipelinq runs @conduction/nextcloud-vue 2.73.1
 - **WHEN** a user opens Notifications in the user settings
 - **THEN** they MUST read "A new lead comes in"
@@ -84,6 +85,7 @@ label MUST have an en and an nl catalogue entry. The notification preferences
 in the user settings MUST show that label, never the rule key.
 
 #### Scenario: A user reads their notification preferences
+@e2e exclude covered by tests/vitest/notificationLabels.spec.js (vitest): the register declares lead.newLead and client.clientUpdated, the labels are 'A new lead comes in' and 'A client I own changes', never the keys, and App.vue hands them to CnAppRoot; dropping a label or its Dutch entry fails it.
 - **GIVEN** pipelinq declares the rules `newLead` on lead and `clientUpdated` on client
 - **WHEN** a user opens Notifications in the user settings
 - **THEN** they MUST read "A new lead comes in" and "A client I own changes"

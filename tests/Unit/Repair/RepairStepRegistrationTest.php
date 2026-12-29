@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * Reads lib/Repair/ and appinfo/info.xml as text, the way Nextcloud and gate-98 do.
  *
  * @coversNothing
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class RepairStepRegistrationTest extends TestCase {
 

@@ -46,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Pipelinq\Service\VcardWrite
  *
  * @spec openspec/specs/client-management/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ClientToContactsSyncScenarioTest extends TestCase {
 	/**

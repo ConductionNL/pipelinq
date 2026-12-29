@@ -38,7 +38,8 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Service\CtiDispositionService
  * @uses \OCA\Pipelinq\Service\CallDisposition
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 final class DispositionTaskCreationTest extends TestCase {
 

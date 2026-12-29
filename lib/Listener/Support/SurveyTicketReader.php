@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Listener\Support;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -40,6 +41,8 @@ use Throwable;
  * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
  */
 class SurveyTicketReader {
+	use ResolvesRegister;
+
 	/**
 	 * Constructor.
 	 *
@@ -95,7 +98,7 @@ class SurveyTicketReader {
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
 	public function read(string $uuid, string $schema): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($uuid === '' || $schema === '' || $register === '') {
 			return null;
 		}

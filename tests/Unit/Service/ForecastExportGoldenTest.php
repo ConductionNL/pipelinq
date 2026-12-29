@@ -50,7 +50,8 @@ use RuntimeException;
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
  *
  * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-01
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ForecastExportGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ForecastExportGolden.json';

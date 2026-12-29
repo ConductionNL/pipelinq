@@ -37,6 +37,7 @@ use RuntimeException;
  * The `provision-register` action, a seed that throws, and the optional till step.
  *
  * @covers \OCA\Pipelinq\Controller\SetupController
+ * @uses \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
 class SetupControllerProvisionTest extends TestCase {
 
