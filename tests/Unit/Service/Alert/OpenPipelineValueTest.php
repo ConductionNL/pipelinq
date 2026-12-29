@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Alert;
 
 use OCA\Pipelinq\Service\Alert\OpenPipelineValue;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -26,6 +27,7 @@ use Psr\Container\ContainerInterface;
  * Sums the value of the open leads of the configured register and schema.
  *
  * @covers \OCA\Pipelinq\Service\Alert\OpenPipelineValue
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class OpenPipelineValueTest extends TestCase {
 
@@ -64,7 +66,7 @@ class OpenPipelineValueTest extends TestCase {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		return new OpenPipelineValue(container: $container, appConfig: $appConfig);
+		return new OpenPipelineValue(container: $container, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end reader()
 
 	/**

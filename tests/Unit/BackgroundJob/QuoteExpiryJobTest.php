@@ -1,23 +1,10 @@
 <?php
 
 /**
- * Unit tests for QuoteExpiryJob: the two-minute job hands each run to the quote expiry check.
- *
- * @category Test
- * @package  OCA\Pipelinq\Tests\Unit\BackgroundJob
- *
- * @author    Conduction <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * Tests for QuoteExpiryJob, from its registration to the expiry run.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @version GIT: <git-id>
- *
- * @link https://pipelinq.nl
- *
- * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-auto-expire-overdue-quotes
  */
 
 declare(strict_types=1);
@@ -27,50 +14,60 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\BackgroundJob\QuoteExpiryJob;
 use OCA\Pipelinq\Service\Quote\QuoteExpiry;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\TimedJob;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
- * Tests for QuoteExpiryJob.
+ * The quote expiry job is registered where pipelinq registers jobs, runs every two minutes and runs the expiry.
+ *
+ * @covers \OCA\Pipelinq\BackgroundJob\QuoteExpiryJob
+ *
+ * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-auto-expire-overdue-quotes
+ * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-quote-expiry-warning
  */
 class QuoteExpiryJobTest extends TestCase {
 	/**
-	 * Build the job around an expiry mock.
+	 * `appinfo/info.xml` lists the job, and the class it names is a timed job.
 	 *
-	 * @param QuoteExpiry $expiry The expiry check.
-	 *
-	 * @return QuoteExpiryJob
-	 */
-	private function buildJob(QuoteExpiry $expiry): QuoteExpiryJob {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
-		$time->method('getTime')->willReturn(time());
-
-		return new QuoteExpiryJob(time: $time, expiry: $expiry);
-	}//end buildJob()
-
-	/**
-	 * A run executes the expiry check exactly once, whatever argument the job list passes.
+	 * Nextcloud adds exactly the classes of `<background-jobs>` to the job list on install and upgrade.
+	 * A job missing there never runs.
 	 *
 	 * @return void
 	 */
-	public function testRunExecutesTheExpiryCheckOnce(): void {
-		$expiry = $this->createMock(originalClassName: QuoteExpiry::class);
-		$expiry->expects($this->once())->method('run');
+	public function testInfoXmlRegistersTheJob(): void {
+		$xml = (string)file_get_contents(dirname(__DIR__, 3) . '/appinfo/info.xml');
+		$this->assertSame(1, preg_match('#<background-jobs>(.*?)</background-jobs>#s', $xml, $block), 'info.xml has no background-jobs block.');
+		preg_match_all('#<job>([^<]+)</job>#', $block[1], $jobs);
 
-		$method = new ReflectionMethod(QuoteExpiryJob::class, 'run');
-		$method->invoke($this->buildJob(expiry: $expiry), ['ignored' => true]);
-	}//end testRunExecutesTheExpiryCheckOnce()
+		$this->assertContains(QuoteExpiryJob::class, $jobs[1]);
+		$this->assertTrue(is_subclass_of(QuoteExpiryJob::class, TimedJob::class));
+		$this->assertNotContains('OCA\Pipelinq\BackgroundJob\NoSuchJob', $jobs[1], 'Control: an unregistered job is absent.');
+	}//end testInfoXmlRegistersTheJob()
 
 	/**
-	 * The job runs every two minutes.
+	 * The job asks to run every two minutes.
 	 *
 	 * @return void
 	 */
-	public function testJobRunsEveryTwoMinutes(): void {
-		$job = $this->buildJob(expiry: $this->createMock(originalClassName: QuoteExpiry::class));
+	public function testTheJobRunsEveryTwoMinutes(): void {
+		$job = new QuoteExpiryJob($this->createMock(ITimeFactory::class), $this->createMock(QuoteExpiry::class));
 
-		$this->assertSame(expected: 120, actual: $job->getInterval());
-	}//end testJobRunsEveryTwoMinutes()
+		$this->assertSame(120, $job->getInterval());
+	}//end testTheJobRunsEveryTwoMinutes()
+
+	/**
+	 * A run hands over to the expiry check exactly once, whatever argument it got.
+	 *
+	 * @return void
+	 */
+	public function testARunRunsTheExpiryOnce(): void {
+		$expiry = $this->createMock(QuoteExpiry::class);
+		$expiry->expects($this->once())->method('run')->willReturn([]);
+
+		$job = new QuoteExpiryJob($this->createMock(ITimeFactory::class), $expiry);
+		$run = new \ReflectionMethod($job, 'run');
+		$run->invoke($job, ['ignored' => true]);
+	}//end testARunRunsTheExpiryOnce()
 
 	/**
 	 * A failing expiry check is not swallowed by the job.
@@ -78,11 +75,12 @@ class QuoteExpiryJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingExpiryCheckPropagates(): void {
-		$expiry = $this->createMock(originalClassName: QuoteExpiry::class);
+		$expiry = $this->createMock(QuoteExpiry::class);
 		$expiry->method('run')->willThrowException(new \RuntimeException('boom'));
 
-		$method = new ReflectionMethod(QuoteExpiryJob::class, 'run');
-		$this->expectException(exception: \RuntimeException::class);
-		$method->invoke($this->buildJob(expiry: $expiry), null);
+		$job = new QuoteExpiryJob($this->createMock(ITimeFactory::class), $expiry);
+		$run = new \ReflectionMethod($job, 'run');
+		$this->expectException(\RuntimeException::class);
+		$run->invoke($job, null);
 	}//end testAFailingExpiryCheckPropagates()
 }//end class

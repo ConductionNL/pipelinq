@@ -22,6 +22,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\AppointmentEmailService;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCA\Pipelinq\Tests\Unit\Support\RecordingMessage;
 use OCP\IAppConfig;
@@ -47,6 +48,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses   \OCA\Pipelinq\Service\AppointmentMail
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AppointmentEmailServiceCoverageTest extends TestCase {
 
@@ -197,7 +199,7 @@ class AppointmentEmailServiceCoverageTest extends TestCase {
 			objectService: $this->objectService,
 			integriq: $this->integriq,
 			unsubscribeMail: new UnsubscribeMail(($container ?? $this->createMock(ContainerInterface::class)), $l10n, $this->logger),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**

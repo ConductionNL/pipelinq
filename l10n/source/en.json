@@ -10659,6 +10659,11 @@
         "Lead assigned: {title}": "Lead assigned: {title}",
         "Request created: %s": "Request created: %s",
         "Request created: {title}": "Request created: {title}",
+        "Ticket created: %s": "Ticket created: %s",
+        "Ticket created: {title}": "Ticket created: {title}",
+        "Ticket assigned: %s": "Ticket assigned: %s",
+        "Ticket assigned: {title}": "Ticket assigned: {title}",
+        "Ticket %1$s: %2$s": "Ticket %1$s: %2$s",
         "Deal lost: %s": "Deal lost: %s",
         "Deal lost: {title}": "Deal lost: {title}",
         "Deal won: %1$s (EUR %2$s)": "Deal won: %1$s (EUR %2$s)",
@@ -12043,6 +12048,10 @@
         "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "True when the client archived the message in the portal. It then shows under Gearchiveerd only.",
         "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).": "What the line is: a catalogue product or a line of its own, or how it is billed (monthly, once, or as a bundle of hours).",
         "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.",
+        "Declined at": "Declined at",
+        "When the client declined to sign the quote in the portal.": "When the client declined to sign the quote in the portal.",
+        "Reason for declining": "Reason for declining",
+        "Why the client declined to sign the quote, in their own words.": "Why the client declined to sign the quote, in their own words.",
         "Request type": "Request type",
         "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.": "The kind of request a client filed in the portal: bug, storing, vraag or aanvraag. Decides which of affectedApp, topic and appToInstall apply.",
         "Affected app": "Affected app",
@@ -12074,6 +12083,8 @@
         "The result of the most recent callback attempt, such as niet_bereikbaar.": "The result of the most recent callback attempt, such as niet_bereikbaar.",
         "The citizen hears their callback is scheduled": "The citizen hears their callback is scheduled",
         "The citizen hears we could not reach them": "The citizen hears we could not reach them",
-        "The citizen hears their callback is done": "The citizen hears their callback is done"
+        "The citizen hears their callback is done": "The citizen hears their callback is done",
+        "VOG screening: Wet justitiële gegevens art. 9": "VOG screening: Wet justitiële gegevens art. 9",
+        "Move the leads and requests to another pipeline first, then you can delete this one.": "Move the leads and requests to another pipeline first, then you can delete this one."
     }
 }

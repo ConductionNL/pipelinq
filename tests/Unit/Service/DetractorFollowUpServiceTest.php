@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\DetractorFollowUpService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SatisfactionAggregationService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -298,6 +299,7 @@ class DetractorFollowUpServiceTest extends TestCase {
 			$appConfig,
 			$this->createMock(ObjectServiceInterface::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig),
 		);
 	}//end aggregation()
 }//end class

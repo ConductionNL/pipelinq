@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -101,6 +102,7 @@ class AnalyticsTimeSeriesGoldenTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			ticketService: $this->createMock(TicketService::class),
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 
 		$result  = $service->getTrends(metric: $metric, period: $period);
@@ -169,6 +171,7 @@ class AnalyticsTimeSeriesGoldenTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			ticketService: $this->createMock(TicketService::class),
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 
 		$result  = $service->getTrends(metric: 'revenue', period: 'month');
@@ -218,7 +221,7 @@ class AnalyticsTimeSeriesGoldenTest extends TestCase {
 		$tickets->method('findByType')->willReturnCallback(
 			static fn (string $type): array => $type === TicketService::TYPE_REQUEST ? $requests : []
 		);
-		return new AnalyticsService(appConfig: $config, logger: $this->createMock(LoggerInterface::class), ticketService: $tickets, objectService: $objects);
+		return new AnalyticsService(appConfig: $config, logger: $this->createMock(LoggerInterface::class), ticketService: $tickets, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end serviceOver()
 
 	/**

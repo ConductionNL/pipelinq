@@ -2649,42 +2649,6 @@
 			}
 		},
 		{
-			"key": "programme-cycle-1",
-			"register": "pipelinq",
-			"schema": "programmeCycle",
-			"data": {
-				"programme": "{{object:programme-straatverlichting.id}}",
-				"name": "Cyclus 1",
-				"startDate": "{{date:-137}}",
-				"endDate": "{{date:-98}}",
-				"status": "closed"
-			}
-		},
-		{
-			"key": "programme-cycle-2",
-			"register": "pipelinq",
-			"schema": "programmeCycle",
-			"data": {
-				"programme": "{{object:programme-straatverlichting.id}}",
-				"name": "Cyclus 2",
-				"startDate": "{{date:-95}}",
-				"endDate": "{{date:-43}}",
-				"status": "closed"
-			}
-		},
-		{
-			"key": "programme-cycle-3",
-			"register": "pipelinq",
-			"schema": "programmeCycle",
-			"data": {
-				"programme": "{{object:programme-straatverlichting.id}}",
-				"name": "Cyclus 3",
-				"startDate": "{{date:-40}}",
-				"endDate": "{{date:1}}",
-				"status": "open"
-			}
-		},
-		{
 			"key": "programme-task-1",
 			"register": "pipelinq",
 			"schema": "programmeTask",
@@ -2692,8 +2656,7 @@
 				"programme": "{{object:programme-straatverlichting.id}}",
 				"title": "Inspectie van masten in Lindelaan en Beukenhof",
 				"status": "closed",
-				"assignee": "{{cast:esra.uid}}",
-				"cycle": "{{object:programme-cycle-3.id}}"
+				"assignee": "{{cast:esra.uid}}"
 			}
 		},
 		{
@@ -2704,8 +2667,7 @@
 				"programme": "{{object:programme-straatverlichting.id}}",
 				"title": "Brief aan bewoners van de Parkstraat",
 				"status": "inProgress",
-				"assignee": "{{cast:ilse.uid}}",
-				"cycle": "{{object:programme-cycle-3.id}}"
+				"assignee": "{{cast:ilse.uid}}"
 			}
 		},
 		{
@@ -2716,8 +2678,7 @@
 				"programme": "{{object:programme-straatverlichting.id}}",
 				"title": "120 ledarmaturen bestellen, partij 2",
 				"status": "inProgress",
-				"assignee": "{{cast:marleen.uid}}",
-				"cycle": "{{object:programme-cycle-3.id}}"
+				"assignee": "{{cast:marleen.uid}}"
 			}
 		},
 		{
@@ -2728,8 +2689,7 @@
 				"programme": "{{object:programme-straatverlichting.id}}",
 				"title": "Lampen vervangen Parkstraat",
 				"status": "open",
-				"assignee": "{{cast:bram.uid}}",
-				"cycle": "{{object:programme-cycle-3.id}}"
+				"assignee": "{{cast:bram.uid}}"
 			}
 		},
 		{
@@ -2740,8 +2700,7 @@
 				"programme": "{{object:programme-straatverlichting.id}}",
 				"title": "Donkere plekken controleren die inwoners meldden",
 				"status": "open",
-				"assignee": "{{cast:esra.uid}}",
-				"cycle": "{{object:programme-cycle-3.id}}"
+				"assignee": "{{cast:esra.uid}}"
 			}
 		},
 		{

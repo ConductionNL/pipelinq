@@ -72,10 +72,12 @@ class NotificationService implements NotificationServiceInterface {
 	private const SUBJECT_SETTING_MAP = [
 		'lead_assigned' => 'notify_assignments',
 		'request_assigned' => 'notify_assignments',
+		'ticket_assigned' => 'notify_assignments',
 		'task_assigned' => 'notify_assignments',
 		'task_reassigned' => 'notify_assignments',
 		'lead_stage_changed' => 'notify_stage_status',
 		'request_status_changed' => 'notify_stage_status',
+		'ticket_status_changed' => 'notify_stage_status',
 		'task_completed' => 'notify_stage_status',
 		'task_expired' => 'notify_stage_status',
 		'note_added' => 'notify_notes',
@@ -89,7 +91,7 @@ class NotificationService implements NotificationServiceInterface {
 	 * @var array<string, string>
 	 */
 	private const ASSIGNMENT_SUBJECTS = [
-		'request' => 'request_assigned',
+		'ticket' => 'ticket_assigned',
 		'task' => 'task_assigned',
 	];
 
@@ -292,7 +294,7 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyStageChange()
 
 	/**
-	 * Notify a user about a request status change.
+	 * Notify a user about a ticket status change.
 	 *
 	 * @param string $title The entity title.
 	 * @param string $newStatus The new status name.
@@ -312,14 +314,14 @@ class NotificationService implements NotificationServiceInterface {
 		string $author,
 	): void {
 		$notice = new UserNotice(
-			subject: 'request_status_changed',
+			subject: 'ticket_status_changed',
 			parameters: [
 				'title' => $title,
 				'status' => $newStatus,
 				'author' => $author,
 			]
 		);
-		$about = new NoticedObject(objectType: 'request', objectId: $objectId);
+		$about = new NoticedObject(objectType: 'ticket', objectId: $objectId);
 		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyStatusChange()
 

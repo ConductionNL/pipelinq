@@ -287,7 +287,6 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'programme#linkWork',   'url' => '/api/programmes/{programmeId}/work-items', 'verb' => 'POST'],
         ['name' => 'programme#progress',   'url' => '/api/programmes/{programmeId}/progress',   'verb' => 'GET'],
         ['name' => 'programme#cycleChart', 'url' => '/api/programme-cycles/{cycleId}/chart',    'verb' => 'GET'],
-        ['name' => 'programme#closeCycle', 'url' => '/api/programme-cycles/{cycleId}/close',    'verb' => 'POST'],
 
         // CTI screen-pop / click-to-dial adapter endpoints (cti-screenpop-adapter).
         // Routes are listed BEFORE the SPA / wildcard catch-alls (ADR-016).
@@ -759,6 +758,11 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
         ['name' => 'portalQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
         ['name' => 'portalQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
+        ['name' => 'portalContract#sign',             'url' => '/api/portal/contracts/sign',                'verb' => 'POST'],
+        ['name' => 'portalContract#refuse',           'url' => '/api/portal/contracts/refuse',              'verb' => 'POST'],
+        ['name' => 'portalQuoteSigning#sign',         'url' => '/api/portal/quotes/sign',                   'verb' => 'POST'],
+        ['name' => 'portalQuoteSigning#decline',      'url' => '/api/portal/quotes/decline',                'verb' => 'POST'],
+        ['name' => 'portalQuoteSigning#document',     'url' => '/api/portal/quotes/document',               'verb' => 'POST'],
         ['name' => 'portalOwnTicket#resolve',         'url' => '/api/portal/requests/resolve',              'verb' => 'POST'],
         ['name' => 'portalOwnTicket#approve',         'url' => '/api/portal/requests/approve',              'verb' => 'POST'],
         ['name' => 'portalMessage#replyToRequest',    'url' => '/api/portal/requests/reply',                'verb' => 'POST'],

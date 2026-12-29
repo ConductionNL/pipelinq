@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Payment\MollieAdapter;
 use OCA\Pipelinq\Service\Payment\StripeAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__.'/StubHttpTransport.php';
 
@@ -86,10 +87,9 @@ class PaymentWebhookGuardsTest extends TestCase {
 	 *
 	 * @param class-string<AbstractPaymentAdapter> $class The adapter class.
 	 *
-	 * @dataProvider adapters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('adapters')]
 	public function testEmptyPayloadOrSignatureIsRefused(string $class): void {
 		$adapter = $this->adapter(class: $class, credentials: ['webhookSecret' => 'secret']);
 
@@ -102,10 +102,9 @@ class PaymentWebhookGuardsTest extends TestCase {
 	 *
 	 * @param class-string<AbstractPaymentAdapter> $class The adapter class.
 	 *
-	 * @dataProvider adapters
-	 *
 	 * @return void
 	 */
+	#[DataProvider('adapters')]
 	public function testMissingOrNonStringSecretIsRefused(string $class): void {
 		$this->assertFalse(
 			condition: $this->adapter(class: $class, credentials: [])->validateWebhook(rawPayload: '{"a":1}', signature: 't=1,v1=ab')

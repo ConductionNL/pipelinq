@@ -34,6 +34,7 @@ use Throwable;
  * The status a caller gets when asking for a client's history.
  *
  * @covers \OCA\Pipelinq\Service\Support\ClientHistoryAccess
+ * @uses   \OCA\Pipelinq\Service\RegisterSchema
  */
 class ClientHistoryAccessTest extends TestCase {
 
@@ -71,11 +72,14 @@ class ClientHistoryAccessTest extends TestCase {
 		return new class($appConfig, $objectService, $logger ?? $this->createMock(LoggerInterface::class)) {
 			use ClientHistoryAccess;
 
+			private object $registerResolver;
+
 			public function __construct(
 				private object $appConfig,
 				public object $objectService,
 				private object $logger,
 			) {
+				$this->registerResolver = new ConfigRegisterResolver(appConfig: $appConfig);
 			}
 
 			public function call(string $client): int {
