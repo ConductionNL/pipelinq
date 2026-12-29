@@ -31,17 +31,17 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\WalkInQueueService
- * @uses \OCA\Pipelinq\Service\EmailRowMatcher
- * @uses \OCA\Pipelinq\Service\ShillinqFxRateReader
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\RowIdentity
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
- */
+#[CoversClass(\OCA\Pipelinq\Service\WalkInQueueService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EmailRowMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ShillinqFxRateReader::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WalkInQueueNumberTest extends TestCase {
 
 	/**

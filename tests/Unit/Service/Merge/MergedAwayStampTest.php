@@ -27,14 +27,15 @@ use OCA\Pipelinq\Service\Merge\MergedAwayStamp;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The stamp names the surviving record on a merge and is cleared on a reversal.
  *
- * @covers \OCA\Pipelinq\Service\Merge\MergedAwayStamp
  *
  * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-013-mdm-steward-ui-deep-linked-to-openregister
  */
+#[CoversClass(\OCA\Pipelinq\Service\Merge\MergedAwayStamp::class)]
 class MergedAwayStampTest extends TestCase {
 	/**
 	 * The patches written, by uuid.

@@ -32,16 +32,17 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Guard and degrade paths of the survey dispatch.
- *
- * @covers \OCA\Pipelinq\Service\SurveyDispatchService
- * @uses   \OCA\Pipelinq\Service\CompletedInteraction
- * @uses   \OCA\Pipelinq\Service\SurveyInvitationOccasion
- * @uses   \OCA\Pipelinq\Service\Support\JsonSerializableRows
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SurveyDispatchService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CompletedInteraction::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SurveyInvitationOccasion::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\JsonSerializableRows::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SurveyDispatchServiceCoverageTest extends TestCase {
 
 	/**

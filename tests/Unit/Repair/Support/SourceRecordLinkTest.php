@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 
 use OCA\Pipelinq\Repair\Support\SourceRecordLink;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The link names its source system after the entity type and keys the record by it.
- *
- * @covers \OCA\Pipelinq\Repair\Support\SourceRecordLink
  */
+#[CoversClass(\OCA\Pipelinq\Repair\Support\SourceRecordLink::class)]
 class SourceRecordLinkTest extends TestCase {
 
 	/**

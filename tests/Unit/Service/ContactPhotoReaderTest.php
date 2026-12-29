@@ -33,13 +33,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A card photo goes through the OCR task as a short-lived file in the user's
  * storage, and that file is gone afterwards whatever happened.
- *
- * @covers \OCA\Pipelinq\Service\ContactPhotoReader
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactPhotoReader::class)]
 class ContactPhotoReaderTest extends TestCase {
 
 	/**

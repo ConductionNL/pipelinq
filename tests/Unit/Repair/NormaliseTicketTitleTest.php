@@ -33,16 +33,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A title stored as a translation map is rewritten to one plain string; everything else is left alone.
- *
- * @covers \OCA\Pipelinq\Repair\NormaliseTicketTitle
- * @uses \OCA\Pipelinq\Service\TicketService
- * @uses \OCA\Pipelinq\Mcp\McpAnswer
- * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Repair\NormaliseTicketTitle::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class NormaliseTicketTitleTest extends TestCase {
 
 	/**

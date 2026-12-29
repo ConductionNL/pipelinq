@@ -31,6 +31,8 @@ use OCA\Pipelinq\Service\LeadRotationService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,12 +43,13 @@ use RuntimeException;
  * a tie goes to the oldest last lead; nobody eligible writes only the reason;
  * a lead with an assignee is left alone.
  *
- * @covers \OCA\Pipelinq\Service\LeadRotationService
  *
  * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md
- *
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadRotationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\LeadTally::class)]
 class LeadRotationServiceTest extends TestCase {
 
 	/**

@@ -26,7 +26,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LeadScore;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,11 +40,11 @@ use RuntimeException;
 /**
  * The probe reads OpenRegister's operator catalogue; a missing lead schema
  * refuses with 503; a missing queue leaves the recalculation to the next save.
- *
- * @covers \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService
- * @uses   \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria
- * @uses   \OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class LeadScoreCriteriaServiceTail2Test extends TestCase {
 
 	/**
@@ -85,7 +88,8 @@ final class LeadScoreCriteriaServiceTail2Test extends TestCase {
 		return new LeadScoreCriteriaService(
 			appConfig: $appConfig,
 			container: $container,
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig)
 		);
 	}//end service()
 

@@ -36,17 +36,21 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Client -> vCard sync through the real property builder and writer.
  *
- * @covers \OCA\Pipelinq\Service\ContactVcardService
- * @uses \OCA\Pipelinq\Service\ContactVcardPropertyBuilder
- * @uses \OCA\Pipelinq\Service\ContactVcardWriterService
- * @uses \OCA\Pipelinq\Service\VcardWrite
  *
  * @spec openspec/specs/client-management/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactVcardService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContactVcardPropertyBuilder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContactVcardWriterService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\VcardWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ClientToContactsSyncScenarioTest extends TestCase {
 	/**
 	 * The object service: every saveObject call's arguments land here.

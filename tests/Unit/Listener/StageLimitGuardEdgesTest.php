@@ -30,6 +30,8 @@ use OCA\Pipelinq\Listener\StageLimitGuard;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +40,14 @@ use Psr\Log\LoggerInterface;
  * An unconfigured, unreadable or missing pipeline lets the save through;
  * a mapping without a slug is skipped and one without a column means
  * `stage`; a schema with no configured id and a failing count add nothing.
- *
- * @covers \OCA\Pipelinq\Listener\StageLimitGuard
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Listener\PipelineStageEntry
- * @uses   \OCA\Pipelinq\Listener\StagedItemWrite
  */
+#[CoversClass(\OCA\Pipelinq\Listener\StageLimitGuard::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\PipelineStageEntry::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\StagedItemWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\PipelineStageCounter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class StageLimitGuardEdgesTest extends TestCase {
 	/**
 	 * OpenRegister's object service.

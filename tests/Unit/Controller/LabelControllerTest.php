@@ -32,11 +32,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\LabelController
- * @uses \OCA\Pipelinq\Service\Labels\LabelRenameException
- */
+#[CoversClass(\OCA\Pipelinq\Controller\LabelController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Labels\LabelRenameException::class)]
 class LabelControllerTest extends TestCase {
 
 	/**

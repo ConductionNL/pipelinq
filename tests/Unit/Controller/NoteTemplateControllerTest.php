@@ -33,14 +33,15 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A CRM user gets the templates for the record kind asked for; anyone else a 403.
- *
- * @covers \OCA\Pipelinq\Controller\NoteTemplateController
- * @uses   \OCA\Pipelinq\Controller\CrmUserGuard
- * @uses   \OCA\Pipelinq\Service\Note\NoteTemplates
  */
+#[CoversClass(\OCA\Pipelinq\Controller\NoteTemplateController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CrmUserGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Note\NoteTemplates::class)]
 class NoteTemplateControllerTest extends TestCase {
 
 	/**

@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The search response, every HTTP GET (URL and options) and every cache read
@@ -47,12 +49,12 @@ use RuntimeException;
  * XWIKI_SEARCH_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\XWikiService
- * @covers \OCA\Pipelinq\Controller\XWikiController
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  *
  * @spec openspec/specs/xwiki-proxy/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\XWikiService::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\XWikiController::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class XWikiSearchGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/XWikiSearchGolden.json';
 

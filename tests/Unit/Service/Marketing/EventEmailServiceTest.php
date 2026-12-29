@@ -34,15 +34,16 @@ use OCP\IURLGenerator;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the mails of a campaign event.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\EventEmailService
- * @uses   \OCA\Pipelinq\Service\Marketing\EventCalendarFile
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\EventEmailService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\EventCalendarFile::class)]
 class EventEmailServiceTest extends TestCase {
 
 	/**

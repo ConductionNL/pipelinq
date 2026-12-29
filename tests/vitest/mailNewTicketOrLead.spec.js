@@ -192,6 +192,15 @@ describe('the form a mail opens', () => {
 		expect(action.includeFields).toContain('pipeline')
 	})
 
+	it.each(MAIL_CREATE_KINDS)(
+		'creates a client from the %s form through the New client dialog, so it is saved contact-first',
+		(kind) => {
+			const client = mailCreateAction(kind).fieldOverrides.client
+			expect(client.createModal).toBe('ClientCreateDialog')
+			expect(client.order).toBe(2)
+		},
+	)
+
 	it('has no form for another schema', () => {
 		expect(mailCreateAction('client')).toBeNull()
 	})

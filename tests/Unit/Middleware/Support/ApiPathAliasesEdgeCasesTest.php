@@ -20,14 +20,15 @@ namespace OCA\Pipelinq\Tests\Unit\Middleware\Support;
 use OCA\Pipelinq\Middleware\Support\ApiPathAliases;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Declarations without routes, twins the app already declares, protocol and
  * page routes, and API fallbacks whose requirement does not span segments.
- *
- * @covers \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiPathAliasesEdgeCasesTest extends TestCase {
 
 	/**

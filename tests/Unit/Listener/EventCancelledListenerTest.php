@@ -36,10 +36,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Listener\EventCancelledListener
- */
+#[CoversClass(\OCA\Pipelinq\Listener\EventCancelledListener::class)]
 class EventCancelledListenerTest extends TestCase {
 
 	private const EVENT_SCHEMA = '41';

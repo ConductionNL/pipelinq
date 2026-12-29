@@ -25,10 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use DateTimeImmutable;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\BackgroundJob\ForecastSnapshotJob;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SnapshotGenerationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * When the weekly forecast snapshot runs, and what it records.
  */
 #[CoversClass(ForecastSnapshotJob::class)]
+#[UsesClass(RegisterResolverService::class)]
 class ForecastSnapshotJobTest extends TestCase {
 
 	/**
@@ -106,7 +109,7 @@ class ForecastSnapshotJobTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn((new DateTimeImmutable($utc . ' UTC'))->getTimestamp());
 
-		$job = new ForecastSnapshotJob($time, $this->generation, $this->appConfig, $this->logger);
+		$job = new ForecastSnapshotJob($time, $this->generation, $this->appConfig, $this->logger, new RegisterResolverService($this->appConfig));
 		$run = new \ReflectionMethod($job, 'run');
 		$run->setAccessible(true);
 		$run->invoke($job, null);
