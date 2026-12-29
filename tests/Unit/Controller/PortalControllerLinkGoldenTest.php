@@ -34,7 +34,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -121,7 +120,6 @@ class PortalControllerLinkGoldenTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 		$time = $this->createConfiguredMock(ITimeFactory::class, ['getTime' => $time]);
-		$random = $this->createConfiguredMock(ISecureRandom::class, ['generate' => str_repeat('K', 64)]);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['error', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
@@ -140,7 +138,6 @@ class PortalControllerLinkGoldenTest extends TestCase {
 			$this->createConfiguredMock(IAppManager::class, ['getInstalledApps' => ['openregister']]),
 			$this->createMock(IURLGenerator::class),
 			$time,
-			$random,
 			$logger
 		,
 			new RegisterResolverService($appConfig));

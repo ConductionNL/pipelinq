@@ -30,7 +30,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -218,7 +217,6 @@ class PortalControllerCoverageTest extends TestCase {
 			$appManager,
 			$urlGenerator,
 			$time,
-			$this->createMock(ISecureRandom::class),
 			$this->logger,
 			new RegisterResolverService($appConfig),);
 	}//end controller()
