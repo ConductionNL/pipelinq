@@ -34,10 +34,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\ProgrammeController
- */
+#[CoversClass(\OCA\Pipelinq\Controller\ProgrammeController::class)]
 class ProgrammeControllerCycleTest extends TestCase {
 
 	/**

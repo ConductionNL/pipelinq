@@ -29,14 +29,16 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider;
 use OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class AvgNlPolicyPackTest extends TestCase {
 	/**
 	 * The properties of OpenRegister's released dsarPolicyPack schema and their JSON types.

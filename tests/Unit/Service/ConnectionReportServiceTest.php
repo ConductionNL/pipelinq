@@ -39,15 +39,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Stubs/Integriq/Event/ConnectionStatusReportedEvent.php';
 
 /**
  * Unit tests for ConnectionReportService.
- *
- * @covers \OCA\Pipelinq\Service\ConnectionReportService
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConnectionReportService::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class ConnectionReportServiceTest extends TestCase {
 
 	/**

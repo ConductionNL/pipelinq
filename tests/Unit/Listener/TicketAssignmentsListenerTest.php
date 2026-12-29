@@ -28,17 +28,19 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A ticket records each handler it is given, by display name, never the uid.
  *
- * @covers \OCA\Pipelinq\Listener\TicketAssignmentsListener
- * @uses   \OCA\Pipelinq\Listener\AssigneeNames
- * @uses   \OCA\Pipelinq\Listener\ObjectSave
- * @uses   \OCA\Pipelinq\Listener\TicketSaveListener
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TicketAssignmentsListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\AssigneeNames::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\TicketSaveListener::class)]
 class TicketAssignmentsListenerTest extends TestCase {
 
 	/**

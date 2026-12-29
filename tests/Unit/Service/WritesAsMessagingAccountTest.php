@@ -12,6 +12,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\MessagingServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
 use OCA\Pipelinq\Service\WritesAsMessagingAccount;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -19,10 +21,9 @@ use RuntimeException;
 
 /**
  * The messaging-account runner and the contact lookup by phone number.
- *
- * @covers \OCA\Pipelinq\Service\WritesAsMessagingAccount
- * @uses   \OCA\Pipelinq\Service\PhoneNeedles
  */
+#[CoversClass(\OCA\Pipelinq\Service\WritesAsMessagingAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNeedles::class)]
 class WritesAsMessagingAccountTest extends TestCase {
 	private function host(ContainerInterface $container, ?object $objectService = null, ?LoggerInterface $logger = null): object {
 		return new class($container, $objectService, $logger) {

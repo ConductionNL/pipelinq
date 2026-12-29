@@ -29,13 +29,13 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The listing carries the party's indicators; an outbound moment to an
  * unblocked party is filed with its outcome, summary and given time.
- *
- * @covers \OCA\Pipelinq\Integration\ContactMomentLeafProvider
  */
+#[CoversClass(\OCA\Pipelinq\Integration\ContactMomentLeafProvider::class)]
 class ContactMomentLeafProviderEdgesTest extends TestCase {
 
 	/**

@@ -22,13 +22,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Consent;
 use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\Consent\ConsentWish;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A consent change as sent to the consent service and as stored locally.
- *
- * @covers \OCA\Pipelinq\Service\Consent\ConsentWish
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentSubject
  */
+#[CoversClass(\OCA\Pipelinq\Service\Consent\ConsentWish::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentSubject::class)]
 class ConsentWishTest extends TestCase {
 
 	/**

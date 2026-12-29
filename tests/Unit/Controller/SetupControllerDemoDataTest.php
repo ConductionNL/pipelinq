@@ -3,13 +3,15 @@
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SetupController;
-use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -21,10 +23,9 @@ use Psr\Log\NullLogger;
  * decision. So CI seeded 48 demo objects, the `demo-data` step stayed unmet,
  * and CnAppRoot reopened the wizard over every page — which is exactly what
  * the seed script's own assertion caught.
- *
- * @covers \OCA\Pipelinq\Controller\SetupController
- * @uses \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerDemoDataTest extends TestCase {
 	private array $written = [];
 	private array $config = [];

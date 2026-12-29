@@ -15,13 +15,13 @@ use OCA\Pipelinq\Controller\CrmCallerGate;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who a CRM call comes from, and the refusals for a caller who is not signed in or not privileged.
- *
- * @covers \OCA\Pipelinq\Controller\CrmCallerGate
  */
+#[CoversClass(\OCA\Pipelinq\Controller\CrmCallerGate::class)]
 class CrmCallerGateTest extends TestCase {
 
 	/**

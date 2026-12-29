@@ -22,10 +22,9 @@ namespace OCA\Pipelinq\Tests\Unit\Event;
 use OCA\Pipelinq\Event\ExpenseApprovedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Event\ExpenseApprovedEvent
- */
+#[CoversClass(\OCA\Pipelinq\Event\ExpenseApprovedEvent::class)]
 class ExpenseApprovedEventTest extends TestCase {
 
 	/**

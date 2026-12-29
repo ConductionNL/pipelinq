@@ -32,12 +32,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Expired invitations are marked expired, due ones sent or marked failed.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\SurveyInvitationDispatchJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SurveyInvitationDispatchJob::class)]
 class SurveyInvitationDispatchJobTest extends TestCase {
 
 	/**

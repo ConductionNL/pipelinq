@@ -36,14 +36,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The mail goes to the user's address in their language with the file
  * attached; a missing user, a missing address, a mailer error or a refused
  * recipient is a failure with its reason.
- *
- * @covers \OCA\Pipelinq\Service\Export\ReportMailDelivery
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ReportMailDelivery::class)]
 class ReportMailDeliveryTest extends TestCase {
 
 	/**

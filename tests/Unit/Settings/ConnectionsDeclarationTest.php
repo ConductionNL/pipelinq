@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConnectionReportService;
 use OCA\Pipelinq\Service\LogiusConnector;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Guards lib/Settings/connections.json against design D2 of connection-registry.
@@ -38,9 +39,8 @@ use PHPUnit\Framework\TestCase;
  * The rules below mirror integriq's `lib/Settings/connections.schema.json`
  * (integriq#1996) field for field, because that schema is not a dependency of
  * this repo and a validator library for one file is not worth the weight.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**

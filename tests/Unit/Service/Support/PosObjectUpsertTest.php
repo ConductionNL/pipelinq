@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Support\PosObjectUpsert;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An id is kept; an empty one is replaced by a fresh UUID before the save.
- *
- * @covers \OCA\Pipelinq\Service\Support\PosObjectUpsert
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\PosObjectUpsert::class)]
 class PosObjectUpsertTest extends TestCase {
 
 	/**

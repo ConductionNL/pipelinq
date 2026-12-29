@@ -25,14 +25,14 @@ use OCA\Pipelinq\Service\WebhookProcessorService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Pipelinq\Controller\BlastWebhookController
- * @uses \OCA\Pipelinq\Service\Marketing\PostmarkEventShape
- */
+#[CoversClass(\OCA\Pipelinq\Controller\BlastWebhookController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\PostmarkEventShape::class)]
 class BlastWebhookControllerCoverageTest extends TestCase {
 	private const SECRET = 'shh';
 

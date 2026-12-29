@@ -19,13 +19,14 @@ use OCA\Pipelinq\Service\AdapterAttempt;
 use OCA\Pipelinq\Service\LogiusPost;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Listener\FormsAnswer
- * @covers \OCA\Pipelinq\Service\LogiusPost
- * @covers \OCA\Pipelinq\Service\AdapterAttempt
  */
+#[CoversClass(\OCA\Pipelinq\Listener\FormsAnswer::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LogiusPost::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AdapterAttempt::class)]
 class ValueCarriersRc5Test extends TestCase {
 
 	/**

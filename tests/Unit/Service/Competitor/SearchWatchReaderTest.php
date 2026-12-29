@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A stand-in for hermiq's web search client.
@@ -63,10 +65,8 @@ class FakeWebSearchClient {
 	}//end search()
 }//end class
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\SearchWatchReader
- * @uses \OCA\Pipelinq\Service\Competitor\WatchOutcome
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\SearchWatchReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
 class SearchWatchReaderTest extends TestCase {
 
 	/**
