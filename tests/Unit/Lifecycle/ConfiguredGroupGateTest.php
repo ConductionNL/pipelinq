@@ -26,12 +26,12 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @covers \OCA\Pipelinq\Lifecycle\BillingHandoffAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\BillingHandoffAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
 class ConfiguredGroupGateTest extends TestCase {
 
 	/**

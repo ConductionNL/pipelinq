@@ -29,15 +29,16 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Who a journey step reaches, how a task step is written, and how a mailing
  * fails when its ledger blast or delivery cannot be stored.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\JourneyStepRunner
- * @uses   \OCA\Pipelinq\Service\Marketing\JourneyStep
- * @uses   \OCA\Pipelinq\Service\Marketing\JourneyMailing
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\JourneyStepRunner::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\JourneyStep::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\JourneyMailing::class)]
 class JourneyStepRunnerEdgesTest extends TestCase {
 
 	/**

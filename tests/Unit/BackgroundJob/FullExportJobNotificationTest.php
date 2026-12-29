@@ -26,13 +26,14 @@ use OCP\Notification\IManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the notification failure of FullExportJob.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\FullExportJob
- * @uses   \OCA\Pipelinq\Service\UserNotice
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\FullExportJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\UserNotice::class)]
 class FullExportJobNotificationTest extends TestCase {
 
 	/**

@@ -21,10 +21,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Competitor;
 use OCA\Pipelinq\Service\Competitor\QuietXmlParser;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\QuietXmlParser
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\QuietXmlParser::class)]
 class QuietXmlParserTest extends TestCase {
 
 	/**

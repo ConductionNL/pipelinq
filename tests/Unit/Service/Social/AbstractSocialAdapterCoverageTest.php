@@ -32,16 +32,17 @@ use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for AbstractSocialAdapter.
- *
- * @covers \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses \OCA\Pipelinq\Service\Social\SocialAdapterCall
- * @uses \OCA\Pipelinq\Service\Social\SocialGatewayResult
- * @uses \OCA\Pipelinq\Service\Social\SocialPublishOutcome
- * @uses \OCA\Pipelinq\Service\Social\SocialPublishRequest
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
 class AbstractSocialAdapterCoverageTest extends TestCase {
 
 	/**

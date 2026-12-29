@@ -30,15 +30,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins how the BSN is found on a case, that the real 11-proef gates the BRP
  * lookup, that an unconfigured BRP asks for more instead of verifying, and
  * that a BRP error fails closed with a log line.
- *
- * @covers \OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider
- * @uses   \OCA\Pipelinq\Service\BsnValidationService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
 class PipelinqBsnIdentityVerifyProviderTest extends TestCase {
 
 	/**

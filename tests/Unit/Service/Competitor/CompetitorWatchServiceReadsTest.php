@@ -28,12 +28,12 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Watches, competitors and a single watch, read through the configured schema slug.
- *
- * @covers \OCA\Pipelinq\Service\Competitor\CompetitorWatchService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\CompetitorWatchService::class)]
 class CompetitorWatchServiceReadsTest extends TestCase {
 
 	/**

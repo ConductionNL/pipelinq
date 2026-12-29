@@ -23,10 +23,9 @@ use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\WatchEventStore
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\WatchEventStore::class)]
 class WatchEventStoreTest extends TestCase {
 
 	/**
@@ -230,6 +229,57 @@ class WatchEventStoreTest extends TestCase {
 
 		$this->assertSame(['created' => false, 'event' => null], $result);
 	}//end testAReSightingUpdatesUnderTheExistingId()
+
+	/**
+	 * Running the same watch twice over unchanged items leaves the number of events for it the same.
+	 *
+	 * @return void
+	 */
+	public function testASecondRunOverTheSameItemsWritesNothingNew(): void {
+		$events = [];
+		$this->store->method('findAll')->willReturnCallback(
+			static function (string $slug, array $filters = []) use (&$events): array {
+				return array_values(
+					array_filter(
+						$events,
+						static fn (array $event): bool => $event['watchId'] === $filters['watchId'] && $event['url'] === $filters['url']
+					)
+				);
+			}
+		);
+		$this->store->method('save')->willReturnCallback(
+			static function (string $slug, array $payload, ?string $id = null) use (&$events): array {
+				$saved = ['id' => ($id ?? 'e'.(count($events) + 1))] + $payload;
+				if ($id === null) {
+					$events[] = $saved;
+					return $saved;
+				}
+
+				foreach ($events as $index => $event) {
+					if ($event['id'] === $id) {
+						$events[$index] = $saved;
+					}
+				}
+
+				return $saved;
+			}
+		);
+		$items = [
+			['url' => 'https://a.example/1', 'title' => 'One', 'stamp' => 's1'],
+			['url' => 'https://a.example/2', 'title' => 'Two', 'stamp' => 's2'],
+		];
+		$watch = ['id' => 'w1', 'kind' => 'rss'];
+
+		$first = array_map(fn (array $item): bool => $this->events()->upsert(watch: $watch, item: $item)['created'], $items);
+		$afterFirst = count($events);
+		$second = array_map(fn (array $item): bool => $this->events()->upsert(watch: $watch, item: $item)['created'], $items);
+
+		$this->assertSame([true, true], $first);
+		$this->assertSame(2, $afterFirst);
+		$this->assertSame([false, false], $second);
+		$this->assertCount(expectedCount: $afterFirst, haystack: $events);
+		$this->assertSame(['e1', 'e2'], array_column($events, 'id'));
+	}//end testASecondRunOverTheSameItemsWritesNothingNew()
 
 	/**
 	 * Without a watch id nothing is looked up or written.
