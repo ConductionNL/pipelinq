@@ -181,7 +181,6 @@ class SettingsService implements SettingsServiceInterface {
 		'programmeTask_schema',
 		'programmeTeamMember_schema',
 		'programmeWorkItem_schema',
-		'programmeCycle_schema',
 		'programmeEstimate_schema',
 		'estimationScale_schema',
 		// Where a programme's progress figure comes from by default, with a

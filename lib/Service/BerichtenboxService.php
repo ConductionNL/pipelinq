@@ -460,13 +460,10 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	): void {
 		// Fail closed when the tenant's PKI-overheid material is missing.
 		//
-		// An empty key does NOT stop the dispatch on its own: LogiusConnector::
-		// signRequest() falls back to `base64(sha256(body))` — a keyless digest
-		// anyone can recompute — and sends it as the `X-Signature` header. The
-		// message still goes out, carrying a plaintext BSN, with request
-		// signing silently deactivated. The empty default is the permissive
-		// value here, so refuse the dispatch and let the normal retry/fail path
-		// record it instead of shipping an unsigned citizen message.
+		// LogiusConnector::signRequest() also refuses without a key, but that
+		// would surface as a transport-style exception. Checking here first
+		// routes the message to the normal retry/fail path with a clear reason
+		// and never builds a request carrying the plaintext BSN.
 		$ids  = ['messageId' => $messageId, 'bodyHash' => $bodyHash];
 		$cert = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pki_cert', '');
 		$key = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pki_key', '');
@@ -496,8 +493,8 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 */
 	private function refuseUnsigned(array $message, array $ids): void {
 		$this->logger->error(
-			'Pipelinq Berichtenbox: refusing to dispatch — tenant PKI-overheid cert/key is not configured, '
-			. 'so the Logius request would be sent with an unsigned placeholder signature',
+			'Pipelinq Berichtenbox: refusing to dispatch, the tenant PKI-overheid cert/key is not configured, '
+			. 'so the Logius request cannot be signed',
 			['messageId' => $ids['messageId']]
 		);
 		$this->markFailedOrRetry(

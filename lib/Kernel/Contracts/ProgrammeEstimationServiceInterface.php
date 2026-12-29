@@ -41,8 +41,8 @@ interface ProgrammeEstimationServiceInterface {
 	 * A closed cycle's chart reads its LAST snapshot; the live figures sit
 	 * beside it rather than replacing it, so both questions can be asked.
 	 *
-	 * @param array<string, mixed> $cycle The cycle.
-	 * @param array<int, array<string, mixed>> $tasks The tasks in it, now.
+	 * @param array<string, mixed> $cycle The cycle: a planninq iteration.
+	 * @param array<int, array<string, mixed>> $tasks The programme tasks in it, now.
 	 *
 	 * @return array{chart: array<string, mixed>, live: array<string, int>, source: string}
 	 *   The figures.
@@ -50,16 +50,4 @@ interface ProgrammeEstimationServiceInterface {
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-cycle-shall-snapshot-its-progress-when-it-closes-req-prj-006
 	 */
 	public function chartFor(array $cycle, array $tasks): array;
-
-	/**
-	 * Close a cycle, writing its snapshot.
-	 *
-	 * @param array<string, mixed> $cycle The cycle.
-	 * @param array<int, array<string, mixed>> $tasks The tasks in it.
-	 *
-	 * @return array<string, mixed> `status` plus either `cycle` or `error`.
-	 *
-	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-cycle-shall-snapshot-its-progress-when-it-closes-req-prj-006
-	 */
-	public function closeCycle(array $cycle, array $tasks): array;
 }//end interface

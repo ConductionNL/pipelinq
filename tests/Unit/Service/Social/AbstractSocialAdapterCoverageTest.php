@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Social\SocialPublishOutcome;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Coverage tests for AbstractSocialAdapter.
@@ -156,9 +157,8 @@ class AbstractSocialAdapterCoverageTest extends TestCase {
 	 * @param string $url The expected address.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider urlProvider
 	 */
+	#[DataProvider('urlProvider')]
 	public function testPublishReadsAddress(array $body, string $url): void {
 		$outcome = self::adapter($this->gateway($body))->publish(new SocialPublishRequest(network: 'plain', body: 'hi'));
 
