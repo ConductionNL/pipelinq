@@ -139,8 +139,7 @@ class PortalControllerLinkGoldenTest extends TestCase {
 			$container,
 			$this->createConfiguredMock(IAppManager::class, ['getInstalledApps' => ['openregister']]),
 			$this->createMock(IURLGenerator::class),
-			$time,
-			$random,
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $time, $random),
 			$logger
 		,
 			new RegisterResolverService($appConfig));

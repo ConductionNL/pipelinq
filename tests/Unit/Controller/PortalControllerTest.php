@@ -198,8 +198,7 @@ class PortalControllerTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$timeFactory,
-			$secureRandom,
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $timeFactory, $secureRandom),
 			$logger
 		,
 			new RegisterResolverService($appConfig));
