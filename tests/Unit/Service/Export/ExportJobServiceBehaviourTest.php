@@ -34,7 +34,6 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -161,7 +160,6 @@ class ExportJobServiceBehaviourTest extends TestCase {
 			$this->destinations,
 			$this->data,
 			$this->cron,
-			$this->createMock(LoggerInterface::class),
 			$this->summary,
 		);
 	}//end service()
