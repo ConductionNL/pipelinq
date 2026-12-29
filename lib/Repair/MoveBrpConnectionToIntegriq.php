@@ -99,6 +99,7 @@ class MoveBrpConnectionToIntegriq implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move the BRP connection settings to integriq (brp-monitor-moves-to-integriq)';
 	}//end getName()
@@ -112,6 +113,7 @@ class MoveBrpConnectionToIntegriq implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$values = $this->readKeys();
 		if ($this->shouldHandOver(values: $values, output: $output) === false) {

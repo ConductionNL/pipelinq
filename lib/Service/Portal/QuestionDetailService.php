@@ -91,6 +91,7 @@ class QuestionDetailService implements QuestionDetailServiceInterface {
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
+	#[\Override]
 	public function timeline(string $ticketId): array {
 		$ticket = $this->question(ticketId: $ticketId);
 		if ($ticket === null) {
@@ -172,6 +173,7 @@ class QuestionDetailService implements QuestionDetailServiceInterface {
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-converted-question-links-to-the-woo-request-req-qdp-002
 	 */
+	#[\Override]
 	public function dossierItems(string $ticketId): array {
 		$ticket = $this->question(ticketId: $ticketId);
 		if ($ticket === null) {

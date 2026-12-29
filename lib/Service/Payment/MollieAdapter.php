@@ -56,6 +56,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'mollie';
 	}//end getName()
@@ -65,6 +66,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	protected function label(): string {
 		return 'Mollie';
 	}//end label()
@@ -74,6 +76,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return array<string, string> The bearer authorisation header.
 	 */
+	#[\Override]
 	protected function authHeaders(): array {
 		return ['Authorization' => 'Bearer ' . $this->credential(key: 'apiKey')];
 	}//end authHeaders()
@@ -85,6 +88,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return string The message, pointing at the API key.
 	 */
+	#[\Override]
 	protected function connectionHttpError(int $status): string {
 		return 'Mollie gaf HTTP ' . $status . ' terug — controleer de API key';
 	}//end connectionHttpError()
@@ -100,6 +104,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-003
 	 */
+	#[\Override]
 	public function initiate(array $transactionData, float $amount, string $paymentMethod): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		if ($apiKey === '') {
@@ -169,6 +174,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-004
 	 */
+	#[\Override]
 	public function capture(string $sessionId): array {
 		// Mollie payments auto-settle on customer completion; capture is a
 		// status read so the caller can mirror the latest state.
@@ -192,6 +198,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-005
 	 */
+	#[\Override]
 	public function refund(string $sessionId, string $reason): array {
 		$apiKey = $this->credential(key: 'apiKey');
 		if ($apiKey === '' || $sessionId === '') {
@@ -214,6 +221,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
+	#[\Override]
 	public function validateWebhook(string $rawPayload, string $signature): bool {
 		$secret = $this->webhookSecret(rawPayload: $rawPayload, signature: $signature);
 		if ($secret === '') {
@@ -233,6 +241,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
+	#[\Override]
 	public function parseWebhook(array $payload): array {
 		$sessionId = (string)($payload['id'] ?? ($payload['paymentId'] ?? ''));
 		$status = (string)($payload['status'] ?? '');
@@ -253,6 +262,7 @@ class MollieAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
+	#[\Override]
 	public function testConnection(): array {
 		if ($this->credential(key: 'apiKey') === '') {
 			return $this->notConfigured(message: 'API key niet ingesteld');

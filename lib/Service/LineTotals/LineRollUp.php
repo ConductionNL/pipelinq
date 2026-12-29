@@ -95,6 +95,7 @@ class LineRollUp implements LineRollUpInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-line-totals-roll-up/tasks.md#task-1
 	 */
+	#[\Override]
 	public function apply(ObjectEntityInterface $line): void {
 		$parent = $this->parentOf(line: $line);
 		if ($parent === null) {

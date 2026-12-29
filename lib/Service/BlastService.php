@@ -95,11 +95,6 @@ class BlastService implements BlastServiceInterface {
 	 */
 	private const DEFAULT_BLAST_SCHEMA_SLUG = 'blast';
 
-	/**
-	 * Default BlastDelivery schema slug used when no
-	 * `blastDelivery_schema` app config value is set.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Default CampaignTemplate schema slug used when no
@@ -173,6 +168,7 @@ class BlastService implements BlastServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   $isDraft selects the documented
 	 *  dry-run preview mode; it is the method's defined contract, not a toggle to split.
 	 */
+	#[\Override]
 	public function sendBlast(string $blastId, bool $isDraft = false): array {
 		$blast = $this->loadBlast(blastId: $blastId);
 		$refusal = $this->sendRefusal(blast: $blast);
@@ -374,6 +370,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-blast/spec.md#requirement-send-via-openconnector-with-per-tenant-provider
 	 */
+	#[\Override]
 	public function dispatchBlastDeliveries(string $blastId, int $maxPerSecond = 100): int {
 		$blast = $this->loadBlast(blastId: $blastId);
 		if ($blast === null) {
@@ -530,7 +527,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return float
 	 */
 	private function remainingBatchBudget(array $batch, int $rateLimit, float $start): float {
-		$expectedDuration = (count($batch) / max($rateLimit, 1));
+		$expectedDuration = ((float)count($batch) / (float)max($rateLimit, 1));
 		$elapsed = (microtime(true) - $start);
 		return ($expectedDuration - $elapsed);
 	}//end remainingBatchBudget()
@@ -558,30 +555,10 @@ class BlastService implements BlastServiceInterface {
 			return '';
 		}
 
-		$suffix = (string)($variantData['suffix'] ?? ' (Variant B)');
-		$baseName = (string)($parent['name'] ?? 'Blast');
-		$override = (string)($variantData['name'] ?? '');
-		$childName = ($baseName . $suffix);
-		if ($override !== '') {
-			$childName = $override;
-		}
-
-		$childPayload = [
-			'name' => $childName,
-			'segmentId' => (string)($parent['segmentId'] ?? ''),
-			'templateId' => (string)($variantData['templateId'] ?? ($parent['templateId'] ?? '')),
-			'channel' => (string)($parent['channel'] ?? 'email'),
-			'status' => 'draft',
-			'abVariantOf' => (string)($parent['@self']['uuid'] ?? $parent['uuid'] ?? $parentBlastId),
-			'connectorSourceId' => (string)($parent['connectorSourceId'] ?? ''),
-			'transportId' => (string)($parent['transportId'] ?? ''),
-			'totals' => $this->emptyTotals(),
-			'createdBy' => (string)($parent['createdBy'] ?? ''),
-			'createdAt' => $this->nowIso(),
-		];
+		$parent['uuid'] ??= $parentBlastId;
 
 		$created = $this->saveObject(
-			payload: $childPayload,
+			payload: $this->abVariantPayload(parent: $parent, variantData: $variantData),
 			schemaSlug: $this->getBlastSchemaSlug(),
 		);
 		if ($created === null) {
@@ -590,6 +567,47 @@ class BlastService implements BlastServiceInterface {
 
 		return $this->extractId(payload: $created);
 	}//end createAbVariant()
+
+	/**
+	 * The draft child blast of an A/B variant: the parent's audience and routing, its own name and template.
+	 *
+	 * @param array<string, mixed> $parent      The parent blast, with `uuid` set.
+	 * @param array<string, mixed> $variantData The variant overrides (name, suffix, templateId).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function abVariantPayload(array $parent, array $variantData): array {
+		return [
+			'name' => $this->abVariantName(parent: $parent, variantData: $variantData),
+			'segmentId' => (string)($parent['segmentId'] ?? ''),
+			'templateId' => (string)($variantData['templateId'] ?? ($parent['templateId'] ?? '')),
+			'channel' => (string)($parent['channel'] ?? 'email'),
+			'status' => 'draft',
+			'abVariantOf' => (string)($parent['@self']['uuid'] ?? $parent['uuid']),
+			'connectorSourceId' => (string)($parent['connectorSourceId'] ?? ''),
+			'transportId' => (string)($parent['transportId'] ?? ''),
+			'totals' => $this->emptyTotals(),
+			'createdBy' => (string)($parent['createdBy'] ?? ''),
+			'createdAt' => $this->nowIso(),
+		];
+	}//end abVariantPayload()
+
+	/**
+	 * The variant's name: the override when given, else the parent's name plus the suffix.
+	 *
+	 * @param array<string, mixed> $parent      The parent blast.
+	 * @param array<string, mixed> $variantData The variant overrides.
+	 *
+	 * @return string
+	 */
+	private function abVariantName(array $parent, array $variantData): string {
+		$override = (string)($variantData['name'] ?? '');
+		if ($override !== '') {
+			return $override;
+		}
+
+		return ((string)($parent['name'] ?? 'Blast') . (string)($variantData['suffix'] ?? ' (Variant B)'));
+	}//end abVariantName()
 
 	/**
 	 * Recount BlastDeliveries by status and overwrite the Blast `totals` map.
@@ -605,6 +623,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
+	#[\Override]
 	public function updateBlastTotals(string $blastId): void {
 		$blast = $this->loadBlast(blastId: $blastId);
 		if ($blast === null) {
@@ -720,6 +739,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
+	#[\Override]
 	public function listBlasts(?string $status, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
 		$filters = [];
@@ -753,6 +773,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
+	#[\Override]
 	public function getBlastById(string $blastId): ?array {
 		if ($blastId === '') {
 			return null;
@@ -778,27 +799,14 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
+	#[\Override]
 	public function createDraftBlast(array $payload, string $createdByUid): array {
 		$error = $this->validateDraftBlastPayload(payload: $payload);
 		if ($error !== null) {
 			return ['error' => $error];
 		}
 
-		$now = $this->nowIso();
-		$object = [
-			'name' => (string)$payload['name'],
-			'segmentId' => (string)($payload['segmentId'] ?? ''),
-			'listId' => (string)($payload['listId'] ?? ''),
-			'templateId' => (string)$payload['templateId'],
-			'channel' => (string)$payload['channel'],
-			'connectorSourceId' => (string)($payload['connectorSourceId'] ?? ''),
-			'transportId' => (string)($payload['transportId'] ?? ''),
-			'status' => 'draft',
-			'totals' => $this->emptyTotals(),
-			'createdBy' => $createdByUid,
-			'createdAt' => $now,
-			'updatedAt' => $now,
-		];
+		$object = $this->draftBlastObject(payload: $payload, createdByUid: $createdByUid);
 		if (isset($payload['scheduledFor']) === true && is_string($payload['scheduledFor']) === true) {
 			$object['scheduledFor'] = $payload['scheduledFor'];
 		}
@@ -810,6 +818,46 @@ class BlastService implements BlastServiceInterface {
 
 		return ['blast' => $saved];
 	}//end createDraftBlast()
+
+	/**
+	 * A new draft blast from a validated payload.
+	 *
+	 * @param array<string, mixed> $payload      The validated payload.
+	 * @param string               $createdByUid The creating user.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function draftBlastObject(array $payload, string $createdByUid): array {
+		$now = $this->nowIso();
+
+		return [
+			'name' => (string)$payload['name'],
+			...$this->draftBlastRouting(payload: $payload),
+			'status' => 'draft',
+			'totals' => $this->emptyTotals(),
+			'createdBy' => $createdByUid,
+			'createdAt' => $now,
+			'updatedAt' => $now,
+		];
+	}//end draftBlastObject()
+
+	/**
+	 * Audience, template and transport of a new draft blast.
+	 *
+	 * @param array<string, mixed> $payload The validated payload.
+	 *
+	 * @return array<string, string>
+	 */
+	private function draftBlastRouting(array $payload): array {
+		return [
+			'segmentId' => (string)($payload['segmentId'] ?? ''),
+			'listId' => (string)($payload['listId'] ?? ''),
+			'templateId' => (string)$payload['templateId'],
+			'channel' => (string)$payload['channel'],
+			'connectorSourceId' => (string)($payload['connectorSourceId'] ?? ''),
+			'transportId' => (string)($payload['transportId'] ?? ''),
+		];
+	}//end draftBlastRouting()
 
 	/**
 	 * Validate the inbound payload for createDraftBlast.
@@ -925,6 +973,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
+	#[\Override]
 	public function patchBlastName(string $blastId, string $name): ?array {
 		if (trim($name) === '') {
 			return null;
@@ -960,6 +1009,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
+	#[\Override]
 	public function cancelBlast(string $blastId): array {
 		$blast = $this->loadBlast(blastId: $blastId);
 		if ($blast === null) {
@@ -1005,6 +1055,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ListPage::clamped() is the value object's named constructor.
 	 */
+	#[\Override]
 	public function listDeliveriesForBlast(string $blastId, int $page, int $limit): array {
 		$window = ListPage::clamped(page: $page, limit: $limit);
 		if ($blastId === '') {
@@ -1211,6 +1262,7 @@ class BlastService implements BlastServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-002
 	 */
+	#[\Override]
 	public function audienceRecipients(string $segmentId, string $listId, string $channel): array {
 		if ($segmentId === '' && $listId === '') {
 			return [];
@@ -1650,7 +1702,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return void
 	 */
 	protected function throttle(float $seconds): void {
-		$micro = (int)round(($seconds * 1_000_000));
+		$micro = (int)round(($seconds * 1_000_000.0));
 		if ($micro > 0) {
 			usleep($micro);
 		}

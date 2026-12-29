@@ -58,6 +58,7 @@ class UplImportCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:upl:import')
 			->setDescription('Import the national list of government products (UPL) that a service\'s UPL reference is picked from.')
@@ -75,6 +76,7 @@ class UplImportCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$csv = $this->csv(file: (string)($input->getOption('file') ?? ''), url: (string)($input->getOption('url') ?? ''), output: $output);

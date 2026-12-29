@@ -92,6 +92,7 @@ class GiftCardService implements GiftCardServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-006-01
 	 */
+	#[\Override]
 	public function issueGiftCard(
 		?string $programmeId,
 		float $initialBalance,
@@ -105,17 +106,8 @@ class GiftCardService implements GiftCardServiceInterface {
 
 		$serial = $this->generateUniqueSerial();
 		$pin = $this->generatePin();
-		$card = $this->newCard(
-			terms: [
-				'programmeId' => $programmeId,
-				'serial' => $serial,
-				'initialBalance' => $initialBalance,
-				'expiryDays' => $expiryDays,
-				'channel' => $channel,
-				'issuedIn' => $issuedIn,
-			],
-			pin: $pin
-		);
+		$terms = compact('programmeId', 'initialBalance', 'expiryDays', 'channel', 'issuedIn');
+		$card = $this->newCard(terms: $terms + ['serial' => $serial], pin: $pin);
 
 		$saved = $this->persistCard(payload: $card, uuid: null);
 		$this->logIssue(saved: $saved, initialBalance: $initialBalance);
@@ -183,6 +175,7 @@ class GiftCardService implements GiftCardServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-006-03
 	 */
+	#[\Override]
 	public function activateGiftCard(string $giftCardId, ?string $posTransactionId = null): ?array {
 		$card = $this->getCard(giftCardId: $giftCardId);
 		if ($card === null) {
@@ -267,6 +260,7 @@ class GiftCardService implements GiftCardServiceInterface {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-007-01
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-007-02
 	 */
+	#[\Override]
 	public function redeemGiftCard(
 		string $giftCardId,
 		string $pin,
@@ -472,6 +466,7 @@ class GiftCardService implements GiftCardServiceInterface {
 	 *
 	 * @spec exclude mechanical phpmd cleanup — no behaviour change
 	 */
+	#[\Override]
 	public function validateBySerial(string $serial, string $pin): array {
 		$card = $this->findBySerial(serial: $serial);
 		if ($card === null) {
@@ -628,19 +623,9 @@ class GiftCardService implements GiftCardServiceInterface {
 			return;
 		}
 
-		$payload = [
-			'giftCardId' => $entry['giftCardId'],
-			'type' => $entry['type'],
-			'amount' => $entry['amount'],
-			'balanceAfter' => $entry['balanceAfter'],
-			'timestamp' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c'),
-			'posTransactionId' => $entry['posTransactionId'],
-			'processedBy' => 'gift-card-service',
-		];
-
 		try {
 			$this->getObjectService()->saveObject(
-				object: $payload,
+				object: $this->ledgerPayload(entry: $entry),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
 		} catch (\Throwable $e) {
@@ -650,6 +635,25 @@ class GiftCardService implements GiftCardServiceInterface {
 			);
 		}
 	}//end logTransaction()
+
+	/**
+	 * The stored form of a ledger entry, stamped with the time and the service.
+	 *
+	 * @param array{giftCardId: string, type: string, amount: float, balanceAfter: float, posTransactionId: ?string} $entry The ledger entry.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function ledgerPayload(array $entry): array {
+		return [
+			'giftCardId' => $entry['giftCardId'],
+			'type' => $entry['type'],
+			'amount' => $entry['amount'],
+			'balanceAfter' => $entry['balanceAfter'],
+			'timestamp' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c'),
+			'posTransactionId' => $entry['posTransactionId'],
+			'processedBy' => 'gift-card-service',
+		];
+	}//end ledgerPayload()
 
 	/**
 	 * Generate a globally-unique serial (GC-XXXXXXXX). Retries on collision.

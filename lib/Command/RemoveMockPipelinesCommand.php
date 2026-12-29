@@ -53,6 +53,7 @@ class RemoveMockPipelinesCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:pipelines:remove-mocks')
 			->setDescription('Remove the shipped, demo and mock pipelines no lead or ticket is on; list the ones kept.')
@@ -67,6 +68,7 @@ class RemoveMockPipelinesCommand extends Command {
 	 *
 	 * @return int SUCCESS, or FAILURE when a removal was refused or the run failed.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = ($input->getOption('dry-run') === true);
 

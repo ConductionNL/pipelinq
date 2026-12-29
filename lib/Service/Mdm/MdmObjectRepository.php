@@ -169,6 +169,7 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 	 * @return array<int, array<string, mixed>> The matching objects.
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-001--golden-record-per-master-entity
 	 */
+	#[\Override]
 	public function findAll(string $schemaSlug, array $filters = []): array {
 		$baseFilters = [
 			'register' => $this->register(),
@@ -194,6 +195,7 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 	 * @return array<string, mixed> The saved object as array.
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-001--golden-record-per-master-entity
 	 */
+	#[\Override]
 	public function save(string $schemaSlug, array $object, ?string $uuid = null): array {
 		unset($object['@self']);
 
@@ -240,6 +242,7 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md
 	 */
+	#[\Override]
 	public function findMasterEntity(string $masterId): ?array {
 		return $this->find(schemaSlug: self::SCHEMA_MASTER_ENTITY, id: $masterId);
 	}//end findMasterEntity()
@@ -303,6 +306,7 @@ class MdmObjectRepository implements MdmObjectRepositoryInterface {
 	 * @return string The timestamp.
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-001--golden-record-per-master-entity
 	 */
+	#[\Override]
 	public function now(): string {
 		return (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z');
 	}//end now()

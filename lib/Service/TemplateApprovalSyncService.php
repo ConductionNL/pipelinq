@@ -104,6 +104,7 @@ class TemplateApprovalSyncService implements TemplateApprovalSyncServiceInterfac
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[\Override]
 	public function syncAll(): array {
 		$providers = array_merge(
 			$this->providerRepo->listActive(kind: 'whatsapp-cloud-api'),
@@ -339,20 +340,30 @@ class TemplateApprovalSyncService implements TemplateApprovalSyncServiceInterfac
 			return [];
 		}
 
+		return $this->indexByExternalId(rows: $rows);
+	}//end buildLocalIndex()
+
+	/**
+	 * Key template rows by externalId:language; rows without an externalId are left out.
+	 *
+	 * @param iterable<mixed> $rows The stored template rows.
+	 *
+	 * @return array<string, array<string, mixed>> Index.
+	 */
+	private function indexByExternalId(iterable $rows): array {
 		$index = [];
 		foreach ($rows as $row) {
-			$arr = $this->toArray(value: $row);
+			$arr        = $this->toArray(value: $row);
 			$externalId = (string)($arr['externalId'] ?? '');
-			$language = (string)($arr['language'] ?? 'nl');
 			if ($externalId === '') {
 				continue;
 			}
 
-			$index[$externalId . ':' . $language] = $arr;
+			$index[$externalId . ':' . (string)($arr['language'] ?? 'nl')] = $arr;
 		}
 
 		return $index;
-	}//end buildLocalIndex()
+	}//end indexByExternalId()
 
 	/**
 	 * Fire an admin notification on a status transition.
@@ -364,12 +375,7 @@ class TemplateApprovalSyncService implements TemplateApprovalSyncServiceInterfac
 	 *
 	 * @return void
 	 */
-	private function notifyStatusChange(
-		string $providerId,
-		string $externalId,
-		string $oldStatus,
-		string $newStatus,
-	): void {
+	private function notifyStatusChange(string $providerId, string $externalId, string $oldStatus, string $newStatus): void {
 		try {
 			$this->notificationService->sendNotification(
 				userId: 'admin',
