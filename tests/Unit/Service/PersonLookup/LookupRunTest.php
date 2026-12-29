@@ -32,12 +32,18 @@ use OCA\Pipelinq\Service\PersonLookup\LookupLinks;
 use OCA\Pipelinq\Service\PersonLookup\LookupQuery;
 use OCA\Pipelinq\Service\PersonLookup\LookupRun;
 use OCA\Pipelinq\Service\PersonLookup\PersonFetch;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Pipelinq\Service\PersonLookup\LookupRun
  * @covers \OCA\Pipelinq\Service\PersonLookup\PersonFetch
  */
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupLinks::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupQuery::class)]
 class LookupRunTest extends TestCase {
 
 	private const BSN = '111222333';

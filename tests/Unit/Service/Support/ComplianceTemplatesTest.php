@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ComplianceTemplates;
 use OCA\Pipelinq\Service\Support\PageCount;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\Support\ComplianceTemplates
  * @uses \OCA\Pipelinq\Service\Marketing\MailBlockRenderer
  */
+#[UsesClass(\OCA\Pipelinq\Service\Support\PageCount::class)]
 class ComplianceTemplatesTest extends TestCase {
 
 	private const TOKEN = '{{unsubscribe_link}}';

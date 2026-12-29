@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
 use OCA\Pipelinq\Service\Consent\ConsentWithdrawal;
 use OCA\Pipelinq\Service\Support\ComplianceWithdrawal;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -30,6 +31,8 @@ use ReflectionMethod;
  *
  * @covers \OCA\Pipelinq\Service\Support\ComplianceWithdrawal
  */
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentRecordKey::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentWithdrawal::class)]
 class ComplianceWithdrawalRulesTest extends TestCase {
 
 	/**

@@ -19,6 +19,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -28,6 +29,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Controller\QuoteLeadLinesController
  * @uses   \OCA\Pipelinq\Service\Quote\QuoteLeadLines
  */
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteRefusedException::class)]
 class QuoteLeadLinesControllerTest extends TestCase {
 	private IUserSession&MockObject $session;
 
