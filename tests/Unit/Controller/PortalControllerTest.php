@@ -35,7 +35,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -186,9 +185,6 @@ class PortalControllerTest extends TestCase {
 		$timeFactory = $this->createMock(ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn($time);
 
-		$secureRandom = $this->createMock(ISecureRandom::class);
-		$secureRandom->method('generate')->willReturn(str_repeat('A', 64));
-
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$controller = new PortalController($request,
@@ -199,7 +195,6 @@ class PortalControllerTest extends TestCase {
 			$appManager,
 			$urlGenerator,
 			$timeFactory,
-			$secureRandom,
 			$logger
 		,
 			new RegisterResolverService($appConfig));

@@ -50,7 +50,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -118,7 +117,6 @@ class PortalController extends Controller {
 	 * @param IAppManager $appManager The app manager (OR-availability guard).
 	 * @param IURLGenerator $urlGenerator The URL generator (signed deep-links).
 	 * @param ITimeFactory $time The time factory (signed-link expiry).
-	 * @param ISecureRandom $secureRandom The CSPRNG (signing-key minting).
 	 * @param LoggerInterface $logger The logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
@@ -131,7 +129,6 @@ class PortalController extends Controller {
 		private IAppManager $appManager,
 		private IURLGenerator $urlGenerator,
 		private ITimeFactory $time,
-		private ISecureRandom $secureRandom,
 		private LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
@@ -989,7 +986,7 @@ class PortalController extends Controller {
 	private function signingKey(): string {
 		$key = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SIGNING_KEY_CONFIG, '');
 		if ($key === '') {
-			$key = $this->secureRandom->generate(64, ISecureRandom::CHAR_ALPHANUMERIC);
+			$key = bin2hex(random_bytes(32));
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::SIGNING_KEY_CONFIG, $key, false, true);
 		}
 
