@@ -52,7 +52,7 @@ class ActivityService {
 	 */
 	private const CREATED_SUBJECTS = [
 		'lead' => 'lead_created',
-		'request' => 'request_created',
+		'ticket' => 'ticket_created',
 	];
 
 	/**
@@ -103,7 +103,7 @@ class ActivityService {
 	}//end publishCreated()
 
 	/**
-	 * Publish an assignment event for a lead or request.
+	 * Publish an assignment event for a lead or ticket.
 	 *
 	 * @param string $entityType The entity type.
 	 * @param string $title The entity title.
@@ -121,8 +121,8 @@ class ActivityService {
 		string $objectId,
 	): void {
 		$type = 'lead_assigned';
-		if ($entityType === 'request') {
-			$type = 'request_assigned';
+		if ($entityType === 'ticket') {
+			$type = 'ticket_assigned';
 		}
 
 		$parameters = ['title' => $title, 'entityType' => $entityType, 'assignee' => $newAssignee];
@@ -154,7 +154,7 @@ class ActivityService {
 	}//end publishStageChanged()
 
 	/**
-	 * Publish a status change event for a request.
+	 * Publish a status change event for a ticket.
 	 *
 	 * @param string $title The entity title.
 	 * @param string $newStatus The new status name.
@@ -172,8 +172,8 @@ class ActivityService {
 		?string $affectedUser = null,
 	): void {
 		$parameters = ['title' => $title, 'status' => $newStatus];
-		$subject = new ActivitySubject(subject: 'request_status_changed', type: 'pipelinq_stage_status', parameters: $parameters);
-		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'request', objectId: $objectId, affectedUser: $affectedUser));
+		$subject = new ActivitySubject(subject: 'ticket_status_changed', type: 'pipelinq_stage_status', parameters: $parameters);
+		$this->publish(subject: $subject, object: new ActivityObject(objectType: 'ticket', objectId: $objectId, affectedUser: $affectedUser));
 	}//end publishStatusChanged()
 
 	/**

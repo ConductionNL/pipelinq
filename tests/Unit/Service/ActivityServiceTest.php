@@ -119,17 +119,17 @@ class ActivityServiceTest extends TestCase {
 	}//end testPublishCreatedForLead()
 
 	/**
-	 * Test publishCreated for request publishes request_created event.
+	 * A new ticket publishes ticket_created.
 	 *
 	 * @return void
 	 */
-	public function testPublishCreatedForRequest(): void {
+	public function testPublishCreatedForTicket(): void {
 		$event = $this->setupEventExpectation();
 		$event->expects($this->once())->method('setSubject')
-			->with('request_created', $this->anything());
+			->with('ticket_created', $this->anything());
 
-		$this->service->publishCreated('request', 'Test Request', '456');
-	}//end testPublishCreatedForRequest()
+		$this->service->publishCreated('ticket', 'Test Ticket', '456');
+	}//end testPublishCreatedForTicket()
 
 	/**
 	 * Test publishAssigned publishes lead_assigned for lead entity type.
@@ -167,7 +167,7 @@ class ActivityServiceTest extends TestCase {
 	}//end testPublishStageChanged()
 
 	/**
-	 * Test publishStatusChanged publishes request_status_changed.
+	 * A status change publishes ticket_status_changed about the ticket.
 	 *
 	 * @return void
 	 */
@@ -175,7 +175,7 @@ class ActivityServiceTest extends TestCase {
 		$event = $this->setupEventExpectation();
 		$event->expects($this->once())->method('setSubject')
 			->with(
-				'request_status_changed',
+				'ticket_status_changed',
 				$this->callback(
 					callback: function ($params) {
 						return $params['status'] === 'completed';
@@ -183,7 +183,9 @@ class ActivityServiceTest extends TestCase {
 				)
 			);
 
-		$this->service->publishStatusChanged('Request', 'completed', '456');
+		$event->expects($this->once())->method('setObject')->with('ticket', 456)->willReturnSelf();
+
+		$this->service->publishStatusChanged('Ticket', 'completed', '456');
 	}//end testPublishStatusChanged()
 
 	/**
@@ -256,19 +258,19 @@ class ActivityServiceTest extends TestCase {
 		$this->service->publishCreated('contact', 'Jan Jansen', '789');
 	}//end testPublishCreatedForContactPublishesNothing()
 	/**
-	 * Assigning a request publishes request_assigned, addressed to the new assignee.
+	 * Assigning a ticket publishes ticket_assigned, addressed to the new assignee.
 	 *
 	 * @return void
 	 */
-	public function testPublishAssignedForRequest(): void {
+	public function testPublishAssignedForTicket(): void {
 		$event = $this->setupEventExpectation();
 		$event->expects($this->once())->method('setSubject')
-			->with('request_assigned', ['title' => 'Vraag', 'entityType' => 'request', 'assignee' => 'user3']);
+			->with('ticket_assigned', ['title' => 'Vraag', 'entityType' => 'ticket', 'assignee' => 'user3']);
 		$event->expects($this->once())->method('setAffectedUser')->with('user3');
 		$this->activityManager->expects($this->once())->method('publish');
 
-		$this->service->publishAssigned('request', 'Vraag', 'user3', '790');
-	}//end testPublishAssignedForRequest()
+		$this->service->publishAssigned('ticket', 'Vraag', 'user3', '790');
+	}//end testPublishAssignedForTicket()
 
 	/**
 	 * A won deal publishes lead_won with its title and value.
@@ -296,10 +298,10 @@ class ActivityServiceTest extends TestCase {
 	public function testLifecycleEventsUseTheirCategoryAndAuthor(): void {
 		$cases = [
 			['lead_created', 'pipelinq_assignment', fn () => $this->service->publishCreated('lead', 'Tender', '1')],
-			['request_created', 'pipelinq_assignment', fn () => $this->service->publishCreated('request', 'Permit', '2')],
+			['ticket_created', 'pipelinq_assignment', fn () => $this->service->publishCreated('ticket', 'Permit', '2')],
 			['lead_assigned', 'pipelinq_assignment', fn () => $this->service->publishAssigned('lead', 'Tender', 'user2', '1')],
 			['lead_stage_changed', 'pipelinq_stage_status', fn () => $this->service->publishStageChanged('Tender', 'Won', '1')],
-			['request_status_changed', 'pipelinq_stage_status', fn () => $this->service->publishStatusChanged('Permit', 'completed', '2')],
+			['ticket_status_changed', 'pipelinq_stage_status', fn () => $this->service->publishStatusChanged('Permit', 'completed', '2')],
 			['note_added', 'pipelinq_notes', fn () => $this->service->publishNoteAdded('lead', 'Tender', '1')],
 		];
 
@@ -342,7 +344,7 @@ class ActivityServiceTest extends TestCase {
 		$expected = [];
 		foreach ($cases as [$subject, $type]) {
 			$title = 'Tender';
-			if (str_starts_with($subject, 'request_') === true) {
+			if (str_starts_with($subject, 'ticket_') === true) {
 				$title = 'Permit';
 			}
 
@@ -351,4 +353,33 @@ class ActivityServiceTest extends TestCase {
 
 		$this->assertSame(expected: $expected, actual: $seen);
 	}//end testLifecycleEventsUseTheirCategoryAndAuthor()
+
+	/**
+	 * A quote change is published in the Quotes category with its number and lead, for the named user.
+	 *
+	 * @return void
+	 */
+	public function testPublishQuoteChangeCarriesTheQuoteAndTheLeadForTheNamedUser(): void {
+		$event = $this->setupEventExpectation();
+		$event->expects($this->once())->method('setType')->with('pipelinq_quotes');
+		$event->expects($this->once())->method('setSubject')
+			->with('quote_accepted', ['title' => 'Q-2026-0007', 'leadTitle' => 'Afvalpas deal']);
+		$event->expects($this->once())->method('setObject')->with('quote', 77, 'Q-2026-0007');
+		$event->expects($this->once())->method('setAffectedUser')->with('anna');
+		$this->activityManager->expects($this->once())->method('publish')->with($event);
+
+		$this->service->publishQuoteChange('quote_accepted', ['title' => 'Q-2026-0007', 'leadTitle' => 'Afvalpas deal', 'ignored' => 'x'], '77', 'anna');
+	}//end testPublishQuoteChangeCarriesTheQuoteAndTheLeadForTheNamedUser()
+
+	/**
+	 * Missing quote texts are empty strings, so the activity text never shows a gap that breaks it.
+	 *
+	 * @return void
+	 */
+	public function testPublishQuoteChangeFillsMissingTextsWithEmptyStrings(): void {
+		$event = $this->setupEventExpectation();
+		$event->expects($this->once())->method('setSubject')->with('quote_sent', ['title' => '', 'leadTitle' => '']);
+
+		$this->service->publishQuoteChange('quote_sent', [], '5');
+	}//end testPublishQuoteChangeFillsMissingTextsWithEmptyStrings()
 }//end class

@@ -27,18 +27,21 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Service\Quote\QuoteRequestConversion;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An accepted quote becomes a request.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteRequestConversion
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteLinesRead
- * @uses   \OCA\Pipelinq\Util\StoredObjectData
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteRequestConversion::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteLinesRead::class)]
+#[UsesClass(\OCA\Pipelinq\Util\StoredObjectData::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class QuoteRequestConversionTest extends TestCase {
 	/**
 	 * An accepted quote is converted, an ordered one again; nothing else.
@@ -181,7 +184,7 @@ final class QuoteRequestConversionTest extends TestCase {
 		$lifecycle = $this->createMock(TransitionEngine::class);
 		$lifecycle->expects($this->once())->method('transition')->with('quote-1', 'toOrder')->willReturn($this->createMock(ObjectEntity::class));
 
-		$service = new QuoteRequestConversion(objects: $objects, tickets: $tickets, appConfig: $this->config(), lifecycle: $lifecycle);
+		$service = new QuoteRequestConversion(objects: $objects, tickets: $tickets, appConfig: $this->config(), registerResolver: new RegisterResolverService(appConfig: $this->config()), lifecycle: $lifecycle);
 		$made    = $service->convert(quoteId: 'quote-1', quote: ['title' => 'Werk', 'status' => 'accepted']);
 
 		$this->assertSame(['id' => 'req-1', 'title' => 'Werk'], $made);
@@ -214,7 +217,7 @@ final class QuoteRequestConversionTest extends TestCase {
 		$lifecycle = $this->createMock(TransitionEngine::class);
 		$lifecycle->expects($this->never())->method('transition');
 
-		$service = new QuoteRequestConversion(objects: $objects, tickets: $tickets, appConfig: $this->config(), lifecycle: $lifecycle);
+		$service = new QuoteRequestConversion(objects: $objects, tickets: $tickets, appConfig: $this->config(), registerResolver: new RegisterResolverService(appConfig: $this->config()), lifecycle: $lifecycle);
 		$this->assertSame('req-2', $service->convert(quoteId: 'quote-1', quote: ['status' => 'ordered', 'request' => 'req-1'])['id']);
 	}//end testAnOrderedQuoteIsNotTransitionedAgain()
 
@@ -229,7 +232,7 @@ final class QuoteRequestConversionTest extends TestCase {
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('save');
 
-		$service = new QuoteRequestConversion(objects: $this->createMock(ObjectServiceInterface::class), tickets: $tickets, appConfig: $config);
+		$service = new QuoteRequestConversion(objects: $this->createMock(ObjectServiceInterface::class), tickets: $tickets, appConfig: $config, registerResolver: new RegisterResolverService(appConfig: $config));
 		$this->expectException(RuntimeException::class);
 		$service->convert(quoteId: 'quote-1', quote: ['status' => 'accepted']);
 	}//end testAnUnconfiguredRegisterRefuses()

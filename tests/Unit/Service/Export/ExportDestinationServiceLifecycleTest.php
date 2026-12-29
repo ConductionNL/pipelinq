@@ -24,31 +24,35 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Adapter\ExportSinkInterface;
 use OCA\Pipelinq\Adapter\ExportSinkRegistry;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for the destination lifecycle over an in-memory object store.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportDestinationService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
- * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportDestinationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDestinationValidator::class)]
 class ExportDestinationServiceLifecycleTest extends TestCase {
 
 	/**
@@ -239,6 +243,7 @@ class ExportDestinationServiceLifecycleTest extends TestCase {
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $this->appConfig(),
 			objectService: $this->objectService(),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 			sinks: new ExportSinkRegistry([$sink]),
 			connectorRegister: FakeSlugResolver::connectorRegister($registers),
 			logger: $this->createMock(LoggerInterface::class),

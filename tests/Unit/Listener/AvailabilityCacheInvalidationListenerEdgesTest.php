@@ -35,6 +35,7 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/RecordingDeferralService.php';
 
@@ -43,9 +44,8 @@ require_once __DIR__ . '/RecordingDeferralService.php';
  * service whose requiredResourceTypes is not a list defers an empty type list;
  * deferred service work whose resourceTypes is not a list expires every
  * resource; deferred work of an unknown kind expires nothing.
- *
- * @covers \OCA\Pipelinq\Listener\AvailabilityCacheInvalidationListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\AvailabilityCacheInvalidationListener::class)]
 class AvailabilityCacheInvalidationListenerEdgesTest extends TestCase {
 
 	/**

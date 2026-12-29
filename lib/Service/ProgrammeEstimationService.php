@@ -3,8 +3,9 @@
 /**
  * Pipelinq ProgrammeEstimationService.
  *
- * The estimation scale, the per-role estimates, and the cycle that snapshots
- * what it showed.
+ * The estimation scale, the per-role estimates, and the chart of a cycle.
+ * A cycle is a planninq `iteration`; planninq's close action writes its
+ * snapshots, and this service only reads them.
  *
  * ONE ACTIVE SCALE PER SCOPE. Two active ladders in one scope means a 5 is two
  * different amounts of work depending on who wrote it, and nothing in the
@@ -18,9 +19,9 @@
  * drifts from its parts the first time one changes, silently.
  *
  * A CLOSED CYCLE READS ITS SNAPSHOT. March's burndown has to still exist in
- * April, whatever anybody edits underneath it afterwards. Each close appends
- * its own version rather than overwriting, so closing, reopening and closing
- * again leaves two snapshots and loses neither.
+ * April, whatever anybody edits underneath it afterwards. The cycle is a
+ * planninq iteration, and planninq's close action appends one versioned
+ * snapshot per close, so closing, reopening and closing again leaves two.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service
@@ -46,7 +47,6 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProgrammeEstimationServiceInterface;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -59,12 +59,10 @@ class ProgrammeEstimationService implements ProgrammeEstimationServiceInterface 
 	 * Constructor.
 	 *
 	 * @param ProgrammePortfolioService $portfolio Reads and writes the programme schemas.
-	 * @param IUserSession $userSession Who closed a cycle.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
 		private readonly ProgrammePortfolioService $portfolio,
-		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -214,67 +212,13 @@ class ProgrammeEstimationService implements ProgrammeEstimationServiceInterface 
 	}//end estimateWeight()
 
 	/**
-	 * The snapshot a close writes, given the cycle as it stands.
-	 *
-	 * @param array<string, mixed> $cycle The cycle.
-	 * @param int $done Items finished.
-	 * @param int $total Items in the cycle.
-	 * @param DateTimeImmutable|null $now The moment of the close.
-	 *
-	 * @return array<string, mixed> The snapshot.
-	 *
-	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-cycle-shall-snapshot-its-progress-when-it-closes-req-prj-006
-	 */
-	public function snapshotFor(array $cycle, int $done, int $total, ?DateTimeImmutable $now = null): array {
-		$now = ($now ?? new DateTimeImmutable());
-
-		return [
-			'version' => (count($this->snapshotsOf(cycle: $cycle)) + 1),
-			'closedAt' => $now->format(DateTimeInterface::ATOM),
-			'closedBy' => ($this->userSession->getUser()?->getUID() ?? ''),
-			'done' => $done,
-			'total' => $total,
-		];
-	}//end snapshotFor()
-
-	/**
-	 * Close a cycle, writing its snapshot.
-	 *
-	 * @param array<string, mixed> $cycle The cycle.
-	 * @param array<int, array<string, mixed>> $tasks The tasks in it.
-	 *
-	 * @return array<string, mixed> `status` plus either `cycle` or `error`.
-	 *
-	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-cycle-shall-snapshot-its-progress-when-it-closes-req-prj-006
-	 */
-	#[\Override]
-	public function closeCycle(array $cycle, array $tasks): array {
-		$snapshot = $this->snapshotFor(cycle: $cycle, done: $this->doneCount(tasks: $tasks), total: count($tasks));
-
-		// APPENDED. Overwriting would mean closing, reopening and closing
-		// again leaves one snapshot, and the first chart is gone.
-		$snapshots = $this->snapshotsOf(cycle: $cycle);
-		$snapshots[] = $snapshot;
-
-		$cycle['snapshots'] = $snapshots;
-		$cycle['status'] = 'closed';
-
-		$saved = $this->portfolio->write(schemaKey: 'programmeCycle_schema', object: $cycle, uuid: (string)($cycle['id'] ?? $cycle['uuid'] ?? ''));
-		if ($saved === false) {
-			return ['status' => 500, 'error' => 'The cycle could not be closed.'];
-		}
-
-		return ['status' => 200, 'cycle' => $cycle];
-	}//end closeCycle()
-
-	/**
 	 * What a cycle's chart should read, and what it is live.
 	 *
 	 * A closed cycle's chart reads its LAST snapshot; the live figures sit
 	 * beside it rather than replacing it, so both questions can be asked.
 	 *
-	 * @param array<string, mixed> $cycle The cycle.
-	 * @param array<int, array<string, mixed>> $tasks The tasks in it, now.
+	 * @param array<string, mixed> $cycle The cycle: a planninq iteration.
+	 * @param array<int, array<string, mixed>> $tasks The programme tasks in it, now.
 	 *
 	 * @return array{chart: array<string, mixed>, live: array<string, int>, source: string}
 	 *   The figures.

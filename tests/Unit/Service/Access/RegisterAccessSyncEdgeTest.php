@@ -31,12 +31,13 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Pipelinq\Service\Access\RegisterAccessSync
  *
  * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
  */
+#[CoversClass(\OCA\Pipelinq\Service\Access\RegisterAccessSync::class)]
 class RegisterAccessSyncEdgeTest extends TestCase {
 
 	/**

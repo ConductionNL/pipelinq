@@ -19,6 +19,11 @@
 # ContainerObjectService trait; the diff-scoped CI run analyses the job without the
 # trait, so it reports the property as unread. Not lint debt: drop it once phpstan
 # runs with lib/Util in scope.
+#
+# The Export services and BlastService read their constants and `$connectorRegister`
+# through the ExportSourceCredentials and ConfiguredBlastDeliverySchemaSlug traits; a
+# diff-scoped run that touches them analyses the class without the trait and reports
+# them as unused (same cause as above; 2026-12-27).
 
 parameters:
 	ignoreErrors:
@@ -33,16 +38,6 @@ parameters:
 			path: lib/AppInfo/Application.php
 
 		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\BlastSendJob\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/BlastSendJob.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\WebhookProcessorJob\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/WebhookProcessorJob.php
-
-		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/ForecastSettingsController.php
@@ -54,33 +49,8 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/LoyaltyController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 1
 			path: lib/Controller/MailTransportController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 4
-			path: lib/Controller/MdmAvgWorkflowController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/MdmMergeController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/MdmSyncQueueController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/MdmTrustConfigController.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
@@ -90,27 +60,12 @@ parameters:
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
-			path: lib/Controller/PosBookkeepingConfigController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
 			path: lib/Controller/PosCustomerSettingsController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 3
-			path: lib/Controller/PosTenderController.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 2
 			path: lib/Controller/ProspectSettingsController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/ReportingController.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
@@ -124,98 +79,8 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/ShillinqApController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/SlaPolicyController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
 			count: 1
 			path: lib/Controller/TimeEntryWipController.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\AttributionService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/AttributionService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\BudgetService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/BudgetService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ChannelProviderRepository\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ChannelProviderRepository.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ComplianceService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ConsentService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ConsentService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\CostReconciliationService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/CostReconciliationService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\DeliverabilityCheckService\\:\\:\\$appConfig is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Marketing/DeliverabilityCheckService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\Marketing\\\\DeliverabilityCheckService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Marketing/DeliverabilityCheckService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$appConfig is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/SmsAdapter.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\SmsAdapter\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/SmsAdapter.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\TemplateApprovalSyncService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/TemplateApprovalSyncService.php
-
-		-
-			message: "#^Constant OCA\\\\Pipelinq\\\\Service\\\\TrackingLinkService\\:\\:SECRET_CONFIG_KEY is unused\\.$#"
-			count: 1
-			path: lib/Service/TrackingLinkService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\TrackingLinkService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/TrackingLinkService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\TrackingLinkService\\:\\:\\$secureRandom is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/TrackingLinkService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WebhookProcessorService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/WebhookProcessorService.php
-
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\WhatsAppAdapter\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/WhatsAppAdapter.php
 
 		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
 		# (same documented stub mistype as the other settings controllers above).

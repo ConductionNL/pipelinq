@@ -25,13 +25,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Gdpr;
 use OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins which case field becomes the AP-complaint reference, the fail-closed
  * refusal and the log line.
- *
- * @covers \OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider
  */
+#[CoversClass(\OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider::class)]
 class PipelinqApRegulatorEscalateProviderTest extends TestCase {
 
 	/**

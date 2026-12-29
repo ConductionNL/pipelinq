@@ -27,19 +27,20 @@ use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Messaging platform, caption limit, insights call, composer and the unconfigured refusal.
- *
- * @covers \OCA\Pipelinq\Service\Social\InstagramBusinessAdapter
- * @uses   \OCA\Pipelinq\Service\Social\FacebookPageAdapter
- * @uses   \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses   \OCA\Pipelinq\Service\Social\Support\PostMetricsCall
- * @uses   \OCA\Pipelinq\Service\Social\ReadsMetaConversations
- * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
- * @uses   \OCA\Pipelinq\Service\Social\SocialPublishRequest
- * @uses   \OCA\Pipelinq\Service\Social\SocialPublishOutcome
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\InstagramBusinessAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\Support\PostMetricsCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishOutcome::class)]
 class InstagramBusinessAdapterCoverageTest extends TestCase {
 
 	/**

@@ -25,16 +25,18 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use OCA\Pipelinq\Service\Portal\PortalLedgerInvoices;
 use OCA\Pipelinq\Tests\Unit\Service\Marketing\FakeShillinqInvoiceReader;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The bookkeeping invoices of the clients in a portal scope.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalLedgerInvoices
- * @uses   \OCA\Pipelinq\Service\Portal\MainRegisterReader
- * @uses   \OCA\Pipelinq\Service\SettingsLoadService
- * @uses   \OCA\Pipelinq\Service\ShillinqInvoiceReader
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalLedgerInvoices::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\MainRegisterReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsLoadService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ShillinqInvoiceReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PortalLedgerInvoicesTest extends TestCase {
 
 	/**

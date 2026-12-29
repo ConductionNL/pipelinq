@@ -58,7 +58,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 * Constructor.
 	 *
 	 * The dispatcher (notifications and activity) is resolved from the
-	 * container only for a lead, request or contact: this service runs on
+	 * container only for a lead, ticket or contact: this service runs on
 	 * every object create and update of every app, and building the
 	 * notification and activity chain for the rest is work nobody asked for.
 	 *
@@ -143,7 +143,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 			$this->diffService->dispatchStageChangeIfNeeded(change: $change, dispatcher: $this->dispatcher());
 		}
 
-		if ($entityType === 'request') {
+		if ($entityType === 'ticket') {
 			$this->diffService->dispatchStatusChangeIfNeeded(change: $change, dispatcher: $this->dispatcher());
 		}
 	}//end handleUpdated()
@@ -151,7 +151,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	/**
 	 * The name a person reads for an object, from the field its type keeps it in.
 	 *
-	 * A lead and a request carry a `title`; a contact has no title and keeps
+	 * A lead and a ticket carry a `title`; a contact has no title and keeps
 	 * its name in `name`. Reading `title` for every type handed a contact's
 	 * created event an empty name.
 	 *
@@ -279,7 +279,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 			return false;
 		}
 
-		return in_array($entityType, ['lead', 'request', 'contact'], true);
+		return in_array($entityType, ['lead', 'ticket', 'contact'], true);
 	}//end isRelevantEntityType()
 
 	/**

@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\OpenDealsController;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -75,7 +76,7 @@ class OpenDealsControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new OpenDealsController($request, $appConfig, $objects, $session);
+		return new OpenDealsController($request, $appConfig, $objects, $session, new RegisterResolverService($appConfig));
 	}//end controller()
 
 	/**
@@ -138,6 +139,7 @@ class OpenDealsControllerTest extends TestCase {
 	 * throws answers 404; a deals read that throws answers 503.
 	 *
 	 * @covers \OCA\Pipelinq\Controller\OpenDealsController
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */

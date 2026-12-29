@@ -31,11 +31,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A saved record counts as fixed; a refused one is logged and counts as stuck.
  */
 #[CoversClass(ChannelPatchSaver::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
 class ChannelPatchSaverTest extends TestCase {
 	/**
 	 * Build the write target over a mocked object service.

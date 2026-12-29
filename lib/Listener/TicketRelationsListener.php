@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Portal\PortalContributionProvider;
+use OCA\Pipelinq\Portal\PortalRequestTypes;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -214,6 +215,11 @@ class TicketRelationsListener extends TicketSaveListener {
 			return null;
 		}
 
+		// Anders and N.v.t. name no environment, so there is nothing to read.
+		if (array_key_exists($id, PortalRequestTypes::ESCAPES) === true) {
+			return null;
+		}
+
 		// A missing environment reads as one without a client, so it is left out too.
 		$environment = $this->read(id: $id, register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA);
 		if (($environment['client'] ?? null) !== $client) {
@@ -374,7 +380,7 @@ class TicketRelationsListener extends TicketSaveListener {
 	private function appTitle(array $environment, mixed $category): string {
 		$wanted = mb_strtolower($this->text(value: $category));
 		$apps   = $environment['apps'] ?? [];
-		if ($wanted === '' || is_array($apps) === false) {
+		if (is_array($apps) === false) {
 			return '';
 		}
 
@@ -424,10 +430,11 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * @param string       $name   The entry's name.
 	 * @param string       $wanted The lower-cased wanted name or id.
 	 *
-	 * @return bool True when the name or the app id matches.
+	 * @return bool True when the name or the app id matches; never for an empty wanted name.
 	 */
 	private function isApp(array $app, string $name, string $wanted): bool {
-		return ($wanted === mb_strtolower($name) || $wanted === mb_strtolower($this->text(value: ($app['appId'] ?? null))));
+		$keys = array_diff([mb_strtolower($name), mb_strtolower($this->text(value: ($app['appId'] ?? null)))], ['']);
+		return in_array(needle: $wanted, haystack: $keys, strict: true);
 	}//end isApp()
 
 	/**

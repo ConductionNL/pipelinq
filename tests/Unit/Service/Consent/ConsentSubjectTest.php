@@ -22,13 +22,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Consent;
 use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The consent question a subject asks is about the subject's own channel.
- *
- * @covers \OCA\Pipelinq\Service\Consent\ConsentSubject
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentAsk
  */
+#[CoversClass(\OCA\Pipelinq\Service\Consent\ConsentSubject::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
 class ConsentSubjectTest extends TestCase {
 
 	/**

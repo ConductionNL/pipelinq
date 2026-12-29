@@ -27,6 +27,9 @@ use OCA\Pipelinq\Service\Event\EventReminderService;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +38,9 @@ use RuntimeException;
 /**
  * Registrations read from entities, an unconfigured registration schema, a
  * failed send, and an event without a readable start time.
- *
- * @covers \OCA\Pipelinq\Service\Event\EventReminderService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Event\EventReminderService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
 class EventReminderEdgesTest extends TestCase
 {
 
@@ -154,10 +157,9 @@ class EventReminderEdgesTest extends TestCase
      * @param array<string, string> $event The event.
      * @param string                $body  The expected body.
      *
-     * @dataProvider startTimes
-     *
      * @return void
      */
+    #[DataProvider('startTimes')]
     public function testAStartTimeThatCannotBeFormatted(array $event, string $body): void
     {
         $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);

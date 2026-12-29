@@ -22,12 +22,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\BookingLink;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkText;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * How a booked meeting takes place is said per channel.
- *
- * @covers \OCA\Pipelinq\Service\BookingLink\BookingLinkText
  */
+#[CoversClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkText::class)]
 class BookingLinkTextTest extends TestCase {
 
 	/**

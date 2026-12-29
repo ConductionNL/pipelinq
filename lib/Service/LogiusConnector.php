@@ -36,7 +36,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DOMDocument;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LogiusConnectorInterface;
 use OCP\Http\Client\IClientService;
@@ -340,7 +339,7 @@ class LogiusConnector implements LogiusConnectorInterface {
 				$post->endpoint,
 				[
 					'headers' => $headers,
-					'body' => json_encode($post->body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+					'body' => self::canonicalBody(body: $post->body),
 					'timeout' => 60,
 				]
 			);
@@ -385,83 +384,16 @@ class LogiusConnector implements LogiusConnectorInterface {
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-BBK-010
 	 */
 	public function validateOutboundPayload(array $message): void {
-		$subject = (string)($message['subject'] ?? '');
-		if ($subject === '' || mb_strlen($subject) > self::MAX_SUBJECT_CHARS) {
-			throw new RuntimeException('subject must be 1.. ' . self::MAX_SUBJECT_CHARS . ' chars.');
-		}
-
-		$body = (string)($message['body'] ?? '');
-		if ($body === '') {
-			throw new RuntimeException('body must be non-empty XHTML strict.');
-		}
-
-		$this->assertWellFormedXhtml(body: $body);
-		$this->validateAttachments(attachments: ($message['attachments'] ?? []));
+		(new LogiusOutboundValidator())->validate(message: $message);
 	}//end validateOutboundPayload()
-
-	/**
-	 * Assert a message body is well-formed XHTML strict.
-	 *
-	 * @param string $body The message body.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the body does not parse as well-formed XML.
-	 */
-	private function assertWellFormedXhtml(string $body): void {
-		// XHTML strict validation: must parse as well-formed XML.
-		$previous = libxml_use_internal_errors(true);
-		try {
-			$doc = new DOMDocument();
-			$wrapped = '<?xml version="1.0" encoding="UTF-8"?><root>' . $body . '</root>';
-			if ($doc->loadXML($wrapped) === false) {
-				throw new RuntimeException('body is not valid XHTML strict.');
-			}
-		} finally {
-			libxml_clear_errors();
-			libxml_use_internal_errors($previous);
-		}
-	}//end assertWellFormedXhtml()
-
-	/**
-	 * Validate the outbound attachments list (shape, mime allow-list, total size).
-	 *
-	 * @param mixed $attachments The candidate attachments value.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException On any validation failure (with reason).
-	 */
-	private function validateAttachments(mixed $attachments): void {
-		if (is_array($attachments) === false) {
-			throw new RuntimeException('attachments must be an array.');
-		}
-
-		$totalSize = 0;
-		foreach ($attachments as $att) {
-			if (is_array($att) === false) {
-				throw new RuntimeException('attachment entries must be arrays.');
-			}
-
-			$mime = (string)($att['mime'] ?? '');
-			if (in_array($mime, self::ALLOWED_MIME, true) === false) {
-				throw new RuntimeException('attachment mime must be PDF/PNG/JPG.');
-			}
-
-			$totalSize += (int)($att['sizeBytes'] ?? 0);
-		}
-
-		if ($totalSize > self::MAX_ATTACHMENT_BYTES) {
-			throw new RuntimeException('attachments total size exceeds 25 MB.');
-		}
-	}//end validateAttachments()
 
 	/**
 	 * Sign a request body with the tenant's PKI-overheid private key.
 	 *
-	 * Returns a base64-encoded RSA-SHA256 signature suitable for the
-	 * X-Signature header. Falls back to a placeholder when keys are
-	 * empty (test only).
+	 * Returns a base64-encoded RSA-SHA256 signature over the canonical body,
+	 * the exact bytes the request posts, for the X-Signature header. Without
+	 * a key it refuses: a keyless digest anyone can recompute must never
+	 * reach Logius as a signature.
 	 *
 	 * @param array $body Canonicalised request body.
 	 * @param string $pkiCertPem PEM-encoded cert (currently informational).
@@ -469,22 +401,17 @@ class LogiusConnector implements LogiusConnectorInterface {
 	 *
 	 * @return string Base64-encoded signature.
 	 *
-	 * @throws RuntimeException If the key cannot be loaded or signing fails.
+	 * @throws RuntimeException If the key is missing or cannot be loaded, or signing fails.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $pkiCertPem is part of the
 	 *  public signRequest contract (kept for callers/tests and future cert-pinning);
 	 *  the signature itself only needs the private key.
 	 *
-	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
-	 *   exercised through the features that call it
+	 * @spec openspec/changes/berichtenbox-request-signing/specs/berichtenbox/spec.md#requirement-logius-requests-are-signed-with-the-tenants-key-req-sign-018
 	 */
 	public function signRequest(array $body, string $pkiCertPem, string $pkiKeyPem): string {
 		if ($pkiKeyPem === '') {
-			// No tenant cert configured — emit a deterministic dev signature
-			// so tests can still exercise the header pipeline. Production
-			// tenants MUST configure their PKI-overheid key (validated in
-			// the deploy checklist).
-			return base64_encode(hash('sha256', json_encode($body), true));
+			throw new RuntimeException('Refusing to sign a Logius request without a tenant PKI-overheid private key.');
 		}
 
 		$key = openssl_pkey_get_private($pkiKeyPem);
@@ -493,14 +420,33 @@ class LogiusConnector implements LogiusConnectorInterface {
 		}
 
 		$signature = '';
-		$payload = json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-		$signed = openssl_sign($payload, $signature, $key, OPENSSL_ALGO_SHA256);
+		$signed = openssl_sign(self::canonicalBody(body: $body), $signature, $key, OPENSSL_ALGO_SHA256);
 		if ($signed === false) {
 			throw new RuntimeException('openssl_sign failed for Logius request.');
 		}
 
 		return base64_encode($signature);
 	}//end signRequest()
+
+	/**
+	 * The canonical form of a request body: the bytes that are signed and posted.
+	 *
+	 * @param array<string, mixed> $body The request body.
+	 *
+	 * @return string The JSON text, slashes and unicode unescaped.
+	 *
+	 * @throws RuntimeException When the body cannot be encoded.
+	 *
+	 * @spec openspec/changes/berichtenbox-request-signing/specs/berichtenbox/spec.md#requirement-logius-requests-are-signed-with-the-tenants-key-req-sign-018
+	 */
+	public static function canonicalBody(array $body): string {
+		$json = json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+		if ($json === false) {
+			throw new RuntimeException('Logius request body cannot be encoded as JSON.');
+		}
+
+		return $json;
+	}//end canonicalBody()
 
 	/**
 	 * Ask Logius whether a mailbox exists for the given BSN.

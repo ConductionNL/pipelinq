@@ -8,7 +8,7 @@
  * @spec openspec/specs/roadmap-curated-list/spec.md#requirement-the-page-reads-the-curated-feature-list
  */
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import en from '../../l10n/source/en.json'
@@ -42,6 +42,34 @@ describe('the curated roadmap (pl2 PqRoadmap)', () => {
 		])
 		for (const caption of Object.values(roadmap.categories)) {
 			expect(en.translations[caption], caption).toBe(caption)
+		}
+	})
+
+	it('lists 36 features whose statuses count 19 available, 3 beta and 14 planned', () => {
+		const count = (status) =>
+			roadmap.features.filter((feature) => feature.status === status).length
+		expect(roadmap.features).toHaveLength(36)
+		expect(count('available')).toBe(19)
+		expect(count('beta')).toBe(3)
+		expect(count('planned')).toBe(14)
+		expect(roadmap.features.map((feature) => feature.status)).not.toContain(
+			undefined,
+		)
+	})
+
+	it('puts every feature in a declared group and links each named spec to a spec that exists', () => {
+		for (const feature of roadmap.features) {
+			expect(Object.keys(roadmap.categories), feature.slug).toContain(
+				feature.category,
+			)
+			if (feature.spec) {
+				expect(
+					existsSync(
+						resolve(__dirname, '../../openspec/specs', feature.spec, 'spec.md'),
+					),
+					`${feature.slug} names spec ${feature.spec}`,
+				).toBe(true)
+			}
 		}
 	})
 

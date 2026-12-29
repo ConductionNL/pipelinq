@@ -32,6 +32,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Error paths and branches of the provider webhook processor: missing or
@@ -39,18 +42,18 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * complaint handling, soft-bounce threshold parsing and SendGrid
  * normalisation.
  *
- * @covers \OCA\Pipelinq\Service\WebhookProcessorService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses   \OCA\Pipelinq\Util\ObjectServiceTarget
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) One test per branch.
  *
  * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebhookProcessorService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectServiceTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WebhookProcessorServiceCoverageTest extends TestCase {
 
 	/**
@@ -203,10 +206,9 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 	 *
 	 * @param string $type The event type.
 	 *
-	 * @dataProvider eventTypes
-	 *
 	 * @return void
 	 */
+	#[DataProvider('eventTypes')]
 	public function testUnknownDeliveryIsANoOp(string $type): void {
 		$this->objects->method('find')->willReturn(null);
 		$this->objects->method('findAll')->willReturn([]);
@@ -488,10 +490,9 @@ class WebhookProcessorServiceCoverageTest extends TestCase {
 	 *
 	 * @param string $threshold The configured (invalid) threshold.
 	 *
-	 * @dataProvider invalidThresholds
-	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidThresholds')]
 	public function testInvalidSoftBounceThresholdUsesDefault(string $threshold): void {
 		$this->config['blast.soft_bounce_threshold'] = $threshold;
 		$this->config['blast.soft_bounce_count.c-1.email'] = '3';

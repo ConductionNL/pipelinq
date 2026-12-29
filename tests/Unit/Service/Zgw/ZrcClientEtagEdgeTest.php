@@ -29,15 +29,16 @@ use OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess;
 use OCA\Pipelinq\Service\Zgw\ZrcClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * ZrcClient::getZaak with a mapping whose identity is present but blank:
  * the fresh ETag is not written to a mapping it cannot name.
  *
- * @covers \OCA\Pipelinq\Service\Zgw\ZrcClient
  *
  * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ZrcClient::class)]
 class ZrcClientEtagEdgeTest extends TestCase {
 	private const ZAAK_URL = 'https://zrc.example/zaken/api/v1/zaken/z-1';
 

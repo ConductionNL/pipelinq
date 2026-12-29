@@ -29,11 +29,11 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\MarketingConnectorController
- * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- */
+#[CoversClass(\OCA\Pipelinq\Controller\MarketingConnectorController::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
 class MarketingConnectorSiteVisitsTest extends TestCase {
 
 	/**

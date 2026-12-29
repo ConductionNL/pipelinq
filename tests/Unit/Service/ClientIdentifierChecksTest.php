@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\KvkCompanyLookup;
 use OCA\Pipelinq\Service\ViesVatLookup;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The scheme dispatch over mocked lookups.
- *
- * @covers \OCA\Pipelinq\Service\ClientIdentifierChecks
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientIdentifierChecks::class)]
 class ClientIdentifierChecksTest extends TestCase {
 
 	/**

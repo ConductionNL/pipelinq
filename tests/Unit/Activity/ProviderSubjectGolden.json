@@ -313,6 +313,163 @@
             "threw": "TypeError"
         }
     ],
+    "ticket_created / full": [
+        {
+            "setParsedSubject": [
+                "T[Ticket created: %s][\"Acme\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket created: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "17",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        }
+    ],
+    "ticket_created / empty": [
+        {
+            "setParsedSubject": [
+                "T[Ticket created: %s][\"\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket created: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "17",
+                        "name": ""
+                    }
+                }
+            ]
+        }
+    ],
+    "ticket_created / numbers": [
+        {
+            "setParsedSubject": [
+                "T[Ticket created: %s][\"Acme\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket created: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "17",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        }
+    ],
+    "ticket_assigned / full": [
+        {
+            "setParsedSubject": [
+                "T[Ticket assigned: %s][\"Acme\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket assigned: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "17",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        }
+    ],
+    "ticket_assigned / empty": [
+        {
+            "setParsedSubject": [
+                "T[Ticket assigned: %s][\"\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket assigned: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "17",
+                        "name": ""
+                    }
+                }
+            ]
+        }
+    ],
+    "ticket_assigned / numbers": [
+        {
+            "setParsedSubject": [
+                "T[Ticket assigned: %s][\"Acme\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket assigned: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "17",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        }
+    ],
+    "ticket_status_changed / full": [
+        {
+            "setParsedSubject": [
+                "T[Ticket %1$s: %2$s][\"Acme\",\"Closed\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[{title}: %1$s][\"Closed\"]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "17",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        }
+    ],
+    "ticket_status_changed / empty": [
+        {
+            "setParsedSubject": [
+                "T[Ticket %1$s: %2$s][\"\",\"\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[{title}: %1$s][\"\"]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "17",
+                        "name": ""
+                    }
+                }
+            ]
+        }
+    ],
+    "ticket_status_changed / numbers": [
+        {
+            "threw": "TypeError"
+        }
+    ],
     "lead_won / full": [
         {
             "setParsedSubject": [
