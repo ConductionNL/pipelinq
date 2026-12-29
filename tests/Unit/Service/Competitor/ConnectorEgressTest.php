@@ -39,25 +39,26 @@ use OCA\Pipelinq\Service\Search\SiteContentCrawler;
 use OCA\Pipelinq\Service\Social\ConnectionAuditService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\Pipelinq\Service\Egress\ConnectorEgress
- * @covers \OCA\Pipelinq\Service\Egress\EgressResult
  *
  * `@uses` is not decoration. `beStrictAboutCoverageMetadata` makes a test RISKY
  * when it executes a class this block does not name, and `failOnRisky` turns
  * that into a red suite. `resolveCallService()` now runs through FleetAppId, and
  * no local run can show it: the check only fires with a coverage driver, which
  * is not installed here.
- *
- * @uses \OCA\Pipelinq\Support\FleetAppId
- * @uses \OCA\Pipelinq\Service\ConnectorSourceRegister
- * @uses   \OCA\Pipelinq\Service\Egress\ConnectorRead
  */
+#[CoversClass(\OCA\Pipelinq\Service\Egress\ConnectorEgress::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\ConnectorRead::class)]
 class ConnectorEgressTest extends TestCase {
 
 	/**

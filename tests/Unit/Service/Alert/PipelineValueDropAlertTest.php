@@ -35,14 +35,14 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A drop of the threshold or more since yesterday notifies every admin once
  * a day; less, no threshold or no value from yesterday notifies nobody.
- *
- * @covers \OCA\Pipelinq\Service\Alert\PipelineValueDropAlert
- * @covers \OCA\Pipelinq\Service\Alert\PipelineValueDropNotice
  */
+#[CoversClass(\OCA\Pipelinq\Service\Alert\PipelineValueDropAlert::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Alert\PipelineValueDropNotice::class)]
 class PipelineValueDropAlertTest extends TestCase {
 
 	/**

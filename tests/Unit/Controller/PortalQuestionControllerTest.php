@@ -36,14 +36,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PortalQuestionController.
  *
  * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
- *
- * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  */
+#[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
 class PortalQuestionControllerTest extends TestCase {
 
 	private const SECRET = 'pipelinq-question-test-secret-0123';

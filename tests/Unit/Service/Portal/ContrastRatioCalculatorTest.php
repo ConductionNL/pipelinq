@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\Pipelinq\Util\ContrastRatioCalculator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the WCAG contrast calculator.
- *
- * @covers \OCA\Pipelinq\Util\ContrastRatioCalculator
  */
+#[CoversClass(\OCA\Pipelinq\Util\ContrastRatioCalculator::class)]
 class ContrastRatioCalculatorTest extends TestCase {
 	/**
 	 * The calculator under test.

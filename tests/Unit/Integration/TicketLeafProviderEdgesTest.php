@@ -27,14 +27,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Client ids are read through OpenRegister; a failed read is logged and reads
  * as none, and serialisable rows are read through jsonSerialize.
- *
- * @covers \OCA\Pipelinq\Integration\TicketLeafProvider
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Integration\TicketLeafProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class TicketLeafProviderEdgesTest extends TestCase {
 
 	/**

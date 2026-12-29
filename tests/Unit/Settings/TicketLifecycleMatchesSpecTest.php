@@ -12,15 +12,15 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * The ticket schema's lifecycle, as the import composes it, follows the
  * request-management Allowed Status Transitions table for a request.
  *
  * @spec openspec/specs/request-management/spec.md#requirement-request-status-lifecycle-mvp
- *
- * @coversNothing
  */
+#[CoversNothing]
 class TicketLifecycleMatchesSpecTest extends TestCase {
 	/**
 	 * The ticket lifecycle transitions as the import composes them.

@@ -26,6 +26,8 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Task 2.2 against the register as the import composes it.
@@ -34,10 +36,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * conditional RBAC reads them: every key of a rule's match must hold, a plain
  * value is equality, `$now` is the current time as `Y-m-d H:i:s`, and a missing
  * field fails every comparison except `$exists: false`.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class ProductServicePublicReadTest extends TestCase {
 
 	/**

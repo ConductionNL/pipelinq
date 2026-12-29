@@ -26,13 +26,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The node runs the configured journey once per item, or once for its
  * audience when no item is attached, and refuses a flow without a journey.
- *
- * @covers \OCA\Pipelinq\Flow\JourneyActionNode
  */
+#[CoversClass(\OCA\Pipelinq\Flow\JourneyActionNode::class)]
 class JourneyActionNodeTest extends TestCase {
 
 	/**

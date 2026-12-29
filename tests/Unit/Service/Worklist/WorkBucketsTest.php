@@ -168,6 +168,53 @@ class WorkBucketsTest extends TestCase {
 	}//end testSortsByDeadlineOrPriority()
 
 	/**
+	 * Within one priority the earlier due date comes first and an undated item last, and the ranks run urgent, high, normal, low.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#scenario-default-sort-order-within-groups
+	 *
+	 * @return void
+	 */
+	public function testPriorityComesFirstThenTheDueDateAscending(): void {
+		$rows = [
+			['id' => 'low-early', 'priority' => 'low', 'dueAt' => '2026-10-01', 'record' => []],
+			['id' => 'normal-none', 'priority' => 'normal', 'dueAt' => null, 'record' => []],
+			['id' => 'normal-late', 'priority' => 'normal', 'dueAt' => '2026-10-12', 'record' => []],
+			['id' => 'urgent-late', 'priority' => 'urgent', 'dueAt' => '2026-10-20', 'record' => []],
+			['id' => 'high-late', 'priority' => 'high', 'dueAt' => '2026-10-15', 'record' => []],
+			['id' => 'normal-early', 'priority' => 'normal', 'dueAt' => '2026-10-03', 'record' => []],
+			['id' => 'high-early', 'priority' => 'high', 'dueAt' => '2026-10-02', 'record' => []],
+		];
+		usort($rows, (new WorkBuckets())->comparator(sort: 'priority'));
+
+		self::assertSame(
+			expected: ['urgent-late', 'high-early', 'high-late', 'normal-early', 'normal-late', 'normal-none', 'low-early'],
+			actual: array_column($rows, 'id')
+		);
+	}//end testPriorityComesFirstThenTheDueDateAscending()
+
+	/**
+	 * An item whose term has passed is answered today, and a dateless item that is not waiting on the customer waits on me.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#scenario-the-term-is-today-or-has-passed
+	 * @spec openspec/specs/my-work/spec.md#scenario-an-item-without-a-term
+	 *
+	 * @return void
+	 */
+	public function testAPassedTermIsAnsweredTodayAndNoTermWaitsOnMe(): void {
+		$passed = $this->row(kind: 'request', record: ['status' => 'in_progress', 'slaDeadline' => '2026-10-05T09:00:00+00:00']);
+		self::assertSame(expected: 'answer-today', actual: $passed['bucket']);
+		self::assertSame(expected: 'late', actual: $passed['dueGroup']);
+
+		$today = $this->row(kind: 'request', record: ['status' => 'new', 'slaDeadline' => '2026-10-07T17:00:00+00:00']);
+		self::assertSame(expected: 'answer-today', actual: $today['bucket']);
+		self::assertSame(expected: 'today', actual: $today['dueGroup']);
+
+		$none = $this->row(kind: 'request', record: ['status' => 'in_progress']);
+		self::assertSame(expected: 'waiting-on-me', actual: $none['bucket']);
+		self::assertNull(actual: $none['dueAt']);
+	}//end testAPassedTermIsAnsweredTodayAndNoTermWaitsOnMe()
+
+	/**
 	 * Listing keeps one bucket and lens and sorts what is left.
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
@@ -193,4 +240,54 @@ class WorkBucketsTest extends TestCase {
 		self::assertSame(expected: ['soon', 'later'], actual: array_column(array: $listed, column_key: 'id'));
 		self::assertSame(expected: 'waiting-on-me', actual: $listed[0]['bucket']);
 	}//end testListedKeepsOneBucketAndLensAndSorts()
+	/**
+	 * Grouped items keep every list, each in the order it had, and drop no item of a known list.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testGroupedSplitsTheListsAndKeepsTheirOrder(): void {
+		$items = [
+			['id' => 'a', 'bucket' => 'waiting-on-me'],
+			['id' => 'b', 'bucket' => 'answer-today'],
+			['id' => 'c', 'bucket' => 'waiting-on-me'],
+			['id' => 'd', 'bucket' => 'someday'],
+		];
+
+		$grouped = WorkBuckets::grouped(items: $items);
+
+		$this->assertSame(expected: ['answer-today', 'waiting-on-me', 'waiting-on-customer'], actual: array_keys($grouped));
+		$this->assertSame(expected: ['b'], actual: array_column($grouped['answer-today'], 'id'));
+		$this->assertSame(expected: ['a', 'c'], actual: array_column($grouped['waiting-on-me'], 'id'));
+		$this->assertSame(expected: [], actual: $grouped['waiting-on-customer']);
+	}//end testGroupedSplitsTheListsAndKeepsTheirOrder()
+
+	/**
+	 * Each grouped list equals the list read for that bucket alone.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testGroupedListsEqualTheListsReadOneByOne(): void {
+		$rows = [
+			['id' => 't1', 'kind' => 'request', 'record' => ['id' => 't1', 'status' => 'new', 'slaDeadline' => '2026-10-07']],
+			['id' => 't2', 'kind' => 'request', 'record' => ['id' => 't2', 'status' => 'awaiting_customer', 'slaDeadline' => '2026-10-20']],
+			['id' => 't3', 'kind' => 'request', 'record' => ['id' => 't3', 'status' => 'new']],
+			['id' => 't4', 'kind' => 'request', 'record' => ['id' => 't4', 'status' => 'new', 'slaDeadline' => '2026-10-01']],
+		];
+		$buckets = new WorkBuckets();
+		$list    = ['now' => new DateTimeImmutable(self::NOW), 'lens' => '', 'sort' => 'deadline'];
+
+		$grouped = WorkBuckets::grouped(items: $buckets->listed(rows: $rows, list: ['bucket' => ''] + $list));
+
+		foreach (WorkBuckets::LISTS as $bucket) {
+			$alone = $buckets->listed(rows: $rows, list: ['bucket' => $bucket] + $list);
+			$this->assertSame(expected: array_column($alone, 'id'), actual: array_column($grouped[$bucket], 'id'), message: $bucket);
+		}
+
+		$this->assertNotSame(expected: [], actual: $grouped['answer-today']);
+	}//end testGroupedListsEqualTheListsReadOneByOne()
+
 }//end class

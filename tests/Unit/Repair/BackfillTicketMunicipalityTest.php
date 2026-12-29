@@ -15,12 +15,12 @@ use OCA\Pipelinq\Repair\BackfillTicketMunicipality;
 use OCA\Pipelinq\Service\TicketMunicipalityBackfillService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The repair step reports what the municipality backfill did.
- *
- * @covers \OCA\Pipelinq\Repair\BackfillTicketMunicipality
  */
+#[CoversClass(\OCA\Pipelinq\Repair\BackfillTicketMunicipality::class)]
 class BackfillTicketMunicipalityTest extends TestCase {
 
 	/**

@@ -27,13 +27,13 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Refuses without an egress source, forwards limit and user, prints every
  * failure and the totals.
- *
- * @covers \OCA\Pipelinq\Command\CompetitorWatchRunCommand
  */
+#[CoversClass(\OCA\Pipelinq\Command\CompetitorWatchRunCommand::class)]
 class CompetitorWatchRunCommandTest extends TestCase {
 
 	/**

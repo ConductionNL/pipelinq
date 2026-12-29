@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\NaviRowCounts;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for NaviRowCounts: ISO-week buckets, the won rate, and status and category tallies.
- *
- * @covers \OCA\Pipelinq\Service\NaviRowCounts
  */
+#[CoversClass(\OCA\Pipelinq\Service\NaviRowCounts::class)]
 class NaviRowCountsTest extends TestCase {
 
 	/**

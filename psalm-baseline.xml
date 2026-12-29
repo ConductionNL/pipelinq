@@ -23,11 +23,6 @@
       <code><![CDATA[$maxMessages * $thresholdPct]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Document/XlsxWorkbook.php">
-    <InvalidOperand>
-      <code><![CDATA[$value]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/ForecastService.php">
     <InvalidOperand>
       <code><![CDATA[array_sum($values) / count($values)]]></code>
@@ -40,22 +35,12 @@
       <code><![CDATA[$value + 0]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/PosTransactionService.php">
-    <TaintedCallable>
-      <code><![CDATA[$e]]></code>
-    </TaintedCallable>
-  </file>
   <file src="lib/Service/ReportingService.php">
     <InvalidOperand>
       <code><![CDATA[($resolved / $total) * 100]]></code>
       <code><![CDATA[($totalWithin / $total) * 100]]></code>
       <code><![CDATA[($within / $total) * 100]]></code>
     </InvalidOperand>
-  </file>
-  <file src="lib/Service/SocialAccountService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/SurveyResponseService.php">
     <InvalidOperand>

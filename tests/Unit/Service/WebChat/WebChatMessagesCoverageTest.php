@@ -28,12 +28,12 @@ use OCA\Pipelinq\Service\WebChat\WebChatStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see WebChatMessages}.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatMessages
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatMessages::class)]
 class WebChatMessagesCoverageTest extends TestCase {
 
 	/**

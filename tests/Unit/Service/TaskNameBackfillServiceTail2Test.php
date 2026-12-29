@@ -32,14 +32,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each early status and each per-row branch of the backfill.
- *
- * @covers \OCA\Pipelinq\Service\TaskNameBackfillService
- * @uses \OCA\Pipelinq\Util\RegisterOptions
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class TaskNameBackfillServiceTail2Test extends TestCase {
 
 	/**

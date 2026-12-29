@@ -27,12 +27,12 @@ namespace OCA\Pipelinq\Tests\Unit\Portal;
 
 use OCA\Pipelinq\Portal\PortalQuestionActions;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The question action declarations.
- *
- * @covers \OCA\Pipelinq\Portal\PortalQuestionActions
  */
+#[CoversClass(\OCA\Pipelinq\Portal\PortalQuestionActions::class)]
 class PortalQuestionActionsTest extends TestCase {
 
 	/**
