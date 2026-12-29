@@ -118,6 +118,7 @@ describe('mounted', () => {
 			settingsStore: { fetchSettings: vi.fn().mockResolvedValue() },
 			objectStore: { fetchCollection: vi.fn().mockResolvedValue([]) },
 			$watch: vi.fn((getter, cb) => cb(getter())),
+			$nextTick: vi.fn((fn) => fn()),
 			...extra,
 		})
 		await list.mounted.call(ctx)
@@ -137,6 +138,18 @@ describe('mounted', () => {
 	it('keeps a sort that the address carries', async () => {
 		const { index } = await mountWith({ $route: { query: { _order: 'title' } } })
 		expect(index.onSortEvent).not.toHaveBeenCalled()
+	})
+
+	it('opens the create dialog and cleans the address for /leads?new=1', async () => {
+		const router = { replace: vi.fn(() => Promise.resolve()) }
+		const openFormDialog = vi.fn()
+		await mountWith({
+			$route: { path: '/leads', query: { new: '1', _order: 'title' } },
+			$router: router,
+			$refs: { index: { effectiveSortKeys: [], onSortEvent: vi.fn(), openFormDialog } },
+		})
+		expect(openFormDialog).toHaveBeenCalledWith(null)
+		expect(router.replace).toHaveBeenCalledWith({ path: '/leads', query: { _order: 'title' } })
 	})
 
 	it('tracks whether the page sort is Call first through the watcher', async () => {
