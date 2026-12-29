@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The "This week" card on a resource (pl2 PqResource): the bookings this
  * resource carries this week and the share of its bookable time they fill.
  */
+
 import { describe, expect, it } from 'vitest'
 import { resourceWeekLoad, weekBounds } from '../../src/utils/resourceWeek.js'
 

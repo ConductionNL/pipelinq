@@ -82,6 +82,7 @@ The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/
 - AND the message MUST have been transported through the OR `MessageDispatchProvider` leaf (mock-mode source in CI)
 
 #### Scenario: Send API refuses a business-initiated WhatsApp without opt-in
+@e2e exclude covered by WhatsAppAdapterTest::testATemplateSendWithoutOptInIsRefusedBeforeAnyProvider (phpunit): a template send to a contact whose business-initiated consent check fails answers consentMissing and neither sendTemplate nor sendFreeForm is called; MessagingServiceCoverageTest::testSanitiseOutcomes (phpunit) maps consentMissing to the consent-missing outcome and MessagingControllerTest::testSendConsentMissingMaps422 (phpunit) answers a WhatsApp template send with that outcome as 422 consent-missing
 
 - **WHEN** an agent POSTs a WhatsApp template send for a contact without an `opted-in` record
 - **THEN** the response MUST be the `consent-missing` outcome and no dispatch MUST occur
@@ -122,11 +123,13 @@ Business-initiated WhatsApp messages (template sends outside the 24h session win
 Every successful outbound send (agent composer or SLA escalation) MUST write a `contactmoment` linked to the client/contact: WhatsApp with `channel: "chat"` and `metadata: {platform: "whatsapp", direction: "outbound", messageId, conversationId}` (omnichannel convention); SMS with the new `channel: "sms"` enum value and the same metadata shape. The audit write MUST be log-and-continue — it MUST never block, fail, or roll back the send itself.
 
 #### Scenario: SMS send produces a contactmoment
+@e2e exclude covered by SmsAdapterSendGoldenTest::testGolden (phpunit), case 'failover through every miss': a sent SMS records one outbound contact moment with channel sms, the client (cl-1), the contactId and channelMetadata.messageId equal to the saved message row's id (row-2, the send's messageId); ContactmomentServiceTest::testRecordOutboundMessageWritesContactmomentTicket (phpunit) shows that call saves a contactmoment ticket with channel sms and the client
 
 - **WHEN** an SMS send succeeds for a contact linked to a client
 - **THEN** a `contactmoment` MUST exist with `channel: "sms"`, the client/contact references, and `metadata.messageId` pointing at the persisted `message` row
 
 #### Scenario: Audit failure never blocks the send
+@e2e exclude covered by ContactmomentServiceCoverageTest::testAFailedSaveIsLoggedAndAnswersNull (phpunit): a contact moment save that throws is logged as 'ContactmomentService: contact moment save failed' with the channel and answers null instead of throwing; SmsAdapterTest::testASendStaysSentWhenItsContactMomentCannotBeWritten (phpunit): an SMS send whose contact moment write answers null still answers sent with its saved message id
 
 - **GIVEN** the contactmoment write fails (e.g. schema unavailable)
 - **WHEN** a send succeeds

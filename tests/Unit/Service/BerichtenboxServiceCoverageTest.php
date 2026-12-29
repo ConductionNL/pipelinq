@@ -56,11 +56,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\OptionalPayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Tests the orchestrator.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   One test per branch.
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-RETRY-012
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class BerichtenboxServiceCoverageTest extends TestCase {
 

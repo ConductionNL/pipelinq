@@ -22,6 +22,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\AppointmentEmailService;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCA\Pipelinq\Tests\Unit\Support\RecordingMessage;
 use OCP\IAppConfig;
@@ -47,6 +48,8 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
  * @uses   \OCA\Pipelinq\Service\AppointmentMail
+ * @uses   \OCA\Pipelinq\Service\AppointmentIcs
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AppointmentEmailServiceCoverageTest extends TestCase {
 
@@ -197,7 +200,7 @@ class AppointmentEmailServiceCoverageTest extends TestCase {
 			objectService: $this->objectService,
 			integriq: $this->integriq,
 			unsubscribeMail: new UnsubscribeMail(($container ?? $this->createMock(ContainerInterface::class)), $l10n, $this->logger),
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**
@@ -514,6 +517,31 @@ class AppointmentEmailServiceCoverageTest extends TestCase {
 		self::assertStringEndsWith(suffix: "Unsubscribe: https://integriq.example/u/1\n", string: $this->messages[0]->plain);
 		self::assertSame([$this->decision['unsubscribe']], $helper->calls);
 	}//end testUnsubscribeLinkIsAppendedAndHeadersApplied()
+
+	/**
+	 * The confirmation carries the unsubscribe line and headers too.
+	 *
+	 * @return void
+	 */
+	public function testTheConfirmationCarriesTheUnsubscribeLine(): void {
+		$this->decision['unsubscribe'] = ['url' => 'https://integriq.example/u/2', 'oneClickUrl' => 'https://integriq.example/u/2/oc'];
+		$helper = new class {
+			public array $calls = [];
+
+			public function apply(object $message, array $unsubscribe): bool {
+				$this->calls[] = $unsubscribe;
+				return true;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(UnsubscribeMail::HEADER_HELPER)->willReturn($helper);
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->method('send')->willReturn([]);
+
+		self::assertTrue($this->service($container)->sendConfirmation('b-1'));
+		self::assertStringEndsWith(suffix: "Unsubscribe: https://integriq.example/u/2\n", string: $this->messages[0]->plain);
+		self::assertSame([$this->decision['unsubscribe']], $helper->calls);
+	}//end testTheConfirmationCarriesTheUnsubscribeLine()
 
 	/**
 	 * A stamp lookup that throws is logged and leaves the booking untouched.

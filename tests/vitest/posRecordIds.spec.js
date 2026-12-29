@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#req-pst-002-add-tender-to-transaction-mvp
  */
+
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/axios', () => ({

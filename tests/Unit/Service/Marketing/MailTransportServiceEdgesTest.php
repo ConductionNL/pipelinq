@@ -24,6 +24,7 @@ use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
@@ -48,6 +49,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\SendResult
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher
+ * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportRow
+ * @uses   \OCA\Pipelinq\Service\Marketing\DailySendCounter
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class MailTransportServiceEdgesTest extends TestCase {
 
@@ -193,7 +197,7 @@ class MailTransportServiceEdgesTest extends TestCase {
 			$this->logger,
 			$addresses,
 			$names,
-		);
+			new RegisterResolverService($appConfig),);
 	}//end service()
 
 	/**

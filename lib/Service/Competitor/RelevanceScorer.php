@@ -120,19 +120,7 @@ class RelevanceScorer {
 			return [];
 		}
 
-		$factory = $this->provider();
-		if ($factory === null) {
-			return [];
-		}
-
-		try {
-			$answer = $factory->generateText($this->prompt(item: $item), $actingUserId, true, null);
-		} catch (Throwable $e) {
-			$this->logger->info('RelevanceScorer: hermiq did not answer', ['exception' => $e->getMessage()]);
-			return [];
-		}
-
-		$parsed = $this->parse(answer: (string)$answer);
+		$parsed = $this->scoreOf(item: $item, actingUserId: $actingUserId);
 		if ($parsed === null) {
 			return [];
 		}
@@ -143,6 +131,30 @@ class RelevanceScorer {
 			'agentAuthored' => true,
 		];
 	}//end fieldsFor()
+
+	/**
+	 * Ask the model and parse its answer; null when it cannot answer or answers badly.
+	 *
+	 * @param array<string, mixed> $item         The watch item.
+	 * @param string|null          $actingUserId The identity the run acts as.
+	 *
+	 * @return array{score: int, reason: string}|null
+	 */
+	private function scoreOf(array $item, ?string $actingUserId): ?array {
+		$factory = $this->provider();
+		if ($factory === null) {
+			return null;
+		}
+
+		try {
+			$answer = $factory->generateText($this->prompt(item: $item), $actingUserId, true, null);
+		} catch (Throwable $e) {
+			$this->logger->info('RelevanceScorer: hermiq did not answer', ['exception' => $e->getMessage()]);
+			return null;
+		}
+
+		return $this->parse(answer: (string)$answer);
+	}//end scoreOf()
 
 	/**
 	 * Read a score out of the model's answer.

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/changes/ticket-edit-form-footnote/specs/detail-pages/spec.md#requirement-the-ticket-edit-form-says-where-the-status-changes
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
 import path from 'path'

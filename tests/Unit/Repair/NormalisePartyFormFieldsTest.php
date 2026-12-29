@@ -39,6 +39,8 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * Tests for NormalisePartyFormFields.
  *
  * @covers \OCA\Pipelinq\Repair\NormalisePartyFormFields
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class NormalisePartyFormFieldsTest extends TestCase {
 	/**
@@ -98,6 +100,13 @@ class NormalisePartyFormFieldsTest extends TestCase {
 			public array $saved = [];
 
 			/**
+			 * The flattened save options per save.
+			 *
+			 * @var array<int,array<int|string,mixed>>
+			 */
+			public array $options = [];
+
+			/**
 			 * Stored rows.
 			 *
 			 * @param mixed ...$args Ignored.
@@ -121,6 +130,7 @@ class NormalisePartyFormFieldsTest extends TestCase {
 			 */
 			public function saveObject(array $object, mixed ...$rest): void {
 				$rest = LegacyObjectArgs::flatten(args: $rest);
+				$this->options[] = $rest;
 				$this->saved[] = $object;
 			}//end saveObject()
 		};
@@ -132,6 +142,8 @@ class NormalisePartyFormFieldsTest extends TestCase {
 		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame([['id' => 'a', 'name' => 'Bakkerij', 'industry' => ['Retail']]], $objectService->saved);
+		$this->assertSame('a', $objectService->options[0]['uuid']);
+		$this->assertSame(['7', '11'], [$objectService->options[0]['register'], $objectService->options[0]['schema']]);
 	}//end testTheRunSavesOnlyPartiesThatNeedIt()
 
 	/**

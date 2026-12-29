@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -49,6 +50,7 @@ use Throwable;
  * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 class QuoteSigningConcludedListener implements IEventListener {
+	use ResolvesRegister;
 
 	/**
 	 * Filinq's conclusion event.
@@ -193,7 +195,7 @@ class QuoteSigningConcludedListener implements IEventListener {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function record(string $quoteId, string $requestId, string $status, ?string $signedAt, ?string $signedDocumentRef): bool {
-		if ($quoteId === '' || $requestId === '' || in_array($status, self::OUTCOMES, true) === false) {
+		if ($this->isRecordable(ids: [$quoteId, $requestId], status: $status) === false) {
 			return false;
 		}
 
@@ -214,6 +216,18 @@ class QuoteSigningConcludedListener implements IEventListener {
 
 		return true;
 	}//end record()
+
+	/**
+	 * Whether an outcome names a quote and a request and carries a known status.
+	 *
+	 * @param list<string> $ids    The quote and filinq's signing request.
+	 * @param string       $status The outcome status.
+	 *
+	 * @return bool True when the outcome can be recorded.
+	 */
+	private function isRecordable(array $ids, string $status): bool {
+		return in_array('', $ids, true) === false && in_array($status, self::OUTCOMES, true) === true;
+	}//end isRecordable()
 
 	/**
 	 * The quote that waits on this signing request; null (logged) when none does.
@@ -252,7 +266,7 @@ class QuoteSigningConcludedListener implements IEventListener {
 			return $quote;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$stored   = $this->document->storeSigned(quoteId: $outcome['quoteId'], registerId: $register, fileRef: $outcome['documentRef']);
 		if ($stored !== '') {
 			$quote['signedDocument'] = $stored;

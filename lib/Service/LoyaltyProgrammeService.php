@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyProgrammeServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
@@ -63,12 +64,14 @@ class LoyaltyProgrammeService implements LoyaltyProgrammeServiceInterface {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param SchemaLifecycleGraph $lifecycleGraph Reads the programme status graph from its schema.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private SchemaLifecycleGraph $lifecycleGraph = new SchemaLifecycleGraph(),
 	) {
 	}//end __construct()
@@ -83,18 +86,12 @@ class LoyaltyProgrammeService implements LoyaltyProgrammeServiceInterface {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-001-01
 	 */
 	public function validateForActivation(string $programmeId): array {
-		$errors = [];
 		$programme = $this->getProgramme(programmeId: $programmeId);
 		if ($programme === null) {
 			return ['Programme not found.'];
 		}
 
-		// Date range.
-		$start = (string)($programme['startDate'] ?? '');
-		$end = (string)($programme['endDate'] ?? '');
-		if ($start !== '' && $end !== '' && $start > $end) {
-			$errors[] = 'Cannot activate: einddatum must be after startdatum';
-		}
+		$errors = self::dateRangeErrors(programme: $programme);
 
 		// At least one rule.
 		$rules = $this->countByProgramme(schemaKey: 'pointsRule_schema', programmeId: $programmeId);
@@ -112,6 +109,23 @@ class LoyaltyProgrammeService implements LoyaltyProgrammeServiceInterface {
 	}//end validateForActivation()
 
 	/**
+	 * The refusal for a programme that ends before it starts; open ends pass.
+	 *
+	 * @param array<string, mixed> $programme The programme.
+	 *
+	 * @return array<int, string> The error, or [].
+	 */
+	private static function dateRangeErrors(array $programme): array {
+		$start = (string)($programme['startDate'] ?? '');
+		$end = (string)($programme['endDate'] ?? '');
+		if ($start !== '' && $end !== '' && $start > $end) {
+			return ['Cannot activate: einddatum must be after startdatum'];
+		}
+
+		return [];
+	}//end dateRangeErrors()
+
+	/**
 	 * Activate a programme (transition concept -> actief).
 	 *
 	 * @param string $programmeId The programme UUID.
@@ -122,6 +136,7 @@ class LoyaltyProgrammeService implements LoyaltyProgrammeServiceInterface {
 	 * @throws RuntimeException When validation fails.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-001
 	 */
+	#[\Override]
 	public function activate(string $programmeId, string $activatedBy): array {
 		$programme = $this->getProgramme(programmeId: $programmeId);
 		if ($programme === null) {

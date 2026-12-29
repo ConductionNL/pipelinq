@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 /**
  * e2e navigation-cost check.
  *

@@ -30,6 +30,7 @@ The skills "Vergunningen" and "WMO / Zorg", the SLA policy "Goud-tier klant-SLA"
 
 
 #### Scenario: Loading the example data
+@e2e exclude covered by RegisterCarriesNoExampleDataTest::testExampleLookingReferenceRecordsAreExampleDataOnly and testEveryExampleRecordCanBeImported (phpunit): skill-vergunningen, skill-wmo-zorg, goud-tier-request-sla and segment-service-without-product sit in pipelinq_example_register.json under those slugs and names, and every example record can be imported; SetupControllerDemoDataTest::testLoadingExampleDataImportsTheExampleRecordsToo shows loading the example data runs that import.
 
 - GIVEN the same install
 - WHEN the administrator loads the example data

@@ -58,6 +58,8 @@ use RuntimeException;
  * @uses \OCA\Pipelinq\Util\PayloadToArray
  *
  * @spec openspec/specs/contacts-sync/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ContactSyncSettingsGoldenTest extends TestCase {
 

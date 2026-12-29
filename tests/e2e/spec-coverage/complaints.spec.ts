@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * inside the navigation helper — which read as a helper bug rather than as the
  * surface having MOVED. These tests drive the surface that exists.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,

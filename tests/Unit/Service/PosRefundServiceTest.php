@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\PosRefundManagerGuard;
 use OCA\Pipelinq\Service\PosRefundService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\EventDispatcher\Event;
@@ -209,6 +210,13 @@ class FakeWebhookService extends WebhookService {
 	public array $events = [];
 
 	/**
+	 * When set, every dispatch throws it (a consumer or OpenRegister that is down).
+	 *
+	 * @var \Throwable|null
+	 */
+	public ?\Throwable $failWith = null;
+
+	/**
 	 * Deliberately does NOT call parent::__construct().
 	 *
 	 * In CI the real openregister is checked out, so this subclass binds to the
@@ -238,6 +246,10 @@ class FakeWebhookService extends WebhookService {
 		if ($eventName instanceof Event) {
 			$eventName = $payload;
 			$payload   = $positionalPayload;
+		}
+
+		if ($this->failWith !== null) {
+			throw $this->failWith;
 		}
 
 		$this->events[] = ['eventName' => $eventName, 'payload' => $payload];
@@ -352,6 +364,8 @@ class PosRefundServiceTest extends TestCase {
 
 	private FakeWebhookService $webhooks;
 
+	private LoggerInterface $logger;
+
 	/**
 	 * The uid the fake engine attributes the transition to (the caller).
 	 *
@@ -386,6 +400,7 @@ class PosRefundServiceTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $logger;
 
 		$policy = new PosAccessPolicy(
 			appConfig: $this->appConfig,
@@ -405,6 +420,7 @@ class PosRefundServiceTest extends TestCase {
 			container: $guardContainer,
 			appConfig: $this->appConfig,
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$engine = new FakeRefundTransitionEngine(
@@ -432,6 +448,7 @@ class PosRefundServiceTest extends TestCase {
 			webhookService: $this->webhooks,
 			objectService: $this->objects,
 			transitionEngine: $engine,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
@@ -504,6 +521,26 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertSame(10.50, $computed['taxAmount']);
 		$this->assertSame(60.50, $computed['lineTotal']);
 	}//end testRecalculateLinePartialProportion()
+
+	/**
+	 * Returning 1 of 3 "Broodje kaas" (4.25 at 9%: line tax 1.15, line total
+	 * 13.90) refunds a third of the stored line: tax 0.38, total 4.63.
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md#scenario-7-refund-partial-quantity
+	 *
+	 * @return void
+	 */
+	public function testReturningOneOfThreeRefundsAThirdOfTheLine(): void {
+		$computed = $this->service->recalculateLine([
+			'quantity' => 3,
+			'taxAmount' => 1.15,
+			'lineTotal' => 13.90,
+		], 1.0);
+
+		$this->assertEqualsWithDelta(1 / 3, $computed['ratio'], 0.000001);
+		$this->assertSame(0.38, $computed['taxAmount']);
+		$this->assertSame(4.63, $computed['lineTotal']);
+	}//end testReturningOneOfThreeRefundsAThirdOfTheLine()
 
 	/**
 	 * recalculateLine clamps a returnedQty above the original quantity to the
@@ -691,6 +728,14 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertSame(-21.00, $data['reversalTax']);
 		$this->assertSame('card_visa', $data['paymentMethod']);
 		$this->assertSame('VISA-1', $data['paymentReference']);
+		$this->assertSame(
+			[
+				'refundId', 'reference', 'originalTransactionId', 'cashier', 'refundReason',
+				'refundAmount', 'totalTax', 'reversalAmount', 'reversalTax',
+				'paymentMethod', 'paymentReference', 'confirmedAt',
+			],
+			array_keys($data)
+		);
 	}//end testConfirmEmitsReversalEvent()
 
 	/**
@@ -759,6 +804,38 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertSame(2.0, $data['quantity']);
 		$this->assertSame('piece', $data['unit']);
 	}//end testConfirmEmitsStockMovementOnlyForRestockedLines()
+
+	/**
+	 * A refund stays completed when its CloudEvents cannot be delivered: both
+	 * failures are logged for investigation and nothing is thrown at the cashier.
+	 *
+	 * @return void
+	 */
+	public function testAFailingEventDeliveryLeavesTheRefundCompletedAndIsLogged(): void {
+		$this->seed([], ['returnedQuantity' => 2, 'restock' => true]);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->webhooks->failWith = new \RuntimeException('consumer down');
+
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			function (string $message, array $context = []) use (&$warnings): void {
+				$warnings[] = [$message, $context];
+			}
+		);
+
+		$refund = $this->service->confirmRefund('ref-1', 'boss');
+
+		$this->assertSame('completed', $refund['status']);
+		$this->assertSame('completed', $this->objects->store['posRefund_schema']['ref-1']['status']);
+		$this->assertEmpty($this->objects->store['posRefund_schema']['ref-1']['cloudEventId'] ?? '', 'no event id is stored for an event that was not delivered');
+		$this->assertSame([], $this->webhooks->events);
+
+		$this->assertCount(2, $warnings, 'one warning for the reversal event and one for the stock movement');
+		$this->assertStringContainsString('refund CloudEvent not dispatched', $warnings[0][0]);
+		$this->assertStringContainsString('stock movement CloudEvent not dispatched', $warnings[1][0]);
+		$this->assertSame('consumer down', $warnings[0][1]['exception']);
+		$this->assertSame('ref-1', $warnings[1][1]['refundId']);
+	}//end testAFailingEventDeliveryLeavesTheRefundCompletedAndIsLogged()
 
 	/**
 	 * Reject is manager-gated, requires a reason, and sets the rejected state
@@ -833,6 +910,7 @@ class PosRefundServiceTest extends TestCase {
 			container: $guardContainer,
 			appConfig: $this->appConfig,
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$refund = $this->objects->store['posRefund_schema']['ref-1'];
@@ -876,6 +954,47 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertSame(14.70, $refund['totalTax']);
 		$this->assertSame(84.70, round($refund['refundAmount'] + $refund['totalTax'], 2));
 	}//end testAFullRefundOfTheWorkedSaleGives70And1470()
+
+	/**
+	 * Scenario "29 Partial refund scenario": one of two A (2 x 10) and one of
+	 * three C (3 x 5) refund 10 and 5; B (1 x 100) has no refund line and
+	 * adds nothing.
+	 *
+	 * @spec openspec/specs/pos-refund-return/spec.md#scenario-29-partial-refund-scenario
+	 *
+	 * @return void
+	 */
+	public function testAPartialRefundCountsOnlyTheReturnedShareOfTheChosenLines(): void {
+		$this->seed([], ['returnedQuantity' => 1], ['quantity' => 2, 'taxAmount' => 0.0, 'lineTotal' => 20.00], ['total' => 135.00]);
+		$this->objects->store['posTransactionLine_schema']['line-b'] = [
+			'id' => 'line-b',
+			'quantity' => 1,
+			'taxAmount' => 0.0,
+			'lineTotal' => 100.00,
+			'product' => 'prod-b',
+		];
+		$this->objects->store['posTransactionLine_schema']['line-c'] = [
+			'id' => 'line-c',
+			'quantity' => 3,
+			'taxAmount' => 0.0,
+			'lineTotal' => 15.00,
+			'product' => 'prod-c',
+		];
+		$this->objects->store['posRefundLine_schema']['rl-c'] = [
+			'id' => 'rl-c',
+			'refund' => 'ref-1',
+			'originalLine' => 'line-c',
+			'returnedQuantity' => 1,
+			'restock' => true,
+		];
+
+		$refund = $this->service->recalculateTotals('ref-1');
+
+		$this->assertSame(15.00, $refund['refundAmount']);
+		$this->assertSame(0.00, $refund['totalTax']);
+		$this->assertSame(10.00, $this->objects->store['posRefundLine_schema']['rl-1']['lineTotal']);
+		$this->assertSame(5.00, $this->objects->store['posRefundLine_schema']['rl-c']['lineTotal']);
+	}//end testAPartialRefundCountsOnlyTheReturnedShareOfTheChosenLines()
 
 	/**
 	 * Scenario "17 Stock movement event structure": the event names its type,

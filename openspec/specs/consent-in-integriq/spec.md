@@ -10,6 +10,7 @@ Keeps integriq's consent log a record of real checks. When pipelinq only shows a
 pipelinq MUST ask integriq with `probe: true` when it only shows a consent state, as `ConsentService::latestState()` does. pipelinq MUST NOT pass `probe` on any ask that comes before a send.
 
 #### Scenario: Showing a contact's SMS consent writes no log row
+@e2e exclude covered by ConsentServiceTest::testLatestStateAsksAsAProbe (phpunit, against the integriq double): with the store on integriq and the contact opted out of SMS, latestState() answers `opted-out` and its ask is a probe, which integriq does not log; asking as a normal decision instead of a probe fails it.
 
 - **GIVEN** the consent store is integriq and the contact opted out of SMS
 - **WHEN** a user opens the contact's messaging consent
@@ -17,6 +18,7 @@ pipelinq MUST ask integriq with `probe: true` when it only shows a consent state
 - **AND** integriq's opt-out log has no new entry
 
 #### Scenario: A send is still logged
+@e2e exclude covered by ConsentServiceTest::testLatestStateAsksAsAProbe (phpunit, against the integriq double): after the state is shown, canSend() for the same contact and SMS is refused and its ask is not a probe, so integriq logs it; marking the send as a probe would fail the second assertion.
 
 - **GIVEN** the same contact
 - **WHEN** pipelinq checks whether it may send an SMS

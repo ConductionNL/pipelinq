@@ -30,9 +30,9 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 
 #### Scenario: View notes on an entity
 - **GIVEN** an entity has one or more notes
-- **WHEN** the user views the entity detail page
-- **THEN** all notes MUST be displayed in reverse chronological order (newest first)
-- **AND** each note MUST show: author display name (resolved via `IUserManager`), relative timestamp (e.g., "Just now", "5 minutes ago", "2 hours ago"), and message text
+- **WHEN** the notes of the entity are requested
+- **THEN** all notes MUST be returned in reverse chronological order (newest first)
+- **AND** each note MUST carry: author display name (resolved via `IUserManager`), creation timestamp, and message text
 - **AND** each note MUST include an `isOwn` flag indicating whether the current user authored it
 
 #### Scenario: Delete own note
@@ -154,6 +154,7 @@ Notes MUST support basic rich text formatting using Markdown syntax, rendered in
 Notes MUST be displayed in a timeline format that provides clear chronological context and visual differentiation between note authors.
 
 #### Scenario: Relative timestamp display
+@e2e exclude covered by tests/vitest/entityNotes.spec.js 'tells a time as just now, minutes, hours, then a date' (vitest): under a minute reads 'Just now', 1 and 45 minutes read '1 minute ago' and '45 minutes ago', 3 hours reads '3 hours ago', and an older time reads as a full date with the year
 - **GIVEN** a note was created at various times in the past
 - **WHEN** the note is displayed
 - **THEN** the timestamp MUST use relative formatting:
@@ -294,6 +295,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 @e2e exclude covered by tests/vitest/noteTemplates.spec.js 'gives the shipped templates while nothing is configured' (vitest): the five names with their audience and kind
 
 #### Scenario: Custom templates managed by admin
+@e2e exclude covered by noteTemplateSettings.spec.js (vitest): the section draws Name, For and Kind of note per template, adds, edits (id kept) and deletes after confirmation, and refuses a template without a text or with a name in use; noteTemplates.spec.js covers the same rules on the list.
 - **GIVEN** an admin user opens the Algemeen tab of the Pipelinq admin page
 - **THEN** the "Note templates" section MUST list every template with its name, for which record (All, Client, Lead) and kind of note
 - **AND** the admin MUST be able to add a template (name, for, kind of note, text), edit one (its id stays) and delete one after confirming

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportSchemaFields;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -201,7 +202,7 @@ class ExportSchemaFieldsTest extends TestCase {
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn($rows);
 
-		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects);
+		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**

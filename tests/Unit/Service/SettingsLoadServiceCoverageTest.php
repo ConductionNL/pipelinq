@@ -65,7 +65,12 @@ class SettingsLoadServiceCoverageTest extends TestCase {
 		$fileLoader->method('loadConfigurationFile')->willReturn([]);
 		$fileLoader->method('ensureSourceType')->willReturnArgument(0);
 		$configService = $this->createMock(ConfigurationService::class);
-		$configService->method('importFromApp')->willReturn(['registers' => $registers, 'schemas' => [], 'views' => ['v']]);
+		$imported = ['registers' => $registers, 'schemas' => [], 'views' => ['v']];
+		$configService->method('importFromApp')->willReturn($imported);
+		// OpenRegister builds since importApp(AppImport) route the import there.
+		if (method_exists(ConfigurationService::class, 'importApp') === true) {
+			$configService->method('importApp')->willReturn($imported);
+		}
 		$mapBuilder = $this->createMock(SettingsMapBuilder::class);
 		$mapBuilder->method('buildSchemaSlugMap')->willReturn(['client' => 3, 'salesContract' => 9]);
 		$mapBuilder->method('findRegisterIdBySlug')->willReturn(null);

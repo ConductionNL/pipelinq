@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,6 +33,7 @@
  * instance is not connected to. Those requirements are excluded from gate-19
  * in the spec itself, each naming the PHPUnit test that asserts it instead.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

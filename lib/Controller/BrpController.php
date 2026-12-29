@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BrpCacheServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BrpMutationWebhookListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\BsnAuditServiceInterface;
@@ -106,6 +107,7 @@ class BrpController extends Controller {
 	 * @param BrpMutationWebhookListenerInterface $webhookListener Webhook listener.
 	 * @param LoggerInterface $logger Logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Standard NC constructor injection; each
 	 *   parameter is a distinct collaborator wired by the DI container.
@@ -122,9 +124,9 @@ class BrpController extends Controller {
 		private HaalCentraalClientInterface $haalCentraal,
 		private BsnAuditServiceInterface $audit,
 		private OptOutServiceInterface $optOut,
-		private BrpMutationWebhookListenerInterface $webhookListener,
-		private LoggerInterface $logger,
+		private BrpMutationWebhookListenerInterface $webhookListener, private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -189,7 +191,7 @@ class BrpController extends Controller {
 		// Every refused lookup is audited (who, why, when), with the BSN hashed.
 		// 1) Doelbinding presence (REQ-BSN-002-01) is checked right after it.
 		$query = $this->lookupQuery();
-		$refusal = $this->privilegeOrPurposeRefusal(actor: $actor, query: $query);
+		$refusal = $this->privilegeRefusal(actor: $actor, query: $query) ?? $this->purposeRefusal(actor: $actor, query: $query);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -231,18 +233,6 @@ class BrpController extends Controller {
 
 		return null;
 	}//end privilegeRefusal()
-
-	/**
-	 * The privilege refusal, else the doelbinding refusal, else null.
-	 *
-	 * @param string      $actor The caller's uid.
-	 * @param LookupQuery $query The lookup query.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function privilegeOrPurposeRefusal(string $actor, LookupQuery $query): JSONResponse|null {
-		return $this->privilegeRefusal(actor: $actor, query: $query) ?? $this->purposeRefusal(actor: $actor, query: $query);
-	}//end privilegeOrPurposeRefusal()
 
 	/**
 	 * The audited 400 for a BSN that fails the 11-proef, or null when it passes.
@@ -291,19 +281,9 @@ class BrpController extends Controller {
 			$basis = $purposeBinding;
 		}
 
-		$linkedRequest = (string)$this->request->getParam('linkedRequest', '');
-		if ($linkedRequest === '') {
-			$linkedRequest = null;
-		}
-
 		return new LookupQuery(
 			rawBsn: (string)$this->request->getParam('bsn', ''),
-			reason: new LookupReason(
-				verzoekreden: trim((string)$this->request->getParam('verzoekreden', '')),
-				purposeBinding: $purposeBinding,
-				linkedRequest: $linkedRequest,
-				vogScreening: (bool)$this->request->getParam('vogScreening', false),
-			),
+			reason: $this->lookupReason(purposeBinding: $purposeBinding),
 			basis: $basis,
 			links: new LookupLinks(
 				contactId: (string)$this->request->getParam('gekoppeldContact', ''),
@@ -312,6 +292,27 @@ class BrpController extends Controller {
 			),
 		);
 	}//end lookupQuery()
+
+	/**
+	 * The reason for the lookup, from the request body.
+	 *
+	 * @param string $purposeBinding The purpose the lookup is bound to.
+	 *
+	 * @return LookupReason
+	 */
+	private function lookupReason(string $purposeBinding): LookupReason {
+		$linkedRequest = (string)$this->request->getParam('linkedRequest', '');
+		if ($linkedRequest === '') {
+			$linkedRequest = null;
+		}
+
+		return new LookupReason(
+			verzoekreden: trim((string)$this->request->getParam('verzoekreden', '')),
+			purposeBinding: $purposeBinding,
+			linkedRequest: $linkedRequest,
+			vogScreening: (bool)$this->request->getParam('vogScreening', false),
+		);
+	}//end lookupReason()
 
 	/**
 	 * Refuse a lookup by a user without a BRP role, and audit the refusal.

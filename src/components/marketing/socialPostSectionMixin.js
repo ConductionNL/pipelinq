@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -12,6 +12,7 @@
  *
  * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
  */
+
 import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 
 export default {

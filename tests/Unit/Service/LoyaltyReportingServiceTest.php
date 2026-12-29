@@ -213,6 +213,25 @@ class LoyaltyReportingServiceTest extends TestCase {
 	}//end testProgrammeCostIsCostOverAssociatedSales()
 
 	/**
+	 * The spec's example: a 5 EUR option redeemed 100 times against 5,000 of sales costs 10 percent.
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#scenario-programme-cost-estimation-req-loy-008-03
+	 *
+	 * @return void
+	 */
+	public function testAFiveEuroOptionRedeemedHundredTimesAgainstFiveThousandOfSalesCostsTenPercent(): void {
+		$this->objects['redemptionOption_schema-id']['opt-five'] = ['costBasisEur' => 5.0];
+		$this->objects['posTransaction_schema-id'] = ['pos-big' => ['total' => 5000.0]];
+		$this->entries['debit'] = [];
+		for ($i = 1; $i <= 100; $i++) {
+			$this->objects['redemption_schema-id']['red-' . $i] = ['posTransactionId' => 'pos-big'];
+			$this->entries['debit'][] = ['count' => -100, 'sourceDocument' => ['optionId' => 'opt-five', 'redemptionId' => 'red-' . $i]];
+		}
+
+		self::assertSame(10.0, $this->service()->getKpis(programmeId: 'prog-1')['programmeCostPercent']);
+	}//end testAFiveEuroOptionRedeemedHundredTimesAgainstFiveThousandOfSalesCostsTenPercent()
+
+	/**
 	 * A sale that cannot be read counts as no sale rather than failing the KPIs.
 	 *
 	 * @return void

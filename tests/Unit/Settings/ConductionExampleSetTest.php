@@ -179,6 +179,58 @@ class ConductionExampleSetTest extends TestCase {
 	}//end testNoorderwaardsContractRecordsTheProcessingAgreement()
 
 	/**
+	 * Noorderwaard's contract carries its purchase-order number (board commonground/PtInvoices, Inkoopnummer).
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractCarriesItsPurchaseOrderNumber(): void {
+		$contracts = array_column($this->rows(schema: 'salesContract'), 'purchaseOrderNumber', 'contractNumber');
+		$this->assertSame(expected: 'NW-2026-0133', actual: ($contracts['CON-2026-063'] ?? null));
+	}//end testNoorderwaardsContractCarriesItsPurchaseOrderNumber()
+
+	/**
+	 * Noorderwaard's contract carries the five papers of board commonground/PtInvoices 'Documenten', each a real pdf in
+	 * the set's folder, released (shared) so the portal lists it, and titled by its file name as ContractDocuments reads it.
+	 * No other contract gains papers.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-opens-the-papers-of-its-contract-on-the-portal
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractCarriesTheBoardsPapers(): void {
+		$dir       = __DIR__.'/../../../lib/Settings/example-sets';
+		$contracts = array_values(array_filter($this->objects(), static fn (array $o): bool => ($o['schema'] ?? '') === 'salesContract'));
+		$byKey     = array_column($contracts, null, 'key');
+		$files     = ($byKey['cd-contract-noorderwaard']['files'] ?? []);
+
+		$titles = array_map(static fn (array $f): string => pathinfo($f['path'], PATHINFO_FILENAME), $files);
+		$this->assertSame(
+			expected: [
+				'Overeenkomst commonground.nu',
+				'Verwerkersovereenkomst (VNG-model)',
+				'Dienstenniveau en reactietijden',
+				'BIO-verantwoording en certificaten',
+				'Exportafspraak',
+			],
+			actual: $titles
+		);
+
+		foreach ($files as $file) {
+			$this->assertTrue(condition: (($file['share'] ?? false) === true), message: $file['path'].' is released');
+			$this->assertStringEndsWith(suffix: '.pdf', string: $file['path']);
+			$path = $dir.'/'.$file['path'];
+			$this->assertFileIsReadable(file: $path);
+			$this->assertStringStartsWith(prefix: '%PDF-', string: (string) file_get_contents($path, false, null, 0, 5), message: $file['path']);
+		}
+
+		foreach ($contracts as $contract) {
+			if ($contract['key'] !== 'cd-contract-noorderwaard') {
+				$this->assertArrayNotHasKey(key: 'files', array: $contract, message: $contract['key']);
+			}
+		}
+	}//end testNoorderwaardsContractCarriesTheBoardsPapers()
+
+	/**
 	 * PtTickets and PqCustomer: 44 tickets, three open, one waiting on the client, 41 resolved, 42 contact moments, six contacts.
 	 *
 	 * @return void
@@ -255,6 +307,7 @@ class ConductionExampleSetTest extends TestCase {
 
 	/**
 	 * The contracts and service levels: CON-2024-031 under SLA Plus, eight hours of Support light, pakket Gemeente for 1.340 euro.
+	 * The package is titled "Gemeente", as boards commonground/PtStart and PtInvoices draw it under "Pakket".
 	 *
 	 * @return void
 	 */
@@ -268,6 +321,7 @@ class ConductionExampleSetTest extends TestCase {
 		$total = array_sum(array_map(static fn (array $line): float => $line['quantity'] * $line['unitValue'], $lines));
 		$this->assertSame(expected: 1340.0, actual: (float) $total);
 		$this->assertSame(expected: 1340, actual: $contracts['CON-2026-063']['valuePerInterval']);
+		$this->assertSame(expected: 'Gemeente', actual: $contracts['CON-2026-063']['title']);
 
 		$policies = array_column($this->rows(schema: 'slaPolicy'), null, 'name');
 		$this->assertSame(expected: ['{{object:cd-contract-zuiddrecht.id}}'], actual: $policies['SLA Plus']['customerScope']['contractIds']);
@@ -395,7 +449,7 @@ class ConductionExampleSetTest extends TestCase {
 
 			$seeded++;
 			$this->assertSame(
-				expected: TicketAgreementListener::summaryOf(slaStatus: $ticket['slaStatus']),
+				expected: TicketAgreementListener::summaryOf(slaStatus: $ticket['slaStatus'], deadline: ($ticket['slaDeadline'] ?? null)),
 				actual: $ticket['agreement'],
 				message: (string) $ticket['reference']
 			);
@@ -408,4 +462,36 @@ class ConductionExampleSetTest extends TestCase {
 
 		$this->assertSame(expected: 10, actual: $seeded);
 	}//end testOpenTicketsCarryTheAgreementTheirTermGives()
+
+	/**
+	 * Zuiddrecht's open tickets carry their status history, so the ticket's
+	 * Tijdlijn (board conduction/PtTicket) reads every step on the demo whether
+	 * or not the import runs TicketStatusChangesListener. A history starts with
+	 * 'new' when the ticket came in and ends in the ticket's own status, so the
+	 * listener adds nothing on the next save.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 *
+	 * @return void
+	 */
+	public function testOpenTicketsCarryTheirStatusHistory(): void {
+		$byRef = array_column($this->ticketsOf(client: 'zuiddrecht', type: 'request'), null, 'reference');
+		foreach (['T-2026-0871', 'T-2026-0866', 'T-2026-0859'] as $reference) {
+			$changes = $byRef[$reference]['statusChanges'];
+			$this->assertSame(expected: 'new', actual: $changes[0]['status'], message: $reference);
+			$this->assertSame(expected: $byRef[$reference]['occurredAt'], actual: $changes[0]['at'], message: $reference);
+			$this->assertSame(expected: $byRef[$reference]['status'], actual: end($changes)['status'], message: $reference);
+		}
+
+		$this->assertSame(
+			expected: ['new', 'in_progress', 'awaiting_customer'],
+			actual: array_column($byRef['T-2026-0871']['statusChanges'], 'status')
+		);
+		$this->assertSame(expected: '{{datetime:-1 16:12}}', actual: end($byRef['T-2026-0871']['portalAnswers'])['createdAt']);
+		$this->assertSame(expected: '{{datetime:-1 16:12}}', actual: end($byRef['T-2026-0871']['statusChanges'])['at']);
+		$this->assertSame(
+			expected: [['name' => '{{cast:jules.displayName}}', 'at' => '{{datetime:-3 11:34}}']],
+			actual: $byRef['T-2026-0871']['assignments']
+		);
+	}//end testOpenTicketsCarryTheirStatusHistory()
 }//end class

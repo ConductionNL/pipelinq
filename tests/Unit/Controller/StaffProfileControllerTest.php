@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\StaffProfileController;
+use OCA\Pipelinq\Service\StaffProfileFields;
 use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * fields and accounts the visitor may not see read as nothing.
  *
  * @covers \OCA\Pipelinq\Controller\StaffProfileController
+ * @uses \OCA\Pipelinq\Service\StaffProfileFields
  */
 class StaffProfileControllerTest extends TestCase {
 	/**
@@ -172,7 +174,7 @@ class StaffProfileControllerTest extends TestCase {
 		return new StaffProfileController(
 			request: $this->forgedRequest(),
 			userManager: $users,
-			accountManager: $accounts,
+			fields: new StaffProfileFields(accountManager: $accounts, profileManager: $profiles),
 			userSession: $session,
 			profileManager: $profiles,
 			shareManager: $shares,

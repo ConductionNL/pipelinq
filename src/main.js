@@ -66,6 +66,7 @@ import {
 	STRUCTURE_SETTING,
 } from './utils/structureProfile.js'
 import { seedVatClassLabels } from './utils/vatClassLabels.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS is not imported here: the build copies it to css/nextcloud-vue.css
 // and each page that loads the -shared-nc-vue chunk links it, so the browser
@@ -103,8 +104,12 @@ installIntegrationRegistry()
 registerBuiltinIntegrations()
 registerLeafIntegrations()
 
+// With the app id, a library that reads its strings from pipelinq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'pipelinq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	console.warn(
@@ -382,7 +387,7 @@ function mountApp(manifest) {
 	// `#content`: Nextcloud core's layout.user.php already owns a
 	// `<div id="content">` that this template renders inside, and Vue 3
 	// `mount()` renders INSIDE the match (Vue 2 `$mount()` REPLACED it).
-	app.mount('#pipelinq-app')
+	whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#pipelinq-app'))
 }
 
 // Gate the mount on initializeStores() (types registered and settings loaded

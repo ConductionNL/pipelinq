@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  * — the pipeline-definition list, distinct from the deal board (/pipeline).
  * Maps to openspec/specs/pipeline/spec.md.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,

@@ -32,6 +32,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Pipelinq\Controller\EmailSyncController
@@ -59,9 +60,8 @@ class EmailSyncControllerFailureTest extends TestCase {
 	 * @param string $label   The log message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAFailingServiceAnswers500AndIsLogged(string $action, string $service, string $label): void {
 		$failure = new RuntimeException('imap unreachable');
 		$matcher = $this->createMock(EmailMatchServiceInterface::class);

@@ -195,6 +195,7 @@ class ZtcClient implements ZtcClientInterface {
 	 * @return string|null Omschrijving (or null when the lookup fails).
 	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
 	 */
+	#[\Override]
 	public function resolveOmschrijvingFromUrl(array $endpoint, string $statustypeUrl): ?string {
 		$cached = $this->cachedStatustype(endpoint: $endpoint, statustypeUrl: $statustypeUrl);
 		if ($cached !== null) {
@@ -245,20 +246,27 @@ class ZtcClient implements ZtcClientInterface {
 			return null;
 		}
 
+		return $this->getBody(target: ['ztcUrl' => $ztcUrl, 'path' => substr($statustypeUrl, strlen($ztcUrl))], client: $client);
+	}//end fetchStatustype()
+
+	/**
+	 * GET a path on the ZTC and return the decoded body; null (logged) when the call fails.
+	 *
+	 * @param array{ztcUrl: string, path: string} $target ZTC base URL and the path below it.
+	 * @param array<string, mixed>               $client Resolved client config.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function getBody(array $target, array $client): ?array {
 		try {
-			$response = $this->api->callComponent(
-				componentUrl: $ztcUrl,
-				method: 'GET',
-				path: substr($statustypeUrl, strlen($ztcUrl)),
-				client: $client
-			);
+			$response = $this->api->callComponent(componentUrl: $target['ztcUrl'], method: 'GET', path: $target['path'], client: $client);
 		} catch (Throwable $e) {
 			$this->logger->warning('ZGW ZTC: resolveOmschrijvingFromUrl failed', ['err' => $e->getMessage()]);
 			return null;
 		}
 
 		return $response['body'];
-	}//end fetchStatustype()
+	}//end getBody()
 
 	/**
 	 * The value when it is a string, otherwise null.
@@ -284,6 +292,7 @@ class ZtcClient implements ZtcClientInterface {
 	 * @return void
 	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
 	 */
+	#[\Override]
 	public function invalidateCache(array $endpoint, string $resourceType = '*'): void {
 		$endpointId = (string)($endpoint['id'] ?? '');
 		if ($endpointId === '') {
@@ -392,11 +401,11 @@ class ZtcClient implements ZtcClientInterface {
 	 */
 	private static function firstEntry(array $body): ?array {
 		$results = $body['results'] ?? $body;
-		if (is_array($results) === false || $results === []) {
+		if (is_array($results) === false) {
 			return null;
 		}
 
-		$entry = $results[0] ?? null;
+		$entry = ($results[0] ?? null);
 		if (is_array($entry) === false) {
 			return null;
 		}

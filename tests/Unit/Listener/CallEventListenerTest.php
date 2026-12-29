@@ -53,6 +53,7 @@ require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
  * @uses \OCA\Pipelinq\Listener\IntegrationListenerRegistrar
  * @uses \OCA\Pipelinq\Listener\LinePricingListenerRegistrar
  * @uses \OCA\Pipelinq\Listener\QuoteAndClientListenerRegistrar
+ * @uses \OCA\Pipelinq\Listener\QuoteContractListenerRegistrar
  * @uses \OCA\Pipelinq\Listener\QuoteLifecycleListenerRegistrar
  * @uses \OCA\Pipelinq\Listener\RecordListenerRegistrar
  * @uses \OCA\Pipelinq\Listener\StandaloneListenerRegistrar

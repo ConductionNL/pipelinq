@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  * @e2e admin-settings::add-a-custom-channel
  * @e2e admin-settings::remove-a-channel-with-usage-check
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

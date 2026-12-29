@@ -318,16 +318,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 * @throws PortalException When no file arrived or it is too large.
 	 */
 	private function content(array $upload): string {
-		$error = (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE);
-		if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
-			throw self::tooLarge(bytes: (int)($upload['size'] ?? 0));
-		}
-
-		$path = (string)($upload['tmp_name'] ?? '');
-		if ($error !== UPLOAD_ERR_OK || $path === '' || is_readable($path) === false) {
-			throw new PortalException(Http::STATUS_BAD_REQUEST, 'missingFile', 'Kies een bestand.');
-		}
-
+		$path = $this->uploadedPath(upload: $upload);
 		$size = (int)filesize($path);
 		if ($size > self::MAX_BYTES) {
 			throw self::tooLarge(bytes: $size);
@@ -340,6 +331,29 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 
 		return $content;
 	}//end content()
+
+	/**
+	 * The path of an upload that arrived whole.
+	 *
+	 * @param array<string, mixed> $upload The upload descriptor.
+	 *
+	 * @return string The readable temporary path.
+	 *
+	 * @throws PortalException When the upload was over PHP's size limit or no file arrived.
+	 */
+	private function uploadedPath(array $upload): string {
+		$error = (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE);
+		if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) === true) {
+			throw self::tooLarge(bytes: (int)($upload['size'] ?? 0));
+		}
+
+		$path = (string)($upload['tmp_name'] ?? '');
+		if ($error !== UPLOAD_ERR_OK || $path === '' || is_readable($path) === false) {
+			throw new PortalException(Http::STATUS_BAD_REQUEST, 'missingFile', 'Kies een bestand.');
+		}
+
+		return $path;
+	}//end uploadedPath()
 
 	/**
 	 * Refuse a file whose name or content is not a document, image or plain text.
@@ -385,17 +399,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 		[$requestId, $register] = $target;
 		$fileId = '';
 		try {
-			$files = $this->container->get(self::FILE_SERVICE);
-			$name  = self::freeName(name: $name, taken: $this->namesOn(files: $files->getFiles($requestId)));
-			$file  = $files->addFile(
-				objectEntity: $requestId,
-				registerId: $register,
-				fileName: $name,
-				content: $content,
-				share: false,
-				tags: []
-			);
-			$fileId = (string)$file->getId();
+			[$fileId, $name] = $this->addFile(target: $target, file: [$name, $content]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Pipelinq portal: an attachment could not be stored',
@@ -413,6 +417,31 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 
 		return [$fileId, $name];
 	}//end store()
+
+	/**
+	 * Add the file to the ticket under a free name.
+	 *
+	 * @param array{0: string, 1: string} $target The ticket id and the register it lives in.
+	 * @param array{0: string, 1: string} $file   The file name and the content.
+	 *
+	 * @return array{0: string, 1: string} The stored file's id and the name it got.
+	 */
+	private function addFile(array $target, array $file): array {
+		[$requestId, $register] = $target;
+		[$name, $content]       = $file;
+		$files = $this->container->get(self::FILE_SERVICE);
+		$name  = self::freeName(name: $name, taken: $this->namesOn(files: $files->getFiles($requestId)));
+		$file  = $files->addFile(
+			objectEntity: $requestId,
+			registerId: $register,
+			fileName: $name,
+			content: $content,
+			share: false,
+			tags: []
+		);
+
+		return [(string)$file->getId(), $name];
+	}//end addFile()
 
 	/**
 	 * The names of the files OpenRegister lists on an object.

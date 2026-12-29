@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *   REQ-CMS-004 "Filing a call onto a second case creates no second record"
  *   REQ-CMS-006 "The last reference cannot be removed"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

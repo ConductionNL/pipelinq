@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The Outlook task pane (contact-moments-mail-add-in, task 1.4), against a
  * mocked Office.js: the open mail, the roaming settings and the dialog API.
  *

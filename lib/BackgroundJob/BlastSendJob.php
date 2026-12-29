@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastSendJobInterface;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebhookProcessorServiceInterface;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Util\ContainerObjectService;
@@ -92,6 +93,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	 * @param WebhookProcessorServiceInterface $webhookProcessor Webhook event processor.
 	 * @param LoggerInterface $logger Logger.
 	 * @param SystemServiceAccount $systemAccount The account the cycle runs as when nobody is signed in (cron).
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#blastsendjob
 	 * @spec openspec/changes/archive/2026-11-26-marketing-mail-templates/tasks.md#task-2.7
@@ -104,6 +106,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 		private WebhookProcessorServiceInterface $webhookProcessor,
 		private LoggerInterface $logger,
 		private SystemServiceAccount $systemAccount,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -120,6 +123,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#blastsendjob
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		// Under cron nobody is signed in, and OpenRegister refuses an anonymous
 		// read of a blast, so no queued mailing was ever sent. Run the cycle as
@@ -171,22 +175,34 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 				continue;
 			}
 
-			try {
-				$dispatched = $this->blastService->dispatchBlastDeliveries(blastId: $blastId);
-				$total += $dispatched;
-				$this->blastService->updateBlastTotals(blastId: $blastId);
-			} catch (Throwable $e) {
-				// Critical: never abort the whole job on a per-Blast failure.
-				$this->logger->warning(
-					'BlastSendJob: dispatch failed for blast — continuing',
-					['blastId' => $blastId, 'exception' => $e->getMessage()]
-				);
-				continue;
-			}
+			$total += $this->dispatchBlast(blastId: $blastId);
 		}
 
 		return $total;
 	}//end dispatchSendingBlasts()
+
+	/**
+	 * Dispatch one Blast's deliveries and refresh its totals; a failure is logged, never thrown.
+	 *
+	 * @param string $blastId The Blast id.
+	 *
+	 * @return int Deliveries dispatched before any failure.
+	 */
+	private function dispatchBlast(string $blastId): int {
+		$dispatched = 0;
+		try {
+			$dispatched = $this->blastService->dispatchBlastDeliveries(blastId: $blastId);
+			$this->blastService->updateBlastTotals(blastId: $blastId);
+		} catch (Throwable $e) {
+			// Critical: never abort the whole job on a per-Blast failure.
+			$this->logger->warning(
+				'BlastSendJob: dispatch failed for blast — continuing',
+				['blastId' => $blastId, 'exception' => $e->getMessage()]
+			);
+		}
+
+		return $dispatched;
+	}//end dispatchBlast()
 
 	/**
 	 * Drain queued webhook events into the processor.
@@ -212,26 +228,50 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 
 		$processed = 0;
 		foreach ($batch as $envelope) {
-			$provider = (string)($envelope['provider'] ?? 'unknown');
-			$event = ($envelope['event'] ?? []);
-			if (is_array($event) === false) {
-				continue;
-			}
-
-			try {
-				$this->webhookProcessor->processEvent(event: $event, provider: $provider);
-				$processed++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'BlastSendJob: webhook event processing failed',
-					['provider' => $provider, 'exception' => $e->getMessage()]
-				);
-			}
-		}//end foreach
+			$processed += (int)$this->processEnvelope(envelope: $envelope);
+		}
 
 		$this->writeQueue(queue: $remainder);
 		return $processed;
 	}//end drainWebhookQueue()
+
+	/**
+	 * Hand one queued envelope to the webhook processor; a failure is logged, never thrown.
+	 *
+	 * @param mixed $envelope The queued envelope: provider and event, anything else is skipped.
+	 *
+	 * @return bool True when the processor took the event.
+	 */
+	private function processEnvelope(mixed $envelope): bool {
+		$provider = (string)($envelope['provider'] ?? 'unknown');
+		$event = ($envelope['event'] ?? []);
+		if (is_array($event) === false) {
+			return false;
+		}
+
+		return $this->processEvent(event: $event, provider: $provider);
+	}//end processEnvelope()
+
+	/**
+	 * Hand one webhook event to the processor; a failure is logged, never thrown.
+	 *
+	 * @param array<string, mixed> $event    The normalised event.
+	 * @param string               $provider The provider key.
+	 *
+	 * @return bool True when the processor took the event.
+	 */
+	private function processEvent(array $event, string $provider): bool {
+		try {
+			$this->webhookProcessor->processEvent(event: $event, provider: $provider);
+			return true;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'BlastSendJob: webhook event processing failed',
+				['provider' => $provider, 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end processEvent()
 
 	/**
 	 * Append one webhook event envelope to the queue (called from the
@@ -244,6 +284,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
+	#[\Override]
 	public function enqueueWebhookEvent(string $provider, array $event): void {
 		$queue = $this->readQueue();
 		$queue[] = [
@@ -255,13 +296,27 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	}//end enqueueWebhookEvent()
 
 	/**
+	 * The configured register, or `pipelinq` while none is configured.
+	 *
+	 * @return string The register id or slug.
+	 */
+	private function blastRegister(): string {
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			return 'pipelinq';
+		}
+
+		return $register;
+	}//end blastRegister()
+
+	/**
 	 * Load Blasts with status `sending` via OpenRegister.
 	 *
 	 * @return array<int, array<string, mixed>> Sending blasts.
 	 */
 	private function loadSendingBlasts(): array {
 		$target = $this->objectTarget(
-			register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'pipelinq'),
+			register: $this->blastRegister(),
 			schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_schema', 'blast')
 		);
 		if ($target === null) {

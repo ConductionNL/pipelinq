@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * @spec openspec/specs/my-work/spec.md#requirement-grouping-by-what-to-do-mvp
  * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

@@ -53,6 +53,8 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\RowIdOf
  * @uses   \OCA\Pipelinq\Util\RowIdentity
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class EmailMatchServiceCoverageTest extends TestCase {
 

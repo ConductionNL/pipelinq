@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Quote;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\Event;
@@ -112,6 +113,7 @@ class QuoteSigningRequester {
 	 * @param IAppConfig           $appConfig  Holds the signature level, the portal page and the register.
 	 * @param IL10N                $l10n       Translations for refusals.
 	 * @param LoggerInterface      $logger     Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly QuoteSender $sender,
@@ -121,6 +123,7 @@ class QuoteSigningRequester {
 		private readonly IAppConfig $appConfig,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -150,13 +153,57 @@ class QuoteSigningRequester {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function request(string $leadId, array $lead, array $quote, string $uid): array {
+		$this->requireFilinq();
+		$recipient = $this->requireRecipient(lead: $lead);
+
+		$quoteId = (string) ($quote['id'] ?? '');
+		$number  = self::numberOf(quote: $quote);
+		$pdf     = $this->requirePdf(
+			pdf: $this->document->copyForSigning(quoteId: $quoteId, leadId: $leadId, number: $number, uid: $uid),
+			number: $number
+		);
+
+		$signer    = self::signerOf(recipient: $recipient);
+		$request   = [
+			'quoteId' => $quoteId,
+			'label'   => $this->l10n->t('Quote %s', [$number]),
+			'fileId'  => (string) $pdf->getId(),
+			'signer'  => $signer,
+			'level'   => $this->level(),
+		];
+		$requestId = $this->raise(request: $request);
+
+		$this->saveRequested(quote: $quote, signing: ['requestId' => $requestId, 'signer' => $signer]);
+
+		return ['number' => $number, 'signingRequestId' => $requestId, 'signer' => $signer, 'level' => $request['level']];
+	}//end request()
+
+	/**
+	 * Refuse when filinq is not there.
+	 *
+	 * @return void
+	 *
+	 * @throws QuoteRefusedException When filinq is not available.
+	 */
+	private function requireFilinq(): void {
 		if (self::filinqAvailable() === false) {
 			throw new QuoteRefusedException(
 				message: $this->l10n->t('filinq is not available, so the quote cannot be sent for signing.'),
 				status: Http::STATUS_SERVICE_UNAVAILABLE
 			);
 		}
+	}//end requireFilinq()
 
+	/**
+	 * The one who signs: the lead's contact, else its client.
+	 *
+	 * @param array<string, mixed> $lead The lead, readable by the caller.
+	 *
+	 * @return array<string, mixed> The recipient.
+	 *
+	 * @throws QuoteRefusedException When there is no address.
+	 */
+	private function requireRecipient(array $lead): array {
 		$recipient = $this->sender->recipientFor(lead: $lead);
 		if ($recipient === null) {
 			throw new QuoteRefusedException(
@@ -165,9 +212,20 @@ class QuoteSigningRequester {
 			);
 		}
 
-		$quoteId = (string) ($quote['id'] ?? '');
-		$number  = self::numberOf(quote: $quote);
-		$pdf     = $this->document->copyForSigning(quoteId: $quoteId, leadId: $leadId, number: $number, uid: $uid);
+		return $recipient;
+	}//end requireRecipient()
+
+	/**
+	 * Refuse when the quote has no PDF to sign.
+	 *
+	 * @param object|null $pdf    The copied PDF, or null.
+	 * @param string      $number The quote number.
+	 *
+	 * @return object The PDF.
+	 *
+	 * @throws QuoteRefusedException When there is no PDF.
+	 */
+	private function requirePdf(?object $pdf, string $number): object {
 		if ($pdf === null) {
 			throw new QuoteRefusedException(
 				message: $this->l10n->t('No PDF of quote %s is filed with the quote or its lead.', [$number]),
@@ -175,29 +233,42 @@ class QuoteSigningRequester {
 			);
 		}
 
+		return $pdf;
+	}//end requirePdf()
+
+	/**
+	 * The signer entry: recipient name, else its email.
+	 *
+	 * @param array<string, mixed> $recipient The recipient.
+	 *
+	 * @return array{name: string, email: string} The signer.
+	 */
+	private static function signerOf(array $recipient): array {
 		$name = trim((string) ($recipient['name'] ?? ''));
 		if ($name === '') {
 			$name = (string) $recipient['email'];
 		}
 
-		$signer    = ['name' => $name, 'email' => (string) $recipient['email']];
-		$level     = $this->level();
-		$requestId = $this->raise(
-			quoteId: $quoteId,
-			label: $this->l10n->t('Quote %s', [$number]),
-			fileId: (string) $pdf->getId(),
-			signer: $signer,
-			level: $level
-		);
+		return ['name' => $name, 'email' => (string) $recipient['email']];
+	}//end signerOf()
 
-		$quote['signingRequestId']   = $requestId;
+	/**
+	 * Store the signing request on the quote.
+	 *
+	 * @param array<string, mixed> $quote   The quote, with its id.
+	 * @param array<string, mixed> $signing The request id and signer.
+	 *
+	 * @return void
+	 */
+	private function saveRequested(array $quote, array $signing): void {
+		$quoteId = (string) ($quote['id'] ?? '');
+
+		$quote['signingRequestId']   = $signing['requestId'];
 		$quote['signingRequestedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-		$quote['signingSigner']      = $signer;
+		$quote['signingSigner']      = $signing['signer'];
 		$quote['signingStatus']      = self::STATUS_REQUESTED;
 		$this->quotes->save(schemaKey: self::SUBJECT_SCHEMA, data: $quote, id: $quoteId);
-
-		return ['number' => $number, 'signingRequestId' => $requestId, 'signer' => $signer, 'level' => $level];
-	}//end request()
+	}//end saveRequested()
 
 	/**
 	 * The signature level this instance asks for: `signing.level` when it holds SES, AES or QES, else SES.
@@ -235,21 +306,20 @@ class QuoteSigningRequester {
 	/**
 	 * Raise filinq's request and return the id of the request filinq made.
 	 *
-	 * @param string                             $quoteId The quote.
-	 * @param string                             $label   A name for the document, shown to the signer.
-	 * @param string                             $fileId  The PDF in the sender's Files.
-	 * @param array{name: string, email: string} $signer  Who signs.
-	 * @param string                             $level   The signature level.
+	 * @param array{quoteId: string, label: string, fileId: string, signer: array{name: string, email: string}, level: string} $request The request.
 	 *
 	 * @return string The signing request id.
 	 *
 	 * @throws QuoteRefusedException When filinq did not take the request.
 	 */
-	private function raise(string $quoteId, string $label, string $fileId, array $signer, string $level): string {
-		$event     = $this->dispatchRequest(request: compact('quoteId', 'label', 'fileId', 'signer', 'level'));
+	private function raise(array $request): string {
+		$event     = $this->dispatchRequest(request: $request);
 		$requestId = $this->handledRequestId(event: $event);
 		if ($requestId === '') {
-			$this->logger->warning('Pipelinq: filinq did not take the signing request for a quote', ['quote' => $quoteId, 'signingLevel' => $level]);
+			$this->logger->warning(
+				'Pipelinq: filinq did not take the signing request for a quote',
+				['quote' => $request['quoteId'], 'signingLevel' => $request['level']]
+			);
 			throw new QuoteRefusedException(
 				message: $this->l10n->t('filinq did not take the signing request.'),
 				status: Http::STATUS_BAD_GATEWAY
@@ -311,7 +381,7 @@ class QuoteSigningRequester {
 			class: self::PROVENANCE,
 			args: [
 				'sourceApp' => AppIdentity::APP_ID,
-				'subjectRegister' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+				'subjectRegister' => $this->registerResolver->resolve(),
 				'subjectSchema' => self::SUBJECT_SCHEMA,
 				'subjectId' => $quoteId,
 				'externalReference' => $quoteId,

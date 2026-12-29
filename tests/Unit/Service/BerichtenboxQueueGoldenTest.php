@@ -69,8 +69,10 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
  * @uses \OCA\Pipelinq\Util\PayloadToArray
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class BerichtenboxQueueGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BerichtenboxQueueGolden.json';

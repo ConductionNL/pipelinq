@@ -34,6 +34,8 @@ use RecursiveIteratorIterator;
  * Reads files only; executes no app code.
  *
  * @coversNothing
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class AppInfoPropertiesTest extends TestCase {
 
@@ -124,8 +126,16 @@ class AppInfoPropertiesTest extends TestCase {
 		'PortalQuestionController::ask' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalQuestionController::reply' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalQuoteController::accept' => 'the portal assertion header (PortalAssertionVerifier)',
-		'PortalTicketResolveController::resolve' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalContractController::refuse' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalContractController::sign' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalQuoteSigningController::decline' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalQuoteSigningController::document' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalQuoteSigningController::sign' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalOwnTicketController::resolve' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalOwnTicketController::approve' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalMessageController::reply' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalMessageController::replyToRequest' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalMessageController::send' => 'the portal assertion header (PortalAssertionVerifier)',
 		'BerichtenboxWebhookController::readReceipt' => 'the Berichtenbox webhook signature (signedPayload)',
 		'BerichtenboxWebhookController::inboundReply' => 'the Berichtenbox webhook signature (signedPayload)',
 		'BrpController::mutationWebhook' => 'the BRP mutation feed\'s X-Signature header',

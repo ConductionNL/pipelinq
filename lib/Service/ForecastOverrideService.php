@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,6 +48,7 @@ use RuntimeException;
  *   scenario to admin-settings, which never grew one
  */
 class ForecastOverrideService {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use ConfiguredObjectFind;
@@ -274,7 +276,7 @@ class ForecastOverrideService {
 	 *                                     when unconfigured.
 	 */
 	private function config(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'forecastOverride_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-003
  */
+
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { h, inject, unref } from 'vue'

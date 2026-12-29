@@ -174,6 +174,7 @@ moment in pipelinq, so opening a record from the card SHALL NOT write a
 ticket.
 
 #### Scenario: A mirrored call shows on the card
+@e2e exclude covered by tests/Unit/Service/Cti/IncomingCallFinderTest.php::testAMirroredCallShowsWithoutAPlatformInPipelinq (phpunit): the answer carries the number and start time, source mirror, no name or queue, and no ticket is looked up; run green locally.
 
 - GIVEN a `ringing` `mirroredCall` for agent `noor` from five seconds ago
 - WHEN `noor`'s card asks for the incoming call

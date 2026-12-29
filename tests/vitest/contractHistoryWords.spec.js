@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -94,5 +94,11 @@ describe('contract actions as the board', () => {
 
 	it('draws the renewal lead button without an icon', () => {
 		expect(action('open-renewal-lead').icon).toBeUndefined()
+		expect(nl[action('open-renewal-lead').label]).toBe('Verlengingslead openen')
+		expect(action('open-renewal-lead').visibleWhen).toEqual({
+			field: 'renewalLeadRef',
+			op: 'neq',
+			value: '',
+		})
 	})
 })

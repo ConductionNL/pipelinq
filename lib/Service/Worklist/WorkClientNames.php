@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service\Worklist;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -54,6 +55,7 @@ class WorkClientNames {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param IAppConfig             $appConfig     Where the register and client schema are set.
 	 * @param LoggerInterface        $logger        Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
@@ -61,6 +63,7 @@ class WorkClientNames {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -154,20 +157,32 @@ class WorkClientNames {
 			return [];
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		if ($register === '' || $schema === '') {
 			return null;
 		}
 
+		$results = $this->readClients(filters: ['register' => $register, 'schema' => $schema], clientIds: $clientIds);
+		if ($results === null) {
+			return null;
+		}
+
+		return $this->namesByWantedId(results: $results, clientIds: $clientIds);
+	}//end namesInOneQuery()
+
+	/**
+	 * One batched read of the given clients, or null (after logging) when it fails.
+	 *
+	 * @param array<string, string> $filters   The register and schema filters.
+	 * @param array<int, string>    $clientIds The client ids to read.
+	 *
+	 * @return iterable<mixed>|null The raw results, or null when the read failed.
+	 */
+	private function readClients(array $filters, array $clientIds): ?iterable {
 		try {
-			$results = $this->objectService->findAll(
-				config: [
-					'filters' => ['register' => $register, 'schema' => $schema],
-					'ids'     => $clientIds,
-					'limit'   => count($clientIds),
-				]
-			);
+			$config = ['filters' => $filters, 'ids' => $clientIds, 'limit' => count($clientIds)];
+			return $this->objectService->findAll(config: $config);
 		} catch (\Throwable $e) {
 			$this->logger->info(
 				message: '[WorkClientNames] batched client read failed, reading each client',
@@ -175,9 +190,7 @@ class WorkClientNames {
 			);
 			return null;
 		}
-
-		return $this->namesByWantedId(results: $results, clientIds: $clientIds);
-	}//end namesInOneQuery()
+	}//end readClients()
 
 	/**
 	 * The names of the read clients, by each of their ids that was asked for.

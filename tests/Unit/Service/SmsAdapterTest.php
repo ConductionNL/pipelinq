@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
 use OCA\Pipelinq\Service\Provider\SmsProviderClientInterface;
@@ -250,7 +251,7 @@ class SmsAdapterTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new PhoneNormaliser($this->appConfig, $this->logger),
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**
@@ -962,6 +963,29 @@ class SmsAdapterTest extends TestCase {
 		$this->assertCount(1, $this->objectService->saved);
 		$this->assertSame('conv-9', $this->objectService->saved[0]['conversationId']);
 	}//end testSendReusesTheOpenConversation()
+
+	/**
+	 * A contact moment that cannot be written does not change a send that went out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#scenario-audit-failure-never-blocks-the-send
+	 */
+	public function testASendStaysSentWhenItsContactMomentCannotBeWritten(): void {
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio', 'priority' => 1]]);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'sid-1'));
+		$this->contactmoments->expects($this->once())
+			->method('recordOutboundMessage')
+			->with($this->identicalTo('sms'))
+			->willReturn(null);
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello');
+
+		$this->assertSame('sent', $result['status']);
+		$this->assertNotSame('', $result['messageId']);
+	}//end testASendStaysSentWhenItsContactMomentCannotBeWritten()
 
 	/**
 	 * Without OpenRegister a send still goes out; the message has no conversation.

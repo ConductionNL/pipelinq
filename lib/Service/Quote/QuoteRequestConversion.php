@@ -29,8 +29,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
-use OCA\Pipelinq\Util\StoredObjectData;
 use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -47,15 +47,8 @@ use RuntimeException;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
 class QuoteRequestConversion {
-	use StoredObjectData;
+	use QuoteLinesRead;
 	use StoredReference;
-
-	/**
-	 * How many lines are read from the quote at most.
-	 *
-	 * @var int
-	 */
-	private const LINE_LIMIT = 500;
 
 	/**
 	 * Constructor.
@@ -63,12 +56,14 @@ class QuoteRequestConversion {
 	 * @param ObjectServiceInterface $objects   OpenRegister's object service.
 	 * @param TicketService          $tickets   The ticket register.
 	 * @param IAppConfig             $appConfig App config, source of the register and schema ids.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param TransitionEngine|null  $lifecycle Runs the quote's toOrder transition.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objects,
 		private readonly TicketService $tickets,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?TransitionEngine $lifecycle=null,
 	) {
 	}//end __construct()
@@ -158,26 +153,41 @@ class QuoteRequestConversion {
 		}
 
 		foreach ($lines as $line) {
-			$name = trim((string) ($line['name'] ?? ''));
-			if ($name === '') {
-				$name = trim((string) ($line['description'] ?? ''));
+			$row = self::lineRow(line: $line, currency: $currency);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
-
-			if ($name === '') {
-				continue;
-			}
-
-			$quantity = $line['quantity'] ?? 1;
-			$row      = '- '.self::amount(value: $quantity, decimals: false).' x '.$name;
-			if (isset($line['total']) === true && is_numeric($line['total']) === true) {
-				$row .= ': '.$currency.' '.self::amount(value: $line['total'], decimals: true);
-			}
-
-			$rows[] = $row;
 		}
 
 		return implode("\n", $rows);
 	}//end description()
+
+	/**
+	 * One line of the description: quantity, name and, when known, its total; null for a line without a name.
+	 *
+	 * @param array<string, mixed> $line     The requested line.
+	 * @param string               $currency The currency code.
+	 *
+	 * @return string|null The row, or null.
+	 */
+	private static function lineRow(array $line, string $currency): ?string {
+		$name = trim((string) ($line['name'] ?? ''));
+		if ($name === '') {
+			$name = trim((string) ($line['description'] ?? ''));
+		}
+
+		if ($name === '') {
+			return null;
+		}
+
+		$quantity = $line['quantity'] ?? 1;
+		$row      = '- '.self::amount(value: $quantity, decimals: false).' x '.$name;
+		if (isset($line['total']) === true && is_numeric($line['total']) === true) {
+			$row .= ': '.$currency.' '.self::amount(value: $line['total'], decimals: true);
+		}
+
+		return $row;
+	}//end lineRow()
 
 	/**
 	 * Make the request, record it on the quote and move an accepted quote to ordered.
@@ -192,20 +202,8 @@ class QuoteRequestConversion {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
 	 */
 	public function convert(string $quoteId, array $quote): array {
-		$register   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$quoteType  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
-		$lineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
-		if ($register === '' || $quoteType === '' || $lineSchema === '') {
-			throw new RuntimeException('The pipelinq register is not configured.');
-		}
-
-		$found = $this->objects->findAll(
-			config: ['filters' => ['register' => $register, 'schema' => $lineSchema, 'quote' => $quoteId], 'limit' => self::LINE_LIMIT],
-			_rbac: false,
-			_multitenancy: false
-		);
-		$lines = array_map(static fn ($row): array => self::dataOf(row: $row), $found);
-		usort($lines, static fn (array $a, array $b): int => ((int) ($a['sortOrder'] ?? 0)) <=> ((int) ($b['sortOrder'] ?? 0)));
+		[$register, $quoteType, $lineSchema] = $this->quoteSchemas();
+		$lines = $this->linesOfQuote(lineTarget: ['register' => $register, 'schema' => $lineSchema], quoteId: $quoteId);
 
 		$request = self::requestFrom(quoteId: $quoteId, quote: $quote, lines: $lines);
 		$saved   = self::dataOf(row: $this->tickets->save(ticketType: 'request', payload: $request));
@@ -228,6 +226,24 @@ class QuoteRequestConversion {
 
 		return ['id' => $id, 'title' => (string) $request['title']];
 	}//end convert()
+
+	/**
+	 * The configured register and the quote and quote-line schemas.
+	 *
+	 * @return array{0: string, 1: string, 2: string} Register, quote schema and line schema ids.
+	 *
+	 * @throws RuntimeException When the register was never imported.
+	 */
+	private function quoteSchemas(): array {
+		$register   = $this->registerResolver->resolve();
+		$quoteType  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		$lineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
+		if ($register === '' || $quoteType === '' || $lineSchema === '') {
+			throw new RuntimeException('The pipelinq register is not configured.');
+		}
+
+		return [$register, $quoteType, $lineSchema];
+	}//end quoteSchemas()
 
 	/**
 	 * The quote as it is stored back: its own fields plus the request.

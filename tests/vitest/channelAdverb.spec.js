@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-001
  */
+
 import { describe, expect, it } from 'vitest'
 import { channelAdverb } from '../../src/services/channelAdverb.js'
 

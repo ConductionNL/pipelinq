@@ -17,6 +17,8 @@ behavior exactly. Toggle controls additionally MUST expose `aria-expanded`.
 
 #### Scenario: Dashboard widget header toggle is keyboard-operable
 
+@e2e exclude covered by prospectWidgetToggleKeyboard.spec.js::ProspectWidget expand toggle is a native button whose aria-expanded follows each activation (vitest): the toggle is a native button, so Enter and Space act as a click, and aria-expanded and the body follow each activation.
+
 - **GIVEN** the Prospect Discovery dashboard widget's collapsible header
   (`ProspectWidget.vue`)
 - **WHEN** a keyboard-only user Tabs to the header and presses Enter or Space
@@ -24,6 +26,7 @@ behavior exactly. Toggle controls additionally MUST expose `aria-expanded`.
 - **AND** `aria-expanded` reflects the current state
 
 #### Scenario: Dashboard widget navigation card is keyboard-operable
+@e2e exclude no test can prove this: ComplaintsOverviewWidget.vue is not in src/ any more (searched src/, tests/ and the manifest for the component name at 27 Dec 2026), so there is no control to operate by keyboard. The scenario stays until its requirement is reworded; the keyboard rule itself is proven on the surfaces that exist (ProspectWidget and FindClientWidget).
 
 - **GIVEN** the Complaints Overview dashboard widget (`ComplaintsOverviewWidget.vue`), whose
   entire body navigates to the Complaints list
@@ -31,6 +34,7 @@ behavior exactly. Toggle controls additionally MUST expose `aria-expanded`.
 - **THEN** the app navigates to the Complaints list identically to a mouse click
 
 #### Scenario: Project WBS phase row toggle is keyboard-operable
+@e2e exclude no test can prove this: ProjectWbsTree.vue is not in src/ any more (searched src/, tests/ and the manifest for the component name at 27 Dec 2026), so there is no phase row to toggle by keyboard. The scenario stays until its requirement is reworded; the keyboard rule itself is proven on the surfaces that exist (ProspectWidget and FindClientWidget).
 
 - **GIVEN** a phase row in the Project detail WBS tree (`ProjectWbsTree.vue`)
 - **WHEN** a keyboard-only user Tabs to the row and presses Enter or Space

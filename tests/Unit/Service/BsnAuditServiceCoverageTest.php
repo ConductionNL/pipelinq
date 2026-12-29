@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
  * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
  * @uses   \OCA\Pipelinq\Util\EntityAccessorTrait
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class BsnAuditServiceCoverageTest extends TestCase {
 
@@ -112,7 +114,7 @@ class BsnAuditServiceCoverageTest extends TestCase {
 	 * @return BsnAuditService The service.
 	 */
 	private function service(): BsnAuditService {
-		return new BsnAuditService($this->appConfig, $this->request, $this->logger, $this->objectService);
+		return new BsnAuditService($this->appConfig, $this->request, $this->logger, $this->objectService, new RegisterResolverService($this->appConfig));
 	}//end service()
 
 	/**
@@ -300,6 +302,24 @@ class BsnAuditServiceCoverageTest extends TestCase {
 	}//end testPseudonymiseReturnsZeroWhenNotConfigured()
 
 	/**
+	 * A full page of records is followed by another read, so a citizen with more audit records than a page is pseudonymised completely.
+	 *
+	 * @return void
+	 */
+	public function testPseudonymiseReadsAgainWhenAPageWasFull(): void {
+		$this->configure(['register' => 'reg-1', 'bsnAuditRecord_schema' => 'audit-s', 'brp.pseudonym_secret' => 's3cret']);
+		$page = [];
+		for ($i = 0; $i < 500; $i++) {
+			$page[] = ['id' => 'p-' . $i, 'bsnHash' => 'old'];
+		}
+
+		$this->objectService->expects($this->exactly(2))->method('findAll')->willReturnOnConsecutiveCalls($page, [['id' => 'last', 'bsnHash' => 'old']]);
+		$this->objectService->expects($this->exactly(501))->method('saveObject')->willReturn($this->entity());
+
+		self::assertSame(501, $this->service()->pseudonymise(self::BSN));
+	}//end testPseudonymiseReadsAgainWhenAPageWasFull()
+
+	/**
 	 * pseudonymise rewrites every identifiable record with the HMAC pseudonym and skips id-less ones.
 	 *
 	 * @return void
@@ -311,7 +331,7 @@ class BsnAuditServiceCoverageTest extends TestCase {
 
 		$this->objectService->expects($this->once())
 			->method('findAll')
-			->with(['filters' => ['bsnHash' => $oldHash, 'register' => 'reg-1', 'schema' => 'audit-s']])
+			->with(['filters' => ['bsnHash' => $oldHash, 'register' => 'reg-1', 'schema' => 'audit-s'], 'limit' => 500])
 			->willReturn([
 				['@self' => ['id' => 'u-1'], 'bsnHash' => $oldHash, 'actor' => 'alice'],
 				['id' => 'u-2', 'bsnHash' => $oldHash],

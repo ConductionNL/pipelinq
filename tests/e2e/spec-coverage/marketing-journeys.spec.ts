@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,6 +39,7 @@
  * own app menu first, so the Journeys entry is reached through
  * `revealNavEntry()`, never a raw `getByRole('link')`.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

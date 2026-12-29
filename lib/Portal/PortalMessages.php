@@ -72,7 +72,26 @@ final class PortalMessages {
 		'portalAboutLink',
 		'portalTab',
 		'portalReadAt',
+		'portalArchived',
 		'parentTicket',
+	];
+
+	/**
+	 * The inbox's named fields: sender, record, tab, the message that opened
+	 * the conversation (so the portal lists it once and shows its earlier
+	 * messages under the opened one), and who wrote it (inbound for the
+	 * client, outbound for the team, so the portal draws the client's own
+	 * posts apart; board conduction/PtMessages).
+	 *
+	 * @var array<string, string>
+	 */
+	private const NAMED_FIELDS = [
+		'senderRoleField' => 'portalSender',
+		'aboutField'      => 'portalAbout',
+		'aboutLinkField'  => 'portalAboutLink',
+		'tabField'        => 'portalTab',
+		'threadField'     => 'parentTicket',
+		'directionField'  => 'direction',
 	];
 
 	/**
@@ -82,6 +101,7 @@ final class PortalMessages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-archives-a-message-in-the-customer-portal-req-cmp-008
 	 */
 	public static function collection(): array {
 		return [
@@ -96,23 +116,22 @@ final class PortalMessages {
 			'filter'           => ['ticketType' => 'interaction', 'channel' => 'portal'],
 			'label'            => 'Berichten',
 			'fields'           => self::FIELDS,
-			'messageFields'    => [
-				'subject'    => 'title',
-				'body'       => 'description',
-				'receivedAt' => 'occurredAt',
-				'readAt'     => 'portalReadAt',
-			],
-			'senderRoleField'  => 'portalSender',
-			'aboutField'       => 'portalAbout',
-			'aboutLinkField'   => 'portalAboutLink',
-			'tabField'         => 'portalTab',
-			// A reply names the message that opened its conversation, so
-			// the portal lists the conversation once and shows its earlier
-			// messages under the opened one.
-			'threadField'      => 'parentTicket',
-			'defaultSort'      => ['field' => 'occurredAt', 'direction' => 'desc'],
-		];
+			'messageFields'    => self::MESSAGE_FIELDS,
+		] + self::NAMED_FIELDS + ['defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc']];
 	}//end collection()
+
+	/**
+	 * The inbox's message fields mapped to the ticket's own.
+	 *
+	 * The client archives a message (board conduction/PtMessages).
+	 */
+	public const MESSAGE_FIELDS = [
+		'subject'    => 'title',
+		'body'       => 'description',
+		'receivedAt' => 'occurredAt',
+		'readAt'     => 'portalReadAt',
+		'archived'   => 'portalArchived',
+	];
 
 	/**
 	 * The reply action id.
@@ -154,13 +173,64 @@ final class PortalMessages {
 				'message' => ['visible' => false, 'required' => true],
 				'text'    => ['label' => 'Je reactie', 'required' => true, 'size' => 'full'],
 			],
-			'files'          => [
-				'field' => 'files',
-				'max'   => self::REPLY_MAX_FILES,
-				'label' => 'Foto of bestand toevoegen',
-			],
+			'files'          => self::FILES,
 			'submitLabel'    => 'Reactie versturen',
 			'successMessage' => 'Je reactie is verstuurd.',
 		];
 	}//end replyAction()
+
+	/**
+	 * The files a reply or a new message carries, sent multipart under `files`.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const FILES = [
+		'field' => 'files',
+		'max'   => self::REPLY_MAX_FILES,
+		'label' => 'Foto of bestand toevoegen',
+	];
+
+	/**
+	 * How the new-message form shows its two fields.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const SEND_FIELD_CONFIGS = [
+		'subject' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large'],
+		'text'    => ['label' => 'Je bericht', 'required' => true, 'size' => 'full'],
+	];
+
+	/**
+	 * The new-message action id.
+	 *
+	 * @var string
+	 */
+	public const SEND_ACTION = 'sendMessage';
+
+	/**
+	 * The client's new message, with files: an endpoint action on the
+	 * messages page (board conduction/PtMessages "Nieuw bericht"). Portaliq
+	 * signs the client's reference into the assertion and forwards the files
+	 * multipart under `files`; the receiver checks the client again and
+	 * writes the message in the client's own organisation.
+	 *
+	 * @return array<string, mixed> The action declaration.
+	 *
+	 * @spec openspec/changes/portal-message-start/tasks.md#task-1
+	 */
+	public static function sendAction(): array {
+		return [
+			'id'             => self::SEND_ACTION,
+			'label'          => 'Nieuw bericht',
+			'endpoint'       => '/index.php/apps/pipelinq/api/portal/messages',
+			'method'         => 'POST',
+			'scopeClaim'     => self::CLIENT_CLAIM,
+			'fields'         => ['subject', 'text'],
+			'requiredFields' => ['subject', 'text'],
+			'fieldConfigs'   => self::SEND_FIELD_CONFIGS,
+			'files'          => self::FILES,
+			'submitLabel'    => 'Bericht versturen',
+			'successMessage' => 'Je bericht is verstuurd.',
+		];
+	}//end sendAction()
 }//end class

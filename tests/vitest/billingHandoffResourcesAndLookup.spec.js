@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -95,11 +95,14 @@ describe('ClientBillingHandoffSection', () => {
 	it('proposes the current month as the period', () => {
 		vi.useFakeTimers({ now: new Date(2026, 1, 10, 12), toFake: ['Date'] })
 		const s = section()
-		const iso = (d) => d.toISOString().slice(0, 10)
-		expect([s.periodStart, s.periodEnd]).toEqual([
-			iso(new Date(2026, 1, 1)),
-			iso(new Date(2026, 1, 28)),
-		])
+		// The local calendar dates, whatever the timezone of the machine.
+		expect([s.periodStart, s.periodEnd]).toEqual(['2026-02-01', '2026-02-28'])
+	})
+
+	it('starts a leap-year February on the 1st and ends it on the 29th', () => {
+		vi.useFakeTimers({ now: new Date(2028, 1, 15, 0, 30), toFake: ['Date'] })
+		const s = section()
+		expect([s.periodStart, s.periodEnd]).toEqual(['2028-02-01', '2028-02-29'])
 	})
 
 	it('loads who may send for the client of the page, nothing without one', async () => {

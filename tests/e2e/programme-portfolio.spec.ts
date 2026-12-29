@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  *   REQ-PRJ-002 "An unresolvable reference is shown, not swallowed"
  *   REQ-PRJ-003 "The reader can tell a typed number from a derived one"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

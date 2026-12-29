@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
@@ -93,7 +94,7 @@ class AvailabilityServiceTest extends TestCase {
 			cacheFactory: $cacheFactory,
 			logger: $logger,
 			objectService: $objectService,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		return [$service, $objectService];
 	}//end buildService()
@@ -432,6 +433,37 @@ class AvailabilityServiceTest extends TestCase {
 		$this->assertNotSame(expected: '', actual: $result['expiresAt']);
 
 	}//end testGetOrComputeCachePersistsOnMiss()
+
+	/**
+	 * A computed day is stored as a cache record holding its free blocks and expiring 24 hours after it was generated.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredCacheRecordHoldsTheFreeBlocksAndExpiresAfter24Hours(): void {
+		$saved  = [];
+		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object->method('find')->willReturn(self::entity(row: self::RESOURCE_SARAH));
+		$object->method('findAll')->willReturn([]);
+		$object->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $entry) use (&$saved): ObjectEntity {
+				$saved = $entry;
+				return self::entity(row: ['id' => 'new']);
+			}
+		);
+
+		[$service] = $this->buildService(objectService: $object);
+
+		$result = $service->getOrComputeCache(resourceId: 'res-sarah', date: '2026-06-01', serviceDurationMinutes: 30);
+
+		$this->assertSame(expected: 86400, actual: AvailabilityService::CACHE_TTL_SECONDS);
+		$this->assertSame(expected: 'res-sarah', actual: $saved['resourceId']);
+		$this->assertSame(expected: '2026-06-01', actual: $saved['date']);
+		$this->assertSame(expected: $result['freeBlocks'], actual: $saved['freeBlocks']);
+		$this->assertSame(
+			expected: AvailabilityService::CACHE_TTL_SECONDS,
+			actual: (strtotime($saved['expiresAt']) - strtotime($saved['generatedAt']))
+		);
+	}//end testTheStoredCacheRecordHoldsTheFreeBlocksAndExpiresAfter24Hours()
 
 	/**
 	 * Calendar seam: when a provider is registered, its blocks are honoured.

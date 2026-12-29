@@ -10,6 +10,7 @@ Campaign events: registration, reminders to everyone with a confirmed place, che
 "Send reminder" on an event SHALL mail every registration with status confirmed and a valid e-mail address, naming the event, when it starts and where. The event SHALL be stamped with `reminderSentAt` as the caller before any mail is sent. A caller who may not change the event SHALL be refused, and nothing SHALL be sent. The answer SHALL say how many mails went out and how many registrations were skipped.
 
 #### Scenario: three confirmed, one without an address
+@e2e exclude covered by EventReminderServiceTest::testEveryConfirmedRegistrationWithAnAddressIsReminded (phpunit): of three confirmed registrations one has no address, two mails go out, the result is sent 2 and skipped 1, and the event is stamped with reminderSentAt before the first mail.
 - GIVEN an event with three confirmed registrations, one of them without an e-mail address
 - WHEN the organiser sends the reminder
 - THEN two mails go out, one registration is reported as skipped, and the event has reminderSentAt
@@ -34,6 +35,7 @@ The event SHALL offer a check-in list of its confirmed registrations, the ones n
 The event's Results tab SHALL count the confirmed registrations that checked in and those that did not, and list who checked in, with the time.
 
 #### Scenario: after the evening
+@e2e exclude covered by tests/vitest/campaignEvents.spec.js ("counts who came and who did not on the Results tab", vitest over the event page config): the Came tile counts this event's confirmed registrations whose checkedInAt is set and the Did not come tile those whose checkedInAt is empty, each counted from the registrations; swapping the two conditions fails it. The library's count rendering stays a browser concern.
 - GIVEN 64 confirmed registrations, 51 of them checked in
 - WHEN the organiser opens Results
 - THEN it reads 51 came and 13 did not come

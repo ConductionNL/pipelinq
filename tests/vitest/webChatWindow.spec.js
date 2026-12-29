@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/web-chat-and-handover/spec.md
  */
+
 import { describe, expect, it, vi } from 'vitest'
 import { createChatWindow, windowTexts } from '../../src/webChat/chatWindow.js'
 

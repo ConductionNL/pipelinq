@@ -131,18 +131,34 @@ final class PaymentInstalments {
 
 		$parts = [];
 		foreach ($pieces as $piece) {
-			if (preg_match(self::PART, trim($piece), $match) !== 1) {
+			$part = self::partOf(piece: $piece);
+			if ($part === null) {
 				return [];
 			}
 
-			$hundredths = (int) round(((float) str_replace(',', '.', $match[1])) * 100.0);
-			if ($hundredths <= 0) {
-				return [];
-			}
-
-			$parts[] = ['hundredths' => $hundredths, 'moment' => trim($match[2])];
+			$parts[] = $part;
 		}
 
 		return $parts;
 	}//end parts()
+
+	/**
+	 * One "N% moment" piece of a term; null when it does not match or the percentage is not positive.
+	 *
+	 * @param string $piece One piece of the term.
+	 *
+	 * @return array{hundredths: int, moment: string}|null The part.
+	 */
+	private static function partOf(string $piece): ?array {
+		if (preg_match(self::PART, trim($piece), $match) !== 1) {
+			return null;
+		}
+
+		$hundredths = (int) round(((float) str_replace(',', '.', $match[1])) * 100.0);
+		if ($hundredths <= 0) {
+			return null;
+		}
+
+		return ['hundredths' => $hundredths, 'moment' => trim($match[2])];
+	}//end partOf()
 }//end class

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -166,6 +166,32 @@ describe('what the card shows', () => {
 			(await mountCard({ occurredAt: '2026-01-01' }, { entityType: 'other' }))
 				.vm.isOverdue,
 		).toBe(false)
+	})
+
+	it('never calls a completed, rejected or converted request overdue, and keeps new and in progress ones overdue', async () => {
+		const old = '2026-04-01'
+		for (const status of ['completed', 'rejected', 'converted']) {
+			expect(
+				(
+					await mountCard(
+						{ occurredAt: old, status },
+						{ entityType: 'request' },
+					)
+				).vm.isOverdue,
+				status,
+			).toBe(false)
+		}
+		for (const status of ['new', 'in_progress']) {
+			expect(
+				(
+					await mountCard(
+						{ occurredAt: old, status },
+						{ entityType: 'request' },
+					)
+				).vm.isOverdue,
+				status,
+			).toBe(true)
+		}
 	})
 
 	it('flags a stale lead and shows meta only when there is something to show', async () => {

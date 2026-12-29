@@ -107,6 +107,7 @@ final class ConnectorSourceTransport implements TransportInterface {
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-provider-transport-never-carries-a-credential
 	 */
+	#[\Override]
 	public function send(RenderedMail $mail): SendResult {
 		if ($this->connectorSourceId === '') {
 			$this->logger->warning('ConnectorSourceTransport.send: no connectorSourceId', ['deliveryId' => $mail->deliveryId]);
@@ -506,13 +507,24 @@ final class ConnectorSourceTransport implements TransportInterface {
 			return null;
 		}
 
+		return self::jsonArray(body: $body);
+	}//end decodeCallLogResponseBody()
+
+	/**
+	 * A JSON body decoded to an array.
+	 *
+	 * @param string $body The JSON text.
+	 *
+	 * @return array<mixed>|null The array, or null when it is not valid JSON or not an array.
+	 */
+	private static function jsonArray(string $body): ?array {
 		$decoded = json_decode($body, true);
 		if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) === true) {
 			return $decoded;
 		}
 
 		return null;
-	}//end decodeCallLogResponseBody()
+	}//end jsonArray()
 
 	/**
 	 * Extract a provider message id from a decoded connector response body.

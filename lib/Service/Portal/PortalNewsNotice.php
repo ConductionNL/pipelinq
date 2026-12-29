@@ -74,26 +74,47 @@ class PortalNewsNotice implements PortalNewsNoticeInterface {
 			return false;
 		}
 
-		$message = [
-			'subjectRef' => $subjectRef,
-			'subject' => $title,
-			'body' => trim($text),
+		return $this->write(
+			message: self::message(
+				parts: ['subjectRef' => $subjectRef, 'title' => $title, 'text' => $text, 'organisation' => $organisation]
+			)
+		);
+	}//end tell()
+
+	/**
+	 * The inbox message of one news item.
+	 *
+	 * @param array<string, string> $parts The trimmed subjectRef, title, organisation and the text.
+	 *
+	 * @return array<string, mixed> The message object.
+	 */
+	private static function message(array $parts): array {
+		return [
+			'subjectRef' => $parts['subjectRef'],
+			'subject' => $parts['title'],
+			'body' => trim($parts['text']),
 			'read' => false,
 			'receivedAt' => gmdate('c'),
 			'ruleKey' => PortalContributionInterface::RULE_NEWS,
 			// Portaliq's inbox shows a row only to the session of the same organisation.
-			'organisation' => $organisation,
+			'organisation' => $parts['organisation'],
 		];
+	}//end message()
 
+	/**
+	 * Save the message, and say whether it was written.
+	 *
+	 * @param array<string, mixed> $message The message object.
+	 *
+	 * @return bool True when written.
+	 */
+	private function write(array $message): bool {
 		try {
 			// Not under runAsSystem: a system operation withholds OpenRegister's
 			// creation event, and portaliq mails the message from that event.
 			$this->objectService->saveObject(
 				object: $message,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: QuestionAnsweredNotice::PORTAL_MESSAGE_REGISTER,
-						schema: QuestionAnsweredNotice::PORTAL_MESSAGE_SCHEMA
-					)),
+				options: self::messageOptions(),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -103,5 +124,19 @@ class PortalNewsNotice implements PortalNewsNoticeInterface {
 		}
 
 		return true;
-	}//end tell()
+	}//end write()
+
+	/**
+	 * Save options aimed at the portal message schema.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private static function messageOptions(): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(
+				register: QuestionAnsweredNotice::PORTAL_MESSAGE_REGISTER,
+				schema: QuestionAnsweredNotice::PORTAL_MESSAGE_SCHEMA
+			)
+		);
+	}//end messageOptions()
 }//end class

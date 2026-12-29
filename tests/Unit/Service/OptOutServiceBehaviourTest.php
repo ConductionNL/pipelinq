@@ -31,6 +31,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -44,6 +45,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\Support\OptOutPeriod
  */
 class OptOutServiceBehaviourTest extends TestCase {
 	private const BSN = '123456782';
@@ -127,6 +130,7 @@ class OptOutServiceBehaviourTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'optOutVlag',
 				],
+				'limit' => 500,
 			]
 		)->willReturn([]);
 
@@ -297,4 +301,53 @@ class OptOutServiceBehaviourTest extends TestCase {
 
 		self::assertFalse($this->service()->recordLocalOptOut(self::BSN, 'kcc-agent'));
 	}//end testRecordLocalOptOutWithoutConfiguration()
+
+	/**
+	 * Erase permanently deletes each identified row of the BSN and skips rows without an id.
+	 *
+	 * @return void
+	 */
+	public function testEraseDeletesEveryIdentifiedRowOfTheBsn(): void {
+		$this->objectService->expects(self::once())->method('findAll')->with(
+			[
+				'filters' => [
+					'bsnHash' => hash('sha256', self::BSN),
+					'register' => 'pipelinq',
+					'schema' => 'optOutVlag',
+				],
+				'limit' => 500,
+			]
+		)->willReturn(
+			[
+				['@self' => ['id' => 'self-id']],
+				['id' => 'plain-id'],
+				['name' => 'no id'],
+			]
+		);
+		$deleted = [];
+		$this->objectService->expects(self::exactly(2))->method('deleteObject')->willReturnCallback(
+			function (ObjectDeletion $deletion) use (&$deleted) {
+				$deleted[] = [$deletion->uuid, $deletion->target->register, $deletion->target->schema, $deletion->permanent];
+				return true;
+			}
+		);
+
+		self::assertSame(2, $this->service()->erase(self::BSN));
+		self::assertSame([['self-id', 'pipelinq', 'optOutVlag', true], ['plain-id', 'pipelinq', 'optOutVlag', true]], $deleted);
+	}//end testEraseDeletesEveryIdentifiedRowOfTheBsn()
+
+	/**
+	 * A failing delete reaches the caller, so a failed erasure is never read as "nothing stored".
+	 *
+	 * @return void
+	 */
+	public function testEraseLetsAFailedDeleteReachTheCaller(): void {
+		$this->objectService->method('findAll')->willReturn([['id' => 'a']]);
+		$this->objectService->method('deleteObject')->willThrowException(new RuntimeException('locked'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('locked');
+
+		$this->service()->erase(self::BSN);
+	}//end testEraseLetsAFailedDeleteReachTheCaller()
 }//end class

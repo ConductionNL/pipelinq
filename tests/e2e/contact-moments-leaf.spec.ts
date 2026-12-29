@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *   REQ-CMD-003 "A handler logs a call on a case"
  *   REQ-CMD-004 "The Communication tab shows both directions"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

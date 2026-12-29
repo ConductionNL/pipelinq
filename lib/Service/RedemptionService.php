@@ -28,15 +28,15 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Service\Support\ConfiguredSchemaCount;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -66,6 +66,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 * @param PointsLedgerService $ledgerService The ledger service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -73,6 +74,7 @@ class RedemptionService implements RedemptionServiceInterface {
 		private PointsLedgerService $ledgerService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -88,6 +90,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004-01
 	 */
+	#[\Override]
 	public function initiateRedemption(string $accountId, string $optionId): array {
 		$account = $this->accountService->getAccount(accountId: $accountId);
 		if ($account === null) {
@@ -207,16 +210,33 @@ class RedemptionService implements RedemptionServiceInterface {
 			throw new RuntimeException('Insufficient balance.');
 		}
 
-		$perCustomerLimit = $option['perCustomerLimit'] ?? null;
-		if ($perCustomerLimit !== null && (int)$perCustomerLimit > 0) {
-			$usedCount = $this->countUsedRedemptions(accountId: $accountId, optionId: $optionId);
-			if ($usedCount >= (int)$perCustomerLimit) {
-				throw new RuntimeException('Redemption limit reached for this option.');
-			}
-		}
+		$this->assertWithinCustomerLimit(option: $option, accountId: $accountId, optionId: $optionId);
 
 		return $cost;
 	}//end assertRedemptionEligible()
+
+	/**
+	 * Refuse a redemption once the account used the option as often as its per-customer limit allows.
+	 *
+	 * @param array<string, mixed> $option    The redemption option.
+	 * @param string               $accountId The account's id.
+	 * @param string               $optionId  The option's id.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the limit is reached.
+	 */
+	private function assertWithinCustomerLimit(array $option, string $accountId, string $optionId): void {
+		$perCustomerLimit = $option['perCustomerLimit'] ?? null;
+		if ($perCustomerLimit === null || (int)$perCustomerLimit <= 0) {
+			return;
+		}
+
+		$usedCount = $this->countUsedRedemptions(accountId: $accountId, optionId: $optionId);
+		if ($usedCount >= (int)$perCustomerLimit) {
+			throw new RuntimeException('Redemption limit reached for this option.');
+		}
+	}//end assertWithinCustomerLimit()
 
 	/**
 	 * Validate a redemption code (without consuming it).
@@ -226,6 +246,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 * @return array{valid: bool, redemption: ?array<string, mixed>, reason: ?string}
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004
 	 */
+	#[\Override]
 	public function validateCode(string $code): array {
 		$redemption = $this->findByCode(code: $code);
 		if ($redemption === null) {
@@ -257,6 +278,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 * @return array<string, mixed> The updated redemption.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-004
 	 */
+	#[\Override]
 	public function markRedemptionUsed(string $redemptionId, ?string $posTransactionId = null): array {
 		$redemption = $this->getRedemption(redemptionId: $redemptionId);
 		if ($redemption === null) {
@@ -310,6 +332,7 @@ class RedemptionService implements RedemptionServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function getValidRedemptionOptions(string $accountId, string $programmeId): array {
 		$balance = $this->accountBalance(accountId: $accountId);
 
@@ -538,7 +561,7 @@ class RedemptionService implements RedemptionServiceInterface {
 
 		try {
 			$this->getObjectService()->deleteObject(
-				new ObjectDeletion(uuid: $redemptionId, target: new ObjectFindTarget(register: $register, schema: $schema))
+				(new RegisterOptions(register: $register))->deletion(uuid: $redemptionId, schema: $schema)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

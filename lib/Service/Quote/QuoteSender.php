@@ -51,6 +51,8 @@ use Throwable;
  *                                                   the admin's validity (quote-settings-admin) is a one-line read of QuoteSettings.
  */
 class QuoteSender {
+	use QuoteValueReaders;
+
 
 	/**
 	 * The channel of a quote's contact moment; quote numbers are counted per year on it.
@@ -137,6 +139,78 @@ class QuoteSender {
 	 */
 	public function send(string $leadId, array $lead, string $templateId, string $validUntil): array {
 		$parties   = $this->parties(lead: $lead);
+		$recipient = $this->requireRecipient(parties: $parties);
+		$lines     = $this->linesOf(leadId: $leadId);
+		$totals    = $this->quotes->vatTotals(lines: $lines);
+		$number    = $this->quotes->nextNumber();
+		$quote     = $this->render(
+			templateId: $templateId,
+			dataRefs: $this->dataRefs(leadId: $leadId, parties: $parties),
+			adHocData: self::templateData(
+				quote: ['number' => $number, 'validUntil' => $validUntil],
+				priced: ['totals' => $totals, 'lines' => $lines],
+				recipient: $recipient,
+				document: $this->document(leadId: $leadId, lead: $lead, parties: $parties)
+			),
+			filename: self::filename(number: $number, title: (string) ($lead['title'] ?? ''))
+		);
+
+		$this->deliver(quote: $quote, recipient: $recipient);
+
+		$logged = $this->logSent(quote: $quote, sent: ['target' => $parties + ['leadId' => $leadId], 'recipient' => $recipient]);
+
+		return self::summary(quote: $quote, sent: ['totals' => $totals, 'recipient' => $recipient, 'contactMomentId' => $logged]);
+	}//end send()
+
+	/**
+	 * Log the sent quote as a contact moment.
+	 *
+	 * @param SentQuote            $quote The quote that went out.
+	 * @param array<string, mixed> $sent  `target` (the lead's parties and the lead id) and `recipient`.
+	 *
+	 * @return string|null The id the contact moment was logged under.
+	 */
+	private function logSent(SentQuote $quote, array $sent): ?string {
+		$payload = $this->contactMomentPayload(
+			target: $sent['target'],
+			quote: $quote,
+			recipient: $sent['recipient'],
+			occurredAt: new DateTimeImmutable()
+		);
+
+		return $this->log(payload: $payload, number: $quote->number);
+	}//end logSent()
+
+	/**
+	 * What send() answers: the quote's number, totals, recipient, stored copy and the contact moment.
+	 *
+	 * @param SentQuote            $quote The quote that went out.
+	 * @param array<string, mixed> $sent  The `totals`, the `recipient` and the `contactMomentId` it was logged under.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function summary(SentQuote $quote, array $sent): array {
+		return [
+			'number'          => $quote->number,
+			'validUntil'      => $quote->validUntil,
+			'totals'          => $sent['totals'],
+			'recipient'       => $sent['recipient'],
+			'fileId'          => $quote->fileId,
+			'path'            => $quote->path,
+			'contactMomentId' => $sent['contactMomentId'],
+		];
+	}//end summary()
+
+	/**
+	 * The address a quote goes to, or a refusal that tells the user what to add.
+	 *
+	 * @param array<string, mixed> $parties The lead's contact and client.
+	 *
+	 * @return array{email: string, name: string, source: string} The recipient.
+	 *
+	 * @throws QuoteRefusedException When neither the contact nor the client has an address.
+	 */
+	private function requireRecipient(array $parties): array {
 		$recipient = $this->quotes->recipient(contact: $parties['contact'], client: $parties['client']);
 		if ($recipient === null) {
 			throw new QuoteRefusedException(
@@ -145,49 +219,30 @@ class QuoteSender {
 			);
 		}
 
-		$lines  = $this->linesOf(leadId: $leadId);
-		$totals = $this->quotes->vatTotals(lines: $lines);
-		$number = $this->quotes->nextNumber();
-		$quote  = $this->render(
-			templateId: $templateId,
-			dataRefs: $this->dataRefs(leadId: $leadId, parties: $parties),
-			adHocData: self::templateData(
-				number: $number,
-				validUntil: $validUntil,
-				totals: $totals,
-				lines: $lines,
-				recipient: $recipient,
-				document: $this->document(leadId: $leadId, lead: $lead, parties: $parties)
-			),
-			filename: self::filename(number: $number, title: (string) ($lead['title'] ?? ''))
-		);
+		return $recipient;
+	}//end requireRecipient()
 
-		if ($this->mailer->send(recipient: $recipient, quote: $quote) === false) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('The quote was made and filed, but the mail could not be sent.'),
-				status: Http::STATUS_BAD_GATEWAY,
-				details: ['number' => $quote->number, 'fileId' => $quote->fileId, 'path' => $quote->path]
-			);
+	/**
+	 * Mail the filed quote, or refuse with where the copy is when the mail fails.
+	 *
+	 * @param SentQuote            $quote     The rendered and filed quote.
+	 * @param array<string, mixed> $recipient The address and name it goes to.
+	 *
+	 * @return void
+	 *
+	 * @throws QuoteRefusedException When the mail could not be sent.
+	 */
+	private function deliver(SentQuote $quote, array $recipient): void {
+		if ($this->mailer->send(recipient: $recipient, quote: $quote) !== false) {
+			return;
 		}
 
-		$payload = $this->contactMomentPayload(
-			leadId: $leadId,
-			parties: $parties,
-			quote: $quote,
-			recipient: $recipient,
-			occurredAt: new DateTimeImmutable()
+		throw new QuoteRefusedException(
+			message: $this->l10n->t('The quote was made and filed, but the mail could not be sent.'),
+			status: Http::STATUS_BAD_GATEWAY,
+			details: ['number' => $quote->number, 'fileId' => $quote->fileId, 'path' => $quote->path]
 		);
-
-		return [
-			'number'          => $quote->number,
-			'validUntil'      => $quote->validUntil,
-			'totals'          => $totals,
-			'recipient'       => $recipient,
-			'fileId'          => $quote->fileId,
-			'path'            => $quote->path,
-			'contactMomentId' => $this->log(payload: $payload, number: $quote->number),
-		];
-	}//end send()
+	}//end deliver()
 
 	/**
 	 * Mail the client a reminder about a sent quote that waits for them, and
@@ -206,35 +261,13 @@ class QuoteSender {
 	 */
 	public function remind(string $leadId, array $lead, array $quote): array {
 		$parties   = $this->parties(lead: $lead);
-		$recipient = $this->quotes->recipient(contact: $parties['contact'], client: $parties['client']);
-		if ($recipient === null) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the reminder.'),
-				status: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		}
+		$recipient = $this->reminderRecipient(parties: $parties);
+		$number    = self::reminderNumber(quote: $quote);
 
-		$number = trim((string) ($quote['number'] ?? ''));
-		if ($number === '') {
-			$number = trim((string) ($quote['title'] ?? ''));
-		}
-
-		$sent = $this->mailer->sendReminder(
-			recipient: $recipient,
-			number: $number,
-			sentAt: self::day(value: $quote['sentAt'] ?? ''),
-			validUntil: self::day(value: $quote['expiresAt'] ?? '')
-		);
-		if ($sent === false) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('The reminder could not be sent.'),
-				status: Http::STATUS_BAD_GATEWAY
-			);
-		}
+		$this->mailReminder(recipient: $recipient, quote: $quote);
 
 		$payload = $this->reminderPayload(
-			leadId: $leadId,
-			parties: $parties,
+			target: $parties + ['leadId' => $leadId],
 			number: $number,
 			recipient: $recipient,
 			occurredAt: new DateTimeImmutable()
@@ -248,12 +281,57 @@ class QuoteSender {
 	}//end remind()
 
 	/**
+	 * Who a reminder goes to: the lead's contact, else its client.
+	 *
+	 * @param array<string, mixed> $parties The lead's readable contact and client (see parties()).
+	 *
+	 * @return array{email: string, name: string, source: string} The recipient.
+	 *
+	 * @throws QuoteRefusedException When there is no address.
+	 */
+	private function reminderRecipient(array $parties): array {
+		$recipient = $this->quotes->recipient(contact: $parties['contact'], client: $parties['client']);
+		if ($recipient === null) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the reminder.'),
+				status: Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		return $recipient;
+	}//end reminderRecipient()
+
+	/**
+	 * Mail the reminder.
+	 *
+	 * @param array{email: string, name: string, source: string} $recipient Who it goes to.
+	 * @param array<string, mixed>                               $quote     The quote.
+	 *
+	 * @return void
+	 *
+	 * @throws QuoteRefusedException When the mail fails.
+	 */
+	private function mailReminder(array $recipient, array $quote): void {
+		$sent = $this->mailer->sendReminder(
+			recipient: $recipient,
+			number: self::reminderNumber(quote: $quote),
+			sentAt: self::day(value: $quote['sentAt'] ?? ''),
+			validUntil: self::day(value: $quote['expiresAt'] ?? '')
+		);
+		if ($sent === false) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('The reminder could not be sent.'),
+				status: Http::STATUS_BAD_GATEWAY
+			);
+		}
+	}//end mailReminder()
+
+	/**
 	 * The outbound contact moment of a quote reminder, on the lead, its client and contact.
 	 *
 	 * It is logged on the email channel, not the quote channel: quote numbers are counted on that one.
 	 *
-	 * @param string                                             $leadId     The lead id.
-	 * @param array{contactId: string|null, clientId: string|null} $parties    The lead's readable contact and client ids.
+	 * @param array{leadId: string, contactId: string|null, clientId: string|null} $target The lead id and its readable contact and client ids.
 	 * @param string                                             $number     The quote number.
 	 * @param array{email: string, name: string, source: string} $recipient  Who it went to.
 	 * @param DateTimeImmutable                                  $occurredAt When it was sent.
@@ -262,9 +340,9 @@ class QuoteSender {
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
 	 */
-	public function reminderPayload(string $leadId, array $parties, string $number, array $recipient, DateTimeImmutable $occurredAt): array {
+	public function reminderPayload(array $target, string $number, array $recipient, DateTimeImmutable $occurredAt): array {
 		$payload = [
-			'lead'        => $leadId,
+			'lead'        => $target['leadId'],
 			'title'       => mb_substr($this->l10n->t('Reminder for quote %s', [$number]), 0, 255),
 			'direction'   => 'outbound',
 			'channel'     => self::REMINDER_CHANNEL,
@@ -272,38 +350,22 @@ class QuoteSender {
 			'description' => $this->l10n->t('Reminder for quote %1$s sent to %2$s.', [$number, $recipient['email']]),
 			'occurredAt'  => $occurredAt->format('c'),
 		];
-		if ($parties['clientId'] !== null) {
-			$payload['client'] = $parties['clientId'];
+		if ($target['clientId'] !== null) {
+			$payload['client'] = $target['clientId'];
 		}
 
-		if ($parties['contactId'] !== null) {
-			$payload['contact'] = $parties['contactId'];
+		if ($target['contactId'] !== null) {
+			$payload['contact'] = $target['contactId'];
 		}
 
 		return $payload;
 	}//end reminderPayload()
 
 	/**
-	 * The Y-m-d day of a stored date or date-time, or '' when there is none.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return string The day.
-	 */
-	private static function day(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return substr(trim($value), 0, 10);
-	}//end day()
-
-	/**
 	 * The outbound contact moment of a sent quote: on the lead, its client and
 	 * contact, with the number, total and the copy in Files.
 	 *
-	 * @param string                                             $leadId     The lead id.
-	 * @param array{contactId: string|null, clientId: string|null} $parties    The lead's readable contact and client ids.
+	 * @param array{leadId: string, contactId: string|null, clientId: string|null} $target The lead id and its readable contact and client ids.
 	 * @param SentQuote                                          $quote      The sent quote.
 	 * @param array{email: string, name: string, source: string} $recipient  Who it went to.
 	 * @param DateTimeImmutable                                  $occurredAt When it was sent.
@@ -312,7 +374,7 @@ class QuoteSender {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
-	public function contactMomentPayload(string $leadId, array $parties, SentQuote $quote, array $recipient, DateTimeImmutable $occurredAt): array {
+	public function contactMomentPayload(array $target, SentQuote $quote, array $recipient, DateTimeImmutable $occurredAt): array {
 		$description = $this->l10n->t(
 			'Quote %1$s sent to %2$s, total EUR %3$s including VAT, valid until %4$s.',
 			[$quote->number, $recipient['email'], number_format($quote->totalInclVat, 2, '.', ''), $quote->validUntil]
@@ -322,7 +384,7 @@ class QuoteSender {
 		}
 
 		$payload = [
-			'lead'        => $leadId,
+			'lead'        => $target['leadId'],
 			'title'       => mb_substr($this->l10n->t('Quote %s', [$quote->number]), 0, 255),
 			'direction'   => 'outbound',
 			'channel'     => self::QUOTE_CHANNEL,
@@ -330,12 +392,12 @@ class QuoteSender {
 			'description' => $description,
 			'occurredAt'  => $occurredAt->format('c'),
 		];
-		if ($parties['clientId'] !== null) {
-			$payload['client'] = $parties['clientId'];
+		if ($target['clientId'] !== null) {
+			$payload['client'] = $target['clientId'];
 		}
 
-		if ($parties['contactId'] !== null) {
-			$payload['contact'] = $parties['contactId'];
+		if ($target['contactId'] !== null) {
+			$payload['contact'] = $target['contactId'];
 		}
 
 		return $payload;
@@ -349,10 +411,8 @@ class QuoteSender {
 	 * `recipient.salutationName`, `recipient.address`, `paymentTermText` and `sender`. A payment term in
 	 * percentages becomes `instalments` adding up to the total; any other term gives none.
 	 *
-	 * @param string                                             $number     The quote number.
-	 * @param string                                             $validUntil The last day it holds.
-	 * @param array<string, mixed>                               $totals     The totals per VAT rate.
-	 * @param list<array<string, mixed>>                         $lines      The lines.
+	 * @param array{number: string, validUntil: string}         $quote     The quote number and the last day it holds.
+	 * @param array{totals: array<string, mixed>, lines: list<array<string, mixed>>} $priced The totals per VAT rate and the lines.
 	 * @param array{email: string, name: string, source: string} $recipient  Who it goes to.
 	 * @param array<string, mixed>                               $document   Title, version, adviser, payment term, salutation name, address and sender.
 	 *
@@ -363,32 +423,19 @@ class QuoteSender {
 	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
 	 */
 	public static function templateData(
-		string $number,
-		string $validUntil,
-		array $totals,
-		array $lines,
+		array $quote,
+		array $priced,
 		array $recipient,
 		array $document=[]
 	): array {
 		$term = trim((string) ($document['paymentTerm'] ?? ''));
-		$data = new QuoteDocumentData();
+		$data = new QuoteTemplateData();
 
 		return [
-			'quote'           => [
-				'number'     => $number,
-				'title'      => (string) ($document['title'] ?? ''),
-				'version'    => (int) ($document['version'] ?? 1),
-				'adviser'    => (string) ($document['adviser'] ?? ''),
-				'date'       => (new DateTimeImmutable())->format('Y-m-d'),
-				'validUntil' => $validUntil,
-				'recipient'  => $recipient + [
-					'salutationName' => (string) ($document['salutationName'] ?? ''),
-					'address'        => (array) ($document['address'] ?? []),
-				],
+			'quote' => $data->quoteHeader(quote: $quote, document: $document) + [
+				'recipient' => $data->recipientOf(recipient: $recipient, document: $document),
 			],
-			'totals'          => $data->labelledTotals(totals: $totals),
-			'lines'           => $data->describedLines(lines: $lines),
-			'instalments'     => (new PaymentInstalments())->parse(term: $term, total: (float) ($totals['totalInclVat'] ?? 0)),
+		] + $data->pricedData(priced: $priced, term: $term) + [
 			'paymentTermText' => $term,
 			'sender'          => (array) ($document['sender'] ?? []),
 		];
@@ -505,12 +552,7 @@ class QuoteSender {
 				]
 			);
 		} catch (RuntimeException $e) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('filinq could not make the quote.'),
-				status: Http::STATUS_BAD_GATEWAY,
-				details: ['reason' => $e->getMessage()],
-				previous: $e
-			);
+			throw $this->renderRefused(error: $e);
 		}
 
 		return new SentQuote(
@@ -523,6 +565,22 @@ class QuoteSender {
 			path: $letter['path']
 		);
 	}//end render()
+
+	/**
+	 * The refusal for a quote filinq could not render.
+	 *
+	 * @param RuntimeException $error What filinq threw.
+	 *
+	 * @return QuoteRefusedException The refusal, carrying the reason.
+	 */
+	private function renderRefused(RuntimeException $error): QuoteRefusedException {
+		return new QuoteRefusedException(
+			message: $this->l10n->t('filinq could not make the quote.'),
+			status: Http::STATUS_BAD_GATEWAY,
+			details: ['reason' => $error->getMessage()],
+			previous: $error
+		);
+	}//end renderRefused()
 
 	/**
 	 * The lead's contact and client, each read as the caller; one that cannot be read is null.
@@ -659,41 +717,4 @@ class QuoteSender {
 		return $id;
 	}//end log()
 
-	/**
-	 * An id from a reference that is a uuid string or an object with an id.
-	 *
-	 * @param mixed $value The reference.
-	 *
-	 * @return string|null The id, or null when there is none.
-	 */
-	private static function idOf(mixed $value): ?string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? null);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return trim($value);
-	}//end idOf()
-
-	/**
-	 * The data of an OpenRegister object, whether it came back as an array or an entity.
-	 *
-	 * @param mixed $row The object.
-	 *
-	 * @return array<string, mixed> Its data.
-	 */
-	private static function rowData(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			return (array) $row->getObject();
-		}
-
-		return [];
-	}//end rowData()
 }//end class

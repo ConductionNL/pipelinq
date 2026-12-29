@@ -340,7 +340,7 @@ class LogiusConnector implements LogiusConnectorInterface {
 				$post->endpoint,
 				[
 					'headers' => $headers,
-					'body' => json_encode($post->body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+					'body' => self::canonicalBody(body: $post->body),
 					'timeout' => 60,
 				]
 			);
@@ -459,9 +459,10 @@ class LogiusConnector implements LogiusConnectorInterface {
 	/**
 	 * Sign a request body with the tenant's PKI-overheid private key.
 	 *
-	 * Returns a base64-encoded RSA-SHA256 signature suitable for the
-	 * X-Signature header. Falls back to a placeholder when keys are
-	 * empty (test only).
+	 * Returns a base64-encoded RSA-SHA256 signature over the canonical body,
+	 * the exact bytes the request posts, for the X-Signature header. Without
+	 * a key it refuses: a keyless digest anyone can recompute must never
+	 * reach Logius as a signature.
 	 *
 	 * @param array $body Canonicalised request body.
 	 * @param string $pkiCertPem PEM-encoded cert (currently informational).
@@ -469,22 +470,17 @@ class LogiusConnector implements LogiusConnectorInterface {
 	 *
 	 * @return string Base64-encoded signature.
 	 *
-	 * @throws RuntimeException If the key cannot be loaded or signing fails.
+	 * @throws RuntimeException If the key is missing or cannot be loaded, or signing fails.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $pkiCertPem is part of the
 	 *  public signRequest contract (kept for callers/tests and future cert-pinning);
 	 *  the signature itself only needs the private key.
 	 *
-	 * @spec exclude infrastructure utility with no feature requirement of its own; it is
-	 *   exercised through the features that call it
+	 * @spec openspec/changes/berichtenbox-request-signing/specs/berichtenbox/spec.md#requirement-logius-requests-are-signed-with-the-tenants-key-req-sign-018
 	 */
 	public function signRequest(array $body, string $pkiCertPem, string $pkiKeyPem): string {
 		if ($pkiKeyPem === '') {
-			// No tenant cert configured — emit a deterministic dev signature
-			// so tests can still exercise the header pipeline. Production
-			// tenants MUST configure their PKI-overheid key (validated in
-			// the deploy checklist).
-			return base64_encode(hash('sha256', json_encode($body), true));
+			throw new RuntimeException('Refusing to sign a Logius request without a tenant PKI-overheid private key.');
 		}
 
 		$key = openssl_pkey_get_private($pkiKeyPem);
@@ -493,14 +489,33 @@ class LogiusConnector implements LogiusConnectorInterface {
 		}
 
 		$signature = '';
-		$payload = json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-		$signed = openssl_sign($payload, $signature, $key, OPENSSL_ALGO_SHA256);
+		$signed = openssl_sign(self::canonicalBody(body: $body), $signature, $key, OPENSSL_ALGO_SHA256);
 		if ($signed === false) {
 			throw new RuntimeException('openssl_sign failed for Logius request.');
 		}
 
 		return base64_encode($signature);
 	}//end signRequest()
+
+	/**
+	 * The canonical form of a request body: the bytes that are signed and posted.
+	 *
+	 * @param array<string, mixed> $body The request body.
+	 *
+	 * @return string The JSON text, slashes and unicode unescaped.
+	 *
+	 * @throws RuntimeException When the body cannot be encoded.
+	 *
+	 * @spec openspec/changes/berichtenbox-request-signing/specs/berichtenbox/spec.md#requirement-logius-requests-are-signed-with-the-tenants-key-req-sign-018
+	 */
+	public static function canonicalBody(array $body): string {
+		$json = json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+		if ($json === false) {
+			throw new RuntimeException('Logius request body cannot be encoded as JSON.');
+		}
+
+		return $json;
+	}//end canonicalBody()
 
 	/**
 	 * Ask Logius whether a mailbox exists for the given BSN.
@@ -517,26 +532,26 @@ class LogiusConnector implements LogiusConnectorInterface {
 		#[SensitiveParameter]
 		string $bsn,
 	): bool {
-		$baseUrl = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			self::CONFIG_BASE_URL,
-			self::DEFAULT_BASE_URL
-		);
-		$endpoint = rtrim($baseUrl, '/') . '/mailbox/check';
+		$payload = $this->decodeJson(response: $this->postMailboxCheck(bsn: $bsn));
+		return (bool)($payload['available'] ?? false);
+	}//end checkMailboxExists()
 
+	/**
+	 * Post the mailbox check to Logius.
+	 *
+	 * @param string $bsn Plaintext BSN.
+	 *
+	 * @return IResponse The response.
+	 *
+	 * @throws RuntimeException On transport or auth failure.
+	 */
+	private function postMailboxCheck(
+		#[SensitiveParameter]
+		string $bsn,
+	): IResponse {
 		$client = $this->clientService->newClient();
 		try {
-			$response = $client->post(
-				$endpoint,
-				[
-					'headers' => [
-						'Authorization' => 'Bearer ' . $this->authenticate(),
-						'Content-Type' => 'application/json',
-					],
-					'body' => json_encode(['bsn' => $bsn]),
-					'timeout' => 30,
-				]
-			);
+			return $client->post($this->mailboxEndpoint(), $this->mailboxRequest(bsn: $bsn));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Logius mailbox-check failed.',
@@ -544,10 +559,45 @@ class LogiusConnector implements LogiusConnectorInterface {
 			);
 			throw new RuntimeException('Logius mailbox-check failed: ' . $e->getMessage(), 0, $e);
 		}
+	}//end postMailboxCheck()
 
-		$payload = $this->decodeJson(response: $response);
-		return (bool)($payload['available'] ?? false);
-	}//end checkMailboxExists()
+	/**
+	 * The address of Logius' mailbox check.
+	 *
+	 * @return string The endpoint.
+	 */
+	private function mailboxEndpoint(): string {
+		$baseUrl = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			self::CONFIG_BASE_URL,
+			self::DEFAULT_BASE_URL
+		);
+
+		return rtrim($baseUrl, '/') . '/mailbox/check';
+	}//end mailboxEndpoint()
+
+	/**
+	 * The request options of the mailbox check: bearer token, JSON body and timeout.
+	 *
+	 * @param string $bsn Plaintext BSN.
+	 *
+	 * @return array<string, mixed> The request options.
+	 *
+	 * @throws RuntimeException On auth failure.
+	 */
+	private function mailboxRequest(
+		#[SensitiveParameter]
+		string $bsn,
+	): array {
+		return [
+			'headers' => [
+				'Authorization' => 'Bearer ' . $this->authenticate(),
+				'Content-Type' => 'application/json',
+			],
+			'body' => json_encode(['bsn' => $bsn]),
+			'timeout' => 30,
+		];
+	}//end mailboxRequest()
 
 	/**
 	 * Verify a Logius webhook signature per BBK 1.7 (HMAC-SHA256 of the
@@ -561,6 +611,7 @@ class LogiusConnector implements LogiusConnectorInterface {
 	 * @return bool True iff the signature is valid.
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-BBK-010
 	 */
+	#[\Override]
 	public function handleWebhookSignature(IRequest $request, string $rawBody): bool {
 		$secret = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,

@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\Quote\QuoteSender;
 use OCA\Pipelinq\Service\Quote\SentQuote;
 use OCA\Pipelinq\Service\QuoteNumberSequence;
 use OCA\Pipelinq\Service\QuoteService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -262,7 +263,7 @@ class QuoteSenderTest extends TestCase {
 			letters: $this->letters,
 			mailer: $this->mailer,
 			tickets: $this->tickets,
-			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $logger),
+			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $config)),
 			objectService: $objectService,
 			appConfig: $config,
 			l10n: $l10n,
@@ -437,6 +438,8 @@ class QuoteSenderTest extends TestCase {
 
 		$this->assertSame(expected: 'OFF-2026-0042', actual: $result['number']);
 		$this->assertSame(expected: 4711, actual: $result['fileId']);
+		$this->assertSame(expected: '2026-12-17', actual: $result['validUntil']);
+		$this->assertSame(expected: '/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf', actual: $result['path']);
 		$this->assertSame(expected: 'cm-1', actual: $result['contactMomentId']);
 		$this->assertSame(expected: 'contact', actual: $result['recipient']['source']);
 	}//end testSendsToTheContactAndLogsTheQuote()
@@ -605,8 +608,7 @@ class QuoteSenderTest extends TestCase {
 			path: null
 		);
 		$payload = $this->sender()->contactMomentPayload(
-			leadId: self::LEAD,
-			parties: ['contactId' => null, 'clientId' => null],
+			target: ['leadId' => self::LEAD, 'contactId' => null, 'clientId' => null],
 			quote: $quote,
 			recipient: ['email' => 'a@b.example', 'name' => '', 'source' => 'client'],
 			occurredAt: new DateTimeImmutable('2026-11-17T10:00:00+01:00')

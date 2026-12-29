@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/social-metrics/spec.md#requirement-posts-are-ranked-by-engagement-rate-per-network
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -127,6 +128,19 @@ describe('the social performance ranking', () => {
 			engagementRate: null,
 		})
 		expect(b.source).toEqual(ranking[1])
+	})
+
+	it('renders the heading and the table before the ranking arrives, with one request', async () => {
+		fetchPerformance.mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(SocialPerformanceView, { global })
+		await wrapper.vm.$nextTick()
+
+		expect(wrapper.find('h2').text()).toBe('Social performance')
+		expect(table(wrapper).exists()).toBe(true)
+		expect(table(wrapper).props('loading')).toBe(true)
+		expect(table(wrapper).props('rows')).toEqual([])
+		// The only call is the one ranking request: no lookup per publication.
+		expect(fetchPerformance).toHaveBeenCalledTimes(1)
 	})
 
 	it('ranks by engagement rate descending with a missing rate last', async () => {

@@ -84,6 +84,7 @@ A campaign's landing-page form SHALL declare `lead` as its destination, checked 
 A form made before forms named a destination SHALL get `lead` as its destination once, by a repair step that writes the same declaration a new form carries. The step SHALL leave a form that already names a destination alone, and SHALL touch only forms pipelinq asked for.
 
 #### Scenario: A first submission creates a contact, a lead and a touchpoint
+@e2e exclude covered by SubmittedLeadIntakeTest::testAFirstSubmissionCreatesItsContactAndClient and testTheStoredLeadGetsItsSubmitTouchpoint (phpunit): an unknown email gets a contact, the lead is named after the visitor and its stored row gets one submit touchpoint carrying the first and last touch.
 - **WHEN** a landing-page form is submitted for an unknown email address
 - **THEN** a lead with `firstTouch` and `lastTouch`, a contact and a `submit` touchpoint exist before the response returns
 
@@ -103,11 +104,13 @@ A form made before forms named a destination SHALL get `lead` as its destination
 - **THEN** the request's form carries `destination` with register `pipelinq`, schema `lead`, a property for every form field, and the campaign as a fixed value
 
 #### Scenario: An existing form gets its destination once
+@e2e exclude covered by FormDestinationBackfillTest::testAFormWithoutADestinationSubmitsIntoItsCampaignsLead and testAFormThatNamesADestinationIsLeftAlone (phpunit): a form without a destination submits into lead with its campaign fixed, a form that names ticket is left alone.
 - **GIVEN** a hosted form pipelinq asked for that names no destination, and one an administrator pointed at `ticket`
 - **WHEN** the repair step runs, and runs again
 - **THEN** the first form submits into `lead` with its campaign fixed, the second still submits into `ticket`, and the second run changes nothing
 
 #### Scenario: A visitor who names no organisation gets no client
+@e2e exclude covered by SubmittedLeadIntakeTest::testWithoutAnOrganisationNoClientIsMade (phpunit): the contact is made, no client is, and the client count stays at zero.
 - **WHEN** a landing-page form is submitted without an organisation
 - **THEN** the lead has a contact and no client, and no client is created
 
@@ -204,6 +207,7 @@ the newsletter and the registrations that were new in pipelinq, each counted fro
 show the registrations in a tab, and the sign-up form, the location and the history beside the tabs.
 
 #### Scenario: An event with a waiting list
+@e2e exclude covered by tests/vitest/campaignEvents.spec.js ("counts the confirmed registrations against the places and the waiting ones apart" and "reads the places of the event under the registered count", vitest over the event page config): the Registered tile counts this event's confirmed registrations under "of @object.capacity places" and the Waiting list tile counts its waitlisted ones, each counted from the registrations and never kept on the event; counting the wrong status fails it. The library's count rendering stays a browser concern.
 
 - **GIVEN** an event with 80 places, 64 confirmed and 9 waiting registrations
 - **WHEN** the marketer opens it
@@ -215,6 +219,7 @@ The campaign page's "In this campaign" card SHALL list the campaign's newsletter
 counted for that campaign and named in its line, and the page's article.
 
 #### Scenario: Two newsletters
+@e2e exclude covered by tests/vitest/campaignContentsCounts.spec.js ("is a menu of counted lines, each scoped to the campaign", "links with router paths" and "reads as the board in Dutch", vitest over the campaign page config and the Dutch catalogue): the "In this campaign" card counts the blasts of this campaign, its line reads "{count} nieuwsbrieven" in Dutch, which gives "2 nieuwsbrieven" for two, and links to the newsletters list; counting another schema or changing the Dutch plural fails it. The library's count rendering stays a browser concern.
 
 - **GIVEN** a campaign with two newsletters
 - **WHEN** a user opens the campaign in Dutch

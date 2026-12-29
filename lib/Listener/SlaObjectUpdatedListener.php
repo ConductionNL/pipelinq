@@ -33,9 +33,9 @@ use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Sla\MergesBreachEvents;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -76,6 +76,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use MergesBreachEvents;
 	use SlaTrackedObjectStore;
 
@@ -85,22 +86,6 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * @var string
 	 */
 	public const HANDLER_KEY = 'sla-object-updated';
-
-	/**
-	 * Ticket subtypes that carry SLA tracking, mapped to the SLA type a policy's
-	 * `appliesTo` names. Since unify-ticket-supertype both subtypes live on the
-	 * single `ticket` schema and are told apart by the `ticketType`
-	 * discriminator, so the schema's entity type (`ticket`) is never itself an
-	 * SLA type. Mirrors SlaSweepSource::TICKET_TYPE_LABELS.
-	 *
-	 * No register declares a callback schema, so `callback` is not tracked.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TICKET_TYPE_LABELS = [
-		TicketServiceInterface::TYPE_REQUEST => 'request',
-		TicketServiceInterface::TYPE_COMPLAINT => 'complaint',
-	];
 
 	/**
 	 * Statuses commonly used to indicate "resolved" — used to short-circuit
@@ -164,6 +149,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -261,6 +247,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$schemaId = (string)($entry['schema'] ?? '');
@@ -345,6 +332,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		$slaStatus = $this->applyPauseResume(slaStatus: $slaStatus, policy: $policy, status: $status, now: $now);
 		$slaStatus = $this->applyResolution(slaStatus: $slaStatus, status: $status, now: $now);
+		$slaStatus = $this->applyFirstResponse(slaStatus: $slaStatus, answer: ['policy' => $policy, 'at' => ($data['firstResponseAt'] ?? null)]);
 
 		// Re-evaluate target statuses and fire escalations.
 		$slaStatus['targets'] = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $now);
@@ -448,6 +436,68 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 		// updated by application-level transitions (out of engine scope).
 		return $this->engine()->markTargetMet($slaStatus, 'resolution', $now);
 	}//end applyResolution()
+
+	/**
+	 * Mark the `firstResponse` target met at the moment the organisation first
+	 * answered (`firstResponseAt`, TicketFirstResponseListener), unless the
+	 * target was already breached at that moment. The target is judged at the
+	 * answer's own moment, so a late answer stays breached and an answer in time
+	 * counts as met even when this evaluation runs later. The moment never
+	 * moves, so marking it again on a later update changes nothing.
+	 *
+	 * @param array<string, mixed>                     $slaStatus Current slaStatus.
+	 * @param array{policy: array<string, mixed>, at: mixed} $answer    The policy (for the calendar) and the ticket's `firstResponseAt`.
+	 *
+	 * @return array<string, mixed> Updated slaStatus.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 */
+	private function applyFirstResponse(array $slaStatus, array $answer): array {
+		$when = self::answerMoment(value: $answer['at']);
+		if ($when === null || $this->breachedAt(slaStatus: $slaStatus, answer: ['policy' => $answer['policy'], 'at' => $when]) === true) {
+			return $slaStatus;
+		}
+
+		return $this->engine()->markTargetMet($slaStatus, 'firstResponse', $when);
+	}//end applyFirstResponse()
+
+	/**
+	 * The moment of a first answer, or null when there is none or it does not read.
+	 *
+	 * @param mixed $value The ticket's `firstResponseAt`.
+	 *
+	 * @return DateTimeImmutable|null The moment.
+	 */
+	private static function answerMoment(mixed $value): ?DateTimeImmutable {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable(trim($value));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end answerMoment()
+
+	/**
+	 * Whether the first-response target was already breached at the answer's moment.
+	 *
+	 * @param array<string, mixed>                                   $slaStatus Current slaStatus.
+	 * @param array{policy: array<string, mixed>, at: DateTimeImmutable} $answer    The policy and the answer's moment.
+	 *
+	 * @return bool
+	 */
+	private function breachedAt(array $slaStatus, array $answer): bool {
+		$atAnswer = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $answer['policy'], $answer['at']);
+		foreach ($atAnswer as $target) {
+			if (($target['kind'] ?? '') === 'firstResponse' && ($target['status'] ?? '') === 'breached') {
+				return true;
+			}
+		}
+
+		return false;
+	}//end breachedAt()
 
 	/**
 	 * Load the resolved policy by identity (UUID or slug fall-back).

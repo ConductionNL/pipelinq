@@ -66,7 +66,7 @@
         "version": "1.1.0",
         "summary": "An immutable point-in-time freeze of a rep/team/division/company forecast for a fiscal period.",
         "description": "Generated automatically every Monday 06:00 (org timezone) and on demand. Captures commit/best_case/pipeline/closed_won amounts in the reporting currency plus the contributing deal ids. Never modified after creation; trend and accuracy analysis read the history. Roll-up levels sum the level below.",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "period_id",
           "as_of_date",
@@ -171,7 +171,7 @@
         "version": "1.0.0",
         "summary": "A manager-supplied amount that replaces the calculated roll-up at a level for a category.",
         "description": "Immutable audit record. The original calculated amount stays visible alongside the override for transparency. Overrides cascade upward: a parent roll-up uses the child's override value, not its calculated value. Does not modify the underlying deals.",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "period_id",
           "owner_id",
@@ -254,7 +254,7 @@
         "version": "1.0.0",
         "summary": "A quarterly quota target for a rep, team or division.",
         "description": "Defines the target attainment amount per owner and period. Quota hierarchy (sum of rep quotas vs team quota) is advisory, validated as a data-quality check, never enforced as a constraint.",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "owner_id",
           "period_id",

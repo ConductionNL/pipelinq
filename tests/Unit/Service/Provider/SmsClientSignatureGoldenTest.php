@@ -79,7 +79,6 @@ class SmsClientSignatureGoldenTest extends TestCase {
 		return new $class(
 			container: $this->createMock(ContainerInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: $secret,
 			sourceId: 'src-1',

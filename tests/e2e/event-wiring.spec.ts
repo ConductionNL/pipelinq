@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -49,6 +49,7 @@
  * - `validateLeaf` / `searchContacts` live in components nothing imports, so
  *   they are absent from every built chunk and cannot be reached at all.
  */
+
 import { expect, test } from '@playwright/test'
 import { gotoAppRoute } from './helpers/pipelinq.ts'
 

@@ -17,6 +17,7 @@ hand-kept table. A reporting currency other than the euro SHALL be served by a
 cross rate through the euro.
 
 #### Scenario: shillinq has today's ECB rate
+@e2e exclude covered by ExchangeRateServiceTest::testShillinqRateBeatsTheTable (phpunit) and dealExchangeRates.spec.js 'names where a rate came from' (vitest): 10,000 USD converts at shillinq's ECB rate (9,132 at 0.9132) over the typed table rate, the answer carries source shillinq, origin ecb and the rate date, and the forecast labels it 'ECB via Shillinq'.
 
 - GIVEN shillinq is installed with an ECB rate for USD to EUR dated today, and pipelinq's table holds an older typed rate
 - WHEN a sales manager opens the forecast with a 10,000 USD deal

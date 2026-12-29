@@ -36,6 +36,7 @@ use OCA\Pipelinq\BackgroundJob\WalkInQueueRebalanceJob;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\BookingService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -152,7 +153,7 @@ class BookingServiceTest extends TestCase {
 			logger: $logger,
 			jobList: $jobList,
 			objectService: $objectService,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 
 		return [$service, $objectService, $availability, $eligibility, $jobList];
 	}//end buildService()
@@ -450,6 +451,18 @@ class BookingServiceTest extends TestCase {
 		$this->assertSame(expected: 'cancelled-by-customer', actual: $saved['status']);
 		$this->assertSame(expected: [], actual: $payment->charges);
 
+		// Scenario "Status history is logged": the change is appended as
+		// {status, changedAt, changedBy, reason}, changedBy the user's UID, and
+		// the earlier entry is kept as it was.
+		$this->assertCount(expectedCount: 2, haystack: $saved['statusHistory']);
+		$this->assertSame(expected: $booking['statusHistory'][0], actual: $saved['statusHistory'][0]);
+		$entry = $saved['statusHistory'][1];
+		$this->assertSame(expected: ['status', 'changedAt', 'changedBy', 'reason'], actual: array_keys($entry));
+		$this->assertSame(expected: 'cancelled-by-customer', actual: $entry['status']);
+		$this->assertSame(expected: 'admin', actual: $entry['changedBy']);
+		$this->assertSame(expected: 'Andere afspraak', actual: $entry['reason']);
+		$this->assertNotFalse(DateTimeImmutable::createFromFormat(DATE_ATOM, $entry['changedAt']));
+
 	}//end testCancelBookingFreePolicyDoesNotChargeWithinWindow()
 
 	/**
@@ -636,8 +649,103 @@ class BookingServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'cancelled-by-business', actual: $saved['status']);
 		$this->assertSame(expected: [], actual: $payment->charges);
+		$this->assertSame(expected: 'admin', actual: $saved['cancelledBy']);
+		$this->assertSame(expected: 'Resource onbeschikbaar', actual: $saved['cancellationReason']);
+		$this->assertSame(expected: 'cancelled-by-business', actual: end($saved['statusHistory'])['status']);
 
 	}//end testStaffCancellationSkipsChargeRegardlessOfPolicy()
+
+	/**
+	 * A cancellation without an acting user is recorded as cancelled by the system.
+	 *
+	 * @return void
+	 */
+	public function testCancellationWithoutActorIsRecordedAsSystem(): void {
+		$bookingStart = (new DateTimeImmutable('+1 hour', new DateTimeZone('UTC')))
+			->format('Y-m-d\TH:i:sP');
+
+		$alwaysChargeService = self::SERVICE_DEPOSIT_REQUIRED;
+
+		$booking = [
+			'@self' => ['id' => 'b-staff'],
+			'customerId' => 'cust-1',
+			'serviceId' => 'svc-color',
+			'startAt' => $bookingStart,
+			'endAt' => $bookingStart,
+			'status' => 'confirmed',
+			'statusHistory' => [
+				[
+					'status' => 'confirmed',
+					'changedAt' => '2026-01-01T00:00:00+00:00',
+					'changedBy' => 'portal',
+					'reason' => 'Created',
+				],
+			],
+			'depositAmount' => 20.0,
+		];
+
+		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object->method('find')->willReturnCallback(
+			callback: function (string|int $id) use ($booking, $alwaysChargeService): ?ObjectEntityInterface {
+				if ($id === 'b-staff') {
+					return self::entity($booking);
+				}
+
+				if ($id === 'svc-color') {
+					return self::entity($alwaysChargeService);
+				}
+
+				return null;
+			}
+		);
+
+		$saved = null;
+		$object->method('saveObject')->willReturnCallback(
+			function (array|object $payload, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved): ObjectEntityInterface {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
+				$saved = $payload;
+				return self::entity(['@self' => ['id' => 'b-staff']]);
+			}
+		);
+
+		$payment = new class {
+
+			/**
+			 * Charges captured for assertion.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $charges = [];
+
+			/**
+			 * Capture a cancellation fee request.
+			 *
+			 * @param string $bookingId Booking UUID.
+			 * @param float $amount Amount.
+			 *
+			 * @return void
+			 */
+			public function chargeCancellationFee(string $bookingId, float $amount): void {
+				$this->charges[] = ['bookingId' => $bookingId, 'amount' => $amount];
+			}//end chargeCancellationFee()
+		};
+
+		[$service] = $this->buildService(objectService: $object);
+		$service->setPaymentProvider(provider: $payment);
+
+		$service->cancelBooking(
+			bookingId: 'b-staff',
+			reason: 'Resource onbeschikbaar',
+			cancelledBy: ''
+		);
+
+		$this->assertSame(expected: 'cancelled-by-business', actual: $saved['status']);
+		$this->assertSame(expected: 'system', actual: $saved['cancelledBy']);
+
+	}//end testCancellationWithoutActorIsRecordedAsSystem()
 
 	/**
 	 * Mark no-show: transitions to `no-show` and increments the customer's

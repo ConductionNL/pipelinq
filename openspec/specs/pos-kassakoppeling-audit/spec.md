@@ -359,11 +359,12 @@ Audit log entries MAY include a reference to transactions in the `pos-transactio
 **Dependencies**: `pos-transaction-core` app
 
 #### Scenario: Audit entry created with transaction link (REQ-AUDIT-006-01)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testARefundEntryStoresItsTransactionUuid (phpunit) and tests/vitest/cashRegisterAudit.spec.js "links an entry to the sale it records, by the entry's transactionUuid" (vitest): an entry created with a transactionUuid stores it and reads it back, and the entry's detail page carries the link 'Open the linked transaction' to PosTransactionDetail with that UUID
 
 - GIVEN a transaction in `pos-transaction-core` with UUID "uuid-txn-20260520-001"
 - WHEN an operator creates an audit entry with `transactionUuid: "uuid-txn-20260520-001"`
 - THEN the audit entry MUST store the UUID
-- AND the detail view MUST fetch and display the linked transaction
+- AND the detail view MUST link "Open the linked transaction" to that transaction's detail page
 
 #### Scenario: Transaction link optional (REQ-AUDIT-006-02)
 

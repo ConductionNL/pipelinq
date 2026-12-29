@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -83,6 +84,7 @@ class AnalyticsServiceTest extends TestCase {
 				registerMissing: $registerMissing
 			),
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}
 
@@ -207,6 +209,10 @@ class AnalyticsServiceTest extends TestCase {
 		$this->assertSame('month', $overview['period']);
 		$this->assertArrayHasKey('previousPeriod', $overview);
 		$this->assertArrayHasKey('leadConversionRate', $overview['previousPeriod']);
+		$this->assertSame(
+			['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume', 'customerSatisfactionScore', 'period', 'previousPeriod'],
+			array_keys($overview)
+		);
 	}
 
 	/**

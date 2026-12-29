@@ -114,26 +114,31 @@ final class ConnectorSourceRateLimit {
 	 * @return int|null Rate limit (messages/second), or null when no positive limit is declared.
 	 */
 	private function rateLimitOf(array $source): ?int {
-		$limitValue = ($source['rateLimitLimit'] ?? null);
-		if ($limitValue === null || is_numeric($limitValue) === false) {
+		$limit = $this->wholeNumber(value: ($source['rateLimitLimit'] ?? null));
+		if ($limit === null || $limit <= 0) {
 			return null;
 		}
 
-		$limit = (int)$limitValue;
-		if ($limit <= 0) {
-			return null;
-		}
-
-		$windowValue = ($source['rateLimitWindow'] ?? null);
-		$window = 1;
-		if ($windowValue !== null && is_numeric($windowValue) === true) {
-			$window = (int)$windowValue;
-		}
-
-		if ($window <= 0) {
+		$window = $this->wholeNumber(value: ($source['rateLimitWindow'] ?? null));
+		if ($window === null || $window <= 0) {
 			$window = 1;
 		}
 
 		return max(1, (int)floor($limit / $window));
 	}//end rateLimitOf()
+
+	/**
+	 * A numeric value as an integer.
+	 *
+	 * @param mixed $value The raw source value.
+	 *
+	 * @return int|null The integer, or null when the value is absent or not numeric.
+	 */
+	private function wholeNumber(mixed $value): ?int {
+		if ($value === null || is_numeric($value) === false) {
+			return null;
+		}
+
+		return (int)$value;
+	}//end wholeNumber()
 }//end class

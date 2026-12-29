@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *   REQ-PKR-004 "An API caller cannot go around the picker"
  *   REQ-PKR-005 "One aanvrager"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

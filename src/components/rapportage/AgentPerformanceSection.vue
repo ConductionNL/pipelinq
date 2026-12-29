@@ -22,32 +22,24 @@
 				<thead>
 					<tr>
 						<th
+							v-for="column in columns"
+							:key="column.key"
 							scope="col"
 							class="sortable"
-							:class="{ 'sort-active': sortKey === 'id' }"
-							@click="setSort('id')">
-							{{ t('pipelinq', 'Agent') }}
-						</th>
-						<th
-							scope="col"
-							class="sortable"
-							:class="{ 'sort-active': sortKey === 'count' }"
-							@click="setSort('count')">
-							{{ t('pipelinq', 'Contacts') }}
-						</th>
-						<th
-							scope="col"
-							class="sortable"
-							:class="{ 'sort-active': sortKey === 'avgHandlingTime' }"
-							@click="setSort('avgHandlingTime')">
-							{{ t('pipelinq', 'Avg Time') }}
-						</th>
-						<th
-							scope="col"
-							class="sortable"
-							:class="{ 'sort-active': sortKey === 'fcrRate' }"
-							@click="setSort('fcrRate')">
-							{{ t('pipelinq', 'FCR Rate') }}
+							:class="{ 'sort-active': sortKey === column.key }"
+							:aria-sort="ariaSort(column.key)">
+							<button
+								type="button"
+								class="agent-performance__sort"
+								@click="setSort(column.key)">
+								{{ column.label }}
+								<span
+									v-if="sortKey === column.key"
+									class="agent-performance__arrow"
+									aria-hidden="true"
+									>{{ sortDir === 'asc' ? '▲' : '▼' }}</span
+								>
+							</button>
 						</th>
 					</tr>
 				</thead>
@@ -110,6 +102,21 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The sortable columns of the table.
+		 *
+		 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-kpi-dashboard
+		 * @return {Array<{key: string, label: string}>} The columns.
+		 */
+		columns() {
+			return [
+				{ key: 'id', label: this.t('pipelinq', 'Agent') },
+				{ key: 'count', label: this.t('pipelinq', 'Contacts') },
+				{ key: 'avgHandlingTime', label: this.t('pipelinq', 'Avg Time') },
+				{ key: 'fcrRate', label: this.t('pipelinq', 'FCR Rate') },
+			]
+		},
+
 		effectivePeriod() {
 			return this.period || this.fromWorkspace('period', 'today')
 		},
@@ -139,6 +146,18 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The aria-sort value of a column header: only the sorted column has one.
+		 *
+		 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-kpi-dashboard
+		 * @param {string} key The column key.
+		 * @return {string|null} ascending, descending or null.
+		 */
+		ariaSort(key) {
+			if (this.sortKey !== key) return null
+			return this.sortDir === 'asc' ? 'ascending' : 'descending'
+		},
+
 		setSort(key) {
 			if (this.sortKey === key) {
 				this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc'
@@ -186,8 +205,28 @@ export default {
 }
 
 .agent-performance__table th.sortable {
-	cursor: pointer;
 	user-select: none;
+}
+
+.agent-performance__sort {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.agent-performance__sort:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+.agent-performance__arrow {
+	font-size: 0.8em;
 }
 
 .agent-performance__table th.sortable:hover {
@@ -195,7 +234,10 @@ export default {
 }
 
 .agent-performance__table th.sort-active {
-	color: var(--color-primary);
+	/* --color-primary is a fill colour: as text on the dark page ground it
+	   read 2.9:1. The page's own text colour keeps the active column legible
+	   in every theme. */
+	color: var(--color-main-text);
 }
 
 .agent-performance__summary {

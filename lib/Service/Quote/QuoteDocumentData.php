@@ -72,17 +72,7 @@ final class QuoteDocumentData {
 	 */
 	public function openQuote(array $quotes): ?array {
 		foreach (self::OPEN_STATES as $state) {
-			$found = null;
-			foreach ($quotes as $quote) {
-				if (($quote['status'] ?? 'draft') !== $state) {
-					continue;
-				}
-
-				if ($found === null || self::version(quote: $quote) >= self::version(quote: $found)) {
-					$found = $quote;
-				}
-			}
-
+			$found = self::newestInState(quotes: $quotes, state: $state);
 			if ($found !== null) {
 				return $found;
 			}
@@ -90,6 +80,29 @@ final class QuoteDocumentData {
 
 		return null;
 	}//end openQuote()
+
+	/**
+	 * The highest-version quote in a status; the later one wins a tie.
+	 *
+	 * @param list<array<string, mixed>> $quotes The lead's salesQuotes.
+	 * @param string                     $state  The status asked for.
+	 *
+	 * @return array<string, mixed>|null The quote, or null.
+	 */
+	private static function newestInState(array $quotes, string $state): ?array {
+		$found = null;
+		foreach ($quotes as $quote) {
+			if (($quote['status'] ?? 'draft') !== $state) {
+				continue;
+			}
+
+			if ($found === null || self::version(quote: $quote) >= self::version(quote: $found)) {
+				$found = $quote;
+			}
+		}
+
+		return $found;
+	}//end newestInState()
 
 	/**
 	 * Title, version, adviser (user id) and payment term: from the open salesQuote, else from the lead.

@@ -37,11 +37,12 @@ The system MUST provide a pluggable adapter interface that all payment providers
 - AND return a sessionId reference that Adyen returns in the response
 
 #### Scenario: StripeAdapter creates PaymentIntent
+@e2e exclude covered by StripeAdapterTest::testInitiateCreatesPaymentIntentInCents (phpunit): initiate for 25.50 card posts amount 2550 and currency eur to Stripe and answers sessionId pi_1ABC (the PaymentIntent id) with status pending.
 
 - GIVEN Stripe API key is configured
 - WHEN `StripeAdapter::initiate($transactionData, €25.50, "card")` is called
-- THEN it MUST create a Stripe PaymentIntent with amount in cents (2550)
-- AND return the `client_secret` as the sessionId for frontend wallet payments
+- THEN it MUST create a Stripe PaymentIntent with amount in cents (2550) and currency `eur`
+- AND return the PaymentIntent id (`pi_...`) as the sessionId, with status `pending`
 
 #### Scenario: Refund calls provider-specific refund endpoint
 @e2e exclude covered by PaymentAdapterScenarioTest::testStripeRefundCallsTheRefundsEndpointAndAnswersTheRefund (phpunit): refund POSTs to Stripe /v1/refunds for pi_123 and returns sessionId pi_123, refundId re_456 and status refunded
@@ -53,30 +54,33 @@ The system MUST provide a pluggable adapter interface that all payment providers
 
 ### Requirement: Provider Credential Storage & Encryption (REQ-PAY-002)
 
-Payment provider credentials MUST be stored encrypted and never exposed in API responses or logs.
+Pipelinq holds no PSP API key (see "Pipelinq holds no PSP API key"). It stores a reference to a credential in OpenRegister's credential broker, and the one secret it still holds itself, the webhook signature secret, is stored encrypted and never exposed in API responses or logs.
 
 **Feature tier**: MVP
 
-#### Scenario: Mollie API key stored encrypted
+#### Scenario: A submitted API key is not stored, the credential reference is
+@e2e exclude admin API rule with no screen of its own: covered by PosPaymentServiceTest::testUpdateProviderRefusesTheRetiredApiKeyAndStoresTheCredentialReference (phpunit): of an update carrying `apiKey`, `credentialId` and `webhookSecret`, the response and the stored config hold the credential id and no API key anywhere, and the webhook secret is stored encrypted and returned masked.
 
-- GIVEN an admin enters `sk_live_1234567890abcdef` in the Mollie credential form
-- WHEN the form is submitted
-- THEN the API key MUST be encrypted before storing in `IAppConfig` under `pipelinq.payment_provider.mollie.apiKey`
-- AND the API response MUST NOT include the decrypted key (omit or return `***` masked value)
+- GIVEN an admin submits `apiKey` `sk_live_secret` together with `credentialId` `cred-uuid-1234` for Mollie
+- WHEN `PosPaymentService::updateProvider()` stores the update
+- THEN the credential id is stored and returned, and no API key is stored, encrypted or not
+- AND the response does not include any API key
 
-#### Scenario: CCV API secret decrypted only when needed
+#### Scenario: A provider without a credential cannot take a payment
+@e2e exclude backend rule with no screen of its own: covered by PosPaymentScenarioTest::testAProviderWithoutACredentialCannotTakeAPayment (phpunit): initiating a payment for a provider with no credential id is refused with "Payment provider mollie has no credential", the broker is never resolved, and the transaction is not saved.
 
-- GIVEN CCV credentials are stored encrypted
-- WHEN `PosPaymentService::initiatePayment()` needs to call CCV, it decrypts the secret
-- THEN decryption happens in-memory only, not logged or exposed
-- AND after the API call, the decrypted value is discarded
+- GIVEN a confirmed transaction and a provider that has no credential id
+- WHEN a payment is initiated with that provider
+- THEN the request is refused with an error that the provider has no credential
+- AND no call is made through the broker and the transaction is unchanged
 
-#### Scenario: Webhook signature secrets stored separately
+#### Scenario: A webhook with a wrong signature changes nothing
+@e2e exclude webhook rule with no screen of its own: covered by PosPaymentScenarioTest::testAWronglySignedWebhookChangesNothing and PosPaymentWebhookTest::testABadSignatureIsRefusedBeforeParsing (phpunit): a payload signed with another secret returns an invalid result with "Signature mismatch", nothing is saved, the transaction stays pending and the payload is not parsed.
 
-- GIVEN each provider has a webhook signature secret (e.g., Mollie `whsec_...`)
-- WHEN the webhook is received, `PosPaymentService::handleWebhook()` loads the secret
-- THEN it decrypts it from `IAppConfig`, validates the payload signature, and discards the decrypted value
-- AND if the signature is invalid, the webhook is rejected with HTTP 401 without updating transaction state
+- GIVEN a provider with a webhook secret and a pending transaction
+- WHEN a webhook arrives whose signature does not match the secret
+- THEN `handleWebhook()` reports it as invalid without parsing the payload, and the controller answers 400 "Invalid webhook signature"
+- AND the transaction state is not updated
 
 ### Requirement: Payment Initiation (REQ-PAY-003)
 
@@ -130,13 +134,13 @@ Payments that authorize but do not immediately settle MUST be captured to finali
 **Feature tier**: MVP
 
 #### Scenario: Capture Stripe payment via API
+@e2e exclude covered by StripeAdapterTest::testCaptureCallsThePaymentIntentCaptureEndpoint (phpunit): capture of pi_2 POSTs to /v1/payment_intents/pi_2/capture and maps Stripe's succeeded to settled, a Stripe error answers failed; PosPaymentServiceCoverageTest::testSettledCapturePersistsAndEmits and testFailedCaptureChangesNothing show the service saves the mapped paymentStatus on success and saves nothing on failure; PosPaymentControllerTest::testCaptureReturnsSettledPayment covers the capture endpoint.
 
 - GIVEN a transaction with `paymentStatus = "pending"` and `paymentProvider = "stripe"`
-- WHEN the cashier clicks "Afronden" button
-- THEN the system MUST call `POST /api/pos-payments/{id}/capture`
-- AND `StripeAdapter::capture(sessionId)` MUST call Stripe `/charges/{id}/capture` endpoint
-- AND on success, the transaction MUST be updated with `paymentStatus = "captured"`
-- AND on failure, the error MUST be shown and status MUST remain `pending`
+- WHEN the capture is requested through `POST /api/pos-payments/{id}/capture`
+- THEN `StripeAdapter::capture(sessionId)` MUST call Stripe `/v1/payment_intents/{id}/capture`
+- AND on success, the transaction MUST be saved with the mapped `paymentStatus` (`succeeded` is `settled`, `requires_capture` is `captured`)
+- AND on failure, the capture MUST answer `failed` with Stripe's error and the transaction MUST NOT be changed
 
 #### Scenario: Mollie payment webhook auto-settles
 @e2e exclude covered by PosPaymentScenarioTest::testASignedMolliePaidWebhookSettlesTheTransactionDirectly (phpunit): a correctly signed Mollie paid webhook through handleWebhook saves the pending transaction straight to paymentStatus settled
@@ -161,6 +165,7 @@ Settled payments can be refunded. Refund requires manager permission.
 **Feature tier**: MVP
 
 #### Scenario: Refund Stripe payment
+@e2e exclude covered by PosPaymentInitiateRefundTest::testAManagerRefundsASettledPayment (phpunit): a manager's refund with reason 'Wrong item' calls the provider's refund with the session id and reason and saves paymentStatus refunded, refundReason and an ISO refundedAt; PosPaymentControllerTest::testRefundMaps403ForNonManager answers 403 for a non-manager; StripeAdapterTest::testRefundCallsRefundsEndpoint shows the Stripe refund goes to /v1/refunds and answers refunded with the refund id.
 
 - GIVEN a settled transaction with `paymentProvider = "stripe"` and `paymentSessionId = "pi_123"`
 - WHEN a manager clicks "Terugboeken" and enters reason "Artikel beschadigd"
@@ -173,10 +178,11 @@ Settled payments can be refunded. Refund requires manager permission.
   - `refundedAt = {{iso-timestamp}}`
 
 #### Scenario: Refund not allowed for draft transaction
+@e2e exclude covered by PosPaymentInitiateRefundTest::testTheRefusalsInOrder (phpunit): a manager's refund of a transaction whose paymentStatus is pending is refused with 'Transaction payment not settled', no provider is called and nothing is saved; PosPaymentControllerTest::testRefundWithoutAReasonMaps422 (phpunit) shows the controller answers such a service refusal with 422 and its sentence
 
 - GIVEN a transaction with `status = "draft"` or `paymentStatus != "settled"`
 - WHEN a manager attempts to refund
-- THEN the system MUST return HTTP 422 with error "Transaction is not settled; cannot refund"
+- THEN the system MUST return HTTP 422 with error "Transaction payment not settled"
 - AND status MUST remain unchanged
 
 #### Scenario: Mollie refund via webhook
@@ -193,6 +199,7 @@ Payment providers POST settlement webhooks to the app. Webhooks MUST be validate
 **Feature tier**: MVP
 
 #### Scenario: Mollie webhook validation
+@e2e exclude covered by MollieAdapterTest::testValidateWebhookAcceptsCorrectSignature and testValidateWebhookRejectsBadSignature (phpunit): HMAC-SHA256 of the payload with the secret verifies, a wrong, empty or missing signature does not; PosPaymentScenarioTest::testAWronglySignedWebhookChangesNothing answers { status: invalid, error: Signature mismatch } and saves nothing; PosPaymentControllerTest::testWebhookRejectsWronglySignedPayload answers HTTP 400 'Invalid webhook signature'.
 
 - GIVEN Mollie sends a webhook to `POST /webhook/mollie` with payload and `X-Mollie-Signature` header
 - WHEN `PosPaymentService::handleWebhook("mollie", payload, signature)` is called
@@ -201,7 +208,7 @@ Payment providers POST settlement webhooks to the app. Webhooks MUST be validate
   2. Decrypt the webhook secret
   3. Compute HMAC-SHA256(payload, secret) and compare to the header signature
   4. Return `{ "status": "ok" }` if valid OR `{ "status": "invalid", "error": "Signature mismatch" }` if not
-- AND if invalid, HTTP 401 MUST be returned and the transaction MUST NOT be updated
+- AND if invalid, HTTP 400 "Invalid webhook signature" MUST be returned and the transaction MUST NOT be updated
 
 #### Scenario: CCV webhook signature validation
 @e2e exclude covered by CcvAdapterTest::testValidateWebhookUsesHmacSha512WithMerchantConcat and PosPaymentScenarioTest::testAWronglySignedWebhookChangesNothing (phpunit): CCV accepts only HMAC-SHA512 over merchantId+payload, and a delivery that fails validation saves nothing
@@ -223,11 +230,13 @@ Payment providers POST settlement webhooks to the app. Webhooks MUST be validate
   4. Update the transaction's `paymentStatus` accordingly
 
 #### Scenario: Webhook for unknown transaction ignored
+@e2e exclude covered by PosPaymentServiceCoverageTest::testUnmatchableSettlementLookups (phpunit): a session id no transaction carries reports unmatched and saves nothing (a failing lookup is logged); PosPaymentControllerTest::testWebhookForAnUnmatchedSessionIsNotAcknowledged answers 503 with status unmatched, and testWebhookWithNoSessionIdStaysAcknowledged answers 200 ignored for a payload without a session id.
 
 - GIVEN a webhook arrives with a sessionId that does NOT match any transaction
 - WHEN the webhook handler searches for the transaction
-- THEN it MUST log the unmatched webhook (for debugging) and return HTTP 200 (not 400)
-- AND no transaction MUST be created or modified
+- THEN no transaction MUST be created or modified
+- AND it MUST answer HTTP 503 with status `unmatched`, so the provider redelivers it (every supported provider stops on a 2xx and would lose a settlement that arrives before its transaction is stored)
+- AND a payload without any session id MUST answer HTTP 200 with status `ignored`, since a redelivery can never match
 
 #### Scenario: Duplicate webhook idempotency
 @e2e exclude covered by PosPaymentServiceTest::testHandleSettlementIsIdempotentOnSameEventId and PosPaymentControllerTest::testWebhookReplayIsReportedAsDuplicateNotAsFreshSettlement (phpunit): a repeated event id saves nothing and answers duplicate, and both deliveries get HTTP 200
@@ -256,12 +265,13 @@ Administrators can configure payment provider credentials, test connections, and
   4. Show "Verbinding succesvol getest op {{timestamp}}"
 
 #### Scenario: Test CCV connection fails gracefully
+@e2e exclude covered by CcvAdapterTest::testTestConnectionRecognisesInvalidCredentials (phpunit): a 401 from CCV answers status error with the 'Invalid API credentials' message; PosPaymentServiceCoverageTest::testConnectionRecordsTheResult shows the service returns the adapter's verdict and only records lastTestedAt and testResult.
 
 - GIVEN CCV credentials are invalid
-- WHEN the admin clicks "Verbinding testen"
+- WHEN the admin runs the connection test
 - THEN the system MUST call `CcvAdapter::testConnection()`
-- AND when CCV API returns 401 or 403, the test MUST show "Fout: Invalid API credentials. Controleer uw API key."
-- AND the credentials MUST still be saved (do not block save on test failure)
+- AND when CCV API returns 401 or 403, the test MUST answer error "Fout: Invalid API credentials. Controleer uw API key."
+- AND the test MUST only record `lastTestedAt` and `testResult`; saving the provider is a separate request the result does not block
 
 #### Scenario: Disable provider for transactions
 

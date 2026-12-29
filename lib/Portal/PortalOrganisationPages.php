@@ -132,14 +132,32 @@ final class PortalOrganisationPages {
 	private static function contractsPage(): array {
 		return [
 			'id' => 'contracts',
+			// One contract opens as its own page with the portal's head over it
+			// (board commonground/PtContractSign), as a ticket does.
+			'record' => ['collection' => 'clientContracts', 'titleFields' => ['title'], 'heading' => 'record'],
 			'label' => 'Contracten',
 			'group' => PortalContributionProvider::GROUP_ORGANISATION,
 			'icon' => 'FileDocument',
 			'blocks' => [
 				['type' => 'collection', 'collection' => 'clientContracts'],
+				// The opened contract's terms, placed and worded by the site ("In het kort").
+				['type' => 'detail', 'collection' => 'clientContracts', 'timeline' => false],
+				self::CONTRACT_PAPERS_BLOCK,
 			],
 		];
 	}//end contractsPage()
+
+	/**
+	 * The papers of every contract in one card, headed by folder (board conduction/PtDocuments).
+	 */
+	private const CONTRACT_PAPERS_BLOCK = [
+		'type' => 'documents',
+		'collection' => 'clientContracts',
+		'label' => 'Documenten',
+		'eachRecord' => true,
+		'together' => true,
+		'groupBy' => 'group',
+	];
 
 	/**
 	 * The organisation's contactmomenten page.

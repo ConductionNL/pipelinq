@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Upl;
 
 use JsonSerializable;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Upl\UplListImporter;
 use OCA\Pipelinq\Service\Upl\UplListParser;
 use OCP\Http\Client\IClient;
@@ -39,6 +40,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
  * @uses   \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\Upl\UplRowSaver
  */
 class UplListImporterTest extends TestCase {
 
@@ -104,7 +107,8 @@ class UplListImporterTest extends TestCase {
 			$this->createMock(IClientService::class),
 			$this->appConfig(config: $config),
 			$container,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(config: $config)),
 		);
 	}//end importer()
 
@@ -216,7 +220,7 @@ class UplListImporterTest extends TestCase {
 	public function testWithoutOpenRegisterTheImportIsRefused(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('not installed'));
-		$importer = new UplListImporter(new UplListParser(), $this->createMock(IClientService::class), $this->appConfig([]), $container, $this->createMock(LoggerInterface::class));
+		$importer = new UplListImporter(new UplListParser(), $this->createMock(IClientService::class), $this->appConfig([]), $container, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $this->appConfig([])));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('OpenRegister is not available: not installed');
@@ -280,7 +284,8 @@ class UplListImporterTest extends TestCase {
 			$clients,
 			$this->appConfig([]),
 			$this->createMock(ContainerInterface::class),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig([])),
 		);
 	}//end importerDownloading()
 	/**

@@ -32,8 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit;
@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
 use OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher;
+use OCA\Pipelinq\Service\Marketing\Transport\TransportRow;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
@@ -94,17 +95,6 @@ class MailTransportService {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default MailTransport schema slug used when no `mailTransport_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG = 'mailTransport';
-
-	/**
-	 * Default BlastDelivery schema slug used when no `blastDelivery_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Fallback rate limit (messages per second) when neither the transport
@@ -128,6 +118,20 @@ class MailTransportService {
 	private TransportDispatcher $dispatcher;
 
 	/**
+	 * Counts the sends of a transport per day.
+	 *
+	 * @var DailySendCounter
+	 */
+	private DailySendCounter $dailySends;
+
+	/**
+	 * Builds the legacy transport row.
+	 *
+	 * @var TransportRow
+	 */
+	private TransportRow $rows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
@@ -138,6 +142,7 @@ class MailTransportService {
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhysicalAddressRenderer $addressRenderer Puts the template's physical address into each body.
 	 * @param RecipientNameReader $recipientNames Reads the name a recipient is greeted by.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -148,8 +153,11 @@ class MailTransportService {
 		private LoggerInterface $logger,
 		private PhysicalAddressRenderer $addressRenderer,
 		private RecipientNameReader $recipientNames,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		$this->dispatcher = new TransportDispatcher(container: $container, mailer: $mailer, connectorRegister: $connectorRegister, logger: $logger);
+		$this->dailySends = new DailySendCounter();
+		$this->rows       = new TransportRow();
 	}//end __construct()
 
 	/**
@@ -180,7 +188,7 @@ class MailTransportService {
 
 		$legacySourceId = (string)($blast['connectorSourceId'] ?? '');
 		if ($transportId === '' && $legacySourceId !== '') {
-			return $this->legacyProviderTransport(connectorSourceId: $legacySourceId);
+			return $this->rows->legacyProvider(connectorSourceId: $legacySourceId);
 		}
 
 		return $this->loadDefaultTransport();
@@ -232,8 +240,9 @@ class MailTransportService {
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-transport-enforces-its-own-daily-send-limit
 	 */
 	public function sendOneDelivery(array $delivery, array $template, array $transport): bool {
-		$transport = $this->rollDailyLimitIfNewDay(transport: $transport);
-		if ($this->underDailyLimit(transport: $transport) === false) {
+		$transport = $this->rollTransport(transport: $transport);
+
+		if ($this->dailySends->isUnder(transport: $transport) === false) {
 			$this->logger->info(
 				'MailTransportService.sendOneDelivery: transport at its daily limit',
 				['transportId' => $this->extractId(payload: $transport)]
@@ -254,9 +263,25 @@ class MailTransportService {
 		}
 
 		$this->markSent(delivery: $delivery, providerId: $result->providerId);
-		$this->advanceSentToday(transport: $transport);
+		$this->persistTransport(transport: $this->dailySends->advanced(transport: $transport));
 		return true;
 	}//end sendOneDelivery()
+
+	/**
+	 * Roll the transport's daily counter over and persist it when the day changed.
+	 *
+	 * @param array<string, mixed> $transport The transport.
+	 *
+	 * @return array<string, mixed> The rolled transport, or the original when nothing changed or the save failed.
+	 */
+	private function rollTransport(array $transport): array {
+		$rolled = $this->dailySends->rolled(transport: $transport, now: gmdate(self::ISO_UTC));
+		if ($rolled !== $transport && $this->persistTransport(transport: $rolled) === true) {
+			return $rolled;
+		}
+
+		return $transport;
+	}//end rollTransport()
 
 	/**
 	 * Build the transport-agnostic {@see RenderedMail} from a template + delivery.
@@ -515,58 +540,40 @@ class MailTransportService {
 	}//end injectTrackingLinks()
 
 	/**
-	 * A synthesised `provider`/`sendgrid` transport row reproducing the
-	 * pre-existing (pre-mailTransport) send path for a Blast that still
-	 * carries `connectorSourceId` directly.
-	 *
-	 * @param string $connectorSourceId The Blast's legacy `connectorSourceId`.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function legacyProviderTransport(string $connectorSourceId): array {
-		return [
-			'kind' => 'provider',
-			'provider' => 'sendgrid',
-			'connectorSourceId' => $connectorSourceId,
-			'dailyLimit' => 0,
-			'sentToday' => 0,
-			'active' => true,
-		];
-	}//end legacyProviderTransport()
-
-	/**
 	 * Load the `mailTransport` marked `default = true`.
 	 *
 	 * @return array<string, mixed>|null
 	 */
 	private function loadDefaultTransport(): ?array {
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		try {
-			$rows = $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => $this->getRegisterSlug(),
-						'schema' => $this->getMailTransportSchemaSlug(),
-						'default' => true,
-					],
-					'limit' => 1,
-				],
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('MailTransportService.loadDefaultTransport: findAll failed', ['exception' => $e->getMessage()]);
-			return null;
-		}
-
-		foreach (($rows ?? []) as $row) {
+		foreach ($this->findDefaultRows() as $row) {
 			return $this->toArray(value: $row);
 		}
 
 		return null;
 	}//end loadDefaultTransport()
+
+	/**
+	 * Query the transport rows flagged as default; empty when the query cannot run.
+	 *
+	 * @return iterable<mixed>
+	 */
+	private function findDefaultRows(): iterable {
+		$objectService = $this->getObjectService();
+		if ($objectService === null) {
+			return [];
+		}
+
+		try {
+			$rows = $objectService->findAll(
+				config: $this->rows->defaultQuery(register: $this->getRegisterSlug(), schema: $this->getMailTransportSchemaSlug())
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('MailTransportService.loadDefaultTransport: findAll failed', ['exception' => $e->getMessage()]);
+			return [];
+		}
+
+		return ($rows ?? []);
+	}//end findDefaultRows()
 
 	/**
 	 * Load one `mailTransport` by id.
@@ -580,24 +587,7 @@ class MailTransportService {
 			return null;
 		}
 
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		try {
-			$found = $objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(
-					register: $this->getRegisterSlug(),
-					schema: $this->getMailTransportSchemaSlug()
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->info('MailTransportService.loadOne: not found', ['id' => $id, 'exception' => $e->getMessage()]);
-			return null;
-		}
-
+		$found = $this->findTransport(id: $id);
 		if ($found === null) {
 			return null;
 		}
@@ -606,66 +596,43 @@ class MailTransportService {
 	}//end loadOne()
 
 	/**
-	 * Whether a transport is still under its `dailyLimit`.
+	 * Look a transport up by id; null when the store is missing or the lookup fails.
 	 *
-	 * @param array<string, mixed> $transport The transport row.
+	 * @param string $id MailTransport UUID or slug.
 	 *
-	 * @return bool True when `dailyLimit` is 0 (no cap) or `sentToday` is below it.
+	 * @return mixed The raw stored object, or null.
 	 */
-	private function underDailyLimit(array $transport): bool {
-		$dailyLimit = (int)($transport['dailyLimit'] ?? 0);
-		if ($dailyLimit <= 0) {
-			return true;
+	private function findTransport(string $id): mixed {
+		$options       = $this->rows->findOptions(register: $this->getRegisterSlug(), schema: $this->getMailTransportSchemaSlug());
+		$objectService = $this->getObjectService();
+		if ($objectService === null) {
+			return null;
 		}
 
-		return (int)($transport['sentToday'] ?? 0) < $dailyLimit;
-	}//end underDailyLimit()
+		try {
+			return $objectService->find(id: $id, options: $options);
+		} catch (Throwable $e) {
+			$this->logger->info('MailTransportService.loadOne: not found', ['id' => $id, 'exception' => $e->getMessage()]);
+			return null;
+		}
+	}//end findTransport()
 
 	/**
-	 * Roll `sentToday` to 0 when `dailyLimitResetAt` falls on an earlier
-	 * calendar day than today, persisting the reset immediately so a
-	 * concurrent dispatch sees the rolled counter too.
+	 * Persist a transport row that has an id; a synthesised legacy one has none.
 	 *
 	 * @param array<string, mixed> $transport The transport row.
 	 *
-	 * @return array<string, mixed> The (possibly rolled) transport row.
+	 * @return bool True when the row was saved.
 	 */
-	private function rollDailyLimitIfNewDay(array $transport): array {
+	private function persistTransport(array $transport): bool {
 		$id = $this->extractId(payload: $transport);
 		if ($id === '') {
-			// Legacy synthesised transport (no persisted row) — nothing to roll.
-			return $transport;
+			return false;
 		}
 
-		$resetAt = (string)($transport['dailyLimitResetAt'] ?? '');
-		$today = gmdate('Y-m-d');
-		if ($resetAt !== '' && substr($resetAt, 0, 10) === $today) {
-			return $transport;
-		}
-
-		$transport['sentToday'] = 0;
-		$transport['dailyLimitResetAt'] = gmdate(self::ISO_UTC);
 		$this->saveObject(payload: $transport, id: $id);
-		return $transport;
-	}//end rollDailyLimitIfNewDay()
-
-	/**
-	 * Advance `sentToday` by one and persist, on a successful send.
-	 *
-	 * @param array<string, mixed> $transport The transport row.
-	 *
-	 * @return void
-	 */
-	private function advanceSentToday(array $transport): void {
-		$id = $this->extractId(payload: $transport);
-		if ($id === '') {
-			// Legacy synthesised transport — nothing to persist.
-			return;
-		}
-
-		$transport['sentToday'] = ((int)($transport['sentToday'] ?? 0) + 1);
-		$this->saveObject(payload: $transport, id: $id);
-	}//end advanceSentToday()
+		return true;
+	}//end persistTransport()
 
 	/**
 	 * Mark a BlastDelivery `sent`, storing the provider id when present.

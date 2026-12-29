@@ -38,7 +38,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyResponseServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -53,6 +53,8 @@ use Throwable;
  */
 class SurveyResponseService implements SurveyResponseServiceInterface {
 	use \OCA\Pipelinq\Service\Support\SurveyResponseWrite;
+	use \OCA\Pipelinq\Util\ConfiguredSchemaSlug;
+
 	/**
 	 * App-config key of the satisfaction survey schema.
 	 *
@@ -83,6 +85,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 * @param DetractorFollowUpService $followUp Classifies and closes the loop.
 	 * @param SurveyOptOutService $optOut Writes the contact's standing opt-out.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -91,6 +94,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 		private readonly DetractorFollowUpService $followUp,
 		private readonly SurveyOptOutService $optOut,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -243,6 +247,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
 	 */
+	#[\Override]
 	public function show(string $token): array {
 		$invitation = $this->invitationFor(token: $token);
 		$state = $this->stateOf(invitation: $invitation);
@@ -385,6 +390,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-tokenized-invitation-response-collection
 	 */
+	#[\Override]
 	public function submit(string $token, array $answers, ?bool $optOut = null): array {
 		$invitation = $this->invitationFor(token: $token);
 		$state = $this->stateOf(invitation: $invitation);
@@ -476,8 +482,8 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 	 * @return array<string, mixed> The object, or [].
 	 */
 	private function readPublic(string $uuid, string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+		$register = $this->registerResolver->resolve();
+		$schema = $this->resolveSchemaSlug(key: $schemaKey, default: '');
 		if (trim($uuid) === '' || $register === '' || $schema === '') {
 			return [];
 		}

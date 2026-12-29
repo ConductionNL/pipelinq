@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  * the `#row-actions` slot last. The props it was given are on the root as
  * data attributes, so a spec can check `filterable` and `localHeaders`.
  */
+
 import { h } from 'vue'
 
 export const CnDataTableStub = {

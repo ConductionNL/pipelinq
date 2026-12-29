@@ -18,6 +18,7 @@ The new-sale page SHALL be a record page with a Draft pill, the Transactions bre
 Checking out SHALL open the Payment received dialog, which splits the total over the customer's loyalty points, gift cards and the rest at the chosen payment method, and allows checking out only when the parts add up to the total.
 
 #### Scenario: Points, a gift card and the rest
+@e2e exclude covered by posPaymentDialog.spec.js 'adds a gift card by number and PIN, and closes when the parts add up' (vitest): with 200 points of 340 at € 0,05 and a € 25,00 gift card on a € 96,41 sale the split is 10 + 25 + 61.41 and the dialog reads 'Payment closes: € 10,00 + € 25,00 + € 61,41 is € 96,41'; posTransactionFormCheckout.spec.js 'spends the points, redeems each gift card and books every part with the rest' (vitest) spends the 200 points, redeems the gift card and books three tenders (points, giftCard, the rest).
 - GIVEN a sale of € 96,41, a customer with 340 points at € 0,05 a point and a gift card with € 25,00
 - WHEN the cashier uses 200 points and adds the gift card
 - THEN the dialog says "Payment closes: € 10,00 + € 25,00 + € 61,41 is € 96,41"

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/marketing-ui/spec.md#requirement-live-send-monitor
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'fs'
 import path from 'path'

@@ -36,6 +36,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactPhotoReaderInterface;
+use OCA\Pipelinq\Util\TemporaryFileRemoval;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -52,6 +53,8 @@ use Throwable;
  * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#requirement-a-business-card-photo-is-read-into-the-same-fields-req-ccc-002
  */
 class ContactPhotoReader implements ContactPhotoReaderInterface {
+	use TemporaryFileRemoval;
+
 
 	/**
 	 * The hidden folder in the user's own storage the photo waits in while it is read.
@@ -85,6 +88,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 *
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#scenario-no-recognition-provider
 	 */
+	#[\Override]
 	public function isAvailable(?string $userId): bool {
 		try {
 			$types = $this->taskProcessing->getAvailableTaskTypes(false, $userId);
@@ -106,6 +110,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 *
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#scenario-a-sales-rep-scans-a-card-at-a-fair
 	 */
+	#[\Override]
 	public function read(string $bytes, string $userId): array {
 		if ($this->isAvailable(userId: $userId) === false) {
 			return ['status' => self::STATUS_UNAVAILABLE, 'text' => ''];
@@ -212,13 +217,7 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 	 * @return void
 	 */
 	private function discard(?File $file, ?Task $task): void {
-		if ($file !== null) {
-			try {
-				$file->delete();
-			} catch (Throwable $e) {
-				$this->logger->error('ContactPhotoReader: the temporary photo could not be deleted', ['exception' => $e->getMessage()]);
-			}
-		}
+		$this->deletePhoto(file: $file);
 
 		if ($task === null || $task->getId() === null) {
 			return;
@@ -230,4 +229,15 @@ class ContactPhotoReader implements ContactPhotoReaderInterface {
 			$this->logger->info('ContactPhotoReader: the finished task could not be deleted', ['exception' => $e->getMessage()]);
 		}
 	}//end discard()
+
+	/**
+	 * Delete the temporary photo, logging a failure.
+	 *
+	 * @param File|null $file The photo, or null when none was written.
+	 *
+	 * @return void
+	 */
+	private function deletePhoto(?File $file): void {
+		$this->deleteTemporaryFile(file: $file, failure: 'ContactPhotoReader: the temporary photo could not be deleted');
+	}//end deletePhoto()
 }//end class

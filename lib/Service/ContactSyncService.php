@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactSyncServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\FirstValue;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResultToArray;
@@ -56,6 +57,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param VcardRevision $revisions Reads a card's REV.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IContactsManager $contactsManager,
@@ -65,6 +67,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 		private IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly VcardRevision $revisions,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -88,6 +91,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
+	#[\Override]
 	public function createWithContact(string $objectType, array $form): array {
 		$this->assertCreatable(objectType: $objectType, form: $form);
 
@@ -169,7 +173,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
 	private function saveCreated(string $objectType, array $payload) {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, "{$objectType}_schema", '');
 
 		if ($registerId === '' || $schemaId === '') {
@@ -192,6 +196,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[\Override]
 	public function searchContacts(string $query): array {
 		if ($this->contactsManager->isEnabled() === false) {
 			return [];
@@ -221,6 +226,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[\Override]
 	public function importContact(string $uid, string $addressBookKey, string $type = 'client', ?string $clientId = null): array {
 		$ncContact = $this->requireContact(uid: $uid);
 		if ($type === 'client') {
@@ -271,6 +277,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[\Override]
 	public function syncToContacts(string $objectType, string $objectId): ?string {
 		return $this->contactVcardService->syncToContacts(
 			objectType: $objectType,
@@ -358,6 +365,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/contact-person-page-as-board/spec.md#requirement-the-contact-page-shows-its-address-book-card
 	 */
+	#[\Override]
 	public function cardStatus(string $uid): array {
 		$status = ['linked' => false, 'addressBook' => '', 'updatedAt' => null];
 		if ($uid === '' || $this->contactsManager->isEnabled() === false) {

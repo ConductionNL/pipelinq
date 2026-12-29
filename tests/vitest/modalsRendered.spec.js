@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * @spec openspec/specs/pos/spec.md
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -567,29 +568,36 @@ describe('CustomerLookupModal', () => {
 	})
 
 	it('says when nothing matches, offers a retry after an error, and cancels', async () => {
-		const wrapper = open(CustomerLookupModal, {})
-		await wrapper.find('input').setValue('zz')
-		customers.searchCustomers.mockResolvedValueOnce([])
-		await wrapper.vm.runSearch()
-		await flushPromises()
-		expect(wrapper.text()).toContain('No results. Try a different search.')
+		// Fake timers keep the debounced search armed by typing from firing on its own.
+		vi.useFakeTimers()
+		try {
+			const wrapper = open(CustomerLookupModal, {})
+			await wrapper.find('input').setValue('zz')
+			customers.searchCustomers.mockResolvedValueOnce([])
+			await wrapper.vm.runSearch()
+			await flushPromises()
+			expect(wrapper.text()).toContain('No results. Try a different search.')
 
-		customers.searchCustomers.mockRejectedValueOnce(new Error('500'))
-		await wrapper.vm.runSearch()
-		await flushPromises()
-		expect(wrapper.find('.customer-lookup__error').text()).toContain(
-			'Error searching. Try again later.',
-		)
+			customers.searchCustomers.mockRejectedValueOnce(new Error('500'))
+			await wrapper.vm.runSearch()
+			await flushPromises()
+			expect(wrapper.find('.customer-lookup__error').text()).toContain(
+				'Error searching. Try again later.',
+			)
 
-		customers.searchCustomers.mockResolvedValueOnce([
-			{ id: 'k-1', name: 'Anna' },
-		])
-		await button(wrapper, 'Retry').trigger('click')
-		await flushPromises()
-		expect(wrapper.findAll('.customer-lookup__row')).toHaveLength(1)
+			customers.searchCustomers.mockResolvedValueOnce([
+				{ id: 'k-1', name: 'Anna' },
+			])
+			await button(wrapper, 'Retry').trigger('click')
+			await flushPromises()
+			expect(wrapper.findAll('.customer-lookup__row')).toHaveLength(1)
 
-		await button(wrapper, 'Cancel').trigger('click')
-		expect(wrapper.emitted('cancel')).toHaveLength(1)
+			await button(wrapper, 'Cancel').trigger('click')
+			expect(wrapper.emitted('cancel')).toHaveLength(1)
+			wrapper.unmount()
+		} finally {
+			vi.useRealTimers()
+		}
 	})
 })
 

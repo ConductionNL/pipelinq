@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/changes/queue-no-filter-no-pager/specs/queue/spec.md#requirement-the-queue-has-no-filter-and-no-pager-on-one-page
  */
+
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
 import path from 'path'

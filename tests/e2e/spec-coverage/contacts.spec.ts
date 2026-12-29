@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * primary action button, table/search/columns chrome, and the "New contact"
  * modal. Asserts no pipelinq-origin console error and no hard server error.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,

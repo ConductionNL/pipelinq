@@ -129,6 +129,44 @@ class TicketAgreementListenerTest extends TestCase {
 	}//end testSummaryEdges()
 
 	/**
+	 * An empty pausedAt is not a pause, a negative progress reads 0, a known state is kept and a blank deadline adds no dueAt.
+	 *
+	 * @return void
+	 */
+	public function testSummaryLowerEdges(): void {
+		$target = ['kind' => 'acknowledgement', 'dueAt' => 'x', 'consumedPercentage' => -5, 'status' => 'breached'];
+		$status = ['policyId' => 'p', 'pausedAt' => '', 'targets' => [$target]];
+		$summary = TicketAgreementListener::summaryOf(slaStatus: $status, deadline: '  ');
+
+		$this->assertSame(
+			expected: ['kind' => 'acknowledgement', 'duration' => '', 'progress' => 0, 'paused' => false, 'state' => 'breached'],
+			actual: $summary
+		);
+	}//end testSummaryLowerEdges()
+
+	/**
+	 * The summary names the day the answer is due from the ticket's slaDeadline,
+	 * and only a moment: no actor or engine field comes with it.
+	 *
+	 * @return void
+	 */
+	public function testTheSummaryNamesWhenTheAnswerIsDue(): void {
+		$event = new ObjectCreatingEvent(
+			$this->entity('40', ['status' => 'in_progress', 'slaStatus' => $this->slaStatus(null), 'slaDeadline' => ' 2026-12-11T17:00:00+01:00 '])
+		);
+
+		$this->listener()->handle($event);
+
+		$this->assertSame(
+			['kind' => 'resolution', 'duration' => 'P2D', 'progress' => 55, 'paused' => false, 'state' => 'on-track', 'dueAt' => '2026-12-11T17:00:00+01:00'],
+			$event->getModifiedData()['agreement']
+		);
+		$this->assertArrayNotHasKey('dueAt', TicketAgreementListener::summaryOf($this->slaStatus(null), ''));
+		$this->assertArrayNotHasKey('dueAt', TicketAgreementListener::summaryOf($this->slaStatus(null), 42));
+		$this->assertSame([], TicketAgreementListener::summaryOf(null, '2026-12-11T17:00:00+01:00'));
+	}//end testTheSummaryNamesWhenTheAnswerIsDue()
+
+	/**
 	 * A ticket that loses its policy clears the summary.
 	 *
 	 * @return void

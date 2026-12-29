@@ -52,6 +52,8 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Pipelinq\Util\ResultToArray
  *
  * @spec openspec/specs/contacts-sync/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ContactVcardGoldenTest extends TestCase {
 

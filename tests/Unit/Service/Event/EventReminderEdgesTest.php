@@ -24,7 +24,6 @@ use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\Event\EventReminderService;
-use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
@@ -32,12 +31,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Registrations read from entities, an unconfigured registration schema, a
  * failed send, and an event without a readable start time.
  *
  * @covers \OCA\Pipelinq\Service\Event\EventReminderService
+ * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
 class EventReminderEdgesTest extends TestCase
 {
@@ -155,10 +156,9 @@ class EventReminderEdgesTest extends TestCase
      * @param array<string, string> $event The event.
      * @param string                $body  The expected body.
      *
-     * @dataProvider startTimes
-     *
      * @return void
      */
+    #[DataProvider('startTimes')]
     public function testAStartTimeThatCannotBeFormatted(array $event, string $body): void
     {
         $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
@@ -282,13 +282,11 @@ class EventReminderEdgesTest extends TestCase
         $reader = $this->createMock(originalClassName: CallerObjectReader::class);
         $reader->method('read')->willReturn($event);
         $reader->method('register')->willReturn('7');
-
-        $config = $this->createMock(originalClassName: IAppConfig::class);
-        $config->method('getValueString')->willReturnCallback(
-            static fn(string $app, string $key, string $default=''): string => match ($key) {
+        $reader->method('schema')->willReturnCallback(
+            static fn(string $schemaKey): string => match ($schemaKey) {
                 'campaignEvent_schema' => '21',
                 'eventRegistration_schema' => $registrationSchema,
-                default => $default,
+                default => '',
             }
         );
 
@@ -299,7 +297,6 @@ class EventReminderEdgesTest extends TestCase
         return new EventReminderService(
             objectService: $objects,
             reader: $reader,
-            appConfig: $config,
             mailer: $mailer,
             l10n: $l10n,
             logger: $this->logger

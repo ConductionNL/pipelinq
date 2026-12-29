@@ -40,6 +40,27 @@ use Throwable;
  */
 trait ComplianceWithdrawal {
 	/**
+	 * Default BlastDelivery schema slug — used by withdrawal to skip
+	 * queued rows. Wired through to BlastService in member 04.
+	 */
+	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
+
+	/**
+	 * Delivery statuses that should be transitioned to
+	 * "unsubscribed-before-send" on a withdrawal — the queue is still
+	 * upstream of the provider, so the message has not left the system.
+	 *
+	 * @var array<int, string>
+	 */
+	private const QUEUED_DELIVERY_STATUSES = ['queued'];
+
+	/**
+	 * The withdrawal-side delivery status applied by
+	 * `recordConsentWithdrawal()` to queued rows.
+	 */
+	private const STATUS_UNSUBSCRIBED_BEFORE_SEND = 'unsubscribed-before-send';
+
+	/**
 	 * Withdraw consent for a (contact, channel) pair and skip any
 	 * queued BlastDelivery rows for that contact.
 	 *
@@ -394,18 +415,9 @@ trait ComplianceWithdrawal {
 	 * @return mixed The rows (a list from OpenRegister), or an empty array on failure.
 	 */
 	private function findContactDeliveries(BlastDeliveryCollection $deliveries, string $contactId): mixed {
-		$objectService = $deliveries->objectService;
-		$register = $deliveries->register;
-		$schema = $deliveries->schema;
 		try {
-			$rows = $objectService->findAll(
-				config: [
-					'filters' => [
-						'contactId' => $contactId,
-						'register' => $register,
-						'schema' => $schema,
-					],
-				]
+			$rows = $deliveries->objectService->findAll(
+				config: ['filters' => $this->deliveryFilters(deliveries: $deliveries, contactId: $contactId)]
 			);
 		} catch (Throwable $e) {
 			$this->logger->info(
@@ -420,6 +432,22 @@ trait ComplianceWithdrawal {
 
 		return ($rows ?? []);
 	}//end findContactDeliveries()
+
+	/**
+	 * The findAll filters that select one contact's BlastDelivery rows.
+	 *
+	 * @param BlastDeliveryCollection $deliveries The BlastDelivery collection.
+	 * @param string                  $contactId  Contact UUID / slug.
+	 *
+	 * @return array<string, mixed> The filters.
+	 */
+	private function deliveryFilters(BlastDeliveryCollection $deliveries, string $contactId): array {
+		return [
+			'contactId' => $contactId,
+			'register' => $deliveries->register,
+			'schema' => $deliveries->schema,
+		];
+	}//end deliveryFilters()
 
 	/**
 	 * Whether a delivery is still queued and, when a sourcing blast is
@@ -440,17 +468,26 @@ trait ComplianceWithdrawal {
 			return false;
 		}
 
-		if ($sourceBlastId !== null && $sourceBlastId !== '') {
-			$rowBlast = (string)($delivery['blastId'] ?? '');
-			if ($rowBlast !== '' && $rowBlast !== $sourceBlastId) {
-				// Sourcing blast pinned and delivery belongs to a
-				// different blast — leave it alone.
-				return false;
-			}
+		// A delivery of a different blast than the sourcing one is left alone.
+		return $this->isOtherBlast(delivery: $delivery, sourceBlastId: $sourceBlastId) === false;
+	}//end isTransitionable()
+
+	/**
+	 * Whether a sourcing blast is pinned and the delivery belongs to a different one.
+	 *
+	 * @param array<string, mixed> $delivery      The delivery payload.
+	 * @param string|null          $sourceBlastId Blast UUID that triggered the withdrawal.
+	 *
+	 * @return bool True when the delivery is another blast's.
+	 */
+	private function isOtherBlast(array $delivery, ?string $sourceBlastId): bool {
+		if ($sourceBlastId === null || $sourceBlastId === '') {
+			return false;
 		}
 
-		return true;
-	}//end isTransitionable()
+		$rowBlast = (string)($delivery['blastId'] ?? '');
+		return $rowBlast !== '' && $rowBlast !== $sourceBlastId;
+	}//end isOtherBlast()
 
 	/**
 	 * Move one delivery to unsubscribed-before-send; a delivery without an
@@ -467,18 +504,15 @@ trait ComplianceWithdrawal {
 			return;
 		}
 
-		$objectService = $deliveries->objectService;
-		$register = $deliveries->register;
-		$schema = $deliveries->schema;
 		$delivery['status'] = self::STATUS_UNSUBSCRIBED_BEFORE_SEND;
 		$delivery['unsubscribedAt'] = gmdate('Y-m-d\TH:i:s\Z');
 
 		try {
-			$objectService->updateObject(
+			$deliveries->objectService->updateObject(
 				id: $id,
 				object: $delivery,
-				register: $register,
-				schema: $schema,
+				register: $deliveries->register,
+				schema: $deliveries->schema,
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

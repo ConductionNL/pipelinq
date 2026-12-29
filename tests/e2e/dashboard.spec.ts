@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,6 +28,7 @@
  *
  * Verified live against the running app on 2026-08-24.
  */
+
 import { expect, test } from '@playwright/test'
 import { openApp } from './helpers/pipelinq.ts'
 

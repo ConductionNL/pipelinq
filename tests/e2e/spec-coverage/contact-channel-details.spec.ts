@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  * across specs in the same run, and an arbitrary client may not carry the
  * channel data this scenario is actually about.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

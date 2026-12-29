@@ -328,6 +328,9 @@ The system MUST support product lifecycle management through the `status` field,
 - AND no changes to existing LeadProduct line items MUST occur
 
 #### Scenario: Only active products in lead dialog
+
+@e2e exclude covered by tests/Unit/Settings/LeadProductPickerRegisterTest.php::testLeadProductPickerListsActiveProductsOnly (phpunit): the leadProduct picker filters on status active in the register
+
 - GIVEN both active and inactive products exist
 - WHEN the user opens the "Product toevoegen" (Add Product) dialog on a lead
 - THEN the product dropdown MUST only show products with status "active"

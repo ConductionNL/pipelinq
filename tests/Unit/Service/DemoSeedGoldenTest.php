@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\Demo\DemoSeedContext;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
 use OCA\Pipelinq\Service\DemoSeedService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -52,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Pipelinq\Service\Demo\DemoSeedWriter
  * @covers \OCA\Pipelinq\Service\Demo\DemoSeedTarget
  * @uses   \OCA\Pipelinq\Service\Demo\DemoSeedValues
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DemoSeedGoldenTest extends TestCase {
 
@@ -336,7 +338,7 @@ class DemoSeedGoldenTest extends TestCase {
 	 */
 	private function makeService(array $c): DemoSeedService {
 		return new DemoSeedService(
-			context: new DemoSeedContext(appConfig: $c['appConfig'], container: $c['container'], ticketService: $c['tickets'], logger: $c['logger']),
+			context: new DemoSeedContext(appConfig: $c['appConfig'], registerResolver: new RegisterResolverService(appConfig: $c['appConfig']), container: $c['container'], ticketService: $c['tickets'], logger: $c['logger']),
 			writer: new DemoSeedWriter(ticketService: $c['tickets'], contactVcardService: $c['contacts']),
 			marketingSeeder: $c['marketing'],
 			values: $c['values'],

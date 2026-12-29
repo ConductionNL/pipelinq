@@ -31,6 +31,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
@@ -39,6 +40,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Service\ProgrammePortfolioService
  * @uses   \OCA\Pipelinq\Service\Support\ValidationRefusal
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	/**
@@ -94,6 +96,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 			appConfig: $appConfig,
 			objectService: $this->objectService,
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 
@@ -527,7 +530,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	public function testReadUnconfiguredSchemaReturnsEmpty(): void {
 		$this->objectService->expects($this->never())->method('findAll');
 
-		$this->assertSame(expected: [], actual: $this->service()->read(schemaKey: 'programmeCycle_schema', filters: []));
+		$this->assertSame(expected: [], actual: $this->service()->read(schemaKey: 'unconfigured_schema', filters: []));
 	}//end testReadUnconfiguredSchemaReturnsEmpty()
 
 	/**
@@ -574,7 +577,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	public function testWriteUnconfiguredReturnsFalse(): void {
 		$this->objectService->expects($this->never())->method('saveObject');
 
-		$this->assertFalse(condition: $this->service()->write(schemaKey: 'programmeCycle_schema', object: ['a' => 1]));
+		$this->assertFalse(condition: $this->service()->write(schemaKey: 'unconfigured_schema', object: ['a' => 1]));
 	}//end testWriteUnconfiguredReturnsFalse()
 
 	/**

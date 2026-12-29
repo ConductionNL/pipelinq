@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
@@ -82,7 +83,8 @@ class SlaEngineLoadGoldenTest extends TestCase {
 			$container,
 			$appConfig,
 			$this->createMock(INotificationManager::class),
-			$logger
+			$logger,
+			new RegisterResolverService($appConfig),
 		);
 	}//end engine()
 

@@ -66,18 +66,33 @@ final class HandoverNodeItems {
 	public static function itemId(mixed $item): string {
 		$record = self::record(item: $item);
 		$self   = ($record['@self'] ?? null);
-		if (is_array($self) === true && is_scalar($self['id'] ?? null) === true && (string)$self['id'] !== '') {
-			return (string)$self['id'];
+		if (is_array($self) === true && self::scalarId(value: ($self['id'] ?? null)) !== '') {
+			return self::scalarId(value: $self['id']);
 		}
 
 		foreach (['id', 'uuid'] as $key) {
-			if (is_scalar($record[$key] ?? null) === true && (string)$record[$key] !== '') {
-				return (string)$record[$key];
+			if (self::scalarId(value: ($record[$key] ?? null)) !== '') {
+				return self::scalarId(value: $record[$key]);
 			}
 		}
 
 		return '';
 	}//end itemId()
+
+	/**
+	 * A scalar id as a string, '' when the value is not one.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private static function scalarId(mixed $value): string {
+		if (is_scalar($value) === true) {
+			return (string)$value;
+		}
+
+		return '';
+	}//end scalarId()
 
 	/**
 	 * Fail the step when a hand-over did not succeed, with its reason.

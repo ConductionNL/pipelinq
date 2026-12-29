@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Scriptable ObjectService fake for the portal controller.
@@ -111,6 +113,7 @@ class PortalCoverageObjectService {
  * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
  * @uses   \OCA\Pipelinq\Util\Base64UrlDecode
  * @uses   \OCA\Pipelinq\Util\AppointmentServiceLookup
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
@@ -217,7 +220,7 @@ class PortalControllerCoverageTest extends TestCase {
 			$time,
 			$this->createMock(ISecureRandom::class),
 			$this->logger,
-		);
+			new RegisterResolverService($appConfig),);
 	}//end controller()
 
 	public function testAvailabilityRejectsMalformedDate(): void {
@@ -241,9 +244,7 @@ class PortalControllerCoverageTest extends TestCase {
 		];
 	}//end unbookableServices()
 
-	/**
-	 * @dataProvider unbookableServices
-	 */
+	#[DataProvider('unbookableServices')]
 	public function testBookRejectsUnbookableService(mixed $service): void {
 		$this->params = self::VALID_BOOK;
 		$this->objects->find['svc-schema'] = $service;
@@ -281,6 +282,27 @@ class PortalControllerCoverageTest extends TestCase {
 		$this->assertSame(0, $this->objects->saveCalls);
 	}//end testBookUsesEmailTokenWhenNoContactSchema()
 
+	public function testTheDepositSessionFallsBackToEuroAndAGenericServiceName(): void {
+		$this->params = self::VALID_BOOK;
+		$this->objects->find['svc-schema'] = self::SERVICE + ['requiresDeposit' => true, 'depositAmount' => 5];
+		$this->booking->method('createBooking')->willReturn('bk-1');
+		$seen = [];
+		$this->deposit->method('createDepositSession')->willReturnCallback(
+			function (...$args) use (&$seen): array {
+				$seen = $args;
+
+				return ['sessionUrl' => 'https://pay.example.test/s'];
+			}
+		);
+
+		$response = $this->controller()->book();
+
+		$this->assertSame('https://pay.example.test/s', $response->getData()['paymentRedirect']);
+		$this->assertSame(500, $seen[1]);
+		$this->assertSame('EUR', $seen[2]);
+		$this->assertStringContainsString('appointment', (string)$seen[3]);
+	}//end testTheDepositSessionFallsBackToEuroAndAGenericServiceName()
+
 	public function testBookReusesExistingCustomer(): void {
 		$this->params = self::VALID_BOOK;
 		$this->objects->findAll = ['results' => [['@self' => ['id' => 'ct-existing']]]];
@@ -306,9 +328,7 @@ class PortalControllerCoverageTest extends TestCase {
 		];
 	}//end customerFallbacks()
 
-	/**
-	 * @dataProvider customerFallbacks
-	 */
+	#[DataProvider('customerFallbacks')]
 	public function testBookFallsBackToEmailTokenWhenCustomerCannotBeResolved(mixed $findAll, mixed $save): void {
 		$this->params = self::VALID_BOOK;
 		$this->objects->findAll = $findAll;

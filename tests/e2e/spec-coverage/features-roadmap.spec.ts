@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * wraps the library's product page and adds one link to the help desk
  * comparison on the docs site.
  */
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,

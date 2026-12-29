@@ -10,6 +10,7 @@ import ShareVariant from 'vue-material-design-icons/ShareVariant.vue'
 import Settings from './views/settings/Settings.vue'
 import pinia from './pinia.js'
 import { initializeStores } from './store/store.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS: templates/settings/admin.php links css/nextcloud-vue.css (copied
 // there by the build). The admin page is its own entry and gets none from
@@ -17,7 +18,7 @@ import { initializeStores } from './store/store.js'
 
 // The library's own catalogue (version card, shell chrome). main.js registers
 // it for the app pages; this entry is a separate bundle.
-registerTranslations()
+const libraryTranslationsReady = registerTranslations({ appId: 'pipelinq' })
 
 // Vue 3 has no global `Vue.mixin` / `Vue.use`; both are per-app-instance, and
 // Pinia is a normal plugin now (`PiniaVuePlugin` was Vue-2 only).
@@ -51,5 +52,7 @@ app.use(pinia)
 // setActivePinia(). Vue 3's `app.use(pinia)` calls setActivePinia() at install
 // time — i.e. on the line above — so the same guarantee holds before mount().
 initializeStores().finally(() => {
-	app.mount('#pipelinq-settings')
+	whenLibraryTranslated(libraryTranslationsReady, () =>
+		app.mount('#pipelinq-settings'),
+	)
 })

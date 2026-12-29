@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -56,6 +56,30 @@ describe('the contact page as the board', () => {
 		for (const tab of tabs) {
 			expect(widget(tab.widgetId), tab.label).toBeTruthy()
 		}
+	})
+
+	it('reads the strip in Dutch as the board draws it', () => {
+		const nl = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+		).translations
+		expect(
+			widget('contact-panels').content.tabs.map((t) => nl[t.label]),
+		).toEqual([
+			'Overzicht',
+			'Deals',
+			'Verzoeken',
+			'Contactmomenten',
+			'Boekingen',
+			'Relaties',
+			'Abonnementen',
+			'BSN en BRP',
+			'Kanalen',
+			'Mail',
+			'Berichten',
+			'Afspraken',
+			'Bestanden',
+			'Geschiedenis',
+		])
 	})
 
 	it('holds Overview as headed sections: details, deals, relationships, channels', () => {

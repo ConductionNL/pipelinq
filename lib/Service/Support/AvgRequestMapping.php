@@ -44,34 +44,11 @@ trait AvgRequestMapping {
 	 */
 	private function mapRequest(array $request, array $satellites): array {
 		$requestId = (string)($request['id'] ?? ($request['uuid'] ?? ''));
-		$article = (string)($request['artikel'] ?? '');
-
-		$evidence = (array)(($satellites['bewijs'][$requestId] ?? []));
+		$evidence  = (array)(($satellites['bewijs'][$requestId] ?? []));
 		$weigering = (array)(($satellites['weigering'][$requestId] ?? []));
-		$redactie = $this->redactionsOf(evidence: $evidence, satellites: $satellites);
+		$redactie  = $this->redactionsOf(evidence: $evidence, satellites: $satellites);
 
-		$dueAt = (string)($request['wettelijkeTermijnVerloopt'] ?? '');
-
-		// Guaranteed present: migrateRequest() refuses an unmappable article before
-		// we get here, rather than defaulting it to 'access' and filing an
-		// erasure request as an access request.
-		$type = self::ARTICLE_TYPE[$article];
-
-		$case = [
-			'subjectId' => $this->subjectIdOf(request: $request),
-			'subjectType' => $this->subjectTypeOf(request: $request),
-			'jurisdiction' => 'NL',
-			'type' => $type,
-			'status' => $this->mapStatus(request: $request),
-			'receivedAt' => (string)($request['ingediendOp'] ?? ''),
-			'handler' => (string)($request['behandelaar'] ?? ''),
-			'dpiaRequired' => (bool)($request['dpiaFlag'] ?? false),
-			'notes' => $this->migrationNotes(request: $request, weigering: $weigering),
-		];
-
-		if ($dueAt !== '') {
-			$case['dueAt'] = $dueAt;
-		}
+		$case = $this->baseCase(request: $request, weigering: $weigering);
 
 		$this->applyExtension(case: $case, request: $request);
 
@@ -81,7 +58,60 @@ trait AvgRequestMapping {
 		$case = $this->applyCollection(case: $case, key: 'redactions', records: $this->mapRedactions(redactie: $redactie));
 
 		return $case;
-	}//end mapVerzoek()
+	}//end mapRequest()
+
+	/**
+	 * The fixed fields of a DSAR case: subject, type, status, dates, handler and notes.
+	 *
+	 * @param array<string, mixed> $request   The source object.
+	 * @param array<string, mixed> $weigering The refusal satellites of the request.
+	 *
+	 * @return array<string, mixed> The case without extension, optional fields, ground or collections.
+	 */
+	private function baseCase(array $request, array $weigering): array {
+		// Guaranteed present: migrateRequest() refuses an unmappable article before
+		// we get here, rather than defaulting it to 'access' and filing an
+		// erasure request as an access request.
+		return $this->subjectOf(request: $request) + [
+			'jurisdiction' => 'NL',
+			'type' => self::ARTICLE_TYPE[(string)($request['artikel'] ?? '')],
+			'status' => $this->mapStatus(request: $request),
+			'receivedAt' => (string)($request['ingediendOp'] ?? ''),
+			'handler' => (string)($request['behandelaar'] ?? ''),
+			'dpiaRequired' => (bool)($request['dpiaFlag'] ?? false),
+			'notes' => $this->migrationNotes(request: $request, weigering: $weigering),
+		] + $this->dueAtOf(request: $request);
+	}//end baseCase()
+
+	/**
+	 * The subject fields of a DSAR case.
+	 *
+	 * @param array<string, mixed> $request The source object.
+	 *
+	 * @return array{subjectId: string, subjectType: string} The subject id and type.
+	 */
+	private function subjectOf(array $request): array {
+		return [
+			'subjectId' => $this->subjectIdOf(request: $request),
+			'subjectType' => $this->subjectTypeOf(request: $request),
+		];
+	}//end subjectOf()
+
+	/**
+	 * The statutory deadline of a verzoek as a dueAt field, or nothing when it has none.
+	 *
+	 * @param array<string, mixed> $request The source object.
+	 *
+	 * @return array<string, string> ['dueAt' => ...] or [].
+	 */
+	private function dueAtOf(array $request): array {
+		$dueAt = (string)($request['wettelijkeTermijnVerloopt'] ?? '');
+		if ($dueAt === '') {
+			return [];
+		}
+
+		return ['dueAt' => $dueAt];
+	}//end dueAtOf()
 
 	/**
 	 * The data subject of a verzoek: its contact, else its BSN, else its name.

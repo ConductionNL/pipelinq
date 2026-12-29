@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\ContactVcardPropertyBuilder;
 use OCA\Pipelinq\Service\ContactVcardWriterService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Constants;
@@ -288,4 +289,41 @@ class ContactVcardWriterServiceUpdateTest extends TestCase {
 		$this->assertSame([], $system->cards);
 		$this->assertSame('Back again', $book->cards['uid-4.vcf']['FN']);
 	}//end testMissingCardIsRecreatedInAWritableAddressBook()
+
+	/**
+	 * Write-back of a linked person client leaves the card's PHOTO alone: the
+	 * properties Pipelinq builds carry no PHOTO, so the update cannot replace it.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md#requirement-photo-and-avatar-sync-v1
+	 *
+	 * @return void
+	 */
+	public function testWriteBackKeepsTheCardsPhoto(): void {
+		$book = $this->addressBook(
+			['uid-5.vcf' => ['UID' => 'uid-5', 'FN' => 'Old name', 'PHOTO' => 'data:image/jpeg;base64,/9j/4AAQ']]
+		);
+		$client = [
+			'id' => 'o-5',
+			'contactsUid' => 'uid-5',
+			'type' => 'person',
+			'name' => 'Petra Jansen',
+			'email' => 'petra@example.nl',
+			'phone' => '010-5555555',
+			'website' => 'https://example.nl',
+			'notes' => 'Prefers mail',
+			'avatar' => 'https://example.nl/petra.jpg',
+		];
+		$properties = (new ContactVcardPropertyBuilder(
+			$this->createMock(IAppConfig::class),
+			$this->createMock(ObjectServiceInterface::class)
+		))->buildProperties($client, 'client');
+
+		$uid = $this->service([$book])->writeToAddressBook($properties, $client, 'client');
+
+		$this->assertArrayNotHasKey('PHOTO', $properties);
+		$this->assertSame('uid-5', $uid);
+		$this->assertCount(1, $book->cards);
+		$this->assertSame('Petra Jansen', $book->cards['uid-5.vcf']['FN']);
+		$this->assertSame('data:image/jpeg;base64,/9j/4AAQ', $book->cards['uid-5.vcf']['PHOTO']);
+	}//end testWriteBackKeepsTheCardsPhoto()
 }//end class

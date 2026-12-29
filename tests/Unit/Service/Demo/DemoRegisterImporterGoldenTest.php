@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
 use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\Demo\DemoUserFields;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
  * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class DemoRegisterImporterGoldenTest extends TestCase {
 
@@ -274,6 +276,17 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}//end importFromApp()
 
 			/**
+			 * Route the import value object to the recorded importFromApp.
+			 *
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import The import.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp($import->appId, $import->data, $import->version, $import->force);
+			}//end importApp()
+
+			/**
 			 * Record a soft delete of recorded imports.
 			 *
 			 * @param string $appId Configuration identity.
@@ -383,7 +396,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 		return new DemoRegisterImporter(
 			descriptor: new DemoRecordsDescriptor(appManager: $c['appManager'], userFields: $c['userFields'], logger: $c['logger']),
 			configurationService: $c['configurationService'],
-			sweeper: new DemoRecordSweeper(appConfig: $c['appConfig'], schemaMapper: $c['schemaMapper'], objectService: $c['objectService']),
+			sweeper: new DemoRecordSweeper(registerResolver: new RegisterResolverService(appConfig: $c['appConfig']), schemaMapper: $c['schemaMapper'], objectService: $c['objectService']),
 			logger: $c['logger'],
 		);
 	}//end makeImporter()

@@ -590,7 +590,6 @@ The admin page's Algemeen tab SHALL carry an **Offertes** section (board PqAdmin
 - GIVEN no quote setting is stored
 - WHEN a quote is sent
 - THEN its number reads `OFF-<year>-<4 digits>`, it holds thirty days, a line without a rate or product class is taxed at the high rate, and filinq files the PDF in its own folder
-@e2e exclude covered by QuoteSettingsTest::testTheDefaultsKeepTodaysQuotes (phpunit): with nothing stored the number format renders OFF-2026-0042, quotes hold 30 days, the default VAT class is high and no folder is set, so filinq files the PDF in its own folder
 
 #### Scenario: The admin's settings apply to the next quote
 - GIVEN the admin saved `Q-{jaar}-{volgnummer:6}`, 14 days, 9% and `/Pipelinq/Offertes/{jaar}`

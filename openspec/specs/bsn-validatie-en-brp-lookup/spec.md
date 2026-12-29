@@ -29,9 +29,11 @@ De 11-proef validatie gebeurt client-side en blokkeert ongeldig BSN onmiddellijk
 
 - GIVEN een medewerker voert BSN `123456789` in (faalt de 11-proef)
 - WHEN de validatie wordt uitgevoerd
-- THEN wordt de invoer geweigerd met de melding "Dit BSN voldoet niet aan de 11-proef (controlesom fout)"
+- THEN wordt de invoer geweigerd met de melding "Dit BSN voldoet niet aan de 11-proef" (en: "This BSN does not pass the 11-check")
 - AND de "Ophalen uit BRP"-knop blijft disabled
 - AND geen lookup wordt gestart
+
+@e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered refuses 123456789 on the 11-check, keeps the lookup disabled and calls nothing (vitest): the field shows the 11-check error, the button stays disabled, no request is sent.
 
 #### Scenario: Niet-9-cijferige invoer (REQ-BSN-001-03)
 @e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered names the 9-digit rule for input of the wrong shape and keeps the lookup disabled (vitest): 12345678 and 12345678a show 'A BSN is exactly 9 digits' (nl: Een BSN bestaat uit exact 9 cijfers), the button stays disabled, no request is sent.
@@ -48,6 +50,8 @@ De 11-proef validatie gebeurt client-side en blokkeert ongeldig BSN onmiddellijk
 - THEN gebeurt dit geheel client-side (geen verzoek naar /api/brp/validate)
 - AND de response is onmiddellijk (<100ms)
 
+@e2e exclude covered by brpContactPanelRendered.spec.js::BrpContactPanel rendered accepts 123456782 by the 11-check alone, enables the lookup and calls nothing (vitest): the verdict is set synchronously on input, before any await of a request, and no request is sent.
+
 ### Requirement: BRP-lookup vereist expliciete verzoekreden en doelbinding (REQ-BSN-002)
 
 The system SHALL refuse a BRP lookup that has no request reason and purpose, and SHALL record both with the lookup.
@@ -59,11 +63,12 @@ Elke BRP-lookup moet een geldige verzoekreden en doelbinding hebben, vastgelegd 
 **Files**: `lib/Controller/BrpController.php`, frontend modal
 
 #### Scenario: Lookup zonder reden wordt geblokkeerd (REQ-BSN-002-01)
+@e2e exclude covered by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal cannot retrieve until a reason and a legal basis are chosen (vitest): the retrieve button stays disabled until both a verzoekreden and a grondslag are chosen, and neither a click nor a form submit emits submit before that, so the panel sends no lookup.
 
 - GIVEN een medewerker klikt "Ophalen uit BRP" op een Contact met geldig BSN
 - WHEN het systeem een modal toont
-- THEN moet de medewerker een "Verzoekreden" selecteren (verplicht dropdown)
-- AND zonder selectie kan de "Ophalen"-knop niet geklikt worden (greyed out)
+- THEN moet de medewerker een "Verzoekreden" en een grondslag selecteren (verplichte dropdowns)
+- AND zonder beide selecties kan de "Ophalen"-knop niet geklikt worden (greyed out) en verstuurt het formulier niets
 - AND geen API-call naar HaalCentraal wordt gedaan
 
 #### Scenario: Doelbinding wordt vastgelegd (REQ-BSN-002-02)
@@ -76,6 +81,7 @@ Elke BRP-lookup moet een geldige verzoekreden en doelbinding hebben, vastgelegd 
 - AND de lookup gaat door naar HaalCentraal
 
 #### Scenario: Vrij tekstveld voor specifieke onderbouwing (REQ-BSN-002-03)
+@e2e exclude covered by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal adds a note of twenty characters or more to the reason, and the VOG flag and leaves a shorter note out of the reason (vitest): a note of 20 or more characters is appended to the reason as 'Overig — Inzage gevraagd door betrokkene', a shorter one is dropped; BrpLookupGoldenTest (phpunit), case 'lookup: remote hit, basis and links', saves the lookup request with that verzoekreden, and BsnAuditTraceTest::testGolden writes the verzoekreden on the BsnAuditRecord.
 
 - GIVEN de verzoekreden is geselecteerd
 - WHEN de medewerker aanvullende toelichting invult van >= 20 tekens
@@ -93,6 +99,7 @@ De client communiceert secure met HaalCentraal via OAuth2 client-credentials en 
 **Files**: `lib/Service/HaalCentraalClient.php`, admin settings
 
 #### Scenario: Succesvolle authenticatie en lookup (REQ-BSN-003-01)
+@e2e exclude covered by HaalCentraalClientTest::testLookupUsesOpenRegisterLeafWithMeta and testLookupReadsTheDutchNameShape (phpunit): pipelinq asks the integriq HaalCentraal leaf through OpenRegister and parses the answer into the person it asked for; the OAuth2 token cache and the mTLS connection belong to that leaf and are proven in integriq (tests/Unit/Service/Mtls/MtlsConfigResolverTest.php), not in pipelinq
 
 - GIVEN Pipelinq is geconfigureerd met OAuth2 client credentials en mTLS certificaat
 - WHEN een geldig BRP-lookup-verzoek wordt verstuurd
@@ -102,6 +109,7 @@ De client communiceert secure met HaalCentraal via OAuth2 client-credentials en 
 - AND response wordt geparser naar BrpPersoon object
 
 #### Scenario: Certificaat verloopt binnenkort (REQ-BSN-003-02)
+@e2e exclude the client certificate is held by integriq's HaalCentraal source, not by pipelinq: its expiry reading and warning are proven in integriq (tests/Unit/Service/ConnectionCertificateReaderTest.php and tests/e2e/connection-monitor.spec.ts); pipelinq holds no certificate to check
 
 - GIVEN het clientcertificaat verloopt over < 30 dagen
 - WHEN de daily health-check loopt (eenmalig per dag)
@@ -290,6 +298,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 **Files**: `lib/Job/BrpRetentionJob.php`, admin settings
 
 #### Scenario: Configureerbare retentie per organisatie (REQ-BSN-008-01)
+@e2e exclude covered by BrpRequestClosedListenerTest (closing a ticket queues it; the deferred work sets retentionTo to the days set on the admin page (`brp.retention_days`, default 7) after the closing), BrpRequestClosureRetentionTest (the ticket's lookups lead to its persons), BrpClosureRetentionTest (the date rule) and BrpRetentionJobTest::testDeletesOnlyExpiredPersons and testResetsTheLinkedContact (the daily job deletes the expired person, sets verifiedBSN false and keeps brpPersonId) (phpunit); BsnAuditServiceCoverageTest::testRecordLookupPersistsRecordAndReturnsUuid shows the audit record keeps only the BSN hash. A browser cannot wait the days out.
 
 - GIVEN organisatie heeft retentie ingesteld op 7 dagen na afhandeling verzoek
 - WHEN een verzoek wordt gesloten
@@ -299,6 +308,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - AND BsnAuditRecord blijft behouden, maar BSN wordt gepseudonimiseerd (hash)
 
 #### Scenario: AVG art. 17 verwijderverzoek (Right-to-be-forgotten) (REQ-BSN-008-02)
+<!-- @e2e exclude covered by tests/Unit/Service/BsnErasureTest.php::testErasureDeletesPersonAndOptOutThenPseudonymisesTheAudit (phpunit) and tests/Unit/Service/DataDeletionServiceTest.php::testEraseBsnDataRunsEveryBsnStep (phpunit) and tests/Unit/Listener/BsnErasureRequestListenerTest.php::testAnErasedBsnRunsTheBsnErasure (phpunit, a carried-out OpenRegister erasure of a BSN reaches the erasure) - the erasure deletes the BrpPersoon and OptOutVlag rows and pseudonymises the audit records of the BSN; each step goes red when it is skipped, and the BrpCacheService and OptOutService erase tests assert the deletes -->
 
 - GIVEN een burger doet een art. 17-verzoek en dit wordt toegekend
 - WHEN de behandelaar het verwijderverzoek uitvoert via AVG-workflow
@@ -314,6 +324,15 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - THEN wordt Contact gemarkeerd met overledenOp: {datum}
 - AND lopende geautomatiseerde communicaties naar dit Contact worden gestopt
 - AND na 1 jaar (gemeente-instelbaar) wordt volledige persoonsdossier verwijderd (niet alleen BrpPersoon, ook Contact-gerelateerde data)
+
+#### Scenario: Heropenen stopt de retentieklok (REQ-BSN-008-04)
+@e2e exclude covered by BrpRequestClosedListenerTest (a ticket leaving a closed status queues a reopen; the deferred reopen saves its persons without `retentionTo`; closing again sets a fresh date from the new closing moment) (phpunit); a background job with no screen of its own.
+
+- GIVEN een gesloten verzoek waarvan de BrpPersoon een retentiedatum heeft, geteld vanaf het sluiten
+- WHEN het verzoek wordt heropend (verlaat resolved, completed, closed of handled)
+- THEN wordt `retentionTo` van de personen van zijn lookups gewist, zodat BrpRetentionJob ze niet verwijdert zolang het verzoek open is
+- AND sluiten van het verzoek opnieuw start de retentieperiode vanaf het nieuwe sluitmoment
+- AND een heropend verzoek haalt zijn gegevens bij de volgende lezing opnieuw bij de BRP, omdat een persoon zonder retentiedatum als verlopen telt in de cache
 
 ### Requirement: BSN-veld nooit in plain-text in logs of URLs (REQ-BSN-009)
 

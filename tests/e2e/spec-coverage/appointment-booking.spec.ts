@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  * a collapsed group — reached through revealNavEntry()/navClick(), never by a
  * raw visibility assertion.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

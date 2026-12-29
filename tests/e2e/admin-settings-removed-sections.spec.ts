@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * The non-admin user comes from E2E_PLAIN_USER / E2E_PLAIN_PASSWORD (created
  * with `occ user:add`); without them that test is skipped with a reason.
  */
+
 import { expect, test } from '@playwright/test'
 import { login } from './helpers/auth.ts'
 

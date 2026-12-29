@@ -130,7 +130,7 @@
         "version": "1.0.0",
         "summary": "Per-organisation telephony platform configuration for the CTI screen-pop / click-to-dial adapter.",
         "description": "Singleton record per organisation. Credentials are NEVER stored here: credentials_ref points at an OpenConnector source that owns the secret. Updated only by Pipelinq admins via the CTI admin settings page.",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "platform",
           "api_base_url"
@@ -214,7 +214,7 @@
         "version": "1.0.0",
         "summary": "Raw inbound CTI webhook events retained for 30 days for debugging and audit.",
         "description": "Append-only debugging log. Records platform, event type, external call id, full payload and processing status. Auto-cleanup job purges records older than 30 days.",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "received_at",
           "platform",
@@ -287,7 +287,7 @@
         "version": "1.0.0",
         "summary": "Real-time agent presence state synced from the telephony platform.",
         "description": "One record per logged-in agent extension. Updated on presence webhook delivery; queue-management subscribes to the cti_agent_presence updated event.",
-        "@type": "Thing",
+        "x-schema-org": "schema:Thing",
         "required": [
           "user_id",
           "presence_state"

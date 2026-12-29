@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WalkInQueueServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
@@ -138,12 +139,14 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 * @param AvailabilityService $availabilityService Member 02 — ETA computation source.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private AvailabilityService $availabilityService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -181,36 +184,18 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 			throw new InvalidArgumentException('displayName is required');
 		}
 
-		$serviceId = trim((string)($data['serviceId'] ?? ''));
-		$customerId = trim((string)($data['customerId'] ?? ''));
-		$phone = trim((string)($data['phone'] ?? ''));
+		$nowIso  = $this->nowIso();
+		$payload = array_merge(
+			[
+				'displayName' => $this->truncate(value: $displayName, max: 255),
+				'arrivedAt' => $nowIso,
+				'status' => 'waiting',
+				'queueNumber' => $this->nextQueueNumber(today: substr($nowIso, 0, 10)),
+			],
+			$this->optionalTicketFields(data: $data)
+		);
 
-		$nowIso = $this->nowIso();
-
-		$payload = [
-			'displayName' => $this->truncate(value: $displayName, max: 255),
-			'arrivedAt' => $nowIso,
-			'status' => 'waiting',
-			'queueNumber' => $this->nextQueueNumber(today: substr($nowIso, 0, 10)),
-		];
-
-		if ($customerId !== '') {
-			$payload['customerId'] = $customerId;
-		}
-
-		if ($phone !== '') {
-			$payload['phone'] = $this->truncate(value: $phone, max: 32);
-		}
-
-		if ($serviceId !== '') {
-			$payload['serviceId'] = $serviceId;
-			$eta = $this->computeEstimatedReadyAt(serviceId: $serviceId);
-			if ($eta !== '') {
-				$payload['estimatedReadyAt'] = $eta;
-			}
-		}
-
-		$saved = $this->saveTicket(payload: $payload, uuid: null);
+		$saved = $this->insertTicket(payload: $payload);
 		$uuid = $this->idOf(object: $saved);
 		if ($uuid === '') {
 			throw new RuntimeException('WalkInTicket save returned no id');
@@ -218,6 +203,49 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 
 		return $uuid;
 	}//end createTicket()
+
+	/**
+	 * The customer, phone, service and its estimatedReadyAt of a new ticket, each only when given.
+	 *
+	 * @param array<string, mixed> $data The create input.
+	 *
+	 * @return array<string, string> The fields.
+	 */
+	private function optionalTicketFields(array $data): array {
+		$fields     = [];
+		$customerId = trim((string)($data['customerId'] ?? ''));
+		if ($customerId !== '') {
+			$fields['customerId'] = $customerId;
+		}
+
+		$phone = trim((string)($data['phone'] ?? ''));
+		if ($phone !== '') {
+			$fields['phone'] = $this->truncate(value: $phone, max: 32);
+		}
+
+		return array_merge($fields, $this->serviceFields(serviceId: trim((string)($data['serviceId'] ?? ''))));
+	}//end optionalTicketFields()
+
+	/**
+	 * The service of a new ticket and when it is expected to be ready, each only when known.
+	 *
+	 * @param string $serviceId The service id, trimmed; '' for none.
+	 *
+	 * @return array<string, string> The serviceId and estimatedReadyAt fields.
+	 */
+	private function serviceFields(string $serviceId): array {
+		if ($serviceId === '') {
+			return [];
+		}
+
+		$fields = ['serviceId' => $serviceId];
+		$eta    = $this->computeEstimatedReadyAt(serviceId: $serviceId);
+		if ($eta !== '') {
+			$fields['estimatedReadyAt'] = $eta;
+		}
+
+		return $fields;
+	}//end serviceFields()
 
 	/**
 	 * Call the first waiting ticket in the queue (oldest arrivedAt).
@@ -341,6 +369,7 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function rebalance(): int {
 		$waiting = $this->listByStatus(status: 'waiting');
 		if ($waiting === []) {
@@ -493,20 +522,12 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 * @return string ISO-8601 UTC timestamp, or '' when undeterminable.
 	 */
 	private function computeEstimatedReadyAt(string $serviceId): string {
-		if ($serviceId === '') {
-			return '';
-		}
-
-		$service = $this->loadServiceQuiet(serviceId: $serviceId);
+		$service = $this->timedService(serviceId: $serviceId);
 		if ($service === null) {
 			return '';
 		}
 
-		$duration = (int)($service['durationMinutes'] ?? 0);
-		if ($duration <= 0) {
-			return '';
-		}
-
+		$duration   = (int)$service['durationMinutes'];
 		$candidates = $this->loadCandidateResources(service: $service);
 		if ($candidates === []) {
 			return '';
@@ -526,6 +547,26 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 
 		return $this->localTimeToUtcIso(date: $date, hhmm: $earliest);
 	}//end computeEstimatedReadyAt()
+
+	/**
+	 * The service when it exists and has a positive durationMinutes, else null.
+	 *
+	 * @param string $serviceId Service UUID/slug.
+	 *
+	 * @return array<string, mixed>|null The service.
+	 */
+	private function timedService(string $serviceId): ?array {
+		if ($serviceId === '') {
+			return null;
+		}
+
+		$service = $this->loadServiceQuiet(serviceId: $serviceId);
+		if ($service === null || (int)($service['durationMinutes'] ?? 0) <= 0) {
+			return null;
+		}
+
+		return $service;
+	}//end timedService()
 
 	/**
 	 * Find the earliest free-slot start time across a set of candidate resources.
@@ -758,19 +799,31 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 
 		$candidates = [];
 		foreach ($this->fetchResourceRows(register: $register, schema: $schema) as $row) {
-			$resource = $this->toArray(object: $row);
-			if ($resource === null || $this->isCandidateResource(resource: $resource, requiredTypes: $requiredTypes) === false) {
-				continue;
-			}
-
-			$id = $this->idOf(object: $resource);
+			$id = $this->candidateId(row: $row, requiredTypes: $requiredTypes);
 			if ($id !== '') {
 				$candidates[] = $id;
 			}
-		}//end foreach
+		}
 
 		return $candidates;
 	}//end loadCandidateResources()
+
+	/**
+	 * The id of a resource row that is a candidate for the service.
+	 *
+	 * @param mixed             $row           The resource row.
+	 * @param array<int,string> $requiredTypes The service's required resource types.
+	 *
+	 * @return string The id, or '' when the row is no candidate or has no id.
+	 */
+	private function candidateId(mixed $row, array $requiredTypes): string {
+		$resource = $this->toArray(object: $row);
+		if ($resource === null || $this->isCandidateResource(resource: $resource, requiredTypes: $requiredTypes) === false) {
+			return '';
+		}
+
+		return $this->idOf(object: $resource);
+	}//end candidateId()
 
 	/**
 	 * Normalise a service's `requiredResourceTypes` filter.
@@ -849,28 +902,55 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	}//end isCandidateResource()
 
 	/**
-	 * Persist a WalkInTicket (create when uuid is null, update otherwise).
+	 * Create a WalkInTicket and return the stored object.
 	 *
-	 * @param array<string, mixed> $payload Ticket payload.
-	 * @param string|null $uuid UUID for updates.
+	 * @param array<string, mixed> $payload WalkInTicket payload.
 	 *
 	 * @return array<string, mixed>|object
 	 */
-	private function saveTicket(array $payload, ?string $uuid): array|object {
+	private function insertTicket(array $payload): array|object {
+		return $this->getObjectService()->saveObject(
+			object: $payload,
+			options: $this->ticketSaveOptions(uuid: null)
+		);
+	}//end insertTicket()
+
+	/**
+	 * Update an existing WalkInTicket.
+	 *
+	 * @param array<string, mixed> $payload WalkInTicket payload.
+	 * @param string $uuid UUID of the WalkInTicket to update.
+	 *
+	 * @return void
+	 */
+	private function saveTicket(array $payload, string $uuid): void {
+		$this->getObjectService()->saveObject(
+			object: $payload,
+			options: $this->ticketSaveOptions(uuid: $uuid)
+		);
+	}//end saveTicket()
+
+	/**
+	 * Build the save options that target the WalkInTicket register and schema.
+	 *
+	 * @param string|null $uuid UUID for updates, null to create.
+	 *
+	 * @return ObjectSaveOptions
+	 *
+	 * @throws RuntimeException When the register or schema is not configured.
+	 */
+	private function ticketSaveOptions(?string $uuid): ObjectSaveOptions {
 		$register = $this->registerId();
 		$schema = $this->schemaId(key: self::TICKET_SCHEMA_KEY);
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('WalkInTicket register/schema not configured');
 		}
 
-		return $this->getObjectService()->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $register, schema: $schema),
-				uuid: $uuid
-			)
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $register, schema: $schema),
+			uuid: $uuid
 		);
-	}//end saveTicket()
+	}//end ticketSaveOptions()
 
 	/**
 	 * Ensure a row is normalised as a plain array (for in-memory mutation).

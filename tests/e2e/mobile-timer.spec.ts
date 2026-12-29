@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  *
  * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-3.1
  */
+
 import type { APIRequestContext, Request } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

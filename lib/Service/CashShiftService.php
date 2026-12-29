@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CashShiftServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\PosObjectReadWrite;
@@ -116,6 +117,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 * @param WebhookService $webhookService Dispatches POS webhooks.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param AggregationRunner $aggregationRunner Runs the shift aggregations.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -124,6 +126,7 @@ class CashShiftService implements CashShiftServiceInterface {
 		private readonly WebhookService $webhookService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly AggregationRunner $aggregationRunner,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -158,6 +161,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function openShift(
 		string $drawer,
 		float $floatAmount,
@@ -219,6 +223,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function recordDrop(string $shiftId, float $amount, string $reason, string $userId): array {
 		$this->requirePosUser(userId: $userId);
 
@@ -263,18 +268,9 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function recordCount(string $shiftId, float $amount, string $userId, string $notes = ''): array {
-		$this->requirePosUser(userId: $userId);
-
-		$shift = $this->fetchShift(id: $shiftId);
-		if ((string)($shift['status'] ?? '') !== 'open') {
-			throw new OCSBadRequestException('Alleen een open shift kan worden afgesloten en geteld.');
-		}
-
-		if ($amount < 0) {
-			throw new OCSBadRequestException('Het getelde bedrag mag niet negatief zijn.');
-		}
-
+		$shift    = $this->countableShift(shiftId: $shiftId, counted: ['amount' => $amount, 'by' => $userId]);
 		$closedAt = $this->now();
 		$count = [
 			'shift' => $shiftId,
@@ -298,6 +294,33 @@ class CashShiftService implements CashShiftServiceInterface {
 			'shift' => $shift,
 		];
 	}//end recordCount()
+
+	/**
+	 * The open shift a POS operator may count with a non-negative amount.
+	 *
+	 * @param string                           $shiftId The shift UUID.
+	 * @param array{amount: float, by: string} $counted The counted cash amount and the acting counter UID.
+	 *
+	 * @return array<string, mixed> The shift.
+	 *
+	 * @throws OCSForbiddenException If the user is not a POS operator.
+	 * @throws OCSNotFoundException If the shift does not exist.
+	 * @throws OCSBadRequestException If the shift is not open or the amount is negative.
+	 */
+	private function countableShift(string $shiftId, array $counted): array {
+		$this->requirePosUser(userId: $counted['by']);
+
+		$shift = $this->fetchShift(id: $shiftId);
+		if ((string)($shift['status'] ?? '') !== 'open') {
+			throw new OCSBadRequestException('Alleen een open shift kan worden afgesloten en geteld.');
+		}
+
+		if ($counted['amount'] < 0) {
+			throw new OCSBadRequestException('Het getelde bedrag mag niet negatief zijn.');
+		}
+
+		return $shift;
+	}//end countableShift()
 
 	/**
 	 * Derive and persist the cash variance for a shift's count.
@@ -372,7 +395,7 @@ class CashShiftService implements CashShiftServiceInterface {
 		$tolerance = self::DEFAULT_TOLERANCE_PCT;
 		$result    = ['diffPercentage' => null, 'tolerancePercentage' => $tolerance, 'withinTolerance' => false];
 		if ($expected !== 0.0) {
-			$result['diffPercentage'] = round((($diff / $expected) * 100), 2);
+			$result['diffPercentage'] = round((($diff / $expected) * 100.0), 2);
 			$result['withinTolerance'] = (abs($result['diffPercentage']) <= $tolerance);
 		}
 
@@ -397,6 +420,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function approveDiff(string $diffId, string $userId): array {
 		$this->requireManager(userId: $userId);
 
@@ -441,6 +465,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function pendingDiffId(string $shiftId): string {
 		$diff = $this->findPendingDiff(shiftId: $shiftId);
 		$diffId = (string)($diff['id'] ?? $diff['uuid'] ?? '');
@@ -471,6 +496,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
 	 */
+	#[\Override]
 	public function rejectDiff(string $diffId, string $reason, string $userId): array {
 		$this->requireManager(userId: $userId);
 
@@ -533,18 +559,10 @@ class CashShiftService implements CashShiftServiceInterface {
 		// Degrades to 0.0 when OpenRegister is unavailable, mirroring the prior
 		// findAll-failure path.
 		try {
-			$query = AggregationQuery::create(
-				metric: 'sum',
-				field: 'total',
-				filter: [
-					'status' => ['in' => ['confirmed', 'settled']],
-					'confirmedAt' => ['gte' => $from, 'lte' => $to],
-				],
-			);
 			$result = $this->getAggregationRunner()->runAdhocByRef(
 				registerRef: $register,
 				schemaRef: $schema,
-				query: $query
+				query: $this->confirmedSalesQuery(from: $from, to: $to)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -559,6 +577,28 @@ class CashShiftService implements CashShiftServiceInterface {
 
 		return $this->money(value: $sum);
 	}//end sumConfirmedSales()
+
+	/**
+	 * SUM(total) over confirmed/settled transactions confirmed in [from, to].
+	 *
+	 * @param string $from The window start (ISO 8601), inclusive.
+	 * @param string $to   The window end (ISO 8601), inclusive.
+	 *
+	 * @return AggregationQuery The query.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery::create() is the
+	 *  OpenRegister value-object factory; it carries no state to inject.
+	 */
+	private function confirmedSalesQuery(string $from, string $to): AggregationQuery {
+		return AggregationQuery::create(
+			metric: 'sum',
+			field: 'total',
+			filter: [
+				'status' => ['in' => ['confirmed', 'settled']],
+				'confirmedAt' => ['gte' => $from, 'lte' => $to],
+			],
+		);
+	}//end confirmedSalesQuery()
 
 	/**
 	 * Sum the amounts of all drops recorded against a shift.
@@ -661,16 +701,7 @@ class CashShiftService implements CashShiftServiceInterface {
 			'time' => $approvedAt,
 			'subject' => (string)($shift['reference'] ?? ($shift['id'] ?? '')),
 			'datacontenttype' => 'application/json',
-			'data' => [
-				'shift_id' => (string)($shift['id'] ?? $shift['uuid'] ?? ''),
-				'drawer' => (string)($shift['drawer'] ?? ''),
-				'diff_amount' => (float)($diff['diffAmount'] ?? 0),
-				'diff_percentage' => $diff['diffPercentage'] ?? null,
-				'expected_amount' => (float)($diff['expectedAmount'] ?? 0),
-				'actual_amount' => (float)($diff['actualAmount'] ?? 0),
-				'approved_by' => $userId,
-				'approved_at' => $approvedAt,
-			],
+			'data' => $this->diffEventData(shift: $shift, approved: ['approvedBy' => $userId, 'approvedAt' => $approvedAt] + $diff),
 		];
 
 		try {
@@ -685,6 +716,27 @@ class CashShiftService implements CashShiftServiceInterface {
 			return '';
 		}//end try
 	}//end emitDiffConfirmedEvent()
+
+	/**
+	 * The `data` of the cash-diff-confirmed CloudEvent.
+	 *
+	 * @param array<string, mixed> $shift    The reconciled shift.
+	 * @param array<string, mixed> $approved The approved diff, with `approvedBy` (the manager UID) and `approvedAt`.
+	 *
+	 * @return array<string, mixed> The event data.
+	 */
+	private function diffEventData(array $shift, array $approved): array {
+		return [
+			'shift_id' => (string)($shift['id'] ?? $shift['uuid'] ?? ''),
+			'drawer' => (string)($shift['drawer'] ?? ''),
+			'diff_amount' => (float)($approved['diffAmount'] ?? 0),
+			'diff_percentage' => $approved['diffPercentage'] ?? null,
+			'expected_amount' => (float)($approved['expectedAmount'] ?? 0),
+			'actual_amount' => (float)($approved['actualAmount'] ?? 0),
+			'approved_by' => $approved['approvedBy'],
+			'approved_at' => $approved['approvedAt'],
+		];
+	}//end diffEventData()
 
 	/**
 	 * Assert the user is a POS operator (fail closed).
@@ -775,18 +827,31 @@ class CashShiftService implements CashShiftServiceInterface {
 			return [];
 		}
 
+		return $this->rowsOfShift(results: ($results ?? []), shiftId: $shiftId);
+	}//end fetchByShift()
+
+	/**
+	 * The found objects as rows, keeping only those that belong to the shift.
+	 *
+	 * Defensive: the filter may be ignored by a backend that doesn't facet
+	 * `shift`; keep only the rows that actually belong to it.
+	 *
+	 * @param iterable<mixed> $results The found objects.
+	 * @param string          $shiftId The parent shift UUID.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsOfShift(iterable $results, string $shiftId): array {
 		$rows = [];
-		foreach (($results ?? []) as $result) {
+		foreach ($results as $result) {
 			$row = $this->toArray(object: $result);
-			// Defensive: the filter may be ignored by a backend that doesn't
-			// facet `shift`; keep only the rows that actually belong to it.
 			if ((string)($row['shift'] ?? '') === $shiftId) {
 				$rows[] = $row;
 			}
 		}
 
 		return $rows;
-	}//end fetchByShift()
+	}//end rowsOfShift()
 
 	/**
 	 * Fetch the objects of a schema that match some filters.
@@ -834,7 +899,7 @@ class CashShiftService implements CashShiftServiceInterface {
 	 * @throws OCSNotFoundException If the register or schema is not configured.
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {

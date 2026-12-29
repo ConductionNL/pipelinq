@@ -31,14 +31,13 @@ namespace OCA\Pipelinq\Service\Event;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\EventReminderServiceInterface;
 use OCA\Pipelinq\Service\CallerObjectReader;
-use OCP\IAppConfig;
+use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
+use OCP\Mail\IMessage;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -60,8 +59,7 @@ class EventReminderService implements EventReminderServiceInterface
      * Constructor.
      *
      * @param ObjectServiceInterface $objectService OpenRegister's object service.
-     * @param CallerObjectReader     $reader        Reads the event as the caller.
-     * @param IAppConfig             $appConfig     The register and schema ids.
+     * @param CallerObjectReader     $reader        Reads the event as the caller, and names its register and schemas.
      * @param IMailer                $mailer        Sends the mails.
      * @param IL10N                  $l10n          The mail's language.
      * @param LoggerInterface        $logger        Where a failed mail is named.
@@ -69,7 +67,6 @@ class EventReminderService implements EventReminderServiceInterface
     public function __construct(
         private readonly ObjectServiceInterface $objectService,
         private readonly CallerObjectReader $reader,
-        private readonly IAppConfig $appConfig,
         private readonly IMailer $mailer,
         private readonly IL10N $l10n,
         private readonly LoggerInterface $logger,
@@ -88,6 +85,7 @@ class EventReminderService implements EventReminderServiceInterface
      *
      * @spec openspec/specs/campaign-events/spec.md
      */
+    #[\Override]
     public function send(string $eventId): array
     {
         $event = $this->reader->read(id: $eventId, schemaKey: 'campaignEvent_schema');
@@ -125,7 +123,7 @@ class EventReminderService implements EventReminderServiceInterface
     private function stamp(string $eventId, array $event): void
     {
         $register = $this->reader->register();
-        $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'campaignEvent_schema', '');
+        $schema   = $this->reader->schema(schemaKey: 'campaignEvent_schema');
         if ($register === '' || $schema === '') {
             throw new RuntimeException('event_not_saved: the register or the campaign event schema is not configured');
         }
@@ -133,13 +131,7 @@ class EventReminderService implements EventReminderServiceInterface
         try {
             $this->objectService->saveObject(
                 object: array_merge($event, ['reminderSentAt' => (new DateTimeImmutable())->format(DATE_ATOM)]),
-                options: new ObjectSaveOptions(
-                	target: new ObjectFindTarget(
-	                		register: $register,
-	                		schema: $schema
-	                	),
-                	uuid: $eventId
-                )
+                options: (new RegisterOptions(register: $register))->saveOptions(schema: $schema, uuid: $eventId)
             );
         } catch (Throwable $e) {
             throw new RuntimeException('event_not_saved: '.$e->getMessage(), 0, $e);
@@ -157,7 +149,7 @@ class EventReminderService implements EventReminderServiceInterface
     private function confirmedRegistrations(string $eventId): array
     {
         $register = $this->reader->register();
-        $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'eventRegistration_schema', '');
+        $schema   = $this->reader->schema(schemaKey: 'eventRegistration_schema');
         if ($register === '' || $schema === '') {
             return [];
         }
@@ -214,17 +206,24 @@ class EventReminderService implements EventReminderServiceInterface
         }
 
         $title = (string) ($event['title'] ?? '');
-        $when  = $this->when(event: $event);
-        $where = trim((string) ($event['venue'] ?? ''));
-        $body  = $this->l10n->t('You are registered for %1$s on %2$s at %3$s. We look forward to seeing you.', [$title, $when, $where]);
+        $body  = $this->reminderBody(event: $event, title: $title);
 
+        return $this->deliver(address: $address, mail: ['title' => $title, 'body' => $body]);
+
+    }//end mail()
+
+    /**
+     * Send the reminder message; a failed send is logged and reported false.
+     *
+     * @param string                              $address The recipient.
+     * @param array{title: string, body: string} $mail    The event title and the plain-text body.
+     *
+     * @return bool True when the mail went out.
+     */
+    private function deliver(string $address, array $mail): bool
+    {
         try {
-            $message = $this->mailer->createMessage();
-            $message->setTo([$address]);
-            $message->setSubject($this->l10n->t('Reminder: %s', [$title]));
-            $message->setPlainBody($body);
-            $message->setHtmlBody('<p>'.htmlspecialchars($body, ENT_QUOTES, 'UTF-8').'</p>');
-            $this->mailer->send($message);
+            $this->mailer->send($this->reminderMessage(address: $address, mail: $mail));
             return true;
         } catch (Throwable $e) {
             $this->logger->error(
@@ -234,7 +233,43 @@ class EventReminderService implements EventReminderServiceInterface
             return false;
         }
 
-    }//end mail()
+    }//end deliver()
+
+    /**
+     * The reminder message: subject, plain-text body and the same text as HTML.
+     *
+     * @param string                              $address The recipient.
+     * @param array{title: string, body: string} $mail    The event title and the plain-text body.
+     *
+     * @return IMessage The message.
+     */
+    private function reminderMessage(string $address, array $mail): IMessage
+    {
+        $message = $this->mailer->createMessage();
+        $message->setTo([$address]);
+        $message->setSubject($this->l10n->t('Reminder: %s', [$mail['title']]));
+        $message->setPlainBody($mail['body']);
+        $message->setHtmlBody('<p>'.htmlspecialchars($mail['body'], ENT_QUOTES, 'UTF-8').'</p>');
+        return $message;
+
+    }//end reminderMessage()
+
+    /**
+     * The reminder text: the event, when and where.
+     *
+     * @param array<string, mixed> $event The event.
+     * @param string               $title The event's title.
+     *
+     * @return string The plain-text body.
+     */
+    private function reminderBody(array $event, string $title): string
+    {
+        $when  = $this->when(event: $event);
+        $where = trim((string) ($event['venue'] ?? ''));
+
+        return $this->l10n->t('You are registered for %1$s on %2$s at %3$s. We look forward to seeing you.', [$title, $when, $where]);
+
+    }//end reminderBody()
 
     /**
      * The event's start in the user's language, or '' without one.

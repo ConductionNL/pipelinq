@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/*
+/*!
  * Guard: every `@spec` target must resolve, active or archived.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,6 +41,7 @@
  *
  * Exit code is the number of unresolvable targets.
  */
+
 const fs = require('fs')
 const path = require('path')
 

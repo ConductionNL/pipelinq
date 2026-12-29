@@ -37,8 +37,9 @@ use Override;
  * Writes `agreement` on every ticket save, in memory before the save (like
  * TicketHandlerNameListener), from the ticket's `slaStatus`: the target that
  * answers the customer (resolution, then first response, then
- * acknowledgement), as {kind, duration, progress, paused, state}. Without a
- * policy or a dated target it writes an empty array.
+ * acknowledgement), as {kind, duration, progress, paused, state}, plus dueAt
+ * (the ticket's slaDeadline, the moment the answer is due) when the ticket
+ * has one. Without a policy or a dated target it writes an empty array.
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
  */
@@ -80,7 +81,10 @@ class TicketAgreementListener extends TicketSaveListener {
 	#[Override]
 	protected function record(ObjectSave $save): void {
 		$ticket  = $save->object;
-		$summary = self::summaryOf(slaStatus: ($ticket['slaStatus'] ?? null));
+		$summary = self::summaryOf(
+			slaStatus: ($ticket['slaStatus'] ?? null),
+			deadline: ($ticket['slaDeadline'] ?? null)
+		);
 		$stored  = [];
 		if (is_array($ticket[self::FIELD] ?? null) === true) {
 			$stored = $ticket[self::FIELD];
@@ -97,21 +101,54 @@ class TicketAgreementListener extends TicketSaveListener {
 	 * The client-safe summary of an slaStatus envelope, or [] without a term.
 	 *
 	 * @param mixed $slaStatus The ticket's slaStatus.
+	 * @param mixed $deadline  The ticket's slaDeadline: a moment, no actor.
+	 *
+	 * @return array<string, mixed> {kind, duration, progress (0-100), paused, state, dueAt when there is a deadline}.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+	 */
+	public static function summaryOf(mixed $slaStatus, mixed $deadline = null): array {
+		$target = self::termTarget(slaStatus: $slaStatus);
+		if ($target === null) {
+			return [];
+		}
+
+		$summary = self::targetSummary(target: $target, pausedAt: ($slaStatus['pausedAt'] ?? null));
+		if (is_string($deadline) === true && trim($deadline) !== '') {
+			$summary['dueAt'] = trim($deadline);
+		}
+
+		return $summary;
+	}//end summaryOf()
+
+	/**
+	 * The target of the term the envelope tracks, or null when it names no policy or no target answers.
+	 *
+	 * @param mixed $slaStatus The ticket's slaStatus.
+	 *
+	 * @return array<string, mixed>|null The target.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
+	 */
+	private static function termTarget(mixed $slaStatus): ?array {
+		if (is_array($slaStatus) === false || (string)($slaStatus['policyId'] ?? '') === '') {
+			return null;
+		}
+
+		return self::answerTarget(targets: (array)($slaStatus['targets'] ?? []));
+	}//end termTarget()
+
+	/**
+	 * The client-safe summary of one target, without the deadline.
+	 *
+	 * @param array<string, mixed> $target   The target.
+	 * @param mixed                $pausedAt The envelope's pausedAt.
 	 *
 	 * @return array<string, mixed> {kind, duration, progress (0-100), paused, state}.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-how-far-the-agreed-term-of-its-request-has-run
 	 */
-	public static function summaryOf(mixed $slaStatus): array {
-		if (is_array($slaStatus) === false || (string)($slaStatus['policyId'] ?? '') === '') {
-			return [];
-		}
-
-		$target = self::answerTarget(targets: (array)($slaStatus['targets'] ?? []));
-		if ($target === null) {
-			return [];
-		}
-
+	private static function targetSummary(array $target, mixed $pausedAt): array {
 		$progress = (int)round((float)($target['consumedPercentage'] ?? 0));
 		$state    = (string)($target['status'] ?? '');
 		if (in_array($state, self::STATES, true) === false) {
@@ -122,10 +159,10 @@ class TicketAgreementListener extends TicketSaveListener {
 			'kind' => (string)($target['kind'] ?? ''),
 			'duration' => (string)($target['duration'] ?? ''),
 			'progress' => max(0, min(100, $progress)),
-			'paused' => (($slaStatus['pausedAt'] ?? null) !== null && (string)$slaStatus['pausedAt'] !== ''),
+			'paused' => ($pausedAt !== null && (string)$pausedAt !== ''),
 			'state' => $state,
 		];
-	}//end summaryOf()
+	}//end targetSummary()
 
 	/**
 	 * The target that answers the customer, in SlaTerm's order, or null.

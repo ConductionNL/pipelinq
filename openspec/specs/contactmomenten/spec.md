@@ -94,6 +94,7 @@ The system MUST allow updating and deleting contactmomenten. Only the creating a
 - AND the modification timestamp MUST be updated
 
 #### Scenario: Delete a contactmoment
+@e2e exclude covered by ContactmomentServiceCoverageTest::testTheCreatorMayDelete (phpunit): the creating agent's delete removes the contactmoment object from its register and schema through ObjectService, and an admin may delete any (testAnAdminMayDeleteAnyContactmoment).
 
 - **WHEN** the agent who created a contactmoment deletes it
 - **THEN** the contactmoment MUST be removed from OpenRegister
@@ -686,6 +687,8 @@ The quick log on the client page MUST show the duration as a running clock that 
 
 #### Scenario: The clock runs while the agent logs the contact
 
+@e2e exclude covered by contactLogQuickFormBoard.spec.js 'runs the duration as a clock from the start and stops it on save (PqContactMoment)' (vitest): the quick log mounts the library duration field as a timer that starts by itself, and stops it before the save runs.
+
 - GIVEN an agent opens the quick log on a client page
 - WHEN the form appears with no duration yet
 - THEN the duration clock MUST start at 00:00 and count up
@@ -733,6 +736,7 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 - **THEN** the `web-push` channel delivers the encrypted background notification and a click on the "Open client" action opens the resolved Client deeplink
 
 #### Scenario: Rule honours the contract action cap
+@e2e exclude covered by OpenClientOnContactMomentTest::testEveryInboundRuleHonoursTheActionCap (phpunit): incomingCall, incomingEmail and chatWaiting (rules of the ticket schema, which holds contact moments) each declare at most two actions with nl and en labels and an nl and en subject.
 
 - **WHEN** the `contactmoment` notification block is saved
 - **THEN** each rule declares at most 2 `actions` (the Web Notification API desktop limit enforced by the contract), with i18n nl/en labels on every action and an nl/en `subject`

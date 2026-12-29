@@ -22,12 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
-use DateTime;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\FullExportService;
-use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
@@ -45,6 +44,8 @@ use ZipArchive;
  * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\Export\FullExportAttachedFiles
  */
 class FullExportAttachedFilesTest extends TestCase {
 
@@ -151,8 +152,6 @@ class FullExportAttachedFilesTest extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			static fn (array $config): array => ($objectsBySchema[$config['filters']['schema']] ?? [])
 		);
-		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturn(new DateTime('2026-11-14T10:00:00+00:00'));
 		$container = $this->createMock(ContainerInterface::class);
 		// Like Nextcloud's app container: has() is false for another app's
 		// alias, and get() resolves it or throws a not-found exception.
@@ -170,11 +169,11 @@ class FullExportAttachedFilesTest extends TestCase {
 
 		return new FullExportService(
 			configFiles: $loader,
-			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects),
+			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 			objectService: $objects,
 			appConfig: $appConfig,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			rootFolder: $this->createMock(IRootFolder::class),
-			timeFactory: $time,
 			container: $container,
 		);
 	}//end service()
@@ -255,6 +254,24 @@ class FullExportAttachedFilesTest extends TestCase {
 		$this->assertSame($manifest, json_decode((string) $zip->getFromName('manifest.json'), true));
 		$zip->close();
 	}//end testAttachedFilesArePresentUnderTheirObjectIdentifier()
+
+	/**
+	 * An empty `@self.id` is skipped, and the uuid wins over a plain id.
+	 *
+	 * @return void
+	 */
+	public function testTheUuidBeatsAPlainIdWhenSelfIdIsEmpty(): void {
+		$reader  = $this->reader(['lead-uuid' => [$this->file(name: 'a.txt', content: 'A')]]);
+		$service = $this->service(
+			objectsBySchema: ['sch-lead' => [['@self' => ['id' => ''], 'uuid' => 'lead-uuid', 'id' => 'lead-id']]],
+			reader: $reader
+		);
+		$path = $this->archivePath();
+
+		$service->writeArchive(path: $path, exportedAt: '2026-11-14T10:00:00+00:00');
+
+		$this->assertSame(['lead-uuid'], $reader->asked);
+	}//end testTheUuidBeatsAPlainIdWhenSelfIdIsEmpty()
 
 	/**
 	 * Without OpenRegister's reader the rest is exported and the manifest says the files are not included.

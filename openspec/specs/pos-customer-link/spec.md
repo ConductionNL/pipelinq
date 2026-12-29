@@ -91,6 +91,7 @@ The system SHALL store the selected customer on the transaction when it is saved
 **AND** the transaction response includes these fields
 
 #### Scenario: Transaction Without Customer (Cash/Card)
+@e2e exclude covered by PosTransactionServiceCoverageTest::testConfirmACardSaleWithoutACustomer (phpunit): confirming a card and a cash sale with customer null passes the on-account check, saves the sale without setting a customer and runs the confirm transition.
 
 **GIVEN** a cashier completes a checkout without selecting a customer  
 **WHEN** the transaction is saved  
@@ -98,6 +99,7 @@ The system SHALL store the selected customer on the transaction when it is saved
 **AND** the transaction is saved successfully (customer is optional)
 
 #### Scenario: Clear Customer Selection
+@e2e exclude covered by PosCustomerLinkServiceCoverageTest::testDetachClearsTheCustomer (phpunit): detaching saves the transaction with customer null; hiding the display and the history panel follows from that empty field in the checkout form
 
 **GIVEN** a customer has been selected and is displayed in the checkout form  
 **WHEN** the cashier clicks the "X" button next to the customer name  
@@ -106,6 +108,7 @@ The system SHALL store the selected customer on the transaction when it is saved
 **AND** the purchase history panel (if visible) disappears
 
 #### Scenario: Validation: On-Account Requires Customer
+@e2e exclude covered by PosCustomerLinkServiceTest::testOnAccountRequiresCustomer (phpunit) and tests/vitest/posTransactionFormActions.spec.js 'blocks the checkout of an on-account sale until a customer is selected' (vitest): an onAccount sale without a customer is refused with the op rekening error, and checkoutAllowed (which disables Afrekenen) stays false until a customer is selected
 
 **GIVEN** a cashier selects tender type "Op rekening" (On account)  
 **WHEN** they attempt to save the transaction without a customer selected  
@@ -121,6 +124,7 @@ The point of sale SHALL show the selected customer's recent purchases, to a conf
 **Summary**: When a customer is selected, their last N transactions are displayed.
 
 #### Scenario: Fetch History on Selection
+@e2e exclude covered by PosCustomerLinkServiceTest::testGetCustomerHistoryFiltersDraftsAndSorts (phpunit): getCustomerHistory for the contact answers its settled transactions newest first within the limit, drafts left out
 
 **GIVEN** a customer is selected  
 **WHEN** the selection is confirmed in the modal  
@@ -185,6 +189,7 @@ The point of sale SHALL capture marketing consent at checkout and record it only
 **AND** it appears in the final checkout step (before "Afrekenen" button)
 
 #### Scenario: Capture Consent on Save
+@e2e exclude covered by PosCustomerLinkServiceTest::testAttachWritesCustomerAndConsent and PosCustomerLinkServiceTest::testSyncConsentWritesContact (phpunit): the transaction is saved with marketingConsent true, and syncConsent writes marketingConsent onto the stored contact
 
 **GIVEN** a customer is selected  
 **AND** the consent checkbox is checked  
@@ -197,6 +202,7 @@ The point of sale SHALL capture marketing consent at checkout and record it only
 **AND** the response confirms the contact is updated
 
 #### Scenario: No Consent Sync if Unchecked
+@e2e exclude covered by PosCustomerLinkServiceTest::testUncheckedConsentWritesOnlyTheTransaction (phpunit): attachCustomer with the box unchecked saves marketingConsent false and writes only the transaction, never the contact
 
 **GIVEN** a customer is selected  
 **AND** the consent checkbox is **not** checked  
@@ -212,6 +218,7 @@ The point of sale SHALL capture marketing consent at checkout and record it only
 **AND** a tooltip appears: "Selecteer eerst een klant" (Select a customer first)
 
 #### Scenario: Sync Error Handling
+@e2e exclude covered by PosCustomerLinkServiceTest::testSyncConsentReturnsFailedOnError (phpunit): a failing contact write makes syncConsent answer 'failed' instead of throwing, so the already saved transaction stands and the caller can warn
 
 **GIVEN** a transaction is being saved with consent = true  
 **WHEN** the PATCH to Pipelinq fails (e.g., 500, network error)  
@@ -227,6 +234,7 @@ The system SHALL offer an on-account tender that requires a customer.
 **Summary**: Transactions can be marked "op rekening" (on account); customer is required; tender type is tracked for AR integration.
 
 #### Scenario: On-Account Option in Tender Dropdown
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'offers on account beside cash and card, and shows the chosen one' (vitest): the mounted sale's tender select lists Cash, Card and On account (nl 'Op rekening'), shows Cash by default and On account once it is chosen.
 
 **GIVEN** the tender type dropdown is visible  
 **WHEN** the cashier opens the dropdown  
@@ -281,6 +289,7 @@ An administrator SHALL be able to configure the customer lookup's search fields,
 - Save button
 
 #### Scenario: Configure Search Fields
+@e2e exclude covered by PosCustomerLinkServiceTest::testALookupIgnoresTheEmailWhenTheAdminUnchecksIt (phpunit): with the email field left out of customerSearchFields a lookup matches the name and the phone number only, and an address typed in finds nothing; saving the setting is the settings form's
 
 **GIVEN** the Customer Settings panel is open  
 **WHEN** the admin unchecks "E-mailadres" (Email)  
@@ -289,6 +298,7 @@ An administrator SHALL be able to configure the customer lookup's search fields,
 **AND** the next time a cashier opens the customer lookup modal, the search results **only** show name and phone (email is hidden)
 
 #### Scenario: Configure History Depth
+@e2e exclude covered by PosCustomerLinkServiceTest::testAnAdminHistoryDepthOfTwentyReturnsTwentySales (phpunit): with customerHistoryDepth at 20 a lookup that names no limit returns the twenty newest sales instead of ten; saving the setting is the settings form's
 
 **GIVEN** the Customer Settings panel is open  
 **WHEN** the admin selects "Last 20 transactions" (radio button)  
@@ -297,6 +307,7 @@ An administrator SHALL be able to configure the customer lookup's search fields,
 **AND** subsequent customer lookups fetch 20 transactions instead of 10
 
 #### Scenario: Toggle Pipelinq Sync
+@e2e exclude covered by PosCustomerLinkServiceTest::testSyncEnabledTogglesOnFalseString and PosCustomerLinkServiceTest::testSyncSwitchedOffKeepsConsentOnTheTransactionOnly (phpunit): enablePipelinqSync 'false' switches the sync off, and a ticked consent then stays on the transaction with no write to the contact; saving the setting is the settings form's
 
 **GIVEN** the Customer Settings panel is open  
 **WHEN** the admin unchecks "Automatische synchronisatie met Pipelinq" (Automatic Pipelinq sync)  
@@ -311,6 +322,7 @@ The customer search SHALL respect a person's privacy flag and audit each lookup.
 **Summary**: Customer lookup respects Pipelinq privacy settings and compliance flags.
 
 #### Scenario: Privacy Flag Respected in Search
+@e2e exclude covered by PosCustomerLinkServiceTest::testSearchSurfacesDoNotContactFlag (phpunit): a do-not-contact contact that matches stays in the results, carrying doNotContact true and the 'Niet benaderen' badge the result row shows
 
 **GIVEN** a Pipelinq contact has a privacy flag (e.g., "do not contact")  
 **WHEN** a cashier searches and the contact matches  
@@ -318,6 +330,7 @@ The customer search SHALL respect a person's privacy flag and audit each lookup.
 **BUT** a visual indicator appears next to the name (e.g., "🔒" icon or "Niet benaderen" tag)
 
 #### Scenario: Select Contact with Privacy Flag
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'cannot be ticked without a customer, nor for one who may not be contacted' and tests/vitest/posTransactionFormActions.spec.js 'takes the chosen customer, withdraws consent for one who may not be contacted, and loads their facts' (vitest): on the mounted sale a do-not-contact customer is linked (transaction.customer set) while the consent checkbox turns disabled and unticked, and selecting them raises the warning 'This customer does not wish to be contacted.' (nl 'Deze klant wil niet worden benaderd.').
 
 **GIVEN** a contact with a privacy flag is displayed  
 **WHEN** the cashier clicks to select it  

@@ -76,8 +76,9 @@ class ExternalKeySchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSchemaVersionsMove(): void {
-		$this->assertSame('1.19.0', $this->schema(slug: 'lead')['version']);
-		$this->assertSame('1.27.0', $this->schema(slug: 'ticket')['version']);
+		// A later fragment may move either further (1.28.0 adds the ticket's appName); never back.
+		$this->assertTrue(version_compare($this->schema(slug: 'lead')['version'], '1.19.0', '>='));
+		$this->assertTrue(version_compare($this->schema(slug: 'ticket')['version'], '1.27.0', '>='));
 	}//end testTheSchemaVersionsMove()
 
 	/**

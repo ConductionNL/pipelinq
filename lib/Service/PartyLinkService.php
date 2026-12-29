@@ -36,6 +36,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyLinkServiceInterface;
 use OCA\Pipelinq\Service\Support\ValidationRefusal;
 use OCA\Pipelinq\Util\PartyObjectRead;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -46,6 +47,7 @@ use Throwable;
  * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
  */
 class PartyLinkService implements PartyLinkServiceInterface {
+	use ResolvesRegister;
 	use PartyObjectRead;
 
 	/**
@@ -76,6 +78,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
 	 */
+	#[\Override]
 	public function link(string $recordType, string $recordId, string $party, string $kind): array {
 		$draft = ['party' => trim($party), 'kind' => trim($kind), 'recordType' => trim($recordType), 'recordId' => trim($recordId)];
 		$refusal = $this->linkRefusal(draft: $draft);
@@ -140,6 +143,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
 	 */
+	#[\Override]
 	public function end(string $linkId): array {
 		$linkId = trim($linkId);
 		if ($linkId === '') {
@@ -183,6 +187,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
 	 */
+	#[\Override]
 	public function import(string $recordType, string $recordId, array $rows): array {
 		$verdict = $this->registry->judgeBatch(
 			recordType: trim($recordType),
@@ -248,7 +253,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
 	 */
 	private function save(array $object, ?string $uuid = null): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyLink_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->warning('PartyLinkService: the party link surface is not configured');

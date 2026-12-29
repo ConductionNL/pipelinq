@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/changes/booking-ticket-link/specs/appointment-booking/spec.md#requirement-a-booking-can-name-its-request
  */
+
 import { describe, expect, it } from 'vitest'
 import nl from '../../l10n/source/nl.json'
 import fragment from '../../src/manifest.d/80-appointment-booking-admin.json'

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
 use OCA\Pipelinq\Util\Base64UrlDecode;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
@@ -119,6 +120,7 @@ class PortalController extends Controller {
 	 * @param ITimeFactory $time The time factory (signed-link expiry).
 	 * @param ISecureRandom $secureRandom The CSPRNG (signing-key minting).
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -131,6 +133,7 @@ class PortalController extends Controller {
 		private ITimeFactory $time,
 		private ISecureRandom $secureRandom,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -290,7 +293,7 @@ class PortalController extends Controller {
 			return 0;
 		}
 
-		return (int)round($depositAmount * 100);
+		return (int)round($depositAmount * 100.0);
 	}//end depositCents()
 
 	/**
@@ -564,21 +567,8 @@ class PortalController extends Controller {
 	 * @throws RuntimeException If OpenRegister is unavailable.
 	 */
 	private function createBookingFromPortal(array $params): array {
-		$service = $this->loadService(serviceId: $params['serviceId']);
-		if ($service === null) {
-			throw new InvalidArgumentException('Unknown service');
-		}
-
-		if (($service['bookableOnline'] ?? false) !== true) {
-			throw new InvalidArgumentException('Service is not bookable online');
-		}
-
-		$duration = (int)($service['durationMinutes'] ?? 0);
-		if ($duration <= 0) {
-			throw new InvalidArgumentException('Service duration is not configured');
-		}
-
-		$endAt = $this->computeEndAt(startAt: $params['startAt'], durationMinutes: $duration);
+		$service = $this->bookableService(serviceId: $params['serviceId']);
+		$endAt = $this->computeEndAt(startAt: $params['startAt'], durationMinutes: (int)$service['durationMinutes']);
 
 		$customerId = $this->upsertCustomer(
 			customer: ['name' => $params['customerName'], 'email' => $params['email'], 'phone' => $params['phone']]
@@ -595,6 +585,44 @@ class PortalController extends Controller {
 			source: 'portal'
 		);
 
+		return $this->bookingAnswer(bookingId: $bookingId, service: $service);
+	}//end createBookingFromPortal()
+
+	/**
+	 * Load a service and refuse one that cannot be booked online.
+	 *
+	 * @param string $serviceId The service id.
+	 *
+	 * @return array<string,mixed> The service, with a positive duration.
+	 *
+	 * @throws InvalidArgumentException If the service is unknown, not bookable online or has no duration.
+	 */
+	private function bookableService(string $serviceId): array {
+		$service = $this->loadService(serviceId: $serviceId);
+		if ($service === null) {
+			throw new InvalidArgumentException('Unknown service');
+		}
+
+		if (($service['bookableOnline'] ?? false) !== true) {
+			throw new InvalidArgumentException('Service is not bookable online');
+		}
+
+		if ((int)($service['durationMinutes'] ?? 0) <= 0) {
+			throw new InvalidArgumentException('Service duration is not configured');
+		}
+
+		return $service;
+	}//end bookableService()
+
+	/**
+	 * What the portal is told about a new booking.
+	 *
+	 * @param string              $bookingId The new booking id.
+	 * @param array<string,mixed> $service   The booked service.
+	 *
+	 * @return array{bookingId: string, requiresDeposit: bool, depositAmount: float, currency: string, serviceName: string}
+	 */
+	private function bookingAnswer(string $bookingId, array $service): array {
 		return [
 			'bookingId' => $bookingId,
 			'requiresDeposit' => (bool)($service['requiresDeposit'] ?? false),
@@ -602,7 +630,7 @@ class PortalController extends Controller {
 			'currency' => (string)($service['currency'] ?? 'EUR'),
 			'serviceName' => (string)($service['name'] ?? 'appointment'),
 		];
-	}//end createBookingFromPortal()
+	}//end bookingAnswer()
 
 	/**
 	 * List Services with `bookableOnline: true` from OpenRegister.

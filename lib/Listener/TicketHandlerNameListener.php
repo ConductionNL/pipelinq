@@ -29,7 +29,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCP\IAppConfig;
-use OCP\IUserManager;
 use Override;
 
 /**
@@ -52,12 +51,12 @@ class TicketHandlerNameListener extends TicketSaveListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig   $appConfig   The app configuration (the ticket schema id).
-	 * @param IUserManager $userManager Resolves the assignee to a display name.
+	 * @param IAppConfig    $appConfig The app configuration (the ticket schema id).
+	 * @param AssigneeNames $names     Resolves the assignee to a display name.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly IUserManager $userManager,
+		private readonly AssigneeNames $names,
 	) {
 	}//end __construct()
 
@@ -94,18 +93,8 @@ class TicketHandlerNameListener extends TicketSaveListener {
 	 * @return string The first name.
 	 */
 	private function firstName(mixed $assignee): string {
-		if (is_string($assignee) === false || trim($assignee) === '') {
-			return '';
-		}
-
-		$user = $this->userManager->get(trim($assignee));
-		if ($user === null) {
-			return '';
-		}
-
-		$display = trim($user->getDisplayName());
-		// A display name equal to the uid says nothing more than the uid: keep it back.
-		if ($display === '' || $display === $user->getUID()) {
+		$display = $this->names->displayName(assignee: $assignee);
+		if ($display === '') {
 			return '';
 		}
 

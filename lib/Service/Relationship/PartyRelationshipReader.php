@@ -33,6 +33,7 @@ use DateTimeImmutable;
 use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -52,11 +53,13 @@ class PartyRelationshipReader {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (caller's RBAC).
 	 * @param IAppConfig             $appConfig     The register and relationship schema ids.
 	 * @param LoggerInterface        $logger        Logs a failed read.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -92,19 +95,51 @@ class PartyRelationshipReader {
 	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-ends-match-their-type-and-are-read-from-either-side-v1
 	 */
 	public static function fromEitherSide(string $partyId, array $outgoing, array $incoming): array {
-		$items = [];
+		$items = self::outgoingItems(partyId: $partyId, rows: $outgoing);
 		$seen  = [];
-		foreach ($outgoing as $row) {
-			if ((string) ($row['fromContact'] ?? '') !== $partyId) {
-				continue;
-			}
-
-			$item    = self::item(row: $row, label: (string) ($row['type'] ?? ''), other: 'to');
-			$items[] = $item;
+		foreach ($items as $item) {
 			$seen[$item['party'].'|'.$item['label']] = true;
 		}
 
-		foreach ($incoming as $row) {
+		foreach (self::incomingItems(partyId: $partyId, rows: $incoming) as $item) {
+			if (isset($seen[$item['party'].'|'.$item['label']]) === false) {
+				$items[] = $item;
+			}
+		}
+
+		return $items;
+	}//end fromEitherSide()
+
+	/**
+	 * The relationships this party starts, read in the type's own direction.
+	 *
+	 * @param string                           $partyId The party.
+	 * @param array<int, array<string, mixed>> $rows    The stored rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function outgoingItems(string $partyId, array $rows): array {
+		$items = [];
+		foreach ($rows as $row) {
+			if ((string) ($row['fromContact'] ?? '') === $partyId) {
+				$items[] = self::item(row: $row, label: (string) ($row['type'] ?? ''), other: 'to');
+			}
+		}
+
+		return $items;
+	}//end outgoingItems()
+
+	/**
+	 * The relationships that point at this party, read in the inverse direction.
+	 *
+	 * @param string                           $partyId The party.
+	 * @param array<int, array<string, mixed>> $rows    The stored rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function incomingItems(string $partyId, array $rows): array {
+		$items = [];
+		foreach ($rows as $row) {
 			if ((string) ($row['toContact'] ?? '') !== $partyId) {
 				continue;
 			}
@@ -114,16 +149,11 @@ class PartyRelationshipReader {
 				$label = (string) ($row['type'] ?? '');
 			}
 
-			$item = self::item(row: $row, label: $label, other: 'from');
-			if (isset($seen[$item['party'].'|'.$item['label']]) === true) {
-				continue;
-			}
-
-			$items[] = $item;
+			$items[] = self::item(row: $row, label: $label, other: 'from');
 		}
 
 		return $items;
-	}//end fromEitherSide()
+	}//end incomingItems()
 
 	/**
 	 * One relationship as the party reads it.
@@ -185,7 +215,7 @@ class PartyRelationshipReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(string $field, string $partyId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'relationship_schema', '');
 		if ($register === '' || $schema === '' || $partyId === '') {
 			return [];

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -30,6 +30,7 @@
  * @e2e marketing-events-and-attendees::opening-the-cancel-link-does-not-cancel
  * @e2e marketing-events-and-attendees::the-team-records-who-came
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
