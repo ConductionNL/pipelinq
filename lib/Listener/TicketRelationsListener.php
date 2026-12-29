@@ -380,7 +380,7 @@ class TicketRelationsListener extends TicketSaveListener {
 	private function appTitle(array $environment, mixed $category): string {
 		$wanted = mb_strtolower($this->text(value: $category));
 		$apps   = $environment['apps'] ?? [];
-		if ($wanted === '' || is_array($apps) === false) {
+		if (is_array($apps) === false) {
 			return '';
 		}
 
@@ -430,10 +430,11 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * @param string       $name   The entry's name.
 	 * @param string       $wanted The lower-cased wanted name or id.
 	 *
-	 * @return bool True when the name or the app id matches.
+	 * @return bool True when the name or the app id matches; never for an empty wanted name.
 	 */
 	private function isApp(array $app, string $name, string $wanted): bool {
-		return in_array($wanted, [mb_strtolower($name), mb_strtolower($this->text(value: ($app['appId'] ?? null)))], true);
+		$keys = array_diff([mb_strtolower($name), mb_strtolower($this->text(value: ($app['appId'] ?? null)))], ['']);
+		return in_array(needle: $wanted, haystack: $keys, strict: true);
 	}//end isApp()
 
 	/**
