@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Pipelinq\Service\Support\ComplianceTemplates
  * @uses \OCA\Pipelinq\Service\Marketing\MailBlockRenderer
+ * @uses \OCA\Pipelinq\Service\Support\PageCount
  */
 class ComplianceTemplatesTest extends TestCase {
 
