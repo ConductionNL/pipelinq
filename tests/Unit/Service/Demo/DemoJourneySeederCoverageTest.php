@@ -19,10 +19,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Demo\DemoJourneySeeder
- */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoJourneySeeder::class)]
 class DemoJourneySeederCoverageTest extends TestCase {
 
 	/**

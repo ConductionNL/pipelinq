@@ -30,12 +30,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Audit-event records, their failure handling and the sorted reads.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalAuditService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalAuditService::class)]
 class PortalAuditServiceTest extends TestCase {
 	/**
 	 * Repository mock.

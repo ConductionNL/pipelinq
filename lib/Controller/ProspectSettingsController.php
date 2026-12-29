@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\IcpConfigServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -67,7 +68,7 @@ class ProspectSettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-ideal-customer-profile-configuration
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function index(): JSONResponse {
 		return new JSONResponse(data: $this->icpConfig->getSettings());
 	}//end index()
@@ -81,7 +82,7 @@ class ProspectSettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-ideal-customer-profile-configuration
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(): JSONResponse {
 		$data = $this->request->getParams();
 

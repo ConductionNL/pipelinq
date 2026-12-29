@@ -35,15 +35,16 @@ use OCA\Pipelinq\Service\Export\ExportUploadService;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The per-job lock of an export run on a cache without add-if-absent.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportExecutionService
- * @uses \OCA\Pipelinq\Service\Export\PendingExportRun
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportExecutionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\PendingExportRun::class)]
 class ExportExecutionLockTest extends TestCase {
 
 	/**

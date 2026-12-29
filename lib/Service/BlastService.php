@@ -38,11 +38,11 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
 use OCA\Pipelinq\Service\Marketing\BlastSendRun;
 use OCA\Pipelinq\Service\Marketing\ListPage;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
-use OCA\Pipelinq\Service\Marketing\ObjectSelection;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
@@ -95,11 +95,6 @@ class BlastService implements BlastServiceInterface {
 	 */
 	private const DEFAULT_BLAST_SCHEMA_SLUG = 'blast';
 
-	/**
-	 * Default BlastDelivery schema slug used when no
-	 * `blastDelivery_schema` app config value is set.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Default CampaignTemplate schema slug used when no
@@ -127,6 +122,7 @@ class BlastService implements BlastServiceInterface {
 	 * @param SegmentService $segmentService Segment evaluator.
 	 * @param MailTransportService $mailTransportService Transport resolution + per-delivery dispatch.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
 	 */
@@ -136,6 +132,7 @@ class BlastService implements BlastServiceInterface {
 		private SegmentService $segmentService,
 		private MailTransportService $mailTransportService,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -560,7 +557,7 @@ class BlastService implements BlastServiceInterface {
 
 		$parent['uuid'] ??= $parentBlastId;
 
-		$created = $this->saveObject(
+		$created = $this->objectStore()->save(
 			payload: $this->abVariantPayload(parent: $parent, variantData: $variantData),
 			schemaSlug: $this->getBlastSchemaSlug(),
 		);
@@ -650,7 +647,7 @@ class BlastService implements BlastServiceInterface {
 			$payload['status'] = $this->sendingOutcome(deliveries: $deliveries, totals: $totals);
 		}
 
-		$this->saveObject(
+		$this->objectStore()->save(
 			payload: $payload,
 			schemaSlug: $this->getBlastSchemaSlug(),
 			id: $this->extractId(payload: $blast),
@@ -711,7 +708,7 @@ class BlastService implements BlastServiceInterface {
 			$payload = $delivery;
 			$payload['status'] = $newStatus;
 			$payload['unsubscribedAt'] = $this->nowIso();
-			$this->saveObject(
+			$this->objectStore()->save(
 				payload: $payload,
 				schemaSlug: $this->getBlastDeliverySchemaSlug(),
 				id: $this->extractId(payload: $delivery),
@@ -750,15 +747,17 @@ class BlastService implements BlastServiceInterface {
 			$filters['status'] = $status;
 		}
 
-		$selection = new ObjectSelection(schemaSlug: $this->getBlastSchemaSlug(), filters: $filters);
-		$total = $this->countObjects(schemaSlug: $selection->schemaSlug, filters: $selection->filters);
+		$schemaSlug = $this->getBlastSchemaSlug();
+		$total = $this->countObjects(schemaSlug: $schemaSlug, filters: $filters);
 		// NEWEST FIRST, because every caller of this list says "recent" and none
 		// of them got it. `findAll()` returns insertion order when no sort is
 		// given, so a page of 50 was the fifty OLDEST blasts: on any instance
 		// past its first fifty sends, the performance dashboard showed the ones
 		// nobody is asking about and the send from an hour ago was unreachable.
 		// It reads as an empty Attribution tab rather than as a missing row.
-		return $window->envelope(data: $this->loadNewestObjects(selection: $selection, page: $window), total: $total);
+		$selection = ['schemaSlug' => $schemaSlug, 'filters' => $filters];
+		$newest    = $this->loadNewestObjects(selection: $selection, page: $window);
+		return $window->envelope(data: $newest, total: $total);
 	}//end listBlasts()
 
 	/**
@@ -812,7 +811,7 @@ class BlastService implements BlastServiceInterface {
 			$object['scheduledFor'] = $payload['scheduledFor'];
 		}
 
-		$saved = $this->saveObject(payload: $object, schemaSlug: $this->getBlastSchemaSlug());
+		$saved = $this->objectStore()->save(payload: $object, schemaSlug: $this->getBlastSchemaSlug());
 		if ($saved === null) {
 			return ['error' => 'Could not create blast'];
 		}
@@ -988,7 +987,7 @@ class BlastService implements BlastServiceInterface {
 		$payload = $blast;
 		$payload['name'] = $name;
 		$payload['updatedAt'] = $this->nowIso();
-		return $this->saveObject(
+		return $this->objectStore()->save(
 			payload: $payload,
 			schemaSlug: $this->getBlastSchemaSlug(),
 			id: $this->extractId(payload: $blast),
@@ -1027,7 +1026,7 @@ class BlastService implements BlastServiceInterface {
 			$row = $delivery;
 			$row['status'] = self::STATUS_UNSUBSCRIBED_BEFORE_SEND;
 			$row['unsubscribedAt'] = $this->nowIso();
-			$this->saveObject(
+			$this->objectStore()->save(
 				payload: $row,
 				schemaSlug: $this->getBlastDeliverySchemaSlug(),
 				id: $this->extractId(payload: $delivery),
@@ -1071,24 +1070,26 @@ class BlastService implements BlastServiceInterface {
 	/**
 	 * Load one page of a schema's objects, newest first.
 	 *
-	 * @param ObjectSelection $selection The schema and its field filters.
-	 * @param ListPage        $page      The page asked for.
+	 * @param array{schemaSlug: string, filters: array<string, mixed>} $selection The schema and its field filters.
+	 * @param ListPage                                                 $page      The page asked for.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, or none when OpenRegister is unavailable or the query fails.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
 	 */
-	private function loadNewestObjects(ObjectSelection $selection, ListPage $page): array {
-		$target = $this->objectTarget(schemaSlug: $selection->schemaSlug);
+	private function loadNewestObjects(array $selection, ListPage $page): array {
+		$target = $this->objectTarget(schemaSlug: $selection['schemaSlug']);
 		if ($target === null) {
 			return [];
 		}
 
 		[$register, $objectService] = $target;
-		$config = $page->newestFirst(filters: $selection->scoped(register: $register));
+		$config = $page->newestFirst(filters: array_merge(['register' => $register, 'schema' => $selection['schemaSlug']], $selection['filters']));
 		return $this->objectStore()->findRows(
 			objectService: $objectService,
 			config: $config,
 			failure: 'BlastService.loadObjects: findAll failed',
-			logContext: ['schema' => $selection->schemaSlug]
+			logContext: ['schema' => $selection['schemaSlug']]
 		);
 	}//end loadNewestObjects()
 
@@ -1598,7 +1599,7 @@ class BlastService implements BlastServiceInterface {
 			$payload['phone'] = (string)($member['phone'] ?? '');
 		}
 
-		$created = $this->saveObject(
+		$created = $this->objectStore()->save(
 			payload: $payload,
 			schemaSlug: $this->getBlastDeliverySchemaSlug(),
 		);
@@ -1731,19 +1732,6 @@ class BlastService implements BlastServiceInterface {
 	}//end resolveBatchSize()
 
 	/**
-	 * Persist a payload via OpenRegister's ObjectService.
-	 *
-	 * @param array<string, mixed> $payload Payload.
-	 * @param string $schemaSlug Schema slug.
-	 * @param string|null $id Existing object id or null.
-	 *
-	 * @return array<string, mixed>|null Saved row or null on failure.
-	 */
-	private function saveObject(array $payload, string $schemaSlug, ?string $id = null): ?array {
-		return $this->objectStore()->save(payload: $payload, schemaSlug: $schemaSlug, id: $id);
-	}//end saveObject()
-
-	/**
 	 * Load one Blast payload.
 	 *
 	 * @param string $blastId Blast UUID or slug.
@@ -1787,7 +1775,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return BlastObjectStore
 	 */
 	private function objectStore(): BlastObjectStore {
-		$this->objectStore ??= new BlastObjectStore(container: $this->container, appConfig: $this->appConfig, logger: $this->logger);
+		$this->objectStore ??= new BlastObjectStore(container: $this->container, logger: $this->logger, registerResolver: $this->registerResolver);
 		return $this->objectStore;
 	}//end objectStore()
 
@@ -1917,7 +1905,7 @@ class BlastService implements BlastServiceInterface {
 
 		$blast['skippedNoConsent'] = $run->noConsent();
 		$blast['skippedSuppressed'] = $run->suppressed();
-		$this->saveObject(
+		$this->objectStore()->save(
 			payload: $blast,
 			schemaSlug: $this->getBlastSchemaSlug(),
 			id: $this->extractId(payload: $blast),
@@ -1982,7 +1970,7 @@ class BlastService implements BlastServiceInterface {
 			$payload = $this->withSentContent(blast: $payload);
 		}
 
-		$this->saveObject(
+		$this->objectStore()->save(
 			payload: $payload,
 			schemaSlug: $this->getBlastSchemaSlug(),
 			id: $this->extractId(payload: $blast),

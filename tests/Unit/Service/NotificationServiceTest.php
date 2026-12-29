@@ -126,11 +126,14 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotifyAssignmentSendsForLead()
 
 	/**
-	 * Test notifyAssignment sends request_assigned for requests.
+	 * A user who never changed a setting still receives the notification: the stored value is
+	 * absent, so the config returns the default the service passes, and that default is 'true'.
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md#scenario-default-notification-settings
 	 *
 	 * @return void
 	 */
-	public function testNotifyAssignmentSendsForRequest(): void {
+	public function testAUserWhoNeverChangedSettingsIsNotifiedByDefault(): void {
 		$notification = $this->createMock(originalClassName: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
@@ -138,21 +141,55 @@ class NotificationServiceTest extends TestCase {
 		$notification->method('setObject')->willReturnSelf();
 		$notification->method('setSubject')->willReturnSelf();
 
+		$defaults = [];
+		$this->config->method('getUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key, string $default = '') use (&$defaults): string {
+				$defaults[$key] = $default;
+				return $default;
+			}
+		);
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify');
+
+		$this->service->notifyAssignment(
+			entityType: 'lead',
+			title: 'Test Lead',
+			assigneeUserId: 'user2',
+			objectId: '123',
+			author: 'admin'
+		);
+
+		$this->assertSame(expected: ['notify_assignments' => 'true'], actual: $defaults);
+	}//end testAUserWhoNeverChangedSettingsIsNotifiedByDefault()
+
+	/**
+	 * A ticket assignment sends ticket_assigned about the ticket, so its link opens the ticket page.
+	 *
+	 * @return void
+	 */
+	public function testNotifyAssignmentSendsForTicket(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('ticket', '456')->willReturnSelf();
+		$notification->method('setSubject')->willReturnSelf();
+
 		$this->config->method('getUserValue')->willReturn('true');
 		$this->notificationManager->method('createNotification')->willReturn($notification);
 		$this->notificationManager->expects($this->once())->method('notify');
 
 		$notification->expects($this->once())->method('setSubject')
-			->with('request_assigned', $this->anything());
+			->with('ticket_assigned', $this->anything());
 
 		$this->service->notifyAssignment(
-			entityType: 'request',
-			title: 'Test Request',
+			entityType: 'ticket',
+			title: 'Test Ticket',
 			assigneeUserId: 'user2',
 			objectId: '456',
 			author: 'admin'
 		);
-	}//end testNotifyAssignmentSendsForRequest()
+	}//end testNotifyAssignmentSendsForTicket()
 
 	/**
 	 * Test notification is suppressed when user setting is false.
@@ -174,7 +211,7 @@ class NotificationServiceTest extends TestCase {
 
 	/**
 	 * Switching off "Lead & request assignments" reads the notify_assignments key for the assignee
-	 * and sends nothing, for a lead and for a request alike.
+	 * and sends nothing, for a lead and for a ticket alike.
 	 *
 	 * @return void
 	 */
@@ -188,7 +225,7 @@ class NotificationServiceTest extends TestCase {
 		);
 		$this->notificationManager->expects($this->never())->method('notify');
 
-		foreach (['lead', 'request'] as $type) {
+		foreach (['lead', 'ticket'] as $type) {
 			$this->service->notifyAssignment(entityType: $type, title: 'Test', assigneeUserId: 'user2', objectId: '123', author: 'admin');
 		}
 
@@ -295,7 +332,7 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotifyNoteAddedSkipsSelf()
 
 	/**
-	 * Test notifyDealLost sends a lead_lost notification to assignee.
+	 * Test sendNotification sends a lead_lost notification to assignee.
 	 *
 	 * @return void
 	 *
@@ -324,11 +361,12 @@ class NotificationServiceTest extends TestCase {
 				)
 			);
 
-		$this->service->notifyDealLost(
-			title: 'Lost Deal',
-			assigneeUserId: 'user2',
-			objectId: '42',
-			author: 'admin'
+		$this->service->sendNotification(
+			userId: 'user2',
+			subject: 'lead_lost',
+			parameters: ['title' => 'Lost Deal', 'author' => 'admin'],
+			objectType: 'lead',
+			objectId: '42'
 		);
 	}//end testNotifyDealLostSendsNotification()
 
@@ -460,12 +498,55 @@ class NotificationServiceTest extends TestCase {
 			)
 			->willReturnSelf();
 
-		$this->service->notifyDealWon(
-			title: 'Acme renewal',
-			value: 'EUR 50.000',
-			assigneeUserId: 'user2',
-			objectId: '42',
-			author: 'admin'
+		$this->service->sendNotification(
+			userId: 'user2',
+			subject: 'lead_won',
+			parameters: ['title' => 'Acme renewal', 'value' => 'EUR 50.000', 'author' => 'admin'],
+			objectType: 'lead',
+			objectId: '42'
 		);
 	}//end testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue()
+
+	/**
+	 * A task planned for someone else notifies them with the task, its deadline and its client.
+	 *
+	 * @return void
+	 */
+	public function testNotifyTaskAssignedSendsTheTaskToTheAssignee(): void {
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->expects($this->once())->method('setUser')->with('anna')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('task', 't-9')->willReturnSelf();
+		$notification->expects($this->once())->method('setSubject')->with(
+			'task_assigned',
+			['title' => 'Bel terug', 'entityType' => 'task', 'author' => 'admin', 'deadline' => '2026-12-31', 'client' => 'Acme']
+		)->willReturnSelf();
+		$this->config->method('getUserValue')->willReturn('true');
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+		$this->notificationManager->expects($this->once())->method('notify')->with($notification);
+
+		$this->service->notifyTaskAssigned(
+			task: ['title' => 'Bel terug', 'deadline' => '2026-12-31', 'client' => 'Acme'],
+			assigneeUserId: 'anna',
+			objectId: 't-9',
+			author: 'admin'
+		);
+	}//end testNotifyTaskAssignedSendsTheTaskToTheAssignee()
+
+	/**
+	 * Planning a task for yourself notifies nobody.
+	 *
+	 * @return void
+	 */
+	public function testNotifyTaskAssignedSkipsTheAuthorThemselves(): void {
+		$this->notificationManager->expects($this->never())->method('createNotification');
+
+		$this->service->notifyTaskAssigned(
+			task: ['title' => 'Bel terug', 'deadline' => '', 'client' => ''],
+			assigneeUserId: 'admin',
+			objectId: 't-9',
+			author: 'admin'
+		);
+	}//end testNotifyTaskAssignedSkipsTheAuthorThemselves()
 }//end class

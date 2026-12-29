@@ -18,6 +18,8 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,15 +27,15 @@ use Psr\Log\LoggerInterface;
 /**
  * The portal endpoints that sign or refuse a contract: the client comes only from the assertion.
  *
- * @covers \OCA\Pipelinq\Controller\PortalContractController
- * @uses   \OCA\Pipelinq\Service\Portal\PortalContractSignature
- * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
- * @uses   \OCA\Pipelinq\Service\Portal\PortalContractAnswer
- * @uses   \OCA\Pipelinq\Controller\Support\TrimmedRequestText
- * @uses   \OCA\Pipelinq\Controller\Support\RejectedTokenCount
  *
  * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PortalContractController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractSignature::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
 class PortalContractControllerTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */

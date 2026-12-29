@@ -22,15 +22,16 @@ use OCP\AppFramework\Http\Response;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The /metrics endpoint renders the AppHost observability output, or degrades
  * to a readable 503 when the engine is absent.
- *
- * @covers \OCA\Pipelinq\Controller\MetricsController
- * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Controller\MetricsController::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class MetricsControllerTest extends TestCase {
 
 	/**

@@ -33,12 +33,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for CostEstimationService::estimate.
- *
- * @covers \OCA\Pipelinq\Service\CostEstimationService
  */
+#[CoversClass(\OCA\Pipelinq\Service\CostEstimationService::class)]
 class CostEstimationServiceTest extends TestCase {
 
 	/**

@@ -41,14 +41,15 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Whether the new request dialog may offer the BRP lookup: the same privilege
  * and group checks the lookup itself runs, and never a BRP call or audit.
- *
- * @covers \OCA\Pipelinq\Controller\BrpController
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BrpController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class BrpAccessTest extends TestCase {
 
 	/**

@@ -207,6 +207,7 @@ the newsletter and the registrations that were new in pipelinq, each counted fro
 show the registrations in a tab, and the sign-up form, the location and the history beside the tabs.
 
 #### Scenario: An event with a waiting list
+@e2e exclude covered by tests/vitest/campaignEvents.spec.js ("counts the confirmed registrations against the places and the waiting ones apart" and "reads the places of the event under the registered count", vitest over the event page config): the Registered tile counts this event's confirmed registrations under "of @object.capacity places" and the Waiting list tile counts its waitlisted ones, each counted from the registrations and never kept on the event; counting the wrong status fails it. The library's count rendering stays a browser concern.
 
 - **GIVEN** an event with 80 places, 64 confirmed and 9 waiting registrations
 - **WHEN** the marketer opens it
@@ -218,6 +219,7 @@ The campaign page's "In this campaign" card SHALL list the campaign's newsletter
 counted for that campaign and named in its line, and the page's article.
 
 #### Scenario: Two newsletters
+@e2e exclude covered by tests/vitest/campaignContentsCounts.spec.js ("is a menu of counted lines, each scoped to the campaign", "links with router paths" and "reads as the board in Dutch", vitest over the campaign page config and the Dutch catalogue): the "In this campaign" card counts the blasts of this campaign, its line reads "{count} nieuwsbrieven" in Dutch, which gives "2 nieuwsbrieven" for two, and links to the newsletters list; counting another schema or changing the Dutch plural fails it. The library's count rendering stays a browser concern.
 
 - **GIVEN** a campaign with two newsletters
 - **WHEN** a user opens the campaign in Dutch
