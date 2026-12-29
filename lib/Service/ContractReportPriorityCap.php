@@ -31,7 +31,6 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\SerialisedCast;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -64,13 +63,11 @@ class ContractReportPriorityCap {
 	 * @param IAppConfig                       $appConfig        The app configuration.
 	 * @param ContainerInterface               $container        The container, for OpenRegister.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
-	 * @param LoggerInterface                  $logger           The logger.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly RegisterResolverServiceInterface $registerResolver,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -128,13 +125,13 @@ class ContractReportPriorityCap {
 	}//end ceilingOf()
 
 	/**
-	 * The client's running contracts.
+	 * Every contract of the client as OpenRegister returns it.
 	 *
 	 * @param string $clientId The client's id.
 	 *
-	 * @return array<int, array<string, mixed>> The contracts, empty when OpenRegister cannot be read.
+	 * @return array<int, mixed> The rows, empty when OpenRegister cannot be read.
 	 */
-	private function runningContracts(string $clientId): array {
+	private function contractsOf(string $clientId): array {
 		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contract_schema', 'salesContract');
 		if ($register === '' || $schema === '') {
@@ -142,18 +139,22 @@ class ContractReportPriorityCap {
 		}
 
 		try {
-			$found = $this->container->get(self::OBJECT_SERVICE)->findAll(
-				config: [
-					'filters' => ['register' => $register, 'schema' => $schema, 'clientRef' => $clientId],
-					'limit'   => 50,
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->info('ContractReportPriorityCap: contracts not read', ['exception' => $e->getMessage()]);
+			$filters = ['register' => $register, 'schema' => $schema, 'clientRef' => $clientId];
+			return (array)$this->container->get(self::OBJECT_SERVICE)->findAll(config: ['filters' => $filters, 'limit' => 50]);
+		} catch (Throwable) {
 			return [];
 		}
+	}//end contractsOf()
 
-		$rows = array_map(fn (mixed $row): array => $this->asArray(object: $row), (array)$found);
+	/**
+	 * The client's running contracts.
+	 *
+	 * @param string $clientId The client's id.
+	 *
+	 * @return array<int, array<string, mixed>> The contracts, empty when OpenRegister cannot be read.
+	 */
+	private function runningContracts(string $clientId): array {
+		$rows = array_map(fn (mixed $row): array => $this->asArray(object: $row), $this->contractsOf(clientId: $clientId));
 
 		return array_values(array_filter($rows, static fn (array $row): bool => in_array(($row['status'] ?? ''), self::RUNNING, true) === true));
 	}//end runningContracts()

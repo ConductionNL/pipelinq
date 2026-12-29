@@ -27,7 +27,6 @@ use OCA\Pipelinq\Service\ContractReportPriorityCap;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -79,7 +78,7 @@ class ContractReportPriorityCapTest extends TestCase {
 		$resolver = $this->createMock(RegisterResolverServiceInterface::class);
 		$resolver->method('resolve')->willReturn($register);
 
-		return new ContractReportPriorityCap($config, $container, $resolver, $this->createMock(LoggerInterface::class));
+		return new ContractReportPriorityCap($config, $container, $resolver);
 	}//end cap()
 
 	/**
