@@ -134,6 +134,7 @@ that was already sent again.
 When an agent answers a party, the saved reply picker SHALL list the replies in that party's correspondence language before the others. The language comes from the contact first and the client second. A party without a language gets the list in its usual order.
 
 #### Scenario: A client who asked for English
+@e2e exclude covered by replyStepBranches.spec.js::CustomerReplySection.language: a client who asked for English and savedRepliesLanguage.spec.js::a client who asked for English (vitest): on a ticket without a contact the reply section reads the client's correspondence language en, and with en the email replies list Opening hours (EN) before Opening hours and picking it gives the English text.
 - GIVEN client Acme with correspondence language `en`
 - AND saved replies "Opening hours" in Dutch and "Opening hours (EN)" in English, both for email
 - WHEN an agent opens Reply to the customer on an Acme ticket

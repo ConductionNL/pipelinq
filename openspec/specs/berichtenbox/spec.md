@@ -251,6 +251,8 @@ The system SHALL keep an append-only delivery audit log retained for the Archief
    - `retentionUntil`: calculated from the zaak's archiefwet selectielijst retention class (typically 5, 10, or 20 years from zaak closure)
 3. At the end of retention, the row is eligible for export/archival; application code MUST NOT delete audit logs before `retentionUntil`
 
+@e2e exclude covered by DeliveryAuditLoggerTest::testEveryStateChangeAppendsARowWithTheAuditFields and DeliveryAuditLoggerTest::testRetentionUsesSelectielijstConfig (phpunit): each of queued, sent, read, failed, fallback, opted-out, reply-received and processing-error saves a new row without an id, with messageId, event, a UTC eventAt, actor system, its payloadHash and a retentionUntil in the future; for case type paspoort with a 20-year selectielijst period the retention ends 20 years after the event.
+
 ### Requirement: Logius Berichtenbox-Koppelvlak BBK 1.7 Conformance (REQ-BBK-010)
 
 **GIVEN** the bridge constructs an outbound message for delivery to MijnOverheid
