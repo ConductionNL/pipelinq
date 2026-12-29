@@ -24,7 +24,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ManageLinkSigner;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +46,7 @@ class ManageLinkSignerTest extends TestCase {
 	private string $storedKey = '';
 
 	/**
-	 * A signer over a fake config, clock and random source.
+	 * A signer over a fake config and clock.
 	 *
 	 * @return ManageLinkSigner
 	 */
@@ -60,10 +59,8 @@ class ManageLinkSignerTest extends TestCase {
 		});
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => $this->now);
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
-		$random->method('generate')->willReturn(str_repeat('K', 64));
 
-		return new ManageLinkSigner(appConfig: $appConfig, time: $time, secureRandom: $random);
+		return new ManageLinkSigner(appConfig: $appConfig, time: $time);
 	}
 
 	/**
@@ -81,7 +78,11 @@ class ManageLinkSignerTest extends TestCase {
 		$this->assertSame(expected: 'b-1', actual: $payload['bookingId']);
 		$this->assertSame(expected: 'cancel', actual: $payload['action']);
 		$this->assertSame(expected: 'c-9', actual: $payload['customerId']);
-		$this->assertSame(expected: str_repeat('K', 64), actual: $this->storedKey);
+		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{64}$/', string: $this->storedKey);
+
+		$minted = $this->storedKey;
+		$signer->signLink(bookingId: 'b-2', action: 'reschedule');
+		$this->assertSame(expected: $minted, actual: $this->storedKey);
 	}
 
 	/**

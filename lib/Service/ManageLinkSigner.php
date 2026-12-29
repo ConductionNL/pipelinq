@@ -26,7 +26,6 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\Base64UrlDecode;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use OCP\Security\ISecureRandom;
 
 /**
  * Issues and verifies the signed deep-links a customer uses to manage a booking.
@@ -57,14 +56,12 @@ class ManageLinkSigner {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig    $appConfig    The app config holding the signing key.
-	 * @param ITimeFactory  $time         The time factory (signed-link expiry).
-	 * @param ISecureRandom $secureRandom The CSPRNG (signing-key minting).
+	 * @param IAppConfig   $appConfig The app config holding the signing key.
+	 * @param ITimeFactory $time      The time factory (signed-link expiry).
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ITimeFactory $time,
-		private ISecureRandom $secureRandom,
 	) {
 	}//end __construct()
 
@@ -156,7 +153,7 @@ class ManageLinkSigner {
 	private function signingKey(): string {
 		$key = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SIGNING_KEY_CONFIG, '');
 		if ($key === '') {
-			$key = $this->secureRandom->generate(64, ISecureRandom::CHAR_ALPHANUMERIC);
+			$key = bin2hex(random_bytes(32));
 			$this->appConfig->setValueString(AppIdentity::APP_ID, self::SIGNING_KEY_CONFIG, $key, false, true);
 		}
 
