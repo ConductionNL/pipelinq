@@ -398,31 +398,37 @@ The inbound-Contactmoment notification rules on the `contactmoment` schema SHALL
 
 #### Scenario: Notification title and body are distinct
 
+@e2e exclude not built: incomingCall declares a subject and no message, so the notification has no separate body
 - **WHEN** an inbound `telefoon` `contactmoment` is created and the `incomingCall` rule dispatches a notification
 - **THEN** the notification title is rendered from `subject` ("Incoming call from {{client}}") and the notification body is rendered from `message` ("{{client}} is a contact in Pipelinq. Open it in Nextcloud?"), so the two lines are not identical
 
 #### Scenario: Incoming email notification has its own body wording
 
+@e2e exclude not built: incomingEmail declares a subject and no message, so the notification has no separate body
 - **WHEN** an inbound `email` `contactmoment` is created
 - **THEN** the `incomingEmail` notification title is "Incoming email from {{client}}" and its body is the email-specific `message` ("{{client}} is a contact in Pipelinq. Open the email in Nextcloud?")
 
 #### Scenario: Incoming chat notifies the agent with an Open-client button
 
+@e2e exclude not built: there is no incomingChat rule; a created chat is announced by the chatWaiting rule ('A chat is waiting: {{title}}') whose Open action opens the conversation, not the client. WebChatSchemaTest::testAChatTicketNotifiesTheTeamAtOnce (phpunit) asserts the trigger on channel chat, the nc-notification and web-push channels and that its recipients equal newTicket's
 - **WHEN** a `contactmoment` object is created with `channel == "chat"` and a populated `client` relation and `agent` field
 - **THEN** the engine dispatches the `incomingChat` notification to the `agent` user and the `sales` group on the `nc-notification` and `web-push` channels, with `originApp: "pipelinq"`, the title "Incoming chat from {{client}}", the body "{{client}} is a contact in Pipelinq. Open the conversation in Nextcloud?", and a single primary "Open client" / "Klant openen" action whose `object-detail` target resolves to the related Client object server-side
 
 #### Scenario: Body falls back to the title when no message is declared
 
+@e2e exclude not built: the fallback is a behaviour of OpenRegister's notification engine, no Pipelinq code or rule takes part, so it belongs to OpenRegister's tests
 - **WHEN** a rule (e.g. another schema's rule) without a `message` field dispatches a notification under the `openregister-notification-body` engine
 - **THEN** the body falls back to the `subject`, so rules that have not adopted `message` keep working unchanged
 
 #### Scenario: Unrouted inbound chat still reaches the sales team
 
+@e2e exclude covered in part by WebChatSchemaTest::testAChatTicketNotifiesTheTeamAtOnce (phpunit): the chatWaiting rule carries the same recipients as newTicket. That the sales group is among them is not asserted, and resolving an empty assignee is the engine's
 - **WHEN** an inbound `chat` `contactmoment` is created with no `agent` set (e.g. by a chat-widget integration before routing)
 - **THEN** the `field: agent` recipient resolves to nobody but the `groups: sales` fallback recipient still receives the `incomingChat` notification, so the inbound chat is not silently dropped
 
 #### Scenario: i18n present on every title, body, and action label
 
+@e2e exclude covered in part by OpenClientOnContactMomentTest::testEveryInboundRuleHonoursTheActionCap (phpunit): incomingCall, incomingEmail and chatWaiting each carry an nl and en subject and at most two actions with nl and en labels. No rule declares a message, so no body is checked
 - **WHEN** the `contactmoment` notification block is saved
 - **THEN** each of `incomingCall`, `incomingEmail`, and `incomingChat` declares an nl/en `subject`, an nl/en `message`, and at most 2 `actions` whose labels carry nl/en text
 
@@ -721,6 +727,7 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 
 #### Scenario: Unrouted inbound interaction still reaches the sales team
 
+@e2e exclude covered in part by OpenClientOnContactMomentTest::testTheRuleNotifiesTheHandlerAndTheSalesGroup (phpunit): both inbound rules list the assignee field and the sales group as recipients, so a ticket without an assignee still has the group. Resolving an empty field is the engine's
 - **WHEN** an inbound `telefoon`/`email` `contactmoment` is created with no `agent` set (e.g. created by a CTI or email-to-lead integration before routing)
 - **THEN** the `field: agent` recipient resolves to nobody but the `groups: sales` fallback recipient still receives the notification, so the inbound interaction is not silently dropped
 
@@ -732,6 +739,7 @@ When an inbound Contactmoment is created on the `telefoon` or `email` channel, t
 
 #### Scenario: Notification delivered while no Nextcloud tab is open
 
+@e2e exclude covered in part by OpenClientOnContactMomentTest::testTheRuleFiresOnACreatedTicketOfItsChannel (phpunit): both rules declare the web-push channel. The delivery itself needs a push subscription and a browser, and is OpenRegister's
 - **WHEN** the handling `agent` has an active web-push subscription but no open Nextcloud tab at the moment an inbound `telefoon`/`email` Contactmoment is created
 - **THEN** the `web-push` channel delivers the encrypted background notification and a click on the "Open client" action opens the resolved Client deeplink
 
