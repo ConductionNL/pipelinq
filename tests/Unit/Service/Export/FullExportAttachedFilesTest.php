@@ -45,6 +45,7 @@ use ZipArchive;
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\Export\FullExportAttachedFiles
  */
 class FullExportAttachedFilesTest extends TestCase {
 

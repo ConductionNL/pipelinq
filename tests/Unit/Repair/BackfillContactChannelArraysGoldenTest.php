@@ -49,6 +49,9 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/contact-channel-details/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
+ * @uses \OCA\Pipelinq\Repair\Support\ChannelPatchSaver
  */
 class BackfillContactChannelArraysGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BackfillContactChannelArraysGolden.json';

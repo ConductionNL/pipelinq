@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * fields and accounts the visitor may not see read as nothing.
  *
  * @covers \OCA\Pipelinq\Controller\StaffProfileController
+ * @uses \OCA\Pipelinq\Service\StaffProfileFields
  */
 class StaffProfileControllerTest extends TestCase {
 	/**

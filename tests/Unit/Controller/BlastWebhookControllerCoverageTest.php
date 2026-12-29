@@ -31,6 +31,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Pipelinq\Controller\BlastWebhookController
+ * @uses \OCA\Pipelinq\Service\Marketing\PostmarkEventShape
  */
 class BlastWebhookControllerCoverageTest extends TestCase {
 	private const SECRET = 'shh';

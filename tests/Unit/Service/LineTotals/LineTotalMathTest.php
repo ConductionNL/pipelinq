@@ -97,4 +97,35 @@ class LineTotalMathTest extends TestCase {
 		$patch = (new LineTotalMath())->leadPatch(lines: [['total' => 3200]], lead: ['value' => 6000, 'calculatedValue' => 3000]);
 		$this->assertSame(['calculatedValue' => 3200.0], $patch);
 	}
+
+	/**
+	 * Five at 100 with a 10 percent discount total 450.
+	 *
+	 * @spec openspec/specs/lead-product-link/spec.md#scenario-apply-percentage-based-discount-to-line-item
+	 *
+	 * @return void
+	 */
+	public function testAPercentDiscountOnALeadLineTakesOffTenPercentOfFiveHundred(): void {
+		$this->assertSame(450.0, (new LineTotalMath())->quoteLineTotal(line: ['quantity' => 5, 'unitPrice' => 100, 'discount' => 10]));
+	}
+
+	/**
+	 * Changing the quantity from 2 to 5 at 500 moves the line total from 1,000 to 2,500 and the lead value with it.
+	 *
+	 * @spec openspec/specs/lead-product-link/spec.md#scenario-edit-line-item-quantity
+	 *
+	 * @return void
+	 */
+	public function testChangingTheQuantityRecalculatesTheLineAndTheLeadValue(): void {
+		$math   = new LineTotalMath();
+		$before = $math->quoteLineTotal(line: ['quantity' => 2, 'unitPrice' => 500]);
+		$after  = $math->quoteLineTotal(line: ['quantity' => 5, 'unitPrice' => 500]);
+
+		$this->assertSame(1000.0, $before);
+		$this->assertSame(2500.0, $after);
+		$this->assertSame(
+			['calculatedValue' => 2500.0, 'value' => 2500.0],
+			$math->leadPatch(lines: [['total' => $after]], lead: ['value' => 1000.0, 'calculatedValue' => 1000.0])
+		);
+	}
 }

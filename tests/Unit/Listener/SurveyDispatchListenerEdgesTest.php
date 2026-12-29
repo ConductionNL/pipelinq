@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\Listener\SurveyDispatchListener;
+use OCA\Pipelinq\Listener\Support\SurveyTicketReader;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\IAppConfig;
@@ -44,6 +45,10 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Listener\SurveyDispatchListener
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
+ * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
+ * @uses \OCA\Pipelinq\Listener\Support\SurveyTicketReader
  */
 class SurveyDispatchListenerEdgesTest extends TestCase {
 	/**
@@ -114,8 +119,7 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 		return new SurveyDispatchListener(
 			dispatchService: $this->dispatch,
 			schemaMapService: $this->schemaMap,
-			objectService: $this->objects,
-			appConfig: $config,
+			tickets: new SurveyTicketReader(objectService: $this->objects, appConfig: $config, logger: $this->logger),
 			deferral: $this->deferral,
 			logger: $this->logger,
 		);

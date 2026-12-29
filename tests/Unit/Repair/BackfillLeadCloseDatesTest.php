@@ -94,6 +94,8 @@ class FakeCloseDatesObjectService {
  * @uses   \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
  * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class BackfillLeadCloseDatesTest extends TestCase {
 

@@ -11,14 +11,4 @@
       <code><![CDATA[$value + 0]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/PosTransactionService.php">
-    <TaintedCallable>
-      <code><![CDATA[$e]]></code>
-    </TaintedCallable>
-  </file>
-  <file src="lib/Service/SocialAccountService.php">
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
-  </file>
 </files>

@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Pipelinq\Listener\TaskAssignedListener
  * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class TaskAssignedListenerTest extends TestCase {
 

@@ -135,6 +135,23 @@ class StageLimitGuardTest extends TestCase {
 	}//end testRefusesTheNinthItem()
 
 	/**
+	 * A stage already above its limit (the limit was lowered) still refuses
+	 * one more, and says how far over it is.
+	 *
+	 * @return void
+	 */
+	public function testAStageAboveItsLimitStaysFull(): void {
+		$event = new ObjectUpdatingEvent(
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Proposal']),
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'New'])
+		);
+		$this->guard(11)->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame('Stage Proposal is full (11 of 8)', $event->getErrors()['message']);
+	}//end testAStageAboveItsLimitStaysFull()
+
+	/**
 	 * A create straight into a full stage is refused as well.
 	 *
 	 * @return void

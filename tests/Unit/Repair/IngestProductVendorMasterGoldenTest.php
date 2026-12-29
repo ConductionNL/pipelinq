@@ -46,6 +46,8 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Pipelinq\Repair\Support\VendorMasterLookup
  *
  * @spec openspec/specs/product-vendor-master/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class IngestProductVendorMasterGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/IngestProductVendorMasterGolden.json';

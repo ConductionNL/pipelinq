@@ -38,6 +38,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * failed send, and an event without a readable start time.
  *
  * @covers \OCA\Pipelinq\Service\Event\EventReminderService
+ * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
 class EventReminderEdgesTest extends TestCase
 {

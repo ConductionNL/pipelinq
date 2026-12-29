@@ -59,6 +59,7 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 - AND the badge text MUST be "Stale"
 
 #### Scenario: Stale badge in list view
+@e2e exclude covered by tests/vitest/pipelineBoardRendered.spec.js 'draws the list view with one row per item, its stage, value and age' (vitest): the list row of a lead that is 20 days old reads "Lead c Stale" and carries the age badge 20d
 - GIVEN a lead is stale (14+ days since modification)
 - WHEN the list view is displayed
 - THEN the lead row MUST show a "Stale" badge inline with the title
@@ -73,6 +74,7 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 - THEN no stale badge MUST be shown (stale detection is lead-only, enforced by `isStale()` in `pipelineUtils.js`)
 
 #### Scenario: Stale threshold configurability
+@e2e exclude covered in part by tests/vitest/pipelineAging.spec.js 'reads a positive configured value' and 'falls back to 14 for missing, zero, negative or unparseable values' (vitest): the threshold is read from the configuration, 14 by default. The threshold is one app setting, not one per pipeline as this scenario says. Not asserted: that a changed setting takes effect at once on the board
 - GIVEN the admin settings for Pipelinq
 - THEN the stale threshold (default: 14 days) SHOULD be configurable per pipeline
 - AND changing the threshold MUST immediately affect which leads appear as stale
@@ -93,6 +95,7 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
   - Modified N days ago: "Nd"
 
 #### Scenario: Aging in list view
+@e2e exclude covered in part by tests/vitest/pipelineBoardRendered.spec.js 'draws the list view with one row per item, its stage, value and age' and 'sorts the list when a column header is clicked and marks the sorted column' (vitest): each list row has an age badge in days and the column headers sort the list. Not asserted: sorting by the age column itself
 - GIVEN the pipeline is in list view mode
 - THEN an "Age" column MUST be present showing days since modification
 - AND the column MUST be sortable
@@ -123,6 +126,7 @@ Overdue items MUST be visually prominent across all views.
 - AND the date MUST be shown in red (via `card-date--overdue` class)
 
 #### Scenario: Overdue highlighting in list view
+@e2e exclude covered in part by tests/vitest/pipelineBoardLogic.spec.js 'flags an overdue item and formats dates' (vitest): a lead past its expected close date is overdue, one without a date is not. Not asserted: the `list-row--overdue` row tint and the `overdue-date` cell colour
 - GIVEN an item is overdue in list view
 - THEN the row MUST have a subtle red background tint (via `list-row--overdue` class)
 - AND the due date cell MUST be shown in red text (via `overdue-date` class)
@@ -153,6 +157,7 @@ Overdue items MUST be visually prominent across all views.
 The system MUST provide stage-by-stage conversion rate metrics to identify pipeline bottlenecks.
 
 #### Scenario: Stage conversion funnel
+@e2e exclude no test asserts this yet: the funnel chart tested in tests/vitest/rapportageFunnelAndAging.spec.js 'charts the total and weighted value per stage, rounded, with a missing value as zero' (vitest) draws the value per stage; no test or code computes a conversion rate from stage to stage, the leads that entered each stage, the drop-off count or a date-range filter on the funnel
 - GIVEN a pipeline with stages: Prospect -> Qualified -> Proposal -> Won
 - WHEN the user views the pipeline analytics
 - THEN a conversion funnel MUST display:
@@ -162,12 +167,14 @@ The system MUST provide stage-by-stage conversion rate metrics to identify pipel
 - AND the funnel MUST be filterable by date range (this month, this quarter, this year, custom)
 
 #### Scenario: Stage average duration
+@e2e exclude no test asserts this yet: tests/vitest/rapportageFunnelAndAging.spec.js 'charts the count per bucket, labelled with the bucket and its euro total when there is one' (vitest) charts open leads by age bucket; no test asserts an average number of days per stage or a highlight above 7 days
 - GIVEN leads moving through pipeline stages
 - WHEN the analytics view calculates stage metrics
 - THEN each stage MUST show the average number of days leads spend in that stage
 - AND stages where the average exceeds the aging warning threshold (7 days) MUST be highlighted
 
 #### Scenario: Win/loss analysis
+@e2e exclude covered in part by tests/vitest/indicatorsWinLossAndForecastOverride.spec.js 'sums won and lost deals into the figures' and tests/vitest/leadAnalyticsSection.spec.js 'refetches with the range the win/loss widget picks' (vitest): the widget shows the won and lost counts, the win rate, the average won value and the average days to close, for all time, 30 days, 90 days or 12 months. Not asserted: the total lost value, or a comparison of this month with last month
 - GIVEN a pipeline with Won and Lost closed stages
 - WHEN the analytics view is loaded
 - THEN the system MUST display:
@@ -178,6 +185,7 @@ The system MUST provide stage-by-stage conversion rate metrics to identify pipel
 - AND the metrics MUST be comparable across time periods (this month vs last month)
 
 #### Scenario: Bottleneck detection
+@e2e exclude no test asserts this yet: no test or code flags a stage with a conversion rate below 30% or shows the "Only X% of leads progress past this stage" tooltip
 - GIVEN stage conversion rates are calculated
 - WHEN a stage has a conversion rate below 30%
 - THEN the system SHOULD flag this stage as a potential bottleneck
@@ -197,6 +205,7 @@ The system MUST provide stage-by-stage conversion rate metrics to identify pipel
 The system MUST provide weighted revenue forecasting based on pipeline stage probabilities.
 
 #### Scenario: Weighted pipeline value
+@e2e exclude covered in part by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): the weighted forecast sums value times win chance over the open leads, with the win chance capped at 100 and a lead without a score counting 0 (the stage probability is only the fallback when the caller passes it). The weighting differs from this scenario: the win chance is the qualification score, not the stage probability (decision of 2026-10-06). Not asserted: that the widget shows the unweighted total beside the weighted one
 - GIVEN a pipeline where stages have probability values:
   - Prospect: 10%, Qualified: 25%, Proposal: 50%, Negotiation: 75%, Won: 100%
 - WHEN the forecast widget is displayed
@@ -205,6 +214,7 @@ The system MUST provide weighted revenue forecasting based on pipeline stage pro
 - AND the forecast MUST show both the unweighted total and the weighted (expected) total
 
 #### Scenario: Monthly revenue projection
+@e2e exclude no test asserts this yet: no test or class builds a per-month projection from `expectedCloseDate` with the number of closes, total value and weighted value, or shows closed-won revenue for past months
 - GIVEN leads with `expectedCloseDate` values distributed across future months
 - WHEN the forecast view is loaded
 - THEN the system MUST display projected revenue per month
@@ -212,12 +222,14 @@ The system MUST provide weighted revenue forecasting based on pipeline stage pro
 - AND past months MUST show actual closed-won revenue for comparison
 
 #### Scenario: Forecast accuracy tracking
+@e2e exclude covered in part by tests/vitest/forecastAccuracy.spec.js "sets each seller's closed-won against the first week's commit" and 'fills the accuracy table from the quarter before, by seller name' (vitest): accuracy is per seller for the quarter before, closed-won against the commit of the first snapshot, and 'leaves out a seller with only one snapshot or no first-week commit' covers the seller left out. Not asserted: a trend of accuracy over several periods
 - GIVEN previous months' forecasts and actual results
 - WHEN the analytics view is loaded
 - THEN the system SHOULD display forecast accuracy: (actual won / forecasted) * 100%
 - AND trends in accuracy SHOULD be visible over time
 
 #### Scenario: Pipeline stage probability configuration
+@e2e exclude covered in part by tests/vitest/pipelineFormDialogFields.spec.js 'saves the name, probability, limit and colour of a stage' (vitest): each stage takes an optional probability, an empty one is saved as none, and a value outside 0 to 100 gets the helper text 'Probability must be between 0 and 100'. Not asserted: the 50% default for a stage without a probability, which the forecast code does not apply either (a lead with no score and no stage probability counts 0)
 - GIVEN the pipeline settings sidebar
 - WHEN the admin configures a pipeline's stages
 - THEN each stage MUST have an optional probability field (0-100%)
@@ -236,24 +248,28 @@ The system MUST provide dashboard widgets for pipeline performance metrics.
 - AND clicking it MUST navigate to the Pipeline view
 
 #### Scenario: Won deals trend widget
+@e2e exclude covered in part by CommercialAnalyticsServiceTest::testCommercialOverviewComputesFigures (phpunit: `wonValue`, and a `previousPeriod` block in the overview) and tests/vitest/commercialTilesComparison.spec.js 'declare a good direction and the no-earlier-period text' (vitest): the Sales overview has a "Won value" tile with the count of won deals as its caption and a comparison against the period before. The tile follows the period the user picks and is not named "Won This Month". Not asserted: the up or down indicator on the page
 - GIVEN the dashboard
 - THEN a "Won This Month" widget SHOULD be available
 - AND it MUST show the count and total value of leads moved to Won stage this month
 - AND it SHOULD include a trend indicator (up/down vs previous month)
 
 #### Scenario: Forecast widget
+@e2e exclude covered in part by tests/vitest/salesOverviewBoardFigures.spec.js 'gives every KPI tile a meta line built from the overview' (vitest): the Sales overview has a "Weighted forecast" tile whose caption shows the open pipeline value and how many leads are scored. The tile follows the period the user picks, not the current quarter, and opens the lead list, not an analytics view. Not asserted: the click through
 - GIVEN weighted pipeline forecasting is configured
 - THEN a "Revenue Forecast" widget SHOULD be available on the dashboard
 - AND it MUST show the weighted expected revenue for the current quarter
 - AND clicking it MUST navigate to the pipeline analytics view
 
 #### Scenario: Sales velocity widget
+@e2e exclude no test asserts this yet: no manifest widget or service computes sales velocity (deals times average value times win rate over the cycle length) in EUR per day
 - GIVEN sufficient historical data (at least 10 won deals)
 - THEN a "Sales Velocity" widget SHOULD be available
 - AND it MUST calculate: (number of deals * average deal value * win rate) / average sales cycle length
 - AND the metric MUST be expressed as EUR/day
 
 #### Scenario: Top performers widget
+@e2e exclude no test asserts this yet: no dashboard widget ranks the top 5 users by won value
 - GIVEN leads are assigned to multiple users
 - THEN a "Top Performers" widget SHOULD be available showing:
   - User name
@@ -268,6 +284,7 @@ The system MUST provide dashboard widgets for pipeline performance metrics.
 The pipeline view MUST provide access to a chronological activity feed showing all pipeline-related actions.
 
 #### Scenario: Recent pipeline activity
+@e2e exclude no test asserts this yet: no test covers a chronological pipeline activity list with timestamp, user and action description
 - GIVEN the pipeline board view
 - WHEN the user opens the pipeline sidebar or activity tab
 - THEN a chronological list of recent pipeline activities MUST be displayed:
@@ -278,12 +295,14 @@ The pipeline view MUST provide access to a chronological activity feed showing a
 - AND each activity MUST show: timestamp, user, action description
 
 #### Scenario: Stage change history for a lead
+@e2e exclude no test asserts this yet: no test covers the list of stage transitions of a lead or a backward move marked as such
 - GIVEN a lead has moved through stages: Prospect -> Qualified -> Proposal -> Qualified (moved back)
 - WHEN the user views the lead's activity in the sidebar
 - THEN all stage transitions MUST be visible in chronological order
 - AND moving backwards MUST be clearly indicated
 
 #### Scenario: Activity filtering by entity type
+@e2e exclude no test asserts this yet: no test covers filtering a pipeline activity feed by lead or request
 - GIVEN the pipeline shows both leads and requests
 - WHEN the user views the activity feed
 - THEN the user MUST be able to filter activities by entity type (lead, request, all)
@@ -295,6 +314,7 @@ The pipeline view MUST provide access to a chronological activity feed showing a
 The system MUST support exporting pipeline data for external reporting.
 
 #### Scenario: Export pipeline data to CSV
+@e2e exclude covered in part by tests/vitest/pipelineBoardLogic.spec.js 'downloads the shown items as CSV' (vitest): the board downloads `pipeline.csv` with the items it shows, with title, stage, value, probability, assignee and expected close date. The file has no priority or age column, which this scenario lists. Not asserted: the UTF-8 byte order mark written by csvExport.js, which is in the code
 - GIVEN the pipeline list view with sorted/filtered data
 - WHEN the user clicks "Exporteren"
 - THEN a CSV file MUST be generated containing all visible columns
@@ -302,6 +322,7 @@ The system MUST support exporting pipeline data for external reporting.
 - AND the file MUST use UTF-8 encoding with BOM for Excel compatibility
 
 #### Scenario: Export analytics report
+@e2e exclude no test asserts this yet: no test covers a PDF or CSV analytics report with the funnel, win/loss, forecast summary and date range
 - GIVEN the pipeline analytics view with conversion metrics
 - WHEN the user clicks "Rapport exporteren"
 - THEN a PDF or CSV report MUST be generated containing:
@@ -311,6 +332,7 @@ The system MUST support exporting pipeline data for external reporting.
   - Date range of the report
 
 #### Scenario: Scheduled report delivery
+@e2e exclude no test asserts this yet: no test covers a weekly pipeline report that is generated on a schedule and stored in Files or sent as an Activity digest
 - GIVEN the admin settings
 - WHEN the admin configures a weekly pipeline report
 - THEN the system SHOULD generate the report automatically
@@ -323,6 +345,7 @@ The system MUST support exporting pipeline data for external reporting.
 The system MUST support comparing performance across multiple pipelines.
 
 #### Scenario: Multi-pipeline overview
+@e2e exclude no test asserts this yet: no test covers a summary table with leads, value, weighted forecast, win rate, average deal size and cycle time per pipeline
 - GIVEN the organization has 3 pipelines: "Gemeenten", "Provincies", "Waterschappen"
 - WHEN the user views the analytics overview
 - THEN a summary table MUST show per pipeline:
@@ -331,6 +354,7 @@ The system MUST support comparing performance across multiple pipelines.
   - Average cycle time
 
 #### Scenario: Pipeline switching in analytics
+@e2e exclude covered in part by tests/vitest/rapportageFunnelAndAging.spec.js "reports the picked pipeline's value, and null once the pick is cleared" (vitest): the pipeline picker of the funnel chart reports the pick. Not asserted: that every analytics metric follows the pick, or that the picker matches the one on the board
 - GIVEN the analytics view
 - WHEN the user selects a different pipeline from the dropdown
 - THEN all analytics metrics MUST update to reflect the selected pipeline

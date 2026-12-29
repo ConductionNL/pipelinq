@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
  * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ConfiguredSchemaObjectReadTest extends TestCase {
 
@@ -160,6 +162,7 @@ class ConfiguredSchemaObjectReadTest extends TestCase {
  */
 final class ConfiguredSchemaObjectHost {
 	use ConfiguredSchemaObjectRead;
+	use \OCA\Pipelinq\Util\ResolvesRegister;
 	use ConfiguredSchemaObjectWrite;
 
 	private const OBJECT_SCHEMA_KEY = 'thing_schema';

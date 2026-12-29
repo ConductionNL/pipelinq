@@ -49,7 +49,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\Pipelinq\Util\EntityPayload
  * @uses \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Service\KassakoppelingAuditFilter
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class KassakoppelingAuditServiceCoverageTest extends TestCase {
 
