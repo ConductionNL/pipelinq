@@ -51,7 +51,6 @@ use Throwable;
  */
 class OptOutService implements OptOutServiceInterface {
 	use ResolvesRegister;
-	use SerialisedToArray;
 	use InjectedObjectService;
 	use BsnHashRows;
 	use SerialisedToArray;
