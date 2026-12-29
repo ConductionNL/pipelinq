@@ -37,6 +37,7 @@ use OCA\Pipelinq\Service\Messaging\ConsentChange;
 use OCA\Pipelinq\Service\Messaging\MessageContent;
 use OCA\Pipelinq\Service\Messaging\MessageRoute;
 use OCA\Pipelinq\Util\ReadsTypedRequestParameters;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -382,7 +383,7 @@ class MessagingController extends Controller {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-002-zero-cost-provider-connectivity-test
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function testProvider(string $id = ''): JSONResponse {
 		$provider = $this->providerRepo->findById(id: $id);
 		if ($provider === null) {
