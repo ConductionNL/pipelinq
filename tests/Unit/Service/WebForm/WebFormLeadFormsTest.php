@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class WebFormLeadFormsTest extends TestCase {
 
@@ -190,9 +191,7 @@ class WebFormLeadFormsTest extends TestCase {
 		];
 	}//end customisations()
 
-	/**
-	 * @dataProvider customisations
-	 */
+	#[DataProvider('customisations')]
 	public function testACustomisedFormIsLeftAlone(callable $customise): void {
 		$saves = [];
 		$result = $this->defaults(form: $customise($this->oldTicketForm()), saves: $saves)->run();

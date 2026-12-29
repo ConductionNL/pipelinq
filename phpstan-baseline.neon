@@ -19,6 +19,11 @@
 # ContainerObjectService trait; the diff-scoped CI run analyses the job without the
 # trait, so it reports the property as unread. Not lint debt: drop it once phpstan
 # runs with lib/Util in scope.
+#
+# The Export services and BlastService read their constants and `$connectorRegister`
+# through the ExportSourceCredentials and ConfiguredBlastDeliverySchemaSlug traits; a
+# diff-scoped run that touches them analyses the class without the trait and reports
+# them as unused (same cause as above; 2026-12-27).
 
 parameters:
 	ignoreErrors:

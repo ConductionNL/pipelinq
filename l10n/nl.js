@@ -14378,6 +14378,11 @@ OC.L10N.register(
         "Lead assigned: {title}": "Lead toegewezen: {title}",
         "Request created: %s": "Verzoek aangemaakt: %s",
         "Request created: {title}": "Verzoek aangemaakt: {title}",
+        "Ticket created: %s": "Ticket aangemaakt: %s",
+        "Ticket created: {title}": "Ticket aangemaakt: {title}",
+        "Ticket assigned: %s": "Ticket toegewezen: %s",
+        "Ticket assigned: {title}": "Ticket toegewezen: {title}",
+        "Ticket %1$s: %2$s": "Ticket %1$s: %2$s",
         "Deal lost: %s": "Deal verloren: %s",
         "Deal lost: {title}": "Deal verloren: {title}",
         "Deal won: %1$s (EUR %2$s)": "Deal gewonnen: %1$s (EUR %2$s)",
@@ -15499,7 +15504,8 @@ OC.L10N.register(
         "The citizen hears their callback is scheduled": "De burger hoort dat het terugbellen is ingepland",
         "The citizen hears we could not reach them": "De burger hoort dat we hem niet konden bereiken",
         "The citizen hears their callback is done": "De burger hoort dat het terugbelverzoek is afgehandeld",
-        "VOG screening: Wet justitiële gegevens art. 9": "VOG-screening: Wet justitiële gegevens art. 9"
+        "VOG screening: Wet justitiële gegevens art. 9": "VOG-screening: Wet justitiële gegevens art. 9",
+        "Move the leads and requests to another pipeline first, then you can delete this one.": "Verplaats de leads en verzoeken eerst naar een andere pijplijn, daarna kun je deze verwijderen."
     },
     "nplurals=2; plural=(n != 1);"
 )

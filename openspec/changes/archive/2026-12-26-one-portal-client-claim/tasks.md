@@ -5,4 +5,4 @@
 - [x] 1.3 `PortalMessageController` and `PortalQuoteController` read the client from the assertion's `clientId`.
 - [x] 1.4 PHPUnit: every client and customer declaration scopes on `clientId`, `contactId` or `customerUid`, never `clientRef`.
 - [x] 2.1 portaliq Zuidwaard example set: `claims.pipelinq.clientId` for Wilma and Ahmed (portaliq PR).
-- [ ] 3.1 Archive this change after both PRs merge.
+- [x] 3.1 Archive this change after both PRs merge.
