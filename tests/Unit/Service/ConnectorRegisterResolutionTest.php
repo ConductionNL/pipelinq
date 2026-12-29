@@ -471,6 +471,7 @@ class ConnectorRegisterResolutionTest extends TestCase {
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $this->createMock(IAppConfig::class),
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 			sinks: new ExportSinkRegistry([$sink]),
 			connectorRegister: FakeSlugResolver::connectorRegister($presentSlugs),
 			logger: $this->createMock(LoggerInterface::class)

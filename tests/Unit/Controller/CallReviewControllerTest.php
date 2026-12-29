@@ -27,6 +27,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\CallReviewController;
 use OCA\Pipelinq\Service\CallReview\CoachingPointAgreement;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -44,6 +45,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Controller\CallReviewController
  * @uses   \OCA\Pipelinq\Service\CallReview\CoachingPointAgreement
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class CallReviewControllerTest extends TestCase {
 
@@ -109,6 +111,7 @@ class CallReviewControllerTest extends TestCase {
 			timeFactory: $clock,
 			l10n: $l10n,
 			logger: $this->createMock(LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end controller()
 

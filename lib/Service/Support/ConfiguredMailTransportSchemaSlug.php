@@ -28,12 +28,16 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 
 /**
  * Reads the 'mailTransport_schema' app-config value. The host class provides
- * an IAppConfig `$appConfig` property and a DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG
- * constant.
+ * an IAppConfig `$appConfig` property.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait ConfiguredMailTransportSchemaSlug {
+	/**
+	 * Default MailTransport schema slug used when no `mailTransport_schema`
+	 * app config value is set.
+	 */
+	private const DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG = 'mailTransport';
 
 	/**
 	 * The configured `mailTransport` schema slug.
