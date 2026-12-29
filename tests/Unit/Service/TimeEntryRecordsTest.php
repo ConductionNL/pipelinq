@@ -104,6 +104,10 @@ class TimeEntryRecordsFakeObjectService {
  *
  * @covers \OCA\Pipelinq\Service\TimeEntryRecords
  * @uses \OCA\Pipelinq\Service\PosRefundService
+ * @uses \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
+ * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
+ * @uses \OCA\Pipelinq\Util\EntityPayload
+ * @uses \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/time-approval-workflow/spec.md
  */
