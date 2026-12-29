@@ -23,6 +23,7 @@ use Psr\Log\NullLogger;
  * the seed script's own assertion caught.
  *
  * @covers \OCA\Pipelinq\Controller\SetupController
+ * @uses \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
 class SetupControllerDemoDataTest extends TestCase {
 	private array $written = [];

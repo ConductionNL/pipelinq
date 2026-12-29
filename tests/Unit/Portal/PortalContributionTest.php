@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Pipelinq\Portal\PortalRequestSteps
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Portal\PortalOrganisationPages
+ * @uses \OCA\Pipelinq\Portal\PortalCreateActions
  */
 final class PortalContributionTest extends TestCase {
 	/**

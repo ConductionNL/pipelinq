@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
  * dropped is dead weight that hides the first mistake.
  *
  * @covers \OCA\Pipelinq\Controller\SetupController
+ * @uses \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
 class SetupControllerStatusContractTest extends TestCase {
 	/**

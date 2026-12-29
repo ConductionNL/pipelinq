@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Pipelinq\Service\Iban
  * @uses \OCA\Pipelinq\Service\SettingsValueGuard
  * @uses \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
 class SetupControllerDismissTest extends TestCase {
 

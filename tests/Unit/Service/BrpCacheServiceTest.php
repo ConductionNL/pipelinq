@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004
+ * @uses \OCA\Pipelinq\Service\Support\BrpCacheTimes
  */
 class BrpCacheServiceTest extends TestCase {
 	private const BSN = '123456782';

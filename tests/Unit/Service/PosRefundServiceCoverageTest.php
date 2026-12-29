@@ -49,6 +49,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses   \OCA\Pipelinq\Util\InjectedObjectService
  * @uses   \OCA\Pipelinq\Util\PosObjectFetch
  * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\Support\PosRefundTransitionErrors
  */
 class PosRefundServiceCoverageTest extends TestCase {
 

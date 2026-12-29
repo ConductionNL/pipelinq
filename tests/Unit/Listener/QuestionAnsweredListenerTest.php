@@ -35,6 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Listener\QuestionAnsweredListener
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
 class QuestionAnsweredListenerTest extends TestCase {
 
