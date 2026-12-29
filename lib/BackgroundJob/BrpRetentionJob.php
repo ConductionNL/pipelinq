@@ -66,13 +66,8 @@ class BrpRetentionJob extends TimedJob {
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(
-			seconds: $this->appConfig->getValueInt(
-				AppIdentity::APP_ID,
-				'brp.retention_interval_seconds',
-				self::DEFAULT_INTERVAL_SECONDS
-			)
-		);
+		$key = 'brp.retention_interval_seconds';
+		$this->setInterval(seconds: $this->appConfig->getValueInt(AppIdentity::APP_ID, $key, self::DEFAULT_INTERVAL_SECONDS));
 	}//end __construct()
 
 	/**
