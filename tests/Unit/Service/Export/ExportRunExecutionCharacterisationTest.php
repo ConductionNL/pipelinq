@@ -32,8 +32,8 @@ use OCA\Pipelinq\Service\Export\ExportOwnerSession;
 use OCA\Pipelinq\Service\Export\ExportRunService;
 use OCA\Pipelinq\Service\Export\ExportUploadService;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
-use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\IMemcache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -300,7 +300,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			$rec('compareToSnapshot')($current, $previous);
 			return $case['drift'][$previous['prev']] ?? [];
 		});
-		$cache = new class($rec, (($case['locked'] ?? false) === false)) implements ICache {
+		$cache = new class($rec, (($case['locked'] ?? false) === false)) implements IMemcache {
 			/**
 			 * Constructor.
 			 *
@@ -389,6 +389,66 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			 */
 			public static function isAvailable(): bool {
 				return true;
+			}
+			/**
+			 * Inc (unused).
+			 *
+			 * @param string $key  Key.
+			 * @param int    $step Step.
+			 *
+			 * @return int|bool
+			 */
+			public function inc($key, $step = 1) {
+				return false;
+			}
+
+			/**
+			 * Dec (unused).
+			 *
+			 * @param string $key  Key.
+			 * @param int    $step Step.
+			 *
+			 * @return int|bool
+			 */
+			public function dec($key, $step = 1) {
+				return false;
+			}
+
+			/**
+			 * Cas (unused).
+			 *
+			 * @param string $key Key.
+			 * @param mixed  $old Old.
+			 * @param mixed  $new New.
+			 *
+			 * @return bool
+			 */
+			public function cas($key, $old, $new) {
+				return false;
+			}
+
+			/**
+			 * Cad (unused).
+			 *
+			 * @param string $key Key.
+			 * @param mixed  $old Old.
+			 *
+			 * @return bool
+			 */
+			public function cad($key, $old) {
+				return false;
+			}
+
+			/**
+			 * Ncad (unused).
+			 *
+			 * @param string $key Key.
+			 * @param mixed  $old Old.
+			 *
+			 * @return bool
+			 */
+			public function ncad(string $key, mixed $old): bool {
+				return false;
 			}
 		};
 		$factory = $this->createMock(ICacheFactory::class);

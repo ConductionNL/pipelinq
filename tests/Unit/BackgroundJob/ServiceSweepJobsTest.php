@@ -61,6 +61,8 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\BackgroundJob\SocialMetricsPullJob
  * @covers \OCA\Pipelinq\BackgroundJob\SocialPublishJob
  * @covers \OCA\Pipelinq\BackgroundJob\TemplateApprovalSyncJob
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ServiceSweepJobsTest extends TestCase {
 

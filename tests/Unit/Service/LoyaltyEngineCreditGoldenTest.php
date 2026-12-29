@@ -58,7 +58,8 @@ use Throwable;
  * @uses \OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase
  *
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class LoyaltyEngineCreditGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/LoyaltyEngineCreditGolden.json';

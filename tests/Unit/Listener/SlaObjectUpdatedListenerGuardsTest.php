@@ -48,6 +48,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 

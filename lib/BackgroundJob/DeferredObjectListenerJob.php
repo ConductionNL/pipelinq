@@ -20,16 +20,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ActorForwardedJob;
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationService;
 use OCA\Pipelinq\Listener\DeferredHandlers;
 use OCA\Pipelinq\Listener\DeferredObjectWork;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IUserManager;
-use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -75,29 +72,18 @@ class DeferredObjectListenerJob extends ActorForwardedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time Time factory for the parent job class.
-	 * @param IUserSession $userSession Session to impersonate on / restore.
-	 * @param IUserManager $userManager Resolver for the captured user id.
-	 * @param OrganisationService $organisation Active-organisation resolver.
-	 * @param LoggerInterface $logger PSR logger.
+	 * @param ActorForwardingServices $actor The session, user manager, organisation
+	 *                                       resolver and logger the work runs with.
 	 * @param ContainerInterface $container DI container the listeners resolve from.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		IUserSession $userSession,
-		IUserManager $userManager,
-		OrganisationService $organisation,
-		LoggerInterface $logger,
+		ActorForwardingServices $actor,
 		private readonly ContainerInterface $container,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $userSession,
-			userManager: $userManager,
-			organisation: $organisation,
-			logger: $logger
-		);
+		parent::__construct(time: $time, actor: $actor);
 	}//end __construct()
 
 	/**
@@ -109,6 +95,7 @@ class DeferredObjectListenerJob extends ActorForwardedJob {
 	 *
 	 * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		// DeferredListenerContext::getEntries() is declared
 		// `array<int, array<string, mixed>>` upstream, so an `is_array($entry)`

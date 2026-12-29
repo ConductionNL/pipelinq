@@ -41,6 +41,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Adapter\ExportSinkInterface;
 use OCA\Pipelinq\Adapter\ExportSinkRegistry;
 use OCA\Pipelinq\Service\Export\ExportUploadService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -72,6 +73,7 @@ class ExportUploadServiceTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			objectService: $objectService ?? $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			sinks: $registry,
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $logger,
@@ -183,6 +185,29 @@ class ExportUploadServiceTest extends TestCase {
 		$this->assertSame('success', $result['manifest'][0]['upload_status']);
 		$this->assertSame('exports/client/client_run-1.csv', $result['manifest'][0]['path']);
 	}//end testSuccessfulUpload()
+
+	/**
+	 * The manifest entry carries the file's rows, size, checksum and compression.
+	 *
+	 * @return void
+	 */
+	public function testTheManifestEntryDescribesTheFile(): void {
+		$file = $this->file();
+		$file['rows'] = 7;
+		$file['compression_used'] = 'gzip';
+
+		$result = $this->service($this->alwaysSucceedSink('etag-abc'))->uploadFiles(
+			destination: $this->destination(),
+			files: [$file],
+			context: ['run_id' => 'run-1']
+		);
+
+		$entry = $result['manifest'][0];
+		$this->assertSame(7, $entry['rows_in_file']);
+		$this->assertSame('gzip', $entry['compression_used']);
+		$this->assertSame($file['sha256'], $entry['sha256']);
+		$this->assertSame($file['size_bytes'], $entry['size_bytes']);
+	}//end testTheManifestEntryDescribesTheFile()
 
 	/**
 	 * A sink that fails the first N attempts then succeeds; asserts retry.

@@ -179,6 +179,7 @@ The system MUST display a running timer during active contacts, helping agents t
 **Feature tier**: V1
 
 #### Scenario: Timer starts on contact initiation
+@e2e exclude covered in part by tests/vitest/contactLogQuickFormBoard.spec.js ("runs the duration as a clock from the start and stops it on save (PqContactMoment)", vitest): the contact moment form's duration field is a clock with timer and autoStart on. No test asserts a "Nieuw contact" action or a timer in the werkplek header
 
 - GIVEN an agent starts a new contact in the KCC werkplek
 - WHEN the "Nieuw contact" action is triggered
@@ -186,6 +187,7 @@ The system MUST display a running timer during active contacts, helping agents t
 - AND the timer MUST be prominently displayed in the werkplek header
 
 #### Scenario: Timer color coding for SLA
+@e2e exclude no test proves this yet: no test or code in src/ colours a timer orange at 80% of an SLA target or red past it, and no per-channel SLA target is read by the duration clock. The scenario is a gap, not a covered one
 
 - GIVEN an agent is handling a phone contact with a 5-minute SLA target
 - WHEN the timer reaches 4:00 (80% of SLA)
@@ -194,6 +196,7 @@ The system MUST display a running timer during active contacts, helping agents t
 - AND the SLA target MUST be configurable per channel type
 
 #### Scenario: Timer stops and records duration
+@e2e exclude covered in part by tests/vitest/contactLogQuickFormBoard.spec.js ("runs the duration as a clock from the start and stops it on save (PqContactMoment)", vitest): Afronden stops the clock before the save runs, and dropping the stop call fails the test. No test asserts that the stopped value (3:42) is stored on the contactmoment object
 
 - GIVEN an agent has been handling a contact for 3 minutes 42 seconds
 - WHEN the agent completes the contactmoment registration and clicks "Afronden"

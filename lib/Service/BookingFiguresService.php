@@ -111,6 +111,7 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
 	 */
+	#[\Override]
 	public function serviceFigures(string $serviceId): array {
 		$week       = $this->week();
 		$monthStart = $this->now()->modify('first day of this month')->setTime(0, 0);
@@ -177,6 +178,7 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-resource-page-shows-how-much-of-its-bookable-time-is-booked-req-srg-004
 	 */
+	#[\Override]
 	public function resourceFigures(string $resourceId): array {
 		$week = $this->week();
 		[$count, $booked] = $this->tally(resourceId: $resourceId, window: $week);

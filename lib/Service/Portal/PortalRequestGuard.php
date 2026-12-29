@@ -78,6 +78,7 @@ class PortalRequestGuard implements PortalRequestGuardInterface {
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-widget-mode-requests-are-gated-by-the-tenant-s-origin-allow-list-req-portal-origin
 	 */
+	#[\Override]
 	public function resolveTenant(IRequest $request): string {
 		$widgetTenant = $this->headerOrNull(request: $request, name: 'X-Portal-Tenant');
 
@@ -127,6 +128,7 @@ class PortalRequestGuard implements PortalRequestGuardInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function authenticate(IRequest $request): array {
 		$tenantId = $this->resolveTenant(request: $request);
 		$token = $this->bearerToken(request: $request);
@@ -161,6 +163,7 @@ class PortalRequestGuard implements PortalRequestGuardInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function ipHash(IRequest $request): string {
 		return hash('sha256', $request->getRemoteAddress());
 	}//end ipHash()
@@ -176,6 +179,7 @@ class PortalRequestGuard implements PortalRequestGuardInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function userAgentHash(IRequest $request): string {
 		return hash('sha256', $this->headerOrNull(request: $request, name: 'User-Agent') ?? '');
 	}//end userAgentHash()

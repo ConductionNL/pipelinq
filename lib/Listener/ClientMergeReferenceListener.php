@@ -83,6 +83,7 @@ class ClientMergeReferenceListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectsMergedEvent) === false) {
 			return;

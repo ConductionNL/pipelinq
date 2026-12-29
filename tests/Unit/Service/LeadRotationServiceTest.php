@@ -46,6 +46,8 @@ use RuntimeException;
  * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md
  *
  * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
+ * @uses \OCA\Pipelinq\Service\Support\LeadTally
  */
 class LeadRotationServiceTest extends TestCase {
 

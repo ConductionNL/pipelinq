@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Service\Upl\UplListImporter
  * @uses   \OCA\Pipelinq\Service\Upl\UplListParser
  * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\Upl\UplRowSaver
  */
 class UplImportCommandTest extends TestCase {
 

@@ -43,8 +43,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * (pipelinq #381, resolved by `plq-mcp-provider-surgery`).
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- *
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class LeadServiceTest extends TestCase {
 

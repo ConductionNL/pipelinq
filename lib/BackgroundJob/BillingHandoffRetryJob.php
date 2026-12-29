@@ -90,6 +90,7 @@ class BillingHandoffRetryJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$batchIds = $this->handoffService->notifyPendingFailures();

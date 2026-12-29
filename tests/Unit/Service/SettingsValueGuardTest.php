@@ -26,7 +26,11 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Export\ExportJobService;
+use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
 use OCA\Pipelinq\Service\Matomo\MatomoReportService;
+use OCA\Pipelinq\Service\Note\NoteTemplates;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
+use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCA\Pipelinq\Service\SettingsValueGuard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +45,9 @@ use UnexpectedValueException;
  * @uses   \OCA\Pipelinq\Service\Matomo\MatomoReportService
  * @uses   \OCA\Pipelinq\Service\Iban
  * @uses \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses   \OCA\Pipelinq\Service\Alert\PipelineValueDropAlert
+ * @uses   \OCA\Pipelinq\Service\Note\NoteTemplates
+ * @uses   \OCA\Pipelinq\Service\Relationship\RelationshipTypes
  */
 class SettingsValueGuardTest extends TestCase {
 
@@ -126,4 +133,70 @@ class SettingsValueGuardTest extends TestCase {
 
 		(new SettingsValueGuard())->refuse(data: [SettingsValueGuard::IBAN_KEY => 'NL92ABNA0417164300']);
 	}//end testAnInvalidIbanIsRefused()
+
+	/**
+	 * Values the guard refuses, with the message that tells the admin why.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function refusedSettings(): array {
+		return [
+			'relationship types that are not a list' => [RelationshipTypes::CONFIG_KEY, '{"not":"a list"', 'The relationship types are not a list'],
+			'note templates that are not a list'     => [NoteTemplates::CONFIG_KEY, 'just some words', 'The note templates are not a list'],
+			'a quote number format without a counter' => [QuoteSettings::FORMAT_KEY, '{jaar}', 'The number format holds {jaar} and {volgnummer} once each'],
+			'quote valid days out of range'          => [QuoteSettings::VALID_DAYS_KEY, '400', 'Enter a number of days from 1 to 365'],
+			'a drop threshold above 100'             => [PipelineValueDropAlert::CONFIG_KEY, '101', 'Enter a number from 1 to 100'],
+			'a drop threshold of zero'               => [PipelineValueDropAlert::CONFIG_KEY, '0', 'Enter a number from 1 to 100'],
+		];
+	}//end refusedSettings()
+
+	/**
+	 * A value that would break the list or the app is refused, so the stored value stays as it was.
+	 *
+	 * @param string $key     The setting key.
+	 * @param string $value   The value written.
+	 * @param string $message A part of the refusal's message.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('refusedSettings')]
+	public function testABrokenSettingIsRefused(string $key, string $value, string $message): void {
+		$this->expectException(exception: UnexpectedValueException::class);
+		$this->expectExceptionMessage(message: $message);
+
+		(new SettingsValueGuard())->refuse(data: [$key => $value]);
+	}//end testABrokenSettingIsRefused()
+
+	/**
+	 * Empty and acceptable values of those settings pass: an empty list is the shipped one.
+	 *
+	 * @return void
+	 */
+	public function testEmptyOrValidValuesOfTheListSettingsPass(): void {
+		$guard = new SettingsValueGuard();
+		$guard->refuse(data: [RelationshipTypes::CONFIG_KEY => '', NoteTemplates::CONFIG_KEY => '  ', PipelineValueDropAlert::CONFIG_KEY => '', QuoteSettings::FORMAT_KEY => 'OFF-{jaar}-{volgnummer:4}', QuoteSettings::VALID_DAYS_KEY => '30']);
+		$guard->refuse(data: [PipelineValueDropAlert::CONFIG_KEY => '100']);
+		$this->addToAssertionCount(count: 1);
+	}//end testEmptyOrValidValuesOfTheListSettingsPass()
+
+	/**
+	 * A refused write is answered with its message, not an exception.
+	 *
+	 * @return void
+	 */
+	public function testRefusalMessageNamesTheRefusedValue(): void {
+		$message = (new SettingsValueGuard())->refusalMessage(data: [SettingsValueGuard::IBAN_KEY => 'NL92ABNA0417164300']);
+
+		self::assertNotNull($message);
+		self::assertStringContainsString('This IBAN is not valid', $message);
+	}//end testRefusalMessageNamesTheRefusedValue()
+
+	/**
+	 * Data nothing refuses has no message.
+	 *
+	 * @return void
+	 */
+	public function testRefusalMessageIsNullWhenNothingIsRefused(): void {
+		self::assertNull((new SettingsValueGuard())->refusalMessage(data: []));
+	}//end testRefusalMessageIsNullWhenNothingIsRefused()
 }//end class

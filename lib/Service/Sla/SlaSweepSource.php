@@ -93,6 +93,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function register(): string {
 		return $this->registerResolver->resolve();
 	}//end register()
@@ -104,6 +105,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function interval(): int {
 		$configured = (int) $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
@@ -121,6 +123,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function objectService(): ?object {
 		try {
 			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
@@ -139,6 +142,7 @@ class SlaSweepSource implements SlaSweepSourceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function surfaces(SlaSweepRun $run): array {
 		$surfaces = $this->ticketSurfaces(run: $run);
 		foreach (self::SCHEMA_TYPES as $schemaConfigKey => $type) {

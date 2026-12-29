@@ -142,6 +142,7 @@ class CampaignService implements CampaignServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
+	#[\Override]
 	public function find(string $id): ?array {
 		if (trim($id) === '') {
 			return null;
@@ -159,6 +160,7 @@ class CampaignService implements CampaignServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
+	#[\Override]
 	public function all(array $filters = []): array {
 		return $this->store->findAll(schemaSlug: $this->schemaSlug(), filters: $filters);
 	}//end all()
@@ -196,6 +198,7 @@ class CampaignService implements CampaignServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
+	#[\Override]
 	public function vocabularies(): array {
 		return [
 			'sources' => $this->vocabulary(configKey: self::SOURCES_CONFIG_KEY, defaults: self::DEFAULT_SOURCES),
@@ -238,6 +241,7 @@ class CampaignService implements CampaignServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
+	#[\Override]
 	public function save(array $payload, ?string $id = null, string $uid = ''): array {
 		return $this->saveEdit(edit: ['payload' => $payload, 'id' => $id, 'uid' => $uid]);
 	}//end save()
@@ -393,6 +397,7 @@ class CampaignService implements CampaignServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
+	#[\Override]
 	public function idOf(?array $campaign): string {
 		return $this->store->idOf(payload: $campaign);
 	}//end idOf()

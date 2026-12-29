@@ -29,6 +29,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Pipelinq\Service\ForecastExportService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ForecastExportServiceCoverageTest extends TestCase {
 	public function testToCsvFlattensSnapshotsInHeaderOrderWithDefaults(): void {

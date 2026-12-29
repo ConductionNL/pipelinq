@@ -31,6 +31,8 @@ use RuntimeException;
  * The stored phone numbers are normalised only where OpenRegister is installed, and a failure is reported.
  *
  * @covers \OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class NormaliseCtiPhoneNumbersTest extends TestCase {
 

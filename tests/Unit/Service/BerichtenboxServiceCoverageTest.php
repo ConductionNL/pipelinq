@@ -62,6 +62,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   One test per branch.
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-RETRY-012
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class BerichtenboxServiceCoverageTest extends TestCase {
 

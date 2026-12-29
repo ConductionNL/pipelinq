@@ -24,17 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
+use OCA\Pipelinq\Service\Support\OptOutPeriod;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResolvesRegister;
-use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -52,7 +50,6 @@ use Throwable;
  */
 class OptOutService implements OptOutServiceInterface {
 	use ResolvesRegister;
-	use SerialisedToArray;
 	use InjectedObjectService;
 	use BsnHashRows;
 
@@ -102,13 +99,7 @@ class OptOutService implements OptOutServiceInterface {
 		try {
 			$results = $this->rowsForBsn(rawBsn: $rawBsn);
 
-			$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-			foreach (($results ?? []) as $object) {
-				$arr = $this->toArray(value: $object);
-				if ($this->isActive(arr: $arr, today: $today) === true) {
-					return $arr;
-				}
-			}
+			return (new OptOutPeriod())->firstActive(results: $results);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'OptOut lookup failed',
@@ -131,6 +122,7 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-01
 	 */
+	#[\Override]
 	public function recordFromBrpResponse(
 		#[SensitiveParameter]
 		string $rawBsn,
@@ -144,28 +136,16 @@ class OptOutService implements OptOutServiceInterface {
 			return false;
 		}
 
-		try {
-			[$register, $schema] = $this->config();
-			$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-			$object = [
+		return $this->saveFlag(
+			object: [
 				'bsnHash' => BsnValidationService::hash($rawBsn),
 				'type' => 'confidentiality-municipality',
 				'source' => 'BRP',
-				'effectiveDate' => $today->format('Y-m-d'),
+				'effectiveDate' => (new OptOutPeriod())->today(),
 				'limited' => ['commerciele-derden', 'kerkgenootschappen', 'derdeportalen'],
-			];
-			$this->getObjectService()->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-			);
-			return true;
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'OptOut record from BRP response failed',
-				['error' => $e->getMessage()]
-			);
-			return false;
-		}//end try
+			],
+			failure: 'OptOut record from BRP response failed'
+		);
 	}//end recordFromBrpResponse()
 
 	/**
@@ -179,38 +159,47 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-02
 	 */
+	#[\Override]
 	public function recordLocalOptOut(
 		#[SensitiveParameter]
 		string $rawBsn,
 		string $actor,
 		?string $note = null,
 	): bool {
+		$object = [
+			'bsnHash' => BsnValidationService::hash($rawBsn),
+			'type' => 'local-contact-opt-out',
+			'source' => 'local',
+			'effectiveDate' => (new OptOutPeriod())->today(),
+			'limited' => ['commerciele-derden'],
+			'localEnteredBy' => $actor,
+			'note' => $note,
+		];
+
+		return $this->saveFlag(object: array_filter($object, static fn ($v) => $v !== null), failure: 'OptOut local record failed');
+	}//end recordLocalOptOut()
+
+	/**
+	 * Save an OptOutVlag; a failure is logged with the given message, never thrown.
+	 *
+	 * @param array<string, mixed> $object  The flag (carries the BSN hash only, never the BSN).
+	 * @param string               $failure The log message on failure.
+	 *
+	 * @return bool True when saved.
+	 */
+	private function saveFlag(array $object, string $failure): bool {
 		try {
 			[$register, $schema] = $this->config();
-			$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-			$object = [
-				'bsnHash' => BsnValidationService::hash($rawBsn),
-				'type' => 'local-contact-opt-out',
-				'source' => 'local',
-				'effectiveDate' => $today->format('Y-m-d'),
-				'limited' => ['commerciele-derden'],
-				'localEnteredBy' => $actor,
-				'note' => $note,
-			];
-			$object = array_filter($object, static fn ($v) => $v !== null);
 			$this->getObjectService()->saveObject(
 				object: $object,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
 			return true;
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'OptOut local record failed',
-				['error' => $e->getMessage()]
-			);
+			$this->logger->error($failure, ['error' => $e->getMessage()]);
 			return false;
 		}//end try
-	}//end recordLocalOptOut()
+	}//end saveFlag()
 
 	/**
 	 * The restrictions of every opt-out flag active today for a BSN hash.
@@ -224,16 +213,7 @@ class OptOutService implements OptOutServiceInterface {
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
 	 */
 	public function restrictionsForHash(string $bsnHash): array {
-		$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-		$restrictions = [];
-		foreach ($this->flagsForHash(bsnHash: $bsnHash) as $object) {
-			$arr = $this->toArray(value: $object);
-			if ($this->isActive(arr: $arr, today: $today) === true) {
-				$restrictions = [...$restrictions, ...array_map('strval', (array) ($arr['limited'] ?? []))];
-			}
-		}
-
-		return array_values(array_unique($restrictions));
+		return (new OptOutPeriod())->activeRestrictions(results: $this->flagsForHash(bsnHash: $bsnHash));
 	}//end restrictionsForHash()
 
 	/**
@@ -259,74 +239,6 @@ class OptOutService implements OptOutServiceInterface {
 			throw new RuntimeException('The opt-out flags could not be read.', 0, $e);
 		}
 	}//end flagsForHash()
-
-	/**
-	 * Returns true when the opt-out is active today (ingangsdatum <= today <= einddatum-or-null).
-	 *
-	 * @param array<string,mixed> $arr Opt-out object as array.
-	 * @param DateTimeImmutable $today Today's UTC date.
-	 *
-	 * @return bool
-	 */
-	private function isActive(array $arr, DateTimeImmutable $today): bool {
-		$ingang = (string)($arr['effectiveDate'] ?? '');
-		$endDate = $arr['endDate'] ?? null;
-		if ($this->hasStarted(ingang: $ingang, today: $today) === false) {
-			return false;
-		}
-
-		return $this->hasNotEnded(endDate: $endDate, today: $today);
-	}//end isActive()
-
-	/**
-	 * Whether a readable effective date has been reached.
-	 *
-	 * @param string            $ingang The effective date.
-	 * @param DateTimeImmutable $today  Today's UTC date.
-	 *
-	 * @return bool
-	 */
-	private function hasStarted(string $ingang, DateTimeImmutable $today): bool {
-		if ($ingang === '') {
-			return false;
-		}
-
-		try {
-			$ingangDt = new DateTimeImmutable($ingang, new DateTimeZone('UTC'));
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if ($ingangDt > $today) {
-			return false;
-		}
-
-		return true;
-	}//end hasStarted()
-
-	/**
-	 * Whether the end date, if any, has not passed; an unreadable end date never ends.
-	 *
-	 * @param mixed             $endDate The end date, or null.
-	 * @param DateTimeImmutable $today   Today's UTC date.
-	 *
-	 * @return bool
-	 */
-	private function hasNotEnded(mixed $endDate, DateTimeImmutable $today): bool {
-		if ($endDate !== null && $endDate !== '') {
-			try {
-				$endDt = new DateTimeImmutable((string)$endDate, new DateTimeZone('UTC'));
-			} catch (Throwable $e) {
-				return true;
-			}
-
-			if ($today > $endDt) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end hasNotEnded()
 
 	/**
 	 * Resolve the [register, schema] pair.
