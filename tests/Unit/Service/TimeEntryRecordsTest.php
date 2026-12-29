@@ -103,6 +103,11 @@ class TimeEntryRecordsFakeObjectService {
  * The client lookup and the time entry write-back of a billing handoff.
  *
  * @covers \OCA\Pipelinq\Service\TimeEntryRecords
+ * @uses \OCA\Pipelinq\Service\PosRefundService
+ * @uses \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
+ * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
+ * @uses \OCA\Pipelinq\Util\EntityPayload
+ * @uses \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/time-approval-workflow/spec.md
  */

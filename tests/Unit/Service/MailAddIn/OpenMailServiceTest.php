@@ -61,6 +61,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class OpenMailServiceTest extends TestCase {
 	private const ANNA = '11111111-1111-4111-8111-111111111111';

@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Pipelinq\Service\Marketing\CampaignLandingForm
  * @uses   \OCA\Pipelinq\Service\Marketing\CampaignFormDestination
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class CampaignLandingFormTest extends TestCase {
 

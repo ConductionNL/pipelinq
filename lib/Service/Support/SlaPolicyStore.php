@@ -136,7 +136,7 @@ trait SlaPolicyStore {
 		$actor = $this->userSession->getUser();
 		$actorId = 'system';
 		if ($actor !== null) {
-			$actorId = $actor->getUID();
+			$actorId = (string)$actor->getUID();
 		}
 
 		$context = $change->auditContext(actorId: $actorId, before: $this->policyData(existing: $existing));
@@ -160,7 +160,8 @@ trait SlaPolicyStore {
 			return $change->withHistory(before: $before, actorId: 'system', actorName: 'system');
 		}
 
-		return $change->withHistory(before: $before, actorId: $actor->getUID(), actorName: $actor->getDisplayName());
+		// IUser declares no return types before Nextcloud 35.
+		return $change->withHistory(before: $before, actorId: (string)$actor->getUID(), actorName: (string)$actor->getDisplayName());
 	}//end withHistory()
 
 	/**

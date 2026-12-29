@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
  * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
  * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\Export\ExportDestinationValidator
  */
 class ExportDestinationServiceLifecycleTest extends TestCase {
 

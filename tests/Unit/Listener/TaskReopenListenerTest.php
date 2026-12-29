@@ -20,7 +20,6 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * A reopened task gets a new deadline and a "heropend" attempt
@@ -53,8 +52,7 @@ class TaskReopenListenerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$callbacks = new CallbackService(
 			$this->createMock(IGroupManager::class),
-			$session,
-			$this->createMock(LoggerInterface::class)
+			$session
 		);
 
 		return new TaskReopenListener($config, $tasks, $callbacks);

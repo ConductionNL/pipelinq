@@ -38,6 +38,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses   \OCA\Pipelinq\Mcp\McpAnswer
  * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
  * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class OpenMailServiceEdgeCasesTest extends TestCase {
 	private const ANNA = '11111111-1111-4111-8111-111111111111';

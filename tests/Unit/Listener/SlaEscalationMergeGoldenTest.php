@@ -36,6 +36,8 @@ use ReflectionMethod;
  *
  * @covers \OCA\Pipelinq\Listener\SlaObjectUpdatedListener
  * @covers \OCA\Pipelinq\Service\Sla\MergesBreachEvents
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class SlaEscalationMergeGoldenTest extends TestCase {
 

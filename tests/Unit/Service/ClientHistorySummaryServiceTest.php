@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 class ClientHistorySummaryServiceTest extends TestCase {
 

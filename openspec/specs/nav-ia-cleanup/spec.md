@@ -18,6 +18,7 @@ in-app pages and nav entries are removed; the Vue views render as sections on th
 admin page instead.
 
 #### Scenario: Configuration is absent from the app navigation
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **WHEN** an operator opens the Pipelinq app
 - **THEN** the navigation contains no Messaging, CTI, Betalingsmethoden, POS
@@ -25,6 +26,7 @@ admin page instead.
   gear foldout
 
 #### Scenario: Configuration is present on the admin page
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js (the sections on the admin page's connections and POS tabs) and tests/vitest/adminCtiPosRecords.spec.js (what the CTI event log, tender types, roles and staff list)
 
 - **WHEN** an administrator opens `/settings/admin/pipelinq`
 - **THEN** it renders sections for messaging providers, send budgets, templates, CTI
@@ -32,6 +34,7 @@ admin page instead.
   staff and POS roles
 
 #### Scenario: A moved list works without a router
+@e2e exclude covered by the vitest specs tests/vitest/recordDialogMixin.spec.js (the dialog opens and closes with no navigation) and tests/vitest/posAdminFormFields.spec.js (the staff and role forms save and cancel in place)
 
 - **GIVEN** the admin page is its own webpack entry and has no vue-router
 - **WHEN** an administrator opens a POS staff member or POS role from its list
@@ -46,6 +49,7 @@ A payment **provider** (the PSP that processes the money) and a POS **tender typ
 other.
 
 #### Scenario: Neither reads as "payment methods" twice
+@e2e exclude covered in part by tests/vitest/paymentSectionNames.spec.js (vitest): the PSP section is named "Payment providers (PSP)" (nl "Betaalproviders (PSP)") and the till's section "Payment methods at the till" (nl "Betaalwijzen aan de kassa"), each with its own description, and neither is labelled "Betalingsmethoden" or "POS betaalmethoden"; renaming either back to the old label fails it. The spec still calls the second section "POS tender types", which is the English name it had before the rename; the scenario's wording needs updating. Seeing the sections on a rendered admin page stays a browser concern.
 
 @e2e exclude covered by tests/vitest/paymentSurfaceNames.spec.js::names the providers section and the till section apart, names them in Dutch as the payment providers and the payment methods at the till and labels neither section with the old names (vitest)
 
@@ -60,6 +64,7 @@ A navigation group SHALL describe a real domain and hold more than one page. A p
 SHALL NOT exist solely to answer a question an existing search already answers.
 
 #### Scenario: Reports & Compliance and Billing categories are gone
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **WHEN** an operator opens the app
 - **THEN** there is no "Reports & Compliance" group and no "Billing categories" page
@@ -74,12 +79,14 @@ SHALL NOT exist solely to answer a question an existing search already answers.
 - **AND** `barcode` is a column on the index, so the value is visible on the row
 
 #### Scenario: Product catalog does not wrap a single page
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **WHEN** an operator opens the app
 - **THEN** Products is a top-level entry and there is no "Product catalog" group
   around it
 
 #### Scenario: AVG-verzoeken is not a pipelinq menu entry
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **GIVEN** OpenRegister owns the data-subject-request engine (ADR-047 Phase 3) and
   pipelinq only contributes evidence to it
@@ -92,6 +99,7 @@ Messaging SHALL NOT be a top-level navigation concept. Its configuration is
 administration; what an operator does with it is send campaigns, which is Marketing.
 
 #### Scenario: Marketing holds the operator-facing messaging surfaces
+@e2e exclude covered by the vitest spec tests/vitest/navConfigurationAbsent.spec.js, which reads the menus of src/manifest.json and every src/manifest.d fragment
 
 - **WHEN** an operator opens the Marketing group
 - **THEN** it holds Blasts and Blast performance
