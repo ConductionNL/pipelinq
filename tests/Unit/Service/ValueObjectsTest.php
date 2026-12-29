@@ -22,6 +22,7 @@ use OCA\Pipelinq\Service\NoticeRecipient;
 use OCA\Pipelinq\Service\Portal\PortalActor;
 use OCA\Pipelinq\Service\Portal\PortalClient;
 use OCA\Pipelinq\Service\RemainingMinutes;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
  * @uses \OCA\Pipelinq\Service\NoticedObject
  */
+#[UsesClass(\OCA\Pipelinq\Service\NoticedObject::class)]
 class ValueObjectsTest extends TestCase {
 
 	/**

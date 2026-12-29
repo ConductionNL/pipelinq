@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\PortalClientCollections;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Pipelinq\Service\Support\PortalClientCollections
  */
+#[UsesClass(\OCA\Pipelinq\Portal\PortalContractSigning::class)]
 class PortalClientCollectionsTest extends TestCase {
 
 	/**

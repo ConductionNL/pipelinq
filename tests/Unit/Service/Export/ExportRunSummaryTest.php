@@ -14,6 +14,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\Export\ExportRunSummary
  * @uses \OCA\Pipelinq\Service\Export\CronExpressionHelper
  */
+#[UsesClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
 class ExportRunSummaryTest extends TestCase {
 
 	/**

@@ -20,6 +20,7 @@ use OCA\Pipelinq\Service\FetchedMailMessage;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCA\Pipelinq\Service\MessageLinkRun;
 use OCA\Pipelinq\Service\RegisterSchema;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Pipelinq\Service\FetchedMailMessage
  * @uses \OCA\Pipelinq\Service\MailMessageKey
  */
+#[UsesClass(\OCA\Pipelinq\Service\FetchedMailMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
 class MailAndLookupCarriersTest extends TestCase {
 	/**
 	 * A message link run keeps its leaf and its message together.
