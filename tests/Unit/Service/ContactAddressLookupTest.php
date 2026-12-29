@@ -28,15 +28,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The address of a contact on a channel: guards, the contact-then-client lookup and a failed read.
- *
- * @covers \OCA\Pipelinq\Service\ContactAddressLookup
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactAddressLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ContactAddressLookupTest extends TestCase {
 
 	/**

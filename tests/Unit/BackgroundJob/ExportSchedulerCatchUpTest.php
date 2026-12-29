@@ -38,18 +38,20 @@ use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A tick enqueues a job whose schedule fired in any minute since the
  * previous tick, once, and never for minutes the previous tick already
  * covered; without a previous tick only the current minute counts.
  *
- * @covers \OCA\Pipelinq\BackgroundJob\ExportSchedulerJob
- * @uses   \OCA\Pipelinq\Service\Export\CronExpressionHelper
- * @uses   \OCA\Pipelinq\Service\SystemServiceAccount
  *
  * @spec openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-01
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ExportSchedulerJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SystemServiceAccount::class)]
 class ExportSchedulerCatchUpTest extends TestCase {
 	/**
 	 * The ticks: previous tick, this tick (UTC), the schedule, and how many runs are enqueued.

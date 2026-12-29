@@ -27,13 +27,14 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Initial state, template and the delegated-settings answers of the admin page.
- *
- * @covers \OCA\Pipelinq\Settings\AdminSettings
- * @uses   \OCA\Pipelinq\Service\Settings\MenuStructure
  */
+#[CoversClass(\OCA\Pipelinq\Settings\AdminSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Settings\MenuStructure::class)]
 class AdminSettingsFormTest extends TestCase {
 
 	/**

@@ -21,14 +21,15 @@ use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The real account class over a fake Nextcloud.
- *
- * @covers \OCA\Pipelinq\Service\BackgroundServiceAccount
- * @covers \OCA\Pipelinq\Service\ServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccountUnavailableException
  */
+#[CoversClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccountUnavailableException::class)]
 class BackgroundServiceAccountTest extends TestCase {
 	/**
 	 * Picking an account puts it in the background group and stores the choice.

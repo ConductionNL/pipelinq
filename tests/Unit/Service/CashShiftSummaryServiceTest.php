@@ -24,12 +24,12 @@ use OCA\Pipelinq\Service\CashShiftService;
 use OCA\Pipelinq\Service\CashShiftSummaryService;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The summary service over a mocked shift service.
- *
- * @covers \OCA\Pipelinq\Service\CashShiftSummaryService
  */
+#[CoversClass(\OCA\Pipelinq\Service\CashShiftSummaryService::class)]
 class CashShiftSummaryServiceTest extends TestCase {
 
 	/**

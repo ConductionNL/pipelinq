@@ -20,12 +20,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see SocialInboxJob}.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\SocialInboxJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SocialInboxJob::class)]
 final class SocialInboxJobTest extends TestCase {
 
 	/**

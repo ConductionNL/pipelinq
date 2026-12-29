@@ -24,13 +24,13 @@ namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 
 use OCA\Pipelinq\Controller\Support\TrackingResponses;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The open pixel, the gone answer and the click redirect.
- *
- * @covers \OCA\Pipelinq\Controller\Support\TrackingResponses
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\TrackingResponses::class)]
 class TrackingResponsesTest extends TestCase {
 
 	/**

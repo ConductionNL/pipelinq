@@ -30,12 +30,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for ensureGroup() and assign() when the group cannot be created.
- *
- * @covers \OCA\Pipelinq\Service\ServiceAccount
  */
+#[CoversClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
 class ServiceAccountCoverageTest extends TestCase {
 	/**
 	 * Build a concrete service account over the given group manager and logger.

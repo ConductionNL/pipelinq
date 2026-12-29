@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Sla\SlaPolicyChange;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -81,7 +82,7 @@ class SlaPolicyController extends Controller {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function create(): JSONResponse {
 		$payload = $this->request->getParams();
 		unset($payload['_route']);
@@ -112,7 +113,7 @@ class SlaPolicyController extends Controller {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(string $id): JSONResponse {
 		$payload = $this->request->getParams();
 		unset($payload['_route'], $payload['id']);

@@ -20,12 +20,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Reads the example-set fragment; executes no app code.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ZuiddrechtBoardLabelsTest extends TestCase {
 
 	/**

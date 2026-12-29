@@ -110,6 +110,7 @@ The Pipelinq admin settings page MUST show a "Marketing traffic" section with th
 - **THEN** it shows the empty state naming Search Console and the settings
 
 #### Scenario: Top queries aggregate clicks over the window
+@e2e exclude covered by SearchQueryReportServiceTest::testAggregatesPerQueryAcrossDaysAndPages and testPositionIsImpressionWeighted (phpunit): a query seen on three days and two pages is one row with its clicks and impressions summed, the rate recomputed from the sums and the impressions-weighted position, ordered by clicks; summing only the last day or averaging the positions without weights fails them.
 
 - **WHEN** a query appears on three days and two pages
 - **THEN** one row sums its clicks and impressions and reports the weighted position

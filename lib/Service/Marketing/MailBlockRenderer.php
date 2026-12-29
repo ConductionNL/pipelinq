@@ -448,7 +448,8 @@ class MailBlockRenderer {
 		return [
 			'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
 			.'<td style="border-radius:4px;background:'.$background.';">'
-			.'<a href="'.$this->linkAttribute(href: $href).'" style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-weight:bold;">'
+			.'<a href="'.$this->linkAttribute(href: $href).'"'
+			.' style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-weight:bold;">'
 			.$this->escape(value: $label).'</a></td></tr></table>',
 			$label.': '.$href,
 		];

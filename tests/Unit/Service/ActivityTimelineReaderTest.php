@@ -30,13 +30,14 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Normalising query rows, and reading linked emails, events and notes.
- *
- * @covers \OCA\Pipelinq\Service\ActivityTimelineReader
- * @uses   \OCA\Pipelinq\Service\RegisterSchema
  */
+#[CoversClass(\OCA\Pipelinq\Service\ActivityTimelineReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
 class ActivityTimelineReaderTest extends TestCase {
 
 	/**

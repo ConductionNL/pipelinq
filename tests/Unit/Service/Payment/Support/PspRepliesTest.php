@@ -25,13 +25,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Payment\Support;
 use OCA\Pipelinq\Service\Payment\Support\MappedStatusCapture;
 use OCA\Pipelinq\Service\Payment\Support\PspReplies;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Webhook secret guard, refund and capture envelopes.
- *
- * @covers \OCA\Pipelinq\Service\Payment\Support\PspReplies
- * @covers \OCA\Pipelinq\Service\Payment\Support\MappedStatusCapture
  */
+#[CoversClass(\OCA\Pipelinq\Service\Payment\Support\PspReplies::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Payment\Support\MappedStatusCapture::class)]
 class PspRepliesTest extends TestCase {
 
 	/**

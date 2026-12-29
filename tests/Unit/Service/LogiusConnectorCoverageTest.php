@@ -32,12 +32,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * LogiusConnector paths not reached by the existing tests.
- *
- * @covers \OCA\Pipelinq\Service\LogiusConnector
  */
+#[CoversClass(\OCA\Pipelinq\Service\LogiusConnector::class)]
 class LogiusConnectorCoverageTest extends TestCase {
 
 	/**
