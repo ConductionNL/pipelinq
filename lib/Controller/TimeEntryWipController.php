@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqWipServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCA\Pipelinq\Util\ContainerObjectFind;
 use OCA\Pipelinq\Util\ContainerObjectSave;
 use OCP\AppFramework\Controller;
@@ -100,7 +101,7 @@ class TimeEntryWipController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-003
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function retry(string $uuid): JSONResponse {
 		if ($this->wipService->shouldDispatch() === false) {
 			return new JSONResponse(['error' => 'Shillinq is not installed.'], 400);

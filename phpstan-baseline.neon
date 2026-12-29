@@ -138,11 +138,6 @@ parameters:
 			path: lib/Controller/SlaPolicyController.php
 
 		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/TimeEntryWipController.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\AttributionService\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/AttributionService.php
