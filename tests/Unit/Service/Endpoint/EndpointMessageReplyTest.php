@@ -131,9 +131,11 @@ class EndpointMessageReplyTest extends TestCase {
 
 		$result = $this->service()->reply(
 			clientRef: 'client-wilma',
-			messageId: 'msg-kees',
-			text: ' De meterkast is vrij ',
-			uploads: [['name' => 'meterkast.jpg', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10]]
+			answer: new EndpointAnswer(
+				target: 'msg-kees',
+				text: ' De meterkast is vrij ',
+				uploads: [['name' => 'meterkast.jpg', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10]]
+			)
 		);
 
 		$this->assertSame(expected: ['status' => 'sent', 'id' => 'reply-1', 'attachmentCount' => 1], actual: $result);
@@ -179,7 +181,7 @@ class EndpointMessageReplyTest extends TestCase {
 			$this->identicalTo(value: null)
 		)->willReturn(['id' => 'reply-2']);
 
-		$result = $this->service()->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: 'Dank je', uploads: []);
+		$result = $this->service()->reply(clientRef: 'client-wilma', answer: new EndpointAnswer(target: 'msg-kees', text: 'Dank je', uploads: []));
 
 		$this->assertSame(expected: ['status' => 'sent', 'id' => 'reply-2', 'attachmentCount' => 0], actual: $result);
 	}//end testAReplyJoinsTheMessagesOwnConversation()
@@ -205,13 +207,13 @@ class EndpointMessageReplyTest extends TestCase {
 
 		$service = $this->service();
 		foreach (['msg-other', 'msg-call', 'msg-request', 'msg-gone', ''] as $messageId) {
-			$result = $service->reply(clientRef: 'client-wilma', messageId: $messageId, text: 'Hallo', uploads: []);
+			$result = $service->reply(clientRef: 'client-wilma', answer: new EndpointAnswer(target: $messageId, text: 'Hallo', uploads: []));
 			$this->assertSame(expected: ['status' => 'not_found'], actual: $result, message: $messageId);
 		}
 
 		$this->assertSame(
 			expected: ['status' => 'not_found'],
-			actual: $service->reply(clientRef: '', messageId: 'msg-kees', text: 'Hallo', uploads: [])
+			actual: $service->reply(clientRef: '', answer: new EndpointAnswer(target: 'msg-kees', text: 'Hallo', uploads: []))
 		);
 	}//end testAnotherClientsMessageIsNotFound()
 
@@ -227,21 +229,19 @@ class EndpointMessageReplyTest extends TestCase {
 		$service = $this->service();
 		$this->assertSame(
 			expected: 'incomplete',
-			actual: $service->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: '  ', uploads: [])['status']
+			actual: $service->reply(clientRef: 'client-wilma', answer: new EndpointAnswer(target: 'msg-kees', text: '  ', uploads: []))['status']
 		);
 		$this->assertSame(
 			expected: 'incomplete',
 			actual: $service->reply(
 				clientRef: 'client-wilma',
-				messageId: 'msg-kees',
-				text: str_repeat('a', (EndpointMessageReply::MAX_TEXT + 1)),
-				uploads: []
+				answer: new EndpointAnswer(target: 'msg-kees', text: str_repeat('a', (EndpointMessageReply::MAX_TEXT + 1)), uploads: [])
 			)['status']
 		);
 		$six = array_fill(0, 6, ['name' => 'a.pdf', 'tmp_name' => '/tmp/a', 'error' => 0, 'size' => 1]);
 		$this->assertSame(
 			expected: 'too_many_files',
-			actual: $service->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: 'Hier', uploads: $six)['status']
+			actual: $service->reply(clientRef: 'client-wilma', answer: new EndpointAnswer(target: 'msg-kees', text: 'Hier', uploads: $six))['status']
 		);
 	}//end testAnIncompleteReplyIsRefused()
 
@@ -264,9 +264,11 @@ class EndpointMessageReplyTest extends TestCase {
 		$this->expectException(exception: PortalException::class);
 		$this->service()->reply(
 			clientRef: 'client-wilma',
-			messageId: 'msg-kees',
-			text: 'Hier',
-			uploads: [['name' => 'virus.exe', 'tmp_name' => '/tmp/x', 'error' => 0, 'size' => 1]]
+			answer: new EndpointAnswer(
+				target: 'msg-kees',
+				text: 'Hier',
+				uploads: [['name' => 'virus.exe', 'tmp_name' => '/tmp/x', 'error' => 0, 'size' => 1]]
+			)
 		);
 	}//end testARefusedFileWritesNothing()
 
@@ -286,9 +288,11 @@ class EndpointMessageReplyTest extends TestCase {
 
 		$result = $this->service()->reply(
 			clientRef: 'client-wilma',
-			messageId: 'msg-kees',
-			text: 'Foto erbij',
-			uploads: [['name' => 'meterkast.jpg', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10]]
+			answer: new EndpointAnswer(
+				target: 'msg-kees',
+				text: 'Foto erbij',
+				uploads: [['name' => 'meterkast.jpg', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10]]
+			)
 		);
 
 		$this->assertSame(expected: ['status' => 'sent', 'id' => '', 'attachmentCount' => 1], actual: $result);

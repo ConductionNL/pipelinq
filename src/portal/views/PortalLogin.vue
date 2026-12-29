@@ -99,6 +99,13 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Sign the client in and open their profile, or ask for the second
+		 * factor when the tenant requires it.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-logs-in-to-the-portal-with-an-account-of-their-own
+		 */
 		async onSubmit() {
 			this.error = ''
 			this.loading = true

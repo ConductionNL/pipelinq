@@ -101,10 +101,8 @@ class EndpointMessageReply {
 	/**
 	 * Reply to the client's own portal message.
 	 *
-	 * @param string                           $clientRef The client reference signed into the assertion.
-	 * @param string                           $messageId The message replied to.
-	 * @param string                           $text      The reply.
-	 * @param array<int, array<string, mixed>> $uploads   PHP's upload descriptors.
+	 * @param string         $clientRef The client reference signed into the assertion.
+	 * @param EndpointAnswer $answer    The message replied to (`target`), the text and the uploads.
 	 *
 	 * @return array{status: string, id?: string, attachmentCount?: int}
 	 *         `sent`, `not_found` (not the client's portal message), `incomplete` (no text, or too long)
@@ -114,13 +112,13 @@ class EndpointMessageReply {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
-	public function reply(string $clientRef, string $messageId, string $text, array $uploads): array {
-		$message = $this->ownMessage(clientRef: $clientRef, messageId: $messageId);
+	public function reply(string $clientRef, EndpointAnswer $answer): array {
+		$message = $this->ownMessage(clientRef: $clientRef, messageId: $answer->target);
 		if ($message === null) {
 			return ['status' => 'not_found'];
 		}
 
-		return $this->sendChecked(message: $message, answer: new EndpointAnswer(target: $messageId, text: $text, uploads: $uploads));
+		return $this->sendChecked(message: $message, answer: $answer);
 	}//end reply()
 
 	/**

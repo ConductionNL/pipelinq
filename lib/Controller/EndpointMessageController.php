@@ -112,9 +112,7 @@ class EndpointMessageController extends Controller {
 		return $this->forClient(
 			write: fn (string $clientRef, array $uploads): array => $this->replies->reply(
 				clientRef: $clientRef,
-				messageId: $this->param(name: 'message'),
-				text: $this->param(name: 'text'),
-				uploads: $uploads
+				answer: new EndpointAnswer(target: $this->param(name: 'message'), text: $this->param(name: 'text'), uploads: $uploads)
 			),
 			failure: 'Pipelinq: portal message reply not saved'
 		);

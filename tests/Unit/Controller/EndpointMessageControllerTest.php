@@ -162,9 +162,11 @@ class EndpointMessageControllerTest extends TestCase {
 		];
 		$this->replies->expects($this->once())->method('reply')->with(
 			'client-wilma',
-			'msg-kees',
-			'De meterkast is vrij',
-			[['name' => 'meterkast.jpg', 'type' => 'image/jpeg', 'tmp_name' => '/tmp/php-upload-1', 'error' => 0, 'size' => 2048]]
+			new EndpointAnswer(
+				target: 'msg-kees',
+				text: 'De meterkast is vrij',
+				uploads: [['name' => 'meterkast.jpg', 'type' => 'image/jpeg', 'tmp_name' => '/tmp/php-upload-1', 'error' => 0, 'size' => 2048]]
+			)
 		)->willReturn(['status' => 'sent', 'id' => 'reply-1', 'attachmentCount' => 1]);
 
 		$response = $this->controller(
@@ -183,7 +185,7 @@ class EndpointMessageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringParameterIsSentEmpty(): void {
-		$this->replies->expects($this->once())->method('reply')->with('client-wilma', '', 'Hallo', [])
+		$this->replies->expects($this->once())->method('reply')->with('client-wilma', new EndpointAnswer(target: '', text: 'Hallo', uploads: []))
 			->willReturn(['status' => 'sent', 'id' => 'reply-2', 'attachmentCount' => 0]);
 
 		$response = $this->controller(assertion: $this->assertion(), params: ['message' => ['msg-kees'], 'text' => 'Hallo'])->reply();
