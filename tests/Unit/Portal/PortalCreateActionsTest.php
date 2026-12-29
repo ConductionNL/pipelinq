@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PortalCreateActions::class)]
 #[UsesClass(PortalRequestTypes::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalRequestSteps::class)]
 final class PortalCreateActionsTest extends TestCase {
 	/**
 	 * A request is stamped as a request and never lets the client pick the ticket type.
