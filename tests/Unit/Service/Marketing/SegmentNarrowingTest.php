@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * The `_where` a segment's rules narrow its rows with, and when there is none.
  *
  * @covers \OCA\Pipelinq\Service\Marketing\SegmentNarrowing
+ * @uses   \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
  * @uses   \OCA\Pipelinq\Service\Marketing\SegmentRuleValidator
  */
 class SegmentNarrowingTest extends TestCase {

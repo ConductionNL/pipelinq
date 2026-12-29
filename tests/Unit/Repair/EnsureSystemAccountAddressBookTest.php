@@ -25,13 +25,13 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\Pipelinq\Repair\EnsureSystemAccountAddressBook;
 use OCA\Pipelinq\Service\SystemAccountAddressBook;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The repair step that creates the system account's address book.
- *
- * @covers \OCA\Pipelinq\Repair\EnsureSystemAccountAddressBook
  */
+#[CoversClass(\OCA\Pipelinq\Repair\EnsureSystemAccountAddressBook::class)]
 class EnsureSystemAccountAddressBookTest extends TestCase {
 
 	/**

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
@@ -34,26 +35,28 @@ use OCA\Pipelinq\Service\Export\ExportJobSwitchOffNotifier;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use Psr\Log\LoggerInterface;
 
 /**
  * A succeeded run resets the count, a failed run adds one, a partial run
  * leaves it; an enabled job is switched off at the threshold with its reason
  * and the administrators are told once; switching it on clears it all.
  *
- * @covers \OCA\Pipelinq\Service\Export\ExportJobService
- * @covers \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/exports-switch-off-after-repeated-failure/specs/export-failure-switch-off/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportJobService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ExportJobSwitchOffTest extends TestCase {
 
 	/**

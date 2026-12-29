@@ -38,6 +38,8 @@ use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Service\ForecastDealService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -46,19 +48,18 @@ require_once __DIR__.'/RecordingDeferralService.php';
 
 /**
  * A new deal is defaulted to the pipeline category and saved with it.
- *
- * @covers \OCA\Pipelinq\Listener\DealCreatedListener
- * @uses   \OCA\Pipelinq\Service\ForecastDealService
- * @uses   \OCA\Pipelinq\Service\ForecastSlipRule
- * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
- * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
- * @uses   \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
- * @uses   \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
+#[CoversClass(\OCA\Pipelinq\Listener\DealCreatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastDealService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastSlipRule::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DealCreatedListenerForecastDefaultTest extends TestCase {
 
 	/**

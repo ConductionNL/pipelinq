@@ -30,13 +30,13 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The owner of a mailed report hears which report, how many recipients it
  * missed and why, and the link opens the export job.
- *
- * @covers \OCA\Pipelinq\Notification\Notifier
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierExportMailFailedTest extends TestCase {
 
 	/**

@@ -21,15 +21,15 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\TemporaryFileRemoval;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The trait on a small host class that holds a logger, as its users do.
- *
- * @covers \OCA\Pipelinq\Util\TemporaryFileRemoval
  */
+#[CoversClass(\OCA\Pipelinq\Util\TemporaryFileRemoval::class)]
 class TemporaryFileRemovalTest extends TestCase {
 
 	/**

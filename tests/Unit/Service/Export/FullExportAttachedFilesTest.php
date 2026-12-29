@@ -30,6 +30,8 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -38,15 +40,14 @@ use ZipArchive;
 
 /**
  * The files attached to objects travel in the archive under their object identifier.
- *
- * @covers \OCA\Pipelinq\Service\Export\FullExportService
- * @uses   \OCA\Pipelinq\Service\Export\ExportDataService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Service\Export\FullExportAttachedFiles
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\FullExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\FullExportAttachedFiles::class)]
 class FullExportAttachedFilesTest extends TestCase {
 
 	/**

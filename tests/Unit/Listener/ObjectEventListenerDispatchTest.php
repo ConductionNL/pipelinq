@@ -28,17 +28,18 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Listener\ObjectEventListener;
 use OCA\Pipelinq\Service\ObjectEventHandlerService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A created event goes to handleCreated with its object, an updated event to
  * handleUpdated with the new and old objects, and anything else to neither.
- *
- * @covers \OCA\Pipelinq\Listener\ObjectEventListener
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
+#[CoversClass(\OCA\Pipelinq\Listener\ObjectEventListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class ObjectEventListenerDispatchTest extends TestCase {
 	/**
 	 * The handler service.

@@ -28,16 +28,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Pipelinq\Service\Merge\PartyReferenceMover;
 use OCA\Pipelinq\Service\Merge\PartyReferences;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which schemas a merge searches, with which filter and access flags, how entity
  * rows are read, and that a reversal leaves a row edited by hand after the merge.
  *
- * @covers \OCA\Pipelinq\Service\Merge\PartyReferenceMover
- * @uses   \OCA\Pipelinq\Service\Merge\PartyReferences
  *
  * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\Merge\PartyReferenceMover::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Merge\PartyReferences::class)]
 class PartyReferenceMoverCallsTest extends TestCase {
 
 	/**

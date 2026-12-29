@@ -41,14 +41,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PosTransactionController.
- *
- * @covers \OCA\Pipelinq\Controller\PosTransactionController
- * @uses   \OCA\Pipelinq\Controller\PosResponses
- * @uses   \OCA\Pipelinq\Service\InvalidTenderException
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PosTransactionController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
+#[UsesClass(\OCA\Pipelinq\Service\InvalidTenderException::class)]
 class PosTransactionControllerTest extends TestCase {
 
 	/**

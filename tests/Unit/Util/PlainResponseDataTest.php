@@ -26,13 +26,13 @@ use OCA\Pipelinq\Util\PlainResponseData;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The data of a successful array response, and nothing from any other response.
- *
- * @covers \OCA\Pipelinq\Util\PlainResponseData
  */
+#[CoversClass(\OCA\Pipelinq\Util\PlainResponseData::class)]
 class PlainResponseDataTest extends TestCase {
 
 	/**

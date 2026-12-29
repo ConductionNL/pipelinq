@@ -25,24 +25,24 @@ use OCA\Pipelinq\Service\TimelineRun;
 use OCA\Pipelinq\Service\TimelineSource;
 use OCA\Pipelinq\Service\Zgw\RolAssignment;
 use OCA\Pipelinq\Service\Zgw\RolType;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each carrier hands back exactly what it was built with, and defaults hold.
- *
- * @covers \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @covers \OCA\Pipelinq\Service\ActivityPage
- * @covers \OCA\Pipelinq\Service\Cti\CallAgent
- * @covers \OCA\Pipelinq\Service\Cti\CallRecording
- * @covers \OCA\Pipelinq\Service\Cti\CtiWebhookDelivery
- * @covers \OCA\Pipelinq\Service\DateBounds
- * @covers \OCA\Pipelinq\Service\TimelineEntity
- * @covers \OCA\Pipelinq\Service\TimelineFilter
- * @covers \OCA\Pipelinq\Service\TimelineRun
- * @covers \OCA\Pipelinq\Service\TimelineSource
- * @covers \OCA\Pipelinq\Service\Zgw\RolAssignment
- * @covers \OCA\Pipelinq\Service\Zgw\RolType
  */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ActivityPage::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Cti\CallAgent::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Cti\CallRecording::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Cti\CtiWebhookDelivery::class)]
+#[CoversClass(\OCA\Pipelinq\Service\DateBounds::class)]
+#[CoversClass(\OCA\Pipelinq\Service\TimelineEntity::class)]
+#[CoversClass(\OCA\Pipelinq\Service\TimelineFilter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\TimelineRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\TimelineSource::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\RolAssignment::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\RolType::class)]
 class TimelineAndCtiCarriersTest extends TestCase {
 	/**
 	 * A timeline run keeps its entity and its filter with the bounds.

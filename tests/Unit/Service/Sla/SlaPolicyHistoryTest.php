@@ -26,10 +26,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Sla;
 
 use OCA\Pipelinq\Service\Sla\SlaPolicyHistory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
- */
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaPolicyHistory::class)]
 class SlaPolicyHistoryTest extends TestCase {
 
 	/**

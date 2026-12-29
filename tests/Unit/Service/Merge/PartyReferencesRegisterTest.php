@@ -25,10 +25,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Merge;
 
 use OCA\Pipelinq\Service\Merge\PartyReferences;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Merge\PartyReferences
- */
+#[CoversClass(\OCA\Pipelinq\Service\Merge\PartyReferences::class)]
 class PartyReferencesRegisterTest extends TestCase {
 
 	/**

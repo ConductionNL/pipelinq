@@ -25,14 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Repair\Support\TicketBackfillRows;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Reading one batch of tickets and saving one ticket for a repair step.
- *
- * @covers \OCA\Pipelinq\Repair\Support\TicketBackfillRows
  */
+#[CoversClass(\OCA\Pipelinq\Repair\Support\TicketBackfillRows::class)]
 class TicketBackfillRowsTest extends TestCase {
 
 	/**

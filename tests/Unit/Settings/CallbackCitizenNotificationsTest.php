@@ -27,14 +27,15 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The crmTask schema, as OpenRegister's import composes it, carries three
  * e-mail rules to the client's address: scheduled, attempted, completed.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class CallbackCitizenNotificationsTest extends TestCase {
 
 	private const RULES = ['callbackScheduledCitizen', 'callbackAttemptedCitizen', 'callbackCompletedCitizen'];

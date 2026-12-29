@@ -36,19 +36,20 @@ use stdClass;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for BsnAuditService record writing and RTBF pseudonymisation.
- *
- * @covers \OCA\Pipelinq\Service\BsnAuditService
- * @uses   \OCA\Pipelinq\Service\BsnValidationService
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupAudit
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupReason
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
- * @uses   \OCA\Pipelinq\Util\EntityAccessorTrait
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\BsnAuditService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupAudit::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupSubject::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityAccessorTrait::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BsnAuditServiceCoverageTest extends TestCase {
 
 	private const BSN = '123456782';

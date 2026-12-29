@@ -21,10 +21,9 @@ namespace OCA\Pipelinq\Tests\Unit\Event;
 
 use OCA\Pipelinq\Event\PosStockMovedEvent;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Event\PosStockMovedEvent
- */
+#[CoversClass(\OCA\Pipelinq\Event\PosStockMovedEvent::class)]
 class PosStockMovedEventTest extends TestCase {
 
 	/**

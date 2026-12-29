@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\FirstValue;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A list answers its first element; a scalar answers itself.
- *
- * @covers \OCA\Pipelinq\Service\Support\FirstValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\FirstValue::class)]
 class FirstValueTest extends TestCase {
 
 	/**

@@ -24,12 +24,12 @@ use OCA\Pipelinq\Service\ConsentMigrationService;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Prints the counts as JSON and succeeds only when the migration is done.
- *
- * @covers \OCA\Pipelinq\Command\ConsentMigrateCommand
  */
+#[CoversClass(\OCA\Pipelinq\Command\ConsentMigrateCommand::class)]
 class ConsentMigrateCommandTest extends TestCase {
 
 	/**

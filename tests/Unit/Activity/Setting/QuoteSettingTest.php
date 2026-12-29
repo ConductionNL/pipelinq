@@ -12,14 +12,14 @@ namespace OCA\Pipelinq\Tests\Unit\Activity\Setting;
 use OCA\Pipelinq\Activity\Setting\PipelinqActivitySetting;
 use OCA\Pipelinq\Activity\Setting\QuoteSetting;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The quotes activity setting and the group defaults every Pipelinq setting shares.
- *
- * @covers \OCA\Pipelinq\Activity\Setting\QuoteSetting
- * @covers \OCA\Pipelinq\Activity\Setting\PipelinqActivitySetting
  */
+#[CoversClass(\OCA\Pipelinq\Activity\Setting\QuoteSetting::class)]
+#[CoversClass(\OCA\Pipelinq\Activity\Setting\PipelinqActivitySetting::class)]
 class QuoteSettingTest extends TestCase {
 	private function setting(string $prefix = ''): QuoteSetting {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
