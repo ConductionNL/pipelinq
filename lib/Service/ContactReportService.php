@@ -436,7 +436,7 @@ class ContactReportService implements ContactReportServiceInterface {
 		}
 
 		$resolved = count(array_filter($moments, static fn (array $moment): bool => $moment['outcome'] === 'resolved'));
-		return round(($resolved / count($moments)) * 100, 1);
+		return round(((float)$resolved / (float)count($moments)) * 100.0, 1);
 	}//end firstTimeRate()
 
 	/**

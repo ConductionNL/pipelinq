@@ -8692,69 +8692,6 @@
       {
         "@self": {
           "register": "pipelinq",
-          "schema": "programmeCycle",
-          "slug": "programmecycle-voorbeeld-name-1-1"
-        },
-        "programme": "00000000-0000-4000-8000-000000000000",
-        "name": "Voorbeeld Name 1",
-        "startDate": "2026-03-01",
-        "endDate": "2026-03-01",
-        "status": "open",
-        "snapshots": [
-          {
-            "version": 1,
-            "closedAt": "2026-03-01T09:00:00+00:00",
-            "closedBy": "Voorbeeld Closedby 1",
-            "done": 1,
-            "total": 1
-          }
-        ]
-      },
-      {
-        "@self": {
-          "register": "pipelinq",
-          "schema": "programmeCycle",
-          "slug": "programmecycle-voorbeeld-name-2-2"
-        },
-        "programme": "00000000-0000-4000-8000-000000000001",
-        "name": "Voorbeeld Name 2",
-        "startDate": "2026-03-02",
-        "endDate": "2026-03-02",
-        "status": "closed",
-        "snapshots": [
-          {
-            "version": 2,
-            "closedAt": "2026-03-02T09:00:00+00:00",
-            "closedBy": "Voorbeeld Closedby 2",
-            "done": 2,
-            "total": 2
-          }
-        ]
-      },
-      {
-        "@self": {
-          "register": "pipelinq",
-          "schema": "programmeCycle",
-          "slug": "programmecycle-voorbeeld-name-3-3"
-        },
-        "programme": "00000000-0000-4000-8000-000000000002",
-        "name": "Voorbeeld Name 3",
-        "startDate": "2026-03-03",
-        "endDate": "2026-03-03",
-        "status": "open",
-        "snapshots": [
-          {
-            "version": 3,
-            "closedAt": "2026-03-03T09:00:00+00:00",
-            "closedBy": "Voorbeeld Closedby 3",
-            "done": 3,
-            "total": 3
-          }
-        ]
-      },
-      {
-        "@self": {
-          "register": "pipelinq",
           "schema": "programmeEstimate",
           "slug": "programmeestimate-programmeestimate-1-1"
         },

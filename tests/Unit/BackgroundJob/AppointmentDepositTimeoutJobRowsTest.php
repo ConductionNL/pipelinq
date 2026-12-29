@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\AppointmentDepositTimeoutJob;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses   \OCA\Pipelinq\Util\RowIdOf
  * @uses   \OCA\Pipelinq\Util\RowIdentity
+ * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
 class AppointmentDepositTimeoutJobRowsTest extends TestCase {
 
@@ -75,7 +77,7 @@ class AppointmentDepositTimeoutJobRowsTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ['register' => 'pipelinq', 'booking_schema' => 'booking'][$key] ?? $default
 		);
 
-		$job = new AppointmentDepositTimeoutJob($this->createMock(ITimeFactory::class), $container, $config, $deposits, $this->createMock(LoggerInterface::class));
+		$job = new AppointmentDepositTimeoutJob($this->createMock(ITimeFactory::class), $container, $config, $deposits, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 		$method = new \ReflectionMethod($job, 'run');
 		$method->invoke($job, null);
 	}//end runWith()

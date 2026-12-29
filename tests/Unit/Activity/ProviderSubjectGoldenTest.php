@@ -46,7 +46,8 @@ class ProviderSubjectGoldenTest extends TestCase {
 
 	private const SUBJECTS = [
 		'lead_created', 'lead_assigned', 'request_created', 'lead_lost', 'lead_stage_changed',
-		'request_status_changed', 'lead_won', 'note_added', 'something_else',
+		'request_status_changed', 'ticket_created', 'ticket_assigned', 'ticket_status_changed', 'lead_won', 'note_added',
+		'something_else',
 	];
 
 	/**

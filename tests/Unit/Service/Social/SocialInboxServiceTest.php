@@ -19,6 +19,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\FacebookPageAdapter;
 use OCA\Pipelinq\Service\Social\InstagramBusinessAdapter;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
  * @uses   \OCA\Pipelinq\Service\Social\SocialGatewayResult
  * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 final class SocialInboxServiceTest extends TestCase {
 
@@ -88,6 +90,7 @@ final class SocialInboxServiceTest extends TestCase {
 			$this->createMock(originalClassName: ContainerInterface::class),
 			$this->createMock(originalClassName: IAppConfig::class),
 			$this->createMock(originalClassName: LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
 		);
 		$accounts = new SocialAccountService(
 			store: $this->store,

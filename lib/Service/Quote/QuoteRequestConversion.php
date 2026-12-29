@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
@@ -55,12 +56,14 @@ class QuoteRequestConversion {
 	 * @param ObjectServiceInterface $objects   OpenRegister's object service.
 	 * @param TicketService          $tickets   The ticket register.
 	 * @param IAppConfig             $appConfig App config, source of the register and schema ids.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param TransitionEngine|null  $lifecycle Runs the quote's toOrder transition.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objects,
 		private readonly TicketService $tickets,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?TransitionEngine $lifecycle=null,
 	) {
 	}//end __construct()
@@ -200,7 +203,7 @@ class QuoteRequestConversion {
 	 */
 	public function convert(string $quoteId, array $quote): array {
 		[$register, $quoteType, $lineSchema] = $this->quoteSchemas();
-		$lines = $this->linesOfQuote(register: $register, lineSchema: $lineSchema, quoteId: $quoteId);
+		$lines = $this->linesOfQuote(lineTarget: ['register' => $register, 'schema' => $lineSchema], quoteId: $quoteId);
 
 		$request = self::requestFrom(quoteId: $quoteId, quote: $quote, lines: $lines);
 		$saved   = self::dataOf(row: $this->tickets->save(ticketType: 'request', payload: $request));
@@ -232,7 +235,7 @@ class QuoteRequestConversion {
 	 * @throws RuntimeException When the register was never imported.
 	 */
 	private function quoteSchemas(): array {
-		$register   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register   = $this->registerResolver->resolve();
 		$quoteType  = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
 		$lineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
 		if ($register === '' || $quoteType === '' || $lineSchema === '') {
