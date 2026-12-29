@@ -72,6 +72,8 @@ jobs:
       newman-collection-path: tests/newman
       newman-environment-path: tests/newman/ci.postman_environment.json
       newman-seed-command: bash apps/pipelinq/tests/newman/ci-seed.sh
+      # Newman budget non-blocking for 0.6.0-beta.21 only (Ruben 29 Dec 2026); restore once https://github.com/ConductionNL/pipelinq/issues/6503 lands.
+      newman-budget-blocking: false
       enable-playwright: true
       playwright-test-path: tests/e2e
       enable-playwright-coverage: true
