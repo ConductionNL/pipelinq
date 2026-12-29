@@ -100,10 +100,23 @@ class OutagePriorityCreatingListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
+		$this->stampPriority(event: $event, ticket: $ticket);
+	}//end handle()
+
+	/**
+	 * Store the outage priority, capped by the client's contract, on the event.
+	 *
+	 * Merge, never replace: another listener may already have modified the data.
+	 *
+	 * @param ObjectCreatingEvent  $event  The creating event.
+	 * @param array<string, mixed> $ticket The ticket data.
+	 *
+	 * @return void
+	 */
+	private function stampPriority(ObjectCreatingEvent $event, array $ticket): void {
 		$priority = $this->cap->capped(clientId: (string)($ticket['client'] ?? ''), wanted: self::OUTAGE_PRIORITY);
 		$event->setModifiedData(array_merge($event->getModifiedData(), ['priority' => $priority]));
-	}//end handle()
+	}//end stampPriority()
 
 	/**
 	 * Whether the ticket is a request that reports an outage.
