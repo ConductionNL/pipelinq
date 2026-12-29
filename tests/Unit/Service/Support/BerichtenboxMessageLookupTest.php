@@ -82,6 +82,10 @@ class BerichtenboxMessageLookupTest extends TestCase {
 				return $this->objects;
 			}
 
+			private function registerResolver(): ConfigRegisterResolver {
+				return new ConfigRegisterResolver(appConfig: $this->appConfig);
+			}
+
 			private function toArray(mixed $object): ?array {
 				return is_array($object) ? $object : null;
 			}

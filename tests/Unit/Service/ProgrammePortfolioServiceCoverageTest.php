@@ -530,7 +530,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	public function testReadUnconfiguredSchemaReturnsEmpty(): void {
 		$this->objectService->expects($this->never())->method('findAll');
 
-		$this->assertSame(expected: [], actual: $this->service()->read(schemaKey: 'programmeCycle_schema', filters: []));
+		$this->assertSame(expected: [], actual: $this->service()->read(schemaKey: 'unconfigured_schema', filters: []));
 	}//end testReadUnconfiguredSchemaReturnsEmpty()
 
 	/**
@@ -577,7 +577,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	public function testWriteUnconfiguredReturnsFalse(): void {
 		$this->objectService->expects($this->never())->method('saveObject');
 
-		$this->assertFalse(condition: $this->service()->write(schemaKey: 'programmeCycle_schema', object: ['a' => 1]));
+		$this->assertFalse(condition: $this->service()->write(schemaKey: 'unconfigured_schema', object: ['a' => 1]));
 	}//end testWriteUnconfiguredReturnsFalse()
 
 	/**

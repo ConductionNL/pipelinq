@@ -46,6 +46,7 @@ class Notifier implements INotifier {
 	private const SUBJECT_GROUPS = [
 		'lead_assigned' => 'assignment',
 		'request_assigned' => 'assignment',
+		'ticket_assigned' => 'assignment',
 		'task_assigned' => 'assignment',
 		'task_reassigned' => 'assignment',
 		'lead_lost' => 'assignment',
@@ -55,6 +56,7 @@ class Notifier implements INotifier {
 		'followup_task_due' => 'reminder',
 		'lead_stage_changed' => 'change',
 		'request_status_changed' => 'change',
+		'ticket_status_changed' => 'change',
 		'note_added' => 'change',
 		'lead_won' => 'change',
 		'quote_sent' => 'quote',
@@ -238,6 +240,7 @@ class Notifier implements INotifier {
 		[$parsed, $rich] = match ($notification->getSubject()) {
 			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
 			'request_assigned' => [$l->t('Request assigned: %s', [$title]), $l->t('Request assigned: {title}')],
+			'ticket_assigned' => [$l->t('Ticket assigned: %s', [$title]), $l->t('Ticket assigned: {title}')],
 			'task_assigned' => [$l->t('Task assigned: %s', [$title]), $l->t('Task assigned: {title}')],
 			'task_reassigned' => [$l->t('Task reassigned to you: %s', [$title]), $l->t('Task reassigned to you: {title}')],
 			default => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
@@ -377,6 +380,10 @@ class Notifier implements INotifier {
 			],
 			'request_status_changed' => [
 				$l->t('Request %1$s: %2$s', [$title, $params['status'] ?? '']),
+				$l->t('{title}: %1$s', [$params['status'] ?? '']),
+			],
+			'ticket_status_changed' => [
+				$l->t('Ticket %1$s: %2$s', [$title, $params['status'] ?? '']),
 				$l->t('{title}: %1$s', [$params['status'] ?? '']),
 			],
 			'note_added' => [

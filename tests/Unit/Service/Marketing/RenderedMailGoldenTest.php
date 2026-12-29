@@ -64,7 +64,7 @@ use ReflectionMethod;
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher
  * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportRow
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class RenderedMailGoldenTest extends TestCase {
 	use \OCA\Pipelinq\Tests\Unit\Support\PortaliqArticleFixture;
@@ -120,8 +120,9 @@ class RenderedMailGoldenTest extends TestCase {
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $logger,
 			addressRenderer: new PhysicalAddressRenderer(),
-			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger()),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
+			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger(), registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+		);
 	}//end service()
 
 	/**

@@ -19,8 +19,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,7 +43,7 @@ class BlastObjectStoreTest extends TestCase {
 	 * A store over an object service (or none) and a configured register slug.
 	 *
 	 * @param object|null $objectService The OpenRegister object service; null when it is not installed.
-	 * @param string      $register      The register slug in app config.
+	 * @param string      $register      The register slug the resolver finds.
 	 *
 	 * @return BlastObjectStore
 	 */
@@ -55,15 +55,15 @@ class BlastObjectStoreTest extends TestCase {
 			$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($objectService);
 		}
 
-		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn($register);
+		$resolver = $this->createMock(RegisterResolverServiceInterface::class);
+		$resolver->method('resolve')->willReturn($register);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new BlastObjectStore($container, $config, $this->logger);
+		return new BlastObjectStore($container, $this->logger, $resolver);
 	}//end store()
 
 	/**
-	 * The register slug comes from config, else the default `pipelinq`.
+	 * The register slug comes from the resolver, else the default `pipelinq`.
 	 *
 	 * @return void
 	 */

@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -233,6 +234,7 @@ class ExportJobValidationAndExtractTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(ObjectServiceInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 			$this->createMock(ExportDestinationService::class),
 			$data,
 			new CronExpressionHelper(),
@@ -280,6 +282,7 @@ class ExportJobValidationAndExtractTest extends TestCase {
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end dataService()
 }//end class

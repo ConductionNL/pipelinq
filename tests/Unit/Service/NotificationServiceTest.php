@@ -163,16 +163,16 @@ class NotificationServiceTest extends TestCase {
 	}//end testAUserWhoNeverChangedSettingsIsNotifiedByDefault()
 
 	/**
-	 * Test notifyAssignment sends request_assigned for requests.
+	 * A ticket assignment sends ticket_assigned about the ticket, so its link opens the ticket page.
 	 *
 	 * @return void
 	 */
-	public function testNotifyAssignmentSendsForRequest(): void {
+	public function testNotifyAssignmentSendsForTicket(): void {
 		$notification = $this->createMock(originalClassName: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
-		$notification->method('setObject')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('ticket', '456')->willReturnSelf();
 		$notification->method('setSubject')->willReturnSelf();
 
 		$this->config->method('getUserValue')->willReturn('true');
@@ -180,16 +180,16 @@ class NotificationServiceTest extends TestCase {
 		$this->notificationManager->expects($this->once())->method('notify');
 
 		$notification->expects($this->once())->method('setSubject')
-			->with('request_assigned', $this->anything());
+			->with('ticket_assigned', $this->anything());
 
 		$this->service->notifyAssignment(
-			entityType: 'request',
-			title: 'Test Request',
+			entityType: 'ticket',
+			title: 'Test Ticket',
 			assigneeUserId: 'user2',
 			objectId: '456',
 			author: 'admin'
 		);
-	}//end testNotifyAssignmentSendsForRequest()
+	}//end testNotifyAssignmentSendsForTicket()
 
 	/**
 	 * Test notification is suppressed when user setting is false.
@@ -211,7 +211,7 @@ class NotificationServiceTest extends TestCase {
 
 	/**
 	 * Switching off "Lead & request assignments" reads the notify_assignments key for the assignee
-	 * and sends nothing, for a lead and for a request alike.
+	 * and sends nothing, for a lead and for a ticket alike.
 	 *
 	 * @return void
 	 */
@@ -225,7 +225,7 @@ class NotificationServiceTest extends TestCase {
 		);
 		$this->notificationManager->expects($this->never())->method('notify');
 
-		foreach (['lead', 'request'] as $type) {
+		foreach (['lead', 'ticket'] as $type) {
 			$this->service->notifyAssignment(entityType: $type, title: 'Test', assigneeUserId: 'user2', objectId: '123', author: 'admin');
 		}
 
