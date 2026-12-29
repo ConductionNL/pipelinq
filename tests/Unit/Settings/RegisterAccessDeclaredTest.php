@@ -157,16 +157,20 @@ class RegisterAccessDeclaredTest extends TestCase {
 	}//end testServiceAccountsAndTheWebFormKeepTheirGrants()
 
 	/**
-	 * The rules without the collaborator grant, which ticket and lead add to read and update.
+	 * The rules without the collaborator grant and the sync group, which ticket and lead add to read and update.
+	 *
+	 * The sync group's grants are held to their own test (SyncIdentityRightsTest).
 	 *
 	 * @param array<int, mixed> $rules The verb's rules.
 	 *
-	 * @return array<int, mixed> The rules without it.
+	 * @return array<int, mixed> The rules without them.
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-a-colleague-added-to-a-ticket-or-lead-can-work-on-it-req-nftl-005
 	 */
 	private function withoutCollaborators(array $rules): array {
-		return array_values(array_filter($rules, static fn (mixed $rule): bool => $rule !== self::COLLABORATOR_RULE));
+		return array_values(
+			array_filter($rules, static fn (mixed $rule): bool => $rule !== self::COLLABORATOR_RULE && $rule !== 'integriq-sync')
+		);
 	}//end withoutCollaborators()
 
 	/**

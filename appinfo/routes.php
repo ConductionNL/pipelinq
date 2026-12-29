@@ -758,6 +758,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
         ['name' => 'portalQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
         ['name' => 'portalQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
+        ['name' => 'portalContract#sign',             'url' => '/api/portal/contracts/sign',                'verb' => 'POST'],
+        ['name' => 'portalContract#refuse',           'url' => '/api/portal/contracts/refuse',              'verb' => 'POST'],
         ['name' => 'portalQuoteSigning#sign',         'url' => '/api/portal/quotes/sign',                   'verb' => 'POST'],
         ['name' => 'portalQuoteSigning#decline',      'url' => '/api/portal/quotes/decline',                'verb' => 'POST'],
         ['name' => 'portalQuoteSigning#document',     'url' => '/api/portal/quotes/document',               'verb' => 'POST'],

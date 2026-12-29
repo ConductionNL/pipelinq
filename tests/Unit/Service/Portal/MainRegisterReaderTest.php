@@ -6,6 +6,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,7 +56,7 @@ class MainRegisterReaderTest extends TestCase {
 				]))
 			->willReturn($saved);
 
-		$reader = new MainRegisterReader($appConfig, $this->createMock(LoggerInterface::class), $objectService);
+		$reader = new MainRegisterReader($appConfig, $this->createMock(LoggerInterface::class), $objectService, new RegisterResolverService(appConfig: $appConfig));
 		$reader->save(schemaKey: 'ticket', data: ['title' => 'Vraag']);
 	}//end testAPortalWriteIsNotRefusedForHavingNoNextcloudUser()
 
@@ -97,7 +98,8 @@ class MainRegisterReaderTest extends TestCase {
 		$reader = new MainRegisterReader(
 			appConfig: $this->ticketConfig(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $objectService
+			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $this->ticketConfig())
 		);
 		$this->assertSame(
 			expected: ['id' => 't-2'],
@@ -123,7 +125,8 @@ class MainRegisterReaderTest extends TestCase {
 		$reader = new MainRegisterReader(
 			appConfig: $this->ticketConfig(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $withContext
+			objectService: $withContext,
+			registerResolver: new RegisterResolverService(appConfig: $this->ticketConfig())
 		);
 		$reader->save(schemaKey: 'ticket', data: ['title' => 'Vraag']);
 
@@ -132,7 +135,8 @@ class MainRegisterReaderTest extends TestCase {
 		$reader = new MainRegisterReader(
 			appConfig: $this->ticketConfig(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $withoutContext
+			objectService: $withoutContext,
+			registerResolver: new RegisterResolverService(appConfig: $this->ticketConfig())
 		);
 		$this->assertSame(
 			expected: ['id' => 't-3'],
@@ -197,7 +201,7 @@ class MainRegisterReaderTest extends TestCase {
 			->with($this->anything(), $this->isFalse(), $this->isFalse())
 			->willReturn([]);
 
-		$reader = new MainRegisterReader($appConfig, $this->createMock(LoggerInterface::class), $objectService);
+		$reader = new MainRegisterReader($appConfig, $this->createMock(LoggerInterface::class), $objectService, new RegisterResolverService(appConfig: $appConfig));
 		$this->assertNotNull($reader->find(schemaKey: 'ticket', id: 't-1'));
 		$reader->findAll(schemaKey: 'ticket', filters: ['portalSubject' => 's-1']);
 	}//end testAPortalReadIsNotEmptiedForHavingNoNextcloudUser()
@@ -233,7 +237,7 @@ class MainRegisterReaderTest extends TestCase {
 			->willReturn(null);
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$reader = new MainRegisterReader(appConfig: $appConfig, logger: $logger, objectService: $objectService);
+		$reader = new MainRegisterReader(appConfig: $appConfig, logger: $logger, objectService: $objectService, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 		$this->assertNull(actual: $reader->findAsCaller(schemaKey: 'ticket', id: 't-other-organisation'));
 	}//end testAnEmployeesReadKeepsTheirRbacAndOrganisation()
 }//end class

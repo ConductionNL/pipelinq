@@ -23,9 +23,8 @@ namespace OCA\Pipelinq\Service\Marketing;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
-use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -48,13 +47,13 @@ class BlastObjectStore {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container.
-	 * @param IAppConfig         $appConfig Pipelinq app config.
 	 * @param LoggerInterface    $logger    Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
-		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -180,7 +179,7 @@ class BlastObjectStore {
 	 * @return string Slug.
 	 */
 	private function registerSlug(): string {
-		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$slug = $this->registerResolver->resolve();
 		if ($slug !== '') {
 			return $slug;
 		}
