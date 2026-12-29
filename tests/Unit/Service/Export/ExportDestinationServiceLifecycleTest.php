@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDestinationValidator::class)]
 class ExportDestinationServiceLifecycleTest extends TestCase {
 
 	/**

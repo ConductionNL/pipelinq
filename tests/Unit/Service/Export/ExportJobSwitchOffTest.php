@@ -145,7 +145,6 @@ class ExportJobSwitchOffTest extends TestCase {
 			$this->destinations,
 			$this->createMock(ExportDataService::class),
 			$this->createMock(CronExpressionHelper::class),
-			$this->createMock(LoggerInterface::class),
 			$summary,
 			$this->notifier,
 		);

@@ -140,7 +140,6 @@ class ExportJobServiceTest extends TestCase {
 			$this->destinations,
 			$this->data,
 			$cron,
-			$this->createMock(LoggerInterface::class),
 			new ExportRunSummary(cron: $cron),
 		);
 	}//end setUp()
