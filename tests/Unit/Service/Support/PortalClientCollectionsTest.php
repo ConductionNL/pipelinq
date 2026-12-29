@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * What a client organisation may read through the portal: scoping, narrowing and the field projection.
  *
  * @covers \OCA\Pipelinq\Service\Support\PortalClientCollections
+ * @uses \OCA\Pipelinq\Portal\PortalContractSigning
  */
 class PortalClientCollectionsTest extends TestCase {
 

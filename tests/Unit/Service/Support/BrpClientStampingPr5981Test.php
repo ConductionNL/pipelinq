@@ -35,6 +35,10 @@ use PHPUnit\Framework\TestCase;
  * stored person of a contact is found again.
  *
  * @covers \OCA\Pipelinq\Service\Support\BrpClientStamping
+ * @uses \OCA\Pipelinq\Service\BsnAudit\LookupResult
+ * @uses \OCA\Pipelinq\Service\PersonLookup\LookupLinks
+ * @uses \OCA\Pipelinq\Service\PersonLookup\PersonFetch
+ * @uses \OCA\Pipelinq\Service\Support\BrpActorAndStorage
  */
 class BrpClientStampingPr5981Test extends TestCase {
 
