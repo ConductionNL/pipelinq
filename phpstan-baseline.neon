@@ -163,11 +163,6 @@ parameters:
 			path: lib/Service/ComplianceService.php
 
 		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ConsentService\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ConsentService.php
-
-		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\CostReconciliationService\\:\\:\\$container is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/CostReconciliationService.php
