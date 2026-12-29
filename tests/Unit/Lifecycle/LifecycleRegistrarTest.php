@@ -25,6 +25,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\Pipelinq\Kernel\Contracts\BillingHandoffAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\ForecastAccessInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SessionUserInterface;
 use OCA\Pipelinq\Lifecycle\BillingHandoffAccessPolicy;
 use OCA\Pipelinq\Lifecycle\ForecastAccess;
@@ -145,6 +146,7 @@ class LifecycleRegistrarTest extends TestCase {
 		return $this->container(
 			[
 				IAppConfig::class => $this->createMock(IAppConfig::class),
+				RegisterResolverServiceInterface::class => $this->createMock(RegisterResolverServiceInterface::class),
 				IGroupManager::class => $groupManager,
 				LoggerInterface::class => $this->createMock(LoggerInterface::class),
 			]
@@ -284,10 +286,10 @@ class LifecycleRegistrarTest extends TestCase {
 		);
 
 		$this->assertInstanceOf(PosTransactionConfirmGuard::class, $this->factories[PosTransactionConfirmGuard::class]($container));
-		$this->assertSame([PosAccessPolicy::class, ContainerInterface::class, IAppConfig::class, LoggerInterface::class], $asked);
+		$this->assertSame([PosAccessPolicy::class, ContainerInterface::class, IAppConfig::class, LoggerInterface::class, RegisterResolverServiceInterface::class], $asked);
 
 		$asked = [];
 		$this->assertInstanceOf(PosRefundManagerGuard::class, $this->factories[PosRefundManagerGuard::class]($container));
-		$this->assertSame([PosAccessPolicy::class, ContainerInterface::class, IAppConfig::class, LoggerInterface::class], $asked);
+		$this->assertSame([PosAccessPolicy::class, ContainerInterface::class, IAppConfig::class, LoggerInterface::class, RegisterResolverServiceInterface::class], $asked);
 	}//end testTheContainerAwareGuardsResolveTheirCollaborators()
 }//end class

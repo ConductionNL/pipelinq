@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ArticleService;
@@ -96,17 +95,6 @@ class MailTransportService {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default MailTransport schema slug used when no `mailTransport_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG = 'mailTransport';
-
-	/**
-	 * Default BlastDelivery schema slug used when no `blastDelivery_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Fallback rate limit (messages per second) when neither the transport
@@ -577,14 +565,7 @@ class MailTransportService {
 
 		try {
 			$rows = $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => $this->getRegisterSlug(),
-						'schema' => $this->getMailTransportSchemaSlug(),
-						'default' => true,
-					],
-					'limit' => 1,
-				],
+				config: $this->rows->defaultQuery(register: $this->getRegisterSlug(), schema: $this->getMailTransportSchemaSlug())
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('MailTransportService.loadDefaultTransport: findAll failed', ['exception' => $e->getMessage()]);
@@ -622,19 +603,14 @@ class MailTransportService {
 	 * @return mixed The raw stored object, or null.
 	 */
 	private function findTransport(string $id): mixed {
+		$options       = $this->rows->findOptions(register: $this->getRegisterSlug(), schema: $this->getMailTransportSchemaSlug());
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return null;
 		}
 
 		try {
-			return $objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(
-					register: $this->getRegisterSlug(),
-					schema: $this->getMailTransportSchemaSlug()
-				)
-			);
+			return $objectService->find(id: $id, options: $options);
 		} catch (Throwable $e) {
 			$this->logger->info('MailTransportService.loadOne: not found', ['id' => $id, 'exception' => $e->getMessage()]);
 			return null;

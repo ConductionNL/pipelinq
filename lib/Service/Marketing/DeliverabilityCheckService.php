@@ -60,11 +60,6 @@ class DeliverabilityCheckService implements DeliverabilityCheckServiceInterface 
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default MailTransport schema slug used when no `mailTransport_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG = 'mailTransport';
 
 	/**
 	 * How long a cached verdict stays fresh before a reopened panel
