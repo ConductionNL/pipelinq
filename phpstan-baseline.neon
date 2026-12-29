@@ -15,11 +15,6 @@
 #
 # Do NOT regenerate this baseline without first triaging issue #496.
 #
-# BlastSendJob::$container (added 2026-12-26, pipelinq#5683) is read by the
-# ContainerObjectService trait; the diff-scoped CI run analyses the job without the
-# trait, so it reports the property as unread. Not lint debt: drop it once phpstan
-# runs with lib/Util in scope.
-#
 # The Export services and BlastService read their constants and `$connectorRegister`
 # through the ExportSourceCredentials and ConfiguredBlastDeliverySchemaSlug traits; a
 # diff-scoped run that touches them analyses the class without the trait and reports
@@ -37,15 +32,7 @@ parameters:
 			count: 1
 			path: lib/AppInfo/Application.php
 
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\BlastSendJob\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/BlastSendJob.php
 
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\BackgroundJob\\\\WebhookProcessorJob\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/BackgroundJob/WebhookProcessorJob.php
 
 		-
 			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
@@ -152,10 +139,6 @@ parameters:
 			count: 1
 			path: lib/Service/BudgetService.php
 
-		-
-			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ChannelProviderRepository\\:\\:\\$container is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ChannelProviderRepository.php
 
 		-
 			message: "#^Property OCA\\\\Pipelinq\\\\Service\\\\ComplianceService\\:\\:\\$container is never read, only written\\.$#"
