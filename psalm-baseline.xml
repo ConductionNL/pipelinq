@@ -1189,9 +1189,6 @@
       <code><![CDATA[public function sendBlast(string $blastId, bool $isDraft = false): array {]]></code>
       <code><![CDATA[public function updateBlastTotals(string $blastId): void {]]></code>
     </MissingOverrideAttribute>
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|null]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/BookingFiguresService.php">
     <MissingOverrideAttribute>
@@ -1209,9 +1206,6 @@
       <code><![CDATA[public function markNoShow(string $bookingId, string $staffUserId): void {]]></code>
       <code><![CDATA[public function rescheduleBooking(string $bookingId, string $newStartAt): string {]]></code>
     </MissingOverrideAttribute>
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|object]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/BrpCacheService.php">
     <MissingOverrideAttribute>
@@ -2513,9 +2507,6 @@
       <code><![CDATA[public function updateTenderType(string $id, array $data): array {]]></code>
       <code><![CDATA[public function validateTenderSum(string $transactionId): array {]]></code>
     </MissingOverrideAttribute>
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/PosTransactionService.php">
     <InvalidOperand>
@@ -2548,7 +2539,6 @@
   <file src="lib/Service/ProgrammeEstimationService.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function chartFor(array $cycle, array $tasks): array {]]></code>
-      <code><![CDATA[public function closeCycle(array $cycle, array $tasks): array {]]></code>
     </MissingOverrideAttribute>
   </file>
   <file src="lib/Service/ProgrammePortfolioService.php">
@@ -3186,9 +3176,6 @@
     <MissingOverrideAttribute>
       <code><![CDATA[public function rebalance(): int {]]></code>
     </MissingOverrideAttribute>
-    <UnusedReturnValue>
-      <code><![CDATA[array<string, mixed>|object]]></code>
-    </UnusedReturnValue>
   </file>
   <file src="lib/Service/WebForm/FormsQuestionReader.php">
     <MissingOverrideAttribute>

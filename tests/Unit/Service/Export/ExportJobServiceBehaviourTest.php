@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
@@ -47,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExportJobServiceBehaviourTest extends TestCase {
 
@@ -155,6 +157,7 @@ class ExportJobServiceBehaviourTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$appConfig,
 			$objects,
+			new RegisterResolverService(appConfig: $appConfig),
 			$this->destinations,
 			$this->data,
 			$this->cron,
@@ -251,6 +254,21 @@ class ExportJobServiceBehaviourTest extends TestCase {
 		$this->assertSame(['Weekly', false, null, 'ann', 'norm:0 2 * * *'], [$saved[4]['name'], $saved[4]['enabled'], $saved[4]['nextRunAt'], $saved[4]['createdBy'], $saved[4]['scheduleCron']]);
 		$this->assertSame('j-1', $saved[4]['id']);
 	}//end testAnUpdateMergesAndDisables()
+
+	/**
+	 * A request cannot change who owns a job, on update or on create, because a run reads as that owner.
+	 *
+	 * @return void
+	 */
+	public function testARequestCannotNameAnotherOwner(): void {
+		$this->jobs['j-1'] = (self::valid() + ['createdBy' => 'ann', 'createdAt' => '2026-01-01T00:00:00+00:00']);
+
+		$this->service()->updateJob(id: 'j-1', data: ['createdBy' => 'admin', 'createdAt' => '1970-01-01T00:00:00+00:00']);
+		$this->service()->createJob(data: ['createdBy' => 'admin'] + self::valid(), userId: 'bob');
+
+		$this->assertSame(['ann', '2026-01-01T00:00:00+00:00'], [$this->writes[0][4]['createdBy'], $this->writes[0][4]['createdAt']]);
+		$this->assertSame('bob', $this->writes[1][4]['createdBy']);
+	}//end testARequestCannotNameAnotherOwner()
 
 	/**
 	 * Unknown jobs are not found for update, delete, enable, disable or record.

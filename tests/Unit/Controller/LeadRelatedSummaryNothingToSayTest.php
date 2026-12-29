@@ -100,7 +100,7 @@ class LeadRelatedSummaryNothingToSayTest extends TestCase {
 			policy: $this->createConfiguredMock(originalClassName: ObjectOwnerAccessPolicy::class, configuration: ['mayAccess' => $mayAccess]),
 			appConfig: $config,
 			objectService: $this->objects,
-			summary: new LeadRelatedSummary(appConfig: $config, l10n: $l10n, objectService: $this->objects),
+			summary: new LeadRelatedSummary(appConfig: $config, l10n: $l10n, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $config)),
 			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end controller()
