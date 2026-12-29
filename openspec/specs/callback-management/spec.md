@@ -527,6 +527,7 @@ The system MUST calculate task deadlines respecting business hours and MUST supp
 
 #### Scenario: Deadline business hours calculation
 
+@e2e exclude not built: a task deadline is taken as given, CallbackService has no business hours or holiday setting
 - **GIVEN** an agent creates a task on Friday at 16:00 with a 24-hour deadline
 - **WHEN** the system calculates the deadline
 - **THEN** the deadline MUST be set to Monday 16:00 (skipping weekend)
@@ -535,6 +536,7 @@ The system MUST calculate task deadlines respecting business hours and MUST supp
 
 #### Scenario: Priority escalation on approaching deadline
 
+@e2e exclude not built: CallbackOverdueJob only finds callbacks already past their deadline, nothing is shown at a raised priority and no reminder goes out before the deadline
 - **GIVEN** a terugbelverzoek with priority "Normaal" and deadline in 2 hours
 - **WHEN** the CallbackOverdueJob detects the approaching deadline
 - **THEN** the task's visual priority MUST be elevated to display as "Hoog" in the inbox
@@ -543,6 +545,7 @@ The system MUST calculate task deadlines respecting business hours and MUST supp
 
 #### Scenario: Bulk reassignment
 
+@e2e exclude not built: the task list offers reassignment one task at a time (POST /api/callbacks/{id}/reassign), there is no bulk action or summary notification
 - **GIVEN** 5 open tasks are assigned to agent "Pieter Jansen" who is unexpectedly absent
 - **WHEN** a manager selects all 5 tasks and chooses "Hertoewijzen aan" > "Mark de Groot"
 - **THEN** all 5 tasks MUST be reassigned to Mark de Groot
