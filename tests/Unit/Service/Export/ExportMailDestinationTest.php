@@ -53,6 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses   \OCA\Pipelinq\Service\Export\ExportDestinationValidator
  */
 class ExportMailDestinationTest extends TestCase {
 
