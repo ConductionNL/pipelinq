@@ -176,6 +176,8 @@ quality:
   #
   # cwd for this step is the Nextcloud server root.
   newman-seed-command: 'bash apps/pipelinq/tests/newman/ci-seed.sh'
+  # Newman budget non-blocking for 0.6.0-beta.21–beta.22 only (Ruben 29 Dec 2026); restore once https://github.com/ConductionNL/pipelinq/issues/6503 lands.
+  newman-budget-blocking: false
   # ── E2E browser tests ────────────────────────────────────────────────
   # `playwright-test-path` does double duty in the shared workflow:
   #   1. it is the directory the "Validate Playwright tests exist" step

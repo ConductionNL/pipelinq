@@ -64,6 +64,7 @@ class KeywordProposals implements KeywordProposalsInterface {
 	 *
 	 * @spec openspec/specs/marketing-keyword-intelligence/spec.md#requirement-queries-are-grouped-into-position-buckets
 	 */
+	#[\Override]
 	public function forWindow(array $window): array {
 		$read = $this->report->rows(from: $window['from'], to: $window['to'], property: $window['property']);
 		$rows = $read['rows'];

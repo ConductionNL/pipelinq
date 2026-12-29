@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
+use OCA\Pipelinq\Tests\Unit\Service\Support\ConfigRegisterResolver;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,7 +54,7 @@ class ActiveLoyaltyProgrammesTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		return new ActiveLoyaltyProgrammes($config, $container);
+		return new ActiveLoyaltyProgrammes($config, $container, new ConfigRegisterResolver(appConfig: $config));
 	}//end subject()
 
 	/**

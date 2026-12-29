@@ -3,9 +3,6 @@
 /**
  * Unit tests for FormsAnswer.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Listener
  *
@@ -13,45 +10,37 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git_id>
+ * @version GIT: <git-id>
  *
- * @link https://github.com/ConductionNL/pipelinq
+ * @link https://pipelinq.nl
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
-use Error;
 use OCA\Pipelinq\Listener\FormsAnswer;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A Forms answer names the form and the submission.
+ * Tests for FormsAnswer.
+ *
+ * @covers \OCA\Pipelinq\Listener\FormsAnswer
  */
 class FormsAnswerTest extends TestCase {
 
 	/**
-	 * The answer keeps the form id and the submission id, in that order.
+	 * The answer keeps the form and the submission it belongs to, and cannot be changed.
 	 *
 	 * @return void
 	 */
-	public function testKeepsTheFormAndTheSubmission(): void {
-		$answer = new FormsAnswer(formId: 12, submissionId: 340);
+	public function testAnswerKeepsFormAndSubmission(): void {
+		$answer = new FormsAnswer(formId: 12, submissionId: 345);
 
-		$this->assertSame(expected: 12, actual: $answer->formId);
-		$this->assertSame(expected: 340, actual: $answer->submissionId);
-	}//end testKeepsTheFormAndTheSubmission()
+		$this->assertSame(12, $answer->formId);
+		$this->assertSame(345, $answer->submissionId);
 
-	/**
-	 * The submission cannot be changed.
-	 *
-	 * @return void
-	 */
-	public function testTheSubmissionCannotBeChanged(): void {
-		$answer = new FormsAnswer(formId: 12, submissionId: 340);
-
-		$this->expectException(exception: Error::class);
-		$answer->submissionId = 341;
-	}//end testTheSubmissionCannotBeChanged()
+		$this->expectException(\Error::class);
+		$answer->formId = 1;
+	}//end testAnswerKeepsFormAndSubmission()
 }//end class

@@ -126,7 +126,13 @@ class ObjectEventDispatcherTest extends TestCase {
 	 */
 	public function testDispatchDealWon(): void {
 		$this->activityService->expects($this->once())->method('publishDealWon');
-		$this->notifyService->expects($this->once())->method('notifyDealWon');
+		$this->notifyService->expects($this->once())->method('sendNotification')->with(
+			'user2',
+			'lead_won',
+			$this->callback(static fn (array $p): bool => $p['title'] === 'Deal' && $p['value'] === '50000' && isset($p['author'])),
+			'lead',
+			'123'
+		);
 
 		$this->dispatcher->dispatchDealWon('Deal', '50000', '123', 'user2');
 	}//end testDispatchDealWon()
@@ -138,7 +144,13 @@ class ObjectEventDispatcherTest extends TestCase {
 	 */
 	public function testDispatchDealLost(): void {
 		$this->activityService->expects($this->once())->method('publishDealLost');
-		$this->notifyService->expects($this->once())->method('notifyDealLost');
+		$this->notifyService->expects($this->once())->method('sendNotification')->with(
+			'user2',
+			'lead_lost',
+			$this->callback(static fn (array $p): bool => $p['title'] === 'Deal' && isset($p['author']) && array_key_exists('value', $p) === false),
+			'lead',
+			'123'
+		);
 
 		$this->dispatcher->dispatchDealLost('Deal', '123', 'user2');
 	}//end testDispatchDealLost()

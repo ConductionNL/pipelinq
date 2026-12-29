@@ -12,6 +12,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LineTotals;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\LineTotals\LineRollUp;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -23,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @covers \OCA\Pipelinq\Service\LineTotals\LineRollUp
  * @uses   \OCA\Pipelinq\Service\LineTotals\LineTotalMath
  * @uses   \OCA\Pipelinq\Service\LineTotals\LineParent
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class LineRollUpEdgeCasesTest extends TestCase {
 	private const KEYS = ['register' => '7', 'salesQuoteLine_schema' => '40', 'leadProduct_schema' => '50'];
@@ -76,7 +78,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($keys[$key] ?? $default)
 		);
 
-		return new LineRollUp(objects: $objects, appConfig: $config);
+		return new LineRollUp(objects: $objects, appConfig: $config, registerResolver: new RegisterResolverService(appConfig: $config));
 	}
 
 	/**

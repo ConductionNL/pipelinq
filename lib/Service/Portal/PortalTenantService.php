@@ -155,6 +155,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getConfig(string $tenantId): ?array {
 		return $this->repository->findOneBy(self::SCHEMA, ['tenantId' => $tenantId]);
 	}//end getConfig()
@@ -175,6 +176,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getAdminConfig(string $tenantId): array {
 		$stored = $this->getConfig(tenantId: $tenantId);
 		if ($stored === null) {
@@ -195,6 +197,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getPublicConfig(string $tenantId): array {
 		$config = ($this->getConfig(tenantId: $tenantId) ?? $this->defaults(tenantId: $tenantId));
 		$public = [];
@@ -222,6 +225,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function saveConfig(string $tenantId, array $config): array {
 		$config['tenantId'] = $tenantId;
 		$this->assertContrast(config: $config);
@@ -242,6 +246,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 * @return array<int, array<string, mixed>> The configs.
 		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 	 */
+	#[\Override]
 	public function listConfigs(): array {
 		$configs = [];
 		foreach ($this->repository->findAll(self::SCHEMA) as $config) {
@@ -291,6 +296,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function requireFeature(string $tenantId, string $feature): void {
 		if ($this->isFeatureEnabled(tenantId: $tenantId, feature: $feature) === false) {
 			throw new PortalException(
@@ -425,15 +431,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 			return;
 		}
 
-		try {
-			$ratio = $this->contrast->calculate(color1: (string)$primary, color2: (string)$background);
-		} catch (\InvalidArgumentException $e) {
-			throw new PortalException(
-				Http::STATUS_UNPROCESSABLE_ENTITY,
-				'invalidColor',
-				'Ongeldige kleurwaarde. Gebruik een hex-kleur zoals #21468B.'
-			);
-		}
+		$ratio = $this->contrastRatio(primary: (string)$primary, background: (string)$background);
 
 		if ($this->contrast->meetsAaStandard(ratio: $ratio) === false) {
 			throw new PortalException(
@@ -447,6 +445,28 @@ class PortalTenantService implements PortalTenantServiceInterface {
 			);
 		}
 	}//end assertContrast()
+
+	/**
+	 * The contrast ratio between two brand colours.
+	 *
+	 * @param string $primary    The primary colour.
+	 * @param string $background The background colour.
+	 *
+	 * @return float The ratio.
+	 *
+	 * @throws PortalException When either colour is not a valid hex colour.
+	 */
+	private function contrastRatio(string $primary, string $background): float {
+		try {
+			return $this->contrast->calculate(color1: $primary, color2: $background);
+		} catch (\InvalidArgumentException $e) {
+			throw new PortalException(
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				'invalidColor',
+				'Ongeldige kleurwaarde. Gebruik een hex-kleur zoals #21468B.'
+			);
+		}
+	}//end contrastRatio()
 
 	/**
 	 * Default config for an unconfigured tenant.

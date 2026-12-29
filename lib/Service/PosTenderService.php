@@ -156,6 +156,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *  by PosTenderController and the retry job; changing the signature is out of
 	 *  scope for this mechanical pass
 	 */
+	#[\Override]
 	public function listTenderTypes(bool $activeOnly = false): array {
 		[$register, $schema] = $this->config(schemaKey: 'posTenderType_schema');
 
@@ -212,6 +213,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
+	#[\Override]
 	public function getTenderTypeById(string $id): array {
 		if ($id === '') {
 			throw new TenderTypeNotFoundException('Tender type not found');
@@ -268,6 +270,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
+	#[\Override]
 	public function createTenderType(array $data): array {
 		$payload = $this->validateTenderTypePayload(data: $data, allowMissingCode: false);
 
@@ -298,6 +301,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
+	#[\Override]
 	public function updateTenderType(string $id, array $data): array {
 		$current = $this->getTenderTypeById(id: $id);
 		$merged = array_merge($current, $data);
@@ -319,6 +323,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
+	#[\Override]
 	public function deleteTenderType(string $id): void {
 		// Resolve to confirm existence + carry a 404 when missing.
 		$this->getTenderTypeById(id: $id);
@@ -373,6 +378,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-002
 	 */
+	#[\Override]
 	public function getTendersForTransaction(string $transactionId): array {
 		if ($transactionId === '') {
 			return [];
@@ -410,6 +416,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-002
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-005
 	 */
+	#[\Override]
 	public function addTender(string $transactionId, array $payload): array {
 		$transaction = $this->fetchTransaction(id: $transactionId);
 		[$tenderTypeId, $type, $amount, $reference] = $this->validateTenderInput(transaction: $transaction, payload: $payload);
@@ -563,20 +570,9 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-003
 	 */
+	#[\Override]
 	public function removeTender(string $transactionId, string $tenderId): void {
-		$transaction = $this->fetchTransaction(id: $transactionId);
-		$status = (string)($transaction['status'] ?? '');
-		if ($status === 'settled') {
-			throw new InvalidTenderException(
-				'Cannot remove tenders from a settled transaction',
-				statusCode: 409
-			);
-		}
-
-		$tender = $this->fetchTender(id: $tenderId);
-		if ((string)($tender['transaction'] ?? '') !== $transactionId) {
-			throw new OCSNotFoundException('Tender not found on this transaction');
-		}
+		$this->requireRemovableTender(transactionId: $transactionId, tenderId: $tenderId);
 
 		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
 
@@ -594,6 +590,33 @@ class PosTenderService implements PosTenderServiceInterface {
 		}
 	}//end removeTender()
 
+	/**
+	 * Refuse unless the tender sits on an unsettled transaction.
+	 *
+	 * @param string $transactionId The transaction id.
+	 * @param string $tenderId      The tender id.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidTenderException When the transaction is already settled.
+	 * @throws OCSNotFoundException When the tender is not on this transaction.
+	 */
+	private function requireRemovableTender(string $transactionId, string $tenderId): void {
+		$transaction = $this->fetchTransaction(id: $transactionId);
+		$status = (string)($transaction['status'] ?? '');
+		if ($status === 'settled') {
+			throw new InvalidTenderException(
+				'Cannot remove tenders from a settled transaction',
+				statusCode: 409
+			);
+		}
+
+		$tender = $this->fetchTender(id: $tenderId);
+		if ((string)($tender['transaction'] ?? '') !== $transactionId) {
+			throw new OCSNotFoundException('Tender not found on this transaction');
+		}
+	}//end requireRemovableTender()
+
 	// ---------------------------------------------------------------------
 	// Validation + change calculation (REQ-PST-004 / REQ-PST-005).
 	// ---------------------------------------------------------------------
@@ -610,6 +633,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-004
 	 */
+	#[\Override]
 	public function validateTenderSum(string $transactionId): array {
 		$transaction = $this->fetchTransaction(id: $transactionId);
 		$total = round((float)($transaction['total'] ?? 0), 2);
@@ -810,6 +834,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-006
 	 */
+	#[\Override]
 	public function emitSingleTenderPosted(string $transactionUuid, string $transactionReference, array $tender): string {
 		$tenderId = $this->extractId(entity: $tender);
 		if ($tenderId === '') {
@@ -967,6 +992,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-006
 	 */
+	#[\Override]
 	public function listUnpostedTenders(): array {
 		$results = $this->findAllTenders();
 		if ($results === null) {
@@ -1106,26 +1132,8 @@ class PosTenderService implements PosTenderServiceInterface {
 			return 0;
 		}
 
-		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
-
-		try {
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => ['tenderType' => $tenderTypeId],
-					'register' => $register,
-					'schema' => $schema,
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq POS tender: failed to count tenders for type',
-				['tenderTypeId' => $tenderTypeId, 'exception' => $e->getMessage()]
-			);
-			return 0;
-		}
-
 		$count = 0;
-		foreach ($this->resultRows(result: $results) as $row) {
+		foreach ($this->tenderRowsOfType(tenderTypeId: $tenderTypeId) as $row) {
 			if ((string)($row['tenderType'] ?? '') === $tenderTypeId) {
 				$count++;
 			}
@@ -1133,6 +1141,44 @@ class PosTenderService implements PosTenderServiceInterface {
 
 		return $count;
 	}//end countTendersForType()
+
+	/**
+	 * The tender rows that reference a tender type, none when the store cannot answer.
+	 *
+	 * @param string $tenderTypeId The tender type UUID.
+	 *
+	 * @return iterable<array<string, mixed>> The rows.
+	 */
+	private function tenderRowsOfType(string $tenderTypeId): iterable {
+		$query = $this->tenderQuery(tenderTypeId: $tenderTypeId);
+
+		try {
+			return $this->resultRows(result: $this->getObjectService()->findAll(config: $query));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq POS tender: failed to count tenders for type',
+				['tenderTypeId' => $tenderTypeId, 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end tenderRowsOfType()
+
+	/**
+	 * The store query for the tenders that reference a tender type.
+	 *
+	 * @param string $tenderTypeId The tender type UUID.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function tenderQuery(string $tenderTypeId): array {
+		[$register, $schema] = $this->config(schemaKey: 'posTender_schema');
+
+		return [
+			'filters' => ['tenderType' => $tenderTypeId],
+			'register' => $register,
+			'schema' => $schema,
+		];
+	}//end tenderQuery()
 
 	// ---------------------------------------------------------------------
 	// Internals — OR ObjectService accessors.

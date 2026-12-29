@@ -82,6 +82,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use InjectedObjectService;
+	use \OCA\Pipelinq\Service\Support\PosCustomerHistory;
 
 	/**
 	 * Hard upper bounds defensively applied to caller-supplied limits.
@@ -96,6 +97,13 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @var int
 	 */
 	private const MAX_HISTORY_LIMIT = 50;
+
+	/**
+	 * The contact fields a lookup row carries as text, in row order after the id.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CONTACT_TEXT_FIELDS = ['name', 'email', 'phone', 'role', 'client', 'contactsUid'];
 
 	/**
 	 * Constructor.
@@ -133,6 +141,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-006
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-007
 	 */
+	#[\Override]
 	public function searchCustomers(string $query, int $limit = self::DEFAULT_SEARCH_LIMIT): array {
 		$needle = trim($query);
 		if (mb_strlen($needle) < 2) {
@@ -141,7 +150,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		$cap = max(1, min(self::MAX_SEARCH_LIMIT, $limit));
 
-		[$register, $schema] = $this->configContact();
+		[$register, $schema] = $this->configScope(kind: 'contact');
 		$fields = $this->enabledSearchFields();
 
 		$rows = $this->findRowList(
@@ -221,7 +230,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-002
 	 */
 	public function getCustomer(string $contactUuid): array {
-		$data = $this->fetchObject(id: $contactUuid, scope: $this->configContact());
+		$data = $this->fetchObject(id: $contactUuid, scope: $this->configScope(kind: 'contact'));
 		if ($data === null) {
 			throw new OCSNotFoundException($this->l10n->t('Customer not found.'));
 		}
@@ -255,6 +264,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-002
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-004
 	 */
+	#[\Override]
 	public function attachCustomer(
 		string $transactionId,
 		string $contactUuid,
@@ -266,11 +276,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 		$transaction['customer'] = $contactUuid;
 		$transaction['marketingConsent'] = $marketingConsent;
 
-		$syncStatus = '';
-		if ($marketingConsent === true && $this->isSyncEnabled() === true) {
-			$syncStatus = $this->syncConsent(contact: $contact, consent: true);
-		}
-
+		$syncStatus = $this->consentSyncStatus(contact: $contact, marketingConsent: $marketingConsent);
 		$transaction['consentSyncStatus'] = $syncStatus;
 
 		$saved = $this->saveTransaction(id: $transactionId, transaction: $transaction);
@@ -287,6 +293,22 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		return $saved;
 	}//end attachCustomer()
+
+	/**
+	 * Push the marketing consent to the customer's contact when sync is on; '' when nothing was synced.
+	 *
+	 * @param array<string, mixed> $contact          The customer's contact.
+	 * @param bool                 $marketingConsent Whether the customer consented.
+	 *
+	 * @return string The sync status.
+	 */
+	private function consentSyncStatus(array $contact, bool $marketingConsent): string {
+		if ($marketingConsent === true && $this->isSyncEnabled() === true) {
+			return $this->syncConsent(contact: $contact, consent: true);
+		}
+
+		return '';
+	}//end consentSyncStatus()
 
 	/**
 	 * A transaction a customer may still be attached to: a draft or a parked one.
@@ -327,6 +349,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-002
 	 */
+	#[\Override]
 	public function detachCustomer(string $transactionId): array {
 		$transaction = $this->fetchTransaction(id: $transactionId);
 
@@ -357,6 +380,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-003
 	 */
+	#[\Override]
 	public function getCustomerHistory(string $contactUuid, int $limit = self::DEFAULT_HISTORY_LIMIT): array {
 		$effectiveLimit = $this->historyDepth();
 		if ($limit > 0) {
@@ -365,7 +389,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		$cap = max(1, min(self::MAX_HISTORY_LIMIT, $effectiveLimit));
 
-		[$register, $schema] = $this->configTransaction();
+		[$register, $schema] = $this->configScope(kind: 'transaction');
 
 		$rows = $this->findRowList(
 			config: ['filters' => ['register' => $register, 'schema' => $schema, 'customer' => $contactUuid], 'limit' => 200],
@@ -378,79 +402,6 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		return $this->newestWithItemCounts(history: $this->summariseSales(rows: $rows), cap: $cap, register: $register);
 	}//end getCustomerHistory()
-
-	/**
-	 * Summarise the real sales among transaction rows (drafts and parked carts excluded).
-	 *
-	 * @param array<int, mixed> $rows The transaction rows.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function summariseSales(array $rows): array {
-		$history = [];
-		foreach ($rows as $row) {
-			$data = $this->toArray(object: $row);
-			$status = (string)($data['status'] ?? '');
-			if (in_array($status, ['draft', 'parked'], true) === true) {
-				continue;
-			}
-
-			$history[] = $this->summariseTransaction(data: $data);
-		}
-
-		return $history;
-	}//end summariseSales()
-
-	/**
-	 * Sort history newest first, cap it and add each sale's line count.
-	 *
-	 * @param array<int, array<string, mixed>> $history  The summarised sales.
-	 * @param int                              $cap      Max history rows.
-	 * @param string                           $register The register.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function newestWithItemCounts(array $history, int $cap, string $register): array {
-		usort(
-			$history,
-			static fn (array $a, array $b): int => strcmp((string)($b['createdAt'] ?? ''), (string)($a['createdAt'] ?? ''))
-		);
-
-		$history = array_slice($history, 0, $cap);
-		foreach ($history as $index => $row) {
-			$history[$index]['itemCount'] = $this->countLines(transactionId: (string)$row['id'], register: $register);
-		}
-
-		return $history;
-	}//end newestWithItemCounts()
-
-	/**
-	 * How many lines a sale has: the history's Items column.
-	 *
-	 * @param string $transactionId The sale.
-	 * @param string $register      The register.
-	 *
-	 * @return int The number of lines; 0 when they cannot be read.
-	 */
-	private function countLines(string $transactionId, string $register): int {
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'posTransactionLine_schema', '');
-		if ($transactionId === '' || $schema === '') {
-			return 0;
-		}
-
-		try {
-			$lines = $this->getObjectService()->findAll(
-				config: [
-					'filters' => ['register' => $register, 'schema' => $schema, 'transaction' => $transactionId],
-					'limit' => 500,
-				]
-			);
-		} catch (Throwable $e) {
-			return 0;
-		}
-
-		return count((array)$lines);
-	}//end countLines()
 
 	/**
 	 * Sync the marketing-consent flag onto the linked pipelinq contact.
@@ -494,7 +445,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @return string One of 'success', 'failed'.
 	 */
 	private function syncStoredConsent(string $contactUuid, bool $consent): string {
-		[$register, $schema] = $this->configContact();
+		[$register, $schema] = $this->configScope(kind: 'contact');
 
 		// 🔴 WRITE AGAINST THE STORED RECORD, NOT THE DECORATED PROJECTION.
 		//
@@ -619,54 +570,48 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @return array<string, mixed> The decorated row.
 	 */
 	private function decorateContact(array $data): array {
-		$self = [];
-		if (is_array($data['@self'] ?? null) === true) {
-			$self = $data['@self'];
-		}
-
 		$doNotContact = (bool)($data['doNotContact'] ?? false);
-		$badge = '';
-		if ($doNotContact === true) {
-			$badge = 'Niet benaderen';
+		$contact      = ['id' => (string)($data['id'] ?? $data['uuid'] ?? self::selfIdOf(data: $data))];
+		foreach (self::CONTACT_TEXT_FIELDS as $field) {
+			$contact[$field] = (string)($data[$field] ?? '');
 		}
 
-		return [
-			'id' => (string)($data['id'] ?? $data['uuid'] ?? ($self['id'] ?? '')),
-			'name' => (string)($data['name'] ?? ''),
-			'email' => (string)($data['email'] ?? ''),
-			'phone' => (string)($data['phone'] ?? ''),
-			'role' => (string)($data['role'] ?? ''),
-			'client' => (string)($data['client'] ?? ''),
-			'contactsUid' => (string)($data['contactsUid'] ?? ''),
-			'marketingConsent' => (bool)($data['marketingConsent'] ?? false),
-			'doNotContact' => $doNotContact,
-			'doNotContactBadge' => $badge,
-		];
+		$contact['marketingConsent']  = (bool)($data['marketingConsent'] ?? false);
+		$contact['doNotContact']      = $doNotContact;
+		$contact['doNotContactBadge'] = self::doNotContactBadge(doNotContact: $doNotContact);
+
+		return $contact;
 	}//end decorateContact()
 
 	/**
-	 * Summarise a transaction into the history-panel shape used by the UI.
+	 * The id in a contact's @self block, or '' when it has none.
 	 *
-	 * @param array<string, mixed> $data The raw transaction data.
+	 * @param array<string, mixed> $data The contact.
 	 *
-	 * @return array<string, mixed> The summarised history row.
+	 * @return mixed The id.
 	 */
-	private function summariseTransaction(array $data): array {
-		$self = [];
-		if (is_array($data['@self'] ?? null) === true) {
-			$self = $data['@self'];
+	private static function selfIdOf(array $data): mixed {
+		if (is_array($data['@self'] ?? null) === false) {
+			return '';
 		}
 
-		return [
-			'id' => (string)($data['id'] ?? $data['uuid'] ?? ($self['id'] ?? '')),
-			'reference' => (string)($data['reference'] ?? ''),
-			'createdAt' => (string)($data['confirmedAt'] ?? $data['settledAt'] ?? ($self['created'] ?? '')),
-			'total' => (float)($data['total'] ?? 0),
-			'totalTax' => (float)($data['totalTax'] ?? 0),
-			'tenderType' => (string)($data['tenderType'] ?? 'cash'),
-			'status' => (string)($data['status'] ?? ''),
-		];
-	}//end summariseTransaction()
+		return ($data['@self']['id'] ?? '');
+	}//end selfIdOf()
+
+	/**
+	 * The badge a contact who must not be approached carries, or ''.
+	 *
+	 * @param bool $doNotContact Whether the contact must not be approached.
+	 *
+	 * @return string The badge.
+	 */
+	private static function doNotContactBadge(bool $doNotContact): string {
+		if ($doNotContact === true) {
+			return 'Niet benaderen';
+		}
+
+		return '';
+	}//end doNotContactBadge()
 
 	/**
 	 * Admin-configurable search fields for the lookup modal.
@@ -754,7 +699,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @throws OCSNotFoundException When the transaction is missing.
 	 */
 	private function fetchTransaction(string $id): array {
-		$data = $this->fetchObject(id: $id, scope: $this->configTransaction());
+		$data = $this->fetchObject(id: $id, scope: $this->configScope(kind: 'transaction'));
 		if ($data === null) {
 			throw new OCSNotFoundException($this->l10n->t('Transaction not found.'));
 		}
@@ -771,7 +716,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @return array<string, mixed> The saved transaction.
 	 */
 	private function saveTransaction(string $id, array $transaction): array {
-		[$register, $schema] = $this->configTransaction();
+		[$register, $schema] = $this->configScope(kind: 'transaction');
 
 		unset($transaction['@self']);
 
@@ -810,38 +755,43 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	}//end fetchObject()
 
 	/**
-	 * Resolve the (register, contact-schema) pair from app config.
+	 * Resolve the (register, schema) pair of one kind from app config.
+	 *
+	 * @param string $kind Either `contact` or `transaction`.
 	 *
 	 * @return array{0: string, 1: string}
 	 *
 	 * @throws OCSNotFoundException When config is missing.
 	 */
-	private function configContact(): array {
+	private function configScope(string $kind): array {
+		$isContact = $kind === 'contact';
+		$schemaKey = 'posTransaction_schema';
+		if ($isContact === true) {
+			$schemaKey = 'contact_schema';
+		}
+
 		$register = $this->resolvedRegisterId();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
+			throw $this->notConfigured(isContact: $isContact);
 		}
 
 		return [$register, $schema];
-	}//end configContact()
+	}//end configScope()
 
 	/**
-	 * Resolve the (register, posTransaction-schema) pair from app config.
+	 * The refusal for a kind whose register or schema is not configured.
 	 *
-	 * @return array{0: string, 1: string}
+	 * @param bool $isContact Whether the kind is `contact`.
 	 *
-	 * @throws OCSNotFoundException When config is missing.
+	 * @return OCSNotFoundException The exception to throw.
 	 */
-	private function configTransaction(): array {
-		$register = $this->resolvedRegisterId();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'posTransaction_schema', '');
-
-		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
+	private function notConfigured(bool $isContact): OCSNotFoundException {
+		if ($isContact === true) {
+			return new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
 		}
 
-		return [$register, $schema];
-	}//end configTransaction()
+		return new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
+	}//end notConfigured()
 }//end class

@@ -61,14 +61,15 @@ class CtiDialRulesTest extends TestCase {
 	}//end testAMissingNumberOrExtensionIsRefused()
 
 	/**
-	 * Text that is not a dialable number never reaches the adapter, a SIP address among it.
+	 * Text that is not a dialable number never reaches the adapter, a SIP address and a
+	 * number with a trailing newline among it.
 	 *
 	 * @return void
 	 */
 	public function testANumberThatIsNotDialableIsRefused(): void {
 		$rules = new CtiDialRules();
 
-		foreach (['sip:attacker@evil.example', '+', '5', '12 34 abc', '0123456789012345678901234'] as $number) {
+		foreach (['sip:attacker@evil.example', '+', '5', '12 34 abc', '0123456789012345678901234', "+31612345678\n"] as $number) {
 			$refusal = $rules->refusal(targetNumber: $number, extension: '204');
 
 			self::assertNotNull(actual: $refusal, message: $number);
@@ -78,14 +79,15 @@ class CtiDialRulesTest extends TestCase {
 	}//end testANumberThatIsNotDialableIsRefused()
 
 	/**
-	 * An extension that is not 1 to 10 digits is refused, a valid number notwithstanding.
+	 * An extension that is not 1 to 10 digits is refused, a valid number notwithstanding;
+	 * a trailing newline counts as not digits.
 	 *
 	 * @return void
 	 */
 	public function testAnExtensionThatIsNotDigitsIsRefused(): void {
 		$rules = new CtiDialRules();
 
-		foreach (['20a', '2 04', '+204', '12345678901'] as $extension) {
+		foreach (['20a', '2 04', '+204', '12345678901', "204\n"] as $extension) {
 			$refusal = $rules->refusal(targetNumber: '+31205550100', extension: $extension);
 
 			self::assertNotNull(actual: $refusal, message: $extension);

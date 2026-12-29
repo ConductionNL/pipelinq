@@ -78,6 +78,7 @@ class PosTransactionCompletedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002-01
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false

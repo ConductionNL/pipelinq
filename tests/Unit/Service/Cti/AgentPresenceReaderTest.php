@@ -24,10 +24,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\Cti\AgentPresenceReader;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,7 +37,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Pipelinq\Service\Cti\AgentPresenceReader
+ * @uses \OCA\Pipelinq\Util\SerialisedToArray
  */
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
 class AgentPresenceReaderTest extends TestCase {
 
 	/**
@@ -60,8 +64,10 @@ class AgentPresenceReaderTest extends TestCase {
 	): AgentPresenceReader {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default): string => $key === 'register' ? $register : $schema
+			static fn (string $app, string $key, string $default): string => $key === 'ctiAgentPresence_schema' ? $schema : $default
 		);
+		$resolver = $this->createMock(RegisterResolverServiceInterface::class);
+		$resolver->method('resolve')->willReturn($register);
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('status')->willReturn(['usable' => $usable]);
 		$account->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
@@ -72,7 +78,7 @@ class AgentPresenceReaderTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($expectLog ? $this->once() : $this->never())->method('warning');
 
-		return new AgentPresenceReader($account, $logger, $config, $container, $apps);
+		return new AgentPresenceReader($account, $logger, $config, $container, $apps, $resolver);
 	}//end reader()
 
 	/**

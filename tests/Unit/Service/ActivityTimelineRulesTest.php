@@ -194,6 +194,7 @@ class ActivityTimelineRulesTest extends TestCase {
 	public function testUndatedAndUnparseableItemsAreExcluded(): void {
 		foreach ([new DateBounds(from: '2026-05-01', to: null), new DateBounds(from: null, to: '2026-05-31')] as $bounds) {
 			$this->assertFalse(condition: $this->call(method: 'withinDateRange', arguments: [null, $bounds]));
+			$this->assertFalse(condition: $this->call(method: 'withinDateRange', arguments: ['', $bounds]));
 			$this->assertFalse(condition: $this->call(method: 'withinDateRange', arguments: ['not-a-date', $bounds]));
 		}
 	}//end testUndatedAndUnparseableItemsAreExcluded()
@@ -219,5 +220,7 @@ class ActivityTimelineRulesTest extends TestCase {
 		$this->assertSame(expected: 'PT0S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [0]));
 		$this->assertSame(expected: 'PT0S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [-5]));
 		$this->assertSame(expected: 'PT45S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [45]));
+		$this->assertSame(expected: 'PT1H5S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [3605]));
+		$this->assertSame(expected: 'PT1M1S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [61]));
 	}//end testSecondsFormatAsDurations()
 }//end class

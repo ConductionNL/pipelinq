@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Social\BlueskyAdapter;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\FacebookPageAdapter;
@@ -94,6 +95,7 @@ class SocialMetricsServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		);
 		$this->publications = new SocialPublicationStore($this->store);
 	}
@@ -411,6 +413,21 @@ class SocialMetricsServiceTest extends TestCase {
 
 		$this->assertNull($row['engagementRate']);
 		$this->assertSame(5, $row['engagement']);
+	}
+
+	/**
+	 * Likes, comments and shares all count towards the engagement, and the rate is rounded to six decimals.
+	 *
+	 * @return void
+	 */
+	public function testEngagementSumsLikesCommentsAndSharesAndTheRateRoundsToSixDecimals(): void {
+		$row = $this->service()->rankRow(
+			publication: ['accountId' => 'acc-1', 'metrics' => ['likes' => 1, 'comments' => 2, 'shares' => 4]],
+			followers: ['acc-1' => 3],
+		);
+
+		$this->assertSame(7, $row['engagement']);
+		$this->assertSame(2.333333, $row['engagementRate']);
 	}
 
 	/**

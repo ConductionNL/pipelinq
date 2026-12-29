@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
@@ -44,6 +45,7 @@ use Psr\Log\NullLogger;
  * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
  * @uses \OCA\Pipelinq\Service\SettingsValueGuard
  * @uses \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
 class SetupControllerCurrencyTest extends TestCase {
 	/**
@@ -106,10 +108,9 @@ class SetupControllerCurrencyTest extends TestCase {
 			$request,
 			$appConfig,
 			$this->createMock(SettingsService::class),
-			$demoSeed,
+			new DemoDataSetup($appConfig, $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
 			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->createMock(DemoRegisterImporter::class)
+			new NullLogger()
 		);
 	}//end controller()
 

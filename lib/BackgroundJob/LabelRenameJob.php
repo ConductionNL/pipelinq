@@ -71,6 +71,7 @@ class LabelRenameJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/shared-labels/spec.md#scenario-a-renamed-label-follows-its-items
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$args = (array)$argument;
 		$user = $this->userManager->get((string)($args['userId'] ?? ''));

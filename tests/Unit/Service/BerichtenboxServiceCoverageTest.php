@@ -319,6 +319,7 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 
 		$saved = $this->savedFor('sch-msg')[0];
 		$this->assertSame('queued', $saved['deliveryStatus']);
+		$this->assertSame('timeout', $saved['failureReason']);
 		$this->assertSame(3, $saved['retryCount']);
 		$delay = strtotime($saved['nextRetryAt']) - $before;
 		$this->assertGreaterThanOrEqual(899, $delay);
@@ -344,7 +345,9 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 
 		$this->service()->dispatchOne(['uuid' => 'msg-o']);
 
-		$this->assertSame('opted-out', $this->savedFor('sch-msg')[0]['deliveryStatus']);
+		$saved = $this->savedFor('sch-msg');
+		$this->assertCount(1, $saved);
+		$this->assertSame('opted-out', $saved[0]['deliveryStatus']);
 	}//end testDispatchOneOptedOutWithoutEmailMarksOptedOut()
 
 	/**

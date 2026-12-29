@@ -97,6 +97,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-lists-the-top-10-subjects
 	 */
+	#[\Override]
 	public function topSubjects(string $from, string $to, ContactReportFilter $filter): array {
 		return ['subjects' => $this->rankedSubjects(moments: $this->moments->between(from: $from, to: $to, filter: $filter))];
 	}//end topSubjects()
@@ -116,6 +117,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-shows-occupancy-per-employee-and-hour
 	 */
+	#[\Override]
 	public function occupancy(string $from, string $to, ContactReportFilter $filter): array {
 		$busy = [];
 		foreach ($this->moments->between(from: $from, to: $to, filter: $filter) as $moment) {
@@ -145,6 +147,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-forecasts-the-coming-week
 	 */
+	#[\Override]
 	public function forecast(ContactReportFilter $filter): array {
 		$today = $this->clock->now()->setTime(0, 0);
 		$yesterday = $today->modify('-1 day');
@@ -173,6 +176,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-exports-to-excel-and-pdf
 	 */
+	#[\Override]
 	public function workbook(string $from, string $to, ContactReportFilter $filter): string {
 		$moments = $this->moments->between(from: $from, to: $to, filter: $filter);
 		$contacts = [['Date', 'Channel', 'Employee', 'Subject', 'Outcome', 'Duration (seconds)']];
@@ -207,6 +211,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-exports-to-excel-and-pdf
 	 */
+	#[\Override]
 	public function document(string $from, string $to, ContactReportFilter $filter): string {
 		$moments = $this->moments->between(from: $from, to: $to, filter: $filter);
 		$subjects = [];
@@ -431,7 +436,7 @@ class ContactReportService implements ContactReportServiceInterface {
 		}
 
 		$resolved = count(array_filter($moments, static fn (array $moment): bool => $moment['outcome'] === 'resolved'));
-		return round(($resolved / count($moments)) * 100, 1);
+		return round(((float)$resolved / (float)count($moments)) * 100.0, 1);
 	}//end firstTimeRate()
 
 	/**

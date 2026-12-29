@@ -25,6 +25,7 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\QuestionAnsweredListener;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,7 +36,9 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Listener\QuestionAnsweredListener
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class QuestionAnsweredListenerTest extends TestCase {
 
 	/**
@@ -101,6 +104,26 @@ class QuestionAnsweredListenerTest extends TestCase {
 
 		$listener->handle(new ObjectUpdatedEvent(newObject: $this->entity(['status' => 'answered']), oldObject: $this->entity(['status' => 'open'])));
 	}//end testAnAnsweredTicketIsTold()
+
+	/**
+	 * A question a resync marks answered tells nobody.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-crm-resync/specs/crm-notifications/spec.md
+	 */
+	public function testAQuietlyAnsweredTicketTellsNobody(): void {
+		$listener = $this->listener();
+		$this->notice->method('isAnswered')->willReturn(true);
+		$this->notice->expects($this->never())->method('tell');
+
+		$quiet = new class($this->entity(['status' => 'answered']), $this->entity(['status' => 'open'])) extends ObjectUpdatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		$listener->handle($quiet);
+	}//end testAQuietlyAnsweredTicketTellsNobody()
 
 	/**
 	 * An update that does not answer the question tells nobody.

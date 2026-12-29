@@ -39,6 +39,7 @@ class SnowflakeExportAdapter extends AbstractOpenConnectorSink {
 	 * @return string The type ('snowflake').
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function getType(): string {
 		return 'snowflake';
 	}//end getType()
@@ -50,6 +51,7 @@ class SnowflakeExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @return string The query id (or a generic ack when absent).
 	 */
+	#[\Override]
 	protected function acknowledge(array $result): string {
 		return (string)($result['queryId'] ?? $result['query_id'] ?? ($result['path'] ?? ''));
 	}//end acknowledge()

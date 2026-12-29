@@ -92,6 +92,7 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
+	#[\Override]
 	public function partiesFor(array $lead): array {
 		$email = strtolower(trim((string)($lead['submitterEmail'] ?? '')));
 		if ($email === '' || $this->alreadyRecorded(lead: $lead) === true) {
@@ -212,6 +213,7 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
+	#[\Override]
 	public function recordTouchpoint(string $leadId, array $lead): bool {
 		$nonce = trim((string)($lead['nonce'] ?? ''));
 		if ($leadId === '' || $nonce === '' || $this->touchpoints->existsForNonce(nonce: $nonce) === true) {

@@ -196,6 +196,31 @@ class RenewalEngineServiceTail2Test extends TestCase {
 	}//end testFailingNoticeTaskIsLogged()
 
 	/**
+	 * A contract that does not renew by itself gets a decision task, written as a follow-up on the contract.
+	 *
+	 * @return void
+	 */
+	public function testManualRenewalNoticeAsksForADecision(): void {
+		$objects = $this->objects(result: null);
+		$contract = ['ownerId' => 'maria', 'uuid' => 'u-9'] + $this->noticeContract();
+		unset($contract['id']);
+		$contract['autoRenew'] = false;
+
+		$this->assertSame('noticed', $this->engine(objects: $objects)->processContract(contract: $contract, today: '2027-01-15'));
+		$this->assertSame(
+			[
+				'type' => 'follow_up',
+				'subject' => 'Renewal decision due for contract C-1',
+				'status' => 'open',
+				'assigneeUserId' => 'maria',
+				'relatedEntityType' => 'contract',
+				'relatedEntityId' => 'u-9',
+			],
+			$objects->calls[0]
+		);
+	}//end testManualRenewalNoticeAsksForADecision()
+
+	/**
 	 * An active contract inside its window without a lead.
 	 *
 	 * @return array<string, mixed>

@@ -102,6 +102,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
+	#[\Override]
 	public function propose(array $clientIds): array {
 		$proposals = [];
 		$notFound = [];
@@ -194,6 +195,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
+	#[\Override]
 	public function apply(array $changes): array {
 		$updated = 0;
 		foreach ($this->changesByClient(changes: $changes) as $clientId => $fields) {

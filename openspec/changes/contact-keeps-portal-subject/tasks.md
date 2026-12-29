@@ -1,0 +1,3 @@
+- [x] Add `PortalSubjectLinkListener` and register it on both portaliq events
+- [x] Unit tests for link, unlink, a subject held by another contact and a stale unlink
+- [ ] Portaliq raises the two events from its link action (separate story in ConductionNL/portaliq)

@@ -300,8 +300,8 @@
 									"label": "Cycle",
 									"widget": "fkResolve",
 									"widgetProps": {
-										"register": "pipelinq",
-										"schema": "programmeCycle",
+										"register": "planninq",
+										"schema": "iteration",
 										"labelField": "name"
 									}
 								},
@@ -323,8 +323,7 @@
 							"allowEdit": true,
 							"addLabel": "Add task",
 							"limit": 25,
-							"emptyText": "No tasks on this project yet.",
-							"footerNote": "Unfinished tasks move to the next cycle when you close this one."
+							"emptyText": "No tasks on this project yet."
 						}
 					},
 					{
@@ -332,9 +331,11 @@
 						"type": "object-list",
 						"title": "Cycles",
 						"icon": "Sync",
+						"_note": "A cycle is a planninq iteration (programmeCycle was folded into it, 28 Dec 2026): the iterations whose `programme` is this programme. `requiredApp` keeps an install without planninq to the widget's set-up state with no request. Read-only on purpose: planninq creates, closes and snapshots iterations.",
+						"requiredApp": "planninq",
 						"content": {
-							"register": "pipelinq",
-							"schema": "programmeCycle",
+							"register": "planninq",
+							"schema": "iteration",
 							"filter": {
 								"programme": "@objectId"
 							},
@@ -361,14 +362,14 @@
 									"widget": "badge",
 									"widgetProps": {
 										"colorMap": {
-											"open": "purple",
-											"closed": "default"
+											"planned": "default",
+											"active": "purple",
+											"closed": "success"
 										}
 									},
 									"formatter": "enumLabel"
 								}
 							],
-							"allowCreate": true,
 							"limit": 25,
 							"emptyText": "No cycles yet."
 						}
@@ -478,14 +479,7 @@
 								},
 								{
 									"label": "Cycles",
-									"widgetId": "prog-cycles-tab",
-									"countFrom": {
-										"register": "pipelinq",
-										"schema": "programmeCycle",
-										"filter": {
-											"programme": "@objectId"
-										}
-									}
+									"widgetId": "prog-cycles-tab"
 								},
 								{
 									"label": "Linked work",
@@ -612,8 +606,8 @@
 									"label": "Cycle",
 									"widget": "fkResolve",
 									"widgetProps": {
-										"register": "pipelinq",
-										"schema": "programmeCycle",
+										"register": "planninq",
+										"schema": "iteration",
 										"labelField": "name"
 									}
 								},
@@ -635,8 +629,7 @@
 							"allowEdit": true,
 							"addLabel": "Add task",
 							"limit": 25,
-							"emptyText": "No tasks on this project yet.",
-							"footerNote": "Unfinished tasks move to the next cycle when you close this one."
+							"emptyText": "No tasks on this project yet."
 						}
 					},
 					{
@@ -644,9 +637,11 @@
 						"type": "object-list",
 						"title": "Cycles",
 						"icon": "Sync",
+						"_note": "A cycle is a planninq iteration (programmeCycle was folded into it, 28 Dec 2026): the iterations whose `programme` is this programme. `requiredApp` keeps an install without planninq to the widget's set-up state with no request. Read-only on purpose: planninq creates, closes and snapshots iterations.",
+						"requiredApp": "planninq",
 						"content": {
-							"register": "pipelinq",
-							"schema": "programmeCycle",
+							"register": "planninq",
+							"schema": "iteration",
 							"filter": {
 								"programme": "@objectId"
 							},
@@ -673,14 +668,14 @@
 									"widget": "badge",
 									"widgetProps": {
 										"colorMap": {
-											"open": "purple",
-											"closed": "default"
+											"planned": "default",
+											"active": "purple",
+											"closed": "success"
 										}
 									},
 									"formatter": "enumLabel"
 								}
 							],
-							"allowCreate": true,
 							"limit": 25,
 							"emptyText": "No cycles yet."
 						}
