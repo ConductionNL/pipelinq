@@ -438,7 +438,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 		// setting, not a leaked credential.
 		//
 		// The list is the `exportDestination` schema's own properties
-		// (40-bi-export.json). Credentials belong in the connector Source that
+		// (40-bi-export.json, plus `ownSystem` from 44-bi-export-own-system.json). Credentials belong in the connector Source that
 		// `connectorSourceId` points at, which is where resolveCredentials()
 		// below reads them from, and where a rendered read already strips them.
 		$allowed = [
@@ -448,6 +448,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 			'pathTemplate',
 			'compression',
 			'encryptionEnabled',
+			'ownSystem',
 			'namingConvention',
 			'validationStatus',
 			'lastValidatedAt',
