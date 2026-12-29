@@ -61,6 +61,7 @@
 <script>
 import { CnIndexPage, openRowTarget } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
+import { openCreateFromLink } from '../../services/createDeepLink.js'
 import { CALL_FIRST_SORT, isCallFirstSort } from '../../services/leadScore.js'
 import { choosePipeline } from '../../services/pipelineOrphans.js'
 import {
@@ -352,6 +353,8 @@ export default {
 		if (!this.$route?.query?._order && !this.callFirst) {
 			this.setCallFirst(true)
 		}
+		// /leads?new=1 opens the create dialog (create-deep-links).
+		this.$nextTick(() => openCreateFromLink({ route: this.$route, router: this.$router, index: this.$refs.index }))
 		await this.settingsStore.fetchSettings()
 		await this.loadDefaultPipeline()
 	},
