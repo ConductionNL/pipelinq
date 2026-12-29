@@ -44,6 +44,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/specs/client-management/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\ContactVcardService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ContactVcardPropertyBuilder::class)]

@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\ClientHistorySummaryService::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\UnifyClientContactIdentity::class)]

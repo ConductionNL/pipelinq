@@ -25,20 +25,20 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
+use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 use OCA\Pipelinq\BackgroundJob\TierDowngradeJob;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
-use OCA\Pipelinq\Service\RegisterResolverService;
-use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Expired tiers are re-evaluated once per account; everything else is left alone.
@@ -46,6 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\TierDowngradeJob::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class TierDowngradeJobTest extends TestCase {
 
 	/**

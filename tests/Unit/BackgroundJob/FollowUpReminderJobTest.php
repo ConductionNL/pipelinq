@@ -26,18 +26,19 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\FollowUpReminderJob;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Window edges, the once-per-occurrence marker, the no-op without the leaf or register, and group assignees.
@@ -48,6 +49,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\FollowUpSweep::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class FollowUpReminderJobTest extends TestCase {
 
 	/**
@@ -212,7 +214,8 @@ class FollowUpReminderJobTest extends TestCase {
 			$notifications,
 			$container,
 			($groups ?? $this->createMock(IGroupManager::class)),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig)
 		);
 	}//end job()
 

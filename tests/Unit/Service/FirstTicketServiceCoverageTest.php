@@ -27,11 +27,11 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\FirstTicketService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The first ticket's client name and its creation time from the record.
@@ -46,6 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class FirstTicketServiceCoverageTest extends TestCase {
 
 	/**

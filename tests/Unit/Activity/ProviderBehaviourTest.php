@@ -81,7 +81,10 @@ class ProviderBehaviourTest extends TestCase {
 	 * @return array<string, array{0: string}>
 	 */
 	public static function handledSubjects(): array {
-		$subjects = ['lead_created', 'lead_assigned', 'lead_stage_changed', 'request_created', 'request_status_changed', 'note_added', 'lead_won', 'lead_lost'];
+		$subjects = [
+			'lead_created', 'lead_assigned', 'lead_stage_changed', 'request_created', 'request_status_changed',
+			'ticket_created', 'ticket_assigned', 'ticket_status_changed', 'note_added', 'lead_won', 'lead_lost',
+		];
 		return array_combine($subjects, array_map(static fn (string $s): array => [$s], $subjects));
 	}
 

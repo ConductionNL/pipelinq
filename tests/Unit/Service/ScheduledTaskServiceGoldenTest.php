@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ScheduledTaskService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\Pipelinq\Tests\Unit\Support\Autowire;
 use OCA\Pipelinq\Tests\Unit\Support\ComparesGolden;
 use OCP\IAppConfig;
@@ -33,13 +34,12 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Calls every public method of ScheduledTaskService over configured and
@@ -57,6 +57,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskRights::class)]
 #[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ScheduledTask\TaskDeadline::class)]
 class ScheduledTaskServiceGoldenTest extends TestCase {
 	use ComparesGolden;
 

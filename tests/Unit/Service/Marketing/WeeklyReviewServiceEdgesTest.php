@@ -71,6 +71,25 @@ class WeeklyReviewServiceEdgesTest extends TestCase {
 	}//end testAMailingWithoutClicksAsksForANewSubjectLine()
 
 	/**
+	 * A quiet week asks for a mailing and a post, in that order, and nothing about clicks.
+	 *
+	 * @return void
+	 */
+	public function testAQuietWeekSuggestsAMailingThenAPost(): void {
+		$this->store = new InMemoryListObjectStore();
+
+		$suggestions = $this->service()->compose()['suggestions'];
+
+		$this->assertSame(
+			[
+				'No mailing went out. Send the one that is waiting in draft.',
+				'Nothing was published on social. Turn last week\'s article into a post.',
+			],
+			$suggestions
+		);
+	}//end testAQuietWeekSuggestsAMailingThenAPost()
+
+	/**
 	 * A week that cannot be read falls back to the week of today, not to last week.
 	 *
 	 * @return void

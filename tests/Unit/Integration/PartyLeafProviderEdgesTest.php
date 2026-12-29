@@ -23,14 +23,15 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Integration\PartyLeafProvider;
 use OCA\Pipelinq\Service\PartyIndicatorService;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A party that cannot be read is refused; without a field-set schema the
@@ -38,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Integration\PartyLeafProvider::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyLeafProviderEdgesTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ class PartyLeafProviderEdgesTest extends TestCase {
 		$indicators = $this->createMock(PartyIndicatorService::class);
 		$indicators->method('resolve')->willReturn([['label' => 'VIP']]);
 
-		return new PartyLeafProvider($appConfig, $this->objects, $indicators, $this->logger);
+		return new PartyLeafProvider($appConfig, $this->objects, $indicators, $this->logger, new RegisterResolverService($appConfig));
 	}//end provider()
 
 	/**

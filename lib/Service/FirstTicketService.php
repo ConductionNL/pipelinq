@@ -86,6 +86,7 @@ class FirstTicketService implements FirstTicketServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
+	#[\Override]
 	public function firstFor(string $userId, ?DateTimeImmutable $now = null): ?array {
 		$nowTs = ($now ?? new DateTimeImmutable())->getTimestamp();
 

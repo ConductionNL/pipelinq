@@ -54,6 +54,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   One test per branch.
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-RETRY-012
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\BerichtenboxService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\EncryptionService::class)]

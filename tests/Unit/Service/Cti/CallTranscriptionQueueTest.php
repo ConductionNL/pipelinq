@@ -39,6 +39,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.2
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\CtiService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]

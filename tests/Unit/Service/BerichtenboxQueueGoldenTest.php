@@ -58,6 +58,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\BerichtenboxService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TemplateRenderer::class)]

@@ -13,15 +13,17 @@ namespace OCA\Pipelinq\Tests\Unit\Service\PosCart;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\PosCart\PosCartObjects;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Sales and lines are read and written in the configured register and
@@ -31,6 +33,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class PosCartObjectsTest extends TestCase {
 
 	/**
@@ -64,7 +67,7 @@ final class PosCartObjectsTest extends TestCase {
 				default => $default,
 			}
 		);
-		$this->subject = new PosCartObjects($this->objects, $config);
+		$this->subject = new PosCartObjects($this->objects, $config, new RegisterResolverService(appConfig: $config));
 
 	}//end setUp()
 
@@ -100,7 +103,7 @@ final class PosCartObjectsTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsLineSchemaIsFalseWhenNotConfigured(): void {
-		$subject = new PosCartObjects($this->objects, $this->createMock(IAppConfig::class));
+		$subject = new PosCartObjects($this->objects, $this->createMock(IAppConfig::class), $this->createMock(RegisterResolverServiceInterface::class));
 
 		$this->assertFalse($subject->isLineSchema(''));
 

@@ -335,18 +335,7 @@ class SchedulesController extends Controller {
 	 * @return array<string, string> The task data ready for the service.
 	 */
 	private function buildScheduledTaskData(array $required, string $userId): array {
-		$isAdmin = $this->sessionUser->isAdmin($userId);
-		$requestedAssignee = (string)$this->request->getParam('assigneeUserId', '');
-		// Non-admins may not assign tasks to others and cannot assign a group,
-		// so their task is always their own: a task keeps at least one assignee.
-		if ($isAdmin === false) {
-			$requestedAssignee = $userId;
-		}
-
-		$requestedGroup = '';
-		if ($isAdmin === true) {
-			$requestedGroup = (string)$this->request->getParam('assigneeGroupId', '');
-		}
+		[$requestedAssignee, $requestedGroup] = $this->requestedAssignees(userId: $userId);
 
 		$data = $required + [
 			'description' => (string)$this->request->getParam('description', ''),
@@ -367,6 +356,27 @@ class SchedulesController extends Controller {
 
 		return $data;
 	}//end buildScheduledTaskData()
+
+	/**
+	 * The assignee user and group the request asks for, as far as the user may.
+	 *
+	 * Non-admins may not assign tasks to others and cannot assign a group, so their
+	 * task is always their own: a task keeps at least one assignee.
+	 *
+	 * @param string $userId The current user's UID.
+	 *
+	 * @return array{0: string, 1: string} The assignee user id and the assignee group id.
+	 */
+	private function requestedAssignees(string $userId): array {
+		if ($this->sessionUser->isAdmin($userId) === false) {
+			return [$userId, ''];
+		}
+
+		return [
+			(string)$this->request->getParam('assigneeUserId', ''),
+			(string)$this->request->getParam('assigneeGroupId', ''),
+		];
+	}//end requestedAssignees()
 
 	/**
 	 * The refusal for changing a task, or null when the session user may.

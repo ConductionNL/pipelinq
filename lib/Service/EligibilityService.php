@@ -139,6 +139,7 @@ class EligibilityService implements EligibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
 	 */
+	#[\Override]
 	public function getMatchingResources(string $serviceId): array {
 		if ($serviceId === '') {
 			return [];
@@ -228,6 +229,7 @@ class EligibilityService implements EligibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
 	 */
+	#[\Override]
 	public function matchingResourceCounts(array $serviceIds = []): array {
 		// One resource read for the whole list; with no ids, the listed service
 		// rows are counted as read instead of loading each service again.

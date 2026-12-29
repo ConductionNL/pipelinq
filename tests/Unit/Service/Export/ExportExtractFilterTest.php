@@ -26,11 +26,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
  * extractSchema() applies the job's row filter, and an incremental job keeps
@@ -54,6 +55,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\SchemaExtractRun::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\ExportSchemaFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ExportExtractFilterTest extends TestCase {
 	private const ROWS = [
 		['id' => 'a', 'status' => 'open', 'email' => 'a@example.org', 'deletedAt' => ''],
@@ -145,6 +147,7 @@ class ExportExtractFilterTest extends TestCase {
 			container: $this->createMock(originalClassName: ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 }//end class

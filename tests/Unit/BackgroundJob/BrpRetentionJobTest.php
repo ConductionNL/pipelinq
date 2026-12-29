@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\BackgroundJob\BrpRetentionJob;
 use OCA\Pipelinq\BackgroundJob\BrpRetentionSweep;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -42,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * outcome does not depend on the clock.
  */
 #[CoversClass(BrpRetentionJob::class)]
+#[UsesClass(RegisterResolverService::class)]
 #[UsesClass(BrpRetentionSweep::class)]
 class BrpRetentionJobTest extends TestCase {
 
@@ -216,7 +218,7 @@ class BrpRetentionJobTest extends TestCase {
 	 * @return void
 	 */
 	private function sweep(): void {
-		$job = new BrpRetentionJob($this->createMock(ITimeFactory::class), $this->appConfig, $this->container, $this->logger);
+		$job = new BrpRetentionJob($this->createMock(ITimeFactory::class), $this->appConfig, $this->container, $this->logger, new RegisterResolverService($this->appConfig));
 		$run = new \ReflectionMethod($job, 'run');
 		$run->setAccessible(true);
 		$run->invoke($job, null);

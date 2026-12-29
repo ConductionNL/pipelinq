@@ -24,10 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Platform;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Licence, required apps, the absence of seat checks and the access posture of every route.
@@ -35,6 +36,8 @@ use PHPUnit\Framework\Attributes\CoversNothing;
  * Reads files only; executes no app code.
  */
 #[CoversNothing]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class AppInfoPropertiesTest extends TestCase {
 
 	/**

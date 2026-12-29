@@ -177,6 +177,7 @@ class NaviService implements NaviServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#conversational-follow-up
 	 */
+	#[\Override]
 	public function processQuery(string $query, string $userId, ?string $conversationId = null): array {
 		$run = new NaviQueryRun(asked: $query, userId: $userId);
 		if ($run->query === '') {

@@ -133,6 +133,35 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	public const ALLOWED_OVERVIEW_PERIODS = ['week', 'month', 'quarter', 'year'];
 
 	/**
+	 * The current window's KPIs the cross-module overview answers with, in answer order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OVERVIEW_KEYS = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume', 'customerSatisfactionScore'];
+
+	/**
+	 * The realised figures of the commercial overview, in answer order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const REALISED_KEYS = ['revenue', 'wonValue', 'winRate', 'avgDealSize', 'wonCount', 'lostCount'];
+
+	/**
+	 * The forecast and cover figures of the commercial overview, in answer order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OUTLOOK_KEYS = [
+		'weightedForecast',
+		'openPipelineValue',
+		'openCount',
+		'scoredOpenCount',
+		'wonShareOfOpen',
+		'targetRemaining',
+		'pipelineCover',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig App configuration (register/schema IDs).
@@ -198,18 +227,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return [];
 		}
 
-		try {
-			$objectService = $this->getObjectService();
-			$results = $objectService->findAll(
-				config: ['filters' => ['register' => $register, 'schema' => $schema]]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[AnalyticsService] findAll failed',
-				context: ['schemaKey' => $schemaKey, 'error' => $e->getMessage()]
-			);
-			throw new RuntimeException(message: 'Analytics query failed', code: 0, previous: $e);
-		}
+		$results = $this->readAll(filters: ['register' => $register, 'schema' => $schema], schemaKey: $schemaKey);
 
 		$objects = [];
 		foreach (($results ?? []) as $result) {
@@ -218,6 +236,28 @@ class AnalyticsService implements AnalyticsServiceInterface {
 
 		return $objects;
 	}//end findObjects()
+
+	/**
+	 * Every object of a register and schema, as OpenRegister returns them.
+	 *
+	 * @param array{register: string, schema: string} $filters   The register and schema ids.
+	 * @param string                                  $schemaKey The config key the schema came from (for the log).
+	 *
+	 * @return iterable<mixed>|null The results.
+	 *
+	 * @throws RuntimeException When the read fails.
+	 */
+	private function readAll(array $filters, string $schemaKey): ?iterable {
+		try {
+			return $this->getObjectService()->findAll(config: ['filters' => $filters]);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[AnalyticsService] findAll failed',
+				context: ['schemaKey' => $schemaKey, 'error' => $e->getMessage()]
+			);
+			throw new RuntimeException(message: 'Analytics query failed', code: 0, previous: $e);
+		}
+	}//end readAll()
 
 	/**
 	 * Cross-module KPI overview for the unified analytics widget.
@@ -249,6 +289,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 * @spec openspec/specs/report-periods-and-delivery/spec.md#REQ-RPD-001
 	 */
+	#[\Override]
 	public function getOverview(string $period = self::DEFAULT_PERIOD): array {
 		if (in_array($period, self::ALLOWED_OVERVIEW_PERIODS, true) === false) {
 			throw new InvalidArgumentException(message: 'Invalid period');
@@ -278,15 +319,25 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			rows: $rows
 		);
 
-		return [
-			'leadConversionRate' => $current['leadConversionRate'],
-			'avgRequestResolutionTime' => $current['avgRequestResolutionTime'],
-			'contactMomentVolume' => $current['contactMomentVolume'],
-			'customerSatisfactionScore' => $current['customerSatisfactionScore'],
-			'period' => $period,
-			'previousPeriod' => $previous,
-		];
+		return self::picked(row: $current, keys: self::OVERVIEW_KEYS) + ['period' => $period, 'previousPeriod' => $previous];
 	}//end getOverview()
+
+	/**
+	 * The named entries of a row, in the order of the names.
+	 *
+	 * @param array<string, mixed> $row  The row.
+	 * @param array<int, string>   $keys The names to take.
+	 *
+	 * @return array<string, mixed> The entries.
+	 */
+	private static function picked(array $row, array $keys): array {
+		$picked = [];
+		foreach ($keys as $key) {
+			$picked[$key] = $row[$key];
+		}
+
+		return $picked;
+	}//end picked()
 
 	/**
 	 * Aggregate the four overview KPIs for one time window.
@@ -452,6 +503,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
+	#[\Override]
 	public function getTrends(string $metric, string $period = self::DEFAULT_PERIOD): array {
 		if (in_array($metric, self::ALLOWED_TREND_METRICS, true) === false) {
 			throw new InvalidArgumentException(message: 'Unsupported metric');
@@ -487,30 +539,55 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$startTs = $start->getTimestamp();
 		$nowTs = $now->getTimestamp();
 
-		$bucketSize = $this->bucketSizeForPeriod(period: $period);
+		$buckets = $this->leadBuckets(
+			leads: $leads,
+			series: ['metric' => $metric, 'window' => [$startTs, $nowTs, $this->bucketSizeForPeriod(period: $period)]]
+		);
 
+		return ['metric' => $metric, 'period' => $period, 'series' => self::bucketSeries(buckets: $buckets, metric: $metric)];
+	}//end buildTimeBucketSeries()
+
+	/**
+	 * The leads' counts or values summed per time bucket.
+	 *
+	 * @param array<int, array<string, mixed>>                          $leads  The lead rows.
+	 * @param array{metric: string, window: array{0: int, 1: int, 2: int}} $series `metric`: `leads` counts, any other
+	 *                                                                           metric sums the lead value; `window`:
+	 *                                                                           start and end timestamps and the
+	 *                                                                           bucket size in seconds.
+	 *
+	 * @return array<string, int|float> The totals by bucket key.
+	 */
+	private function leadBuckets(array $leads, array $series): array {
 		$buckets = [];
 		foreach ($leads as $lead) {
 			$timestamp = $this->extractTimestamp(row: $lead, fields: ['createdAt', 'created', 'expectedCloseDate']);
-			$key = $this->bucketKey(timestamp: $timestamp, window: [$startTs, $nowTs, $bucketSize]);
+			$key = $this->bucketKey(timestamp: $timestamp, window: $series['window']);
 			if ($key === null) {
 				continue;
 			}
 
-			if (isset($buckets[$key]) === false) {
-				$buckets[$key] = 0;
-			}
-
-			if ($metric === 'leads') {
-				$buckets[$key] += 1;
-				continue;
-			}
-
-			$buckets[$key] += (float)($lead['value'] ?? 0);
+			$buckets[$key] = (float)($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $series['metric']);
 		}
 
-		return ['metric' => $metric, 'period' => $period, 'series' => self::bucketSeries(buckets: $buckets, metric: $metric)];
-	}//end buildTimeBucketSeries()
+		return $buckets;
+	}//end leadBuckets()
+
+	/**
+	 * What one lead adds to its bucket: 1 when counting leads, else its value.
+	 *
+	 * @param array<string, mixed> $lead   The lead row.
+	 * @param string               $metric `leads` counts, any other metric sums the lead value.
+	 *
+	 * @return float The amount.
+	 */
+	private static function leadAmount(array $lead, string $metric): float {
+		if ($metric === 'leads') {
+			return 1.0;
+		}
+
+		return (float)($lead['value'] ?? 0);
+	}//end leadAmount()
 
 	/**
 	 * The buckets as a dated series in date order: whole counts for leads, cents for any other metric.
@@ -553,7 +630,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$counts = [];
 		foreach ($requests as $request) {
 			$timestamp = $this->extractTimestamp(row: $request, fields: ['occurredAt', 'createdAt']);
-			if ($timestamp === null || $timestamp < $startTs || $timestamp > $nowTs) {
+			if (self::isBetween(timestamp: $timestamp, window: [$startTs, $nowTs]) === false) {
 				continue;
 			}
 
@@ -564,15 +641,23 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			if (isset($counts[$category]) === false) {
-				$counts[$category] = 0;
-			}
-
-			$counts[$category]++;
+			$counts[$category] = (($counts[$category] ?? 0) + 1);
 		}
 
 		return ['metric' => 'requests-by-category', 'period' => $period, 'series' => self::countSeries(counts: $counts)];
 	}//end buildCategorySeries()
+
+	/**
+	 * Whether a timestamp is known and falls within a window, both ends included.
+	 *
+	 * @param int|null           $timestamp The moment, or null when unknown.
+	 * @param array{0: int, 1: int} $window    The window's start and end timestamps.
+	 *
+	 * @return bool True when it falls within the window.
+	 */
+	private static function isBetween(?int $timestamp, array $window): bool {
+		return $timestamp !== null && $timestamp >= $window[0] && $timestamp <= $window[1];
+	}//end isBetween()
 
 	/**
 	 * The counts as a series, largest first; a zero count is left out.
@@ -613,6 +698,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
+	#[\Override]
 	public function getFunnels(): array {
 		$leads = $this->findObjects(schemaKey: 'lead_schema');
 		$requests = $this->findTickets(ticketType: TicketService::TYPE_REQUEST);
@@ -708,6 +794,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 */
+	#[\Override]
 	public function getCommercialOverview(string $period = self::DEFAULT_PERIOD, array $leadFilter = []): array {
 		if (in_array($period, self::ALLOWED_OVERVIEW_PERIODS, true) === false) {
 			throw new InvalidArgumentException(message: 'Invalid period');
@@ -729,23 +816,9 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		);
 		$cover = $this->pipelineCover(openValue: $forecast['openPipelineValue'], wonValue: $current['wonValue']);
 
-		return [
-			'revenue' => $current['revenue'],
-			'wonValue' => $current['wonValue'],
-			'winRate' => $current['winRate'],
-			'avgDealSize' => $current['avgDealSize'],
-			'wonCount' => $current['wonCount'],
-			'lostCount' => $current['lostCount'],
-			'weightedForecast' => $forecast['weightedForecast'],
-			'openPipelineValue' => $forecast['openPipelineValue'],
-			'openCount' => $forecast['openCount'],
-			'scoredOpenCount' => $forecast['scoredOpenCount'],
-			'wonShareOfOpen' => $this->wonShareOfOpen(wonValue: $current['wonValue'], openValue: $forecast['openPipelineValue']),
-			'targetRemaining' => $cover['targetRemaining'],
-			'pipelineCover' => $cover['pipelineCover'],
-			'period' => $period,
-			'previousPeriod' => $previous,
-		];
+		$forecast['wonShareOfOpen'] = $this->wonShareOfOpen(wonValue: $current['wonValue'], openValue: $forecast['openPipelineValue']);
+		return self::picked(row: $current, keys: self::REALISED_KEYS) + self::picked(row: $forecast + $cover, keys: self::OUTLOOK_KEYS)
+			+ ['period' => $period, 'previousPeriod' => $previous];
 	}//end getCommercialOverview()
 
 	/**
@@ -922,11 +995,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$openPipelineValue = 0.0;
 		$openCount = 0;
 		$scoredOpenCount = 0;
-		foreach ($leads as $lead) {
-			if (((string)($lead['status'] ?? '')) !== 'open') {
-				continue;
-			}
-
+		foreach (self::openLeads(leads: $leads) as $lead) {
 			$openCount++;
 			if (is_numeric($lead['qualificationScore'] ?? null) === true) {
 				$scoredOpenCount++;
@@ -946,6 +1015,17 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			'scoredOpenCount' => $scoredOpenCount,
 		];
 	}//end aggregateOpenPipeline()
+
+	/**
+	 * The leads that are still open.
+	 *
+	 * @param array<int, array<string, mixed>> $leads The lead rows.
+	 *
+	 * @return array<int, array<string, mixed>> The open leads.
+	 */
+	private static function openLeads(array $leads): array {
+		return array_filter($leads, static fn (mixed $lead): bool => ((string)($lead['status'] ?? '')) === 'open');
+	}//end openLeads()
 
 	/**
 	 * The open pipeline over what is still to come in against the pipeline

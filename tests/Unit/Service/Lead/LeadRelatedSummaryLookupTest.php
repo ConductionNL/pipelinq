@@ -24,10 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Lead;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IL10N;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * The lookups behind the related card: which filters they send, when they are
@@ -37,6 +39,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @spec openspec/specs/lead-management/spec.md#requirement-the-related-card-names-earlier-deals-and-hours
  */
 #[CoversClass(\OCA\Pipelinq\Service\Lead\LeadRelatedSummary::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LeadRelatedSummaryLookupTest extends TestCase {
 
 	/**
@@ -79,7 +82,7 @@ class LeadRelatedSummaryLookupTest extends TestCase {
 			}
 		);
 
-		return new LeadRelatedSummary(appConfig: $appConfig, l10n: $l10n, objectService: $objects);
+		return new LeadRelatedSummary(appConfig: $appConfig, l10n: $l10n, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end summary()
 
 	/**

@@ -29,6 +29,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -55,21 +56,18 @@ class BrpRetentionJob extends TimedJob {
 	 * @param IAppConfig $appConfig App config.
 	 * @param ContainerInterface $container DI.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(
-			seconds: $this->appConfig->getValueInt(
-				AppIdentity::APP_ID,
-				'brp.retention_interval_seconds',
-				self::DEFAULT_INTERVAL_SECONDS
-			)
-		);
+		$key = 'brp.retention_interval_seconds';
+		$this->setInterval(seconds: $this->appConfig->getValueInt(AppIdentity::APP_ID, $key, self::DEFAULT_INTERVAL_SECONDS));
 	}//end __construct()
 
 	/**
@@ -83,6 +81,7 @@ class BrpRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$config = $this->retentionConfig();
@@ -103,11 +102,7 @@ class BrpRetentionJob extends TimedJob {
 
 			$records = $objects->findAll(config: ['filters' => ['register' => $register, 'schema' => $personSchema]]);
 
-			$deleted = 0;
-			foreach (($records ?? []) as $record) {
-				$wasDeleted = $this->deleteExpiredPerson(sweep: $sweep, record: $this->recordToArray(rec: $record));
-				$deleted += (int)$wasDeleted;
-			}//end foreach
+			$deleted = $this->sweepRecords(sweep: $sweep, records: ($records ?? []));
 
 			$this->logger->info('BRP retention sweep complete', ['deleted' => $deleted]);
 		} catch (Throwable $e) {
@@ -116,12 +111,30 @@ class BrpRetentionJob extends TimedJob {
 	}//end run()
 
 	/**
+	 * Delete every expired person in the records.
+	 *
+	 * @param BrpRetentionSweep $sweep   The sweep that decides and deletes.
+	 * @param iterable<mixed>   $records The person records.
+	 *
+	 * @return int How many persons were deleted.
+	 */
+	private function sweepRecords(BrpRetentionSweep $sweep, iterable $records): int {
+		$deleted = 0;
+		foreach ($records as $record) {
+			$wasDeleted = $this->deleteExpiredPerson(sweep: $sweep, record: $this->recordToArray(rec: $record));
+			$deleted += (int)$wasDeleted;
+		}//end foreach
+
+		return $deleted;
+	}//end sweepRecords()
+
+	/**
 	 * The register, person schema and contact schema, or null (logged) when not configured.
 	 *
 	 * @return array{0: string, 1: string, 2: string}|null The retention configuration.
 	 */
 	private function retentionConfig(): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$personSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'brpPersoon_schema', '');
 		$contactSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 		if ($register === '' || $personSchema === '') {

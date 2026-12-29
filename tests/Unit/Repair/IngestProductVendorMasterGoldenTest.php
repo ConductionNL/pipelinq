@@ -43,6 +43,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/specs/product-vendor-master/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Repair\IngestProductVendorMaster::class)]
 #[CoversClass(\OCA\Pipelinq\Repair\Support\SourceRecordLink::class)]

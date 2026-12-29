@@ -55,6 +55,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\MailAddIn\OpenMailService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\CallerObjectReader::class)]

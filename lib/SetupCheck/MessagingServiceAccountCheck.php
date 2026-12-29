@@ -51,6 +51,7 @@ class MessagingServiceAccountCheck extends ServiceAccountCheck {
 	 * @return string The name.
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Pipelinq SMS and WhatsApp service account');
 	}//end getName()
@@ -62,6 +63,7 @@ class MessagingServiceAccountCheck extends ServiceAccountCheck {
 	 *
 	 * @return string The sentence.
 	 */
+	#[\Override]
 	protected function usableText(string $userId): string {
 		return $this->l10n->t('Incoming SMS and WhatsApp messages are saved as %s.', [$userId]);
 	}//end usableText()
@@ -71,6 +73,7 @@ class MessagingServiceAccountCheck extends ServiceAccountCheck {
 	 *
 	 * @return string The sentence.
 	 */
+	#[\Override]
 	protected function consequenceText(): string {
 		return $this->l10n->t(
 			'Until you choose one in the Pipelinq settings, incoming SMS and WhatsApp messages are not saved, and a STOP reply is not recorded.'

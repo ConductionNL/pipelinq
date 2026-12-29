@@ -46,6 +46,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/changes/contact-channel-details/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
+ * @uses \OCA\Pipelinq\Repair\Support\ChannelPatchSaver
  */
 #[CoversClass(\OCA\Pipelinq\Repair\BackfillContactChannelArrays::class)]
 #[CoversClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]

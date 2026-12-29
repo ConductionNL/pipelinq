@@ -18,22 +18,23 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Error paths, draft validation, cancellation and audience resolution of
@@ -48,6 +49,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\BlastObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BlastServiceCoverageTest extends TestCase {
 
 	private ContainerInterface $container;
@@ -239,6 +241,7 @@ class BlastServiceCoverageTest extends TestCase {
 			$this->segmentService,
 			$this->mailTransport,
 			$this->logger,
+			new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
@@ -718,7 +721,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 * @return array<string, mixed> Audience.
 	 */
 	private function resolveAudience(string $segmentId): array {
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose resolveAudience().
@@ -771,7 +774,7 @@ class BlastServiceCoverageTest extends TestCase {
 				return 'not-an-array';
 			}//end checkSegmentCompliance()
 		};
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose checkSegmentCompliance().
@@ -795,7 +798,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testThrottleSleepsOnlyForAPositiveDuration(): void {
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose throttle().

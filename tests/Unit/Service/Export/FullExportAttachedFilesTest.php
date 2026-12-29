@@ -22,22 +22,21 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
-use DateTime;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\FullExportService;
-use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use RuntimeException;
 use ZipArchive;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The files attached to objects travel in the archive under their object identifier.
@@ -47,6 +46,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\FullExportAttachedFiles::class)]
 class FullExportAttachedFilesTest extends TestCase {
 
 	/**
@@ -152,8 +153,6 @@ class FullExportAttachedFilesTest extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			static fn (array $config): array => ($objectsBySchema[$config['filters']['schema']] ?? [])
 		);
-		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturn(new DateTime('2026-11-14T10:00:00+00:00'));
 		$container = $this->createMock(ContainerInterface::class);
 		// Like Nextcloud's app container: has() is false for another app's
 		// alias, and get() resolves it or throws a not-found exception.
@@ -171,11 +170,11 @@ class FullExportAttachedFilesTest extends TestCase {
 
 		return new FullExportService(
 			configFiles: $loader,
-			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects),
+			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 			objectService: $objects,
 			appConfig: $appConfig,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			rootFolder: $this->createMock(IRootFolder::class),
-			timeFactory: $time,
 			container: $container,
 		);
 	}//end service()

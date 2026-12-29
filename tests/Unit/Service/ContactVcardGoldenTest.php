@@ -50,6 +50,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
  *
  *
  * @spec openspec/specs/contacts-sync/spec.md
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
+ * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\ContactVcardService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\ContactObjectReader::class)]

@@ -75,6 +75,7 @@ class RenewalWindowJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-window-detection
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		unset($argument);
 
