@@ -15,16 +15,17 @@ use OCA\Pipelinq\BackgroundJob\QuoteExpiryJob;
 use OCA\Pipelinq\Service\Quote\QuoteExpiry;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The quote expiry job is registered where pipelinq registers jobs, runs every two minutes and runs the expiry.
  *
- * @covers \OCA\Pipelinq\BackgroundJob\QuoteExpiryJob
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-auto-expire-overdue-quotes
  * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-quote-expiry-warning
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\QuoteExpiryJob::class)]
 class QuoteExpiryJobTest extends TestCase {
 	/**
 	 * `appinfo/info.xml` lists the job, and the class it names is a timed job.

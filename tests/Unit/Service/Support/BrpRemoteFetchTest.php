@@ -28,20 +28,21 @@ use OCA\Pipelinq\Service\HaalCentraalException;
 use OCA\Pipelinq\Service\PersonLookup\LookupLinks;
 use OCA\Pipelinq\Service\PersonLookup\LookupQuery;
 use OCA\Pipelinq\Service\Support\BrpRemoteFetch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Fetching a person from the cache or the BRP and shaping the answer.
- *
- * @covers \OCA\Pipelinq\Service\Support\BrpRemoteFetch
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupReason
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
- * @uses   \OCA\Pipelinq\Service\BsnValidationService
- * @uses   \OCA\Pipelinq\Service\HaalCentraalException
- * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupLinks
- * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupQuery
- * @uses   \OCA\Pipelinq\Service\PersonLookup\PersonFetch
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\BrpRemoteFetch::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\HaalCentraalException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupLinks::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\PersonFetch::class)]
 class BrpRemoteFetchTest extends TestCase {
 
 	/**

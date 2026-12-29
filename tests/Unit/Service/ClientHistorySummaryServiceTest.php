@@ -37,7 +37,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\ClientHistorySummaryService::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\UnifyClientContactIdentity::class)]
@@ -45,6 +44,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ClientHistorySummaryServiceTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\TaskProcessing\IManager;
 use OCP\TaskProcessing\Task;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,10 +36,10 @@ use RuntimeException;
 /**
  * The audio of a call becomes text, and the temporary file never stays.
  *
- * @covers \OCA\Pipelinq\Service\CallReview\CallAudioTranscriber
  *
  * @spec openspec/specs/call-review/spec.md#requirement-a-recorded-call-is-transcribed-and-summarised-req-crv-001
  */
+#[CoversClass(\OCA\Pipelinq\Service\CallReview\CallAudioTranscriber::class)]
 class CallAudioTranscriberTest extends TestCase {
 
 	/**

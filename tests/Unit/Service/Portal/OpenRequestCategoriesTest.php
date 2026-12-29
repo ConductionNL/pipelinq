@@ -25,14 +25,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\OpenRequestCategories;
 use OCA\Pipelinq\Service\Portal\PortalException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The ticket categories a customer may pick, and the check on a picked one.
- *
- * @covers \OCA\Pipelinq\Service\Portal\OpenRequestCategories
- * @uses   \OCA\Pipelinq\Service\Portal\PortalException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\OpenRequestCategories::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
 class OpenRequestCategoriesTest extends TestCase {
 
 	/**

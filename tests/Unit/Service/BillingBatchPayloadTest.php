@@ -24,16 +24,18 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BillingBatchPayload;
 use OCA\Pipelinq\Service\ClientBillingPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The intake request body and the deterministic batch id.
  *
- * @covers \OCA\Pipelinq\Service\BillingBatchPayload
- * @uses   \OCA\Pipelinq\Service\ClientBillingPeriod
  *
  * @spec openspec/specs/time-approval-workflow/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\BillingBatchPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ClientBillingPeriod::class)]
 class BillingBatchPayloadTest extends TestCase {
 
 	/**

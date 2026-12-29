@@ -43,7 +43,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004
- * @uses \OCA\Pipelinq\Service\Support\BrpCacheTimes
  */
 #[CoversClass(\OCA\Pipelinq\Service\BrpCacheService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
@@ -51,6 +50,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\BrpCacheTimes::class)]
 class BrpCacheServiceTest extends TestCase {
 	private const BSN = '123456782';
 

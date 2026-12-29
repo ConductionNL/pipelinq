@@ -30,18 +30,18 @@ use OCA\Pipelinq\Service\Provider\WhatsAppSendFailure;
 use OCA\Pipelinq\Service\Zgw\NrcConnection;
 use OCA\Pipelinq\Service\Zgw\ZrcConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each carrier hands back exactly what it was built with, and the two ZGW connections stay separate types.
- *
- * @covers \OCA\Pipelinq\Repair\ShardTable
- * @covers \OCA\Pipelinq\Repair\SlugRenameRun
- * @covers \OCA\Pipelinq\Repair\Support\SlugMove
- * @covers \OCA\Pipelinq\Service\Provider\WhatsAppSendFailure
- * @covers \OCA\Pipelinq\Service\Zgw\NrcConnection
- * @covers \OCA\Pipelinq\Service\Zgw\ZrcConnection
  */
+#[CoversClass(\OCA\Pipelinq\Repair\ShardTable::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\SlugRenameRun::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\Support\SlugMove::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\WhatsAppSendFailure::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\NrcConnection::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ZrcConnection::class)]
 class RepairValueCarriersTest extends TestCase {
 
 	/**

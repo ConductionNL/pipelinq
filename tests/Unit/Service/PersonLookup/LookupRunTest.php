@@ -32,17 +32,19 @@ use OCA\Pipelinq\Service\PersonLookup\LookupLinks;
 use OCA\Pipelinq\Service\PersonLookup\LookupQuery;
 use OCA\Pipelinq\Service\PersonLookup\LookupRun;
 use OCA\Pipelinq\Service\PersonLookup\PersonFetch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\PersonLookup\LookupRun
- * @covers \OCA\Pipelinq\Service\PersonLookup\PersonFetch
- * @uses \OCA\Pipelinq\Service\BsnAudit\LookupReason
- * @uses \OCA\Pipelinq\Service\BsnAudit\LookupResult
- * @uses \OCA\Pipelinq\Service\BsnValidationService
- * @uses \OCA\Pipelinq\Service\PersonLookup\LookupLinks
- * @uses \OCA\Pipelinq\Service\PersonLookup\LookupQuery
  */
+#[CoversClass(\OCA\Pipelinq\Service\PersonLookup\LookupRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PersonLookup\PersonFetch::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupLinks::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupQuery::class)]
 class LookupRunTest extends TestCase {
 
 	private const BSN = '111222333';

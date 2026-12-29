@@ -43,8 +43,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\Cti\IncomingCallFinder::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Calls\MirroredCallReader::class)]
@@ -60,6 +58,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Cti\IncomingCallScope::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class IncomingCallFinderTest extends TestCase {
 	/**
 	 * A fixed "now": 12 October 2026, 14:00:00 UTC.

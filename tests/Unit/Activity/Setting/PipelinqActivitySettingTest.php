@@ -22,13 +22,13 @@ namespace OCA\Pipelinq\Tests\Unit\Activity\Setting;
 
 use OCA\Pipelinq\Activity\Setting\PipelinqActivitySetting;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every Pipelinq activity setting shares one group, streams on by default and mail off by default.
- *
- * @covers \OCA\Pipelinq\Activity\Setting\PipelinqActivitySetting
  */
+#[CoversClass(\OCA\Pipelinq\Activity\Setting\PipelinqActivitySetting::class)]
 class PipelinqActivitySettingTest extends TestCase {
 
 	/**

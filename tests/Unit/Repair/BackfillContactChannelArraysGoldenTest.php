@@ -46,15 +46,15 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/changes/contact-channel-details/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
- * @uses \OCA\Pipelinq\Repair\Support\ChannelPatchSaver
  */
 #[CoversClass(\OCA\Pipelinq\Repair\BackfillContactChannelArrays::class)]
 #[CoversClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ChannelPatchSaver::class)]
 class BackfillContactChannelArraysGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BackfillContactChannelArraysGolden.json';
 

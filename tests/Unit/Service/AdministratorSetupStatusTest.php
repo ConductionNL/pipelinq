@@ -31,13 +31,14 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Pipelinq\Service\AdministratorSetupStatus
  */
+#[CoversClass(\OCA\Pipelinq\Service\AdministratorSetupStatus::class)]
 class AdministratorSetupStatusTest extends TestCase {
 
 	/**

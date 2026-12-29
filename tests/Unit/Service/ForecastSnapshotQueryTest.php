@@ -14,14 +14,14 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ForecastSnapshotQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The request values of one snapshot export.
- *
- * @covers \OCA\Pipelinq\Service\ForecastSnapshotQuery
  */
+#[CoversClass(\OCA\Pipelinq\Service\ForecastSnapshotQuery::class)]
 class ForecastSnapshotQueryTest extends TestCase {
 	/**
 	 * A query over the given values, the rest at their defaults.

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
 use OCA\Pipelinq\Service\Quote\QuoteLineAmounts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -56,10 +57,10 @@ final class QuoteLineAmountsProbe {
 }//end class
 
 /**
- * @covers \OCA\Pipelinq\Service\Quote\QuoteLineAmounts
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteLineAmounts::class)]
 final class QuoteLineAmountsTest extends TestCase {
 
 	/**

@@ -21,13 +21,13 @@
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\NaviQueryRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The run trims what was asked and starts with an unknown intent and no history.
- *
- * @covers \OCA\Pipelinq\Service\NaviQueryRun
  */
+#[CoversClass(\OCA\Pipelinq\Service\NaviQueryRun::class)]
 class NaviQueryRunTest extends TestCase {
 
 	/**

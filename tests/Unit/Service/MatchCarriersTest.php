@@ -19,14 +19,15 @@ use OCA\Pipelinq\Listener\FormsAnswer;
 use OCA\Pipelinq\Service\DaySpan;
 use OCA\Pipelinq\Service\FieldMatch;
 use OCA\Pipelinq\Service\LandingPlacement;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\DaySpan
- * @covers \OCA\Pipelinq\Service\FieldMatch
- * @covers \OCA\Pipelinq\Listener\FormsAnswer
- * @covers \OCA\Pipelinq\Service\LandingPlacement
  */
+#[CoversClass(\OCA\Pipelinq\Service\DaySpan::class)]
+#[CoversClass(\OCA\Pipelinq\Service\FieldMatch::class)]
+#[CoversClass(\OCA\Pipelinq\Listener\FormsAnswer::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LandingPlacement::class)]
 class MatchCarriersTest extends TestCase {
 
 	/**

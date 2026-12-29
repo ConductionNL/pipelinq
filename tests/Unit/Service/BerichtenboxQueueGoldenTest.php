@@ -58,7 +58,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\BerichtenboxService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TemplateRenderer::class)]
@@ -76,6 +75,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BerichtenboxQueueGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BerichtenboxQueueGolden.json';
 

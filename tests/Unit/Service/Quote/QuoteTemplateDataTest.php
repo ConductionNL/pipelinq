@@ -21,15 +21,16 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\Quote\QuoteTemplateData;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each block of the template data, with and without the document's optional fields.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteTemplateData
- * @uses \OCA\Pipelinq\Service\Quote\PaymentInstalments
- * @uses \OCA\Pipelinq\Service\Quote\QuoteDocumentData
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteTemplateData::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\PaymentInstalments::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteDocumentData::class)]
 class QuoteTemplateDataTest extends TestCase {
 
 	/**

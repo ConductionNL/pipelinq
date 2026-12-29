@@ -44,13 +44,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
  *
  *
  * @spec openspec/specs/client-management/spec.md
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\ContactVcardService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ContactVcardPropertyBuilder::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ContactVcardWriterService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\VcardWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ClientToContactsSyncScenarioTest extends TestCase {
 	/**
 	 * The object service: every saveObject call's arguments land here.

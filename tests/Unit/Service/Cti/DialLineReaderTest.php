@@ -32,8 +32,6 @@ use Psr\Log\NullLogger;
  *
  *
  * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
 #[CoversClass(\OCA\Pipelinq\Service\Cti\DialLineReader::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Cti\AgentPresenceReader::class)]
@@ -46,6 +44,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DialLineReaderTest extends TestCase {
 	/**
 	 * The store.
