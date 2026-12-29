@@ -127,14 +127,7 @@ trait ExportSourceCredentials {
 	 */
 	private function findConnectorSource(string $sourceId, string $registerSlug): mixed {
 		try {
-			return $this->getObjectService()->find(
-				id: $sourceId,
-				options: new ObjectFindOptions(
-					register: $registerSlug,
-					schema: self::OPENCONNECTOR_SOURCE_SCHEMA_SLUG,
-					render: false
-				)
-			);
+			return $this->getObjectService()->find(id: $sourceId, options: self::sourceFindOptions(registerSlug: $registerSlug));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				self::CREDENTIALS_FAILURE_MESSAGE,
@@ -143,4 +136,19 @@ trait ExportSourceCredentials {
 			return null;
 		}
 	}//end findConnectorSource()
+
+	/**
+	 * The unrendered find options for a connector source in the given register.
+	 *
+	 * @param string $registerSlug The register that carries the sources.
+	 *
+	 * @return ObjectFindOptions
+	 */
+	private static function sourceFindOptions(string $registerSlug): ObjectFindOptions {
+		return new ObjectFindOptions(
+			register: $registerSlug,
+			schema: self::OPENCONNECTOR_SOURCE_SCHEMA_SLUG,
+			render: false
+		);
+	}//end sourceFindOptions()
 }//end trait

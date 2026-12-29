@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Lifecycle;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -124,6 +125,7 @@ class LifecycleRegistrar {
 					container: $c->get(ContainerInterface::class),
 					appConfig: $c->get(IAppConfig::class),
 					logger: $c->get(LoggerInterface::class),
+					registerResolver: $c->get(RegisterResolverServiceInterface::class),
 				);
 			}
 		);
@@ -165,6 +167,7 @@ class LifecycleRegistrar {
 					container: $c->get(ContainerInterface::class),
 					appConfig: $c->get(IAppConfig::class),
 					logger: $c->get(LoggerInterface::class),
+					registerResolver: $c->get(RegisterResolverServiceInterface::class),
 				);
 			}
 		);

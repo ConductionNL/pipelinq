@@ -308,13 +308,15 @@ class BlastWorkflowTest extends TestCase {
 			FakeSlugResolver::connectorRegister(),
 			$this->logger,
 			new PhysicalAddressRenderer(),
-			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()),
-			new RegisterResolverService($this->appConfig),);
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)),
+			new RegisterResolverService($this->appConfig),
+		);
 		$blastService = new BlastService($this->container,
 			$this->appConfig,
 			$segmentService,
 			$mailTransportService,
 			$this->logger,
+			new \OCA\Pipelinq\Service\RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$objectService = $this->objectService;

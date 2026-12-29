@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__ . '/FakeObjectStore.php';
 
@@ -511,9 +512,8 @@ class CallMirrorTest extends TestCase {
 	 * @param array<string, mixed> $overrides The hostile fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider hostileEvents
 	 */
+	#[DataProvider('hostileEvents')]
 	public function testAHostileEventStaysInsideTheRealSchema(array $overrides): void {
 		$this->seedParties();
 		$appManager = $this->createMock(IAppManager::class);

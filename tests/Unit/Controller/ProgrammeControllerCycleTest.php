@@ -104,47 +104,33 @@ class ProgrammeControllerCycleTest extends TestCase {
 	}//end entity()
 
 	/**
-	 * Closing a cycle hands the cycle and its tasks to the estimation, and keeps its status.
+	 * A cycle's chart reads the planninq iteration and the programme tasks in it.
 	 *
 	 * @return void
 	 */
-	public function testCloseCycleClosesTheCycleWithItsTasks(): void {
+	public function testCycleChartReadsTheIterationWithItsTasks(): void {
+		$iteration = ['id' => 'it-1', 'name' => 'Sprint 4', 'status' => 'closed', 'snapshots' => [['version' => 1, 'done' => 3, 'total' => 5]]];
 		$this->objects->expects($this->once())->method('find')->with(...LegacyObjectArgs::with(method: 'find', expected: [
-				'id' => 'cy-1',
-			]))->willReturn($this->entity(['id' => 'cy-1', 'name' => 'Sprint 4']));
-		$this->portfolio->expects($this->once())->method('read')->with(schemaKey: 'programmeTask_schema', filters: ['cycle' => 'cy-1'])->willReturn([['id' => 't-1']]);
-		$this->estimation->expects($this->once())->method('closeCycle')
-			->with(cycle: ['id' => 'cy-1', 'name' => 'Sprint 4'], tasks: [['id' => 't-1']])
-			->willReturn(['status' => 201, 'closed' => true, 'carriedOver' => 0]);
+				'id' => 'it-1',
+			]))->willReturn($this->entity($iteration));
+		$this->portfolio->expects($this->once())->method('read')->with(schemaKey: 'programmeTask_schema', filters: ['cycle' => 'it-1'])->willReturn([['id' => 't-1']]);
+		$this->estimation->expects($this->once())->method('chartFor')
+			->with(cycle: $iteration, tasks: [['id' => 't-1']])
+			->willReturn(['chart' => ['done' => 3], 'live' => ['done' => 0, 'total' => 1], 'source' => 'snapshot']);
 
-		$response = $this->controller()->closeCycle(' cy-1 ');
+		$response = $this->controller()->cycleChart(' it-1 ');
 
-		$this->assertSame(201, $response->getStatus());
-		$this->assertSame(['closed' => true, 'carriedOver' => 0], $response->getData());
-	}//end testCloseCycleClosesTheCycleWithItsTasks()
-
-	/**
-	 * A refusal from the estimation keeps its status; no status means 200.
-	 *
-	 * @return void
-	 */
-	public function testCloseCycleKeepsTheEstimationsStatus(): void {
-		$this->objects->method('find')->willReturn($this->entity(['id' => 'cy-1']));
-		$this->estimation->method('closeCycle')->willReturnOnConsecutiveCalls(['status' => 409, 'error' => 'Already closed'], ['closed' => true]);
-
-		$refused = $this->controller()->closeCycle('cy-1');
-		$this->assertSame(409, $refused->getStatus());
-		$this->assertSame(['error' => 'Already closed'], $refused->getData());
-		$this->assertSame(200, $this->controller()->closeCycle('cy-1')->getStatus());
-	}//end testCloseCycleKeepsTheEstimationsStatus()
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('snapshot', $response->getData()['source']);
+	}//end testCycleChartReadsTheIterationWithItsTasks()
 
 	/**
-	 * A cycle that is blank, missing, unreadable or not an object is refused, and nothing is closed.
+	 * A cycle that is blank, missing (planninq absent), unreadable or not an object is refused, and no chart is drawn.
 	 *
 	 * @return void
 	 */
 	public function testAnUnreadableCycleIsRefused(): void {
-		$this->estimation->expects($this->never())->method('closeCycle');
+		$this->estimation->expects($this->never())->method('chartFor');
 		$this->objects->method('find')->willReturnCallback(
 			function (string $id): ?ObjectEntityInterface {
 				return match ($id) {
@@ -156,7 +142,7 @@ class ProgrammeControllerCycleTest extends TestCase {
 		);
 
 		foreach (['  ', 'missing', 'broken', 'scalar'] as $id) {
-			$response = $this->controller()->closeCycle($id);
+			$response = $this->controller()->cycleChart($id);
 			$this->assertSame(403, $response->getStatus(), $id);
 			$this->assertSame(['error' => 'You may not read this cycle.'], $response->getData(), $id);
 		}

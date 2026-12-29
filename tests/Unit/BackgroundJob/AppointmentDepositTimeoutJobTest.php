@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\BackgroundJob\AppointmentDepositTimeoutJob;
 use OCA\Pipelinq\Service\AppointmentDepositService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -89,7 +90,8 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			depositService: $depositService,
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig)
 		);
 	}//end buildJob()
 
@@ -294,7 +296,8 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 				container: $container,
 				appConfig: $appConfig,
 				depositService: $this->createMock(originalClassName: AppointmentDepositService::class),
-				logger: $logger
+				logger: $logger,
+				registerResolver: new RegisterResolverService(appConfig: $appConfig)
 			);
 			$this->assertSame([], (new ReflectionMethod(objectOrMethod: $quiet, method: 'loadPendingDeposits'))->invoke($quiet));
 		}
