@@ -218,10 +218,7 @@ class Application extends App implements IBootstrap {
 		// Portaliq owns the link between a portal account and a contact and raises an event on
 		// link and unlink; the contact keeps the subject reference (contact-keeps-portal-subject).
 		// Named by string, so with portaliq absent neither event is ever dispatched.
-		$portalListener = \OCA\Pipelinq\Listener\PortalSubjectLinkListener::class;
-		foreach ([$portalListener::LINKED_EVENT, $portalListener::UNLINKED_EVENT] as $portalEvent) {
-			$context->registerEventListener(event: $portalEvent, listener: $portalListener);
-		}
+		\OCA\Pipelinq\Listener\PortalSubjectLinkListener::registerOn(context: $context);
 
 		(new DashboardRegistrar())->register(context: $context);
 

@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
@@ -96,8 +97,23 @@ class PortalSubjectLinkListener implements IEventListener
             return;
         }
 
+        $this->apply(linking: $class === self::LINKED_EVENT, contactId: $contactId, subjectRef: $subjectRef);
+
+    }//end handle()
+
+    /**
+     * Link or unlink, logging a failed write instead of failing the portaliq action.
+     *
+     * @param bool   $linking    True for a link, false for an unlink.
+     * @param string $contactId  The contact id.
+     * @param string $subjectRef The portal subject reference.
+     *
+     * @return void
+     */
+    private function apply(bool $linking, string $contactId, string $subjectRef): void
+    {
         try {
-            if ($class === self::LINKED_EVENT) {
+            if ($linking === true) {
                 $this->link(contactId: $contactId, subjectRef: $subjectRef);
                 return;
             }
@@ -107,7 +123,27 @@ class PortalSubjectLinkListener implements IEventListener
             $this->logger->warning('Pipelinq could not update the portal subject of a contact: '.$e->getMessage(), ['app' => AppIdentity::APP_ID]);
         }
 
-    }//end handle()
+    }//end apply()
+
+    /**
+     * Whether a contact other than this one already holds the subject.
+     *
+     * @param string $contactId  The contact id.
+     * @param string $subjectRef The portal subject reference.
+     *
+     * @return bool
+     */
+    private function heldByAnother(string $contactId, string $subjectRef): bool
+    {
+        foreach ($this->register->findAll(schemaKey: self::CONTACT, filters: ['portalSubject' => $subjectRef]) as $holder) {
+            if ((string) ($holder['id'] ?? ($holder['@self']['id'] ?? '')) !== $contactId) {
+                return true;
+            }
+        }
+
+        return false;
+
+    }//end heldByAnother()
 
     /**
      * Store the subject on the contact, unless another contact already holds it or the contact is gone.
@@ -119,31 +155,20 @@ class PortalSubjectLinkListener implements IEventListener
      */
     private function link(string $contactId, string $subjectRef): void
     {
-        foreach ($this->register->findAll(schemaKey: self::CONTACT, filters: ['portalSubject' => $subjectRef]) as $holder) {
-            $holderId = (string) ($holder['id'] ?? ($holder['@self']['id'] ?? ''));
-            if ($holderId !== $contactId) {
-                $this->logger->warning(
-                    'Pipelinq kept a portal subject on the contact that holds it; another contact asked for it.',
-                    ['app' => AppIdentity::APP_ID]
-                );
-                return;
-            }
-        }
-
-        // A save replaces the whole object (missing properties become null), so the
-        // stored contact is written back with only its subject changed.
-        $contact = $this->register->find(schemaKey: self::CONTACT, id: $contactId);
-        if ($contact === null) {
+        if ($this->heldByAnother(contactId: $contactId, subjectRef: $subjectRef) === true) {
+            $this->logger->warning(
+                'Pipelinq kept a portal subject on the contact that holds it; another contact asked for it.',
+                ['app' => AppIdentity::APP_ID]
+            );
             return;
         }
 
-        $contact['portalSubject'] = $subjectRef;
-        $this->register->save(schemaKey: self::CONTACT, data: $contact, id: $contactId);
+        $this->write(contactId: $contactId, subjectRef: $subjectRef, expected: null);
 
     }//end link()
 
     /**
-     * Clear the subject (an empty string, as the schema is not nullable) from the contact, only while it still holds the unlinked subject.
+     * Clear the subject (an empty string, as the schema is not nullable), only while the contact still holds it.
      *
      * @param string $contactId  The contact id.
      * @param string $subjectRef The portal subject reference that was unlinked.
@@ -152,13 +177,47 @@ class PortalSubjectLinkListener implements IEventListener
      */
     private function unlink(string $contactId, string $subjectRef): void
     {
+        $this->write(contactId: $contactId, subjectRef: '', expected: $subjectRef);
+
+    }//end unlink()
+
+    /**
+     * Write the stored contact back with only its subject changed.
+     *
+     * A save replaces the whole object (missing properties become null), so the contact is read first.
+     *
+     * @param string      $contactId  The contact id.
+     * @param string      $subjectRef The subject to store ('' clears it).
+     * @param string|null $expected   The subject the contact must hold now, or null for any.
+     *
+     * @return void
+     */
+    private function write(string $contactId, string $subjectRef, ?string $expected): void
+    {
         $contact = $this->register->find(schemaKey: self::CONTACT, id: $contactId);
-        if ($contact === null || (string) ($contact['portalSubject'] ?? '') !== $subjectRef) {
+        if ($contact === null || ($expected !== null && (string) ($contact['portalSubject'] ?? '') !== $expected)) {
             return;
         }
 
-        $contact['portalSubject'] = '';
+        $contact['portalSubject'] = $subjectRef;
         $this->register->save(schemaKey: self::CONTACT, data: $contact, id: $contactId);
 
-    }//end unlink()
+    }//end write()
+
+    /**
+     * Register this listener on both portaliq events.
+     *
+     * @param IRegistrationContext $context The app's registration context.
+     *
+     * @return void
+     *
+     * @spec openspec/changes/contact-keeps-portal-subject/specs/portal-subject/spec.md#requirement-a-contact-linked-to-a-portal-account-keeps-its-portal-subject-reference
+     */
+    public static function registerOn(IRegistrationContext $context): void
+    {
+        foreach ([self::LINKED_EVENT, self::UNLINKED_EVENT] as $event) {
+            $context->registerEventListener(event: $event, listener: self::class);
+        }
+
+    }//end registerOn()
 }//end class
