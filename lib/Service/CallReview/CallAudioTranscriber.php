@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\CallReview;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\TemporaryFileRemoval;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -40,6 +41,8 @@ use Throwable;
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.3
  */
 class CallAudioTranscriber {
+	use TemporaryFileRemoval;
+
 	/**
 	 * Nextcloud's speech-to-text task type (OCP\TaskProcessing\TaskTypes\AudioToText::ID).
 	 */
@@ -172,14 +175,6 @@ class CallAudioTranscriber {
 	 * @return void
 	 */
 	private function discard(?File $file): void {
-		if ($file === null) {
-			return;
-		}
-
-		try {
-			$file->delete();
-		} catch (Throwable $e) {
-			$this->logger->error('CallTranscriptionService: the temporary audio could not be deleted', ['exception' => $e->getMessage()]);
-		}
+		$this->deleteTemporaryFile(file: $file, failure: 'CallTranscriptionService: the temporary audio could not be deleted');
 	}//end discard()
 }//end class

@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Scriptable ObjectService fake for the portal controller.
@@ -243,9 +244,7 @@ class PortalControllerCoverageTest extends TestCase {
 		];
 	}//end unbookableServices()
 
-	/**
-	 * @dataProvider unbookableServices
-	 */
+	#[DataProvider('unbookableServices')]
 	public function testBookRejectsUnbookableService(mixed $service): void {
 		$this->params = self::VALID_BOOK;
 		$this->objects->find['svc-schema'] = $service;
@@ -329,9 +328,7 @@ class PortalControllerCoverageTest extends TestCase {
 		];
 	}//end customerFallbacks()
 
-	/**
-	 * @dataProvider customerFallbacks
-	 */
+	#[DataProvider('customerFallbacks')]
 	public function testBookFallsBackToEmailTokenWhenCustomerCannotBeResolved(mixed $findAll, mixed $save): void {
 		$this->params = self::VALID_BOOK;
 		$this->objects->findAll = $findAll;

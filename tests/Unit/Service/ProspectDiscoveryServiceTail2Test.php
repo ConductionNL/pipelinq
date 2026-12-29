@@ -30,6 +30,8 @@ use OCA\Pipelinq\Service\ProspectSources;
 use OCA\Pipelinq\Service\SettingsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * Tail tests for ProspectDiscoveryService.
@@ -103,11 +105,10 @@ class ProspectDiscoveryServiceTail2Test extends TestCase {
 	 * With APCu the scored list is stored under the profile's key for the
 	 * configured lifetime, and the next call is served from it.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithApcuTheSecondCallIsServedFromTheCache(): void {
 		if (extension_loaded('apcu') === true) {
 			$this->markTestSkipped('The real APCu extension is loaded.');
