@@ -23,11 +23,6 @@
       <code><![CDATA[$maxMessages * $thresholdPct]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/Document/XlsxWorkbook.php">
-    <InvalidOperand>
-      <code><![CDATA[$value]]></code>
-    </InvalidOperand>
-  </file>
   <file src="lib/Service/ForecastService.php">
     <InvalidOperand>
       <code><![CDATA[array_sum($values) / count($values)]]></code>
