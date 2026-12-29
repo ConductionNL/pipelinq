@@ -25,6 +25,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * Tests for asking humaniq to book a billing line.
@@ -221,11 +223,10 @@ class HumaniqBookingRequestTest extends TestCase {
 	/**
 	 * With humaniq's command class present the real service builds it from pipelinq's request.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState  disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testWithHumaniqTheRealCommandIsBuilt(): void {
 		require_once __DIR__ . '/FakeTimeEntryRequestedEvent.php';
 		class_alias(FakeTimeEntryRequestedEvent::class, HumaniqBookingRequest::EVENT_CLASS);

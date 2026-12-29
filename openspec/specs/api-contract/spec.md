@@ -41,6 +41,7 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/` MUST b
 
 #### Scenario: Anyone can read the API description
 
+@e2e exclude a response header and a public-page attribute, not browser behaviour; covered by PHPUnit OpenApiControllerTest (testTheDescriptionIsOpenToAnonymousReaders, testServesTheShippedDocument, testAMissingDocumentIsStillReadableFromAnyOrigin): the action is a public page without a CSRF token and answers `Access-Control-Allow-Origin: *`; removing the public-page attribute fails the first.
 
 - GIVEN a client that is not logged in
 - WHEN it requests `/index.php/apps/pipelinq/api/v1/openapi.json`
@@ -62,6 +63,7 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 
 #### Scenario: The versioned path answers the same request
 
+@e2e exclude a route table and response headers, not browser behaviour; covered by PHPUnit ApiPathAliasesTest::testEveryDeprecatedRouteHasAReachableTwin (every unversioned route has a `/api/v1/` twin with the same controller method, requirements and defaults) and ApiContractMiddlewareTest::testVersionedPathIsNotDeprecated (no `Deprecation` header); no longer adding the aliases fails the first.
 
 - GIVEN a route `/api/settings`
 - WHEN a client calls `/index.php/apps/pipelinq/api/v1/settings`

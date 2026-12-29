@@ -26,16 +26,18 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A ticket records each status it takes, with the moment and nothing else.
  *
- * @covers \OCA\Pipelinq\Listener\TicketStatusChangesListener
- * @uses   \OCA\Pipelinq\Listener\ObjectSave
- * @uses   \OCA\Pipelinq\Listener\TicketSaveListener
  *
  * @spec openspec/specs/portal-contribution/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TicketStatusChangesListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\TicketSaveListener::class)]
 class TicketStatusChangesListenerTest extends TestCase {
 
 	/**

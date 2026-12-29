@@ -29,14 +29,14 @@ use OCP\Accounts\IAccountProperty;
 use OCP\Accounts\PropertyDoesNotExistException;
 use OCP\IUser;
 use OCP\Profile\IProfileManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Function and department read as the profile shows them to the visitor; a
  * private, missing or hidden field reads as an empty string.
- *
- * @covers \OCA\Pipelinq\Service\StaffProfileFields
  */
+#[CoversClass(\OCA\Pipelinq\Service\StaffProfileFields::class)]
 class StaffProfileFieldsTest extends TestCase {
 
 	/**

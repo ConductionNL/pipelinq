@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\ConfiguredSchemaSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A configured slug wins; an empty one falls back to the given default.
- *
- * @covers \OCA\Pipelinq\Util\ConfiguredSchemaSlug
  */
+#[CoversClass(\OCA\Pipelinq\Util\ConfiguredSchemaSlug::class)]
 class ConfiguredSchemaSlugTest extends TestCase {
 
 	/**

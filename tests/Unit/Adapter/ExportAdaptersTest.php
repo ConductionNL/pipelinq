@@ -34,18 +34,19 @@ use OCA\Pipelinq\Adapter\SnowflakeExportAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Adapter\AzureDataLakeExportAdapter
- * @covers \OCA\Pipelinq\Adapter\BigQueryExportAdapter
- * @covers \OCA\Pipelinq\Adapter\GcsExportAdapter
- * @covers \OCA\Pipelinq\Adapter\PostgresExportAdapter
- * @covers \OCA\Pipelinq\Adapter\S3ExportAdapter
- * @covers \OCA\Pipelinq\Adapter\SftpExportAdapter
- * @covers \OCA\Pipelinq\Adapter\SnowflakeExportAdapter
- * @uses   \OCA\Pipelinq\Adapter\AbstractOpenConnectorSink
- * @uses   \OCA\Pipelinq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Pipelinq\Adapter\AzureDataLakeExportAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Adapter\BigQueryExportAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Adapter\GcsExportAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Adapter\PostgresExportAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Adapter\S3ExportAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Adapter\SftpExportAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Adapter\SnowflakeExportAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Adapter\AbstractOpenConnectorSink::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class ExportAdaptersTest extends TestCase {
 
 	/**
@@ -96,9 +97,8 @@ class ExportAdaptersTest extends TestCase {
 	 * @param string                                  $expected The expected type.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider typeProvider
 	 */
+	#[DataProvider('typeProvider')]
 	public function testGetType(string $class, string $expected): void {
 		$this->assertSame($expected, $this->adapter($class, [])->getType());
 	}//end testGetType()
@@ -141,9 +141,8 @@ class ExportAdaptersTest extends TestCase {
 	 * @param string                                  $expected The acknowledgement.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider acknowledgementProvider
 	 */
+	#[DataProvider('acknowledgementProvider')]
 	public function testUploadAcknowledgement(string $class, mixed $result, string $expected): void {
 		$ack = $this->adapter($class, $result)->upload(['key' => 'k'], ['bucket' => 'b'], 'exports/out.csv', 'a,b');
 

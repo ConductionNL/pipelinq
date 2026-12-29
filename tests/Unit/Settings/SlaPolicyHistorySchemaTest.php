@@ -27,15 +27,16 @@ use OCA\Pipelinq\Service\Sla\SlaPolicyHistory;
 use OCP\App\IAppManager;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reads the register as the import composes it and validates a history the
  * controller writes against the declared property.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyHistory::class)]
 class SlaPolicyHistorySchemaTest extends TestCase {
 
 	/**

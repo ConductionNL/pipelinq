@@ -25,12 +25,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Reads lib/, the register fragment and src/ as files.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class MdmLocalSurfaceRetirementTest extends TestCase {
 
 	/**

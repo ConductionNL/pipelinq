@@ -12375,7 +12375,7 @@
 						"type": "stats-block",
 						"title": "Your week so far",
 						"showTitle": true,
-						"_note": "REQ-MW-090: the four figures of the user's own tickets this calendar week, computed server side (GET /api/my-work/week-stats). No visibleWhen: a lens describes the list, not the week, so the tiles stay when the list narrows. A figure without data reads as a dash, never 0. With the Team or Organisation scope (REQ-MW-180) the figures count the tickets of that scope.",
+						"_note": "REQ-MW-090: the four figures of the user's own tickets this calendar week, computed server side, read from `week` of the grouped worklist read the lists already send, so the tiles cost no request of their own (GET /api/my-work/week-stats answers the same figures). No visibleWhen: a lens describes the list, not the week, so the tiles stay when the list narrows. A figure without data reads as a dash, never 0. With the Team or Organisation scope (REQ-MW-180) the figures count the tickets of that scope.",
 						"content": {
 							"layout": "grid",
 							"columns": 2,
@@ -12388,7 +12388,8 @@
 										"decimals": 0
 									},
 									"endpointSource": {
-										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
+										"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+										"responsePath": "week"
 									},
 									"valueField": "answered"
 								},
@@ -12401,7 +12402,8 @@
 										"suffix": "%"
 									},
 									"endpointSource": {
-										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
+										"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+										"responsePath": "week"
 									},
 									"valueField": "withinDeadline",
 									"emptyText": "-"
@@ -12415,7 +12417,8 @@
 										"suffix": " days"
 									},
 									"endpointSource": {
-										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
+										"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+										"responsePath": "week"
 									},
 									"valueField": "averageAnswerDays",
 									"emptyText": "-"
@@ -12428,7 +12431,8 @@
 										"decimals": 0
 									},
 									"endpointSource": {
-										"url": "/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope"
+										"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+										"responsePath": "week"
 									},
 									"valueField": "converted"
 								}
@@ -12481,7 +12485,7 @@
 					{
 						"id": "my-answer-today",
 						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The condition reads the same url as the list (endpointSource), so its answer is the list the group shows and the list is not read a second time (nextcloud-vue dashboard-conditions-read-the-page-context). The page reads it on load and when a page filter it names changes, so a group you empty while working keeps its empty line until the next visit.",
-						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=answer-today&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "items", "op": "notEmpty" },
+						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "buckets.answer-today", "op": "notEmpty" },
 						"type": "record-list",
 						"title": "Answer today",
 						"viewport": "wide",
@@ -12490,8 +12494,8 @@
 							"chevron": true,
 							"headerNote": "deadline is today or has passed",
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/worklist/items?bucket=answer-today&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
-								"responsePath": "items"
+								"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+								"responsePath": "buckets.answer-today"
 							},
 							"limit": 5,
 							"presentation": "rows",
@@ -12576,7 +12580,7 @@
 					{
 						"id": "my-waiting-on-me",
 						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The condition reads the same url as the list (endpointSource), so its answer is the list the group shows and the list is not read a second time (nextcloud-vue dashboard-conditions-read-the-page-context). The page reads it on load and when a page filter it names changes, so a group you empty while working keeps its empty line until the next visit.",
-						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=waiting-on-me&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "items", "op": "notEmpty" },
+						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "buckets.waiting-on-me", "op": "notEmpty" },
 						"type": "record-list",
 						"title": "Waiting on me",
 						"viewport": "wide",
@@ -12585,8 +12589,8 @@
 							"chevron": true,
 							"headerNote": "the customer has replied",
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/worklist/items?bucket=waiting-on-me&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
-								"responsePath": "items"
+								"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+								"responsePath": "buckets.waiting-on-me"
 							},
 							"limit": 5,
 							"presentation": "rows",
@@ -12671,7 +12675,7 @@
 					{
 						"id": "my-waiting-on-customer",
 						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The condition reads the same url as the list (endpointSource), so its answer is the list the group shows and the list is not read a second time (nextcloud-vue dashboard-conditions-read-the-page-context). The page reads it on load and when a page filter it names changes, so a group you empty while working keeps its empty line until the next visit.",
-						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=waiting-on-customer&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "items", "op": "notEmpty" },
+						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "buckets.waiting-on-customer", "op": "notEmpty" },
 						"type": "record-list",
 						"title": "Waiting on the customer",
 						"viewport": "wide",
@@ -12680,8 +12684,8 @@
 							"chevron": true,
 							"headerNote": "nothing to do until they reply",
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/worklist/items?bucket=waiting-on-customer&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
-								"responsePath": "items"
+								"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+								"responsePath": "buckets.waiting-on-customer"
 							},
 							"limit": 5,
 							"presentation": "rows",

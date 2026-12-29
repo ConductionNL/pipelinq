@@ -92,7 +92,7 @@ class ProgrammeControllerTest extends TestCase {
 
 		$this->estimation = $this->getMockBuilder(ProgrammeEstimationService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['closeCycle', 'chartFor'])
+			->onlyMethods(['chartFor'])
 			->getMock();
 
 		$objectService = $this->createMock(ObjectServiceInterface::class);

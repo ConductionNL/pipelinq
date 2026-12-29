@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A stand-in for hermiq's provider factory, resolved by name at run time.
@@ -64,9 +65,7 @@ class FakeProviderFactory {
 	}//end generateText()
 }//end class
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\RelevanceScorer
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\RelevanceScorer::class)]
 class RelevanceScorerTest extends TestCase {
 
 	/**

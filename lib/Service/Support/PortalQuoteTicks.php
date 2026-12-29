@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Support;
 
 use OCA\Pipelinq\Portal\PortalQuotes;
-use Throwable;
 
 /**
  * Reads the accept ticks and rejection of a portal quote.
@@ -50,33 +49,4 @@ trait PortalQuoteTicks {
 
 		return $ticked;
 	}//end ticked()
-
-	/**
-	 * A trimmed string parameter, or '' when absent or not a string.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string
-	 */
-	private function text(string $name): string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
-
-	/**
-	 * Count a rejected call for brute-force protection.
-	 *
-	 * @return void
-	 */
-	private function registerRejected(): void {
-		try {
-			$this->throttler->registerAttempt(action: self::THROTTLE_ACTION, ip: (string)$this->request->getRemoteAddress());
-		} catch (Throwable) {
-			// Throttling is best effort.
-		}
-	}//end registerRejected()
 }//end trait

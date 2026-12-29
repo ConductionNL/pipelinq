@@ -22,14 +22,15 @@ use OCA\Pipelinq\Listener\AssigneeNames;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An assignee reads as its display name, never as its uid.
  *
- * @covers \OCA\Pipelinq\Listener\AssigneeNames
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
  */
+#[CoversClass(\OCA\Pipelinq\Listener\AssigneeNames::class)]
 class AssigneeNamesTest extends TestCase {
 
 	/**

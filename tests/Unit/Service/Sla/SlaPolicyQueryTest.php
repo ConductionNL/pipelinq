@@ -28,13 +28,13 @@ use OCA\Pipelinq\Service\Sla\SlaPolicyQuery;
 use OCA\Pipelinq\Service\Sla\SlaRecipient;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * SLA policy matching, ranking and delivery markers.
- *
- * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyQuery
- * @covers \OCA\Pipelinq\Service\Sla\SlaRecipient
  */
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaPolicyQuery::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaRecipient::class)]
 final class SlaPolicyQueryTest extends TestCase {
 
 	/**

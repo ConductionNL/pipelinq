@@ -26,12 +26,12 @@ use OCA\Pipelinq\Util\RequiredObjectService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The container's ObjectService is returned; a failed lookup is a RuntimeException.
- *
- * @covers \OCA\Pipelinq\Util\RequiredObjectService
  */
+#[CoversClass(\OCA\Pipelinq\Util\RequiredObjectService::class)]
 class RequiredObjectServiceTest extends TestCase {
 
 	/**

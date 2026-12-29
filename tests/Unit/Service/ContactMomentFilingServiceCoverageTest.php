@@ -27,13 +27,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for ContactMomentFilingService's read and write failure paths.
- *
- * @covers \OCA\Pipelinq\Service\ContactMomentFilingService
- * @uses   \OCA\Pipelinq\Service\ContactMomentCases
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactMomentFilingService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContactMomentCases::class)]
 class ContactMomentFilingServiceCoverageTest extends TestCase {
 
 	/**

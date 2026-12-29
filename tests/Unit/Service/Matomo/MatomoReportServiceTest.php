@@ -28,11 +28,11 @@ use OCA\Pipelinq\Service\Matomo\MatomoReportService;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Matomo\MatomoReportService
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
- */
+#[CoversClass(\OCA\Pipelinq\Service\Matomo\MatomoReportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
 class MatomoReportServiceTest extends TestCase {
 
 	/**

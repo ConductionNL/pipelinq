@@ -29,11 +29,11 @@ use OCA\Pipelinq\Service\Social\ConnectionAuditService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Social\ConnectionAuditService
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
- */
+#[CoversClass(\OCA\Pipelinq\Service\Social\ConnectionAuditService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
 class ConnectionAuditServiceTest extends TestCase {
 
 	/**

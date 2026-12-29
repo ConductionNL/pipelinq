@@ -23,12 +23,12 @@ use OCA\Pipelinq\Service\RoadmapFeatureCatalog;
 use OCP\App\IAppManager;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A done spec without a Purpose section is listed with an empty summary.
- *
- * @covers \OCA\Pipelinq\Service\RoadmapFeatureCatalog
  */
+#[CoversClass(\OCA\Pipelinq\Service\RoadmapFeatureCatalog::class)]
 class RoadmapFeatureCatalogTail2Test extends TestCase {
 
 	/**

@@ -22,10 +22,9 @@ namespace OCA\Pipelinq\Tests\Unit\Event;
 use OCA\Pipelinq\Event\PortalRequestSubmittedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Event\PortalRequestSubmittedEvent
- */
+#[CoversClass(\OCA\Pipelinq\Event\PortalRequestSubmittedEvent::class)]
 class PortalRequestSubmittedEventTest extends TestCase {
 
 	/**
