@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "description": "A sales contract keeps its client's name, read from the client on every save, so the portal's Ondertekenen card can say who the customer signs for (board conduction/PtContractSign). salesContract 1.10.0 -> 1.11.0."
+  },
+  "components": {
+    "schemas": {
+      "salesContract": {
+        "slug": "salesContract",
+        "version": "1.11.0",
+        "configuration": {
+          "x-openregister-references": {
+            "client": {
+              "mode": "relatedObject",
+              "schema": "client",
+              "field": "clientRef"
+            }
+          },
+          "x-openregister-calculations": {
+            "clientName": {
+              "type": "string",
+              "materialise": true,
+              "expression": {
+                "prop": "@ref.client.name"
+              }
+            }
+          }
+        },
+        "properties": {
+          "clientName": {
+            "type": "string",
+            "title": "Client name",
+            "description": "The name of the client, copied from the client when the contract is saved. You cannot change it by hand.",
+            "readOnly": true
+          }
+        }
+      }
+    }
+  }
+}

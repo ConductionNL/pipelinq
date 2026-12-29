@@ -293,7 +293,7 @@ class PortalController extends Controller {
 			return 0;
 		}
 
-		return (int)round($depositAmount * 100);
+		return (int)round($depositAmount * 100.0);
 	}//end depositCents()
 
 	/**
