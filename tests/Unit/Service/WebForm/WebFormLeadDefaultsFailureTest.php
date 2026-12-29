@@ -15,6 +15,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormLeadDefaults;
+use OCA\Pipelinq\Tests\Unit\Service\Support\ConfigRegisterResolver;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,7 +49,7 @@ class WebFormLeadDefaultsFailureTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('20');
 
-		return new WebFormLeadDefaults($finder, $container, $config, $logger);
+		return new WebFormLeadDefaults($finder, $container, $logger, new ConfigRegisterResolver(appConfig: $config));
 	}//end defaults()
 
 	/**

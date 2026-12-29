@@ -21,7 +21,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
 use OCA\Pipelinq\Service\Support\BerichtenboxMessageLookup;
@@ -84,17 +83,8 @@ class BerichtenboxMessageLookupTest extends TestCase {
 				return $this->objects;
 			}
 
-			private function registerResolver(): RegisterResolverServiceInterface {
-				$register = $this->appConfig->getValueString('pipelinq', 'register', '');
-
-				return new class ($register) implements RegisterResolverServiceInterface {
-					public function __construct(private string $register) {
-					}
-
-					public function resolve(string $logicalName = 'default'): string {
-						return $this->register;
-					}
-				};
+			private function registerResolver(): ConfigRegisterResolver {
+				return new ConfigRegisterResolver(appConfig: $this->appConfig);
 			}
 
 			private function toArray(mixed $object): ?array {

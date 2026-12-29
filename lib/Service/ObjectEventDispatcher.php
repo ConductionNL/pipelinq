@@ -176,7 +176,7 @@ class ObjectEventDispatcher {
 	}//end publishStageChange()
 
 	/**
-	 * Dispatch status change events for a request.
+	 * Dispatch status change events for a ticket.
 	 *
 	 * @param string $title The entity title.
 	 * @param string $objectId The object ID.

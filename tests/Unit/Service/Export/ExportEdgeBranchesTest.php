@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
 use OCA\Pipelinq\Service\Export\ExportUploadService;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
  * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
  * @uses   \OCA\Pipelinq\Service\Export\CronExpressionHelper
+ * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
 class ExportEdgeBranchesTest extends TestCase {
 
@@ -58,7 +60,8 @@ class ExportEdgeBranchesTest extends TestCase {
 		$service = new class(
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
-			$this->createMock(ObjectServiceInterface::class)
+			$this->createMock(ObjectServiceInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class))
 		) extends AbstractExportService {
 			/**
 			 * Expose the protected generator.
@@ -111,6 +114,7 @@ class ExportEdgeBranchesTest extends TestCase {
 			container: $this->createMock(ContainerInterface::class),
 			appConfig: $this->createMock(IAppConfig::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 			sinks: new ExportSinkRegistry([]),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $this->createMock(LoggerInterface::class),

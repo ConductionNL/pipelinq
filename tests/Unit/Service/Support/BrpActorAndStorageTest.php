@@ -62,6 +62,8 @@ class BrpActorAndStorageTest extends TestCase {
 
 			public object $appConfig;
 
+			public object $registerResolver;
+
 			public object $logger;
 
 			private object $objectService;
@@ -115,6 +117,7 @@ class BrpActorAndStorageTest extends TestCase {
 						return ($this->config[$key] ?? $default);
 					}
 				};
+				$this->registerResolver = new ConfigRegisterResolver(appConfig: $this->appConfig);
 				$this->logger = new class($self) {
 					public function __construct(private object $host) {
 					}

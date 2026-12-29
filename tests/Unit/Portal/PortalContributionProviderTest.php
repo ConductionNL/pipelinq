@@ -501,7 +501,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/(accept|sign|decline|document)|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/(accept|sign|decline|document)|contracts/sign|contracts/refuse|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);

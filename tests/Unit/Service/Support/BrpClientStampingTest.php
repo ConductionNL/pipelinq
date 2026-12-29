@@ -80,7 +80,10 @@ class BrpClientStampingTest extends TestCase {
 				private ObjectServiceInterface $objects,
 				private LoggerInterface $logger,
 			) {
+				$this->registerResolver = new ConfigRegisterResolver(appConfig: $appConfig);
 			}
+
+			private object $registerResolver;
 
 			private function getObjectService(): ObjectServiceInterface {
 				return $this->objects;
