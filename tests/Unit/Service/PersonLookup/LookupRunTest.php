@@ -37,6 +37,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Pipelinq\Service\PersonLookup\LookupRun
  * @covers \OCA\Pipelinq\Service\PersonLookup\PersonFetch
+ * @uses \OCA\Pipelinq\Service\BsnAudit\LookupReason
+ * @uses \OCA\Pipelinq\Service\BsnAudit\LookupResult
+ * @uses \OCA\Pipelinq\Service\BsnValidationService
+ * @uses \OCA\Pipelinq\Service\PersonLookup\LookupLinks
+ * @uses \OCA\Pipelinq\Service\PersonLookup\LookupQuery
  */
 class LookupRunTest extends TestCase {
 

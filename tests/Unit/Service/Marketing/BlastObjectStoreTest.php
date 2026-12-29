@@ -32,6 +32,8 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Service\Marketing\BlastObjectStore
  * @uses   \OCA\Pipelinq\Util\PayloadToArray
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ * @uses \OCA\Pipelinq\Service\PointsRuleEngine
+ * @uses \OCA\Pipelinq\Util\EntityPayload
  *
  * @spec openspec/specs/marketing-blast/spec.md#requirement-send-via-openconnector-with-per-tenant-provider
  */

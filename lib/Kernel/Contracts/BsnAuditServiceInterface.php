@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Kernel\Contracts;
 
 use OCA\Pipelinq\Service\BsnAudit\LookupAudit;
+use SensitiveParameter;
 
 /**
  * Contract of BsnAuditService.
@@ -54,4 +55,18 @@ interface BsnAuditServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::mask is a pure stateless helper.
 	 */
 	public function recordLookup(string $actor, LookupAudit $lookup): string;
+
+	/**
+	 * Pseudonymise every audit record of a BSN; the records stay, only the hash changes.
+	 *
+	 * @param string $rawBsn Raw BSN of the citizen exercising the right to erasure.
+	 *
+	 * @return int Number of records pseudonymised.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	public function pseudonymise(
+		#[SensitiveParameter]
+		string $rawBsn,
+	): int;
 }//end interface

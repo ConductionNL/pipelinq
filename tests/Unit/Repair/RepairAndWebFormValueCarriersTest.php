@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\WebForm\WriteCheck
  * @covers \OCA\Pipelinq\Service\Portal\PortalLoginRun
  * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
+ * @uses \OCA\Pipelinq\Service\Portal\PortalClient
  */
 class RepairAndWebFormValueCarriersTest extends TestCase {
 	/**
