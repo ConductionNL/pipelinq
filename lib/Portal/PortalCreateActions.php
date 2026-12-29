@@ -107,16 +107,10 @@ final class PortalCreateActions {
 	 */
 	private function requestFieldConfigs(): array {
 		$title = ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat je verzoek over?'];
-		$description = [
-			'label' => 'Omschrijving',
-			'required' => true,
-			'size' => 'full',
-			'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
-		];
 
 		return [
 			'title' => $title,
-			'description' => $description,
+			'description' => PortalRequestTypes::descriptionConfig(),
 			'category' => ['label' => 'Categorie'],
 			...PortalRequestTypes::fieldConfigs(),
 		];

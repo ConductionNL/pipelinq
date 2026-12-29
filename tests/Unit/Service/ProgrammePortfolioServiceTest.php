@@ -28,8 +28,6 @@ use OCA\Pipelinq\Service\ProgrammeEstimationService;
 use OCA\Pipelinq\Service\ProgrammePortfolioService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -72,7 +70,6 @@ class ProgrammePortfolioServiceTest extends TestCase {
 					'programme_schema' => 'sch-programme',
 					'programmeTask_schema' => 'sch-task',
 					'programmeWorkItem_schema' => 'sch-workitem',
-					'programmeCycle_schema' => 'sch-cycle',
 					ProgrammePortfolioService::DEFAULT_MODE_KEY => $this->defaultMode,
 				];
 
@@ -111,14 +108,8 @@ class ProgrammePortfolioServiceTest extends TestCase {
 	 * @return ProgrammeEstimationService The service under test.
 	 */
 	private function estimation(): ProgrammeEstimationService {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('maria');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-
 		return new ProgrammeEstimationService(
 			$this->portfolio(),
-			$session,
 			$this->createMock(LoggerInterface::class),
 		);
 	}//end estimation()
@@ -386,8 +377,9 @@ class ProgrammePortfolioServiceTest extends TestCase {
 			array_fill(0, 4, ['status' => 'open']),
 		);
 
-		$closed = $service->closeCycle(cycle: ['id' => 'cycle-1', 'status' => 'open'], tasks: $tasks);
-		$this->assertSame(200, $closed['status']);
+		// March: planninq's close action counted six of ten and wrote snapshot 1.
+		$closed = ['id' => 'iteration-1', 'status' => 'closed', 'snapshots' => [['version' => 1, 'closedBy' => 'maria', 'done' => 6, 'total' => 10]]];
+		$this->assertSame('snapshot', $service->chartFor(cycle: $closed, tasks: $tasks)['source']);
 
 		// April: somebody reopens an item. The chart must not move.
 		$tasksAfter = array_merge(
@@ -395,7 +387,7 @@ class ProgrammePortfolioServiceTest extends TestCase {
 			array_fill(0, 7, ['status' => 'open']),
 		);
 
-		$chart = $service->chartFor(cycle: $closed['cycle'], tasks: $tasksAfter);
+		$chart = $service->chartFor(cycle: $closed, tasks: $tasksAfter);
 
 		$this->assertSame('snapshot', $chart['source']);
 		$this->assertSame(6, $chart['chart']['done']);
@@ -404,30 +396,25 @@ class ProgrammePortfolioServiceTest extends TestCase {
 	}//end testAClosedCyclesChartStillReadsSixOfTen()
 
 	/**
-	 * Each close gets its own version, and neither is lost.
+	 * A cycle closed twice in planninq has two snapshots, and the chart reads the second.
 	 *
 	 * @return void
 	 */
 	public function testEachCloseGetsItsOwnVersion(): void {
-		$service = $this->estimation();
+		$iteration = [
+			'id' => 'iteration-1',
+			'status' => 'closed',
+			'snapshots' => [
+				['version' => 1, 'closedBy' => 'maria', 'done' => 1, 'total' => 2],
+				['version' => 2, 'closedBy' => 'maria', 'done' => 2, 'total' => 2],
+			],
+		];
 
-		$first = $service->closeCycle(
-			cycle: ['id' => 'cycle-1', 'status' => 'open'],
-			tasks: [['status' => 'closed']],
-		);
+		$chart = $this->estimation()->chartFor(cycle: $iteration, tasks: [['status' => 'closed']]);
 
-		$reopened = $first['cycle'];
-		$reopened['status'] = 'open';
-
-		$second = $service->closeCycle(
-			cycle: $reopened,
-			tasks: [['status' => 'closed'], ['status' => 'closed']],
-		);
-
-		$this->assertCount(2, $second['cycle']['snapshots']);
-		$this->assertSame(1, $second['cycle']['snapshots'][0]['version']);
-		$this->assertSame(2, $second['cycle']['snapshots'][1]['version']);
-		$this->assertSame('maria', $second['cycle']['snapshots'][1]['closedBy']);
+		$this->assertSame('snapshot', $chart['source']);
+		$this->assertSame(2, $chart['chart']['version']);
+		$this->assertSame(['done' => 1, 'total' => 1], $chart['live']);
 	}//end testEachCloseGetsItsOwnVersion()
 
 	/**

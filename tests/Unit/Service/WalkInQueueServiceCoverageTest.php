@@ -35,6 +35,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Coverage tests for WalkInQueueService.
@@ -257,9 +258,8 @@ class WalkInQueueServiceCoverageTest extends TestCase {
 	 * @param array<string, string> $config App-config overrides.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noEtaProvider
 	 */
+	#[DataProvider('noEtaProvider')]
 	public function testCreateTicketLeavesEtaUnset(array $service, array $resources, array $config): void {
 		$objects = $this->objects(['appointmentResource' => $resources], $service);
 		$captured = null;

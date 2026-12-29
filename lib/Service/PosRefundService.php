@@ -521,8 +521,8 @@ class PosRefundService implements PosRefundServiceInterface {
 		return [
 			'refundAmount' => $refundAmount,
 			'totalTax' => $totalTax,
-			'reversalAmount' => $this->money(value: (-1 * $refundAmount)),
-			'reversalTax' => $this->money(value: (-1 * $totalTax)),
+			'reversalAmount' => $this->money(value: (-1.0 * $refundAmount)),
+			'reversalTax' => $this->money(value: (-1.0 * $totalTax)),
 		];
 	}//end refundAmounts()
 
