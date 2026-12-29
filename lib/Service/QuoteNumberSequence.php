@@ -61,6 +61,7 @@ class QuoteNumberSequence extends InvoiceSequenceService implements QuoteNumberS
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
+	#[\Override]
 	protected function format(int $year, int $number): string {
 		return (new QuoteSettings(appConfig: $this->appConfig))->numberFor(year: $year, number: $number);
 	}//end format()

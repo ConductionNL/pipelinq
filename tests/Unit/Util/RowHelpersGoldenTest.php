@@ -45,7 +45,7 @@ use Throwable;
  * @covers \OCA\Pipelinq\Controller\SemanticHandoffController
  * @covers \OCA\Pipelinq\Lifecycle\PosRefundManagerGuard
  * @covers \OCA\Pipelinq\Repair\MigratePosBookkeepingToShillinq
- * @covers \OCA\Pipelinq\Repair\UnifyClientContactIdentity
+ * @covers \OCA\Pipelinq\Repair\IdentityObjectStore
  * @covers \OCA\Pipelinq\Service\AppointmentCalendarLeafProvider
  * @covers \OCA\Pipelinq\Service\AppointmentDepositService
  * @covers \OCA\Pipelinq\Service\AppointmentEmailService
@@ -143,7 +143,7 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Controller\\PortalController', 'OCA\\Pipelinq\\Controller\\PortalController', 'toArray'],
 		['OCA\\Pipelinq\\Lifecycle\\PosRefundManagerGuard', 'OCA\\Pipelinq\\Lifecycle\\PosRefundManagerGuard', 'toArray'],
 		['OCA\\Pipelinq\\Repair\\MigratePosBookkeepingToShillinq', 'OCA\\Pipelinq\\Repair\\MigratePosBookkeepingToShillinq', 'toArray'],
-		['OCA\\Pipelinq\\Repair\\UnifyClientContactIdentity', 'OCA\\Pipelinq\\Repair\\UnifyClientContactIdentity', 'toArray'],
+		['OCA\\Pipelinq\\Repair\\IdentityObjectStore', 'OCA\\Pipelinq\\Repair\\IdentityObjectStore', 'toArray'],
 		['OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'idOf'],
 		['OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'toArray'],
 		['OCA\\Pipelinq\\Service\\AppointmentDepositService', 'OCA\\Pipelinq\\Service\\AppointmentDepositService', 'toArray'],

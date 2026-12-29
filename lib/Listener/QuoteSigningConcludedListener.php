@@ -195,7 +195,7 @@ class QuoteSigningConcludedListener implements IEventListener {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function record(string $quoteId, string $requestId, string $status, ?string $signedAt, ?string $signedDocumentRef): bool {
-		if ($this->isRecordable(quoteId: $quoteId, requestId: $requestId, status: $status) === false) {
+		if ($this->isRecordable(ids: [$quoteId, $requestId], status: $status) === false) {
 			return false;
 		}
 
@@ -220,14 +220,13 @@ class QuoteSigningConcludedListener implements IEventListener {
 	/**
 	 * Whether an outcome names a quote and a request and carries a known status.
 	 *
-	 * @param string $quoteId   The quote.
-	 * @param string $requestId filinq's signing request.
-	 * @param string $status    The outcome status.
+	 * @param list<string> $ids    The quote and filinq's signing request.
+	 * @param string       $status The outcome status.
 	 *
 	 * @return bool True when the outcome can be recorded.
 	 */
-	private function isRecordable(string $quoteId, string $requestId, string $status): bool {
-		return $quoteId !== '' && $requestId !== '' && in_array($status, self::OUTCOMES, true) === true;
+	private function isRecordable(array $ids, string $status): bool {
+		return in_array('', $ids, true) === false && in_array($status, self::OUTCOMES, true) === true;
 	}//end isRecordable()
 
 	/**

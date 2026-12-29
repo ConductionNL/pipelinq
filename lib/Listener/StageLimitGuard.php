@@ -24,19 +24,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
-use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use OCP\IL10N;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The server-side stage limit (pipeline-stage-limit D2).
@@ -50,7 +43,6 @@ use Throwable;
  * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
  */
 class StageLimitGuard implements IEventListener {
-	use ResolvesRegister;
 
 	/**
 	 * Ticket subtypes a pipeline mapping may name; they live in the `ticket` schema.
@@ -62,20 +54,16 @@ class StageLimitGuard implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param SchemaMapServiceInterface $schemaMap Resolves a schema id to its object type.
-	 * @param IAppConfig $appConfig The app configuration.
 	 * @param IL10N $l10n Words the refusal in the user's language.
-	 * @param LoggerInterface $logger The logger.
+	 * @param PipelineStageCounter $stages Reads a pipeline and counts the items in its stages.
 	 *
 	 * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
 	 */
 	public function __construct(
-		private ObjectServiceInterface $objectService,
 		private SchemaMapServiceInterface $schemaMap,
-		private IAppConfig $appConfig,
 		private IL10N $l10n,
-		private LoggerInterface $logger,
+		private PipelineStageCounter $stages,
 	) {
 	}//end __construct()
 
@@ -88,6 +76,7 @@ class StageLimitGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$entity = $event->getObject();
@@ -119,7 +108,7 @@ class StageLimitGuard implements IEventListener {
 			return;
 		}
 
-		$pipeline = $this->pipeline(pipelineId: $pipelineId);
+		$pipeline = $this->stages->pipeline(pipelineId: $pipelineId);
 		$column = $this->columnFor(pipeline: $pipeline, slug: $slug);
 		if ($column === null) {
 			return;
@@ -168,7 +157,7 @@ class StageLimitGuard implements IEventListener {
 			return;
 		}
 
-		$count = $this->countInStage(entry: $entry);
+		$count = $this->stages->countInStage(entry: $entry);
 		if ($count < $max) {
 			return;
 		}
@@ -196,34 +185,6 @@ class StageLimitGuard implements IEventListener {
 	}//end logicalSlug()
 
 	/**
-	 * Read the pipeline the item sits in.
-	 *
-	 * @param string $pipelineId The pipeline uuid.
-	 *
-	 * @return array<string, mixed> The pipeline, or empty when it cannot be read.
-	 */
-	private function pipeline(string $pipelineId): array {
-		$register = $this->resolvedRegisterId();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
-		if ($register === '' || $schema === '') {
-			return [];
-		}
-
-		try {
-			$entity = $this->objectService->find(id: $pipelineId, options: new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			$this->logger->warning('StageLimitGuard: pipeline not readable', ['pipeline' => $pipelineId, 'exception' => $e->getMessage()]);
-			return [];
-		}
-
-		if ($entity === null) {
-			return [];
-		}
-
-		return (array)$entity->getObject();
-	}//end pipeline()
-
-	/**
 	 * The property holding the stage for a slug in this pipeline.
 	 *
 	 * @param array<string, mixed> $pipeline The pipeline.
@@ -232,7 +193,7 @@ class StageLimitGuard implements IEventListener {
 	 * @return string|null The column property, or null when the pipeline does not board the slug.
 	 */
 	private function columnFor(array $pipeline, string $slug): ?string {
-		foreach ($this->mappings(pipeline: $pipeline) as $mapping) {
+		foreach ($this->stages->mappings(pipeline: $pipeline) as $mapping) {
 			if ($mapping['schemaSlug'] === $slug) {
 				return $mapping['columnProperty'];
 			}
@@ -240,63 +201,6 @@ class StageLimitGuard implements IEventListener {
 
 		return null;
 	}//end columnFor()
-
-	/**
-	 * The pipeline's mappings, each with a slug and a column property.
-	 *
-	 * A pipeline without propertyMappings boards what the board shows for it
-	 * (pipelineEntitySlugs, UNSCOPED_SLUGS in PipelineBoard.vue): its legacy
-	 * entityType, or leads and requests, each on `stage`.
-	 *
-	 * @param array<string, mixed> $pipeline The pipeline.
-	 *
-	 * @return array<int, array{schemaSlug: string, columnProperty: string}> The mappings.
-	 *
-	 * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
-	 */
-	private function mappings(array $pipeline): array {
-		if (empty($pipeline['propertyMappings']) === true) {
-			return $this->unscopedMappings(entityType: (string)($pipeline['entityType'] ?? ''));
-		}
-
-		$mappings = [];
-		foreach ((array)($pipeline['propertyMappings'] ?? []) as $mapping) {
-			$slug = (string)(((array)$mapping)['schemaSlug'] ?? '');
-			if ($slug === '') {
-				continue;
-			}
-
-			$column = (string)(((array)$mapping)['columnProperty'] ?? '');
-			if ($column === '') {
-				$column = 'stage';
-			}
-
-			$mappings[] = ['schemaSlug' => $slug, 'columnProperty' => $column];
-		}
-
-		return $mappings;
-	}//end mappings()
-
-	/**
-	 * The mappings of a pipeline that declares none, on the `stage` column.
-	 *
-	 * @param string $entityType The pipeline's legacy entityType, or ''.
-	 *
-	 * @return array<int, array{schemaSlug: string, columnProperty: string}> The mappings.
-	 *
-	 * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
-	 */
-	private function unscopedMappings(string $entityType): array {
-		$slugs = ['lead', 'request'];
-		if ($entityType !== '' && $entityType !== 'both') {
-			$slugs = [$entityType];
-		}
-
-		return array_map(
-			static fn (string $slug): array => ['schemaSlug' => $slug, 'columnProperty' => 'stage'],
-			$slugs
-		);
-	}//end unscopedMappings()
 
 	/**
 	 * The limit of an open stage, or null when it has none.
@@ -322,53 +226,4 @@ class StageLimitGuard implements IEventListener {
 		return null;
 	}//end limitOf()
 
-	/**
-	 * Count the pipeline's items already in a stage, across its mapped types.
-	 *
-	 * @param PipelineStageEntry $entry The pipeline, its uuid and the stage.
-	 *
-	 * @return int The count.
-	 */
-	private function countInStage(PipelineStageEntry $entry): int {
-		$register = $this->resolvedRegisterId();
-		$count = 0;
-		foreach ($this->mappings(pipeline: $entry->pipeline) as $mapping) {
-			$filters = $this->filtersFor(slug: $mapping['schemaSlug']);
-			if ($filters === null) {
-				continue;
-			}
-
-			$filters += ['register' => $register, 'pipeline' => $entry->pipelineId, $mapping['columnProperty'] => $entry->stageName];
-			try {
-				$count += $this->objectService->count(['filters' => $filters]);
-			} catch (Throwable $e) {
-				$this->logger->warning('StageLimitGuard: counting a stage failed', ['stage' => $entry->stageName, 'exception' => $e->getMessage()]);
-			}
-		}
-
-		return $count;
-	}//end countInStage()
-
-	/**
-	 * The schema filter for a mapped slug; a ticket subtype narrows the ticket schema.
-	 *
-	 * @param string $slug The mapped slug.
-	 *
-	 * @return array<string, string>|null The filters, or null when the schema is not configured.
-	 */
-	private function filtersFor(string $slug): ?array {
-		$type = $slug;
-		$filters = [];
-		if (in_array($slug, self::TICKET_SUBTYPES, true) === true) {
-			$type = 'ticket';
-			$filters['ticketType'] = $slug;
-		}
-
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $type.'_schema', '');
-		if ($schema === '') {
-			return null;
-		}
-
-		return ['schema' => $schema] + $filters;
-	}//end filtersFor()
 }//end class

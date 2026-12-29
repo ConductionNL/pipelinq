@@ -70,6 +70,7 @@ class SyncRegisterAccessJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$this->access->sync();
 	}//end run()

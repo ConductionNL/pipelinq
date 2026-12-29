@@ -39,6 +39,7 @@ use ReflectionMethod;
  * @covers \OCA\Pipelinq\Controller\SettingsController
  * @uses \OCA\Pipelinq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
 class SettingsReadContractTest extends TestCase {
 	/**

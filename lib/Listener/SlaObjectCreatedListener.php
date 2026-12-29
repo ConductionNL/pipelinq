@@ -127,6 +127,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;
@@ -219,6 +220,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$target = $this->deferredTarget(entry: $entry);
 		if ($target === null) {

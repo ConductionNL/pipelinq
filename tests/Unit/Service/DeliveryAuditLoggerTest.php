@@ -106,6 +106,9 @@ class DeliveryAuditLoggerTest extends TestCase {
 		$this->assertSame('queued', $this->captured[0]['event']);
 		$this->assertSame('msg-1', $this->captured[0]['messageId']);
 		$this->assertSame('system', $this->captured[0]['actor']);
+		$this->assertSame('hash-1', $this->captured[0]['payloadHash']);
+		$this->assertEqualsWithDelta(time(), (new \DateTimeImmutable($this->captured[0]['eventAt']))->getTimestamp(), 5);
+		$this->assertGreaterThan(time(), (new \DateTimeImmutable($this->captured[0]['retentionUntil']))->getTimestamp());
 	}//end testLogQueued()
 
 	/**

@@ -100,17 +100,14 @@ class ClientCustomFields {
 		}
 
 		$fields = [];
-		foreach ($decoded as $row) {
-			if (is_array($row) === false || $this->refusal(data: $row) !== null) {
+		foreach (array_filter($decoded, 'is_array') as $row) {
+			if ($this->refusal(data: $row) !== null) {
 				continue;
 			}
 
-			$field = $this->normalise(data: $row);
-			if (is_string($row['key'] ?? null) === true && $row['key'] !== '') {
-				$field['key'] = $row['key'];
-			}
-
-			$fields[] = $field;
+			// The key it was stored under is kept when it is a non-empty string.
+			$storedKey = array_filter(['key' => ($row['key'] ?? null)], static fn (mixed $key): bool => is_string($key) === true && $key !== '');
+			$fields[]  = array_merge($this->normalise(data: $row), $storedKey);
 		}
 
 		return $fields;

@@ -75,21 +75,14 @@ class ClientRiskChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatedEvent) {
-			$entity = $event->getNewObject();
-			$before = ($event->getOldObject()?->getObject() ?? []);
-		}
-
-		if ($event instanceof ObjectCreatedEvent) {
-			$entity = $event->getObject();
-			$before = [];
-		}
-
-		if (isset($entity) === false || isset($before) === false) {
+		$change = self::changeOf(event: $event);
+		if ($change === null) {
 			return;
 		}
 
+		[$entity, $before] = $change;
 		$clientId = $this->clientOf(entity: $entity, before: $before);
 		if ($clientId === '') {
 			return;
@@ -103,6 +96,30 @@ class ClientRiskChangeListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * The saved object and its data before the save, for a created or updated object event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array{0: ObjectEntity, 1: array<string, mixed>}|null Null for any other event, or when it carries no object.
+	 */
+	private static function changeOf(Event $event): ?array {
+		$change = null;
+		if ($event instanceof ObjectUpdatedEvent) {
+			$change = [$event->getNewObject(), ($event->getOldObject()?->getObject() ?? [])];
+		}
+
+		if ($event instanceof ObjectCreatedEvent) {
+			$change = [$event->getObject(), []];
+		}
+
+		if ($change === null) {
+			return null;
+		}
+
+		return $change;
+	}//end changeOf()
+
+	/**
 	 * The client to recompute: a contract's whose status changed, or a survey
 	 * answer's that became a detractor; '' for anything else.
 	 *
@@ -114,18 +131,30 @@ class ClientRiskChangeListener implements IEventListener {
 	private function clientOf(ObjectEntity $entity, array $before): string {
 		$after  = $entity->getObject();
 		$schema = (string) $entity->getSchema();
-		$contractSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contract_schema', '');
-		$surveySchema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
 
-		$statusChanged = ($before['status'] ?? null) !== ($after['status'] ?? null);
+		$statusChanged   = ($before['status'] ?? null) !== ($after['status'] ?? null);
 		$becameDetractor = ($after['classification'] ?? null) === 'detractor' && ($before['classification'] ?? null) !== 'detractor';
 
-		if (($schema === $contractSchema && $contractSchema !== '' && $statusChanged === true)
-			|| ($schema === $surveySchema && $surveySchema !== '' && $becameDetractor === true)
+		if (($this->isSchema(schema: $schema, configKey: 'contract_schema') === true && $statusChanged === true)
+			|| ($this->isSchema(schema: $schema, configKey: 'surveyResponse_schema') === true && $becameDetractor === true)
 		) {
 			return (string) ($after['clientRef'] ?? '');
 		}
 
 		return '';
 	}//end clientOf()
+
+	/**
+	 * Whether the saved object's schema is the one an app-config key names; never when the key is unset.
+	 *
+	 * @param string $schema    The saved object's schema id.
+	 * @param string $configKey The app-config key of the schema, e.g. `contract_schema`.
+	 *
+	 * @return bool
+	 */
+	private function isSchema(string $schema, string $configKey): bool {
+		$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, $configKey, '');
+
+		return $configured !== '' && $schema === $configured;
+	}//end isSchema()
 }//end class

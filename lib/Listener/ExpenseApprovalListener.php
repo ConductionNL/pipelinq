@@ -161,6 +161,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-expense-to-shillinq-ap/specs.md#REQ-AP-002
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false
@@ -217,6 +218,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-expense-to-shillinq-ap/specs.md#REQ-AP-002
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$data = $this->fetch(uuid: $uuid);
@@ -342,14 +344,25 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		// Dispatch failed after retries (REQ-AP-003 Scenario 10): mark failed and notify admins.
+		$this->markFailed(uuid: $uuid, data: $data);
+	}//end dispatchApproval()
+
+	/**
+	 * Dispatch failed after retries (REQ-AP-003 Scenario 10): mark failed and notify admins.
+	 *
+	 * @param string $uuid The expense UUID.
+	 * @param array<string, mixed> $data The approved expense data.
+	 *
+	 * @return void
+	 */
+	private function markFailed(string $uuid, array $data): void {
 		$data['apSyncStatus'] = 'failed';
 		$this->persist(uuid: $uuid, data: $data);
 		$this->container->get(ApSyncNotifierInterface::class)->notifyFailure(
 			expenseTitle: (string)($data['title'] ?? ''),
 			uuid: $uuid
 		);
-	}//end dispatchApproval()
+	}//end markFailed()
 
 	/**
 	 * The Shillinq AP service, built on first use.

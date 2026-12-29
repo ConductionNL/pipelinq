@@ -55,6 +55,7 @@ class PipelinqScannableServices implements IMcpScannableServices {
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md
 	 *   (Requirement: Hand-written service tools take precedence over derived tools)
 	 */
+	#[\Override]
 	public function getScannableServiceClasses(): array {
 		return [
 			LeadService::class,

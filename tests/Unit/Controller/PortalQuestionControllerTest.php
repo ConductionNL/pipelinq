@@ -203,6 +203,22 @@ class PortalQuestionControllerTest extends TestCase {
 	}//end testSomeoneElsesDossierIsNotFound()
 
 	/**
+	 * A throttler that fails to count the rejected call never turns the 404 into an error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 */
+	public function testAFailingThrottlerStillAnswersNotFound(): void {
+		$this->questions->method('ask')->willReturn(null);
+		$this->throttler->expects($this->once())->method('registerAttempt')->willThrowException(new \RuntimeException('cache down'));
+
+		$response = $this->controller(assertion: $this->assertion(), params: ['collectionId' => 'dossier-2', 'question' => 'Vraag'])->ask();
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+	}//end testAFailingThrottlerStillAnswersNotFound()
+
+	/**
 	 * Scenario: A resident replies, and a reply to someone else's question is 404.
 	 *
 	 * @return void
