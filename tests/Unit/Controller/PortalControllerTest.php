@@ -83,13 +83,18 @@ class PortalControllerTest extends TestCase {
 		int $time = 1700000000,
 		array $requestParams = [],
 	): array {
-		// Reset the in-memory app-config store between builds.
+		// Reset the in-memory app-config store between builds, keeping the signing key
+		// the controller minted so a link signed by one build verifies in the next.
+		$signingKey = ($this->appConfigStore['appointment_portal_signing_key'] ?? null);
 		$this->appConfigStore = [
 			'register' => 'reg-1',
 			'service_schema' => 'svc-schema',
 			'booking_schema' => 'bk-schema',
 			'contact_schema' => 'ct-schema',
 		];
+		if ($signingKey !== null) {
+			$this->appConfigStore['appointment_portal_signing_key'] = $signingKey;
+		}
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(

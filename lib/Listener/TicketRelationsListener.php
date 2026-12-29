@@ -380,7 +380,7 @@ class TicketRelationsListener extends TicketSaveListener {
 	private function appTitle(array $environment, mixed $category): string {
 		$wanted = mb_strtolower($this->text(value: $category));
 		$apps   = $environment['apps'] ?? [];
-		if (is_array($apps) === false) {
+		if ($wanted === '' || is_array($apps) === false) {
 			return '';
 		}
 
@@ -433,7 +433,7 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * @return bool True when the name or the app id matches.
 	 */
 	private function isApp(array $app, string $name, string $wanted): bool {
-		return ($wanted === mb_strtolower($name) || $wanted === mb_strtolower($this->text(value: ($app['appId'] ?? null))));
+		return in_array($wanted, [mb_strtolower($name), mb_strtolower($this->text(value: ($app['appId'] ?? null)))], true);
 	}//end isApp()
 
 	/**
