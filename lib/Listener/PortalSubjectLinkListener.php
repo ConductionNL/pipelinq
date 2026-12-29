@@ -85,19 +85,13 @@ class PortalSubjectLinkListener implements IEventListener
     #[Override]
     public function handle(Event $event): void
     {
-        $class = $event::class;
-        if ($class !== self::LINKED_EVENT && $class !== self::UNLINKED_EVENT) {
+        $ids = $this->idsOf(event: $event);
+        if ($ids === null) {
             return;
         }
 
-        // The portaliq event classes are not a dependency, so read their two getters by name.
-        $contactId  = trim((string) call_user_func([$event, 'getContactId']));
-        $subjectRef = trim((string) call_user_func([$event, 'getSubjectRef']));
-        if ($contactId === '' || $subjectRef === '') {
-            return;
-        }
-
-        if ($class === self::LINKED_EVENT) {
+        [$contactId, $subjectRef] = $ids;
+        if ($event::class === self::LINKED_EVENT) {
             $this->guarded(work: fn () => $this->link(contactId: $contactId, subjectRef: $subjectRef));
             return;
         }
@@ -105,6 +99,30 @@ class PortalSubjectLinkListener implements IEventListener
         $this->guarded(work: fn () => $this->unlink(contactId: $contactId, subjectRef: $subjectRef));
 
     }//end handle()
+
+    /**
+     * The contact id and subject reference of a portaliq link or unlink event, or null for anything else.
+     *
+     * @param Event $event The event.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    private function idsOf(Event $event): ?array
+    {
+        if ($event::class !== self::LINKED_EVENT && $event::class !== self::UNLINKED_EVENT) {
+            return null;
+        }
+
+        // The portaliq event classes are not a dependency, so read their two getters by name.
+        $contactId  = trim((string) call_user_func([$event, 'getContactId']));
+        $subjectRef = trim((string) call_user_func([$event, 'getSubjectRef']));
+        if ($contactId === '' || $subjectRef === '') {
+            return null;
+        }
+
+        return [$contactId, $subjectRef];
+
+    }//end idsOf()
 
     /**
      * Run a write, logging a failure instead of failing the portaliq action.
