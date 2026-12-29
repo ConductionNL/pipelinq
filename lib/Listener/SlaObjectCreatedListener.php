@@ -30,13 +30,14 @@ use DateTimeZone;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -67,6 +68,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use SlaTrackedObjectStore;
 
 	/**
@@ -101,16 +103,16 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @param SchemaMapServiceInterface $schemaMapService Schema → entity-type map.
 	 * @param ContainerInterface $container DI container (OR ObjectService, SLA engine).
+	 * @param IAppConfig $appConfig App config.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger PSR logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private SchemaMapServiceInterface $schemaMapService,
 		private ContainerInterface $container,
+		private IAppConfig $appConfig,
 		private ListenerDeferralService $deferral,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -125,6 +127,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;
@@ -217,6 +220,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$target = $this->deferredTarget(entry: $entry);
 		if ($target === null) {

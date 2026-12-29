@@ -284,6 +284,12 @@
             "visible": false,
             "title": "Contacts UID"
           },
+          "portalSubject": {
+            "type": "string",
+            "title": "Portal subject reference",
+            "description": "The portal subject reference of the portal account linked to this contact person, so an agreement given in the portal names who gave it",
+            "visible": false
+          },
           "marketingConsent": {
             "type": "boolean",
             "description": "Marketing opt-in for email/SMS campaigns. Captured at POS checkout and synced by PosCustomerLinkService. GDPR consent state.",

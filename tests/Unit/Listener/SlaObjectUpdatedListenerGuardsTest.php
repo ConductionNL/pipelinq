@@ -28,7 +28,6 @@ use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\EventDispatcher\Event;
@@ -40,17 +39,20 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which ticket updates queue an SLA re-evaluation, and the deferred pass:
  * early stops, an unknown policy, resolution, escalation and persistence.
  *
- * @covers \OCA\Pipelinq\Listener\SlaObjectUpdatedListener
- * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SlaObjectUpdatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 
 	private const ENTRY = ['handler' => 'sla-object-updated', 'uuid' => 'ticket-1', 'schema' => 'schema-ticket', 'type' => 'request'];
@@ -232,8 +234,7 @@ class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 			appConfig: $config,
 			deferral: $this->deferral,
 			logger: $this->logger
-		,
-			registerResolver: new RegisterResolverService(appConfig: $config));
+		);
 	}//end listener()
 
 	/**
@@ -338,13 +339,10 @@ class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 
 		$listener->runDeferredWork(entry: ['uuid' => 'ticket-1', 'schema' => 'schema-ticket']);
 		$this->register = '';
-		// The resolver remembers the register for the life of a request: build the listener again.
-		$listener = $this->listener();
 		$listener->runDeferredWork(entry: self::ENTRY);
 		$this->assertSame(expected: [], actual: $this->objects->finds);
 
 		$this->register       = 'register-1';
-		$listener = $this->listener();
 		$this->objects->stored = null;
 		$listener->runDeferredWork(entry: self::ENTRY);
 		$this->objects->stored = ['slaStatus' => 'broken'];

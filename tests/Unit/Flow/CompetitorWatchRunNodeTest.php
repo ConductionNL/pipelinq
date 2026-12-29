@@ -32,11 +32,10 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use UnexpectedValueException;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Flow\CompetitorWatchRunNode
- * @covers \OCA\Pipelinq\Flow\PipelinqFlowNodeListener
- */
+#[CoversClass(\OCA\Pipelinq\Flow\CompetitorWatchRunNode::class)]
+#[CoversClass(\OCA\Pipelinq\Flow\PipelinqFlowNodeListener::class)]
 class CompetitorWatchRunNodeTest extends TestCase {
 
 	/**

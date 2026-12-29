@@ -74,6 +74,7 @@ class MailIntakeJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$totals = $this->intake->run();

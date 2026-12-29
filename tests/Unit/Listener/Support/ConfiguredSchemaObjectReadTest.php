@@ -22,25 +22,25 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Reads and saves against the configured register and the host's schema key.
- *
- * @covers \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ConfiguredSchemaObjectReadTest extends TestCase {
 
 	/**
@@ -61,7 +61,7 @@ class ConfiguredSchemaObjectReadTest extends TestCase {
 		$container = $test->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($store);
 
-		return new ConfiguredSchemaObjectHost($appConfig, $container, $logger, new RegisterResolverService($appConfig));
+		return new ConfiguredSchemaObjectHost($appConfig, $container, $logger);
 	}//end host()
 
 	/**
@@ -163,6 +163,7 @@ class ConfiguredSchemaObjectReadTest extends TestCase {
  */
 final class ConfiguredSchemaObjectHost {
 	use ConfiguredSchemaObjectRead;
+	use \OCA\Pipelinq\Util\ResolvesRegister;
 	use ConfiguredSchemaObjectWrite;
 
 	private const OBJECT_SCHEMA_KEY = 'thing_schema';
@@ -175,13 +176,11 @@ final class ConfiguredSchemaObjectHost {
 	 * @param IAppConfig         $appConfig The app config.
 	 * @param ContainerInterface $container The container.
 	 * @param LoggerInterface    $logger    The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver The register resolver.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
-		private RegisterResolverServiceInterface $registerResolver,
 	) {
 	}
 

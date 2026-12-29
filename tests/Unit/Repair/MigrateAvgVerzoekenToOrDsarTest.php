@@ -31,7 +31,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Repair\MigrateAvgVerzoekenToOrDsar;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -170,7 +169,7 @@ final class MigrateAvgVerzoekenToOrDsarTest extends TestCase {
 			appConfig: $this->appConfig,
 			container: $container,
 			logger: new NullLogger(),
-			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),);
+		);
 	}//end setUp()
 
 	/**
@@ -557,7 +556,7 @@ final class MigrateAvgVerzoekenToOrDsarTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objectService);
 
-		$step = new MigrateAvgVerzoekenToOrDsar($appConfig, $container, new NullLogger(), new RegisterResolverService($appConfig));
+		$step = new MigrateAvgVerzoekenToOrDsar($appConfig, $container, new NullLogger());
 		$step->run($this->createStub(IOutput::class));
 
 		self::assertCount(0, $this->savedCases);

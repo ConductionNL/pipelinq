@@ -28,7 +28,6 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SlaObjectCreatedListener;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\EventDispatcher\Event;
@@ -40,17 +39,20 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Queueing SLA initialisation for a new request or complaint ticket, and the
  * deferred pass that resolves the policy and stores the SLA envelope.
  *
- * @covers \OCA\Pipelinq\Listener\SlaObjectCreatedListener
- * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SlaObjectCreatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaObjectCreatedListenerTest extends TestCase {
 	/**
 	 * The container the listener resolves its services from.
@@ -226,10 +228,10 @@ class SlaObjectCreatedListenerTest extends TestCase {
 		return new SlaObjectCreatedListener(
 			schemaMapService: $map,
 			container: $this->container,
+			appConfig: $config,
 			deferral: $this->deferral,
 			logger: $this->logger
-		,
-			registerResolver: new RegisterResolverService(appConfig: $config));
+		);
 	}//end listener()
 
 	/**
@@ -400,14 +402,10 @@ class SlaObjectCreatedListenerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->objects->finds);
 
 		$this->register = '';
-		// The resolver remembers the register for the life of a request: build the listener again.
-		$listener = $this->listener();
 		$listener->runDeferredWork(entry: self::ENTRY);
 		$this->assertSame(expected: [], actual: $this->objects->finds);
 
 		$this->register = 'register-1';
-		// The resolver remembers the register for the life of a request: build the listener again.
-		$listener = $this->listener();
 		$this->objects->stored = null;
 		$listener->runDeferredWork(entry: self::ENTRY);
 

@@ -51,10 +51,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Repair\Support\SourceRecordLink;
 use OCA\Pipelinq\Repair\Support\SupplierTarget;
 use OCA\Pipelinq\Repair\Support\VendorMasterLookup;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -84,18 +84,13 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/product-vendor-master/spec.md
  */
 class IngestProductVendorMaster implements IRepairStep {
+	use ResolvesRegister;
 	use \OCA\Pipelinq\Service\Support\IngestFieldMapping;
 	use \OCA\Pipelinq\Service\Support\IngestVendorContacts;
 	/**
-	 * Pipelinq-authoritative product pricing fields that MUST NOT be overwritten
-	 * during ingest (REQ-PVM-007: fill-only).
-	 *
-	 * @var string[]
-	 */
-	private const PRICING_FIELDS_PROTECTED = ['unitPrice', 'cost', 'priceTiers'];
-
-	/**
 	 * Product supply-master fields that may be filled from the shillinq export.
+	 * Only these are ever written, so the pipelinq-authoritative pricing fields
+	 * (unitPrice, cost, priceTiers) are never overwritten (REQ-PVM-007: fill-only).
 	 *
 	 * @var string[]
 	 */
@@ -143,7 +138,6 @@ class IngestProductVendorMaster implements IRepairStep {
 	 * @param ContactVcardServiceInterface $contactVcardService The vCard sync service.
 	 * @param ContainerInterface $container The DI container (ObjectService lookup).
 	 * @param LoggerInterface $logger The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -151,7 +145,6 @@ class IngestProductVendorMaster implements IRepairStep {
 		private readonly ContactVcardServiceInterface $contactVcardService,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -162,6 +155,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 *
 	 * @spec openspec/specs/product-vendor-master/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Ingest shillinq product and vendor master-data export into pipelinq (idempotent)';
 	}//end getName()
@@ -179,6 +173,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 *
 	 * @spec openspec/specs/product-vendor-master/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$export = $this->readExport(output: $output);
 		if ($export === null) {
@@ -376,7 +371,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 */
 	private function matchFillOrCreateProduct(array $shillinqProduct): string|null {
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$registerId = $this->registerResolver->resolve();
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'product_schema', '');
 
 		if ($registerId === '' || $schemaId === '') {
@@ -532,7 +527,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	private function vendorSupplierTarget(array $vendor): ?SupplierTarget {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$registerId = $this->registerResolver->resolve();
+			$registerId = $this->resolvedRegisterId();
 			$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'supplier_schema', '');
 		} catch (\Throwable $e) {
 			$this->logVendorFailure(vendor: $vendor, error: $e);

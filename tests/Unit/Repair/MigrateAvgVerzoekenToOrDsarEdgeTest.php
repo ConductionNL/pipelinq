@@ -38,7 +38,6 @@ use OCA\Pipelinq\Repair\DsarMigrationSummary;
 use OCA\Pipelinq\Repair\DsarSatelliteSchema;
 use OCA\Pipelinq\Repair\MigrateAvgVerzoekenToOrDsar;
 use OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -98,7 +97,8 @@ final class RecordingDsarLogger extends AbstractLogger {
 #[UsesClass(DsarMigrationSummary::class)]
 #[UsesClass(DsarSatelliteSchema::class)]
 #[UsesClass(RunsUnderSystemIdentity::class)]
-#[UsesClass(RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class MigrateAvgVerzoekenToOrDsarEdgeTest extends TestCase {
 
 	/**
@@ -210,7 +210,7 @@ final class MigrateAvgVerzoekenToOrDsarEdgeTest extends TestCase {
 			$container->method('get')->willReturn($this->objectService());
 		}
 
-		return new MigrateAvgVerzoekenToOrDsar(appConfig: $appConfig, container: $container, logger: $this->logger,registerResolver: new RegisterResolverService(appConfig: $appConfig), groupManager: $groupManager);
+		return new MigrateAvgVerzoekenToOrDsar(appConfig: $appConfig, container: $container, logger: $this->logger, groupManager: $groupManager);
 	}//end step()
 
 	/**

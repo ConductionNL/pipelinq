@@ -99,6 +99,7 @@ class ObjectsMergedSyncListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-006-downstream-sync-queue-with-retries-and-confirmation
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectsMergedEvent) === false) {
 			return;

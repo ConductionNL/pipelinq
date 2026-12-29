@@ -44,17 +44,18 @@ trait SystemRunner {
 	 * @param object $objectService The OR ObjectService.
 	 * @param callable $operation The write operation to execute.
 	 *
-	 * @return mixed Whatever the operation returns.
+	 * @return void
 	 *
 	 * @spec exclude system-context adoption — back-compat elevation shim around OR writes, no behavioural spec surface.
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function execAsSystem(object $objectService, callable $operation): mixed {
+	private function execAsSystem(object $objectService, callable $operation): void {
 		if (method_exists($objectService, 'runAsSystem') === true) {
-			return $objectService->runAsSystem($operation);
+			$objectService->runAsSystem($operation);
+			return;
 		}
 
-		return $operation();
+		$operation();
 	}//end execAsSystem()
 }//end trait

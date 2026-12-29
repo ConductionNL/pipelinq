@@ -28,7 +28,6 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Repair\UnifyClientContactIdentity;
 use OCA\Pipelinq\Service\ContactVcardService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -110,8 +109,7 @@ final class UnifyClientContactIdentityRunTest extends TestCase {
 			$this->container,
 			$tickets,
 			$this->logger
-		,
-			new RegisterResolverService($this->appConfig));
+		);
 	}//end step()
 
 	/**

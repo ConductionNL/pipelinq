@@ -28,12 +28,12 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The export notifications: ready links to the archive in Files, failed says nothing was stored.
- *
- * @covers \OCA\Pipelinq\Notification\Notifier
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierExportSubjectTest extends TestCase {
 
 	/**
@@ -123,4 +123,15 @@ class NotifierExportSubjectTest extends TestCase {
 		$this->assertSame('Nothing was stored. Try again; if it fails again, ask your administrator to check the log.', $set['setParsedMessage']);
 		$this->assertSame('https://cloud/pipelinq.dashboard.page#/exports/full', $set['setLink']);
 	}//end testAFailedExportSaysNothingWasStored()
+
+	/**
+	 * A subject with its own page links there, with one slash after the app link.
+	 *
+	 * @return void
+	 */
+	public function testASubjectPageLinksBelowTheAppLink(): void {
+		$set = $this->prepare(subject: 'pipeline_value_drop', params: ['percent' => 23, 'from' => 412000, 'to' => 317000]);
+
+		$this->assertSame('https://cloud/pipelinq.dashboard.page/pipeline', $set['setLink']);
+	}//end testASubjectPageLinksBelowTheAppLink()
 }//end class

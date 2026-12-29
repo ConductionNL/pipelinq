@@ -31,8 +31,7 @@ use OCA\Pipelinq\Util\ContainerObjectFind;
  * Reads one object from the container's ObjectService against the configured
  * register and the schema under the host's OBJECT_SCHEMA_KEY, logging
  * FETCH_FAILURE_MESSAGE on failure. The host class provides IAppConfig
- * `$appConfig`, RegisterResolverServiceInterface `$registerResolver`,
- * ContainerInterface `$container` and LoggerInterface `$logger`.
+ * `$appConfig`, ContainerInterface `$container` and LoggerInterface `$logger`.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
@@ -49,7 +48,7 @@ trait ConfiguredSchemaObjectRead {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function fetch(string $uuid): ?array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, self::OBJECT_SCHEMA_KEY, '');
 		if ($register === '' || $schema === '' || $uuid === '') {
 			return null;

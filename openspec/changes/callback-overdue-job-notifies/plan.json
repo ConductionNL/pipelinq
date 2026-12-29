@@ -1,0 +1,14 @@
+{
+  "change": "callback-overdue-job-notifies",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 6218,
+  "feature_branch": "feature/6218/callback-overdue-job-notifies",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "Read the overdue callback tasks through OpenRegister", "status": "done"},
+    {"id": 2, "title": "Notify the assignee or group members, honour the 24-hour cooldown", "status": "done"},
+    {"id": 3, "title": "Tests", "status": "done"}
+  ]
+}

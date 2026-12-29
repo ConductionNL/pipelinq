@@ -34,7 +34,6 @@ use OCA\Pipelinq\Listener\DealUpdatedListener;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
 use OCA\Pipelinq\Service\ForecastDealService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -110,8 +109,7 @@ class DealSlaUpdatedResolveOnMatchTest extends TestCase {
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			deferral: new RecordingDeferralService(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		,
-			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)));
+		);
 	}//end dealListener()
 
 	/**
@@ -128,8 +126,7 @@ class DealSlaUpdatedResolveOnMatchTest extends TestCase {
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			deferral: new RecordingDeferralService(),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		,
-			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)));
+		);
 	}//end slaListener()
 
 	/**

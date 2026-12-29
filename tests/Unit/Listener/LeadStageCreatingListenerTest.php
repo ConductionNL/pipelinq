@@ -30,7 +30,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Listener\LeadStageCreatingListener;
 use OCA\Pipelinq\Service\LeadStagePlacer;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -77,7 +76,7 @@ class LeadStageCreatingListenerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		return new LeadStageCreatingListener($config, $container, new LeadStagePlacer(), $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
+		return new LeadStageCreatingListener($config, $container, new LeadStagePlacer(), $this->createMock(LoggerInterface::class));
 	}//end listener()
 
 	/**
@@ -199,7 +198,7 @@ class LeadStageCreatingListenerTest extends TestCase {
 			$config->method('getValueString')->willReturn($pipelineSchema);
 			$container = $this->createMock(ContainerInterface::class);
 			$container->method('get')->willReturn($objects);
-			$listener = new LeadStageCreatingListener($config, $container, new LeadStagePlacer(), $logger, new RegisterResolverService($config));
+			$listener = new LeadStageCreatingListener($config, $container, new LeadStagePlacer(), $logger);
 			return (new \ReflectionMethod($listener, 'readPipelines'))->invoke($listener, $register);
 		};
 

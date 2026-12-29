@@ -19,19 +19,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Pipelinq\Listener\QuoteNotificationListener;
 use OCA\Pipelinq\Service\ActivityService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Pipelinq\Listener\QuoteNotificationListener
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
- */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteNotificationListener::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class QuoteNotificationListenerTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string, 2: array<string, mixed>}> */
 	private array $notified = [];
@@ -80,7 +80,7 @@ class QuoteNotificationListenerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new QuoteNotificationListener($config, $container, $this->createMock(LoggerInterface::class), $notifications, $activity, $session, new RegisterResolverService($config));
+		return new QuoteNotificationListener($config, $container, $this->createMock(LoggerInterface::class), $notifications, $activity, $session);
 	}//end listener()
 
 	/**

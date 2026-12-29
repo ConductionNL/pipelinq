@@ -15,8 +15,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -24,12 +25,12 @@ use Psr\Log\LoggerInterface;
 /**
  * A quote the client accepted sets its lead's value to the quote subtotal
  * (product-catalog-quoting, Accept quote updates lead).
- *
- * @covers \OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class QuoteAcceptedLeadValueListenerTest extends TestCase {
 
 	/**
@@ -101,7 +102,7 @@ class QuoteAcceptedLeadValueListenerTest extends TestCase {
 		};
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		return new QuoteAcceptedLeadValueListener($config, $container, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
+		return new QuoteAcceptedLeadValueListener($config, $container, $this->createMock(LoggerInterface::class));
 	}//end listener()
 
 	/**

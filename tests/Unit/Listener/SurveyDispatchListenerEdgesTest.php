@@ -30,10 +30,11 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\Listener\SurveyDispatchListener;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,11 +43,12 @@ use Psr\Log\LoggerInterface;
  * A deleted event is ignored, a failing deferral is logged and swallowed,
  * and the deferred work falls back to only the ticket's client when the
  * contact is absent, gone or unreadable, and reads nothing without a register.
- *
- * @covers \OCA\Pipelinq\Listener\SurveyDispatchListener
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SurveyDispatchListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class SurveyDispatchListenerEdgesTest extends TestCase {
 	/**
 	 * The dispatch service.
@@ -120,7 +122,7 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 			appConfig: $config,
 			deferral: $this->deferral,
 			logger: $this->logger,
-			registerResolver: new RegisterResolverService(appConfig: $config),);
+		);
 	}//end listener()
 
 	/**

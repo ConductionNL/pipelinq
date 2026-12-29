@@ -31,9 +31,9 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\StoredReference;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
  */
 class QuoteNotificationListener implements IEventListener {
+	use ResolvesRegister;
 	use StoredReference;
 
 	use ConfiguredSchemaObjectRead;
@@ -74,7 +75,6 @@ class QuoteNotificationListener implements IEventListener {
 	 * @param NotificationServiceInterface $notifications The notification service.
 	 * @param ActivityService              $activity      The activity service.
 	 * @param IUserSession                 $userSession   The user session.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -83,7 +83,6 @@ class QuoteNotificationListener implements IEventListener {
 		private readonly NotificationServiceInterface $notifications,
 		private readonly ActivityService $activity,
 		private readonly IUserSession $userSession,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 

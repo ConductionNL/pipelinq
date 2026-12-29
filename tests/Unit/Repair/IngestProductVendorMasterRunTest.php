@@ -28,7 +28,6 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
 use OCA\Pipelinq\Repair\IngestProductVendorMaster;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -44,7 +43,8 @@ use RuntimeException;
  * The run() entry point of the PVM ingest.
  */
 #[CoversClass(IngestProductVendorMaster::class)]
-#[UsesClass(RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class IngestProductVendorMasterRunTest extends TestCase {
 
 	/**
@@ -111,7 +111,7 @@ final class IngestProductVendorMasterRunTest extends TestCase {
 			$this->createMock(ContactVcardServiceInterface::class),
 			$this->container,
 			$this->logger,
-			new RegisterResolverService($this->appConfig),);
+		);
 	}//end repair()
 
 	/**

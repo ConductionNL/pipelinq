@@ -29,7 +29,6 @@ use OCA\Filinq\Event\SigningProvenance;
 use OCA\Pipelinq\Listener\QuoteSigningConcludedListener;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -103,9 +102,9 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 		return new QuoteSigningConcludedListener(
 			quotes: $this->quotes,
 			document: $this->document,
+			appConfig: $config,
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		,
-			registerResolver: new RegisterResolverService(appConfig: $config));
+		);
 	}//end listener()
 
 	/**
@@ -217,9 +216,9 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 		$listener = new QuoteSigningConcludedListener(
 			quotes: $quotes,
 			document: $this->document,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			logger: $logger
-		,
-			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)));
+		);
 
 		$listener->handle(event: self::conclusion(status: 'signed'));
 	}//end testARecordingFailureIsLogged()

@@ -31,7 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -46,6 +46,7 @@ use Throwable;
  * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
  */
 class LeadStageEntry {
+	use ResolvesRegister;
 
 	/**
 	 * Constructor.
@@ -53,7 +54,6 @@ class LeadStageEntry {
 	 * @param ObjectServiceInterface $objectService Reads the pipeline.
 	 * @param IAppConfig             $appConfig     The register and schema ids.
 	 * @param LoggerInterface        $logger        For an unreadable pipeline.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-stage-probability-mapping-v1
 	 */
@@ -61,7 +61,6 @@ class LeadStageEntry {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -141,7 +140,7 @@ class LeadStageEntry {
 	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
 	 */
 	private function stage(string $pipelineId, string $stageName): ?array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->resolvedRegisterId();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 		if ($register === '' || $schema === '') {
 			return null;

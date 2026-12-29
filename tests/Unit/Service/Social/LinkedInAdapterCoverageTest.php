@@ -25,19 +25,20 @@ use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for LinkedInAdapter: published id/url reading, the URN
  * passthrough, the metrics/followers guards and the composer fallback.
- *
- * @covers \OCA\Pipelinq\Service\Social\LinkedInAdapter
- * @uses   \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses   \OCA\Pipelinq\Service\Social\SocialBrokerGateway
- * @uses   \OCA\Pipelinq\Service\Social\SocialGatewayResult
- * @uses   \OCA\Pipelinq\Service\Social\SocialPublishOutcome
- * @uses   \OCA\Pipelinq\Service\Social\SocialPublishRequest
- * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\LinkedInAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialBrokerGateway::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
 class LinkedInAdapterCoverageTest extends TestCase {
 
 	/**

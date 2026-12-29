@@ -24,14 +24,15 @@ use OCA\Pipelinq\Service\Demo\DemoSocialSeeder;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for DemoSocialSeeder.
- *
- * @covers \OCA\Pipelinq\Service\Demo\DemoSocialSeeder
- * @uses   \OCA\Pipelinq\Service\Demo\DemoSeedValues
- * @uses   \OCA\Pipelinq\Service\Demo\DemoSocialSection
  */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSocialSeeder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoSeedValues::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoSocialSection::class)]
 class DemoSocialSeederTest extends TestCase {
 	/**
 	 * Mocked object store.
@@ -125,4 +126,38 @@ class DemoSocialSeederTest extends TestCase {
 		$this->assertSame('acc-1', $saved[1][1]['accountId']);
 		$this->assertSame('linkedin', $saved[1][1]['network']);
 	}//end testSeedSkipsExistingAccountButLinksItsId()
+
+	/**
+	 * A post names accounts by key; a key that no seeded account carries links nothing.
+	 *
+	 * @return void
+	 */
+	public function testAPostLinksOnlyTheAccountsItsKeysResolveTo(): void {
+		$this->store->method('schemaSlug')->willReturnArgument(1);
+		$this->store->method('findAll')->willReturnCallback(
+			static fn (string $schemaSlug): array => [
+				'socialAccount' => [['id' => 'acc-1', 'displayName' => '[Demo] Acme']],
+			][$schemaSlug] ?? []
+		);
+		$this->store->method('idOf')->willReturnCallback(
+			static fn (?array $payload): string => (string)($payload['id'] ?? '')
+		);
+
+		$saved = [];
+		$this->store->method('save')->willReturnCallback(
+			static function (string $schemaSlug, array $payload) use (&$saved): array {
+				$saved[] = [$schemaSlug, $payload];
+				return ['id' => 'new-'.count($saved)] + $payload;
+			}
+		);
+
+		$this->seeder->seed(
+			[
+				'accounts' => [['key' => 'acme', 'data' => ['displayName' => '[Demo] Acme', 'network' => 'linkedin']]],
+				'posts'    => [['key' => 'p1', 'accountKeys' => ['missing', 'acme'], 'data' => ['title' => '[Demo] Post']]],
+			]
+		);
+
+		$this->assertSame(['acc-1'], $saved[0][1]['accountIds']);
+	}//end testAPostLinksOnlyTheAccountsItsKeysResolveTo()
 }//end class

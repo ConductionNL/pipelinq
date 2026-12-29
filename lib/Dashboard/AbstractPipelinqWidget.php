@@ -52,6 +52,7 @@ abstract class AbstractPipelinqWidget implements IWidget {
 	 * @return string The icon CSS class
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
+	#[\Override]
 	public function getIconClass(): string {
 		return 'icon-pipelinq-widget';
 	}//end getIconClass()
@@ -62,6 +63,7 @@ abstract class AbstractPipelinqWidget implements IWidget {
 	 * @return string|null The URL or null if none
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
+	#[\Override]
 	public function getUrl(): ?string {
 		return null;
 	}//end getUrl()
@@ -76,6 +78,7 @@ abstract class AbstractPipelinqWidget implements IWidget {
 	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
+	#[\Override]
 	public function load(): void {
 		// Only the widget's small registrar: Nextcloud runs load() for every enabled
 		// widget on every Dashboard, shown or not. Vue, pinia, the widget component,

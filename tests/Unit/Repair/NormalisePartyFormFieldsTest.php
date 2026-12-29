@@ -25,23 +25,24 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Repair\NormalisePartyFormFields;
-use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for NormalisePartyFormFields.
- *
- * @covers \OCA\Pipelinq\Repair\NormalisePartyFormFields
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Repair\NormalisePartyFormFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class NormalisePartyFormFieldsTest extends TestCase {
 	/**
 	 * A stated language moves into correspondenceLanguage.
@@ -100,6 +101,13 @@ class NormalisePartyFormFieldsTest extends TestCase {
 			public array $saved = [];
 
 			/**
+			 * The flattened save options per save.
+			 *
+			 * @var array<int,array<int|string,mixed>>
+			 */
+			public array $options = [];
+
+			/**
 			 * Stored rows.
 			 *
 			 * @param mixed ...$args Ignored.
@@ -123,6 +131,7 @@ class NormalisePartyFormFieldsTest extends TestCase {
 			 */
 			public function saveObject(array $object, mixed ...$rest): void {
 				$rest = LegacyObjectArgs::flatten(args: $rest);
+				$this->options[] = $rest;
 				$this->saved[] = $object;
 			}//end saveObject()
 		};
@@ -130,10 +139,12 @@ class NormalisePartyFormFieldsTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$step = new NormalisePartyFormFields($appConfig, $container, $this->createMock(IGroupManager::class), new NullLogger(), new RegisterResolverService($appConfig));
+		$step = new NormalisePartyFormFields($appConfig, $container, $this->createMock(IGroupManager::class), new NullLogger());
 		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame([['id' => 'a', 'name' => 'Bakkerij', 'industry' => ['Retail']]], $objectService->saved);
+		$this->assertSame('a', $objectService->options[0]['uuid']);
+		$this->assertSame(['7', '11'], [$objectService->options[0]['register'], $objectService->options[0]['schema']]);
 	}//end testTheRunSavesOnlyPartiesThatNeedIt()
 
 	/**
@@ -196,7 +207,7 @@ class NormalisePartyFormFieldsTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		(new NormalisePartyFormFields($appConfig, $container, $this->createMock(IGroupManager::class), $logger ?? new NullLogger(), new RegisterResolverService($appConfig)))
+		(new NormalisePartyFormFields($appConfig, $container, $this->createMock(IGroupManager::class), $logger ?? new NullLogger()))
 			->run($output ?? $this->createMock(IOutput::class));
 
 		return $objectService;
@@ -215,7 +226,7 @@ class NormalisePartyFormFieldsTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('NormalisePartyFormFields: pipelinq register not configured, skipping');
 
-		(new NormalisePartyFormFields($appConfig, $container, $this->createMock(IGroupManager::class), new NullLogger(), new RegisterResolverService($appConfig)))->run($output);
+		(new NormalisePartyFormFields($appConfig, $container, $this->createMock(IGroupManager::class), new NullLogger()))->run($output);
 	}//end testWithoutARegisterTheStepSkips()
 
 	/**
@@ -232,7 +243,7 @@ class NormalisePartyFormFieldsTest extends TestCase {
 		$output->expects($this->once())->method('warning')->with('NormalisePartyFormFields: OpenRegister ObjectService unavailable, skipping (not installed)');
 		$output->expects($this->never())->method('info');
 
-		(new NormalisePartyFormFields($appConfig, $container, $this->createMock(IGroupManager::class), new NullLogger(), new RegisterResolverService($appConfig)))->run($output);
+		(new NormalisePartyFormFields($appConfig, $container, $this->createMock(IGroupManager::class), new NullLogger()))->run($output);
 	}//end testWithoutOpenRegisterTheStepWarns()
 
 	/**
@@ -307,8 +318,7 @@ class NormalisePartyFormFieldsTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IGroupManager::class),
 			new NullLogger()
-		,
-			new RegisterResolverService($this->createMock(IAppConfig::class)));
+		);
 
 		$this->assertSame(
 			'Copy a party language into correspondenceLanguage and wrap client industry into a list (idempotent)',

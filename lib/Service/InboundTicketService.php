@@ -187,23 +187,7 @@ class InboundTicketService {
 	 * @throws RuntimeException When the lookup fails.
 	 */
 	private function openTicketFor(string $threadKey): ?array {
-		try {
-			$found = $this->tickets->getObjectService()->findAll(
-				[
-					'filters' => [
-						'register'         => $this->tickets->getRegisterId(),
-						'schema'           => $this->tickets->getSchemaId(),
-						'inboundThreadKey' => $threadKey,
-					],
-					'sort'    => ['@self.created' => 'desc'],
-					'limit'   => 20,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException('The open ticket of thread ' . $threadKey . ' could not be looked up: ' . $e->getMessage(), 0, $e);
-		}
+		$found = $this->threadTickets(threadKey: $threadKey);
 
 		foreach ($found as $object) {
 			$ticket = $this->toArray(object: $object);
@@ -218,6 +202,46 @@ class InboundTicketService {
 
 		return null;
 	}//end openTicketFor()
+
+	/**
+	 * The newest tickets that carry the thread key, as OpenRegister returns them.
+	 *
+	 * @param string $threadKey The conversation's thread key.
+	 *
+	 * @return iterable<mixed> The tickets.
+	 *
+	 * @throws RuntimeException When the lookup fails.
+	 */
+	private function threadTickets(string $threadKey): iterable {
+		try {
+			return $this->tickets->getObjectService()->findAll(
+				$this->threadQuery(threadKey: $threadKey),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException('The open ticket of thread ' . $threadKey . ' could not be looked up: ' . $e->getMessage(), 0, $e);
+		}
+	}//end threadTickets()
+
+	/**
+	 * The query for the newest 20 tickets of a thread.
+	 *
+	 * @param string $threadKey The conversation's thread key.
+	 *
+	 * @return array<string, mixed> The findAll config.
+	 */
+	private function threadQuery(string $threadKey): array {
+		return [
+			'filters' => [
+				'register'         => $this->tickets->getRegisterId(),
+				'schema'           => $this->tickets->getSchemaId(),
+				'inboundThreadKey' => $threadKey,
+			],
+			'sort'    => ['@self.created' => 'desc'],
+			'limit'   => 20,
+		];
+	}//end threadQuery()
 
 	/**
 	 * Add a message to an open ticket; a ticket that waited for the customer goes back to work.
@@ -260,13 +284,7 @@ class InboundTicketService {
 	private function openTicket(array $message, array $entry): array {
 		$channel   = (string) $message['channel'];
 		$threadKey = (string) $message['threadKey'];
-		$metadata = ['messages' => [$entry], 'lastMessageAt' => $entry['at']];
-		foreach (self::METADATA_KEYS as $key) {
-			$value = trim((string) ($message[$key] ?? ''));
-			if ($value !== '' || in_array($key, self::ROUTING_KEYS, true) === true) {
-				$metadata[$key] = $value;
-			}
-		}
+		$metadata = self::channelMetadata(message: $message, entry: $entry);
 
 		$payload = [
 			'title'            => $this->title(message: $message, channel: $channel),
@@ -277,18 +295,52 @@ class InboundTicketService {
 			'inboundThreadKey' => $threadKey,
 			'channelMetadata'  => $metadata,
 		];
-		foreach (['client', 'contact'] as $party) {
-			$value = trim((string) ($message[$party] ?? ''));
-			if ($value !== '') {
-				$payload[$party] = $value;
-			}
-		}
+		$payload += self::parties(message: $message);
 
 		$saved  = $this->tickets->save(ticketType: 'request', payload: $payload);
 		$stored = $this->toArray(object: $saved);
 
 		return ['ticket' => (string) ($stored['id'] ?? ($stored['uuid'] ?? '')), 'created' => true, 'status' => 'new'];
 	}//end openTicket()
+
+	/**
+	 * The channel metadata a new ticket keeps: its first message and the message's own metadata and routing keys.
+	 *
+	 * @param array<string, mixed> $message The message.
+	 * @param array<string, mixed> $entry   The message as kept on the ticket.
+	 *
+	 * @return array<string, mixed> The metadata.
+	 */
+	private static function channelMetadata(array $message, array $entry): array {
+		$metadata = ['messages' => [$entry], 'lastMessageAt' => $entry['at']];
+		foreach (self::METADATA_KEYS as $key) {
+			$value = trim((string) ($message[$key] ?? ''));
+			if ($value !== '' || in_array($key, self::ROUTING_KEYS, true) === true) {
+				$metadata[$key] = $value;
+			}
+		}
+
+		return $metadata;
+	}//end channelMetadata()
+
+	/**
+	 * The client and contact a message names, when it names them.
+	 *
+	 * @param array<string, mixed> $message The message.
+	 *
+	 * @return array<string, string> The parties, by key.
+	 */
+	private static function parties(array $message): array {
+		$parties = [];
+		foreach (['client', 'contact'] as $party) {
+			$value = trim((string) ($message[$party] ?? ''));
+			if ($value !== '') {
+				$parties[$party] = $value;
+			}
+		}
+
+		return $parties;
+	}//end parties()
 
 	/**
 	 * The message as it is kept on the ticket.

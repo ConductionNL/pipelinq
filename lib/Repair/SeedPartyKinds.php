@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyKindRegistryServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -50,6 +50,7 @@ use Throwable;
  * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
  */
 class SeedPartyKinds implements IRepairStep {
+	use ResolvesRegister;
 	/**
 	 * The kinds every Dutch municipal file already uses in practice.
 	 *
@@ -141,14 +142,12 @@ class SeedPartyKinds implements IRepairStep {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param PartyKindRegistryServiceInterface $registry Reads the kinds already declared.
 	 * @param LoggerInterface $logger PSR logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ObjectServiceInterface $objectService,
 		private PartyKindRegistryServiceInterface $registry,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -159,6 +158,7 @@ class SeedPartyKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the party kinds the fleet already uses';
 	}//end getName()
@@ -192,8 +192,9 @@ class SeedPartyKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
-		$register = $this->registerResolver->resolve();
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyKind_schema', '');
 		if ($register === '' || $schema === '') {
 			$output->info('Party kind registry not configured — skipping the seed.');
@@ -201,24 +202,8 @@ class SeedPartyKinds implements IRepairStep {
 		}
 
 		$missing = $this->missingKinds(existingCodes: array_keys($this->registry->vocabulary()));
-
-		$seeded = 0;
-		foreach ($missing as $kind) {
-			try {
-				$this->objectService->saveObject(
-					object: $kind,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-					_rbac: false,
-					_multitenancy: false
-				);
-				$seeded++;
-			} catch (Throwable $e) {
-				$this->logger->error(
-					'SeedPartyKinds: could not seed a party kind',
-					['code' => $kind['code'], 'exception' => $e->getMessage()]
-				);
-			}
-		}
+		$target = new ObjectFindTarget(register: $register, schema: $schema);
+		$seeded = $this->seedKinds(kinds: $missing, options: new ObjectSaveOptions(target: $target));
 
 		$output->info(
 			sprintf('Party kinds: %d seeded, %d already declared.', $seeded, (count(self::KINDS) - count($missing)))
@@ -226,6 +211,47 @@ class SeedPartyKinds implements IRepairStep {
 
 		$this->seedClientAcceptance(register: $register, output: $output);
 	}//end run()
+
+	/**
+	 * Save each missing kind, logging the ones that fail.
+	 *
+	 * @param array<int,array<string,mixed>> $kinds   The kinds to seed.
+	 * @param ObjectSaveOptions              $options Where the kinds are saved.
+	 *
+	 * @return int How many were saved.
+	 */
+	private function seedKinds(array $kinds, ObjectSaveOptions $options): int {
+		$seeded = 0;
+		foreach ($kinds as $kind) {
+			if ($this->seedKind(kind: $kind, options: $options) === true) {
+				$seeded++;
+			}
+		}
+
+		return $seeded;
+	}//end seedKinds()
+
+	/**
+	 * Save one kind; a failure is logged and reported as false.
+	 *
+	 * @param array<string,mixed> $kind    The kind to seed.
+	 * @param ObjectSaveOptions   $options Where the kind is saved.
+	 *
+	 * @return bool True when the kind was saved.
+	 */
+	private function seedKind(array $kind, ObjectSaveOptions $options): bool {
+		try {
+			$this->objectService->saveObject(object: $kind, options: $options, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'SeedPartyKinds: could not seed a party kind',
+				['code' => $kind['code'], 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		return true;
+	}//end seedKind()
 
 	/**
 	 * Declare which kinds a client is offered, once: an acceptance an

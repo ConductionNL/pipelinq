@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Portal\PortalContributionProvider;
+use OCA\Pipelinq\Portal\PortalRequestTypes;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -214,6 +215,11 @@ class TicketRelationsListener extends TicketSaveListener {
 			return null;
 		}
 
+		// Anders and N.v.t. name no environment, so there is nothing to read.
+		if (array_key_exists($id, PortalRequestTypes::ESCAPES) === true) {
+			return null;
+		}
+
 		// A missing environment reads as one without a client, so it is left out too.
 		$environment = $this->read(id: $id, register: self::ENVIRONMENT_REGISTER, schema: self::ENVIRONMENT_SCHEMA);
 		if (($environment['client'] ?? null) !== $client) {
@@ -379,24 +385,43 @@ class TicketRelationsListener extends TicketSaveListener {
 		}
 
 		foreach ($apps as $app) {
-			if (is_array($app) === false) {
-				continue;
+			if ($this->isWanted(app: $app, wanted: $wanted) === true) {
+				return $this->titleOf(app: $app, category: $category);
 			}
-
-			$name = $this->text(value: ($app['name'] ?? null));
-			if ($this->isApp(app: $app, name: $name, wanted: $wanted) === false) {
-				continue;
-			}
-
-			if ($name === '') {
-				$name = $this->text(value: $category);
-			}
-
-			return trim($name . ' ' . $this->text(value: ($app['installedVersion'] ?? null)));
 		}
 
 		return '';
 	}//end appTitle()
+
+	/**
+	 * Whether one app of the environment is the one asked for.
+	 *
+	 * @param mixed  $app    One app of the environment.
+	 * @param string $wanted The lower-cased category asked for.
+	 *
+	 * @return bool True when the entry is an app and the wanted one.
+	 */
+	private function isWanted(mixed $app, string $wanted): bool {
+		return is_array($app) === true
+			&& $this->isApp(app: $app, name: $this->text(value: ($app['name'] ?? null)), wanted: $wanted) === true;
+	}//end isWanted()
+
+	/**
+	 * The app's title: its name, or the category when it has none, followed by its installed version.
+	 *
+	 * @param array<string, mixed> $app      The app asked for.
+	 * @param mixed                $category The category as given.
+	 *
+	 * @return string The title.
+	 */
+	private function titleOf(array $app, mixed $category): string {
+		$name = $this->text(value: ($app['name'] ?? null));
+		if ($name === '') {
+			$name = $this->text(value: $category);
+		}
+
+		return trim($name . ' ' . $this->text(value: ($app['installedVersion'] ?? null)));
+	}//end titleOf()
 
 	/**
 	 * Whether an app entry is the wanted one, by its name or its app id.

@@ -46,6 +46,7 @@ class Notifier implements INotifier {
 	private const SUBJECT_GROUPS = [
 		'lead_assigned' => 'assignment',
 		'request_assigned' => 'assignment',
+		'ticket_assigned' => 'assignment',
 		'task_assigned' => 'assignment',
 		'task_reassigned' => 'assignment',
 		'lead_lost' => 'assignment',
@@ -55,6 +56,7 @@ class Notifier implements INotifier {
 		'followup_task_due' => 'reminder',
 		'lead_stage_changed' => 'change',
 		'request_status_changed' => 'change',
+		'ticket_status_changed' => 'change',
 		'note_added' => 'change',
 		'lead_won' => 'change',
 		'quote_sent' => 'quote',
@@ -112,6 +114,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -123,6 +126,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10nFactory->get(AppIdentity::APP_ID)->t('Pipelinq');
 	}//end getName()
@@ -137,6 +141,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== AppIdentity::APP_ID) {
 			throw new UnknownNotificationException();
@@ -150,18 +155,38 @@ class Notifier implements INotifier {
 			context: ['l' => $l, 'params' => $params]
 		);
 
-		$notification->setIcon(
-			$this->urlGenerator->getAbsoluteURL(
-				$this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: 'app-dark.svg')
-			)
-		);
+		$notification->setIcon($this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: 'app-dark.svg')));
+		$notification->setLink($this->linkFor(notification: $notification, params: $params));
+
+		return $notification;
+	}//end prepare()
+
+	/**
+	 * Where the notification opens: a ready export's archive in Files, else the page of its subject or object.
+	 *
+	 * @param INotification        $notification The notification.
+	 * @param array<string, mixed> $params       Its subject parameters.
+	 *
+	 * @return string
+	 */
+	private function linkFor(INotification $notification, array $params): string {
 		$fileId = (string)($params['fileId'] ?? '');
 		if ($notification->getSubject() === 'full_export_ready' && $fileId !== '') {
 			// The archive itself, opened in Files (data-portability REQ-DPE-002).
-			$notification->setLink($this->urlGenerator->linkToRouteAbsolute('files.viewcontroller.showFile', ['fileid' => $fileId]));
-			return $notification;
+			return $this->urlGenerator->linkToRouteAbsolute('files.viewcontroller.showFile', ['fileid' => $fileId]);
 		}
 
+		return $this->pageLink(notification: $notification);
+	}//end linkFor()
+
+	/**
+	 * The app page of the notification's subject, or else of its object.
+	 *
+	 * @param INotification $notification The notification.
+	 *
+	 * @return string
+	 */
+	private function pageLink(INotification $notification): string {
 		$baseUrl = $this->urlGenerator->linkToRouteAbsolute('pipelinq.dashboard.page');
 		$objectType = $notification->getObjectType();
 		$objectPath = '#/' . (self::OBJECT_PATHS[$objectType] ?? $objectType . 's') . '/' . $notification->getObjectId();
@@ -170,10 +195,8 @@ class Notifier implements INotifier {
 			$baseUrl    = rtrim($baseUrl, '/') . '/';
 		}
 
-		$notification->setLink($baseUrl . $objectPath);
-
-		return $notification;
-	}//end prepare()
+		return $baseUrl . $objectPath;
+	}//end pageLink()
 
 	/**
 	 * Apply the subject text to a notification based on its subject type.
@@ -233,18 +256,17 @@ class Notifier implements INotifier {
 	 * @return void
 	 */
 	private function applyAssignmentSubject(INotification $notification, array $context): void {
-		$l = $context['l'];
-		$title = $context['title'];
-		[$parsed, $rich] = match ($notification->getSubject()) {
+		['l' => $l, 'title' => $title] = $context;
+		$texts = match ($notification->getSubject()) {
 			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
 			'request_assigned' => [$l->t('Request assigned: %s', [$title]), $l->t('Request assigned: {title}')],
+			'ticket_assigned' => [$l->t('Ticket assigned: %s', [$title]), $l->t('Ticket assigned: {title}')],
 			'task_assigned' => [$l->t('Task assigned: %s', [$title]), $l->t('Task assigned: {title}')],
 			'task_reassigned' => [$l->t('Task reassigned to you: %s', [$title]), $l->t('Task reassigned to you: {title}')],
 			default => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
 		};
 
-		$notification->setParsedSubject($parsed);
-		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+		$this->setSubjects(notification: $notification, subject: [...$texts, $context['richParams']]);
 
 		if (in_array($notification->getSubject(), ['task_assigned', 'task_reassigned'], true) === true) {
 			$this->applyTaskAssignmentMessage(notification: $notification, l: $l, params: (array)$context['params']);
@@ -370,27 +392,19 @@ class Notifier implements INotifier {
 	 */
 	private function applyChangeSubject(INotification $notification, array $context): void {
 		['l' => $l, 'params' => $params, 'title' => $title] = $context;
-		[$parsed, $rich] = match ($notification->getSubject()) {
-			'lead_stage_changed' => [
-				$l->t('Lead %1$s moved to %2$s', [$title, $params['stage'] ?? '']),
-				$l->t('{title} moved to %1$s', [$params['stage'] ?? '']),
-			],
-			'request_status_changed' => [
-				$l->t('Request %1$s: %2$s', [$title, $params['status'] ?? '']),
-				$l->t('{title}: %1$s', [$params['status'] ?? '']),
-			],
-			'note_added' => [
-				$l->t('New note on %1$s: %2$s', [$params['entityType'] ?? 'item', $title]),
-				$l->t('New note on %1$s: {title}', [$params['entityType'] ?? 'item']),
-			],
-			default => [
-				$l->t('Deal won: %1$s (EUR %2$s)', [$title, $params['value'] ?? '']),
-				$l->t('Deal won: {title} (EUR %1$s)', [$params['value'] ?? '']),
-			],
+		$stage = $params['stage'] ?? '';
+		$status = $params['status'] ?? '';
+		$type = $params['entityType'] ?? 'item';
+		$value = $params['value'] ?? '';
+		$texts = match ($notification->getSubject()) {
+			'lead_stage_changed' => [$l->t('Lead %1$s moved to %2$s', [$title, $stage]), $l->t('{title} moved to %1$s', [$stage])],
+			'request_status_changed' => [$l->t('Request %1$s: %2$s', [$title, $status]), $l->t('{title}: %1$s', [$status])],
+			'ticket_status_changed' => [$l->t('Ticket %1$s: %2$s', [$title, $status]), $l->t('{title}: %1$s', [$status])],
+			'note_added' => [$l->t('New note on %1$s: %2$s', [$type, $title]), $l->t('New note on %1$s: {title}', [$type])],
+			default => [$l->t('Deal won: %1$s (EUR %2$s)', [$title, $value]), $l->t('Deal won: {title} (EUR %1$s)', [$value])],
 		};
 
-		$notification->setParsedSubject($parsed);
-		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+		$this->setSubjects(notification: $notification, subject: [...$texts, $context['richParams']]);
 	}//end applyChangeSubject()
 
 	/**
@@ -406,16 +420,28 @@ class Notifier implements INotifier {
 	private function applyQuoteSubject(INotification $notification, array $context): void {
 		['l' => $l, 'params' => $params, 'title' => $title] = $context;
 		$lead = (string)($params['leadTitle'] ?? '');
-		[$parsed, $rich] = match ($notification->getSubject()) {
+		$texts = match ($notification->getSubject()) {
 			'quote_sent' => [$l->t('Quote %1$s sent for %2$s', [$title, $lead]), $l->t('Quote {title} sent for %1$s', [$lead])],
 			'quote_expired' => [$l->t('Quote %1$s has expired', [$title]), $l->t('Quote {title} has expired')],
 			'quote_expiring' => self::expiringSubject(l: $l, title: $title, days: (int)($params['days'] ?? 0)),
 			default => [$l->t('Quote %1$s accepted for %2$s', [$title, $lead]), $l->t('Quote {title} accepted for %1$s', [$lead])],
 		};
 
-		$notification->setParsedSubject($parsed);
-		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+		$this->setSubjects(notification: $notification, subject: [...$texts, $context['richParams']]);
 	}//end applyQuoteSubject()
+
+	/**
+	 * Set the parsed and the rich subject of a notification.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param array{0: string, 1: string, 2: array<string, mixed>} $subject The parsed subject, the rich subject and its parameters.
+	 *
+	 * @return void
+	 */
+	private function setSubjects(INotification $notification, array $subject): void {
+		$notification->setParsedSubject($subject[0]);
+		$notification->setRichSubject(subject: $subject[1], parameters: $subject[2]);
+	}//end setSubjects()
 
 	/**
 	 * "Quote {number} expires in {days} days", plural-aware.

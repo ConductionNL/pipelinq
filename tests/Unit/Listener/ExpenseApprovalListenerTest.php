@@ -36,7 +36,6 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Event\ExpenseApprovedEvent;
 use OCA\Pipelinq\Listener\ExpenseApprovalListener;
 use OCA\Pipelinq\Service\ApSyncNotifier;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\ShillinqApService;
 use OCP\EventDispatcher\Event;
@@ -301,7 +300,7 @@ class ExpenseApprovalListenerTest extends TestCase {
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $this->createMock(LoggerInterface::class),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
+		);
 	}//end listener()
 
 	/**
@@ -454,7 +453,7 @@ class ExpenseApprovalListenerTest extends TestCase {
 		$apService->method('now')->willReturn('2026-05-15T14:35:00Z');
 
 		$notify = $this->createMock(ApSyncNotifier::class);
-		$notify->expects($this->once())->method('notifyFailure');
+		$notify->expects($this->once())->method('notifyFailure')->with('Catering', 'exp-1');
 
 		$expense = [
 			'uuid' => 'exp-1',

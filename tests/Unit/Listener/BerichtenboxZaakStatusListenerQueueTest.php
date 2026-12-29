@@ -36,17 +36,18 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A case status change is queued with the case, its contact moment, the new
  * status, the BSN and the case's type, language and attachments. Each queue
  * call is recorded as one flat map of named values.
- *
- * @covers \OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\MessageOptions
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class BerichtenboxZaakStatusListenerQueueTest extends TestCase {
 	/**
 	 * The queue calls the listener made, flattened by parameter or property name.

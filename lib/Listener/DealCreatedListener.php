@@ -29,11 +29,11 @@ use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -74,6 +74,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
  */
 class DealCreatedListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use ConfiguredSchemaObjectRead;
 	use ConfiguredSchemaObjectWrite;
 	use DefersObjectWork;
@@ -125,7 +126,6 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private SchemaMapServiceInterface $schemaMapService,
@@ -133,7 +133,6 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 		private IAppConfig $appConfig,
 		private ListenerDeferralService $deferral,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -153,6 +152,7 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	 *  instance in the request, which is exactly what an injected per-instance
 	 *  service cannot give. Static is the mechanism, not an accident.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;
@@ -190,6 +190,7 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-001-01
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$data = $this->fetch(uuid: $uuid);

@@ -30,7 +30,6 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Repair\UnifyClientContactIdentity;
 use OCA\Pipelinq\Service\ContactVcardService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -385,7 +384,7 @@ final class UnifyClientContactIdentityTest extends TestCase {
 			}
 		);
 
-		return new UnifyClientContactIdentity($this->createMock(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger, new RegisterResolverService($appConfig));
+		return new UnifyClientContactIdentity($this->createMock(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger);
 	}//end step()
 
 	/**

@@ -34,8 +34,8 @@ use Throwable;
  * Resolves an object's SLA type and re-reads or saves it through the
  * container's ObjectService against the configured register, logging failures
  * prefixed with the host class's short name. The host class provides
- * RegisterResolverServiceInterface `$registerResolver`,
- * ContainerInterface `$container` and LoggerInterface `$logger` properties.
+ * IAppConfig `$appConfig`, ContainerInterface `$container` and LoggerInterface
+ * `$logger` properties.
  *
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
@@ -84,7 +84,7 @@ trait SlaTrackedObjectStore {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function fetch(string $uuid, string $schemaId): ?array {
-		$register = $this->registerResolver->resolve();
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			return null;
 		}
@@ -121,7 +121,7 @@ trait SlaTrackedObjectStore {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function persist(string $uuid, string $schemaId, array $data): void {
-		$register = $this->registerResolver->resolve();
+		$register = $this->resolvedRegisterId();
 		if ($register === '' || $schemaId === '' || $uuid === '') {
 			return;
 		}

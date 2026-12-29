@@ -34,7 +34,6 @@ use OCA\Pipelinq\Repair\IdentityPass;
 use OCA\Pipelinq\Repair\IdentityTally;
 use OCA\Pipelinq\Repair\UnifyClientContactIdentity;
 use OCA\Pipelinq\Service\ContactVcardService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Util\EntityPayload;
 use OCA\Pipelinq\Util\SerialisedPayload;
@@ -144,13 +143,26 @@ final class FailingIdentityStore {
  * The identity pass keeps going when a collaborator fails.
  */
 #[CoversClass(UnifyClientContactIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentitySourceRecordWriter::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityUnification::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityContactMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityMomentRekeyer::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
 #[UsesClass(IdentityCollection::class)]
 #[UsesClass(IdentityKind::class)]
 #[UsesClass(IdentityPass::class)]
 #[UsesClass(IdentityTally::class)]
 #[UsesClass(EntityPayload::class)]
 #[UsesClass(SerialisedPayload::class)]
-#[UsesClass(RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityContactMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityMomentRekeyer::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentitySourceRecordWriter::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityUnification::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\MigratePosBookkeepingToShillinq::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
 final class UnifyClientContactIdentityFailureTest extends TestCase {
 
 	/**
@@ -202,7 +214,7 @@ final class UnifyClientContactIdentityFailureTest extends TestCase {
 			}
 		);
 
-		return new UnifyClientContactIdentity($this->createMock(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger, new RegisterResolverService($appConfig));
+		return new UnifyClientContactIdentity($this->createMock(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger);
 	}//end step()
 
 	/**

@@ -33,10 +33,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines
- */
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines::class)]
 class ScheduledTaskDeadlinesTest extends TestCase {
 
 	/**

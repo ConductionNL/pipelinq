@@ -33,7 +33,6 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Listener\SlaObjectCreatedListener;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\IAppConfig;
@@ -264,7 +263,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),);
+		);
 
 		$this->moveTo($listener, $deferral, 'awaiting_customer');
 		$this->assertCount(1, $this->saved, 'the ticket update was not processed at all');
@@ -304,7 +303,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),);
+		);
 
 		$this->moveTo($listener, $deferral, 'awaiting_customer');
 		$this->moveTo($listener, $deferral, 'awaiting_customer');
@@ -333,7 +332,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()),);
+		);
 
 		$this->moveTo($listener, $deferral, 'awaiting_customer');
 		$this->assertSame([], $this->saved);
@@ -358,9 +357,10 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 		$listener = new SlaObjectCreatedListener(
 			$this->schemaMap(),
 			new ServiceMapContainer(services: [SlaEngineServiceInterface::class => $engine], fallback: $this->container()),
+			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
-			new RegisterResolverService($this->appConfig()));
+		);
 
 		$listener->handle(new ObjectCreatedEvent($this->ticket($this->stored)));
 		DeferredJobDrain::run($this, $deferral, $listener);
@@ -429,7 +429,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 				$this->appConfig(),
 				$deferral,
 				$this->createMock(LoggerInterface::class),
-				new RegisterResolverService($this->appConfig()),);
+			);
 			$this->moveTo($listener, $deferral, 'in_progress');
 
 						$targets = array_column($this->stored['slaStatus']['targets'], null, 'kind');
@@ -478,7 +478,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 				$this->appConfig(),
 				$deferral,
 				$this->createMock(LoggerInterface::class),
-				new RegisterResolverService($this->appConfig()),);
+			);
 			$this->moveTo($listener, $deferral, 'in_progress');
 
 			$this->assertNotSame('met', $this->stored['slaStatus']['targets'][0]['status'], var_export($answeredAt, true));

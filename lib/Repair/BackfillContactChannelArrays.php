@@ -35,33 +35,28 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Repair;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Repair\Support\ChannelPatchSaver;
 use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Repair step: backfill client/contact emails[]/phones[] from the legacy
  * scalar email/phone fields.
  *
  * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
- *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The register resolver is one more collaborator
- *  on a class that already sits at the limit; it replaces a direct app-config read.
  */
 class BackfillContactChannelArrays implements IRepairStep {
+	use ResolvesRegister;
 	use ReadsSchemaRows;
 	use ResolvesObjectService;
 	use FirstAdminUser;
@@ -87,14 +82,12 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 * @param ContainerInterface $container Container, used to reach OpenRegister's ObjectService.
 	 * @param IGroupManager $groupManager Group manager, used to resolve an acting admin.
 	 * @param LoggerInterface $logger PSR logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -105,6 +98,7 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 *
 	 * @spec exclude repair-step display name accessor, no behavioural spec surface.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Backfill client/contact emails[] and phones[] from the legacy email/phone fields (idempotent, non-destructive)';
 	}//end getName()
@@ -118,8 +112,9 @@ class BackfillContactChannelArrays implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
-		$register = $this->registerResolver->resolve();
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			$output->info('BackfillContactChannelArrays: pipelinq register not configured, skipping');
 			return;
@@ -193,7 +188,7 @@ class BackfillContactChannelArrays implements IRepairStep {
 			return 'skipped';
 		}
 
-		return $this->savePatch(target: $target, record: array_merge($row, $patch));
+		return (new ChannelPatchSaver(logger: $this->logger))->save(target: $target, record: array_merge($row, $patch));
 	}//end backfillRecord()
 
 	/**
@@ -224,37 +219,4 @@ class BackfillContactChannelArrays implements IRepairStep {
 			],
 		];
 	}//end channelPatchFor()
-
-	/**
-	 * Save the patched row, translating the outcome into the run() tally.
-	 *
-	 * @param SchemaWriteTarget   $target Where to save, and as whom.
-	 * @param array<string,mixed> $record The stored row with the patch merged onto it.
-	 *
-	 * @return string 'fixed' on success, 'stuck' on failure.
-	 */
-	private function savePatch(SchemaWriteTarget $target, array $record): string {
-		$uuid = (string)$record['id'];
-		try {
-			$target->objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $target->register, schema: $target->schema),
-					uuid: $uuid,
-					actor: new SaveActor(currentUser: $target->actingAdmin)
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-
-			return 'fixed';
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'BackfillContactChannelArrays: failed to save record',
-				['uuid' => $uuid, 'schema' => $target->schema, 'error' => $e->getMessage()]
-			);
-
-			return 'stuck';
-		}
-	}//end savePatch()
 }//end class

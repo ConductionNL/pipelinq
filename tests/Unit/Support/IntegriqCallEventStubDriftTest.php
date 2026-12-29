@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Support;
 
 use OCA\Pipelinq\Service\Calls\CallMirror;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Compares tests/Stubs/Integriq/Event/CallEvent.php with integriq's own file.
@@ -39,9 +40,8 @@ use PHPUnit\Framework\TestCase;
  * to compare with. The shared PHPUnit job installs integriq development beside
  * pipelinq, so in CI the comparison runs. Locally, point PIPELINQ_INTEGRIQ_LIB
  * at an integriq `lib/` directory.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class IntegriqCallEventStubDriftTest extends TestCase {
 	/**
 	 * The stub.

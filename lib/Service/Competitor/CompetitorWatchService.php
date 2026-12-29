@@ -109,6 +109,7 @@ class CompetitorWatchService implements CompetitorWatchServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
 	 */
+	#[\Override]
 	public function watches(array $filters = []): array {
 		return $this->store->findAll(
 			schemaSlug: $this->store->schemaSlug(configKey: 'competitorWatch_schema', default: self::WATCH_SCHEMA),
@@ -123,6 +124,7 @@ class CompetitorWatchService implements CompetitorWatchServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
 	 */
+	#[\Override]
 	public function competitors(): array {
 		return $this->store->findAll(
 			schemaSlug: $this->store->schemaSlug(configKey: 'competitor_schema', default: self::COMPETITOR_SCHEMA)
@@ -138,6 +140,7 @@ class CompetitorWatchService implements CompetitorWatchServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
 	 */
+	#[\Override]
 	public function watch(string $id): ?array {
 		return $this->store->find(
 			schemaSlug: $this->store->schemaSlug(configKey: 'competitorWatch_schema', default: self::WATCH_SCHEMA),
@@ -215,6 +218,7 @@ class CompetitorWatchService implements CompetitorWatchServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
+	#[\Override]
 	public function runDue(int $limit = self::DEFAULT_LIMIT, ?string $actingUserId = null): array {
 		$summary = ['watches' => 0, 'events' => 0, 'failures' => []];
 		foreach ($this->dueNow(limit: $limit) as $watch) {
@@ -250,6 +254,7 @@ class CompetitorWatchService implements CompetitorWatchServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-event-is-written-once-per-watch-and-url
 	 */
+	#[\Override]
 	public function runOne(array $watch, ?string $actingUserId = null): array {
 		$outcome = $this->readers->read(watch: $watch, actingUserId: $actingUserId);
 		$created = 0;

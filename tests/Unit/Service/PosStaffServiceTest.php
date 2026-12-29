@@ -399,6 +399,24 @@ class PosStaffServiceTest extends TestCase {
 		$this->service->validatePin(staffId: $saved['id'], pin: '5678');
 	}//end testFiveFailedAttemptsLocksAccount()
 
+	public function testAFailedPinOnARecordWithoutActiveFlagKeepsItActive(): void {
+		$saved = $this->service->saveStaff(
+			data: ['displayName' => 'Eva', 'posRole' => $this->roleId, 'pin' => '5678']
+		);
+		unset($this->os->store['sch-posStaff'][$saved['id']]['isActive']);
+
+		try {
+			$this->service->validatePin(staffId: $saved['id'], pin: '0000');
+			$this->fail('Bad PIN should throw');
+		} catch (OCSForbiddenException $e) {
+			// expected
+		}
+
+		$stored = $this->os->store['sch-posStaff'][$saved['id']];
+		$this->assertTrue($stored['isActive']);
+		$this->assertSame(1, $stored['failedPinAttempts']);
+	}
+
 	public function testInactiveAccountIsRejected(): void {
 		$saved = $this->service->saveStaff(
 			data: [

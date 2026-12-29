@@ -24,7 +24,6 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Repair\IngestProductVendorMaster;
 use OCA\Pipelinq\Service\ContactVcardService;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +32,8 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every ingest path: what is looked up, what is saved (in the argument order
@@ -40,15 +41,16 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * IngestProductVendorMasterGolden.json; set PVM_GOLDEN_RECORD=1 to rewrite it,
  * then run once more without it.
  *
- * @covers \OCA\Pipelinq\Repair\IngestProductVendorMaster
- * @covers \OCA\Pipelinq\Repair\Support\SourceRecordLink
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Repair\Support\SupplierTarget
- * @uses   \OCA\Pipelinq\Repair\Support\VendorMasterLookup
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/product-vendor-master/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Repair\IngestProductVendorMaster::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\Support\SourceRecordLink::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\SupplierTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\VendorMasterLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class IngestProductVendorMasterGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/IngestProductVendorMasterGolden.json';
 
@@ -208,7 +210,7 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 			contactVcardService: $vcard,
 			container: $container,
 			logger: $logger,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
+		);
 
 		try {
 			$result = ['returned' => $step->ingest(export: $scenario['export'])];

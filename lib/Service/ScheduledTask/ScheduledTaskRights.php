@@ -86,22 +86,30 @@ class ScheduledTaskRights {
 			throw new OCSForbiddenException('Not authorized');
 		}
 
-		$assigneeUserId = (string)($task['assigneeUserId'] ?? '');
-		if ($assigneeUserId !== '' && $assigneeUserId === $userId) {
-			return;
-		}
-
-		$assigneeGroupId = (string)($task['assigneeGroupId'] ?? '');
-		if ($assigneeGroupId !== ''
-			&& $this->groupManager->isInGroup($userId, $assigneeGroupId) === true
+		if ($this->isAssignee(task: $task, userId: $userId) === true
+			|| $this->groupManager->isAdmin($userId) === true
 		) {
-			return;
-		}
-
-		if ($this->groupManager->isAdmin($userId) === true) {
 			return;
 		}
 
 		throw new OCSForbiddenException('Not authorized');
 	}//end authorizeTaskMutation()
+
+	/**
+	 * Whether the user is the task's assignee, in person or through the assigned group.
+	 *
+	 * @param array<string, mixed> $task   The task.
+	 * @param string               $userId The user, not empty.
+	 *
+	 * @return bool
+	 */
+	private function isAssignee(array $task, string $userId): bool {
+		$assigneeUserId = (string)($task['assigneeUserId'] ?? '');
+		if ($assigneeUserId !== '' && $assigneeUserId === $userId) {
+			return true;
+		}
+
+		$assigneeGroupId = (string)($task['assigneeGroupId'] ?? '');
+		return $assigneeGroupId !== '' && $this->groupManager->isInGroup($userId, $assigneeGroupId) === true;
+	}//end isAssignee()
 }//end class

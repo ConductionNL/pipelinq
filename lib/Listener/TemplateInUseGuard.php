@@ -31,7 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -51,6 +51,7 @@ use Throwable;
  * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
  */
 class TemplateInUseGuard implements IEventListener {
+	use ResolvesRegister;
 
 	/**
 	 * The mailing status that blocks a template delete.
@@ -66,14 +67,12 @@ class TemplateInUseGuard implements IEventListener {
 	 * @param IAppConfig             $appConfig     App config (register and schema ids).
 	 * @param IL10N                  $l10n          Translator for the refusal.
 	 * @param LoggerInterface        $logger        Logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private ObjectServiceInterface $objectService,
 		private IAppConfig $appConfig,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -86,6 +85,7 @@ class TemplateInUseGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectDeletingEvent) === false) {
 			return;
@@ -136,26 +136,14 @@ class TemplateInUseGuard implements IEventListener {
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
 	 */
 	private function scheduledMailingUsing(string $templateId): ?string {
-		$register = $this->registerResolver->resolve();
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_schema', '');
 		if (in_array('', [$templateId, $register, $schema], true) === true) {
 			return null;
 		}
 
 		try {
-			$rows = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => $register,
-						'schema' => $schema,
-						'templateId' => $templateId,
-						'status' => self::BLOCKING_STATUS,
-					],
-					'limit' => 10,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
+			$rows = $this->blockingRows(target: ['register' => $register, 'schema' => $schema], templateId: $templateId);
 		} catch (Throwable $e) {
 			// Unreadable mailings: refuse rather than risk deleting a template a
 			// scheduled send still needs.
@@ -165,6 +153,30 @@ class TemplateInUseGuard implements IEventListener {
 
 		return self::blockingMailingName(rows: $rows, templateId: $templateId);
 	}//end scheduledMailingUsing()
+
+	/**
+	 * The scheduled mailings that use the template.
+	 *
+	 * @param array{register: string, schema: string} $target     The register slug and the mailing schema slug.
+	 * @param string                                  $templateId The template UUID.
+	 *
+	 * @return mixed The mailing rows, as the object service answers.
+	 */
+	private function blockingRows(array $target, string $templateId): mixed {
+		return $this->objectService->findAll(
+			config: [
+				'filters' => [
+					'register' => $target['register'],
+					'schema' => $target['schema'],
+					'templateId' => $templateId,
+					'status' => self::BLOCKING_STATUS,
+				],
+				'limit' => 10,
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end blockingRows()
 
 	/**
 	 * The name of the first scheduled mailing among the rows that uses the template.

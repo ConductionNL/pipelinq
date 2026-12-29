@@ -23,8 +23,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Listener\PipelineStageCounter;
 use OCA\Pipelinq\Listener\StageLimitGuard;
-use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -98,7 +98,7 @@ class StageLimitGuardTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		return new StageLimitGuard($objects, $schemaMap, $config, $l10n, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
+		return new StageLimitGuard($schemaMap, $l10n, new PipelineStageCounter($objects, $config, $this->createMock(LoggerInterface::class)));
 	}//end guard()
 
 	/**
@@ -133,6 +133,23 @@ class StageLimitGuardTest extends TestCase {
 		$this->assertSame('Stage Proposal is full (8 of 8)', $event->getErrors()['message']);
 		$this->assertSame(['schema' => 's-lead', 'register' => 'r-1', 'pipeline' => 'p-1', 'stage' => 'Proposal'], $this->counted[0]);
 	}//end testRefusesTheNinthItem()
+
+	/**
+	 * A stage already above its limit (the limit was lowered) still refuses
+	 * one more, and says how far over it is.
+	 *
+	 * @return void
+	 */
+	public function testAStageAboveItsLimitStaysFull(): void {
+		$event = new ObjectUpdatingEvent(
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Proposal']),
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'New'])
+		);
+		$this->guard(11)->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame('Stage Proposal is full (11 of 8)', $event->getErrors()['message']);
+	}//end testAStageAboveItsLimitStaysFull()
 
 	/**
 	 * A create straight into a full stage is refused as well.
