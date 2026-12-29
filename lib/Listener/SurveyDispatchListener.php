@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
+use OCA\Pipelinq\Listener\Support\QuietWrite;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -123,6 +124,11 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false
 		) {
+			return;
+		}
+
+		// A ticket a resync re-imports was completed elsewhere; its contact is not surveyed again.
+		if ((new QuietWrite())->silences(event: $event) === true) {
 			return;
 		}
 
