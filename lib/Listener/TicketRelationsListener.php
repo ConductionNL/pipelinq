@@ -430,10 +430,11 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * @param string       $name   The entry's name.
 	 * @param string       $wanted The lower-cased wanted name or id.
 	 *
-	 * @return bool True when the name or the app id matches.
+	 * @return bool True when the name or the app id matches; never for an empty wanted name.
 	 */
 	private function isApp(array $app, string $name, string $wanted): bool {
-		return ($wanted === mb_strtolower($name) || $wanted === mb_strtolower($this->text(value: ($app['appId'] ?? null))));
+		$keys = array_diff([mb_strtolower($name), mb_strtolower($this->text(value: ($app['appId'] ?? null)))], ['']);
+		return in_array(needle: $wanted, haystack: $keys, strict: true);
 	}//end isApp()
 
 	/**
