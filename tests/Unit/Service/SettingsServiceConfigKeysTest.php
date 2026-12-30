@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * Saving the admin settings stores each register and schema key as a string under the pipelinq app id.
  */
 #[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 class SettingsServiceConfigKeysTest extends TestCase {
 	/**
 	 * The keys the admin-settings spec names as persisted through IAppConfig.
