@@ -30,6 +30,7 @@ The ticket page SHALL offer a note and a task on the case the ticket names, and 
 each checked against the agent's rights before it writes.
 
 #### Scenario: Note on the case
+@e2e exclude covered by tests/vitest/ticketCallScreenManifest.spec.js 'posts a note to the notes endpoint of the linked case, only when the ticket names a case' (vitest): the ticket page's Note on the case action is an open-form whose required note is POSTed to OpenRegister's notes endpoint of the case the ticket names
 
 @e2e exclude covered by tests/vitest/ticketCallScreenManifest.spec.js 'posts a note to the notes endpoint of the linked case, only when the ticket names a case' (vitest): the quick-add action Note on the case is an open-form whose required message is posted to OpenRegister's notes endpoint of the ticket's `caseReference`, shown only when the ticket names a case and gated on the right to update it. Submitting the form is nextcloud-vue's.
 
@@ -38,6 +39,7 @@ each checked against the agent's rights before it writes.
 - THEN the note is posted to OpenRegister's notes endpoint of that case
 
 #### Scenario: No right on the case
+@e2e exclude covered by tests/vitest/ticketCallScreenManifest.spec.js 'checks the right to update the case and says why a note is not allowed' (vitest): Note on the case requires the update right on the case's register and schema, and gives "You may not add notes to this case." as the reason when it is refused
 
 - GIVEN a contact moment linked to a case the agent may not update
 - WHEN the page draws
@@ -49,6 +51,7 @@ The ticket page SHALL suggest knowledge base articles on the ticket's title, its
 open request, under the caption "Found on the subjects of this conversation".
 
 #### Scenario: Subjects of the call
+@e2e exclude covered by tests/vitest/ticketCallScreenManifest.spec.js 'suggests on the title, the disposition subject and the open request, under its caption' (vitest): the knowledge base card suggests on the ticket's title, its disposition subject and the title of the client's open request, before anything is typed
 
 - GIVEN contact moment KC-2026-2231 and the open request "Deregistratie: brief ontvangen"
 - WHEN the agent opens it
