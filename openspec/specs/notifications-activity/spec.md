@@ -449,6 +449,7 @@ Operations for object lifecycle event dispatch and deep-link registration MUST t
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for domain event dispatch
+@e2e exclude covered by ObjectEventHandlerMissingInputTest::testCreatedWithoutTitleOrAssigneeUsesEmptyDefaults (phpunit)
 
 - GIVEN an operation for object lifecycle event dispatch and deep-link registration is called with absent or invalid input
 - WHEN it executes
@@ -471,6 +472,7 @@ transactional email templates beyond the OR `email` channel's subject-as-body.
 **Feature tier**: V1
 
 #### Scenario: Representable notifications are declarative
+@e2e exclude covered by RepresentableNotificationsDeclarativeTest::testCreateAndTransitionNotificationsAreRegisterRules (phpunit)
 
 - GIVEN a CRM notification whose trigger is object create / lifecycle transition and whose recipients are a group, an assignee field, or the object ACL
 - WHEN the notification is authored
