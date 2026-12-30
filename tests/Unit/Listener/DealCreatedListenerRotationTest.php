@@ -25,6 +25,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
 use OCA\Pipelinq\Listener\DealCreatedListener;
@@ -32,13 +35,12 @@ use OCA\Pipelinq\Service\ForecastDealService;
 use OCA\Pipelinq\Service\LeadRotationService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\ReadOnlyStamp;
 
 require_once __DIR__.'/RecordingDeferralService.php';
 
@@ -46,13 +48,14 @@ require_once __DIR__.'/RecordingDeferralService.php';
  * With rotation switched off nothing is assigned; switched on, a lead without
  * an assignee is assigned in the same save as the forecast default, and a lead
  * with an assignee keeps it.
- *
- * @covers \OCA\Pipelinq\Listener\DealCreatedListener
- * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
- * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\DealCreatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DealCreatedListenerRotationTest extends TestCase {
 
 	/**

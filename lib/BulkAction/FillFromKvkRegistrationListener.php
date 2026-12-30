@@ -58,6 +58,7 @@ class FillFromKvkRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof BulkActionRegistrationEvent) {
 			$event->registerAction(action: $this->action);

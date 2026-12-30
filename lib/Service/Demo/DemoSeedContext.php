@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Demo;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -55,12 +56,14 @@ class DemoSeedContext {
 	 * @param ContainerInterface $container     Container for the OpenRegister ObjectService.
 	 * @param TicketService      $ticketService Resolves the unified ticket schema.
 	 * @param LoggerInterface    $logger        Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly TicketService $ticketService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -74,7 +77,7 @@ class DemoSeedContext {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
 	public function resolve(array $schemaKeys): ?array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		$schemaIds  = null;
 		if ($registerId !== '') {
 			$schemaIds = $this->schemaIds(schemaKeys: $schemaKeys);

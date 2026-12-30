@@ -8,7 +8,7 @@
  *
  *   1. Tender types (`/api/pos/tender-types*`) — admin-only configuration
  *      of available payment methods + their GL accounts. Restricted via
- *      `#[AuthorizedAdminSetting(AppIdentity::APP_ID)]` per ADR-005.
+ *      `#[AuthorizedAdminSetting(settings: AdminSettings::class)]` per ADR-005.
  *   2. Per-transaction tenders (`/api/pos-transactions/{id}/tenders*`) — the
  *      cashier-facing add / list / remove surface. Restricted to authenticated
  *      users via `#[NoAdminRequired]`; the underlying service enforces the
@@ -47,6 +47,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosTenderServiceInterface;
 use OCA\Pipelinq\Service\InvalidTenderException;
 use OCA\Pipelinq\Service\TenderTypeNotFoundException;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -163,7 +164,7 @@ class PosTenderController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function createType(): JSONResponse {
 		$payload = $this->bodyPayload();
 
@@ -195,7 +196,7 @@ class PosTenderController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function updateType(string $id): JSONResponse {
 		$payload = $this->bodyPayload();
 
@@ -228,7 +229,7 @@ class PosTenderController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function destroyType(string $id): JSONResponse {
 		try {
 			$this->service->deleteTenderType(id: $id);
@@ -312,12 +313,7 @@ class PosTenderController extends Controller {
 		$payload = $this->bodyPayload();
 
 		try {
-			$tender = $this->service->addTender(transactionId: $transactionId, payload: $payload);
-			$validation = $this->service->validateTenderSum(transactionId: $transactionId);
-			return new JSONResponse(
-				['tender' => $tender, 'validation' => $validation],
-				Http::STATUS_CREATED
-			);
+			return $this->tenderCreated(transactionId: $transactionId, payload: $payload);
 		} catch (TenderTypeNotFoundException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (OCSNotFoundException $e) {
@@ -335,6 +331,24 @@ class PosTenderController extends Controller {
 			);
 		}//end try
 	}//end addTender()
+
+	/**
+	 * Add the tender and answer with it and the tender-sum validation.
+	 *
+	 * @param string               $transactionId The posTransaction UUID.
+	 * @param array<string, mixed> $payload       The tender body.
+	 *
+	 * @return JSONResponse The created tender and the updated validation summary.
+	 */
+	private function tenderCreated(string $transactionId, array $payload): JSONResponse {
+		$tender = $this->service->addTender(transactionId: $transactionId, payload: $payload);
+		$validation = $this->service->validateTenderSum(transactionId: $transactionId);
+
+		return new JSONResponse(
+			['tender' => $tender, 'validation' => $validation],
+			Http::STATUS_CREATED
+		);
+	}//end tenderCreated()
 
 	/**
 	 * DELETE /api/pos-transactions/{transactionId}/tenders/{tenderId} — remove a tender.

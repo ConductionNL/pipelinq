@@ -25,14 +25,15 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The register as the import composes it carries the free-slots cache schema with
  * the fields the availability service writes and the portal reads.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class AvailabilityCacheSchemaTest extends TestCase {
 
 	/**

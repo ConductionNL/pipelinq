@@ -29,10 +29,9 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskRights
- */
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskRights::class)]
 class ScheduledTaskRightsTest extends TestCase {
 
 	private IUserSession&MockObject $session;

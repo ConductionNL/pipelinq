@@ -94,6 +94,7 @@ most 20 of them. One event SHALL write at most one record.
   only its reference and source
 
 #### Scenario: A call id that cannot be a key is refused
+@e2e exclude covered by CallMirrorTest::testAKeyThatCannotBeAKeyIsRefusedAndTheNumberIsStoredOnce (phpunit): a call id of 256 characters (or with a control character) is refused with null and the store sees no call at all, neither a read nor a write; raising the text limit fails it.
 
 - GIVEN a `CallEvent` whose `callId` is longer than 255 characters
 - WHEN the event is mirrored
@@ -122,6 +123,7 @@ to no caller. An admin SHALL pick the account in the Pipelinq settings, and
 the administration overview SHALL warn while there is none.
 
 #### Scenario: A call is mirrored as the service account
+@e2e exclude covered by CallMirrorTest::testARingingCallIsMirroredWithTheCallerResolved (phpunit): the row is saved and the repeat check runs with access checks on as the background service account, only the who-has-this-number reads go without them, and nobody is the acting user afterwards; writing without access checks fails it.
 
 - GIVEN an admin picked `call-bot` as the background service account
 - WHEN a `ringing` `CallEvent` is mirrored

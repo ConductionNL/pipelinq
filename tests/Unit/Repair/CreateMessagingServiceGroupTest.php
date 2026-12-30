@@ -31,15 +31,16 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The messaging service group exists after the step, and the configured account is put in it.
- *
- * @covers \OCA\Pipelinq\Repair\CreateMessagingServiceGroup
- * @covers \OCA\Pipelinq\Repair\CreateServiceGroup
- * @uses \OCA\Pipelinq\Service\MessagingServiceAccount
- * @uses \OCA\Pipelinq\Service\ServiceAccount
  */
+#[CoversClass(\OCA\Pipelinq\Repair\CreateMessagingServiceGroup::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\CreateServiceGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MessagingServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
 class CreateMessagingServiceGroupTest extends TestCase {
 
 	/**

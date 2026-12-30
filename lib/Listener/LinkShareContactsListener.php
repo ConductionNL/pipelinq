@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -46,6 +47,7 @@ use Throwable;
  */
 class LinkShareContactsListener implements IEventListener
 {
+	use ResolvesRegister;
 
     use ObjectEntityData;
 
@@ -163,7 +165,7 @@ class LinkShareContactsListener implements IEventListener
      */
     private function contactSchema(): array|null
     {
-        $register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+        $register = $this->resolvedRegisterId();
         $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
         if ($register === '' || $schema === '') {
             return null;

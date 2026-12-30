@@ -105,7 +105,6 @@ class MessagingLeafDispatchTest extends TestCase {
 		$client = new TwilioSmsClient(
 			container: $this->container,
 			logger: $this->logger,
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'twilio-sms',
@@ -141,7 +140,6 @@ class MessagingLeafDispatchTest extends TestCase {
 		$client = new MessageBirdSmsClient(
 			container: $this->container,
 			logger: $this->logger,
-			credentials: [],
 			fromNumber: 'Sender',
 			webhookSecret: 's',
 			sourceId: 'messagebird-sms',
@@ -169,7 +167,6 @@ class MessagingLeafDispatchTest extends TestCase {
 		$client = new CmComSmsClient(
 			container: $this->container,
 			logger: $this->logger,
-			credentials: [],
 			fromNumber: 'Acct',
 			webhookSecret: 's',
 			sourceId: 'cmcom-sms',
@@ -286,7 +283,6 @@ class MessagingLeafDispatchTest extends TestCase {
 		$client = new TwilioSmsClient(
 			container: $container,
 			logger: $this->logger,
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'twilio-sms',
@@ -306,7 +302,6 @@ class MessagingLeafDispatchTest extends TestCase {
 		$client = new TwilioSmsClient(
 			container: $this->container,
 			logger: $this->logger,
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: null,
@@ -325,7 +320,6 @@ class MessagingLeafDispatchTest extends TestCase {
 		return new TwilioSmsClient(
 			container: $this->container,
 			logger: $this->logger,
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: 'twilio-sms',

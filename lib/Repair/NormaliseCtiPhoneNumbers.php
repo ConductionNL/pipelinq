@@ -61,6 +61,7 @@ class NormaliseCtiPhoneNumbers implements IRepairStep {
 	 * @return string
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Normalise contact and client phone numbers to E.164 for CTI matching';
 	}//end getName()
@@ -73,6 +74,7 @@ class NormaliseCtiPhoneNumbers implements IRepairStep {
 	 * @return void
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if (in_array('openregister', $this->appManager->getInstalledApps(), true) === false) {
 			$output->warning('OpenRegister not installed — skipping CTI phone normalisation.');

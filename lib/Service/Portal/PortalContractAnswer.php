@@ -40,12 +40,14 @@ final class PortalContractAnswer {
 	 * @param string $contractId The contract.
 	 * @param string $text       The signer's name, or the reason of a refusal.
 	 * @param bool   $confirmed  Whether the signing confirmation was ticked.
+	 * @param string $subjectRef The portal subject of the assertion, or '' when it names none.
 	 */
 	public function __construct(
 		public readonly string $clientRef,
 		public readonly string $contractId,
 		public readonly string $text,
 		public readonly bool $confirmed,
+		public readonly string $subjectRef = '',
 	) {
 	}//end __construct()
 }//end class

@@ -15,6 +15,7 @@ concept to actief MUST trigger validation of rules and redemption options for co
 **Files**: `pipelinq/app/Service/LoyaltyProgrammeService.php`
 
 #### Scenario: Valid programme activates (REQ-LOY-001-01)
+@e2e exclude covered by LoyaltyProgrammeActivationRefusalTest::testAValidProgrammeIsSavedAsActive (phpunit): a programme with a rule, an option and a consistent date range passes validation and is saved as active; the audit record of the save is written by OpenRegister's audit trail, not by this service
 
 - GIVEN a programme "Premium Rewards" with status "concept"
 - AND at least one PointsRule (purchase, 1 point per EUR)
@@ -121,6 +122,7 @@ and downstream integrations.
 - AND a tier-changed event MUST be emitted (for email/notification triggers)
 
 #### Scenario: End-of-period downgrade (REQ-LOY-003-02)
+@e2e exclude covered by TierUpdateCharacterisationTest::testScenario and TierDowngradeJobTest::testOnlyExpiredTiersAreReEvaluated (phpunit): the case 'downgrade end of year' keeps currentTierId and sets tierValidTo to the end of the year, and the daily job re-evaluates only the accounts whose tierValidTo has passed
 
 - GIVEN a customer "Lisa" in tier "Goud" with policy downgradeBeleid "end_of_year"
 - AND lifetimePoints drops to 400 (below "Goud" threshold 500) due to expiry deduction
@@ -281,7 +283,7 @@ issuance). PCI-DSS compliance MUST be ensured (no clear card numbers stored, onl
 - AND NO GiftCardTransaction MUST be created
 
 #### Scenario: Gift card activation on successful transaction (REQ-LOY-006-03)
-@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testActivationWritesNoLedgerEntry (phpunit): activation saves only the card with status active and writes no ledger entry
+@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testActivationOutcomes and GiftCardServiceRedeemGoldenTest::testActivationWritesNoLedgerEntry (phpunit): activating an issued card saves it as active and writes no ledger entry, an already active card is returned untouched with nothing saved, and a blocked card is refused
 
 - GIVEN a gift card with status "issued"
 - AND a POS transaction completes successfully with the gift card payment

@@ -23,13 +23,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edges of SocialGatewayResult and SocialPublishRequest.
- *
- * @covers \OCA\Pipelinq\Service\Social\SocialGatewayResult
- * @covers \OCA\Pipelinq\Service\Social\SocialPublishRequest
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
 class SocialValueObjectsTest extends TestCase {
 
 	/**

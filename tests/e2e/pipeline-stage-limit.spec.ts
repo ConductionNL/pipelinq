@@ -8,7 +8,7 @@
  * message and the card stays where it was, the lead edit form is held to the
  * same limit, and moving out of the full column still works.
  *
- *   @e2e pipeline-stage-limit::a-stage-above-its-limit-stays-marked-full
+ *   @e2e pipeline-stage-limits::a-stage-above-its-limit-stays-marked-full
  *   @e2e pipeline-stage-limits::a-drop-into-a-full-column-is-refused-and-explained
  *   @e2e pipeline-stage-limits::the-edit-form-is-held-to-the-same-limit
  *   @e2e pipeline-stage-limits::moving-out-of-a-full-stage-works

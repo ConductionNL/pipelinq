@@ -20,13 +20,13 @@ namespace OCA\Pipelinq\Tests\Unit\Middleware\Support;
 use OCA\Pipelinq\Middleware\Support\StandardProtocolPaths;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Paths that speak a protocol defined elsewhere are recognised, as app-relative
  * paths and as full request paths, and near misses are not.
- *
- * @covers \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class StandardProtocolPathsTest extends TestCase {
 
 	/**

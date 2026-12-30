@@ -17,6 +17,7 @@ new and no assignee. The ticket SHALL appear in the Queue. An opt-in or opt-out
 keyword message SHALL NOT open a ticket.
 
 #### Scenario: A WhatsApp question lands in the Queue
+@e2e exclude covered by tests/Unit/Service/InboundTicketServiceTest.php::testANewThreadOpensOneUnassignedRequestTicket (phpunit): a first WhatsApp message on a conversation opens one ticket of type request, status new, with channel whatsapp, the contact and the sender, and no assignee. The Queue page listing it is not driven.
 
 - GIVEN no open ticket for the WhatsApp conversation with contact Fatima
 - WHEN Fatima sends "Is my permit ready?" on WhatsApp
@@ -24,6 +25,7 @@ keyword message SHALL NOT open a ticket.
 - AND nobody is assigned to it
 
 #### Scenario: A STOP message opens no ticket
+@e2e exclude covered by tests/Unit/Service/WhatsAppAdapterTest.php::testKeywordsOpenNoTicket and ::testAStopFromAKnownContactIsRecordedOnTheContact (phpunit): a STOP or START keyword never reaches the ticket intake, and a STOP from a known contact is recorded as an opt-out on the contact.
 
 - GIVEN a contact who writes STOP on WhatsApp
 - WHEN the message arrives
@@ -39,6 +41,7 @@ customer SHALL move it to in progress. When the earlier ticket is closed, a new
 message SHALL open a new ticket.
 
 #### Scenario: A client replies to the same mail thread
+@e2e exclude partly covered by tests/Unit/Service/MailIntake/MailIntakeServiceTest.php::testTwoMessagesInOneThreadGoToTheIntakeOnOneThreadKey and ::testTheCursorAdvancesToTheNewestMessageAndTheMailIsLinkedToItsTicket (phpunit): two mails of one thread go to the intake on the same thread key, and the mail is linked to its ticket; the intake then adds a follow-up to the open ticket (REQ-ITQ-002 scenario below). The Queue showing one ticket is not driven.
 
 - GIVEN an open ticket created from a mail with subject "Invoice 2026-114"
 - WHEN the client replies in the same mail thread
@@ -82,12 +85,14 @@ visitor message to the intake. When the broker or the network refuses, the
 account SHALL show the reason.
 
 #### Scenario: A Facebook message lands in the Queue
+@e2e exclude partly covered by tests/Unit/Service/Social/SocialInboxServiceTest.php::testANewVisitorMessageReachesTheIntakeOnItsConversation (phpunit): a visitor message on a Facebook page reaches the ticket intake with channel facebook, the text and the visitor's name, and the account shows it is receiving. The ticket and the Queue are not driven here.
 
 - GIVEN a connected Facebook page whose messaging permission is approved
 - WHEN a visitor sends the page "Are you open on Saturday?"
 - THEN the Queue shows a request ticket with channel facebook and the visitor's name
 
 #### Scenario: A page without messaging permission says so
+@e2e exclude covered by tests/Unit/Service/Social/SocialInboxServiceTest.php::testARefusalLandsInMessagingStatusAndLeavesStatusAlone (phpunit): Meta's refusal is stored as the account's messaging status and reason, its own status stays active, and no message reaches the intake, so no ticket is created. The Social accounts page showing the reason is not driven.
 
 - GIVEN a connected Facebook page whose messaging permission Meta has not approved
 - WHEN the inbox job runs

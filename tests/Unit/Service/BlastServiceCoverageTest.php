@@ -18,35 +18,38 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Error paths, draft validation, cancellation and audience resolution of
  * BlastService that the golden and orchestration tests leave untouched.
- *
- * @covers \OCA\Pipelinq\Service\BlastService
- * @uses   \OCA\Pipelinq\Service\Marketing\BlastSendRun
- * @uses   \OCA\Pipelinq\Service\Marketing\ListPage
- * @uses   \OCA\Pipelinq\Service\Marketing\ObjectSelection
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses \OCA\Pipelinq\Service\Marketing\BlastObjectStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\BlastService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\BlastSendRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListPage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ObjectSelection::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\BlastObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BlastServiceCoverageTest extends TestCase {
 
 	private ContainerInterface $container;
@@ -238,6 +241,7 @@ class BlastServiceCoverageTest extends TestCase {
 			$this->segmentService,
 			$this->mailTransport,
 			$this->logger,
+			new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end setUp()
 
@@ -633,6 +637,39 @@ class BlastServiceCoverageTest extends TestCase {
 	}//end testSendBlastToListUsesSubscriptionAudience()
 
 	/**
+	 * A blast that targets a mailing list queues one delivery per confirmed
+	 * subscriber, each carrying the address stored on the subscription.
+	 *
+	 * @spec openspec/specs/marketing-blast/spec.md#scenario-a-blast-targeting-a-list-queues-its-confirmed-subscribers
+	 *
+	 * @return void
+	 */
+	public function testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber(): void {
+		$subscriptions = $this->createMock(SubscriptionQueryService::class);
+		$subscriptions->method('getBlastAudienceForList')->with('l1')->willReturn([
+			'members' => [
+				['contactId' => 'c1', 'email' => 'anna@example.org', 'unsubscribeUrl' => 'https://u/1'],
+				['contactId' => 'c2', 'email' => 'bram@example.org', 'unsubscribeUrl' => 'https://u/2'],
+			],
+			'skipped' => [],
+		]);
+		$this->services['OCA\\Pipelinq\\Service\\Marketing\\SubscriptionQueryService'] = $subscriptions;
+		$this->seed('blast', 'b1', ['uuid' => 'b1', 'status' => 'draft', 'listId' => 'l1', 'channel' => 'email']);
+
+		$summary = $this->service->sendBlast(blastId: 'b1', isDraft: false);
+
+		$this->assertSame(expected: 2, actual: $summary['queued']);
+		$deliveries = array_values(array_filter(
+			$this->objectService->saved,
+			static fn (array $call): bool => $call['schema'] === 'blastDelivery'
+		));
+		$this->assertCount(expectedCount: 2, haystack: $deliveries);
+		$addresses = array_map(static fn (array $call): string => (string)($call['object']['email'] ?? ''), $deliveries);
+		sort($addresses);
+		$this->assertSame(expected: ['anna@example.org', 'bram@example.org'], actual: $addresses);
+	}//end testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber()
+
+	/**
 	 * Every failure of the list audience fails closed to no recipients.
 	 *
 	 * @return void
@@ -717,7 +754,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 * @return array<string, mixed> Audience.
 	 */
 	private function resolveAudience(string $segmentId): array {
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose resolveAudience().
@@ -770,7 +807,7 @@ class BlastServiceCoverageTest extends TestCase {
 				return 'not-an-array';
 			}//end checkSegmentCompliance()
 		};
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose checkSegmentCompliance().
@@ -794,7 +831,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testThrottleSleepsOnlyForAPositiveDuration(): void {
-		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * Expose throttle().

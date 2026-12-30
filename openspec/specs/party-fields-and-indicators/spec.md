@@ -25,6 +25,7 @@ case (`ost_help_topic_form`, form types U for user, O for organisation, A for as
 L1 for a list item).
 
 #### Scenario: A field is added without a release
+@e2e exclude covered by tests/vitest/clientCustomFields.spec.js 'offers every added single-value property in schema order, typed, and nothing pipelinq ships' (vitest): a property added to the client schema, such as a text field contractNumber, is offered on the client form with its type and label, and none of the properties the app itself ships is offered as an added one; no schema file is read from the app. The test uses the client schema, which holds the organisation records, and does not name vestigingsnummer.
 - **GIVEN** an administrator who needs "vestigingsnummer" on organisations
 - **WHEN** they add it to the organisation field set as a text field
 - **THEN** it is offered on organisation records, and no schema file was edited to
@@ -70,6 +71,7 @@ passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: A new concern needs no schema change
+@e2e exclude covered by PartyIndicatorModelTest::testANewConcernNeedsNoPartyProperty (phpunit): a concern is a partyIndicator record held through a partyIndicatorValue (party, indicator, validFrom required) and the client and contact schemas carry no indicator property
 - **GIVEN** an organisation that needs "bewindvoering"
 - **WHEN** an administrator declares it as an indicator
 - **THEN** values can be set against it, and no property was added to the party
@@ -94,6 +96,7 @@ an indicator lifted today SHALL stop showing everywhere at once.
 - **THEN** none of the twenty shows it on the next read, and no sweep ran
 
 #### Scenario: No copies exist to go stale
+@e2e exclude covered by PartyIndicatorModelTest::testIndicatorValuesExistOnlyAsTheValueSchema (phpunit): no schema other than partyIndicatorValue holds an indicator with a validity date, and no schema stores a copy of party indicators
 - **WHEN** the register is inspected for stored indicator values
 - **THEN** they exist only as `partyIndicatorValue` against a party
 

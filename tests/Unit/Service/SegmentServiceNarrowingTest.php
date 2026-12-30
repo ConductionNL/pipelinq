@@ -28,8 +28,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability;
 use OCA\Pipelinq\Service\Marketing\SegmentSettings;
+use OCA\Pipelinq\Service\Marketing\SegmentNarrowing;
 use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
+use OCA\Pipelinq\Service\Marketing\SegmentRuleValidator;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SegmentService;
@@ -40,6 +42,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A last-contact signal read from the row, so a tree can mix a signal with stored properties.
@@ -74,23 +78,23 @@ class NarrowingSignals extends SegmentSignalService {
 	}//end valueFor()
 }//end class
 
-/**
- * @covers \OCA\Pipelinq\Service\SegmentService
- * @uses   \OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentRuleTree
- * @uses   \OCA\Pipelinq\Service\SegmentRulePosition
- * @uses   \OCA\Pipelinq\Service\SegmentRuleLeaf
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentSignalService
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentProperty
- * @uses \OCA\Pipelinq\Service\Marketing\SegmentRuleValidator
- * @uses \OCA\Pipelinq\Service\Marketing\SegmentSettings
- * @uses \OCA\Pipelinq\Service\Marketing\SegmentValueCoercion
- */
+#[CoversClass(\OCA\Pipelinq\Service\SegmentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentPlainNumber::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SegmentRulePosition::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SegmentRuleLeaf::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSignalService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentProperty::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleValidator::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentValueCoercion::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentNarrowing::class)]
 class SegmentServiceNarrowingTest extends TestCase {
 
 	/**
@@ -275,15 +279,17 @@ class SegmentServiceNarrowingTest extends TestCase {
 		$cacheFactory->method('createLocal')->willReturn($cache);
 		$logger = $this->createMock(LoggerInterface::class);
 
+		$signals = new NarrowingSignals();
+
 		return new SegmentService(
 			$container,
 			new SegmentSettings($appConfig, $cacheFactory, $logger),
 			$this->createMock(SchemaMapService::class),
 			$logger,
-			new NarrowingSignals(),
+			$signals,
 			new SegmentRuleTree(),
-			new ListQueryWhereCapability($container, $cacheFactory, $logger),
-			new SegmentQueryCompiler()
+			new SegmentRuleValidator(),
+			new SegmentNarrowing($signals, new ListQueryWhereCapability($container, $cacheFactory, $logger), new SegmentQueryCompiler())
 		);
 	}//end service()
 

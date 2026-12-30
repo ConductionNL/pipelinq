@@ -50,6 +50,7 @@ class CreateMessagingServiceGroup extends CreateServiceGroup {
 	 * @return string The name.
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Create the group the SMS and WhatsApp webhooks write with';
 	}//end getName()
@@ -60,6 +61,7 @@ class CreateMessagingServiceGroup extends CreateServiceGroup {
 	 * @return string The warning.
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[\Override]
 	protected function noAccountWarning(): string {
 		return 'The SMS and WhatsApp webhooks have no service account yet, so they save nothing. Pick one in the Pipelinq messaging settings.';
 	}//end noAccountWarning()

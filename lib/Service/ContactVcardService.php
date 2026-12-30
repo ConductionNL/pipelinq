@@ -61,6 +61,7 @@ class ContactVcardService implements ContactVcardServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
+	#[\Override]
 	public function syncToContacts(string $objectType, string $objectId): ?string {
 		if ($this->contactsManager->isEnabled() === false) {
 			$this->logger->debug('Pipelinq: Contacts sync skipped -- IManager not available');
@@ -113,6 +114,7 @@ class ContactVcardService implements ContactVcardServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
+	#[\Override]
 	public function provisionContactFromForm(array $form, string $objectType): ?array {
 		if ($this->canProvision(objectType: $objectType) === false) {
 			return null;

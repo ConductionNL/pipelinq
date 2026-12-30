@@ -26,12 +26,12 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Creating, reusing, unassigning and renaming system tags.
- *
- * @covers \OCA\Pipelinq\Service\SystemTagCrudService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SystemTagCrudService::class)]
 class SystemTagCrudServiceLifecycleTest extends TestCase {
 
 	/**
