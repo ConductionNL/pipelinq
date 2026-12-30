@@ -96,18 +96,6 @@ class SmsAdapter implements SmsAdapterInterface {
 	private const DEFAULT_MESSAGE_SCHEMA_SLUG = 'channelMessage';
 
 	/**
-	 * Default conversation schema slug.
-	 */
-	private const DEFAULT_CONVERSATION_SCHEMA_SLUG = 'channelConversation';
-
-	/**
-	 * Default contact schema slug (in the pipelinq register; the
-	 * client-management register may also expose it under a
-	 * different namespace).
-	 */
-	private const DEFAULT_CONTACT_SCHEMA_SLUG = 'contact';
-
-	/**
 	 * Outcome label — sent successfully.
 	 */
 	public const STATUS_SENT = 'sent';
@@ -403,6 +391,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
+	#[\Override]
 	public function handleInboundWebhook(string $rawBody, string $signature, string $providerId): array {
 		// A PublicPage with no user: the provider lookup is a read without RBAC; after the
 		// signature check every write runs as the messaging service account.

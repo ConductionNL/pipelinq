@@ -22,22 +22,25 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Reads and saves against the configured register and the host's schema key.
- *
- * @covers \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead
- * @uses   \OCA\Pipelinq\Util\ContainerObjectFind
  */
+#[CoversClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ConfiguredSchemaObjectReadTest extends TestCase {
 
 	/**
@@ -160,6 +163,7 @@ class ConfiguredSchemaObjectReadTest extends TestCase {
  */
 final class ConfiguredSchemaObjectHost {
 	use ConfiguredSchemaObjectRead;
+	use \OCA\Pipelinq\Util\ResolvesRegister;
 	use ConfiguredSchemaObjectWrite;
 
 	private const OBJECT_SCHEMA_KEY = 'thing_schema';

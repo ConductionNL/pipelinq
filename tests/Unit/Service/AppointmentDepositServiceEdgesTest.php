@@ -33,16 +33,17 @@ use RuntimeException;
 use stdClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A deposit session is asked of the payment provider with the booking's amount; a paid callback stamps the booking.
- *
- * @covers \OCA\Pipelinq\Service\AppointmentDepositService
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentDepositService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AppointmentDepositServiceEdgesTest extends TestCase {
 
 	/**

@@ -37,18 +37,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Export;
 
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FullExportServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
-use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\Files\IRootFolder;
-use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
-use ZipArchive;
 
 /**
  * Builds the full-export archive and stores it in a user's Files.
@@ -56,17 +51,6 @@ use ZipArchive;
  * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
  */
 class FullExportService implements FullExportServiceInterface {
-	use CastingPayloadToArray {
-		toArray as private;
-	}
-
-	/**
-	 * Objects read per page.
-	 *
-	 * @var int
-	 */
-	private const PAGE_SIZE = 500;
-
 	/**
 	 * The formats every schema is written in, by file extension.
 	 *
@@ -90,10 +74,8 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @param ConfigFileLoaderService $configFiles   The register definition, fragments merged.
 	 * @param ExportDataService       $formatter     Writes rows as JSON Lines and CSV.
-	 * @param ObjectServiceInterface  $objectService OpenRegister's object service.
-	 * @param IAppConfig              $appConfig     The configured register and schema ids.
+	 * @param FullExportRows          $rows          Every object of a schema, read past per-user rules.
 	 * @param IRootFolder             $rootFolder    Nextcloud Files, where the archive is stored.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param ContainerInterface|null $container     The DI container, for OpenRegister's object file reader.
 	 *
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
@@ -101,10 +83,8 @@ class FullExportService implements FullExportServiceInterface {
 	public function __construct(
 		private readonly ConfigFileLoaderService $configFiles,
 		private readonly ExportDataService $formatter,
-		private readonly ObjectServiceInterface $objectService,
-		private readonly IAppConfig $appConfig,
+		private readonly FullExportRows $rows,
 		private readonly IRootFolder $rootFolder,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?ContainerInterface $container=null,
 	) {
 	}//end __construct()
@@ -142,6 +122,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
 	 */
+	#[\Override]
 	public function exportFor(string $userId): array {
 		$now      = time();
 		$name     = 'pipelinq-export-' . date('Y-m-d-His', $now) . '.zip';
@@ -185,7 +166,7 @@ class FullExportService implements FullExportServiceInterface {
 	 */
 	public function writeArchive(string $path, string $exportedAt): array {
 		$job = [
-			'zip'         => self::openArchive(path: $path),
+			'zip'         => (new FullExportAttachedFiles())->openArchive(path: $path),
 			'reader'      => $this->objectFileReader(),
 			'definitions' => ($this->configFiles->loadConfigurationFile()['components']['schemas'] ?? []),
 		];
@@ -198,24 +179,6 @@ class FullExportService implements FullExportServiceInterface {
 	}//end writeArchive()
 
 	/**
-	 * A new, empty archive at the path, overwriting what is there.
-	 *
-	 * @param string $path Where the archive is written.
-	 *
-	 * @return ZipArchive The open archive.
-	 *
-	 * @throws RuntimeException When the archive cannot be created.
-	 */
-	private static function openArchive(string $path): ZipArchive {
-		$zip = new ZipArchive();
-		if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-			throw new RuntimeException('The export archive could not be created.');
-		}
-
-		return $zip;
-	}//end openArchive()
-
-	/**
 	 * Add one schema's attached files, data files and JSON schema to the archive.
 	 *
 	 * @param array<string, mixed> $job  `zip`, the object file `reader` (null without one) and the schema `definitions`.
@@ -224,13 +187,10 @@ class FullExportService implements FullExportServiceInterface {
 	 * @return array<string, mixed> The schema's manifest entry.
 	 */
 	private function addSchema(array $job, string $slug): array {
-		$rows        = $this->rowsOf(slug: $slug);
-		$attachments = 0;
-		if ($job['reader'] !== null) {
-			$attachments = $this->addAttachedFiles(zip: $job['zip'], schema: ['reader' => $job['reader'], 'slug' => $slug, 'rows' => ($rows ?? [])]);
-		}
-
-		$this->addDataFiles(job: $job, schema: ['slug' => $slug, 'rows' => ($rows ?? [])]);
+		$rows        = $this->rows->rowsOf(slug: $slug);
+		$found       = ['slug' => $slug, 'rows' => ($rows ?? [])];
+		$attachments = $this->attachedFiles(job: $job, found: $found);
+		$this->addDataFiles(job: $job, schema: $found);
 		return [
 			'schema'        => $slug,
 			'configured'    => $rows !== null,
@@ -239,6 +199,22 @@ class FullExportService implements FullExportServiceInterface {
 			'files'         => $this->fileNames(slug: $slug),
 		];
 	}//end addSchema()
+
+	/**
+	 * Copy one schema's attached files into the archive; none without an object file reader.
+	 *
+	 * @param array<string, mixed>                                    $job   `zip` and the object file `reader` (null without one).
+	 * @param array{slug: string, rows: list<array<string, mixed>>} $found The schema slug and its objects.
+	 *
+	 * @return int The number of files copied.
+	 */
+	private function attachedFiles(array $job, array $found): int {
+		if ($job['reader'] === null) {
+			return 0;
+		}
+
+		return (new FullExportAttachedFiles())->addAll(zip: $job['zip'], schema: ['reader' => $job['reader']] + $found);
+	}//end attachedFiles()
 
 	/**
 	 * Add one schema's rows in every format and its JSON schema to the archive.
@@ -284,74 +260,6 @@ class FullExportService implements FullExportServiceInterface {
 	}//end finishArchive()
 
 	/**
-	 * Every object of a schema, read past per-user rules, or null when this
-	 * instance never configured the schema (so it holds no objects).
-	 *
-	 * @param string $slug The schema slug.
-	 *
-	 * @return list<array<string, mixed>>|null The objects.
-	 *
-	 * @throws RuntimeException When a page cannot be read.
-	 */
-	private function rowsOf(string $slug): ?array {
-		$register = $this->registerResolver->resolve();
-		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, $slug . '_schema', '');
-		if ($register === '' || $schema === '') {
-			return null;
-		}
-
-		return $this->allRows(slug: $slug, filters: ['register' => $register, 'schema' => $schema]);
-	}//end rowsOf()
-
-	/**
-	 * Every object of a configured schema, page by page, read past per-user rules.
-	 *
-	 * @param string                $slug    The schema slug, for the error.
-	 * @param array<string, string> $filters The register and schema ids.
-	 *
-	 * @return list<array<string, mixed>> The objects.
-	 *
-	 * @throws RuntimeException When a page cannot be read.
-	 */
-	private function allRows(string $slug, array $filters): array {
-		$rows   = [];
-		$offset = 0;
-		do {
-			$page = $this->pageOf(slug: $slug, config: ['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => $offset]);
-			foreach ($page as $object) {
-				$rows[] = $this->toArray(object: $object);
-			}
-
-			$pageSize = count($page);
-			$offset  += self::PAGE_SIZE;
-		} while ($pageSize === self::PAGE_SIZE);
-
-		return $rows;
-	}//end allRows()
-
-	/**
-	 * One page of a schema's objects.
-	 *
-	 * @param string               $slug   The schema slug, for the error.
-	 * @param array<string, mixed> $config The findAll config: filters, limit and offset.
-	 *
-	 * @return array<mixed> The objects on the page.
-	 *
-	 * @throws RuntimeException When the page cannot be read.
-	 */
-	private function pageOf(string $slug, array $config): array {
-		try {
-			return $this->objectService->findAll(
-				config: $config,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			throw new RuntimeException('The objects of schema ' . $slug . ' could not be read: ' . $e->getMessage(), 0, $e);
-		}
-	}//end pageOf()
-
-	/**
 	 * OpenRegister's object file reader, or null when this OpenRegister does not publish it.
 	 *
 	 * Asked with get(), not has(): an app container answers has() false for
@@ -370,86 +278,6 @@ class FullExportService implements FullExportServiceInterface {
 			return null;
 		}
 	}//end objectFileReader()
-
-	/**
-	 * Copy every object's attached files into the archive under its identifier.
-	 *
-	 * @param ZipArchive                                                           $zip    The archive.
-	 * @param array{reader: object, slug: string, rows: list<array<string, mixed>>} $schema OpenRegister's object file reader, the
-	 *   schema slug (for the error message) and the schema's objects.
-	 *
-	 * @return int The number of files copied.
-	 *
-	 * @throws RuntimeException When an object's files cannot be read.
-	 *
-	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
-	 */
-	private function addAttachedFiles(ZipArchive $zip, array $schema): int {
-		['reader' => $reader, 'slug' => $slug, 'rows' => $rows] = $schema;
-		$count = 0;
-		foreach ($rows as $row) {
-			$objectId = $this->objectIdOf(row: $row);
-			if ($objectId === '') {
-				continue;
-			}
-
-			try {
-				foreach ($reader->getObjectFiles(objectUuid: $objectId) as $file) {
-					$name = basename(str_replace('\\', '/', (string) $file->getName()));
-					if ($name === '' || $name === '.' || $name === '..') {
-						continue;
-					}
-
-					$zip->addFromString('files/' . $objectId . '/' . $name, (string) $file->getContent());
-					$count++;
-				}
-			} catch (Throwable $e) {
-				throw new RuntimeException('The attached files of ' . $slug . ' object ' . $objectId . ' could not be read: ' . $e->getMessage(), 0, $e);
-			}
-		}//end foreach
-
-		return $count;
-	}//end addAttachedFiles()
-
-	/**
-	 * An object's identifier as OpenRegister serialises it, safe as a directory name.
-	 *
-	 * @param array<string, mixed> $row The object.
-	 *
-	 * @return string The identifier, or '' when it has none usable.
-	 */
-	private function objectIdOf(array $row): string {
-		$id = $this->rawObjectId(row: $row);
-		if (preg_match('/^[A-Za-z0-9._-]+$/', $id) !== 1 || trim($id, '.') === '') {
-			return '';
-		}
-
-		return $id;
-	}//end objectIdOf()
-
-	/**
-	 * The first scalar identifier an object carries: `@self.id`, then `uuid`, then `id`.
-	 *
-	 * @param array<string, mixed> $row The object.
-	 *
-	 * @return string The identifier as found, or '' when there is none.
-	 */
-	private function rawObjectId(array $row): string {
-		$self = $row['@self'] ?? [];
-		$selfId = null;
-		if (is_array($self) === true) {
-			$selfId = ($self['id'] ?? null);
-		}
-
-		$candidates = [$selfId, ($row['uuid'] ?? null), ($row['id'] ?? null)];
-		foreach ($candidates as $candidate) {
-			if (is_scalar($candidate) === true && (string) $candidate !== '') {
-				return (string) $candidate;
-			}
-		}
-
-		return '';
-	}//end rawObjectId()
 
 	/**
 	 * The archive's file names for a schema, as the manifest lists them.

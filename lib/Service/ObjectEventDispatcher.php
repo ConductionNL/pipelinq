@@ -251,12 +251,12 @@ class ObjectEventDispatcher {
 		);
 
 		if ($target->assignee !== '') {
-			$this->notifyService->notifyDealWon(
-				title: $target->title,
-				value: $value,
-				assigneeUserId: $target->assignee,
-				objectId: $target->objectId,
-				author: $this->getCurrentUser()
+			$this->notifyService->sendNotification(
+				userId: $target->assignee,
+				subject: 'lead_won',
+				parameters: ['title' => $target->title, 'value' => $value, 'author' => $this->getCurrentUser()],
+				objectType: 'lead',
+				objectId: $target->objectId
 			);
 		}
 	}//end publishDealWon()
@@ -291,11 +291,12 @@ class ObjectEventDispatcher {
 		);
 
 		if ($target->assignee !== '') {
-			$this->notifyService->notifyDealLost(
-				title: $target->title,
-				assigneeUserId: $target->assignee,
-				objectId: $target->objectId,
-				author: $this->getCurrentUser()
+			$this->notifyService->sendNotification(
+				userId: $target->assignee,
+				subject: 'lead_lost',
+				parameters: ['title' => $target->title, 'author' => $this->getCurrentUser()],
+				objectType: 'lead',
+				objectId: $target->objectId
 			);
 		}
 	}//end publishDealLost()

@@ -58,6 +58,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md#requirement-a-shift-summary-reads-its-drops-and-difference
 	 */
+	#[\Override]
 	public function summarise(array $shiftIds): array {
 		$out = [];
 		foreach (array_unique(array_filter(array_map('strval', $shiftIds))) as $shiftId) {
@@ -85,6 +86,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md#requirement-a-shift-page-names-its-sales-and-z-report
 	 */
+	#[\Override]
 	public function shiftSummary(string $shiftId): array {
 		$shift = $this->shifts->fetchShift(id: $shiftId);
 		$summary = $this->summaryOf(shift: $shift, shiftId: $shiftId);
@@ -154,6 +156,17 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 			return 'counted';
 		}
 
+		return self::diffOutcome(diff: $diff);
+	}//end outcomeOf()
+
+	/**
+	 * The outcome of a closed shift that has a cash difference record.
+	 *
+	 * @param array<string, mixed> $diff The cash difference record.
+	 *
+	 * @return string rejected, approved, within the margin or outside the margin.
+	 */
+	private static function diffOutcome(array $diff): string {
 		if ((string)($diff['status'] ?? '') === 'rejected') {
 			return 'rejected';
 		}
@@ -167,7 +180,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 		}
 
 		return 'outside the margin';
-	}//end outcomeOf()
+	}//end diffOutcome()
 
 	/**
 	 * The Z reports of a till on a day: the till name starts the drawer's
@@ -187,9 +200,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 
 		$reports = [];
 		foreach ($results as $row) {
-			$till = trim((string)($row['terminalId'] ?? ''));
-			$sameDay = substr((string)($row['reportDate'] ?? ''), 0, 10) === $day;
-			if ($till === '' || $sameDay === false || stripos($drawer, $till) !== 0) {
+			if ($this->isDrawersReport(row: $row, shift: ['drawer' => $drawer, 'day' => $day]) === false) {
 				continue;
 			}
 
@@ -197,10 +208,28 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 				'id' => (string)($row['id'] ?? $row['uuid'] ?? ''),
 				'reference' => (string)($row['reference'] ?? ''),
 				'reportDate' => (string)($row['reportDate'] ?? ''),
-				'terminalId' => $till,
+				'terminalId' => trim((string)($row['terminalId'] ?? '')),
 			];
 		}
 
 		return $reports;
 	}//end zReportsFor()
+
+	/**
+	 * Whether a Z report is the drawer's on the day: its till names the start
+	 * of the drawer's name and its report date falls on the day.
+	 *
+	 * @param array<string, mixed>              $row   The Z report.
+	 * @param array{drawer: string, day: string} $shift The shift's drawer and its day, Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private function isDrawersReport(array $row, array $shift): bool {
+		$till = trim((string)($row['terminalId'] ?? ''));
+		if ($till === '' || substr((string)($row['reportDate'] ?? ''), 0, 10) !== $shift['day']) {
+			return false;
+		}
+
+		return stripos($shift['drawer'], $till) === 0;
+	}//end isDrawersReport()
 }//end class

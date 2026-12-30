@@ -30,11 +30,10 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\CompetitorWatchService
- * @covers \OCA\Pipelinq\Service\Competitor\WatchEventStore
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\CompetitorWatchService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\WatchEventStore::class)]
 class CompetitorWatchServiceTest extends TestCase {
 
 	/**

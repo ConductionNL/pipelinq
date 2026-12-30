@@ -115,6 +115,7 @@ class AvailabilityCacheRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$resources = $this->activeResourcesOrNull();
 		if ($resources === null || $resources === []) {

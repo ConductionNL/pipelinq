@@ -155,6 +155,7 @@ class FollowUpReminderJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md#requirement-follow-up-reminders-driven-by-the-calendar-leaf
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$register = $this->registerResolver->resolve();
 		if ($register === '') {

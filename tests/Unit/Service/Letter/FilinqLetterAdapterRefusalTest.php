@@ -30,14 +30,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A refusal from filinq is logged and surfaced as a named failure, never swallowed.
- *
- * @covers \OCA\Pipelinq\Service\Letter\FilinqLetterAdapter
- * @uses   \OCA\Pipelinq\Support\FleetAppId
- * @uses   \OCA\Pipelinq\Service\Letter\FilinqTemplateRows
  */
+#[CoversClass(\OCA\Pipelinq\Service\Letter\FilinqLetterAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Letter\FilinqTemplateRows::class)]
 class FilinqLetterAdapterRefusalTest extends TestCase
 {
 

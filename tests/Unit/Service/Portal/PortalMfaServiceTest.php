@@ -35,12 +35,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for PortalMfaService.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalMfaService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalMfaService::class)]
 class PortalMfaServiceTest extends TestCase {
 
 	/**

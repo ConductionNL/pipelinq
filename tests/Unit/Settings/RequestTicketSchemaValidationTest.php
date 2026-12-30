@@ -27,6 +27,8 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A request is a ticket with `ticketType` request. OpenRegister validates the
@@ -34,10 +36,9 @@ use PHPUnit\Framework\TestCase;
  * and which is refused. These tests read the ticket schema through the loader
  * OpenRegister's import uses (the register file with every `register.d`
  * fragment merged onto it) and validate request payloads against it.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class RequestTicketSchemaValidationTest extends TestCase {
 
 	/**

@@ -30,15 +30,16 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Contact-moment, phone, tenant and slug reads, and the message save.
- *
- * @covers \OCA\Pipelinq\Service\Support\ChannelAdapterLookups
- * @uses \OCA\Pipelinq\Util\ConfiguredSchemaSlug
- * @uses \OCA\Pipelinq\Util\ConfiguredTenantId
- * @uses \OCA\Pipelinq\Kernel\AppIdentity
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\ChannelAdapterLookups::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ConfiguredSchemaSlug::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ConfiguredTenantId::class)]
+#[UsesClass(\OCA\Pipelinq\Kernel\AppIdentity::class)]
 class ChannelAdapterLookupsTest extends TestCase {
 
 	/**

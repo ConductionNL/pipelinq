@@ -39,24 +39,26 @@ use OCA\Pipelinq\Service\Search\SiteContentCrawler;
 use OCA\Pipelinq\Service\Social\ConnectionAuditService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\Pipelinq\Service\Egress\ConnectorEgress
- * @covers \OCA\Pipelinq\Service\Egress\EgressResult
  *
  * `@uses` is not decoration. `beStrictAboutCoverageMetadata` makes a test RISKY
  * when it executes a class this block does not name, and `failOnRisky` turns
  * that into a red suite. `resolveCallService()` now runs through FleetAppId, and
  * no local run can show it: the check only fires with a coverage driver, which
  * is not installed here.
- *
- * @uses \OCA\Pipelinq\Support\FleetAppId
- * @uses \OCA\Pipelinq\Service\ConnectorSourceRegister
  */
+#[CoversClass(\OCA\Pipelinq\Service\Egress\ConnectorEgress::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\ConnectorRead::class)]
 class ConnectorEgressTest extends TestCase {
 
 	/**
@@ -106,6 +108,94 @@ class ConnectorEgressTest extends TestCase {
 		$this->assertFalse($result->succeeded);
 		$this->assertSame(EgressResult::UNAVAILABLE, $result->failure);
 	}//end testReportsUnavailableWithoutOpenConnector()
+
+	/**
+	 * A container that resolves the object service and the call service from
+	 * the given doubles, and nothing else.
+	 *
+	 * @param object $objects The object service double.
+	 * @param object               $calls   The call service double.
+	 * @param LoggerInterface|null $logger  The logger, or a silent mock.
+	 *
+	 * @return ConnectorEgress
+	 */
+	private function egressWith(object $objects, object $calls, ?LoggerInterface $logger = null): ConnectorEgress {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($objects, $calls): object {
+				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
+					return $objects;
+				}
+
+				if (str_ends_with($id, 'Service\\CallService') === true) {
+					return $calls;
+				}
+
+				throw new \RuntimeException('not installed');
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('source-1');
+
+		return new ConnectorEgress(
+			container: $container,
+			appConfig: $appConfig,
+			connectorRegister: FakeSlugResolver::connectorRegister(),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+		);
+	}//end egressWith()
+
+	/**
+	 * A source lookup that throws leaves the source unresolved, and says so.
+	 *
+	 * @return void
+	 */
+	public function testALookupThatThrowsLeavesTheSourceUnresolved(): void {
+		$objects = new class() {
+			public function find(string $id, mixed $options): never {
+				throw new \RuntimeException('register is gone');
+			}
+		};
+		$calls = new class() {
+			public function call(): never {
+				throw new \LogicException('never reached');
+			}
+		};
+
+		$result = $this->egressWith(objects: $objects, calls: $calls)->read(configKey: 'k', endpoint: '/feed');
+
+		$this->assertSame(EgressResult::UNAVAILABLE, $result->failure);
+		$this->assertStringContainsString('could not be resolved', $result->reason);
+	}//end testALookupThatThrowsLeavesTheSourceUnresolved()
+
+	/**
+	 * A call that throws is `unavailable`, with the call-failed reason, and the
+	 * failure is logged against the source and endpoint.
+	 *
+	 * @return void
+	 */
+	public function testACallThatThrowsIsUnavailableAndLogged(): void {
+		$objects = new class() {
+			public function find(string $id, mixed $options): array {
+				return ['id' => $id];
+			}
+		};
+		$calls = new class() {
+			public function call(mixed $source, string $endpoint, string $method, array $config): never {
+				throw new \RuntimeException('timeout');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'ConnectorEgress.read: the call failed',
+			['sourceId' => 'source-1', 'endpoint' => '/feed', 'exception' => 'timeout']
+		);
+
+		$result = $this->egressWith(objects: $objects, calls: $calls, logger: $logger)->read(configKey: 'k', endpoint: '/feed');
+
+		$this->assertSame(EgressResult::UNAVAILABLE, $result->failure);
+		$this->assertSame('The call through OpenConnector failed.', $result->reason);
+	}//end testACallThatThrowsIsUnavailableAndLogged()
 
 	/**
 	 * `isConfigured()` answers on the app-config value alone, so a page can

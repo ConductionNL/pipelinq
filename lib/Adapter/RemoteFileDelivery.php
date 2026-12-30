@@ -156,6 +156,20 @@ class RemoteFileDelivery {
 			throw new RuntimeException('Integriq\'s source register is not on this instance.');
 		}
 
+		return $this->readSource(sourceId: $sourceId, register: $register);
+	}//end source()
+
+	/**
+	 * Read the source object by id as the system account.
+	 *
+	 * @param string $sourceId The source id.
+	 * @param string $register The register slug holding the sources.
+	 *
+	 * @return array<string, mixed> The source.
+	 *
+	 * @throws RuntimeException When it cannot be read.
+	 */
+	private function readSource(string $sourceId, string $register): array {
 		// A system read: an export runs in the background as Pipelinq's system
 		// account, which the source's own access rules do not name. The source
 		// is the one an administrator chose for this destination, and it holds
@@ -176,7 +190,7 @@ class RemoteFileDelivery {
 		}
 
 		return $source;
-	}//end source()
+	}//end readSource()
 
 	/**
 	 * Integriq's remote-file client.

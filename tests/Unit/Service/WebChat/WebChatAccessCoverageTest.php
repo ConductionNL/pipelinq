@@ -29,13 +29,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for WebChatAccess.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatAccess
- * @uses \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatAccess::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
 class WebChatAccessCoverageTest extends TestCase {
 
 	/**

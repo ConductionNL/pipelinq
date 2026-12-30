@@ -60,6 +60,7 @@ class MigrateConsentToIntegriq implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move pipelinq consent records into integriq (opt-out-before-send)';
 	}//end getName()
@@ -73,6 +74,7 @@ class MigrateConsentToIntegriq implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$counts = $this->migration->run();

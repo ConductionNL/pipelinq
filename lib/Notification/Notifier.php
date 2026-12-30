@@ -114,6 +114,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -125,6 +126,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10nFactory->get(AppIdentity::APP_ID)->t('Pipelinq');
 	}//end getName()
@@ -139,6 +141,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[\Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== AppIdentity::APP_ID) {
 			throw new UnknownNotificationException();
@@ -152,18 +155,38 @@ class Notifier implements INotifier {
 			context: ['l' => $l, 'params' => $params]
 		);
 
-		$notification->setIcon(
-			$this->urlGenerator->getAbsoluteURL(
-				$this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: 'app-dark.svg')
-			)
-		);
+		$notification->setIcon($this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: 'app-dark.svg')));
+		$notification->setLink($this->linkFor(notification: $notification, params: $params));
+
+		return $notification;
+	}//end prepare()
+
+	/**
+	 * Where the notification opens: a ready export's archive in Files, else the page of its subject or object.
+	 *
+	 * @param INotification        $notification The notification.
+	 * @param array<string, mixed> $params       Its subject parameters.
+	 *
+	 * @return string
+	 */
+	private function linkFor(INotification $notification, array $params): string {
 		$fileId = (string)($params['fileId'] ?? '');
 		if ($notification->getSubject() === 'full_export_ready' && $fileId !== '') {
 			// The archive itself, opened in Files (data-portability REQ-DPE-002).
-			$notification->setLink($this->urlGenerator->linkToRouteAbsolute('files.viewcontroller.showFile', ['fileid' => $fileId]));
-			return $notification;
+			return $this->urlGenerator->linkToRouteAbsolute('files.viewcontroller.showFile', ['fileid' => $fileId]);
 		}
 
+		return $this->pageLink(notification: $notification);
+	}//end linkFor()
+
+	/**
+	 * The app page of the notification's subject, or else of its object.
+	 *
+	 * @param INotification $notification The notification.
+	 *
+	 * @return string
+	 */
+	private function pageLink(INotification $notification): string {
 		$baseUrl = $this->urlGenerator->linkToRouteAbsolute('pipelinq.dashboard.page');
 		$objectType = $notification->getObjectType();
 		$objectPath = '#/' . (self::OBJECT_PATHS[$objectType] ?? $objectType . 's') . '/' . $notification->getObjectId();
@@ -172,10 +195,8 @@ class Notifier implements INotifier {
 			$baseUrl    = rtrim($baseUrl, '/') . '/';
 		}
 
-		$notification->setLink($baseUrl . $objectPath);
-
-		return $notification;
-	}//end prepare()
+		return $baseUrl . $objectPath;
+	}//end pageLink()
 
 	/**
 	 * Apply the subject text to a notification based on its subject type.

@@ -15,14 +15,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Search;
 
 use OCA\Pipelinq\Service\Search\KeywordAnalysisService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Content gap ordering and the rows the per-page aggregation ignores.
- *
- * @covers \OCA\Pipelinq\Service\Search\KeywordAnalysisService
- * @uses \OCA\Pipelinq\Service\Search\ExpectedCtrCurve
- * @uses \OCA\Pipelinq\Service\Search\QueryContest
  */
+#[CoversClass(\OCA\Pipelinq\Service\Search\KeywordAnalysisService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\ExpectedCtrCurve::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\QueryContest::class)]
 class KeywordAnalysisServiceOrderingTest extends TestCase {
 
 	/**

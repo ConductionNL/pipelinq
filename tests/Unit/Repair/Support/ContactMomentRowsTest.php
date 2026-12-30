@@ -26,12 +26,12 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Repair\Support\ContactMomentRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Contact-moment tickets are read by type, up to the batch limit, without RBAC.
- *
- * @covers \OCA\Pipelinq\Repair\Support\ContactMomentRows
  */
+#[CoversClass(\OCA\Pipelinq\Repair\Support\ContactMomentRows::class)]
 class ContactMomentRowsTest extends TestCase {
 
 	/**

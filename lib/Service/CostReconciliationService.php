@@ -95,6 +95,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[\Override]
 	public function reconcile(): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -183,13 +184,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	private function findCandidateRows(object $objectService): mixed {
 		try {
 			return $objectService->findAll(
-				config: [
-					'filters' => [
-						'metadata.costCurrencyPending' => true,
-						'register' => $this->getRegisterSlug(),
-						'schema' => $this->getSchemaSlug(),
-					],
-				]
+				config: $this->rowConfig(extra: ['metadata.costCurrencyPending' => true])
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -200,17 +195,28 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 
 		try {
 			return $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => $this->getRegisterSlug(),
-						'schema' => $this->getSchemaSlug(),
-					],
-				]
+				config: $this->rowConfig(extra: [])
 			);
 		} catch (Throwable $e2) {
 			return null;
 		}
 	}//end findCandidateRows()
+
+	/**
+	 * The findAll config for this app's rows, narrowed by extra filters.
+	 *
+	 * @param array<string, mixed> $extra Filters placed before the register and schema.
+	 *
+	 * @return array<string, array<string, mixed>> The config.
+	 */
+	private function rowConfig(array $extra): array {
+		return [
+			'filters' => $extra + [
+				'register' => $this->getRegisterSlug(),
+				'schema' => $this->getSchemaSlug(),
+			],
+		];
+	}//end rowConfig()
 
 	/**
 	 * A pending row with its cost converted to EUR, or null when it cannot be.

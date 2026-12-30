@@ -17,14 +17,15 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The retention job is registered where pipelinq registers jobs, and it purges.
  *
- * @covers \OCA\Pipelinq\BackgroundJob\CallMirrorRetentionJob
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\CallMirrorRetentionJob::class)]
 class CallMirrorRetentionJobTest extends TestCase {
 	/**
 	 * `appinfo/info.xml` lists the job, and the class it names is a timed job.

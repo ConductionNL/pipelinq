@@ -33,15 +33,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * OpenRegister is faked as one in-memory store: findAll filters on the data
  * fields it is given, saveObject stores what it is handed, and both record
  * whether they ran as the system (RBAC off), as a repair step has no user.
- *
- * @covers \OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate
- * @uses \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class InstallDefaultQuoteTemplateTest extends TestCase {
 
 	/**
@@ -175,6 +176,18 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	}//end testInstallsTheTemplateOnceAsTheSystem()
 
 	/**
+	 * The install says so on the output once the template is written.
+	 *
+	 * @return void
+	 */
+	public function testTheInstallIsReportedOnTheOutput(): void {
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')->with('Installed the default quote template in filinq.');
+
+		$this->step()->run(output: $output);
+	}//end testTheInstallIsReportedOnTheOutput()
+
+	/**
 	 * A copy the administrator edited is left exactly as it is.
 	 *
 	 * @return void
@@ -201,7 +214,7 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 		$this->objects->lookupError = new Exception('database is away', 500);
 
 		$output = $this->createMock(originalClassName: IOutput::class);
-		$output->expects($this->once())->method('warning');
+		$output->expects($this->once())->method('warning')->with('Could not install the default quote template: database is away');
 		$this->step()->run(output: $output);
 
 		$this->assertSame(expected: [], actual: $this->objects->rows);
