@@ -11,6 +11,7 @@ pipelinq SHALL ship a Dutch-jurisdiction `dsarPolicyPack` object conforming to O
 The pack MUST be authored as an OpenRegister object on OR's `dsar-policy-packs` register and imported through `ObjectService` (RBAC + multitenancy), NOT as a pipelinq `PolicyService`, Entity/Mapper, or hard-coded constant (ADR-031, ADR-001). It MUST supply, as data: deadline durations, escalation-tier thresholds, the denial-grounds enum with Dutch labels + statutory citations, retention windows, intake channels, the DPO/FG role mapping, letter-template references, and the two integration-seam provider selectors.
 
 #### Scenario: The NL pack is stored as declarative config data
+@e2e exclude covered by AvgNlPolicyPackTest::testThePackIsDeclarativeConfigData (phpunit): the pack's @self names the dsar-policy-packs register and dsarPolicyPack schema, and no PHP class under lib/ is a policy service or holds a denial-ground label.
 - **WHEN** the NL policy pack is imported on a gated install
 - **THEN** it MUST be a plain OpenRegister object on the `dsar-policy-packs` register served by OR's object APIs
 - **AND** no pipelinq PHP policy service, Entity/Mapper, or hard-coded threshold constant MUST hold its values
