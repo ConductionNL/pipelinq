@@ -5,7 +5,7 @@
 		"spdx-copyright": "2026 Conduction B.V."
 	},
 	"sites": {
-		"lib/Controller/CallbackController.php::claim::$validation['reason']": {
+		"lib/Controller/CallbackController.php::claimTask::$validation['reason']": {
 			"source": "tree",
 			"from": "the refusal literals CallbackService::claimRefusal() returns"
 		},
