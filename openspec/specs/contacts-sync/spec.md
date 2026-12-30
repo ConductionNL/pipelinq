@@ -37,6 +37,7 @@ Pipelinq MUST resolve whether an inbound Nextcloud contact already corresponds t
 When a client (person type) or contact is created or updated in Pipelinq, the system MUST sync the data to a Nextcloud addressbook as a vCard.
 
 #### Scenario: Create new contact syncs to Nextcloud
+@e2e exclude covered by ClientToContactsSyncScenarioTest::testNewContactSyncCreatesVcardWithRoleAndOrgAndStoresUid (phpunit): a new contact's write-back creates a card with FN, EMAIL, TEL, ROLE and its client's name as ORG, without a UID, and stores the card's UID back on the contact (the client half is testClientSyncCreatesVcardAndStoresUidOnClient).
 - WHEN a user saves a new client (type: person) or contact in Pipelinq
 - THEN the system MUST create a vCard in the user's "Pipelinq CRM" addressbook via IManager
 - AND the vCard MUST include: FN (name), EMAIL (email), TEL (phone), ROLE (role for contacts), ORG (client name for contacts)
@@ -313,6 +314,7 @@ The system SHALL support syncing profile photos between Pipelinq and Nextcloud C
 The system MUST handle sync failures gracefully without interrupting the user's workflow.
 
 #### Scenario: Write-back failure does not block save
+@e2e exclude covered by ContactVcardWriterServiceCoverageTest::testWriteToAddressBookCreateFailureReturnsNull (phpunit): when the addressbook throws, the write-back logs the exception message at error level, returns null instead of throwing, and saves nothing.
 - GIVEN the Nextcloud Contacts backend is temporarily unavailable or throws an exception
 - WHEN the user saves a client or contact in Pipelinq
 - THEN the Pipelinq object MUST be saved successfully regardless of sync outcome
