@@ -84,20 +84,43 @@ class PortalSubjectDirectory {
 			return '';
 		}
 
+		return self::single(subjects: $this->subjectsNamed(accounts: $this->accountsOf(clientRef: $clientRef), wanted: $wanted));
+	}//end subjectOf()
+
+	/**
+	 * The distinct subject references of the accounts that bear a name.
+	 *
+	 * @param array<int, array<string, mixed>> $accounts The client's accounts.
+	 * @param string                           $wanted   The lower-case name.
+	 *
+	 * @return array<string, true> The subjects, as keys.
+	 */
+	private function subjectsNamed(array $accounts, string $wanted): array {
 		$subjects = [];
-		foreach ($this->accountsOf(clientRef: $clientRef) as $account) {
+		foreach ($accounts as $account) {
 			$subject = (string)($account['subjectRef'] ?? '');
 			if ($subject !== '' && mb_strtolower(trim((string)($account['displayName'] ?? ''))) === $wanted) {
 				$subjects[$subject] = true;
 			}
 		}
 
+		return $subjects;
+	}//end subjectsNamed()
+
+	/**
+	 * The one subject of a set, or '' when it holds none or several.
+	 *
+	 * @param array<string, true> $subjects The subjects, as keys.
+	 *
+	 * @return string The subject.
+	 */
+	private static function single(array $subjects): string {
 		if (count($subjects) !== 1) {
 			return '';
 		}
 
 		return (string)array_key_first($subjects);
-	}//end subjectOf()
+	}//end single()
 
 	/**
 	 * The portal accounts of a client, as arrays; none when portaliq is not there.
@@ -107,23 +130,8 @@ class PortalSubjectDirectory {
 	 * @return array<int, array<string, mixed>> The accounts.
 	 */
 	private function accountsOf(string $clientRef): array {
-		try {
-			if ($this->appManager->isInstalled('portaliq') === false) {
-				return [];
-			}
-
-			$rows = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
-				config: ['filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'clientOrganisation' => $clientRef]],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: portal accounts could not be read', ['reason' => $e->getMessage()]);
-			return [];
-		}
-
 		$accounts = [];
-		foreach ((array)$rows as $row) {
+		foreach ($this->rowsOf(clientRef: $clientRef) as $row) {
 			$account = (array)$row;
 			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 				$account = $row->jsonSerialize();
@@ -136,4 +144,39 @@ class PortalSubjectDirectory {
 
 		return $accounts;
 	}//end accountsOf()
+
+	/**
+	 * The raw rows of a client's portal accounts; none when portaliq is not there or the read fails.
+	 *
+	 * @param string $clientRef The client.
+	 *
+	 * @return array<int, mixed> The rows.
+	 */
+	private function rowsOf(string $clientRef): array {
+		try {
+			if ($this->appManager->isInstalled('portaliq') === false) {
+				return [];
+			}
+
+			return (array)$this->query(clientRef: $clientRef);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: portal accounts could not be read', ['reason' => $e->getMessage()]);
+			return [];
+		}
+	}//end rowsOf()
+
+	/**
+	 * Ask OpenRegister for the accounts of a client, with an explicit page size.
+	 *
+	 * @param string $clientRef The client.
+	 *
+	 * @return mixed The rows.
+	 */
+	private function query(string $clientRef): mixed {
+		return $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+			config: ['filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'clientOrganisation' => $clientRef], 'limit' => 1000],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end query()
 }//end class

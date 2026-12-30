@@ -26,7 +26,6 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
-use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCA\Pipelinq\Service\Portal\ContractSigningOffer;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -42,17 +41,27 @@ use OCP\IRequest;
 class ContractSigningController extends Controller {
 
 	/**
+	 * The HTTP status of each outcome of an offer; any other outcome is a 422.
+	 *
+	 * @var array<string, int>
+	 */
+	private const STATUS = [
+		'offered'   => Http::STATUS_OK,
+		'not-found' => Http::STATUS_NOT_FOUND,
+		'forbidden' => Http::STATUS_FORBIDDEN,
+		'signed'    => Http::STATUS_CONFLICT,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest             $request  The request.
-	 * @param ContractSigningOffer $offer    Makes a contract ready for signing.
-	 * @param SemanticHandover     $handover Loads a contract and checks the employee may act on it.
+	 * @param ContractSigningOffer $offer     Makes a contract ready for signing.
 	 * @param CrmPrivilegeCheck    $privilege The session user.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ContractSigningOffer $offer,
-		private readonly SemanticHandover $handover,
 		private readonly CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -74,23 +83,8 @@ class ContractSigningController extends Controller {
 			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$contract = $this->handover->loadContract(id: $id);
-		if ($contract === null) {
-			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
-		}
+		$result = $this->offer->offerAs(uid: $uid, id: $id);
 
-		// Authorise before any state is revealed: a stranger learns nothing about the contract.
-		if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
-			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		$result = $this->offer->offer(id: $id, contract: $contract);
-		$status = match ($result['status']) {
-			'offered' => Http::STATUS_OK,
-			'signed'  => Http::STATUS_CONFLICT,
-			default   => Http::STATUS_UNPROCESSABLE_ENTITY,
-		};
-
-		return new JSONResponse($result, $status);
+		return new JSONResponse($result, self::STATUS[$result['status']] ?? Http::STATUS_UNPROCESSABLE_ENTITY);
 	}//end offerSignature()
 }//end class

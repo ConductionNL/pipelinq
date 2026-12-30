@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
+use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCA\Pipelinq\Service\Portal\ContractSigningOffer;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalSubjectDirectory;
@@ -30,13 +31,17 @@ class ContractSigningOfferTest extends TestCase {
 	/** @var PortalSubjectDirectory&MockObject */
 	private PortalSubjectDirectory $subjects;
 
+	/** @var SemanticHandover&MockObject */
+	private SemanticHandover $handover;
+
 	protected function setUp(): void {
 		$this->contracts = $this->createMock(MainRegisterReader::class);
 		$this->subjects  = $this->createMock(PortalSubjectDirectory::class);
+		$this->handover  = $this->createMock(SemanticHandover::class);
 	}
 
 	private function offer(): ContractSigningOffer {
-		return new ContractSigningOffer(contracts: $this->contracts, subjects: $this->subjects);
+		return new ContractSigningOffer(contracts: $this->contracts, subjects: $this->subjects, handover: $this->handover);
 	}
 
 	public function testTheSignerWithAnAccountCarriesItsSubjectAndTheContractAwaits(): void {
@@ -113,5 +118,28 @@ class ContractSigningOfferTest extends TestCase {
 		$this->contracts->expects($this->once())->method('save')->willReturnArgument(1);
 
 		$this->assertSame(['status' => 'offered', 'id' => 'k1', 'bound' => 0], $this->offer()->offer(id: 'k1', contract: ['clientRef' => 'c1']));
+	}
+
+	public function testAnUnknownContractIsNotFound(): void {
+		$this->handover->method('loadContract')->with('k1')->willReturn(null);
+		$this->contracts->expects($this->never())->method('save');
+
+		$this->assertSame(['status' => 'not-found'], $this->offer()->offerAs(uid: 'anna', id: 'k1'));
+	}
+
+	public function testAStrangerIsForbiddenBeforeAnyStateIsRevealed(): void {
+		$this->handover->method('loadContract')->willReturn(['clientRef' => 'c1', 'signatureStatus' => 'signed']);
+		$this->handover->method('mayActOnContract')->with('mallory', $this->anything())->willReturn(false);
+		$this->contracts->expects($this->never())->method('save');
+
+		$this->assertSame(['status' => 'forbidden'], $this->offer()->offerAs(uid: 'mallory', id: 'k1'));
+	}
+
+	public function testAnEmployeeWhoMayActOffersTheContract(): void {
+		$this->handover->method('loadContract')->willReturn(['clientRef' => 'c1']);
+		$this->handover->method('mayActOnContract')->with('anna', $this->anything())->willReturn(true);
+		$this->contracts->expects($this->once())->method('save')->willReturnArgument(1);
+
+		$this->assertSame(['status' => 'offered', 'id' => 'k1', 'bound' => 0], $this->offer()->offerAs(uid: 'anna', id: 'k1'));
 	}
 }

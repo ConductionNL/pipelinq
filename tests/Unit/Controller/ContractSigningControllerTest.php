@@ -13,7 +13,6 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\ContractSigningController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
-use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCA\Pipelinq\Service\Portal\ContractSigningOffer;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,15 +28,11 @@ class ContractSigningControllerTest extends TestCase {
 	/** @var ContractSigningOffer&MockObject */
 	private ContractSigningOffer $offer;
 
-	/** @var SemanticHandover&MockObject */
-	private SemanticHandover $handover;
-
 	/** @var CrmPrivilegeCheck&MockObject */
 	private CrmPrivilegeCheck $privilege;
 
 	protected function setUp(): void {
 		$this->offer     = $this->createMock(ContractSigningOffer::class);
-		$this->handover  = $this->createMock(SemanticHandover::class);
 		$this->privilege = $this->createMock(CrmPrivilegeCheck::class);
 	}
 
@@ -45,32 +40,15 @@ class ContractSigningControllerTest extends TestCase {
 		return new ContractSigningController(
 			request: $this->createMock(IRequest::class),
 			offer: $this->offer,
-			handover: $this->handover,
 			privilege: $this->privilege,
 		);
 	}
 
 	public function testNoSessionUserIsRefused(): void {
 		$this->privilege->method('actingUserId')->willReturn('');
-		$this->offer->expects($this->never())->method('offer');
+		$this->offer->expects($this->never())->method('offerAs');
 
 		$this->assertSame(401, $this->controller()->offerSignature(id: 'k1')->getStatus());
-	}
-
-	public function testAnUnknownContractIsNotFound(): void {
-		$this->privilege->method('actingUserId')->willReturn('anna');
-		$this->handover->method('loadContract')->with('k1')->willReturn(null);
-
-		$this->assertSame(404, $this->controller()->offerSignature(id: 'k1')->getStatus());
-	}
-
-	public function testAStrangerIsForbiddenBeforeAnyStateIsRevealed(): void {
-		$this->privilege->method('actingUserId')->willReturn('mallory');
-		$this->handover->method('loadContract')->willReturn(['clientRef' => 'c1', 'signatureStatus' => 'signed']);
-		$this->handover->method('mayActOnContract')->with('mallory', $this->anything())->willReturn(false);
-		$this->offer->expects($this->never())->method('offer');
-
-		$this->assertSame(403, $this->controller()->offerSignature(id: 'k1')->getStatus());
 	}
 
 	/**
@@ -79,6 +57,8 @@ class ContractSigningControllerTest extends TestCase {
 	public static function outcomes(): array {
 		return [
 			'offered'   => ['offered', 200],
+			'not found' => ['not-found', 404],
+			'forbidden' => ['forbidden', 403],
 			'signed'    => ['signed', 409],
 			'no client' => ['no_client', 422],
 		];
@@ -86,11 +66,8 @@ class ContractSigningControllerTest extends TestCase {
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('outcomes')]
 	public function testTheOfferOutcomeIsTheStatus(string $outcome, int $status): void {
-		$contract = ['clientRef' => 'c1'];
 		$this->privilege->method('actingUserId')->willReturn('anna');
-		$this->handover->method('loadContract')->willReturn($contract);
-		$this->handover->method('mayActOnContract')->willReturn(true);
-		$this->offer->expects($this->once())->method('offer')->with('k1', $contract)->willReturn(['status' => $outcome]);
+		$this->offer->expects($this->once())->method('offerAs')->with('anna', 'k1')->willReturn(['status' => $outcome]);
 
 		$response = $this->controller()->offerSignature(id: 'k1');
 

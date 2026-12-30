@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Portal;
 
+use OCA\Pipelinq\Service\Handover\SemanticHandover;
+
 /**
  * Makes a contract ready for the client's signature: it waits for it, and each
  * named signer who has a portal account carries that account's `subjectRef`.
@@ -46,12 +48,40 @@ class ContractSigningOffer {
 	 *
 	 * @param MainRegisterReader    $contracts Writes the contract.
 	 * @param PortalSubjectDirectory $subjects Finds a signer's portal subject.
+	 * @param SemanticHandover       $handover Loads a contract and checks the employee may act on it.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $contracts,
 		private readonly PortalSubjectDirectory $subjects,
+		private readonly SemanticHandover $handover,
 	) {
 	}//end __construct()
+
+	/**
+	 * Offer a contract for signing on behalf of an employee who may act on it.
+	 *
+	 * Authorisation comes before any state is revealed: a stranger learns nothing about the contract.
+	 *
+	 * @param string $uid The employee.
+	 * @param string $id  The contract's id.
+	 *
+	 * @return array{status: string, id?: string, bound?: int}
+	 *         `not-found`, `forbidden`, or the outcome of offer().
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-contracts-named-signer-is-bound-to-a-portal-subject
+	 */
+	public function offerAs(string $uid, string $id): array {
+		$contract = $this->handover->loadContract(id: $id);
+		if ($contract === null) {
+			return ['status' => 'not-found'];
+		}
+
+		if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
+			return ['status' => 'forbidden'];
+		}
+
+		return $this->offer(id: $id, contract: $contract);
+	}//end offerAs()
 
 	/**
 	 * Offer a contract for signing.
