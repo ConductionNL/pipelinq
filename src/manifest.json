@@ -4126,6 +4126,17 @@
 									"countFrom": "widget"
 								},
 								{
+									"id": "client-contract-tab",
+									"widgetId": "client-contracts",
+									"label": "Contract",
+									"countFrom": "widget",
+									"visibleWhen": {
+										"field": "type",
+										"op": "eq",
+										"value": "organization"
+									}
+								},
+								{
 									"widgetIds": [
 										"client-leads",
 										"client-contracts",

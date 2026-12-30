@@ -75,3 +75,13 @@ describe('ClientDetail portal button', () => {
 		expect(nl[portal.label]).toBe('Het portaal openen')
 	})
 })
+
+describe('ClientDetail Contract tab', () => {
+	it('lists the contracts under their own tab, on an organisation only', () => {
+		const strip = config.widgets.find((widget) => widget.id === 'client-panels')
+		const tab = strip.content.tabs.find((entry) => entry.id === 'client-contract-tab')
+		expect(tab.widgetId).toBe('client-contracts')
+		expect(tab.visibleWhen).toEqual({ field: 'type', op: 'eq', value: 'organization' })
+		expect(nl[tab.label]).toBe('Contract')
+	})
+})
