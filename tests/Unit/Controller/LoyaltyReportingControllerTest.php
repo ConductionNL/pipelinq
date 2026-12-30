@@ -31,20 +31,20 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Controller\LoyaltyReportingController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
-use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
+use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
-use OCA\Pipelinq\Tests\Unit\Service\LoyaltyTemplateEngineFake;
-use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Service\TierService;
+use OCA\Pipelinq\Tests\Unit\Service\LoyaltyTemplateEngineFake;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -653,6 +653,42 @@ class LoyaltyReportingControllerTest extends TestCase {
 	}//end testKpisDownloadAsCsv()
 
 	/**
+	 * With `format=xlsx` the KPIs download as the report engine's own file, over the asked window.
+	 *
+	 * @return void
+	 */
+	public function testKpisDownloadTheEngineFileForAnEngineFormat(): void {
+		$service = $this->createMock(LoyaltyReportingService::class);
+		$service->expects($this->never())->method('getKpis');
+		$service->expects($this->once())->method('export')
+			->with('prog-1', 'xlsx', '2026-01-01', '2026-03-31')
+			->willReturn(['mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'filename' => 'loyalty.xlsx', 'bytes' => 'XLSX']);
+
+		$response = $this->buildController($service)->kpis(programmeId: 'prog-1', from: '2026-01-01', to: '2026-03-31', format: 'XLSX');
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $response);
+		$this->assertSame('XLSX', $response->render());
+	}//end testKpisDownloadTheEngineFileForAnEngineFormat()
+
+	/**
+	 * With `format=pdf` the tier report downloads as the report engine's own file; csv stays the route's own.
+	 *
+	 * @return void
+	 */
+	public function testTierDistributionDownloadsTheEngineFileForAnEngineFormat(): void {
+		$service = $this->createMock(LoyaltyReportingService::class);
+		$service->expects($this->never())->method('getTierReport');
+		$service->expects($this->once())->method('export')
+			->with('prog-1', 'pdf', null, null)
+			->willReturn(['mime' => 'application/pdf', 'filename' => 'loyalty.pdf', 'bytes' => '%PDF']);
+
+		$response = $this->buildController($service)->tierDistribution(programmeId: 'prog-1', format: 'pdf');
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $response);
+		$this->assertSame('%PDF', $response->render());
+	}//end testTierDistributionDownloadsTheEngineFileForAnEngineFormat()
+
+	/**
 	 * An anonymous caller is refused with 401 and no KPIs are computed.
 	 *
 	 * @return void
@@ -695,7 +731,7 @@ class LoyaltyGroupedCountRunnerFake extends AggregationRunner {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query, bool $bypassRbac=false): array {
+	public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query, bool $bypassRbac = false): array {
 		return ['groups' => $this->groups, 'backend' => 'fake', 'cached' => false];
 	}//end runAdhocByRef()
 }//end class
