@@ -53,6 +53,7 @@ source — and SHALL NOT embed provider credentials in Pipelinq code.
   or construct provider API requests directly
 - **AND** all provider-kind sends SHALL delegate to OpenConnector's
   `CallService::call()` against the resolved source
+- @e2e exclude covered by ProviderCredentialsStayOutOfCodeTest::testNoCodeImportsAProviderSdkOrNamesAProviderHost, ProviderCredentialsStayOutOfCodeTest::testTheTransportsReadNoKeyAndOpenNoConnection and ConnectorSourceTransportTest::testSendResolvesTheCallServiceUnderEitherFleetNamespace (phpunit): no file imports a provider SDK or names a provider host, the transports handle no credential and open no connection, and the send reaches the connector call service
 
 #### Scenario: Instance mailer needs no OpenConnector source
 
