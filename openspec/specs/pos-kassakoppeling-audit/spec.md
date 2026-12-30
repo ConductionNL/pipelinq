@@ -62,7 +62,7 @@ Audit log entries MUST be immutable, append-only records. Once created, an entry
   - All data immutable after creation
 
 #### Scenario: No PUT/PATCH allowed on audit entries (REQ-AUDIT-001-03)
-@e2e exclude covered in part by KassakoppelingAuditRoutesTest::testAnAuditEntryCannotBeChangedOrRemoved (phpunit): no PUT, PATCH or DELETE route reaches /api/kassakoppeling/audit or an entry of it, so the router answers 405; adding such a route fails it. Not covered: the error log line and the stored entry staying unchanged, which follow from there being no write route.
+@e2e exclude covered by KassakoppelingAuditAppendOnlyTest::testNoRouteChangesOrRemovesAnAuditEntry and KassakoppelingAuditRoutesTest::testAnAuditEntryCannotBeChangedOrRemoved (phpunit): no PUT, PATCH or DELETE route reaches /api/kassakoppeling/audit or an entry of it, so the router answers 405 and adding such a route fails both; KassakoppelingAuditAppendOnlyTest::testTheControllerHasNoMethodThatChangesAnEntry shows the controller has no such method. Not covered: the error log line and the stored entry staying unchanged, which follow from there being no write route.
 
 - GIVEN an existing audit log entry
 - WHEN an operator attempts `PUT /api/kassakoppeling/audit/{id}` to modify the entry

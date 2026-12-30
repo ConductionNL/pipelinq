@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(BrpRetentionJob::class)]
 #[UsesClass(RegisterResolverService::class)]
 #[UsesClass(BrpRetentionSweep::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\BrpCacheTimes::class)]
 class BrpRetentionJobTest extends TestCase {
 
 	private const PAST = '2001-01-01T00:00:00Z';

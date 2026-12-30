@@ -71,6 +71,7 @@ passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: A new concern needs no schema change
+@e2e exclude covered by PartyIndicatorModelTest::testANewConcernNeedsNoPartyProperty (phpunit): a concern is a partyIndicator record held through a partyIndicatorValue (party, indicator, validFrom required) and the client and contact schemas carry no indicator property
 - **GIVEN** an organisation that needs "bewindvoering"
 - **WHEN** an administrator declares it as an indicator
 - **THEN** values can be set against it, and no property was added to the party
@@ -95,6 +96,7 @@ an indicator lifted today SHALL stop showing everywhere at once.
 - **THEN** none of the twenty shows it on the next read, and no sweep ran
 
 #### Scenario: No copies exist to go stale
+@e2e exclude covered by PartyIndicatorModelTest::testIndicatorValuesExistOnlyAsTheValueSchema (phpunit): no schema other than partyIndicatorValue holds an indicator with a validity date, and no schema stores a copy of party indicators
 - **WHEN** the register is inspected for stored indicator values
 - **THEN** they exist only as `partyIndicatorValue` against a party
 
