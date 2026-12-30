@@ -34,6 +34,7 @@ use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -44,7 +45,9 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\Listener\SurveyDispatchListener
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class SurveyDispatchListenerEdgesTest extends TestCase {
 	/**
 	 * The dispatch service.

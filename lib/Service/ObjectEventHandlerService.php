@@ -58,7 +58,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 * Constructor.
 	 *
 	 * The dispatcher (notifications and activity) is resolved from the
-	 * container only for a lead, request or contact: this service runs on
+	 * container only for a lead, ticket or contact: this service runs on
 	 * every object create and update of every app, and building the
 	 * notification and activity chain for the rest is work nobody asked for.
 	 *
@@ -95,6 +95,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
+	#[\Override]
 	public function handleCreated(object $objectEntity): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $objectEntity->getSchema());
 		if ($this->isRelevantEntityType(entityType: $entityType) === false) {
@@ -122,6 +123,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
+	#[\Override]
 	public function handleUpdated(object $newObject, ?object $oldObject): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $newObject->getSchema());
 		if ($this->isRelevantEntityType(entityType: $entityType) === false) {
@@ -141,7 +143,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 			$this->diffService->dispatchStageChangeIfNeeded(change: $change, dispatcher: $this->dispatcher());
 		}
 
-		if ($entityType === 'request') {
+		if ($entityType === 'ticket') {
 			$this->diffService->dispatchStatusChangeIfNeeded(change: $change, dispatcher: $this->dispatcher());
 		}
 	}//end handleUpdated()
@@ -149,7 +151,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	/**
 	 * The name a person reads for an object, from the field its type keeps it in.
 	 *
-	 * A lead and a request carry a `title`; a contact has no title and keeps
+	 * A lead and a ticket carry a `title`; a contact has no title and keeps
 	 * its name in `name`. Reading `title` for every type handed a contact's
 	 * created event an empty name.
 	 *
@@ -197,16 +199,9 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 * @return string The title, '' when it cannot be encoded.
 	 */
 	private function stringifyTitleMap(array $title): string {
-		foreach (['en', 'en_GB', 'en_US', 'nl', 'nl_NL'] as $lang) {
-			if (isset($title[$lang]) === true && is_scalar($title[$lang]) === true) {
-				return (string)$title[$lang];
-			}
-		}
-
-		foreach ($title as $value) {
-			if (is_scalar($value) === true) {
-				return (string)$value;
-			}
+		$text = (self::preferredTitle(title: $title) ?? self::firstScalarTitle(title: $title));
+		if ($text !== null) {
+			return $text;
 		}
 
 		// No usable scalar member: fall back to a compact JSON encoding so
@@ -219,6 +214,40 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 
 		return '';
 	}//end stringifyTitleMap()
+
+	/**
+	 * The title in the first preferred language that has a scalar value.
+	 *
+	 * @param array<string, mixed> $title The title per language.
+	 *
+	 * @return string|null The title, or null.
+	 */
+	private static function preferredTitle(array $title): ?string {
+		foreach (['en', 'en_GB', 'en_US', 'nl', 'nl_NL'] as $lang) {
+			if (isset($title[$lang]) === true && is_scalar($title[$lang]) === true) {
+				return (string)$title[$lang];
+			}
+		}
+
+		return null;
+	}//end preferredTitle()
+
+	/**
+	 * The first scalar value of a title map, in any language.
+	 *
+	 * @param array<string, mixed> $title The title per language.
+	 *
+	 * @return string|null The title, or null.
+	 */
+	private static function firstScalarTitle(array $title): ?string {
+		foreach ($title as $value) {
+			if (is_scalar($value) === true) {
+				return (string)$value;
+			}
+		}
+
+		return null;
+	}//end firstScalarTitle()
 
 	/**
 	 * Coerce a scalar-ish value to string, mapping arrays/objects/null to ''.
@@ -250,7 +279,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 			return false;
 		}
 
-		return in_array($entityType, ['lead', 'request', 'contact'], true);
+		return in_array($entityType, ['lead', 'ticket', 'contact'], true);
 	}//end isRelevantEntityType()
 
 	/**

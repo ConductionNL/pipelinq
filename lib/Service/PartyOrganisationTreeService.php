@@ -191,6 +191,7 @@ class PartyOrganisationTreeService implements PartyOrganisationTreeServiceInterf
 	 *
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-organisations-shall-nest-as-a-guarded-tree-carrying-their-own-fields-req-pfi-005
 	 */
+	#[\Override]
 	public function setParent(string $nodeId, ?string $parentId): array {
 		$nodeId = trim($nodeId);
 		$parentId = trim((string)$parentId);

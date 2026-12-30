@@ -85,6 +85,7 @@ class ConsentMigrationService implements ConsentMigrationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
+	#[\Override]
 	public function run(): array {
 		$this->counts = ['migrated' => 0, 'skippedBounce' => 0, 'skippedNoAddress' => 0, 'refused' => 0];
 		if ($this->integriq->canRecord() === false) {

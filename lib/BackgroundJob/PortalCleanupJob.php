@@ -73,6 +73,7 @@ class PortalCleanupJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is part of the
 	 *  TimedJob::run() contract.
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$count = $this->cleanup->run();

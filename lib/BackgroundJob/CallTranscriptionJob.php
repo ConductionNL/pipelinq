@@ -64,6 +64,7 @@ class CallTranscriptionJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.3
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$ticketId = '';
 		if (is_array($argument) === true) {

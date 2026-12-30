@@ -34,6 +34,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ExportJobServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
@@ -90,6 +91,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @param ContainerInterface $container The DI container.
 	 * @param IAppConfig $appConfig The app config.
 	 * @param ObjectServiceInterface $objectService The published OpenRegister contract.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param ExportDestinationService $destinations The destination service.
 	 * @param ExportDataService $data The data extraction service.
 	 * @param CronExpressionHelper $cron The cron helper.
@@ -101,6 +103,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 		ContainerInterface $container,
 		IAppConfig $appConfig,
 		ObjectServiceInterface $objectService,
+		RegisterResolverServiceInterface $registerResolver,
 		private ExportDestinationService $destinations,
 		private ExportDataService $data,
 		private CronExpressionHelper $cron,
@@ -108,11 +111,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 		private ExportRunSummary $summary,
 		private ?ExportJobSwitchOffNotifier $switchOffNotifier=null,
 	) {
-		parent::__construct(
-			container: $container,
-			appConfig: $appConfig,
-			objectService: $objectService
-		);
+		parent::__construct(container: $container, appConfig: $appConfig, objectService: $objectService, registerResolver: $registerResolver);
 	}//end __construct()
 
 	/**
@@ -122,6 +121,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002
 	 */
+	#[\Override]
 	public function listJobs(): array {
 		return $this->findAllObjects(schemaKey: self::SCHEMA_KEY);
 	}//end listJobs()
@@ -136,6 +136,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @throws OCSNotFoundException When absent.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function getJob(string $id): array {
 		$job = $this->findObjectById(schemaKey: self::SCHEMA_KEY, id: $id);
 		if ($job === null) {
@@ -157,6 +158,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002-01
 	 */
+	#[\Override]
 	public function createJob(array $data, string $userId): array {
 		$this->validateJob(data: $data);
 
@@ -182,6 +184,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @throws OCSNotFoundException When absent.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function updateJob(string $id, array $data): array {
 		$existing = $this->getJob(id: $id);
 		$merged = array_merge($existing, $this->sanitize(data: $data));
@@ -204,6 +207,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @throws OCSNotFoundException When absent.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function deleteJob(string $id): void {
 		$this->getJob(id: $id);
 		$this->deleteObjectById(schemaKey: self::SCHEMA_KEY, id: $id);
@@ -224,6 +228,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-001-02
 	 */
+	#[\Override]
 	public function enableJob(string $id): array {
 		$job = $this->getJob(id: $id);
 		$destinationId = (string)($job['destinationId'] ?? '');
@@ -252,6 +257,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 * @throws OCSNotFoundException When absent.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function disableJob(string $id): array {
 		$job = $this->getJob(id: $id);
 		$job['enabled'] = false;
@@ -380,6 +386,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-003-01
 	 */
+	#[\Override]
 	public function testRun(array $job): array {
 		$errors = [];
 		$samples = [];
@@ -393,20 +400,9 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 		foreach ($schemas as $schemaSlug) {
 			$slug = (string)$schemaSlug;
 			try {
-				$file = $this->data->extractSchema(
-					job: $job,
-					schemaSlug: $slug,
-					watermarkFrom: null,
-					rowCap: ExportDataService::TEST_RUN_ROW_CAP
-				);
-				$sampleRows += (int)$file['rows'];
-				$samples[] = [
-					'schema' => $slug,
-					'rows' => (int)$file['rows'],
-					'format' => (string)($job['format'] ?? 'csv'),
-					'dropped_columns' => $file['dropped_columns'],
-					'preview' => $this->preview(contents: (string)$file['contents']),
-				];
+				$sample = $this->testSample(job: $job, slug: $slug);
+				$sampleRows += $sample['rows'];
+				$samples[] = $sample;
 			} catch (\Throwable $e) {
 				$errors[] = $e->getMessage();
 			}//end try
@@ -421,6 +417,33 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	}//end testRun()
 
 	/**
+	 * Extract and format the test sample of one schema.
+	 *
+	 * @param array<string, mixed> $job  The job config.
+	 * @param string               $slug The schema slug.
+	 *
+	 * @return array<string, mixed> The sample: schema, rows, format, dropped_columns, preview.
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-003-01
+	 */
+	private function testSample(array $job, string $slug): array {
+		$file = $this->data->extractSchema(
+			job: $job,
+			schemaSlug: $slug,
+			watermarkFrom: null,
+			rowCap: ExportDataService::TEST_RUN_ROW_CAP
+		);
+
+		return [
+			'schema' => $slug,
+			'rows' => (int)$file['rows'],
+			'format' => (string)($job['format'] ?? 'csv'),
+			'dropped_columns' => $file['dropped_columns'],
+			'preview' => $this->preview(contents: (string)$file['contents']),
+		];
+	}//end testSample()
+
+	/**
 	 * A human-readable cron preview for a job's schedule.
 	 *
 	 * @param string $expression The cron expression.
@@ -430,6 +453,7 @@ class ExportJobService extends AbstractExportService implements ExportJobService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002-03
 	 */
+	#[\Override]
 	public function describeSchedule(string $expression, string $locale = 'en'): string {
 		return $this->cron->describe(expression: $expression, locale: $locale);
 	}//end describeSchedule()

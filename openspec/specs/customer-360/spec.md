@@ -303,6 +303,7 @@ The system MUST enforce AVG-compliant access to the customer 360, logging all da
 
 #### Scenario: Require doelbinding for BRP access
 
+@e2e exclude covered in part by tests/vitest/brpContactPanelRendered.spec.js 'opens the purpose dialog from the button and closes it again' (vitest): the lookup button opens the purpose dialog, closing it sends no request, and submitting it closes the dialog and starts the lookup (the loading line shows and the button is disabled); that the chosen purpose is the one sent is not asserted. Not asserted or not built: the predefined list of reasons is the modal's request reason and purpose binding options, the dialog has no 'the data will be logged' confirmation checkbox (its only checkbox is the VOG screening flag), and what the audit trail stores is BsnAuditService's, not read here.
 - GIVEN an agent clicks "Verrijk met BRP" for a client
 - WHEN the enrichment request is initiated
 - THEN the system MUST display a modal dialog requiring the agent to select a doelbinding reason from a predefined list (e.g., "Afhandeling vergunningaanvraag", "Klantidentificatie bij contact", "Bezwaarschrift behandeling")
@@ -352,6 +353,7 @@ The system MUST support adding internal notes to the customer 360 that are visib
 
 #### Scenario: Pin important note
 
+@e2e exclude not built: notes cannot be pinned: the notes card and the notes API have no pin action, and the client page shows no pinned banner
 - GIVEN a client "Jan de Vries" with 5 notes, including one marked as important
 - WHEN any agent opens the customer 360 for this client
 - THEN the pinned note MUST be displayed prominently at the top of the customer 360 in a yellow warning banner
@@ -360,6 +362,7 @@ The system MUST support adding internal notes to the customer 360 that are visib
 
 #### Scenario: Note mentions and notifications
 
+@e2e exclude not built: notes carry no mentions: the notes card has no mention detection and NotesService sends no notification for one
 - GIVEN an agent adds a note "@petra.bakker Kun je deze casus oppakken?"
 - WHEN the note is saved
 - THEN the system MUST detect the @-mention and send a Nextcloud notification to Petra Bakker

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -225,7 +226,7 @@ class BlastListingTest extends TestCase {
 			}
 		);
 
-		return new BlastService($container, $appConfig, $this->createMock(SegmentService::class), $this->createMock(MailTransportService::class), $logger);
+		return new BlastService($container, $appConfig, $this->createMock(SegmentService::class), $this->createMock(MailTransportService::class), $logger, new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**

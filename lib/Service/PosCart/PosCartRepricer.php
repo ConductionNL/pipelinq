@@ -65,6 +65,7 @@ class PosCartRepricer implements PosCartRepricerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-till-server-priced-lines/tasks.md#task-2
 	 */
+	#[\Override]
 	public function reprice(string $transactionId): array {
 		$sale = $this->pricer->objects->transaction(transactionId: $transactionId);
 		$this->access->assertMayChange(sale: $sale);

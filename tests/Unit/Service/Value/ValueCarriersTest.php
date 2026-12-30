@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\Portal\PortalClient;
 use OCA\Pipelinq\Service\RemainingMinutes;
 use OCA\Pipelinq\Service\ShillinqApproval;
 use OCA\Pipelinq\Service\Sla\SlaInstant;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,7 +47,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\ShillinqApproval
  * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
  * @covers \OCA\Pipelinq\Service\Marketing\PreferenceChoice
+ * @uses \OCA\Pipelinq\Service\NoticedObject
  */
+#[UsesClass(\OCA\Pipelinq\Service\NoticedObject::class)]
 class ValueCarriersTest extends TestCase {
 
 	/**

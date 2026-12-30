@@ -245,8 +245,8 @@ class BlastServiceTest extends TestCase {
 	 * @return BlastService
 	 */
 	private function buildService(ContainerInterface $container, IAppConfig $appConfig): BlastService {
-		$mailTransportService = new MailTransportService($container, $appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()), new RegisterResolverService($appConfig));
-		return new BlastService($container, $appConfig, $this->segmentService, $mailTransportService, $this->logger);
+		$mailTransportService = new MailTransportService($container, $appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)), new RegisterResolverService($appConfig));
+		return new BlastService($container, $appConfig, $this->segmentService, $mailTransportService, $this->logger, new RegisterResolverService(appConfig: $appConfig));
 	}//end buildService()
 
 	/**
@@ -643,6 +643,27 @@ class BlastServiceTest extends TestCase {
 		$this->assertSame('Q4 Gemeente — Variant B (override)', $child['name']);
 		$this->assertSame('blast-parent2', $child['abVariantOf']);
 	}//end testCreateAbVariantHonoursOverrides()
+
+	/**
+	 * A parent read back without a uuid is still named as the variant's parent, by the id it was asked by.
+	 *
+	 * @return void
+	 */
+	public function testCreateAbVariantNamesParentByRequestedIdWhenItHasNoUuid(): void {
+		$this->objectService->store['blast-parent3'] = [
+			'name' => 'Q1 Gemeente',
+			'segmentId' => 'seg-3',
+			'templateId' => 'tmpl-3',
+		];
+
+		$childId = $this->service->createAbVariant('blast-parent3', []);
+		$this->assertNotSame('', $childId);
+
+		$child = end($this->objectService->saved);
+		$this->assertSame('blast-parent3', $child['abVariantOf']);
+		$this->assertSame('Q1 Gemeente (Variant B)', $child['name']);
+		$this->assertSame('draft', $child['status']);
+	}//end testCreateAbVariantNamesParentByRequestedIdWhenItHasNoUuid()
 
 	/**
 	 * Slice 09 — sendBlast with a wired ComplianceService queues compliant
@@ -1064,8 +1085,8 @@ class BlastServiceTest extends TestCase {
 
 		// Use a throttle-counting subclass to assert the rate-limit hook
 		// is invoked between batches without sleeping the test.
-		$mailTransportService = new MailTransportService($this->container, $this->appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger()), new RegisterResolverService($this->appConfig));
-		$service = new class($this->container, $this->appConfig, $this->segmentService, $mailTransportService, $this->logger) extends BlastService {
+		$mailTransportService = new MailTransportService($this->container, $this->appConfig, $this->mailer, $this->createMock(ArticleService::class), FakeSlugResolver::connectorRegister(), $this->logger, new PhysicalAddressRenderer(), new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($this->container, $this->appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig)), new RegisterResolverService($this->appConfig));
+		$service = new class($this->container, $this->appConfig, $this->segmentService, $mailTransportService, $this->logger, new RegisterResolverService(appConfig: $this->appConfig)) extends BlastService {
 
 			/**
 			 * @var integer

@@ -76,6 +76,7 @@ class SearchConsoleImportJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->importer->hasKey() === false || $this->importer->properties() === []) {
 			$this->logger->debug('SearchConsoleImportJob: not configured, skipping');

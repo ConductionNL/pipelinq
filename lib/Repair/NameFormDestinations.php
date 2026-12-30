@@ -57,6 +57,7 @@ class NameFormDestinations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Name the destination of campaign forms that have none';
 	}//end getName()
@@ -70,6 +71,7 @@ class NameFormDestinations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$result = $this->backfill->run();
 

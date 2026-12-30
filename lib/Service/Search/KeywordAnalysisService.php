@@ -595,7 +595,7 @@ class KeywordAnalysisService {
 		$impressions = max(0, (int)($row['impressions'] ?? 0));
 		$entry['clicks'] += max(0, (int)($row['clicks'] ?? 0));
 		$entry['impressions'] += $impressions;
-		$entry['weighted'] += ((float)($row['position'] ?? 0.0) * $impressions);
+		$entry['weighted'] += ((float)($row['position'] ?? 0.0) * (float)$impressions);
 		$page = (string)($row['page'] ?? '');
 		if ($page !== '') {
 			$entry['pages'][$page] = (($entry['pages'][$page] ?? 0) + $impressions);
@@ -648,7 +648,7 @@ class KeywordAnalysisService {
 			$entry = ($acc[$query][$page] ?? ['page' => $page, 'clicks' => 0, 'impressions' => 0, 'weighted' => 0.0]);
 			$entry['clicks'] += max(0, (int)($row['clicks'] ?? 0));
 			$entry['impressions'] += $impressions;
-			$entry['weighted'] += ((float)($row['position'] ?? 0.0) * $impressions);
+			$entry['weighted'] += ((float)($row['position'] ?? 0.0) * (float)$impressions);
 			$acc[$query][$page] = $entry;
 		}
 
@@ -695,7 +695,7 @@ class KeywordAnalysisService {
 				'clicks' => (int)$entry['clicks'],
 				'impressions' => $impressions,
 				'ctr' => round(((int)$entry['clicks'] / $impressions), 4),
-				'position' => round(((float)$entry['weighted'] / $impressions), 1),
+				'position' => round(((float)$entry['weighted'] / (float)$impressions), 1),
 			];
 		}
 

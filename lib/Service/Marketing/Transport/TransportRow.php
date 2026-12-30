@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing\Transport;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+
 /**
  * Builds and reads `mailTransport` rows without touching storage. Used only by
  * MailTransportService.
@@ -72,4 +74,39 @@ final class TransportRow {
 
 		return (int)($transport['sentToday'] ?? 0) < $dailyLimit;
 	}//end underDailyLimit()
+
+	/**
+	 * The findAll config that selects the one transport flagged as default.
+	 *
+	 * @param string $register The register slug.
+	 * @param string $schema   The mailTransport schema slug.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-blast-selects-its-transport-falling-back-to-the-default
+	 */
+	public function defaultQuery(string $register, string $schema): array {
+		return [
+			'filters' => [
+				'register' => $register,
+				'schema' => $schema,
+				'default' => true,
+			],
+			'limit' => 1,
+		];
+	}//end defaultQuery()
+
+	/**
+	 * The find options that scope a lookup to the mailTransport schema.
+	 *
+	 * @param string $register The register slug.
+	 * @param string $schema   The mailTransport schema slug.
+	 *
+	 * @return ObjectFindOptions
+	 *
+	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-a-blast-selects-its-transport-falling-back-to-the-default
+	 */
+	public function findOptions(string $register, string $schema): ObjectFindOptions {
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end findOptions()
 }//end class

@@ -69,6 +69,7 @@ class SeedDemoDataCommand extends Command {
 	 * @return void
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:demo:seed')
 			->setDescription('Seed the pipelinq demo dataset (idempotent). Use --remove to delete exactly the seeded set.')
@@ -89,6 +90,7 @@ class SeedDemoDataCommand extends Command {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($this->actAsAdminWhenAnonymous(output: $output) === false) {
 			return Command::FAILURE;

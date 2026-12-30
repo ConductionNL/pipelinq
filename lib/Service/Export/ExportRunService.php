@@ -69,6 +69,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-010
 	 */
+	#[\Override]
 	public function createPendingRun(array $job, ?string $watermarkFrom = null): array {
 		$datasets = ($job['sourceSchemas'] ?? []);
 		if (is_array($datasets) === false) {
@@ -97,6 +98,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 * @throws OCSNotFoundException When the run does not exist.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function getRun(string $runId): array {
 		$run = $this->findObjectById(schemaKey: self::RUN_SCHEMA_KEY, id: $runId);
 		if ($run === null) {
@@ -115,6 +117,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-011-01
 	 */
+	#[\Override]
 	public function listRuns(array $filters = []): array {
 		$runs = $this->findAllObjects(schemaKey: self::RUN_SCHEMA_KEY, filters: $this->runFilters(filters: $filters));
 
@@ -255,6 +258,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 * @return array<int, array<string, mixed>> The snapshots.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
+	#[\Override]
 	public function listSnapshots(string $runId): array {
 		return $this->findAllObjects(
 			schemaKey: self::SNAPSHOT_SCHEMA_KEY,
@@ -303,6 +307,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-006-01
 	 */
+	#[\Override]
 	public function lastSucceededRun(string $jobId): ?array {
 		$runs = $this->listRuns(filters: ['job_id' => $jobId, 'status' => 'succeeded']);
 		if ($runs === []) {
@@ -340,10 +345,31 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 * @return bool True when the run is in range.
 	 */
 	private function startedWithin(string $started, array $range): bool {
-		if ($range['from'] !== '' && ($started === '' || strcmp($started, $range['from']) < 0)) {
-			return false;
-		}
-
-		return $range['to'] === '' || ($started !== '' && strcmp($started, $range['to']) <= 0);
+		return $this->notBefore(started: $started, from: $range['from']) === true
+			&& $this->notAfter(started: $started, until: $range['to']) === true;
 	}//end startedWithin()
+
+	/**
+	 * Whether a start stamp lies at or after a lower bound; an empty bound admits every run.
+	 *
+	 * @param string $started The run's startedAt.
+	 * @param string $from    The lower bound.
+	 *
+	 * @return bool True when the run starts at or after the bound.
+	 */
+	private function notBefore(string $started, string $from): bool {
+		return $from === '' || ($started !== '' && strcmp($started, $from) >= 0);
+	}//end notBefore()
+
+	/**
+	 * Whether a start stamp lies at or before an upper bound; an empty bound admits every run.
+	 *
+	 * @param string $started The run's startedAt.
+	 * @param string $until   The upper bound.
+	 *
+	 * @return bool True when the run starts at or before the bound.
+	 */
+	private function notAfter(string $started, string $until): bool {
+		return $until === '' || ($started !== '' && strcmp($started, $until) <= 0);
+	}//end notAfter()
 }//end class
