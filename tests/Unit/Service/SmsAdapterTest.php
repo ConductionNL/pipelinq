@@ -1113,7 +1113,17 @@ class SmsAdapterTest extends TestCase {
 		$body = 'MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD';
 		$recorder->expects($this->once())->method('recordFromWebhook')
 			->with($body, 'prov-1', 'twilio', 'sms')->willReturn(['costRecorded' => true]);
-		$adapter = new SmsAdapter($this->container,
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($recorder) {
+				if ($id === DeliveryCostRecorder::class) {
+					return $recorder;
+				}
+
+				return $this->container->get($id);
+			}
+		);
+		$adapter = new SmsAdapter($container,
 			$this->appConfig,
 			$this->providerRepo,
 			$this->providerFactory,
@@ -1122,8 +1132,7 @@ class SmsAdapterTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new PhoneNormaliser($this->appConfig, $this->logger),
-			new RegisterResolverService($this->appConfig),
-			$recorder,);
+			new RegisterResolverService($this->appConfig),);
 
 		$this->assertSame(['status' => 'received', 'costRecorded' => true], $adapter->handleInboundWebhook($body, 'sig', 'prov-1'));
 		$this->assertSame([], $this->objectService->saved);

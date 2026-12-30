@@ -1378,7 +1378,17 @@ class WhatsAppAdapterTest extends TestCase {
 		$body = (string)json_encode(['entry' => [['changes' => [['value' => ['statuses' => [['id' => 'wamid.9', 'status' => 'delivered']]]]]]]]);
 		$recorder->expects($this->once())->method('recordFromWebhook')
 			->with($body, 'prov-1', 'meta', 'whatsapp')->willReturn(['costRecorded' => true]);
-		$adapter = new WhatsAppAdapter($this->container,
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($recorder) {
+				if ($id === DeliveryCostRecorder::class) {
+					return $recorder;
+				}
+
+				return $this->container->get($id);
+			}
+		);
+		$adapter = new WhatsAppAdapter($container,
 			$this->appConfig,
 			$this->providerRepo,
 			$this->providerClient,
@@ -1387,8 +1397,7 @@ class WhatsAppAdapterTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new PhoneNormaliser($this->appConfig, $this->logger),
-			new RegisterResolverService($this->appConfig),
-			$recorder,);
+			new RegisterResolverService($this->appConfig),);
 
 		$this->assertSame(['status' => 'received', 'costRecorded' => true], $adapter->handleInboundWebhook($body, 'sha256=ok', 'prov-1'));
 	}//end testADeliveryWebhookRecordsItsCostInsteadOfIngesting()

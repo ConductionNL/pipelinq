@@ -49,6 +49,7 @@ use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -150,7 +151,6 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhoneNormaliser $phoneNormaliser Normalises an inbound sender to E.164.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
-	 * @param DeliveryCostRecorder|null $costRecorder Records the cost a delivery webhook reports.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -165,7 +165,6 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		private LoggerInterface $logger,
 		private PhoneNormaliser $phoneNormaliser,
 		private readonly RegisterResolverServiceInterface $registerResolver,
-		private readonly ?DeliveryCostRecorder $costRecorder=null,
 	) {
 	}//end __construct()
 
@@ -854,7 +853,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
-	#[\Override]
+	#[Override]
 	public function handleInboundWebhook(string $rawBody, string $signature, string $providerId): array {
 		// The webhook is a PublicPage with no user. The provider lookup is a
 		// read without RBAC and its row stays in-process; after the signature
@@ -869,7 +868,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 			return ['status' => 'invalidSignature'];
 		}
 
-		$cost = $this->costRecorder?->recordFromWebhook(
+		$cost = $this->costRecorder()?->recordFromWebhook(
 			rawBody: $rawBody,
 			providerId: $providerId,
 			vendor: (string)($row['vendor'] ?? 'meta'),
@@ -881,6 +880,26 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 
 		return $this->ingestVerifiedDelivery(row: $row, delivery: $delivery);
 	}//end handleInboundWebhook()
+
+
+	/**
+	 * The recorder of delivery-webhook costs, or null when the container has none.
+	 *
+	 * @return DeliveryCostRecorder|null The recorder.
+	 */
+	private function costRecorder(): ?DeliveryCostRecorder {
+		try {
+			$recorder = $this->container->get(DeliveryCostRecorder::class);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if (($recorder instanceof DeliveryCostRecorder) === false) {
+			return null;
+		}
+
+		return $recorder;
+	}//end costRecorder()
 
 	/**
 	 * Whether a delivery carries a valid signature for its provider row; an
