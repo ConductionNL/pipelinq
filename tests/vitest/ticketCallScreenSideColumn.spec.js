@@ -16,7 +16,9 @@ const simple = JSON.parse(
 	readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'),
 )
 const page = simple.pages.find((p) => p.id === 'TicketDetail')
-const card = (id) => page.config.sideColumn.find((w) => typeof w === 'object' && w.id === id)
+function card(id) {
+	return page.config.sideColumn.find((w) => typeof w === 'object' && w.id === id)
+}
 
 /**
  * Whether a visibleWhen rule shows for a ticket, for the ops the call cards use.
@@ -46,12 +48,18 @@ describe('ticket call screen side column', () => {
 	 * @spec openspec/specs/ticket-call-screen/spec.md#scenario-a-call-from-a-known-entrepreneur
 	 */
 	it('shows the caller by address-book UID with the phone masked, the open cases and three earlier contact moments', () => {
-		const ticket = { ticketType: 'interaction', contactsUid: 'uid-tim', client: 'c-1' }
+		const ticket = {
+			ticketType: 'interaction',
+			contactsUid: 'uid-tim',
+			client: 'c-1',
+		}
 		const person = card('call-person')
 		const phone = person.content.fields.find((f) => f.path === 'phone')
 		const history = card('call-history')
 
-		expect(callCards.every((id) => shows(card(id).visibleWhen, ticket))).toBe(true)
+		expect(callCards.every((id) => shows(card(id).visibleWhen, ticket))).toBe(
+			true,
+		)
 		expect(person.content.source.filter).toEqual({
 			contactsUid: '@object.contactsUid',
 			type: 'person',

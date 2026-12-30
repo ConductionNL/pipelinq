@@ -31,9 +31,7 @@ test('the refund ledger shows the date, the receipt number and the reason label'
 	const row = page.getByRole('row').filter({ hasText: 'RET-2026-0001' })
 	await expect(row).toBeVisible({ timeout: 20000 })
 
-	await expect(
-		page.getByRole('columnheader', { name: 'Created' }),
-	).toBeVisible()
+	await expect(page.getByRole('columnheader', { name: 'Created' })).toBeVisible()
 	await expect(row).toContainText('TXN-2026-0001')
 	await expect(row).toContainText('Damaged')
 	await expect(row).not.toContainText('reason-damaged')

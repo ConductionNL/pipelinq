@@ -12,16 +12,27 @@
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const api = vi.hoisted(() => ({ fetchCampaigns: vi.fn(), fetchCampaignReport: vi.fn() }))
+const api = vi.hoisted(() => ({
+	fetchCampaigns: vi.fn(),
+	fetchCampaignReport: vi.fn(),
+}))
 vi.mock('../../src/services/campaignsApi.js', () => api)
-vi.mock('@nextcloud/l10n', () => ({ getLanguage: () => 'en', getLocale: () => 'en' }))
-vi.mock('@nextcloud/vue', () => ({ NcEmptyContent: {}, NcLoadingIcon: {}, NcSelect: {} }))
+vi.mock('@nextcloud/l10n', () => ({
+	getLanguage: () => 'en',
+	getLocale: () => 'en',
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+	NcSelect: {},
+}))
 vi.mock('vue-material-design-icons/BullhornOutline.vue', () => ({ default: {} }))
 
 let component
 
 beforeAll(async () => {
-	component = (await import('../../src/views/marketing/CampaignReport.vue')).default
+	component = (await import('../../src/views/marketing/CampaignReport.vue'))
+		.default
 })
 
 beforeEach(() => {
@@ -36,10 +47,19 @@ beforeEach(() => {
  * @return {object} The context.
  */
 function report(state = {}) {
-	const ctx = { ...component.data(), campaignId: '', $route: { query: {} }, ...state }
-	ctx.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
+	const ctx = {
+		...component.data(),
+		campaignId: '',
+		$route: { query: {} },
+		...state,
+	}
+	ctx.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
 	for (const [name, def] of Object.entries(component.computed)) {
-		Object.defineProperty(ctx, name, { get: () => def.call(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: () => def.call(ctx),
+			configurable: true,
+		})
 	}
 	for (const [name, method] of Object.entries(component.methods)) {
 		ctx[name] = method.bind(ctx)
@@ -49,7 +69,10 @@ function report(state = {}) {
 
 describe('load', () => {
 	it('opens on the campaign the address names, else the first one, and reads its report', async () => {
-		api.fetchCampaigns.mockResolvedValue([{ id: 'c1', name: 'Spring' }, { id: 'c2', name: 'Autumn' }])
+		api.fetchCampaigns.mockResolvedValue([
+			{ id: 'c1', name: 'Spring' },
+			{ id: 'c2', name: 'Autumn' },
+		])
 		api.fetchCampaignReport.mockResolvedValue({ campaign: {} })
 
 		const named = report({ $route: { query: { campaign: 'c2' } } })
@@ -91,7 +114,9 @@ describe('load', () => {
 		expect(plain.error).toBe('Could not load the campaigns.')
 		expect(plain.campaigns).toEqual([])
 
-		api.fetchCampaigns.mockRejectedValueOnce({ response: { data: { error: 'Not allowed' } } })
+		api.fetchCampaigns.mockRejectedValueOnce({
+			response: { data: { error: 'Not allowed' } },
+		})
 		const refused = report()
 		await refused.load()
 		expect(refused.error).toBe('Not allowed')
@@ -100,7 +125,9 @@ describe('load', () => {
 
 describe('fetchReport', () => {
 	it('takes the attribution model the campaign stores', async () => {
-		api.fetchCampaignReport.mockResolvedValue({ campaign: { defaultModel: 'first' } })
+		api.fetchCampaignReport.mockResolvedValue({
+			campaign: { defaultModel: 'first' },
+		})
 		const ctx = report({ campaign: { id: 'c1' } })
 		ctx.model = ctx.modelOptions[1]
 
@@ -110,7 +137,9 @@ describe('fetchReport', () => {
 	})
 
 	it('keeps the model when the stored one is unknown, and does nothing without a campaign', async () => {
-		api.fetchCampaignReport.mockResolvedValue({ campaign: { defaultModel: 'mystery' } })
+		api.fetchCampaignReport.mockResolvedValue({
+			campaign: { defaultModel: 'mystery' },
+		})
 		const ctx = report({ campaign: { id: 'c1' } })
 		ctx.model = ctx.modelOptions[1]
 		await ctx.fetchReport()
@@ -128,7 +157,9 @@ describe('fetchReport', () => {
 		expect(ctx.report).toBeNull()
 		expect(ctx.error).toBe('Could not load the campaign report.')
 
-		api.fetchCampaignReport.mockRejectedValueOnce({ response: { data: { error: 'No such campaign' } } })
+		api.fetchCampaignReport.mockRejectedValueOnce({
+			response: { data: { error: 'No such campaign' } },
+		})
 		await ctx.fetchReport()
 		expect(ctx.error).toBe('No such campaign')
 		expect(ctx.loading).toBe(false)
@@ -151,14 +182,21 @@ describe('how figures are written', () => {
 	})
 
 	it('writes the period with the year once, or on both ends when it crosses a year', () => {
-		const within = report({ report: { window: { from: '2026-09-28', to: '2026-10-07' } } })
+		const within = report({
+			report: { window: { from: '2026-09-28', to: '2026-10-07' } },
+		})
 		expect(within.windowText).toMatch(/^28 \p{L}+ to 7 \p{L}+ 2026$/u)
 		expect(within.windowText.match(/2026/g)).toHaveLength(1)
 
-		const across = report({ report: { window: { from: '2025-12-20', to: '2026-01-05' } } })
+		const across = report({
+			report: { window: { from: '2025-12-20', to: '2026-01-05' } },
+		})
 		expect(across.windowText.match(/202\d/g)).toEqual(['2025', '2026'])
 
 		expect(report().windowText).toBe('')
-		expect(report({ report: { window: { from: 'nonsense', to: '2026-01-05' } } }).windowText).toBe('')
+		expect(
+			report({ report: { window: { from: 'nonsense', to: '2026-01-05' } } })
+				.windowText,
+		).toBe('')
 	})
 })

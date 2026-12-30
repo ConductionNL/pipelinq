@@ -22,7 +22,11 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDetailCard',
 		props: ['title'],
 		render() {
-			return h('section', { 'data-title': this.title }, this.$slots.default?.())
+			return h(
+				'section',
+				{ 'data-title': this.title },
+				this.$slots.default?.(),
+			)
 		},
 	}),
 }))
@@ -31,11 +35,13 @@ vi.mock('../../src/services/leadSignals.js', async (importOriginal) => ({
 	fetchSignalSources: sources.fetchSignalSources,
 }))
 
-globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
+globalThis.t = (app, text, vars = {}) =>
+	text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
 
 const translate = { mixins: [{ methods: { t: globalThis.t } }] }
 
-const { default: LeadSignalsSection } = await import('../../src/components/LeadSignalsSection.vue')
+const { default: LeadSignalsSection } =
+	await import('../../src/components/LeadSignalsSection.vue')
 
 beforeEach(() => {
 	sources.fetchSignalSources.mockReset()
@@ -62,15 +68,37 @@ describe('LeadSignalsSection', () => {
 		expect(wrapper.html()).not.toContain('Signals')
 	})
 
-	it('draws the lead\'s own lines, trimmed, with their tone, an unknown tone as info, blanks left out', async () => {
+	it("draws the lead's own lines, trimmed, with their tone, an unknown tone as info, blanks left out", async () => {
 		const wrapper = await card({
-			signals: ['  Call back soon ', { text: 'Contract ends', tone: 'warning' }, { text: 'Paid', tone: 'success' }, { text: 'Odd', tone: 'shiny' }, '   ', { text: '' }],
+			signals: [
+				'  Call back soon ',
+				{ text: 'Contract ends', tone: 'warning' },
+				{ text: 'Paid', tone: 'success' },
+				{ text: 'Odd', tone: 'shiny' },
+				'   ',
+				{ text: '' },
+			],
 		})
 
 		expect(wrapper.find('section').attributes('data-title')).toBe('Signals')
-		expect(lines(wrapper).map((line) => line.text())).toEqual(['Call back soon', 'Contract ends', 'Paid', 'Odd'])
-		const tones = lines(wrapper).map((line) => line.find('.lead-signals__dot').classes().find((c) => c.startsWith('lead-signals__dot--')))
-		expect(tones).toEqual(['lead-signals__dot--info', 'lead-signals__dot--warning', 'lead-signals__dot--success', 'lead-signals__dot--info'])
+		expect(lines(wrapper).map((line) => line.text())).toEqual([
+			'Call back soon',
+			'Contract ends',
+			'Paid',
+			'Odd',
+		])
+		const tones = lines(wrapper).map((line) =>
+			line
+				.find('.lead-signals__dot')
+				.classes()
+				.find((c) => c.startsWith('lead-signals__dot--')),
+		)
+		expect(tones).toEqual([
+			'lead-signals__dot--info',
+			'lead-signals__dot--warning',
+			'lead-signals__dot--success',
+			'lead-signals__dot--info',
+		])
 	})
 
 	it('reads the quote and the question of the lead and puts their lines before its own', async () => {
@@ -89,10 +117,15 @@ describe('LeadSignalsSection', () => {
 	})
 
 	it('names the customer portal in the quote line when it has a name', async () => {
-		sources.fetchSignalSources.mockResolvedValue({ quote: { openedAt: '2026-11-27T10:00:00' }, question: null })
+		sources.fetchSignalSources.mockResolvedValue({
+			quote: { openedAt: '2026-11-27T10:00:00' },
+			question: null,
+		})
 		const wrapper = await card({ leadId: 'l-1', portalName: 'Mijn Zuidwaard' })
 
-		expect(lines(wrapper)[0].text()).toBe('Quote opened in Mijn Zuidwaard on November 27, not accepted yet')
+		expect(lines(wrapper)[0].text()).toBe(
+			'Quote opened in Mijn Zuidwaard on November 27, not accepted yet',
+		)
 	})
 
 	it('reads nothing without a lead id', async () => {
@@ -102,7 +135,10 @@ describe('LeadSignalsSection', () => {
 	})
 
 	it('keeps its own lines and drops the derived ones when the read fails', async () => {
-		sources.fetchSignalSources.mockResolvedValueOnce({ quote: { openedAt: '2026-11-27T10:00:00' }, question: null })
+		sources.fetchSignalSources.mockResolvedValueOnce({
+			quote: { openedAt: '2026-11-27T10:00:00' },
+			question: null,
+		})
 		const wrapper = await card({ leadId: 'l-1', signals: ['Own line'] })
 		expect(lines(wrapper)).toHaveLength(2)
 
