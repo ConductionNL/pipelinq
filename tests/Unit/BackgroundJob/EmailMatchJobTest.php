@@ -116,6 +116,8 @@ class EmailMatchJobTest extends TestCase {
 	/**
 	 * Per-user failures do not stop the loop and trigger a status write.
 	 *
+	 * @spec openspec/specs/email-calendar-sync/spec.md
+	 *
 	 * @return void
 	 */
 	public function testContinuesOnPerUserFailure(): void {

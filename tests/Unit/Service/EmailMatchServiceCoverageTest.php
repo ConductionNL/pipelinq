@@ -475,6 +475,8 @@ class EmailMatchServiceCoverageTest extends TestCase {
 	/**
 	 * The status reads back as the defaults when absent or not an object, else with its values.
 	 *
+	 * @spec openspec/specs/email-calendar-sync/spec.md
+	 *
 	 * @return void
 	 */
 	public function testStatusReadBack(): void {

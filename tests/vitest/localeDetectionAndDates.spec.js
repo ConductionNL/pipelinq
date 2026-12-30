@@ -16,9 +16,8 @@ vi.mock('@nextcloud/initial-state', () => ({
 	loadState: () => ({ currency: 'eur' }),
 }))
 
-const { getUserLocale, formatDate } = await import(
-	'../../src/services/localeUtils.js'
-)
+const { getUserLocale, formatDate } =
+	await import('../../src/services/localeUtils.js')
 
 afterEach(() => {
 	vi.unstubAllGlobals()
