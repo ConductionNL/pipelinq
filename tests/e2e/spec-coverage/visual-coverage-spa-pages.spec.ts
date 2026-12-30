@@ -111,8 +111,8 @@ test('MyWork: /my-work renders the grouped lists', async ({ page }) => {
 	).toBeVisible()
 })
 
-// ── src/views/leads/LeadList.vue — manifest page `Leads`, route `/leads` ─────
-test('LeadList: /leads mounts src/views/leads/LeadList.vue', async ({ page }) => {
+// manifest page `Leads` (declared index page), route `/leads`
+test('Leads: /leads mounts the declared index page', async ({ page }) => {
 	await openSpaRoute(page, '/leads')
 
 	const index = content(page).locator('[data-testid="cn-index-page"]').first()
