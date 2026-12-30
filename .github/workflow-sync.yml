@@ -369,6 +369,5 @@ keep:
 - backport.yml
 - container-image.yml
 - documentation.yml
-- issue-triage.yml
 - openspec-sync.yml
 - scorecard.yml

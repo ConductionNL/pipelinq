@@ -5,3 +5,6 @@
 - [x] 1.3 Receivers `POST /api/portal/contracts/sign` and `/refuse` with the owner checked again, unit tests for every refusal.
 - [x] 1.4 The client's contract projection carries the signature fields; golden and provider tests updated.
 - [ ] 2.1 An employee can set a contract to awaiting signature from the contract detail page.
+- [x] 1.5 The receivers read the `clientRole` claim of portaliq's assertion and answer 403 unless it is `administrator` (portaliq#5769).
+- [x] 1.6 salesContract 1.12.0: a signer item declares an optional `subjectRef` (pipelinq#6388), with a test on the merged register.
+- [ ] 2.2 The step that makes a contract ready for signing fills each signer's `subjectRef` from the portal account of that name (after 2.1; pipelinq#6388).
