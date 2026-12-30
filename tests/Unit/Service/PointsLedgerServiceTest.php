@@ -94,7 +94,11 @@ class PointsLedgerServiceTest extends TestCase {
 
 		$accounts = $this->createMock(LoyaltyAccountService::class);
 		$accounts->method('getAccount')->willReturnCallback(
-			fn (string $accountId): ?array => ($this->balance === null ? null : ['customerId' => 'klant-1', 'programmeId' => 'prog-1', 'currentBalance' => $this->balance])
+			fn (string $accountId): ?array => ($this->balance === null ? null : [
+				'customerId' => 'klant-1',
+				'programmeId' => 'prog-1',
+				'currentBalance' => $this->balance,
+			])
 		);
 		$accounts->method('updateBalances')->willReturnCallback(
 			function (string $accountId, int $newCurrentBalance, int $lifetimeDelta, string $lastActivityDate): ?array {
