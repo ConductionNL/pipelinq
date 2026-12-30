@@ -6,16 +6,4 @@
       <code><![CDATA[$value + 0]]></code>
     </InvalidOperand>
   </file>
-  <file src="lib/Service/ReportingService.php">
-    <InvalidOperand>
-      <code><![CDATA[($resolved / $total) * 100]]></code>
-      <code><![CDATA[($totalWithin / $total) * 100]]></code>
-      <code><![CDATA[($within / $total) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SurveyResponseService.php">
-    <InvalidOperand>
-      <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
-    </InvalidOperand>
-  </file>
 </files>
