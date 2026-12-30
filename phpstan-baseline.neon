@@ -55,11 +55,6 @@ parameters:
 			count: 3
 			path: lib/Controller/RequestChannelController.php
 
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 8
-			path: lib/Controller/SettingsController.php
-
 		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
 		# (same documented stub mistype as the other settings controllers above).
 
