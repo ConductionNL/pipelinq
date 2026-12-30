@@ -441,6 +441,39 @@ class AnalyticsControllerTest extends TestCase {
 	}//end testCommercialPassesTheListFilter()
 
 	/**
+	 * The realised commercial figures come from the engine and replace the old ones, the outlook stays.
+	 *
+	 * @return void
+	 */
+	public function testCommercialTakesTheRealisedFiguresFromTheEngine(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('test-user');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->request->method('getParam')->willReturn('month');
+
+		$this->service->method('getCommercialOverview')->willReturn([
+			'revenue' => 1.0,
+			'wonValue' => 1.0,
+			'weightedForecast' => 4500.0,
+			'period' => 'month',
+			'previousPeriod' => ['revenue' => 2.0, 'wonValue' => 2.0],
+		]);
+		$this->customer360->expects($this->once())->method('realisedCommercial')->with('month')->willReturn([
+			'revenue' => 12000.0,
+			'wonValue' => 9000.0,
+			'previousPeriod' => ['revenue' => 8000.0],
+		]);
+
+		$data = $this->buildController()->commercial()->getData();
+
+		$this->assertSame(12000.0, $data['revenue']);
+		$this->assertSame(9000.0, $data['wonValue']);
+		$this->assertSame(4500.0, $data['weightedForecast']);
+		$this->assertSame('month', $data['period']);
+		$this->assertSame(['revenue' => 8000.0, 'wonValue' => 2.0], $data['previousPeriod']);
+	}//end testCommercialTakesTheRealisedFiguresFromTheEngine()
+
+	/**
 	 * GET /api/analytics/commercial returns 200 with every documented KPI key.
 	 *
 	 * @return void

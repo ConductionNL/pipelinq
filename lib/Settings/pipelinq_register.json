@@ -4261,6 +4261,62 @@
             "filters": {
               "status": "won"
             }
+          },
+          {
+            "key": "closedLeadsByStatus",
+            "title": "Won and lost leads",
+            "type": "grouped",
+            "groupBy": "status",
+            "metric": "count",
+            "register": "pipelinq",
+            "schema": "lead",
+            "dateField": "stageEnteredAt",
+            "rows": [
+              "won",
+              "lost"
+            ]
+          },
+          {
+            "key": "closedLeadValueByStatus",
+            "title": "Value of won leads",
+            "type": "grouped",
+            "groupBy": "status",
+            "metric": "sum",
+            "field": "value",
+            "register": "pipelinq",
+            "schema": "lead",
+            "dateField": "stageEnteredAt",
+            "rows": [
+              "won"
+            ]
+          },
+          {
+            "key": "settledSalesTotal",
+            "title": "Settled POS sales",
+            "type": "grouped",
+            "groupBy": "status",
+            "metric": "sum",
+            "field": "total",
+            "register": "pipelinq",
+            "schema": "posTransaction",
+            "dateField": "settledAt",
+            "filters": {
+              "status": "settled"
+            }
+          },
+          {
+            "key": "confirmedSalesTotal",
+            "title": "Confirmed POS sales",
+            "type": "grouped",
+            "groupBy": "status",
+            "metric": "sum",
+            "field": "total",
+            "register": "pipelinq",
+            "schema": "posTransaction",
+            "dateField": "confirmedAt",
+            "filters": {
+              "status": "confirmed"
+            }
           }
         ],
         "formats": [

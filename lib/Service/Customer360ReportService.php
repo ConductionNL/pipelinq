@@ -443,6 +443,98 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	}//end categorySeries()
 
 	/**
+	 * The realised commercial figures for a period and the period before it.
+	 *
+	 * Revenue adds the settled and confirmed POS sales to the won lead value as it is
+	 * shown (rounded to cents), as the old overview did.
+	 *
+	 * @param string $period week, month, quarter or year.
+	 *
+	 * @return array<string, mixed> The six figures and previousPeriod with the same six.
+	 *
+	 * @throws InvalidArgumentException When the period is not recognised.
+	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function realisedCommercial(string $period): array {
+		$days = self::PERIOD_DAYS[$period] ?? throw new InvalidArgumentException('Invalid period');
+		$template = $this->template();
+
+		$today = new DateTimeImmutable($this->clock->getDateTime('today')->format('Y-m-d'));
+		$from = $today->modify(sprintf('-%d days', ($days - 1)));
+		$previousTo = $from->modify('-1 day');
+		$previousFrom = $previousTo->modify(sprintf('-%d days', ($days - 1)));
+
+		$current = $this->realised(template: $template, period: new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d')));
+		$previous = $this->realised(template: $template, period: new ReportPeriod(from: $previousFrom->format('Y-m-d'), to: $previousTo->format('Y-m-d')));
+
+		return $current + ['previousPeriod' => $previous];
+	}//end realisedCommercial()
+
+	/**
+	 * The six realised figures of one window, from the engine's json render.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The window.
+	 *
+	 * @return array{revenue: float, wonValue: float, winRate: float|null, avgDealSize: float|null, wonCount: int, lostCount: int}
+	 *
+	 * @throws RuntimeException When the template lacks a section.
+	 */
+	private function realised(array $template, ReportPeriod $period): array {
+		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
+		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		$counts = self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'closedLeadsByStatus'));
+		$values = self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'closedLeadValueByStatus'));
+		$sales = 0.0;
+		foreach (['settledSalesTotal', 'confirmedSalesTotal'] as $key) {
+			$sales += array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: $key)));
+		}
+
+		$wonCount = (int)($counts['won'] ?? 0);
+		$lostCount = (int)($counts['lost'] ?? 0);
+		$wonValue = round((float)($values['won'] ?? 0), 2);
+
+		$winRate = null;
+		if (($wonCount + $lostCount) > 0) {
+			$winRate = round(((float)$wonCount * 100.0) / (float)($wonCount + $lostCount), 1);
+		}
+
+		$avgDealSize = null;
+		if ($wonCount > 0) {
+			$avgDealSize = round($wonValue / (float)$wonCount, 2);
+		}
+
+		return [
+			'revenue' => round(($sales + $wonValue), 2),
+			'wonValue' => $wonValue,
+			'winRate' => $winRate,
+			'avgDealSize' => $avgDealSize,
+			'wonCount' => $wonCount,
+			'lostCount' => $lostCount,
+		];
+	}//end realised()
+
+	/**
+	 * A section's groups as key => value.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The rendered groups.
+	 *
+	 * @return array<string, float>
+	 */
+	private static function groupValues(array $groups): array {
+		$values = [];
+		foreach ($groups as $group) {
+			$values[(string)($group['key'] ?? '')] = (float)($group['value'] ?? 0);
+		}
+
+		return $values;
+	}//end groupValues()
+
+	/**
 	 * The groups of one rendered section, found by its key in the template.
 	 *
 	 * @param array<string, mixed> $template The template.

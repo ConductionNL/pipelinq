@@ -81,4 +81,18 @@ interface Customer360ReportServiceInterface {
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function funnels(): array;
+	/**
+	 * The realised commercial figures for a period and the period before it, read from the engine:
+	 * revenue, wonValue, winRate, avgDealSize, wonCount and lostCount.
+	 *
+	 * @param string $period week, month, quarter or year.
+	 *
+	 * @return array<string, mixed> The six figures and previousPeriod with the same six.
+	 *
+	 * @throws \InvalidArgumentException When the period is not recognised.
+	 * @throws \RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	public function realisedCommercial(string $period): array;
 }//end interface

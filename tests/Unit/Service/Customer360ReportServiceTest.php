@@ -248,6 +248,69 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testRevenueAddsTheThreeWeeklySeries()
 
 	/**
+	 * The realised commercial figures add POS sales to the won value, derive the win rate and deal size, for both windows.
+	 *
+	 * @return void
+	 */
+	public function testRealisedCommercialFiguresForBothWindows(): void {
+		$template = self::template();
+		$current = self::document(conversion: null, hours: null, contactMoments: 0);
+		$previous = self::document(conversion: null, hours: null, contactMoments: 0);
+		$parts = [
+			'closedLeadsByStatus' => [[['key' => 'won', 'value' => 3], ['key' => 'lost', 'value' => 1]], [['key' => 'won', 'value' => 0], ['key' => 'lost', 'value' => 0]]],
+			'closedLeadValueByStatus' => [[['key' => 'won', 'value' => 1000.005]], []],
+			'settledSalesTotal' => [[['key' => 'settled', 'value' => 200.5]], []],
+			'confirmedSalesTotal' => [[['key' => 'confirmed', 'value' => 49.5]], [['key' => 'confirmed', 'value' => 10]]],
+		];
+		foreach ($parts as $key => [$now, $before]) {
+			$template['sections'][] = ['key' => $key, 'type' => 'grouped'];
+			$current['sections'][] = ['key' => $key, 'groups' => $now];
+			$previous['sections'][] = ['key' => $key, 'groups' => $before];
+		}
+
+		$figures = $this->service(template: $template, documents: [$current, $previous])->realisedCommercial(period: 'month');
+
+		$this->assertSame([['2026-12-01', '2026-12-30'], ['2026-11-01', '2026-11-30']], $this->periods);
+		$this->assertSame(
+			[
+				'revenue' => 1250.01,
+				'wonValue' => 1000.01,
+				'winRate' => 75.0,
+				'avgDealSize' => 333.34,
+				'wonCount' => 3,
+				'lostCount' => 1,
+				'previousPeriod' => [
+					'revenue' => 10.0,
+					'wonValue' => 0.0,
+					'winRate' => null,
+					'avgDealSize' => null,
+					'wonCount' => 0,
+					'lostCount' => 0,
+				],
+			],
+			$figures
+		);
+	}//end testRealisedCommercialFiguresForBothWindows()
+
+	/**
+	 * The realised figures refuse an unknown period and a template without their sections.
+	 *
+	 * @return void
+	 */
+	public function testRealisedCommercialRefusesAnUnknownPeriodAndMissingSections(): void {
+		try {
+			$this->service(template: self::template(), documents: [])->realisedCommercial(period: 'decade');
+			$this->fail('An unknown period is refused');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame('Invalid period', $e->getMessage());
+		}
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('closedLeadsByStatus');
+		$this->service(template: self::template(), documents: [self::document(conversion: null, hours: null, contactMoments: 0)])->realisedCommercial(period: 'week');
+	}//end testRealisedCommercialRefusesAnUnknownPeriodAndMissingSections()
+
+	/**
 	 * The top customers add the three client series, drop rows without a client and come largest first, named.
 	 *
 	 * @return void

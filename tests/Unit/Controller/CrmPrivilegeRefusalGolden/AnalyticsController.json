@@ -63,7 +63,9 @@
     "commercial privileged": {
         "class": "OCP\\AppFramework\\Http\\JSONResponse",
         "status": 200,
-        "data": [],
+        "data": {
+            "previousPeriod": []
+        },
         "trace": [
             {
                 "ObjectOwnerAccessPolicy::isPrivileged": [
@@ -72,6 +74,11 @@
             },
             {
                 "AnalyticsServiceInterface::getCommercialOverview": []
+            },
+            {
+                "Customer360ReportServiceInterface::realisedCommercial": [
+                    "month"
+                ]
             }
         ]
     },

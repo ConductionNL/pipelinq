@@ -285,6 +285,123 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end testRevenuePartsReadTheirOwnDates()
 
 	/**
+	 * The realised commercial sections give the old won and lost counts, won value and POS revenue,
+	 * each part dated by its own field.
+	 *
+	 * @return void
+	 */
+	public function testRealisedCommercialSectionsEqualTheOldFigures(): void {
+		$leads = [
+			['status' => 'won', 'value' => 1000, 'stageEnteredAt' => '2026-12-03T10:00:00+00:00'],
+			['status' => 'won', 'value' => 500.25, 'stageEnteredAt' => '2026-12-10T10:00:00+00:00'],
+			['status' => 'lost', 'value' => 700, 'stageEnteredAt' => '2026-12-11T10:00:00+00:00'],
+			['status' => 'won', 'value' => 900, 'stageEnteredAt' => '2026-11-11T10:00:00+00:00'],
+			['status' => 'open', 'value' => 300, 'stageEnteredAt' => '2026-12-12T10:00:00+00:00'],
+		];
+		$pos = [
+			['status' => 'settled', 'total' => 250.5, 'settledAt' => '2026-12-04T10:00:00+00:00'],
+			['status' => 'confirmed', 'total' => 49.5, 'confirmedAt' => '2026-12-05T10:00:00+00:00'],
+			['status' => 'voided', 'total' => 9999, 'settledAt' => '2026-12-05T10:00:00+00:00'],
+			['status' => 'settled', 'total' => 80, 'settledAt' => '2026-11-04T10:00:00+00:00'],
+		];
+
+		$expected = ['closedLeadsByStatus' => ['lead', 'count', null, ['won', 'lost']], 'closedLeadValueByStatus' => ['lead', 'sum', 'value', ['won']]];
+		foreach ($expected as $key => [$schema, $metric, $field, $rows]) {
+			$section = self::section(key: $key);
+			$this->assertSame(['grouped', 'status', $metric, $field, $schema, 'stageEnteredAt', $rows], [$section['type'], $section['groupBy'], $section['metric'], ($section['field'] ?? null), $section['schema'], $section['dateField'], $section['rows']]);
+		}
+
+		foreach (['settledSalesTotal' => ['settled', 'settledAt'], 'confirmedSalesTotal' => ['confirmed', 'confirmedAt']] as $key => [$status, $dateField]) {
+			$section = self::section(key: $key);
+			$this->assertSame(['grouped', 'status', 'sum', 'total', 'posTransaction', $dateField, ['status' => $status]], [$section['type'], $section['groupBy'], $section['metric'], $section['field'], $section['schema'], $section['dateField'], $section['filters']]);
+		}
+
+		$counts = self::sumGrouped(section: self::section(key: 'closedLeadsByStatus'), rows: $leads);
+		$wonValue = self::sumGrouped(section: self::section(key: 'closedLeadValueByStatus'), rows: $leads);
+		$sales = array_sum(self::sumGrouped(section: self::section(key: 'settledSalesTotal'), rows: $pos))
+			+ array_sum(self::sumGrouped(section: self::section(key: 'confirmedSalesTotal'), rows: $pos));
+
+		$old = self::oldRealised(leads: $leads, pos: $pos);
+		$this->assertSame($old['wonCount'], (int)$counts['won']);
+		$this->assertSame($old['lostCount'], (int)$counts['lost']);
+		$this->assertSame($old['wonValue'], round($wonValue['won'], 2));
+		$this->assertSame($old['revenue'], round($sales + round($wonValue['won'], 2), 2));
+		$this->assertSame(['wonCount' => 2, 'lostCount' => 1, 'wonValue' => 1500.25, 'revenue' => 1800.25], $old);
+	}//end testRealisedCommercialSectionsEqualTheOldFigures()
+
+	/**
+	 * A grouped section over rows in the window: count, or sum of its field, per value of groupBy, limited to its filters and rows.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<int, array<string, mixed>> $rows    The objects.
+	 *
+	 * @return array<string, float>
+	 */
+	private static function sumGrouped(array $section, array $rows): array {
+		$filters = (array)($section['filters'] ?? []);
+		$values = [];
+		foreach ($rows as $row) {
+			$time = strtotime((string)($row[$section['dateField']] ?? ''));
+			if ($time === false || $time < self::WINDOW['from'] || $time >= self::WINDOW['to'] || array_intersect_assoc($filters, $row) !== $filters) {
+				continue;
+			}
+
+			$key = (string)($row[$section['groupBy']] ?? '');
+			if (isset($section['rows']) === true && in_array($key, $section['rows'], true) === false) {
+				continue;
+			}
+
+			$add = 1.0;
+			if ($section['metric'] === 'sum') {
+				$add = (float)($row[$section['field']] ?? 0);
+			}
+
+			$values[$key] = (($values[$key] ?? 0.0) + $add);
+		}
+
+		return $values;
+	}//end sumGrouped()
+
+	/**
+	 * The realised figures the old AnalyticsService gives for the same objects and window.
+	 *
+	 * @param array<int, array<string, mixed>> $leads The leads.
+	 * @param array<int, array<string, mixed>> $pos   The POS transactions.
+	 *
+	 * @return array{wonCount: int, lostCount: int, wonValue: float, revenue: float}
+	 */
+	private static function oldRealised(array $leads, array $pos): array {
+		$won = 0;
+		$lost = 0;
+		$wonValue = 0.0;
+		foreach ($leads as $lead) {
+			$time = strtotime((string)($lead['stageEnteredAt'] ?? ''));
+			if (in_array($lead['status'], ['won', 'lost'], true) === false || $time < self::WINDOW['from'] || $time >= self::WINDOW['to']) {
+				continue;
+			}
+
+			if ($lead['status'] === 'won') {
+				$won++;
+				$wonValue += (float)$lead['value'];
+				continue;
+			}
+
+			$lost++;
+		}
+
+		$sales = 0.0;
+		foreach ($pos as $txn) {
+			$time = strtotime((string)($txn['settledAt'] ?? $txn['confirmedAt'] ?? ''));
+			if (in_array($txn['status'], ['settled', 'confirmed'], true) === true && $time >= self::WINDOW['from'] && $time < self::WINDOW['to']) {
+				$sales += (float)$txn['total'];
+			}
+		}
+
+		$wonValue = round($wonValue, 2);
+		return ['wonCount' => $won, 'lostCount' => $lost, 'wonValue' => $wonValue, 'revenue' => round(($sales + $wonValue), 2)];
+	}//end oldRealised()
+
+	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
 	 *
 	 * @return void
