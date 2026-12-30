@@ -105,6 +105,7 @@ A Blast SHALL name either a Segment or a mailing list as its audience, and SHALL
 - **WHEN** the Blast is sent
 - **THEN** two BlastDeliveries SHALL be queued, one per confirmed subscriber
 - **AND** each delivery SHALL carry the address stored on the subscription
+- @e2e exclude covered by BlastServiceCoverageTest::testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber (phpunit): a sent blast on a list with two confirmed subscribers saves two blastDelivery rows, each with its subscriber's address
 
 #### Scenario: A blast with no audience is refused
 
