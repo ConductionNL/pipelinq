@@ -43,6 +43,8 @@ use Throwable;
  * the message and adds it to the provider's budget.
  *
  * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It joins the webhook, the message store, the cost capture and the budget, each through one type.
  */
 class DeliveryCostRecorder {
 	use PayloadToArray;
@@ -84,62 +86,58 @@ class DeliveryCostRecorder {
 	/**
 	 * Record the cost a delivery webhook reports, if the body is a delivery event.
 	 *
-	 * @param string $rawBody    The webhook body (JSON or form-encoded).
-	 * @param string $providerId channelProvider UUID the webhook arrived on.
-	 * @param string $vendor     Vendor key of the provider (twilio, meta, ...).
-	 * @param string $channel    `whatsapp` or `sms`.
+	 * @param DeliveryWebhook $webhook The verified webhook.
 	 *
 	 * @return array{costRecorded: bool}|null Null when the body is not a delivery event.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
-	public function recordFromWebhook(string $rawBody, string $providerId, string $vendor, string $channel): array|null {
-		$event = $this->deliveryEvent(rawBody: $rawBody);
+	public function recordFromWebhook(DeliveryWebhook $webhook): array|null {
+		$event = $this->deliveryEvent(rawBody: $webhook->rawBody);
 		if ($event === null) {
 			return null;
 		}
 
-		return ['costRecorded' => $this->recordEvent(event: $event, providerId: $providerId, route: new MessageRoute(vendor: $vendor, channel: $channel))];
+		return ['costRecorded' => $this->recordEvent(event: $event, webhook: $webhook)];
 	}//end recordFromWebhook()
 
 	/**
 	 * Capture, save and budget the cost of one delivery event.
 	 *
-	 * @param array{id: string, payload: array<string, mixed>} $event      The delivery event.
-	 * @param string                                           $providerId Provider UUID.
-	 * @param MessageRoute                                     $route      The vendor and channel.
+	 * @param array{id: string, payload: array<string, mixed>} $event   The delivery event.
+	 * @param DeliveryWebhook                                  $webhook The webhook it came in.
 	 *
 	 * @return bool True when a cost was recorded now.
 	 */
-	private function recordEvent(array $event, string $providerId, MessageRoute $route): bool {
-		$objectService = $this->getObjectService();
-		if ($objectService === null) {
+	private function recordEvent(array $event, DeliveryWebhook $webhook): bool {
+		$message = $this->uncostedMessage(externalMessageId: $event['id']);
+		if ($message === null) {
 			return false;
 		}
 
-		$message = $this->findMessage(objectService: $objectService, externalMessageId: $event['id']);
-		if ($message === null || $this->hasCost(message: $message) === true) {
+		$delivered = $this->deliveredMessage(event: $event, webhook: $webhook);
+		$captured = $this->costCapture->capture(payload: $event['payload'], message: $delivered);
+		if ($this->saveCost(message: $message, captured: $captured) === false) {
 			return false;
 		}
 
-		$captured = $this->costCapture->capture(
-			payload: $event['payload'],
-			message: new DeliveredMessage(route: $route, tariff: new MessageTariff(category: $this->category(payload: $event['payload']))),
-		);
-		$message['costEur'] = $captured['costEur'];
-		$message['metadata'] = array_merge((array)($message['metadata'] ?? []), $captured['metadata']);
-		if ($this->saveMessage(objectService: $objectService, message: $message) === false) {
-			return false;
-		}
-
-		$this->budgetService->recordCost(
-			tenantId: $this->getTenantId(),
-			providerId: $providerId,
-			costEur: $captured['costEur'],
-		);
-
+		$charge = new ProviderCost(tenantId: $this->getTenantId(), providerId: $webhook->providerId, costEur: $captured['costEur']);
+		$this->budgetService->recordCost(charge: $charge);
 		return true;
 	}//end recordEvent()
+
+	/**
+	 * The message as the cost capture prices it.
+	 *
+	 * @param array{id: string, payload: array<string, mixed>} $event   The delivery event.
+	 * @param DeliveryWebhook                                  $webhook The webhook it came in.
+	 *
+	 * @return DeliveredMessage The route and tariff.
+	 */
+	private function deliveredMessage(array $event, DeliveryWebhook $webhook): DeliveredMessage {
+		$category = (string)($event['payload']['pricing']['category'] ?? (new MessageTariff())->category);
+		return new DeliveredMessage(route: $webhook->route, tariff: new MessageTariff(category: $category));
+	}//end deliveredMessage()
 
 	/**
 	 * The message id and cost fields of a delivery event, or null for any other body.
@@ -152,125 +150,147 @@ class DeliveryCostRecorder {
 		$decoded = $this->decodeBody(rawBody: $rawBody);
 		$status = ($decoded['entry'][0]['changes'][0]['value']['statuses'][0] ?? null);
 		if (is_array($status) === true) {
-			return $this->event(id: (string)($status['id'] ?? ''), state: (string)($status['status'] ?? ''), payload: $status);
+			return $this->deliveredEvent(id: (string)($status['id'] ?? ''), payload: $status);
 		}
 
-		$id = (string)($decoded['MessageSid'] ?? ($decoded['SmsSid'] ?? ($decoded['externalMessageId'] ?? '')));
-		$state = (string)($decoded['MessageStatus'] ?? ($decoded['SmsStatus'] ?? ($decoded['status'] ?? '')));
 		if (isset($decoded['Body']) === true || isset($decoded['body']) === true) {
 			return null;
 		}
 
-		return $this->event(id: $id, state: $state, payload: $decoded);
+		return $this->deliveredEvent(id: (string)($decoded['MessageSid'] ?? ($decoded['SmsSid'] ?? ($decoded['externalMessageId'] ?? ''))), payload: $decoded);
 	}//end deliveryEvent()
 
 	/**
 	 * A delivery event when the message is named and reported as delivered.
 	 *
 	 * @param string               $id      The provider's message id.
-	 * @param string               $state   The reported delivery state.
-	 * @param array<string, mixed> $payload The event payload to read the cost from.
+	 * @param array<string, mixed> $payload The event payload to read the state and cost from.
 	 *
 	 * @return array{id: string, payload: array<string, mixed>}|null The event.
 	 */
-	private function event(string $id, string $state, array $payload): array|null {
-		if ($id === '' || in_array(strtolower($state), self::DELIVERED_STATUSES, true) === false) {
+	private function deliveredEvent(string $id, array $payload): array|null {
+		$state = strtolower((string)($payload['status'] ?? ($payload['MessageStatus'] ?? ($payload['SmsStatus'] ?? ''))));
+		if ($id === '' || in_array($state, self::DELIVERED_STATUSES, true) === false) {
 			return null;
 		}
 
 		return ['id' => $id, 'payload' => $payload];
-	}//end event()
+	}//end deliveredEvent()
 
 	/**
-	 * The template category a Meta status reports, or the default.
+	 * The outbound message the provider id names, when no cost was captured for it yet.
 	 *
-	 * @param array<string, mixed> $payload The event payload.
-	 *
-	 * @return string The category.
-	 */
-	private function category(array $payload): string {
-		$category = (string)($payload['pricing']['category'] ?? '');
-		if ($category !== '') {
-			return $category;
-		}
-
-		return (new MessageTariff())->category;
-	}//end category()
-
-	/**
-	 * Whether the message already carries a captured cost.
-	 *
-	 * @param array<string, mixed> $message The message row.
-	 *
-	 * @return bool True when its cost was captured earlier.
-	 */
-	private function hasCost(array $message): bool {
-		$metadata = (array)($message['metadata'] ?? []);
-		return isset($metadata['costSource']) === true;
-	}//end hasCost()
-
-	/**
-	 * The outbound message the provider id names.
-	 *
-	 * @param object $objectService OpenRegister's ObjectService.
 	 * @param string $externalMessageId The provider's message id.
 	 *
-	 * @return array<string, mixed>|null The message row, or null when none matches.
+	 * @return array<string, mixed>|null The message row.
 	 */
-	private function findMessage(object $objectService, string $externalMessageId): array|null {
-		try {
-			$rows = $objectService->findAll(
-				config: ['filters' => [
-					'externalMessageId' => $externalMessageId,
-					'direction' => 'outbound',
-					'register' => $this->getRegisterSlug(),
-					'schema' => $this->messageSchema(),
-				]],
-				_rbac: false,
-				_multitenancy: false,
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('DeliveryCostRecorder.findMessage: findAll failed', ['exception' => $e->getMessage()]);
-			return null;
-		}
+	private function uncostedMessage(string $externalMessageId): array|null {
+		foreach ($this->messageRows(externalMessageId: $externalMessageId) as $row) {
+			$message = $this->toArray(value: $row);
+			if (isset($message['metadata']['costSource']) === true) {
+				return null;
+			}
 
-		foreach ($rows as $row) {
-			return $this->toArray(value: $row);
+			return $message;
 		}
 
 		return null;
-	}//end findMessage()
+	}//end uncostedMessage()
+
+	/**
+	 * The outbound messages carrying the provider's message id.
+	 *
+	 * @param string $externalMessageId The provider's message id.
+	 *
+	 * @return iterable<mixed> The rows, none when OpenRegister is unavailable or the lookup fails.
+	 */
+	private function messageRows(string $externalMessageId): iterable {
+		$objectService = $this->getObjectService();
+		if ($objectService === null) {
+			return [];
+		}
+
+		try {
+			return $objectService->findAll(config: $this->messageFilter(externalMessageId: $externalMessageId), _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->warning('DeliveryCostRecorder.messageRows: findAll failed', ['exception' => $e->getMessage()]);
+			return [];
+		}
+	}//end messageRows()
+
+	/**
+	 * The lookup config for an outbound message.
+	 *
+	 * @param string $externalMessageId The provider's message id.
+	 *
+	 * @return array{filters: array<string, string>} The config.
+	 */
+	private function messageFilter(string $externalMessageId): array {
+		return [
+			'filters' => [
+				'externalMessageId' => $externalMessageId,
+				'direction' => 'outbound',
+				'register' => $this->getRegisterSlug(),
+				'schema' => $this->messageSchema(),
+			],
+		];
+	}//end messageFilter()
 
 	/**
 	 * Save the message with its captured cost.
+	 *
+	 * @param array<string, mixed> $message  The message row.
+	 * @param array<string, mixed> $captured The captured costEur and metadata.
+	 *
+	 * @return bool True when the save succeeded.
+	 */
+	private function saveCost(array $message, array $captured): bool {
+		$message['costEur'] = $captured['costEur'];
+		$message['metadata'] = array_merge((array)($message['metadata'] ?? []), $captured['metadata']);
+		$objectService = $this->getObjectService();
+		if ($objectService === null) {
+			return false;
+		}
+
+		return $this->saveRow(objectService: $objectService, message: $message);
+	}//end saveCost()
+
+	/**
+	 * Save a message row; a failed save is logged.
 	 *
 	 * @param object               $objectService OpenRegister's ObjectService.
 	 * @param array<string, mixed> $message       The message row.
 	 *
 	 * @return bool True when the save succeeded.
 	 */
-	private function saveMessage(object $objectService, array $message): bool {
+	private function saveRow(object $objectService, array $message): bool {
 		$id = $this->extractId(payload: $message);
+		try {
+			$objectService->saveObject(object: $message, options: $this->saveOptions(id: $id));
+		} catch (Throwable $e) {
+			$this->logger->warning('DeliveryCostRecorder.saveRow: save failed', ['id' => $id, 'exception' => $e->getMessage()]);
+			return false;
+		}
+
+		return true;
+	}//end saveRow()
+
+	/**
+	 * The save options that update the message with this id.
+	 *
+	 * @param string $id The message uuid, or an empty string.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(string $id): ObjectSaveOptions {
 		$uuid = null;
 		if ($id !== '') {
 			$uuid = $id;
 		}
 
-		try {
-			$objectService->saveObject(
-				object: $message,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->messageSchema()),
-					uuid: $uuid,
-				),
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('DeliveryCostRecorder.saveMessage: save failed', ['id' => $id, 'exception' => $e->getMessage()]);
-			return false;
-		}
-
-		return true;
-	}//end saveMessage()
+		$target = new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->messageSchema());
+		return new ObjectSaveOptions(target: $target, uuid: $uuid);
+	}//end saveOptions()
 
 	/**
 	 * The configured message schema slug.
@@ -290,21 +310,17 @@ class DeliveryCostRecorder {
 	 */
 	private function decodeBody(string $rawBody): array {
 		$trimmed = trim($rawBody);
-		if ($trimmed === '') {
-			return [];
-		}
-
-		if ($trimmed[0] === '{' || $trimmed[0] === '[') {
-			$decoded = json_decode($trimmed, true);
-			if (is_array($decoded) === true) {
-				return $decoded;
-			}
-
-			return [];
-		}
-
 		$parsed = [];
-		parse_str($trimmed, $parsed);
-		return $parsed;
+		if (str_starts_with($trimmed, '{') === false) {
+			parse_str($trimmed, $parsed);
+			return $parsed;
+		}
+
+		$decoded = json_decode($trimmed, true);
+		if (is_array($decoded) === true) {
+			return $decoded;
+		}
+
+		return [];
 	}//end decodeBody()
 }//end class

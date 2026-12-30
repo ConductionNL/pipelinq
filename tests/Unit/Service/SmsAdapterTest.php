@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
 use OCA\Pipelinq\Service\DeliveryCostRecorder;
+use OCA\Pipelinq\Service\DeliveryWebhook;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -1112,7 +1113,10 @@ class SmsAdapterTest extends TestCase {
 		$recorder = $this->createMock(DeliveryCostRecorder::class);
 		$body = 'MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD';
 		$recorder->expects($this->once())->method('recordFromWebhook')
-			->with($body, 'prov-1', 'twilio', 'sms')->willReturn(['costRecorded' => true]);
+			->with($this->callback(static fn (DeliveryWebhook $webhook): bool => $webhook->rawBody === $body
+				&& $webhook->providerId === 'prov-1'
+				&& $webhook->route->vendor === 'twilio'
+				&& $webhook->route->channel === 'sms'))->willReturn(['costRecorded' => true]);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($recorder) {

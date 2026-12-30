@@ -868,19 +868,29 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 			return ['status' => 'invalidSignature'];
 		}
 
+		return $this->costOrIngest(row: $row, delivery: $delivery);
+	}//end handleInboundWebhook()
+
+
+	/**
+	 * Answer a delivery webhook by recording its cost; any other body is ingested as an inbound message.
+	 *
+	 * @param array<string, mixed>   $row      The provider row.
+	 * @param InboundWebhookDelivery $delivery The verified delivery.
+	 *
+	 * @return array<string, mixed> Outcome envelope.
+	 */
+	private function costOrIngest(array $row, InboundWebhookDelivery $delivery): array {
+		$route = new MessageRoute(vendor: (string)($row['vendor'] ?? 'meta'), channel: 'whatsapp');
 		$cost = $this->costRecorder()?->recordFromWebhook(
-			rawBody: $rawBody,
-			providerId: $providerId,
-			vendor: (string)($row['vendor'] ?? 'meta'),
-			channel: 'whatsapp',
+			webhook: new DeliveryWebhook(rawBody: $delivery->rawBody, providerId: $delivery->providerId, route: $route)
 		);
 		if ($cost !== null) {
 			return ['status' => 'received'] + $cost;
 		}
 
 		return $this->ingestVerifiedDelivery(row: $row, delivery: $delivery);
-	}//end handleInboundWebhook()
-
+	}//end costOrIngest()
 
 	/**
 	 * The recorder of delivery-webhook costs, or null when the container has none.

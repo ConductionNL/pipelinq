@@ -26,6 +26,8 @@ use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\CostCaptureService;
 use OCA\Pipelinq\Service\CostEstimationService;
 use OCA\Pipelinq\Service\DeliveryCostRecorder;
+use OCA\Pipelinq\Service\DeliveryWebhook;
+use OCA\Pipelinq\Service\MessageRoute;
 use OCA\Pipelinq\Service\MessagingExchangeRateService;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -142,6 +144,19 @@ class DeliveryCostRecorderTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * A verified webhook on provider prov-1.
+	 *
+	 * @param string $body    The body.
+	 * @param string $vendor  Vendor key.
+	 * @param string $channel Channel.
+	 *
+	 * @return DeliveryWebhook The webhook.
+	 */
+	private function webhook(string $body, string $vendor, string $channel): DeliveryWebhook {
+		return new DeliveryWebhook($body, 'prov-1', new MessageRoute($vendor, $channel));
+	}//end webhook()
+
+	/**
 	 * A Twilio delivery with a price sets the converted cost on the message and adds it to the budget.
 	 *
 	 * @return void
@@ -149,7 +164,7 @@ class DeliveryCostRecorderTest extends TestCase {
 	public function testTwilioPriceIsConvertedSavedAndBudgeted(): void {
 		$this->exchangeRate->expects($this->once())->method('toEur')->with(0.5, 'USD')->willReturn(0.45);
 
-		$result = $this->recorder->recordFromWebhook('MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD', 'prov-1', 'twilio', 'sms');
+		$result = $this->recorder->recordFromWebhook($this->webhook('MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD', 'twilio', 'sms'));
 
 		$this->assertSame(['costRecorded' => true], $result);
 		$message = $this->objectService->store['msg-1'];
@@ -171,7 +186,7 @@ class DeliveryCostRecorderTest extends TestCase {
 		$this->estimator->expects($this->once())->method('estimate')->with('meta', 'whatsapp', 'marketing', 'NL')->willReturn(0.05);
 		$body = json_encode(['entry' => [['changes' => [['value' => ['statuses' => [['id' => 'wamid.9', 'status' => 'delivered', 'pricing' => ['category' => 'marketing']]]]]]]]]);
 
-		$result = $this->recorder->recordFromWebhook((string)$body, 'prov-1', 'meta', 'whatsapp');
+		$result = $this->recorder->recordFromWebhook($this->webhook((string)$body, 'meta', 'whatsapp'));
 
 		$this->assertSame(['costRecorded' => true], $result);
 		$message = $this->objectService->store['msg-2'];
@@ -188,7 +203,7 @@ class DeliveryCostRecorderTest extends TestCase {
 	public function testAMissingRateKeepsTheCostPendingAndTheBudgetUntouched(): void {
 		$this->exchangeRate->method('toEur')->willReturn(null);
 
-		$result = $this->recorder->recordFromWebhook('MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD', 'prov-1', 'twilio', 'sms');
+		$result = $this->recorder->recordFromWebhook($this->webhook('MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD', 'twilio', 'sms'));
 
 		$this->assertSame(['costRecorded' => true], $result);
 		$metadata = $this->objectService->store['msg-1']['metadata'];
@@ -207,8 +222,8 @@ class DeliveryCostRecorderTest extends TestCase {
 		$this->exchangeRate->method('toEur')->willReturn(0.45);
 		$body = 'MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD';
 
-		$this->recorder->recordFromWebhook($body, 'prov-1', 'twilio', 'sms');
-		$second = $this->recorder->recordFromWebhook($body, 'prov-1', 'twilio', 'sms');
+		$this->recorder->recordFromWebhook($this->webhook($body, 'twilio', 'sms'));
+		$second = $this->recorder->recordFromWebhook($this->webhook($body, 'twilio', 'sms'));
 
 		$this->assertSame(['costRecorded' => false], $second);
 		$this->assertEqualsWithDelta(1.45, $this->objectService->store['bud-1']['currentPeriodCostEur'], 0.000001);
@@ -223,7 +238,7 @@ class DeliveryCostRecorderTest extends TestCase {
 		$this->exchangeRate->method('toEur')->willReturn(4.5);
 		$this->notifications->expects($this->once())->method('sendNotification');
 
-		$this->recorder->recordFromWebhook('MessageSid=SM1&MessageStatus=delivered&Price=-5&PriceUnit=USD', 'prov-1', 'twilio', 'sms');
+		$this->recorder->recordFromWebhook($this->webhook('MessageSid=SM1&MessageStatus=delivered&Price=-5&PriceUnit=USD', 'twilio', 'sms'));
 	}//end testTheBudgetAlertFiresWhenTheCostCrossesTheThreshold()
 
 	/**
@@ -232,9 +247,9 @@ class DeliveryCostRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testABodyThatIsNotADeliveryIsNotRecorded(): void {
-		$this->assertNull($this->recorder->recordFromWebhook('From=%2B31612345678&Body=hello&MessageSid=SM2', 'prov-1', 'twilio', 'sms'));
-		$this->assertNull($this->recorder->recordFromWebhook('MessageSid=SM1&MessageStatus=sent', 'prov-1', 'twilio', 'sms'));
-		$this->assertNull($this->recorder->recordFromWebhook('', 'prov-1', 'twilio', 'sms'));
+		$this->assertNull($this->recorder->recordFromWebhook($this->webhook('From=%2B31612345678&Body=hello&MessageSid=SM2', 'twilio', 'sms')));
+		$this->assertNull($this->recorder->recordFromWebhook($this->webhook('MessageSid=SM1&MessageStatus=sent', 'twilio', 'sms')));
+		$this->assertNull($this->recorder->recordFromWebhook($this->webhook('', 'twilio', 'sms')));
 		$this->assertArrayNotHasKey('costEur', $this->objectService->store['msg-1']);
 	}//end testABodyThatIsNotADeliveryIsNotRecorded()
 
@@ -244,7 +259,7 @@ class DeliveryCostRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownMessageRecordsNothing(): void {
-		$result = $this->recorder->recordFromWebhook('MessageSid=SM404&MessageStatus=delivered&Price=-0.5&PriceUnit=USD', 'prov-1', 'twilio', 'sms');
+		$result = $this->recorder->recordFromWebhook($this->webhook('MessageSid=SM404&MessageStatus=delivered&Price=-0.5&PriceUnit=USD', 'twilio', 'sms'));
 
 		$this->assertSame(['costRecorded' => false], $result);
 		$this->assertSame(1.0, $this->objectService->store['bud-1']['currentPeriodCostEur']);

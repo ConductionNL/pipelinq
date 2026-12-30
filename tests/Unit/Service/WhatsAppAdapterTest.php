@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
 use OCA\Pipelinq\Service\DeliveryCostRecorder;
+use OCA\Pipelinq\Service\DeliveryWebhook;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -1377,7 +1378,10 @@ class WhatsAppAdapterTest extends TestCase {
 		$recorder = $this->createMock(DeliveryCostRecorder::class);
 		$body = (string)json_encode(['entry' => [['changes' => [['value' => ['statuses' => [['id' => 'wamid.9', 'status' => 'delivered']]]]]]]]);
 		$recorder->expects($this->once())->method('recordFromWebhook')
-			->with($body, 'prov-1', 'meta', 'whatsapp')->willReturn(['costRecorded' => true]);
+			->with($this->callback(static fn (DeliveryWebhook $webhook): bool => $webhook->rawBody === $body
+				&& $webhook->providerId === 'prov-1'
+				&& $webhook->route->vendor === 'meta'
+				&& $webhook->route->channel === 'whatsapp'))->willReturn(['costRecorded' => true]);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($recorder) {

@@ -411,19 +411,29 @@ class SmsAdapter implements SmsAdapterInterface {
 			return ['status' => 'invalidSignature'];
 		}
 
+		return $this->costOrIngest(delivery: $delivery, vendor: $client->getVendor());
+	}//end handleInboundWebhook()
+
+
+	/**
+	 * Answer a delivery webhook by recording its cost; any other body is ingested as an inbound message.
+	 *
+	 * @param InboundWebhookDelivery $delivery The verified delivery.
+	 * @param string                 $vendor   Vendor key of the provider.
+	 *
+	 * @return array<string, mixed> Outcome envelope.
+	 */
+	private function costOrIngest(InboundWebhookDelivery $delivery, string $vendor): array {
+		$route = new MessageRoute(vendor: $vendor, channel: 'sms');
 		$cost = $this->costRecorder()?->recordFromWebhook(
-			rawBody: $rawBody,
-			providerId: $providerId,
-			vendor: $client->getVendor(),
-			channel: 'sms',
+			webhook: new DeliveryWebhook(rawBody: $delivery->rawBody, providerId: $delivery->providerId, route: $route)
 		);
 		if ($cost !== null) {
 			return ['status' => 'received'] + $cost;
 		}
 
 		return $this->ingestVerifiedDelivery(delivery: $delivery);
-	}//end handleInboundWebhook()
-
+	}//end costOrIngest()
 
 	/**
 	 * The recorder of delivery-webhook costs, or null when the container has none.
