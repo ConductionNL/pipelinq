@@ -38,6 +38,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -97,7 +98,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
-	#[\Override]
+	#[Override]
 	public function lastDaysWindow(int $days): array {
 		$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 
@@ -117,7 +118,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
-	#[\Override]
+	#[Override]
 	public function kpisToCsv(array $kpis): string {
 		$rows = [];
 		foreach ($kpis as $metric => $value) {
@@ -139,7 +140,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
-	#[\Override]
+	#[Override]
 	public function tiersToCsv(array $tiers): string {
 		$rows = [];
 		foreach ($tiers as $tier) {
@@ -161,7 +162,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
 	 */
-	#[\Override]
+	#[Override]
 	public function export(string $programmeId, string $format, ?string $from = null, ?string $to = null): array {
 		return $this->kpiReader->export(programmeId: $programmeId, format: $format, from: $from, to: $to);
 	}//end export()
@@ -177,7 +178,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
 	 */
-	#[\Override]
+	#[Override]
 	public function getKpis(string $programmeId, ?string $from = null, ?string $to = null): array {
 		$figures = $this->kpiReader->figures(programmeId: $programmeId, from: $from, to: $to);
 		$debits = $this->ledgerEntries(query: ['programmeId' => $programmeId, 'from' => $from, 'to' => $to], type: 'debit');
@@ -253,7 +254,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-009-01
 	 */
-	#[\Override]
+	#[Override]
 	public function getLiabilitySnapshot(string $programmeId): array {
 		$outstanding = $this->kpiReader->figures(programmeId: $programmeId)['outstandingPoints'];
 
@@ -277,7 +278,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
-	#[\Override]
+	#[Override]
 	public function getTierReport(string $programmeId): array {
 		// The accounts per tier come from the loyalty template's render; when the
 		// engine cannot answer, the PHP path still renders the report.
@@ -355,7 +356,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
-	#[\Override]
+	#[Override]
 	public function getExpiryForecast(string $programmeId, int $days = 30): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 
