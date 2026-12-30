@@ -14591,6 +14591,7 @@ OC.L10N.register(
         "Since": "Sinds",
         "No beneficial owners registered": "Geen UBO's ingeschreven",
         "Related organisations": "Verbonden met",
+        "Open the portal as the client": "Open het portaal als de klant",
         "Organisation page": "Ondernemingspagina",
         "Client record": "Klantkaart",
         "No cases for this organisation": "Geen zaken voor deze onderneming",
