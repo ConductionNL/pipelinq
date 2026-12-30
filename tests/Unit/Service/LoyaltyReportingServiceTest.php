@@ -36,7 +36,6 @@ use OCA\Pipelinq\Service\TierService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
@@ -86,12 +85,13 @@ class LoyaltyReportingServiceTest extends TestCase {
 	/**
 	 * The service over doubles.
 	 *
-	 * @param AggregationRunner|null $runner     The aggregation runner.
-	 * @param bool                   $configured Whether the register is configured.
+	 * @param AggregationRunner|null $runner            The aggregation runner.
+	 * @param bool                   $configured        Whether the register is configured.
+	 * @param bool                   $templateInstalled Whether the `loyalty` report template is installed.
 	 *
 	 * @return LoyaltyReportingService
 	 */
-	private function service(?AggregationRunner $runner=null, bool $configured=true): LoyaltyReportingService {
+	private function service(?AggregationRunner $runner=null, bool $configured=true, bool $templateInstalled=true): LoyaltyReportingService {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key): string => ($configured === true ? $key . '-id' : ''));
 
@@ -138,18 +138,20 @@ class LoyaltyReportingServiceTest extends TestCase {
 			objectService: $objects,
 			tierService: $tiers,
 			reportingService: $reporting,
-			kpiReader: $this->kpiReader()
+			kpiReader: $this->kpiReader(templateInstalled: $templateInstalled)
 		);
 	}//end service()
 
 	/**
 	 * The engine-backed figures over this test's accounts and ledger entries.
 	 *
+	 * @param bool $templateInstalled Whether the `loyalty` report template is installed; without it the reader throws.
+	 *
 	 * @return LoyaltyKpiReader
 	 */
-	private function kpiReader(): LoyaltyKpiReader {
+	private function kpiReader(bool $templateInstalled=true): LoyaltyKpiReader {
 		$templates = $this->createMock(ObjectServiceInterface::class);
-		$templates->method('searchObjectsBySlug')->willReturn([LoyaltyTemplateEngineFake::shippedTemplate()]);
+		$templates->method('searchObjectsBySlug')->willReturn(($templateInstalled === true) ? [LoyaltyTemplateEngineFake::shippedTemplate()] : []);
 
 		return new LoyaltyKpiReader(
 			objectService: $templates,
@@ -365,8 +367,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAggregatedTierReport(): void {
-		$runner = $this->createMock(AggregationRunner::class);
-		$runner->method('runAdhocByRef')->willReturn(['groups' => [['key' => 'gold', 'value' => 4], ['key' => null, 'value' => 2], ['key' => '', 'value' => 1], ['key' => 'legacy', 'value' => 3]]]);
 		$this->accounts = array_merge(
 			array_fill(0, 4, ['currentTierId' => 'gold']),
 			array_fill(0, 2, []),
@@ -381,21 +381,19 @@ class LoyaltyReportingServiceTest extends TestCase {
 				['tierId' => 'unassigned', 'accountCount' => 3],
 				['tierId' => 'legacy', 'accountCount' => 3],
 			],
-			$this->service(runner: $runner)->getTierReport(programmeId: 'prog-1')
+			$this->service()->getTierReport(programmeId: 'prog-1')
 		);
 	}//end testTheAggregatedTierReport()
 
 	/**
-	 * Without aggregation the tier report counts the accounts in PHP.
+	 * Without the loyalty template the tier report counts the accounts in PHP.
 	 *
 	 * @return void
 	 */
 	public function testTheTierReportFallsBackToCounting(): void {
 		$this->accounts = [['currentTierId' => 'silver'], ['currentTierId' => 'silver'], []];
-		$runner = $this->createMock(AggregationRunner::class);
-		$runner->method('runAdhocByRef')->willThrowException(new RuntimeException('no aggregation'));
 
-		$report = $this->service(runner: $runner)->getTierReport(programmeId: 'prog-1');
+		$report = $this->service(templateInstalled: false)->getTierReport(programmeId: 'prog-1');
 
 		self::assertSame([0, 2, 1], array_column($report, 'accountCount'));
 		self::assertSame('unassigned', $report[2]['tierId']);

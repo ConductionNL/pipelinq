@@ -129,17 +129,6 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 *
 	 * @return LoyaltyReportingService
 	 */
-	private static function accountsFromGroups(array $groups): array {
-		$accounts = [];
-		foreach ($groups as $group) {
-			for ($i = 0; $i < (int)$group['value']; $i++) {
-				$accounts[] = ['currentTierId' => $group['key']];
-			}
-		}
-
-		return $accounts;
-	}//end accountsFromGroups()
-
 	private function realReportingService(
 		array $accounts,
 		array $programme = [],
@@ -175,6 +164,24 @@ class LoyaltyReportingControllerTest extends TestCase {
 			),
 		);
 	}//end realReportingService()
+
+	/**
+	 * One account per counted member of each tier group, so the engine counts the same buckets.
+	 *
+	 * @param array<int, array{key: string|null, value: int}> $groups The tier groups.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function accountsFromGroups(array $groups): array {
+		$accounts = [];
+		foreach ($groups as $group) {
+			for ($i = 0; $i < (int)$group['value']; $i++) {
+				$accounts[] = ['currentTierId' => $group['key']];
+			}
+		}
+
+		return $accounts;
+	}//end accountsFromGroups()
 
 	/*
 	 * ---------------------------------------------------------------------
