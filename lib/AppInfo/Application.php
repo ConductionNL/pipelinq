@@ -39,6 +39,7 @@ use OCA\Pipelinq\Middleware\ApiContractMiddleware;
 use OCA\Pipelinq\Middleware\ParameterRangeMiddleware;
 use OCA\Pipelinq\Notification\NotificationRegistrar;
 use OCA\Pipelinq\Portal\PortalRegistrar;
+use OCA\Pipelinq\Service\LeadListConfig;
 use OCA\Pipelinq\Service\ServiceRegistrar;
 use OCP\App\IAppManager;
 use OCP\AppFramework\App;
@@ -376,7 +377,8 @@ class Application extends App implements IBootstrap {
 			$initialState->provideInitialState('dependency_statuses', $dependencyStatus);
 
 			// Reporting currency and open-pipeline target (0 = none) seed the
-			// SPA's `config` state: `@config.currency`, `@config.pipelineTarget`.
+			// SPA's `config` state: `@config.currency`, `@config.pipelineTarget`,
+			// and the Leads list's `@config.lead_stale_threshold_days`.
 			$appConfig = $this->getContainer()->get(IAppConfig::class);
 			// `vat_rates` labels the product form's VAT class options with
 			// the configured rate (pipelinq-forms-review).
@@ -386,7 +388,7 @@ class Application extends App implements IBootstrap {
 					'currency' => $appConfig->getValueString(self::APP_ID, 'currency', 'EUR'),
 					'vat_rates' => $this->getContainer()->get(VatRatesInterface::class)->rates(),
 					'pipelineTarget' => $appConfig->getValueInt(self::APP_ID, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0),
-				]
+				] + $this->getContainer()->get(LeadListConfig::class)->values()
 			);
 		} catch (\Exception $e) {
 			// Initial state unavailable — Features tab will fall back to [].
