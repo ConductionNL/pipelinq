@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Controller;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -101,7 +102,7 @@ class PosCustomerSettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-006
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function index(): JSONResponse {
 		return new JSONResponse(['settings' => $this->readAll()]);
 	}//end index()
@@ -121,7 +122,7 @@ class PosCustomerSettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-006
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(): JSONResponse {
 		try {
 			$this->applyFieldsParam();
