@@ -23,7 +23,7 @@ When the example records are loaded, every user field (`format: user`, `format: 
 The skills "Vergunningen" and "WMO / Zorg", the SLA policy "Goud-tier klant-SLA" and the segment "Advice customers without a product" SHALL live in `pipelinq_example_register.json` with their slugs unchanged, and SHALL NOT be in the register descriptor or among the default skills. A fresh install that chose no example data SHALL NOT receive them. An existing install SHALL keep the stored records it already has.
 
 #### Scenario: A fresh install without example data
-@e2e exclude covered by RegisterCarriesNoExampleDataTest::testExampleLookingReferenceRecordsAreExampleDataOnly and DefaultSkillServiceTest::testAFreshInstallCreatesNoExampleSkills (phpunit): the four records are absent from the merged register and from the default skills, and present only in the example descriptor.
+@e2e exclude covered by RegisterCarriesNoExampleDataTest::testExampleLookingReferenceRecordsAreExampleDataOnly and DefaultSkillServiceTest::testAFreshInstallCreatesNoExampleSkills (phpunit): the four records sit only in pipelinq_example_register.json, and the default skills created on a fresh install exclude Vergunningen and WMO / Zorg.
 
 - GIVEN a fresh install whose administrator chose "None" for example data
 - WHEN the register is imported and the default skills are created
