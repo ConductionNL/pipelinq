@@ -406,6 +406,7 @@ Every change to an `sla_policy` (create, update, deactivate, target-edit) MUST b
 `@e2e exclude` the audit entry is emitted only to the PSR logger by `SlaPolicyController::auditLog()`; `appinfo/routes.php` exposes no audit read route for SLA policies (the only two are `slaPolicy#create` and `slaPolicy#update`), so there is nothing for a browser to read back. The justification gate that guards this write IS asserted end to end in `tests/e2e/spec-coverage/sla-engine-and-escalation.spec.ts`.
 
 #### Scenario: In-flight requests retain original deadlines
+@e2e exclude covered by SlaEngineServiceTest::testAnEditedPolicyLeavesAnInFlightDeadlineAlone (phpunit): a request bound to a P3W policy keeps its three-week dueAt when it is evaluated against the policy edited to P1W, and is judged on track against that window; slaStatus is only initialised on create (SlaObjectCreatedListener) and the policy update saves the policy alone
 
 - **GIVEN** an in-flight request bound to a policy with `resolution: P3W`, and the policy is edited to `resolution: P1W`
 - **WHEN** the policy is saved with justification

@@ -257,6 +257,37 @@ class SlaEngineServiceTest extends TestCase {
 	}//end testEvaluateTargetsFlipsStatus()
 
 	/**
+	 * An in-flight request keeps the deadline captured from the policy it was
+	 * bound to: evaluating it against the policy after an edit from P3W to P1W
+	 * leaves its dueAt at three weeks and judges it against that window.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnEditedPolicyLeavesAnInFlightDeadlineAlone(): void {
+		$original = [
+			'id' => 'p1',
+			'targets' => [
+				['kind' => 'resolution', 'duration' => 'P3W', 'calendar' => '24x7'],
+			],
+			'holidayCalendar' => 'none',
+		];
+		$status = $this->engine->initialiseStatus($original, new DateTimeImmutable('2026-05-01T00:00:00Z'));
+		$capturedDueAt = $status['targets'][0]['dueAt'];
+		$this->assertSame('2026-05-22', (new DateTimeImmutable($capturedDueAt))->format('Y-m-d'));
+
+		$edited = $original;
+		$edited['targets'][0]['duration'] = 'P1W';
+
+		$evaluated = $this->engine->evaluateTargets($status['targets'], $edited, new DateTimeImmutable('2026-05-11T00:00:00Z'));
+
+		$this->assertSame($capturedDueAt, $evaluated[0]['dueAt']);
+		$this->assertSame(SlaEngineService::STATUS_ON_TRACK, $evaluated[0]['status']);
+		$this->assertEqualsWithDelta(10 / 21, $evaluated[0]['consumedPercentage'], 0.001);
+	}//end testAnEditedPolicyLeavesAnInFlightDeadlineAlone()
+
+	/**
 	 * markTargetMet flips matching kinds to STATUS_MET (unless breached).
 	 *
 	 * @return void
