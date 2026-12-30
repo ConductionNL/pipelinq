@@ -31,6 +31,8 @@ each checked against the agent's rights before it writes.
 
 #### Scenario: Note on the case
 
+@e2e exclude covered by tests/vitest/ticketCallScreenManifest.spec.js 'posts a note to the notes endpoint of the linked case, only when the ticket names a case' (vitest): the quick-add action Note on the case is an open-form whose required message is posted to OpenRegister's notes endpoint of the ticket's `caseReference`, shown only when the ticket names a case and gated on the right to update it. Submitting the form is nextcloud-vue's.
+
 - GIVEN a contact moment linked to a case the agent may update
 - WHEN the agent presses Note on the case and saves a note
 - THEN the note is posted to OpenRegister's notes endpoint of that case
