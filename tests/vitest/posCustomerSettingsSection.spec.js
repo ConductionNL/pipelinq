@@ -37,6 +37,7 @@ describe('the POS customer lookup settings page', () => {
 		expect(page.route).toBe('/admin/pos-customer-link')
 		expect(page.type).toBe('settings')
 		expect(page.component).toBeUndefined()
+		expect(page.config.saveMode).toBe('section')
 		expect(page.config.sections.map((s) => s.component)).toEqual([
 			'PosCustomerSettingsSection',
 			'PosTillNoteSection',
@@ -86,6 +87,7 @@ describe('the lookup section', () => {
 	it('offers the history depth from the last 5 transactions, 10 by default', () => {
 		const depth = section.posCustomerSettingsProps().fields.find((f) => f.key === 'customerHistoryDepth')
 		expect(depth.type).toBe('select')
+		expect(depth.required).toBe(true)
 		expect(depth.default).toBe(10)
 		expect(depth.options).toEqual([
 			{ value: 5, label: 'Last 5 transactions' },

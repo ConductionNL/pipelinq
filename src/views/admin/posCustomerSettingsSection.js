@@ -53,6 +53,7 @@ export function posCustomerSettingsProps() {
 				key: 'customerHistoryDepth',
 				label: t('pipelinq', 'Purchase history depth'),
 				type: 'select',
+				required: true,
 				default: 10,
 				options: HISTORY_DEPTHS.map((n) => ({
 					value: n,

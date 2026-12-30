@@ -10672,6 +10672,7 @@
 			"type": "settings",
 			"title": "POS customer lookup",
 			"config": {
+				"saveMode": "section",
 				"sections": [
 					{
 						"id": "pos-customer-lookup",
