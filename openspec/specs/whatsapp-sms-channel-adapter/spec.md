@@ -156,18 +156,21 @@ Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that w
 Outbound message cost MUST be captured from the provider's delivery webhook (where exposed) or estimated from the provider's published price-list when not exposed, and written to `message.costEur` for budget and reporting purposes.
 
 #### Scenario: Cost capture from provider webhooks, case 1
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testConvertsTheVendorPriceToEur (phpunit): a webhook with `Price` and `PriceUnit` sets `costEur` from the price converted to EUR, rounded to six decimals, with `costEstimated` false; tests/Unit/Service/BudgetServiceTest.php::testRecordSendAdvancesCounters (phpunit) shows `currentPeriodCostEur` rises by the recorded cost
 
 - GIVEN Twilio's delivery webhook includes a `Price` field
 - WHEN the webhook arrives
 - THEN the `message.costEur` MUST be set from that value converted to EUR using the daily ECB rate, and `currentPeriodCostEur` MUST be incremented.
 
 #### Scenario: Cost capture from provider webhooks, case 2
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testEstimatesFromThePriceTable (phpunit): without a usable cost in the webhook the cost comes from the price table for the given category and country, with `costEstimated` true in the metadata; testEstimatesAUtilityMessageInTheNetherlandsByDefault covers the defaults
 
 - GIVEN Meta Cloud API does not return per-message cost in the webhook
 - WHEN the delivery webhook arrives
 - THEN the cost MUST be estimated from the provider's static price table (per-conversation pricing tier by category and country), and the `costEur` MUST be flagged `estimated: true` in the message metadata.
 
 #### Scenario: Cost capture from provider webhooks, case 3
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testMarksThePriceAsPendingWithoutARate (phpunit): with no rate the source currency and amount are kept and `costCurrencyPending` is true, and tests/Unit/Service/CostReconciliationServiceTest.php::testReconcileConvertsAndSavesUnderTheRowId (phpunit) converts the pending row to EUR once the rate is there
 
 - GIVEN the daily ECB rate fetch fails
 - WHEN a non-EUR-priced provider sends a webhook
