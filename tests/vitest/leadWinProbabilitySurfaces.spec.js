@@ -128,7 +128,7 @@ describe('the Leads list', () => {
 			if (typeof column === 'object' && column.label === 'Win chance') {
 				expect(column).toMatchObject({
 					key: 'winProbability',
-					widget: 'lead-probability',
+					widget: 'progress',
 				})
 			}
 		}

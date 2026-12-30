@@ -6827,12 +6827,14 @@
 				"columns": [
 					{
 						"key": "title",
+						"sortable": true,
 						"label": "Lead",
 						"width": "181px",
 						"secondary": "{client.name} · {source}"
 					},
 					{
 						"key": "stage",
+						"sortable": true,
 						"label": "Stage",
 						"width": "131px",
 						"widget": "badge",
@@ -6857,6 +6859,7 @@
 					},
 					{
 						"key": "value",
+						"sortable": true,
 						"label": "Value",
 						"width": "141px",
 						"formatter": "objectCurrency",
@@ -6910,6 +6913,7 @@
 					},
 					{
 						"key": "assignee",
+						"sortable": true,
 						"label": "Owner",
 						"width": "150px",
 						"widget": "avatar",
