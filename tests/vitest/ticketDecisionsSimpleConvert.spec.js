@@ -50,11 +50,14 @@ async function mountHead(content) {
 		props: { objectId: 't-1', objectData: { id: 't-1' }, content: { ...content, card: false } },
 		global: { mocks: { t: (app, text) => text } },
 	})
-	// The registry loads the head component lazily.
-	for (let i = 0; i < 5; i++) {
+	// The registry loads the head component lazily; wait until it has rendered,
+	// since a cold import can take longer than a fixed number of ticks.
+	await vi.waitFor(async () => {
 		await flushPromises()
-		await new Promise((resolve) => setTimeout(resolve, 0))
-	}
+		if (wrapper.text().includes('decidiq') === false) {
+			throw new Error('the head component has not rendered yet')
+		}
+	}, { timeout: 15000, interval: 20 })
 	return wrapper
 }
 
