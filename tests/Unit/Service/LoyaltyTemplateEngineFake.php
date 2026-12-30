@@ -1,0 +1,118 @@
+<?php
+
+/**
+ * A fake report engine that evaluates the loyalty template over in-memory rows.
+ *
+ * It renders the sections the way OpenRegister's engine does for the json format:
+ * a total count as one group, a grouped count as groups, and a section with metrics
+ * as a one-row table. It knows only the expressions the loyalty template uses.
+ *
+ * @category Tests
+ * @package  OCA\Pipelinq\Tests\Unit\Service
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service;
+
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+
+/**
+ * Evaluates the loyalty template over rows keyed by schema.
+ */
+class LoyaltyTemplateEngineFake extends ReportTemplateGenerator {
+		public string $format = '';
+
+		public ?ReportPeriod $period = null;
+
+		public function __construct(private array $rows) {
+		}
+
+		public function generate(array $template, ReportPeriod $period, string $format): array {
+			$this->format = $format;
+			$this->period = $period;
+			$sections     = [];
+			foreach ($template['sections'] as $section) {
+				$schema   = (string)($section['schema'] ?? $template['dataSource']['schema']);
+				$filters  = ($section['schema'] ?? null) === null ? array_merge($template['dataSource']['filters'], ($section['filters'] ?? [])) : $section['filters'];
+				$kept     = array_values(array_filter($this->rows[$schema], fn (array $row): bool => $this->matches(row: $row, filters: $filters)));
+				$sections[] = ['key' => $section['key'], 'type' => $section['type']] + $this->rendered(section: $section, rows: $kept);
+			}
+
+			return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => json_encode(['sections' => $sections], JSON_THROW_ON_ERROR)];
+		}
+
+		private function matches(array $row, array $filters): bool {
+			foreach ($filters as $field => $wanted) {
+				$ok = is_array($wanted) ? in_array($row[$field] ?? null, $wanted['in'], true) : (($row[$field] ?? null) === $wanted);
+				if ($ok === false) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		private function rendered(array $section, array $rows): array {
+			if (isset($section['metrics']) === true) {
+				$cells = [];
+				foreach ($section['metrics'] as $metric) {
+					$cells[] = round($this->evaluate(expression: (string)$metric['expression'], rows: $rows), (int)$metric['decimals']);
+				}
+
+				return ['groups' => [], 'table' => ['columns' => array_column($section['metrics'], 'label'), 'rows' => [$cells]]];
+			}
+
+			if ($section['type'] === 'total') {
+				return ['groups' => [['key' => $section['title'], 'value' => count($rows)]]];
+			}
+
+			$groups = [];
+			foreach ($rows as $row) {
+				$key          = (string)($row[$section['groupBy']] ?? '');
+				$groups[$key] = (($groups[$key] ?? 0) + 1);
+			}
+
+			$out = [];
+			foreach ($groups as $key => $value) {
+				$out[] = ['key' => (string)$key, 'value' => $value];
+			}
+
+			return ['groups' => $out];
+		}
+
+		private function evaluate(string $expression, array $rows): float {
+			$numeric = preg_replace_callback(
+				"/SUM\\((\\w+), (\\w+)(=|>)'?([\\w.]+)'?\\)/",
+				static function (array $m) use ($rows): string {
+					$sum = 0.0;
+					foreach ($rows as $row) {
+						$value = $row[$m[2]] ?? null;
+						$hit   = $m[3] === '=' ? ((string)$value === $m[4]) : ((float)$value > (float)$m[4]);
+						$sum  += $hit ? (float)$row[$m[1]] : 0.0;
+					}
+
+					return '(' . $sum . ')';
+				},
+				$expression
+			);
+			if (preg_match('/^[0-9.\\s+\\-*\\/()]+$/', (string)$numeric) !== 1) {
+				throw new \LogicException('The fake engine does not know ' . $expression);
+			}
+
+			if (preg_match('/\\/\\s*\\(0(\\.0)?\\)/', (string)$numeric) === 1) {
+				return 0.0;
+			}
+
+			return (float)eval('return ' . $numeric . ';');
+		}
+}//end class
