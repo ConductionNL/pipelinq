@@ -30,7 +30,9 @@ vi.mock('@nextcloud/vue', () => ({
 let component
 
 beforeAll(async () => {
-	component = (await import('../../src/components/settings/EmailCalendarSettingsSection.vue')).default
+	component = (
+		await import('../../src/components/settings/EmailCalendarSettingsSection.vue')
+	).default
 }, 60000)
 
 beforeEach(() => {
@@ -49,7 +51,10 @@ beforeEach(() => {
 function section(state = {}) {
 	const ctx = { ...component.data(), ...state }
 	ctx.t = (app, text) => text
-	ctx.n = (app, singular, plural, count, vars = {}) => (count === 1 ? singular : plural).replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
+	ctx.n = (app, singular, plural, count, vars = {}) =>
+		(count === 1 ? singular : plural).replace(/\{(\w+)\}/g, (m, k) =>
+			String(vars[k] ?? m),
+		)
 	for (const [name, def] of Object.entries(component.computed)) {
 		Object.defineProperty(ctx, name, { get: () => def.call(ctx) })
 	}
@@ -62,8 +67,12 @@ function section(state = {}) {
 describe('lastRunText', () => {
 	it('says Never without a run, the raw text for an unreadable date, and a date otherwise', () => {
 		expect(section().lastRunText).toBe('Never')
-		expect(section({ status: { lastRunAt: 'yesterday' } }).lastRunText).toBe('yesterday')
-		const text = section({ status: { lastRunAt: '2026-12-01T10:30:00Z' } }).lastRunText
+		expect(section({ status: { lastRunAt: 'yesterday' } }).lastRunText).toBe(
+			'yesterday',
+		)
+		const text = section({
+			status: { lastRunAt: '2026-12-01T10:30:00Z' },
+		}).lastRunText
 		expect(text).toContain('2026')
 		expect(text).not.toBe('2026-12-01T10:30:00Z')
 	})
@@ -71,18 +80,45 @@ describe('lastRunText', () => {
 
 describe('load', () => {
 	it('fills the form, the accounts and the status from the three answers', async () => {
-		http.get.mockImplementation(async (url) => ({
-			'/apps/pipelinq/api/sync/email/settings': { data: { account: '4', enabled: true, excludedAddresses: ['a@x.nl', 'b@x.nl'] } },
-			'/apps/pipelinq/api/sync/email/accounts': { data: { accounts: [{ id: 4, name: 'Work' }] } },
-			'/apps/pipelinq/api/sync/email/status': { data: { lastRunAt: '2026-12-01T10:30:00Z', linked: '2', scanned: 5, error: 'late' } },
-		}[url]))
+		http.get.mockImplementation(
+			async (url) =>
+				({
+					'/apps/pipelinq/api/sync/email/settings': {
+						data: {
+							account: '4',
+							enabled: true,
+							excludedAddresses: ['a@x.nl', 'b@x.nl'],
+						},
+					},
+					'/apps/pipelinq/api/sync/email/accounts': {
+						data: { accounts: [{ id: 4, name: 'Work' }] },
+					},
+					'/apps/pipelinq/api/sync/email/status': {
+						data: {
+							lastRunAt: '2026-12-01T10:30:00Z',
+							linked: '2',
+							scanned: 5,
+							error: 'late',
+						},
+					},
+				})[url],
+		)
 		const ctx = section()
 
 		await ctx.load()
 
-		expect(ctx.form).toEqual({ account: 4, enabled: true, excludedText: 'a@x.nl, b@x.nl' })
+		expect(ctx.form).toEqual({
+			account: 4,
+			enabled: true,
+			excludedText: 'a@x.nl, b@x.nl',
+		})
 		expect(ctx.accounts).toEqual([{ id: 4, name: 'Work' }])
-		expect(ctx.status).toEqual({ lastRunAt: '2026-12-01T10:30:00Z', linked: 2, scanned: 5, error: 'late' })
+		expect(ctx.status).toEqual({
+			lastRunAt: '2026-12-01T10:30:00Z',
+			linked: 2,
+			scanned: 5,
+			error: 'late',
+		})
 		expect(ctx.loading).toBe(false)
 	})
 
@@ -92,20 +128,30 @@ describe('load', () => {
 
 		await ctx.load()
 
-		expect(dialogs.showError).toHaveBeenCalledWith('Could not load the email settings.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Could not load the email settings.',
+		)
 		expect(ctx.loading).toBe(false)
 	})
 })
 
 describe('setEnabled and setAccount', () => {
 	it('switching sync off saves it without picking an account', async () => {
-		http.post.mockResolvedValue({ data: { account: 0, enabled: false, excludedAddresses: [] } })
-		const ctx = section({ accounts: [{ id: 4 }], form: { account: 0, enabled: true, excludedText: '' } })
+		http.post.mockResolvedValue({
+			data: { account: 0, enabled: false, excludedAddresses: [] },
+		})
+		const ctx = section({
+			accounts: [{ id: 4 }],
+			form: { account: 0, enabled: true, excludedText: '' },
+		})
 
 		ctx.setEnabled(false)
 		await vi.waitFor(() => expect(http.post).toHaveBeenCalled())
 
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/sync/email/settings', { account: 0, enabled: false, excludedAddresses: [] })
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/sync/email/settings',
+			{ account: 0, enabled: false, excludedAddresses: [] },
+		)
 	})
 
 	it('does not pick an account when the user has several', async () => {
@@ -135,23 +181,41 @@ describe('setEnabled and setAccount', () => {
 describe('save', () => {
 	it('splits the skipped addresses on commas, semicolons and spaces and drops blanks', async () => {
 		http.post.mockResolvedValue({ data: {} })
-		const ctx = section({ form: { account: 1, enabled: true, excludedText: 'a@x.nl; b@x.nl,  c@x.nl ,, ' } })
+		const ctx = section({
+			form: {
+				account: 1,
+				enabled: true,
+				excludedText: 'a@x.nl; b@x.nl,  c@x.nl ,, ',
+			},
+		})
 
 		await ctx.save()
 
-		expect(http.post.mock.calls[0][1].excludedAddresses).toEqual(['a@x.nl', 'b@x.nl', 'c@x.nl'])
+		expect(http.post.mock.calls[0][1].excludedAddresses).toEqual([
+			'a@x.nl',
+			'b@x.nl',
+			'c@x.nl',
+		])
 		expect(ctx.saving).toBe(false)
 	})
 
 	it('shows the stored answer after a save and an error when it fails', async () => {
-		http.post.mockResolvedValueOnce({ data: { account: 2, enabled: true, excludedAddresses: ['z@x.nl'] } })
+		http.post.mockResolvedValueOnce({
+			data: { account: 2, enabled: true, excludedAddresses: ['z@x.nl'] },
+		})
 		const ctx = section()
 		await ctx.save()
-		expect(ctx.form).toEqual({ account: 2, enabled: true, excludedText: 'z@x.nl' })
+		expect(ctx.form).toEqual({
+			account: 2,
+			enabled: true,
+			excludedText: 'z@x.nl',
+		})
 
 		http.post.mockRejectedValueOnce(new Error('offline'))
 		await ctx.save()
-		expect(dialogs.showError).toHaveBeenCalledWith('Could not save the email settings.')
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Could not save the email settings.',
+		)
 		expect(ctx.saving).toBe(false)
 	})
 })
@@ -159,7 +223,9 @@ describe('save', () => {
 describe('trigger', () => {
 	it('says how many mails were linked and refreshes the status', async () => {
 		http.post.mockResolvedValue({ data: { linked: 2, scanned: 5 } })
-		http.get.mockResolvedValue({ data: { lastRunAt: '2026-12-01T10:30:00Z', linked: 2, scanned: 5 } })
+		http.get.mockResolvedValue({
+			data: { lastRunAt: '2026-12-01T10:30:00Z', linked: 2, scanned: 5 },
+		})
 		const ctx = section()
 
 		await ctx.trigger()

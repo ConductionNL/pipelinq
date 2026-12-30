@@ -196,6 +196,7 @@ class CampaignControllerTest extends TestCase {
 
 		$this->assertSame($status, $response->getStatus());
 		$this->assertSame($error, $response->getData()['error']);
+		$this->assertNull($this->savedPayload, 'the campaign is not modified');
 	}//end testPortaliqErrorsReachTheCallerVerbatim()
 
 	/**

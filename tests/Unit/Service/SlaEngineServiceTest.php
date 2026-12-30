@@ -257,6 +257,30 @@ class SlaEngineServiceTest extends TestCase {
 	}//end testEvaluateTargetsFlipsStatus()
 
 	/**
+	 * A request keeps the deadline it was given when its policy is later edited to a shorter target.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#scenario-in-flight-requests-retain-original-deadlines
+	 */
+	public function testAnInFlightRequestKeepsItsOriginalDeadlineWhenThePolicyIsEdited(): void {
+		$start = new DateTimeImmutable('2026-05-04T00:00:00Z');
+		$original = ['id' => 'p1', 'targets' => [['kind' => 'resolution', 'duration' => 'P3W', 'calendar' => '24x7']], 'holidayCalendar' => 'none'];
+		$edited = ['id' => 'p1', 'targets' => [['kind' => 'resolution', 'duration' => 'P1W', 'calendar' => '24x7']], 'holidayCalendar' => 'none'];
+
+		$status = $this->engine->initialiseStatus($original, $start);
+		$dueAt = $status['targets'][0]['dueAt'];
+		$this->assertSame('2026-05-25', substr($dueAt, 0, 10), 'the deadline is three weeks out');
+
+		$later = $this->engine->evaluateTargets($status['targets'], $edited, new DateTimeImmutable('2026-05-06T00:00:00Z'));
+
+		$this->assertSame($dueAt, $later[0]['dueAt'], 'evaluating against the edited policy does not recompute the deadline');
+		$this->assertSame('P3W', $later[0]['duration']);
+		$newRequest = $this->engine->initialiseStatus($edited, $start);
+		$this->assertSame('2026-05-11', substr($newRequest['targets'][0]['dueAt'], 0, 10), 'a new request gets the shorter deadline');
+	}//end testAnInFlightRequestKeepsItsOriginalDeadlineWhenThePolicyIsEdited()
+
+	/**
 	 * markTargetMet flips matching kinds to STATUS_MET (unless breached).
 	 *
 	 * @return void

@@ -35,6 +35,8 @@ class DefaultSkillServiceTest extends TestCase {
 	/**
 	 * A fresh install gets generic skills only, never the example ones.
 	 *
+	 * @spec openspec/specs/example-data/spec.md
+	 *
 	 * @return void
 	 */
 	public function testAFreshInstallCreatesNoExampleSkills(): void {

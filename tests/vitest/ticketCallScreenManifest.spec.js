@@ -58,6 +58,8 @@ describe('ticket call screen quick add', () => {
 		const note = action('note-on-case')
 
 		expect(note.type).toBe('open-form')
+		expect(note.label).toBe('Note on the case')
+		expect(note.requires.action).toBe('update')
 		expect(note.endpoint).toEqual({
 			url: '/apps/openregister/api/objects/@config.caseRegister/@config.caseSchema/@object.caseReference/notes',
 			method: 'POST',
@@ -117,6 +119,8 @@ describe('ticket call screen knowledge base', () => {
 			},
 			path: 'title',
 		})
-		expect(kb.content.suggestCaption).toBe('Found on the subjects of this conversation')
+		expect(kb.content.suggestCaption).toBe(
+			'Found on the subjects of this conversation',
+		)
 	})
 })
