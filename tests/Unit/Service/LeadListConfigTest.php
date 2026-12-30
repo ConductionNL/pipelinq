@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\LeadListConfig;
+use OCA\Pipelinq\Service\LeadPipelineDefault;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -37,17 +38,21 @@ class LeadListConfigTest extends TestCase {
 	/**
 	 * A config service whose stale threshold is stored as the given text.
 	 *
-	 * @param string $stored The stored value.
+	 * @param string $stored  The stored value.
+	 * @param string $opening The lead pipeline the list opens on.
 	 *
 	 * @return LeadListConfig
 	 */
-	private function configWith(string $stored): LeadListConfig {
+	private function configWith(string $stored, string $opening = ''): LeadListConfig {
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')
 			->with('pipelinq', 'lead_stale_threshold_days', '')
 			->willReturn($stored);
 
-		return new LeadListConfig(appConfig: $appConfig);
+		$pipelineDefaults = $this->createMock(originalClassName: LeadPipelineDefault::class);
+		$pipelineDefaults->method('openingPipelineId')->willReturn($opening);
+
+		return new LeadListConfig(appConfig: $appConfig, pipelineDefaults: $pipelineDefaults);
 	}//end configWith()
 
 	/**
@@ -58,6 +63,18 @@ class LeadListConfigTest extends TestCase {
 	public function testStoredThresholdIsUsed(): void {
 		$this->assertSame(expected: ['lead_stale_threshold_days' => 21], actual: $this->configWith(stored: '21')->values());
 	}//end testStoredThresholdIsUsed()
+
+	/**
+	 * The lead pipeline the list opens on is carried as `defaultPipeline`.
+	 *
+	 * @return void
+	 */
+	public function testOpeningPipelineIsCarried(): void {
+		$this->assertSame(
+			expected: ['lead_stale_threshold_days' => 14, 'defaultPipeline' => 'p-demo'],
+			actual: $this->configWith(stored: '', opening: 'p-demo')->values()
+		);
+	}//end testOpeningPipelineIsCarried()
 
 	/**
 	 * Surrounding whitespace in the stored value is ignored.

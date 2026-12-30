@@ -4,7 +4,8 @@
  * Pipelinq LeadListConfig.
  *
  * The app config values the Leads index page reads through `@config.<key>`
- * tokens: how many days without a change make a lead out of date. The page
+ * tokens: how many days without a change make a lead out of date, and the
+ * lead pipeline the list opens on (REQ-RAF-021). The page
  * is declared in the manifest, so these values reach it through the `config`
  * initial state instead of a host component.
  *
@@ -50,22 +51,33 @@ class LeadListConfig {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig The app config.
+	 * @param IAppConfig          $appConfig        The app config.
+	 * @param LeadPipelineDefault $pipelineDefaults Finds the lead pipeline the list opens on.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
+		private readonly LeadPipelineDefault $pipelineDefaults,
 	) {
 	}//end __construct()
 
 	/**
 	 * The values to merge into the `config` initial state.
 	 *
-	 * @return array{lead_stale_threshold_days: int}
+	 * The pipeline is left out when there is none, so `@config.defaultPipeline?`
+	 * drops its filter.
+	 *
+	 * @return array{lead_stale_threshold_days: int, defaultPipeline?: string}
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-stale-lead-detection-v1
 	 */
 	public function values(): array {
-		return [self::STALE_THRESHOLD_KEY => $this->staleThresholdDays()];
+		$values  = [self::STALE_THRESHOLD_KEY => $this->staleThresholdDays()];
+		$opening = $this->pipelineDefaults->openingPipelineId();
+		if ($opening !== '') {
+			$values['defaultPipeline'] = $opening;
+		}
+
+		return $values;
 	}//end values()
 
 	/**
