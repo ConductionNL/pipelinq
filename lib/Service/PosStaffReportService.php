@@ -143,10 +143,13 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	}//end template()
 
 	/**
-	 * The groups the rendered staff section holds.
+	 * The groups the rendered staff section holds, each with its `values` by column.
 	 *
 	 * The engine writes the sections in the template's order, so the n-th rendered
-	 * section belongs to the template's n-th section.
+	 * section belongs to the template's n-th section. A multi-column section's
+	 * `groups` carry only the first column, so the values come from its `table`:
+	 * one row per group, the key first and then one cell per column in the order
+	 * the template lists them.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<int, array<string, mixed>> $sections The rendered sections.
@@ -166,11 +169,39 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 				throw new RuntimeException('The report render of ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
 			}
 
-			return (array)($sections[$position]['groups'] ?? []);
+			return $this->groupsFromTable(section: (array)$section, rows: (array)($sections[$position]['table']['rows'] ?? []));
 		}
 
 		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
 	}//end sectionGroups()
+
+	/**
+	 * The table rows as groups: `key` and a `values` map by the template's column keys.
+	 *
+	 * @param array<string, mixed> $section The template's section.
+	 * @param array<int, mixed> $rows The rendered table rows: the key, then one cell per column.
+	 *
+	 * @return array<int, array{key: string, values: array<string, mixed>}> The groups.
+	 */
+	private function groupsFromTable(array $section, array $rows): array {
+		$columns = [];
+		foreach ((array)($section['metrics'] ?? []) as $metric) {
+			$columns[] = (string)($metric['as'] ?? '');
+		}
+
+		$groups = [];
+		foreach ($rows as $row) {
+			$cells = array_values((array)$row);
+			$values = [];
+			foreach ($columns as $index => $column) {
+				$values[$column] = ($cells[($index + 1)] ?? null);
+			}
+
+			$groups[] = ['key' => (string)($cells[0] ?? ''), 'values' => $values];
+		}
+
+		return $groups;
+	}//end groupsFromTable()
 
 	/**
 	 * Refuse a section that does not list the columns the report reads.

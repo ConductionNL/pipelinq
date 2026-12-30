@@ -233,10 +233,47 @@ class PosStaffReportGoldenTest extends TestCase {
 				$this->period = $period;
 				$sections = [];
 				foreach ($template['sections'] as $section) {
-					$sections[] = ['title' => $section['title'], 'type' => $section['type'], 'groups' => $this->groups(section: $section)];
+					$sections[] = $this->rendered(section: $section);
 				}
 
 				return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => json_encode(['sections' => $sections], JSON_THROW_ON_ERROR)];
+			}
+
+			/**
+			 * A section as OpenRegister's JsonReportWriter writes a multi-column grouped section:
+			 * `groups` with only the first column's `value`, and a `table` with one row per group,
+			 * the key first and then one cell per column.
+			 *
+			 * @param array<string, mixed> $section The section.
+			 *
+			 * @return array<string, mixed>
+			 */
+			private function rendered(array $section): array {
+				$groups = $this->groups(section: $section);
+				$first = (string)$section['metrics'][0]['as'];
+				$columns = [$section['groupBy']];
+				foreach ($section['metrics'] as $metric) {
+					$columns[] = $metric['label'];
+				}
+
+				$rows = [];
+				$firstValues = [];
+				foreach ($groups as $group) {
+					$row = [$group['key']];
+					foreach ($section['metrics'] as $metric) {
+						$row[] = $group['values'][$metric['as']];
+					}
+
+					$rows[] = $row;
+					$firstValues[] = ['key' => $group['key'], 'value' => $group['values'][$first]];
+				}
+
+				return [
+					'title' => $section['title'],
+					'type' => $section['type'],
+					'groups' => $firstValues,
+					'table' => ['columns' => $columns, 'rows' => $rows],
+				];
 			}
 
 			/**
