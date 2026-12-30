@@ -94,12 +94,14 @@ The bridge MUST consume the ZTC to resolve zaaktypen, statustypen, roltypen, res
 The bridge MUST query the AC on startup and on a configurable refresh interval (default 15 minutes) to discover which scopes the configured ZgwClient holds per zaaktype/informatieobjecttype/besluittype/component. Operations MUST be guarded client-side: an attempt to createZaak on a zaaktype for which the client lacks `zaken.aanmaken` scope MUST fail before the HTTP call.
 
 #### Scenario: missing scope blocks createZaak
+@e2e exclude covered by AcClientScopeScenarioTest::testAMissingScopeIsNamedInTheRefusal (phpunit): with only zaken.lezen granted, require() raises InsufficientScopeException naming zaken.aanmaken and the zaaktype before any ZRC call is made.
 
 - GIVEN the AC reports that pipelinq-zoetermeer holds {zaken.lezen} on zaaktype "Evenementenvergunning" but not zaken.aanmaken
 - WHEN `bridge.createZaak` is invoked for that zaaktype
 - THEN an InsufficientScopeException MUST be raised AND no HTTP POST to ZRC MUST be sent AND the error message MUST list the missing scope by name
 
 #### Scenario: scope refresh picks up newly granted permission
+@e2e exclude covered by AcClientScopeScenarioTest::testARefreshPicksUpANewlyGrantedScope (phpunit): after the refresh interval the AC is read again and the newly granted zaken.aanmaken permits the call.
 
 - GIVEN the AC initially reports {zaken.lezen} only AND a beheerder grants zaken.aanmaken AND the 15-minute refresh elapses
 - WHEN `bridge.createZaak` is invoked

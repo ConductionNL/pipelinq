@@ -574,7 +574,7 @@ declared dependency of this change. Its four existing requirements are unchanged
 - **THEN** the indicator appears above the moments
 
 #### Scenario: An acknowledgement is recorded
-@e2e exclude covered by PartyIndicatorServiceCoverageTest::testAcknowledgeRecordsUserAndSaves (phpunit): confirming an indicator value stores the acting handler as acknowledgedBy and an ISO timestamp as acknowledgedAt, saved back to the same value object; testAcknowledgeWithoutUserRecordsEmptyUser covers the no-user case
+@e2e exclude covered by tests/Unit/Service/PartyIndicatorServiceCoverageTest.php::testAcknowledgeRecordsUserAndSaves (phpunit): confirming an indicator value stores the acting handler as acknowledgedBy and an ISO timestamp as acknowledgedAt, saved back to the same value object; testAcknowledgeWithoutUserRecordsEmptyUser covers the no-user case
 - **GIVEN** an indicator declaring `requiresAcknowledgement`
 - **WHEN** a handler confirms it
 - **THEN** the confirmation is stored with the handler and the time
