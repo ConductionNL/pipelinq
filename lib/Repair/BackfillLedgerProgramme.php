@@ -18,7 +18,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/requests-programme-per-contact/specs/served-programme/spec.md
+ * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\Migration\IRepairStep;
 /**
  * Fills in the programme of existing ledger entries from their account.
  *
- * @spec openspec/changes/requests-programme-per-contact/specs/served-programme/spec.md
+ * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
  */
 class BackfillLedgerProgramme implements IRepairStep {
 
@@ -51,7 +51,7 @@ class BackfillLedgerProgramme implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/requests-programme-per-contact/specs/served-programme/spec.md
+	 * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -65,7 +65,7 @@ class BackfillLedgerProgramme implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/requests-programme-per-contact/specs/served-programme/spec.md
+	 * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/requests-programme-per-contact/specs/served-programme/spec.md
+ * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
  */
 
 declare(strict_types=1);

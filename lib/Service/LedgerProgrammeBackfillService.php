@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/requests-programme-per-contact/specs/served-programme/spec.md
+ * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Copies each account's programme onto its ledger entries that have none; idempotent.
  *
- * @spec openspec/changes/requests-programme-per-contact/specs/served-programme/spec.md
+ * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
  */
 class LedgerProgrammeBackfillService {
 
@@ -82,7 +82,7 @@ class LedgerProgrammeBackfillService {
 	 *
 	 * @return array{status: string, filled: int, skipped: int, failed: int} What happened.
 	 *
-	 * @spec openspec/changes/requests-programme-per-contact/specs/served-programme/spec.md
+	 * @spec openspec/changes/loyalty-report-template/specs/loyalty-program/spec.md
 	 */
 	public function backfill(): array {
 		$counts   = ['status' => 'done', 'filled' => 0, 'skipped' => 0, 'failed' => 0];
