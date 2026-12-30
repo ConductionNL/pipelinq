@@ -244,12 +244,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	#[\Override]
 	public function getLiabilitySnapshot(string $programmeId): array {
-		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
-
-		$outstanding = 0;
-		foreach ($accounts as $a) {
-			$outstanding += max(0, (int)($a['currentBalance'] ?? 0));
-		}
+		$outstanding = $this->kpiReader->figures(programmeId: $programmeId)['outstandingPoints'];
 
 		$programme = $this->programmeService->getProgramme(programmeId: $programmeId);
 		$pointValue = (float)($programme['pointValue'] ?? 0.01);
