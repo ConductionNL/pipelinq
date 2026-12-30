@@ -182,48 +182,6 @@ class AnalyticsServiceTest extends TestCase {
 	}
 
 	/**
-	 * getTrends returns an empty series array when the dataset is empty.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/dashboard/tasks.md#task-2.3
-	 */
-	public function testGetTrendsReturnsEmptySeriesForNoData(): void {
-		$service = $this->buildService(byCollection: ['lead_schema' => []]);
-
-		$payload = $service->getTrends(metric: 'leads', period: 'month');
-		$this->assertSame('leads', $payload['metric']);
-		$this->assertSame('month', $payload['period']);
-		$this->assertSame([], $payload['series']);
-	}
-
-	/**
-	 * getTrends groups requests by category, excluding zero-count buckets.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/dashboard/tasks.md#task-2.3
-	 */
-	public function testGetTrendsRequestsByCategoryBuildsBars(): void {
-		$recent = (new \DateTimeImmutable('-2 days'))->format(\DateTimeInterface::ATOM);
-
-		$service = $this->buildService(byCollection: [
-			'ticket_schema:request' => [
-				['occurredAt' => $recent, 'category' => 'belastingen'],
-				['occurredAt' => $recent, 'category' => 'belastingen'],
-				['occurredAt' => $recent, 'category' => 'vergunningen'],
-				['occurredAt' => $recent, 'category' => ''],
-			],
-		]);
-
-		$payload = $service->getTrends(metric: 'requests-by-category', period: 'month');
-		$this->assertSame('requests-by-category', $payload['metric']);
-		$this->assertCount(2, $payload['series']);
-		$this->assertSame('belastingen', $payload['series'][0]['date']);
-		$this->assertSame(2, $payload['series'][0]['value']);
-	}
-
-	/**
 	 * getFunnels returns conversion + resolution rates plus per-status counts.
 	 *
 	 * @return void

@@ -185,24 +185,6 @@ class CommercialAnalyticsServiceTest extends TestCase {
 	}
 
 	/**
-	 * pipeline-by-stage sums open-lead value per stage, ordered by stage order.
-	 *
-	 * @return void
-	 */
-	public function testPipelineByStageSumsOpenValueOrdered(): void {
-		$result = $this->buildService($this->fixture())->getTrends(metric: 'pipeline-by-stage', period: 'quarter');
-
-		$this->assertSame('pipeline-by-stage', $result['metric']);
-		$this->assertSame(
-			[
-				['date' => 'Qualification', 'value' => 3000.0],
-				['date' => 'Proposal', 'value' => 4000.0],
-			],
-			$result['series']
-		);
-	}
-
-	/**
 	 * revenue-by-product-category buckets unresolved lines under "Other".
 	 *
 	 * @return void
@@ -221,87 +203,6 @@ class CommercialAnalyticsServiceTest extends TestCase {
 		// the line on the non-eligible transaction tX is excluded entirely.
 		$this->assertSame(50.0, $map['Other']);
 	}
-
-	/**
-	 * top-customers groups won-deal + POS revenue by client, names resolved.
-	 *
-	 * @return void
-	 */
-	public function testTopCustomersGroupsRevenueByClient(): void {
-		$result = $this->buildService($this->fixture())->getTrends(metric: 'top-customers', period: 'month');
-
-		// c2 (Globex): won 3000 + POS 250 = 3250; c1 (Acme): won 1000 + POS 150 = 1150.
-		$this->assertSame(
-			[
-				['date' => 'Globex', 'value' => 3250.0],
-				['date' => 'Acme', 'value' => 1150.0],
-			],
-			$result['series']
-		);
-	}
-
-	/**
-	 * revenue trend buckets settled POS + won-deal value; totals reconcile.
-	 *
-	 * @return void
-	 */
-	public function testRevenueTrendTotalsReconcile(): void {
-		$result = $this->buildService($this->fixture())->getTrends(metric: 'revenue', period: 'month');
-
-		$this->assertSame('revenue', $result['metric']);
-		$total = 0.0;
-		foreach ($result['series'] as $entry) {
-			$total += (float)$entry['value'];
-		}
-		// Same 4400 as the overview revenue figure.
-		$this->assertSame(4400.0, round($total, 2));
-	}
-
-	/**
-	 * Top customers keep the limit, skip the client-less total without
-	 * spending a place on it, fall back to the id for an unknown client and
-	 * to `customer` on a POS row, and leave out what closed outside the window.
-	 *
-	 * @return void
-	 */
-	public function testTopCustomersLimitAndFallbacks(): void {
-		$leads = [
-			['id' => 'L0', 'status' => 'won', 'value' => 99999, 'client' => '', 'stageEnteredAt' => $this->daysAgo(1)],
-			['id' => 'Lx', 'status' => 'won', 'value' => 50000, 'client' => 'old', 'stageEnteredAt' => $this->daysAgo(60)],
-			['id' => 'Ly', 'status' => 'lost', 'value' => 50000, 'client' => 'lost', 'stageEnteredAt' => $this->daysAgo(1)],
-		];
-		for ($i = 1; $i <= 9; $i++) {
-			$leads[] = ['id' => 'L' . $i, 'status' => 'won', 'value' => 100 * $i, 'client' => 'k' . $i, 'stageEnteredAt' => $this->daysAgo(2)];
-		}
-
-		$data = [
-			'lead_schema' => $leads,
-			'posTransaction_schema' => [
-				['id' => 't1', 'status' => 'settled', 'total' => 1000, 'customer' => 'k1', 'settledAt' => $this->daysAgo(3)],
-				['id' => 't2', 'status' => 'settled', 'total' => 1000, 'client' => 'k2', 'settledAt' => $this->daysAgo(90)],
-			],
-			'client_schema' => [
-				['id' => 'k1', 'name' => 'One'],
-				['id' => 'k9'],
-			],
-		];
-
-		$result = $this->buildService(byCollection: $data)->getTrends(metric: 'top-customers', period: 'month');
-
-		$this->assertSame(
-			[
-				['date' => 'One', 'value' => 1100.0],
-				['date' => 'k9', 'value' => 900.0],
-				['date' => 'k8', 'value' => 800.0],
-				['date' => 'k7', 'value' => 700.0],
-				['date' => 'k6', 'value' => 600.0],
-				['date' => 'k5', 'value' => 500.0],
-				['date' => 'k4', 'value' => 400.0],
-				['date' => 'k3', 'value' => 300.0],
-			],
-			$result['series']
-		);
-	}//end testTopCustomersLimitAndFallbacks()
 
 	/**
 	 * Category revenue resolves a category reference to its name, keeps a

@@ -134,16 +134,16 @@ class AnalyticsServiceTail2Test extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testUnconfiguredRegisterIsLoggedAndYieldsNoLeads(): void {
+	public function testUnconfiguredRegisterIsLoggedAndYieldsNoRevenue(): void {
 		$service = $this->build(registerMissing: true);
 		$this->logger->expects($this->atLeastOnce())->method('info')->with(
 			'[AnalyticsService] register or schema not configured',
 			$this->callback(static fn (array $ctx): bool => isset($ctx['schemaKey']) === true)
 		);
 
-		$trend = $service->getTrends(metric: 'leads', period: 'week');
+		$trend = $service->getTrends(metric: 'revenue-by-product-category', period: 'week');
 
-		$this->assertSame('leads', $trend['metric']);
+		$this->assertSame('revenue-by-product-category', $trend['metric']);
 		$this->assertSame(0, array_sum(array_column($trend['series'], 'value')));
 	}
 
@@ -156,11 +156,11 @@ class AnalyticsServiceTail2Test extends TestCase {
 		$service = $this->build(throw: true);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[AnalyticsService] findAll failed',
-			['schemaKey' => 'lead_schema', 'error' => 'or down']
+			['schemaKey' => 'posTransaction_schema', 'error' => 'or down']
 		);
 
 		try {
-			$service->getTrends(metric: 'leads', period: 'week');
+			$service->getTrends(metric: 'revenue-by-product-category', period: 'week');
 			$this->fail('Expected RuntimeException');
 		} catch (RuntimeException $e) {
 			$this->assertSame('Analytics query failed', $e->getMessage());
@@ -176,7 +176,7 @@ class AnalyticsServiceTail2Test extends TestCase {
 	public function testGetTrendsRejectsUnknownPeriod(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid period');
-		$this->build()->getTrends(metric: 'leads', period: 'decade');
+		$this->build()->getTrends(metric: 'revenue-by-product-category', period: 'decade');
 	}
 
 	/**

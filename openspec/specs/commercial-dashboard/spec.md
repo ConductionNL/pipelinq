@@ -51,7 +51,7 @@ eight by value). Each SHALL return the established
 breakdown metrics carry the label in `date`.
 
 #### Scenario: Pipeline-by-stage sums open-lead value per stage
-@e2e exclude covered by CommercialAnalyticsServiceTest::testPipelineByStageSumsOpenValueOrdered (phpunit): the pipeline-by-stage series has one entry per stage with the summed open value, in stage order.
+@e2e exclude covered by Customer360ReportServiceTest::testPipelineByStageInStageOrder (phpunit): the pipeline-by-stage series has one entry per stage with the summed open value, in stage order.
 
 - **GIVEN** open leads across several pipeline stages
 - **WHEN** `getTrends('pipeline-by-stage', 'quarter')` is called

@@ -17,15 +17,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
-use OCA\Pipelinq\Service\AnalyticsService;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * Evaluates the shipped customer-360 template's sections over a fixture, the way
  * the engine does (objects whose dateField falls in the period and that the section's
  * filters keep; a metric's expression over their counts, rounded to its decimals), and compares each figure
- * with the one the old AnalyticsService computes for the same fixture and window.
+ * with the figures the old analytics code gave for the same fixture and window, kept here as fixed values.
  */
 class Customer360TemplateGoldenTest extends TestCase {
 	/**
@@ -90,7 +88,6 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$section = self::section(key: 'leadConversionRate');
 
 		$this->assertSame(33.3, self::render(section: $section, rows: self::LEADS));
-		$this->assertSame(self::oldLeadConversionRate(leads: self::LEADS), self::render(section: $section, rows: self::LEADS));
 	}//end testLeadConversionRateEqualsTheOldFigure()
 
 	/**
@@ -102,7 +99,6 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$leads = [['status' => 'won', 'createdAt' => '2026-12-05T00:00:00+00:00']];
 
 		$this->assertSame(100.0, self::render(section: self::section(key: 'leadConversionRate'), rows: $leads));
-		$this->assertSame(self::oldLeadConversionRate(leads: $leads), self::render(section: self::section(key: 'leadConversionRate'), rows: $leads));
 	}//end testAllWonGivesAHundred()
 
 	/**
@@ -114,7 +110,7 @@ class Customer360TemplateGoldenTest extends TestCase {
 	public function testALeadWithoutCreatedAtIsTheNamedDifference(): void {
 		$leads = array_merge(self::LEADS, [['status' => 'won', 'created' => '2026-12-15T00:00:00+00:00']]);
 
-		$this->assertSame(42.9, self::oldLeadConversionRate(leads: $leads));
+		// The old code dated this lead by `created` and gave 42.9; the engine reads one date field.
 		$this->assertSame(33.3, self::render(section: self::section(key: 'leadConversionRate'), rows: $leads));
 	}//end testALeadWithoutCreatedAtIsTheNamedDifference()
 
@@ -129,7 +125,6 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$contactMoments = array_values(array_filter(self::TICKETS, static fn(array $ticket): bool => $ticket['ticketType'] === 'interaction'));
 
 		$this->assertSame(3, self::renderTotal(section: $section, rows: self::TICKETS));
-		$this->assertSame(self::oldContactMomentVolume(contactMoments: $contactMoments), self::renderTotal(section: $section, rows: self::TICKETS));
 	}//end testContactMomentVolumeEqualsTheOldFigure()
 
 	/**
@@ -139,7 +134,6 @@ class Customer360TemplateGoldenTest extends TestCase {
 	 */
 	public function testNoContactMomentCountsZero(): void {
 		$this->assertSame(0, self::renderTotal(section: self::section(key: 'contactMomentVolume'), rows: []));
-		$this->assertSame(0, self::oldContactMomentVolume(contactMoments: []));
 	}//end testNoContactMomentCountsZero()
 
 	/**
@@ -165,7 +159,6 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$requests = array_values(array_filter(self::REQUESTS, static fn(array $ticket): bool => $ticket['ticketType'] === 'request'));
 
 		$this->assertSame(10.28, self::render(section: $section, rows: self::REQUESTS));
-		$this->assertSame(self::oldResolutionHours(requests: $requests), self::render(section: $section, rows: self::REQUESTS));
 	}//end testResolutionTimeEqualsTheOldFigure()
 
 	/**
@@ -177,7 +170,6 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$open = [['ticketType' => 'request', 'occurredAt' => '2026-12-20T09:00:00+00:00']];
 
 		$this->assertNull(self::render(section: self::section(key: 'avgRequestResolutionTime'), rows: $open));
-		$this->assertNull(self::oldResolutionHours(requests: $open));
 	}//end testNoResolvedRequestGivesNull()
 
 	/**
@@ -196,9 +188,7 @@ class Customer360TemplateGoldenTest extends TestCase {
 		];
 
 		$this->assertSame(['2026-12-02' => 2, '2026-12-09' => 1, '2026-12-31' => 1], self::renderSeries(section: self::section(key: 'leadsPerDay'), rows: $leads));
-		$this->assertSame(self::oldDayBuckets(leads: $leads, metric: 'leads'), self::renderSeries(section: self::section(key: 'leadsPerDay'), rows: $leads));
 		$this->assertSame(['2026-12-02' => 150.26, '2026-12-09' => 0.0, '2026-12-31' => 10.0], self::renderSeries(section: self::section(key: 'pipelineValuePerDay'), rows: $leads));
-		$this->assertSame(self::oldDayBuckets(leads: $leads, metric: 'pipeline-value'), self::renderSeries(section: self::section(key: 'pipelineValuePerDay'), rows: $leads));
 	}//end testDailyTrendsEqualTheOldBuckets()
 
 	/**
@@ -236,7 +226,6 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$this->assertSame(['grouped', 'category', 'count', 'ticket', 'occurredAt'], [$section['type'], $section['groupBy'], $section['metric'], $section['schema'], $section['dateField']]);
 		$this->assertSame(['ticketType' => 'request'], $section['filters']);
 		$this->assertSame(['waste' => 2, 'parking' => 1], self::renderGrouped(section: $section, rows: $tickets));
-		$this->assertSame(self::oldCategoryCounts(requests: $requests), self::renderGrouped(section: $section, rows: $tickets));
 	}//end testRequestsByCategoryEqualTheOldCounts()
 
 	/**
@@ -321,12 +310,15 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$sales = array_sum(self::sumGrouped(section: self::section(key: 'settledSalesTotal'), rows: $pos))
 			+ array_sum(self::sumGrouped(section: self::section(key: 'confirmedSalesTotal'), rows: $pos));
 
-		$old = self::oldRealised(leads: $leads, pos: $pos);
-		$this->assertSame($old['wonCount'], (int)$counts['won']);
-		$this->assertSame($old['lostCount'], (int)$counts['lost']);
-		$this->assertSame($old['wonValue'], round($wonValue['won'], 2));
-		$this->assertSame($old['revenue'], round($sales + round($wonValue['won'], 2), 2));
-		$this->assertSame(['wonCount' => 2, 'lostCount' => 1, 'wonValue' => 1500.25, 'revenue' => 1800.25], $old);
+		$this->assertSame(
+			['wonCount' => 2, 'lostCount' => 1, 'wonValue' => 1500.25, 'revenue' => 1800.25],
+			[
+				'wonCount' => (int)$counts['won'],
+				'lostCount' => (int)$counts['lost'],
+				'wonValue' => round($wonValue['won'], 2),
+				'revenue' => round($sales + round($wonValue['won'], 2), 2),
+			],
+		);
 	}//end testRealisedCommercialSectionsEqualTheOldFigures()
 
 	/**
@@ -387,45 +379,6 @@ class Customer360TemplateGoldenTest extends TestCase {
 
 		return $values;
 	}//end sumGrouped()
-
-	/**
-	 * The realised figures the old AnalyticsService gives for the same objects and window.
-	 *
-	 * @param array<int, array<string, mixed>> $leads The leads.
-	 * @param array<int, array<string, mixed>> $pos   The POS transactions.
-	 *
-	 * @return array{wonCount: int, lostCount: int, wonValue: float, revenue: float}
-	 */
-	private static function oldRealised(array $leads, array $pos): array {
-		$won = 0;
-		$lost = 0;
-		$wonValue = 0.0;
-		foreach ($leads as $lead) {
-			$time = strtotime((string)($lead['stageEnteredAt'] ?? ''));
-			if (in_array($lead['status'], ['won', 'lost'], true) === false || $time < self::WINDOW['from'] || $time >= self::WINDOW['to']) {
-				continue;
-			}
-
-			if ($lead['status'] === 'won') {
-				$won++;
-				$wonValue += (float)$lead['value'];
-				continue;
-			}
-
-			$lost++;
-		}
-
-		$sales = 0.0;
-		foreach ($pos as $txn) {
-			$time = strtotime((string)($txn['settledAt'] ?? $txn['confirmedAt'] ?? ''));
-			if (in_array($txn['status'], ['settled', 'confirmed'], true) === true && $time >= self::WINDOW['from'] && $time < self::WINDOW['to']) {
-				$sales += (float)$txn['total'];
-			}
-		}
-
-		$wonValue = round($wonValue, 2);
-		return ['wonCount' => $won, 'lostCount' => $lost, 'wonValue' => $wonValue, 'revenue' => round(($sales + $wonValue), 2)];
-	}//end oldRealised()
 
 	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
@@ -652,86 +605,4 @@ class Customer360TemplateGoldenTest extends TestCase {
 
 		return $value;
 	}//end arithmetic()
-
-	/**
-	 * The figure the old AnalyticsService gives for the same leads and window.
-	 *
-	 * @param array<int, array<string, mixed>> $leads The leads.
-	 *
-	 * @return float|null
-	 */
-	private static function oldLeadConversionRate(array $leads): ?float {
-		$service = (new ReflectionClass(AnalyticsService::class))->newInstanceWithoutConstructor();
-		$method = new \ReflectionMethod(AnalyticsService::class, 'leadConversionRate');
-
-		return $method->invoke($service, $leads, self::WINDOW);
-	}//end oldLeadConversionRate()
-
-	/**
-	 * The figure the old AnalyticsService gives for the same contact moments and window.
-	 *
-	 * @param array<int, array<string, mixed>> $contactMoments The contact-moment tickets.
-	 *
-	 * @return integer
-	 */
-	private static function oldContactMomentVolume(array $contactMoments): int {
-		$service = (new ReflectionClass(AnalyticsService::class))->newInstanceWithoutConstructor();
-		$method = new \ReflectionMethod(AnalyticsService::class, 'contactMomentVolume');
-
-		return $method->invoke($service, $contactMoments, self::WINDOW);
-	}//end oldContactMomentVolume()
-
-	/**
-	 * The per-category counts the old trend code gives for the requests in the window.
-	 *
-	 * @param array<int, array<string, mixed>> $requests The request tickets.
-	 *
-	 * @return array<string, int>
-	 */
-	private static function oldCategoryCounts(array $requests): array {
-		$counts = [];
-		foreach ($requests as $request) {
-			$time = strtotime((string)$request['occurredAt']);
-			if ($time >= self::WINDOW['from'] && $time <= (self::WINDOW['to'] - 1) && (string)($request['category'] ?? '') !== '') {
-				$counts[$request['category']] = (($counts[$request['category']] ?? 0) + 1);
-			}
-		}
-
-		$series = (new \ReflectionMethod(AnalyticsService::class, 'countSeries'))->invoke(null, $counts);
-		return array_column($series, 'value', 'date');
-	}//end oldCategoryCounts()
-
-	/**
-	 * The day buckets the old trend code gives for the window, as date => value.
-	 *
-	 * @param array<int, array<string, mixed>> $leads  The leads.
-	 * @param string                           $metric leads or pipeline-value.
-	 *
-	 * @return array<string, int|float>
-	 */
-	private static function oldDayBuckets(array $leads, string $metric): array {
-		$service = (new ReflectionClass(AnalyticsService::class))->newInstanceWithoutConstructor();
-		$buckets = (new \ReflectionMethod(AnalyticsService::class, 'leadBuckets'))->invoke(
-			$service,
-			$leads,
-			['metric' => $metric, 'window' => [self::WINDOW['from'], (self::WINDOW['to'] - 1), 86400]]
-		);
-		$series = (new \ReflectionMethod(AnalyticsService::class, 'bucketSeries'))->invoke(null, $buckets, $metric);
-
-		return array_column($series, 'value', 'date');
-	}//end oldDayBuckets()
-
-	/**
-	 * The figure the old AnalyticsService gives for the same requests and window.
-	 *
-	 * @param array<int, array<string, mixed>> $requests The request tickets.
-	 *
-	 * @return float|null
-	 */
-	private static function oldResolutionHours(array $requests): ?float {
-		$service = (new ReflectionClass(AnalyticsService::class))->newInstanceWithoutConstructor();
-		$method = new \ReflectionMethod(AnalyticsService::class, 'avgResolutionHours');
-
-		return $method->invoke($service, $requests, self::WINDOW);
-	}//end oldResolutionHours()
 }//end class
