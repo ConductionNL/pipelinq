@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
+use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -83,4 +85,19 @@ class LoyaltyReportTemplateTest extends TestCase {
 			self::assertContains($figure, $names, $figure);
 		}
 	}//end testTheTemplateNamesTheReportsFigures()
+
+	/**
+	 * Binding a programme puts it in every filter that names the parameter; without one the render is refused.
+	 *
+	 * @return void
+	 */
+	public function testBindingTheProgrammeFillsEveryFilter(): void {
+		$bound = (new ReportParameters())->bind(template: $this->template(), values: ['programmeId' => 'prog-1']);
+
+		self::assertSame('prog-1', $bound['dataSource']['filters']['programmeId']);
+		self::assertStringNotContainsString('$param', (string)json_encode($bound['sections']));
+
+		$this->expectException(InvalidArgumentException::class);
+		(new ReportParameters())->bind(template: $this->template(), values: []);
+	}//end testBindingTheProgrammeFillsEveryFilter()
 }//end class
