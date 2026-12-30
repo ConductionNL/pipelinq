@@ -65,6 +65,7 @@ fallback, from the `fullName` or `name` its caller supplies.
 - THEN the subject and both bodies of the mail read Jan
 
 #### Scenario: A subscriber known only by an address gets no name
+@e2e exclude covered by MailTransportServiceTest::testSendOneDeliveryGreetsTheRecipientByTheirPreferredName (phpunit): a delivery to a signup known only by its email address renders {{preferredName}} empty ('<p>Beste ,</p>'), while a client with a preferred name gets it
 
 - GIVEN a mailing list member who signed up with only an email address
 - WHEN a template with {{preferredName}} is sent to them
