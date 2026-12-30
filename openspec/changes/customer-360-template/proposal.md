@@ -13,7 +13,7 @@ Pipelinq computes its customer 360 analytics in its own code: `AnalyticsService`
 `getOverview(period)` returns four figures for the period (7, 30 or 90 days back from now) and the same four for the period before it (`previousPeriod`):
 - `leadConversionRate`: of the leads created in the window (`createdAt`, else `created`, else `expectedCloseDate`), the share with status `won`, in percent to one decimal; null when there are none.
 - `avgRequestResolutionTime`: over the request tickets resolved in the window (`resolvedAt`, else `completedAt`), the mean of resolved minus `occurredAt`, in hours to two decimals.
-- `contactMomentVolume`: the contact-moment tickets in the window.
+- `contactMomentVolume`: the number of contact-moment tickets whose `occurredAt` (else `createdAt`) falls in the window.
 - `customerSatisfactionScore`: always null today; the survey responses moved to the forms leaf and are not read. The template leaves this figure out until they are.
 
 ## Differences from the old analytics
