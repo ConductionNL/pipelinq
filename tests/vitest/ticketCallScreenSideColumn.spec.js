@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -8,6 +9,7 @@
  * each card stays hidden while the ticket does not name what it reads.
  */
 
+import { formatMasked } from '@conduction/nextcloud-vue/src/utils/builtInFormatters.js'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -71,6 +73,23 @@ describe('ticket call screen side column', () => {
 		expect(card('call-cases').content.endpointSource.params.status).toBe('open')
 		expect(history.content.limit).toBe(3)
 		expect(history.content.filter.ticketType).toBe('interaction')
+	})
+
+	/**
+	 * @spec openspec/specs/ticket-call-screen/spec.md#scenario-a-call-from-a-known-entrepreneur
+	 */
+	it('masks the phone to its last four digits and shows the company the ticket names', () => {
+		const ticket = { ticketType: 'interaction', contactsUid: 'uid-tim', client: 'c-1' }
+		const phone = card('call-person').content.fields.find((f) => f.path === 'phone')
+		expect(phone.formatterOptions?.visible ?? 4).toBe(4)
+		expect(formatMasked('0612345678', null, null, phone.formatterOptions)).toBe('*****5678')
+
+		const company = card('side-cm-client')
+		expect(shows(company.visibleWhen, ticket)).toBe(true)
+		expect(company.content.source).toMatchObject({ register: 'pipelinq', schema: 'client', id: '@object.client' })
+		const lead = company.content.fields.find((f) => f.as === 'lead')
+		expect(lead.title).toEqual([{ path: 'name' }])
+		expect(lead.subtitle[0]).toMatchObject({ path: 'type', map: { organization: 'Organisation' } })
 	})
 
 	/**

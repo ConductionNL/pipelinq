@@ -328,6 +328,7 @@ A sales manager can override the calculated commit or best_case amount at any le
 - AND a visual diff MUST indicate the discrepancy (e.g., red down arrow)
 
 #### Scenario: Override cascades to team roll-up (REQ-FRC-006-03)
+@e2e exclude covered by ForecastRollUpGoldenTest::testRollUp (the 'commit override' case: an override amount replaces the snapshot amount of a rep's roll-up row) and ForecastRollupServiceTest::testSumChildTotals (phpunit): a team's commit is the sum of its reps' commit amounts, 200000 plus 150000 giving 350000
 
 - GIVEN:
   - Rep A commit (no override) = €200K
