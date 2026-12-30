@@ -122,6 +122,23 @@ class ClientVcardControllerTest extends TestCase {
 	}//end testTheVcardIsNamedAfterTheClient()
 
 	/**
+	 * Path separators, ampersands and quotes never reach the file name; dots are kept and the ends trimmed.
+	 *
+	 * @return void
+	 */
+	public function testUnsafeCharactersNeverReachTheFileName(): void {
+		$this->reader->method('read')->willReturn(['name' => '  ../Jan & "Piet"/ ']);
+		$this->builder->method('build')->willReturn('VCARD');
+
+		$response = $this->controller->export(id: 'c-4');
+
+		self::assertSame(
+			expected: 'attachment; filename=..-Jan-Piet.vcf',
+			actual: self::headers(response: $response)['Content-Disposition']
+		);
+	}//end testUnsafeCharactersNeverReachTheFileName()
+
+	/**
 	 * A client without a usable name downloads as client.vcf.
 	 *
 	 * @return void
