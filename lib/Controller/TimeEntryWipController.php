@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqWipServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCA\Pipelinq\Util\ContainerObjectFind;
 use OCA\Pipelinq\Util\ContainerObjectSave;
 use OCP\AppFramework\Controller;
@@ -41,7 +42,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Manual WIP re-dispatch controller.
  *
- * Gated with #[AuthorizedAdminSetting]; only Nextcloud administrators can
+ * Gated with #[AuthorizedAdminSetting] on AdminSettings; only Nextcloud administrators,
+ * and users an administrator delegated Pipelinq's admin settings to, can
  * trigger a re-dispatch of a time entry to the Shillinq WIP ledger. Idempotent
  * for entries already marked `synced` (returns the existing status without
  * dispatching a duplicate event).
@@ -100,7 +102,7 @@ class TimeEntryWipController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-003
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function retry(string $uuid): JSONResponse {
 		if ($this->wipService->shouldDispatch() === false) {
 			return new JSONResponse(['error' => 'Shillinq is not installed.'], 400);
