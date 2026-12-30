@@ -321,7 +321,10 @@ verify_endpoint "handoff contract availability (contractId)" "${APP_BASE}/api/ha
 # request with an app password takes 148 ms (pipelinq enabled or not, ~3 ms
 # apart). Every request in the run paid that hash and failed the 300 ms budget
 # for it (pipelinq#6502). An app password authenticates as the same user with the
-# same rights, so the collections get one per identity. When minting fails the
+# same rights, so the collections that do not mint their own get one per
+# identity ({{adminAppPassword}}, {{nonAdminAppPassword}}, {{ncPass}}). The four
+# collections that call core/getapppassword keep the login password, because
+# Nextcloud answers 403 to that call made with an app password. When minting fails the
 # login password is kept, so the run still authenticates.
 mint_app_password() {
 	local user="$1" pass="$2" body
@@ -356,11 +359,12 @@ fi
 # `$GITHUB_WORKSPACE/server/apps/<app>/<path>` and passes it as `--environment`.
 # Generated rather than committed on purpose: a committed file with placeholder
 # ids is indistinguishable from a seeded one right up until the assertions fail.
-python3 - "$ENV_FILE" "$BASE" "$ADMIN_NAME" "$ADMIN_APP_PASS" \
-	"$NONADMIN_USER" "$NONADMIN_APP_PASS" "$CONTACT_ID" "$REQUEST_ID" "$CONTRACT_ID" <<'PY'
+python3 - "$ENV_FILE" "$BASE" "$ADMIN_NAME" "$ADMIN_PASS_VALUE" \
+	"$NONADMIN_USER" "$NONADMIN_PASS" "$CONTACT_ID" "$REQUEST_ID" "$CONTRACT_ID" \
+	"$ADMIN_APP_PASS" "$NONADMIN_APP_PASS" <<'PY'
 import json, sys
 (path, base, admin_user, admin_pass, nonadmin_user, nonadmin_pass,
- contact_id, request_id, contract_id) = sys.argv[1:10]
+ contact_id, request_id, contract_id, admin_app_pass, nonadmin_app_pass) = sys.argv[1:12]
 
 values = {
     # pipelinq-api.postman_collection.json
@@ -370,9 +374,14 @@ values = {
     'adminUsername': admin_user,
     'nonAdminUsername': nonadmin_user,
     'nonAdminPassword': nonadmin_pass,
+    # The login passwords above stay for the collections that mint their own
+    # app password (core/getapppassword answers 403 to an app password); the
+    # other collections sign in with these.
+    'adminAppPassword': admin_app_pass,
+    'nonAdminAppPassword': nonadmin_app_pass,
     # outbound-messaging + semantic-handoff
     'ncUser': admin_user,
-    'ncPass': admin_pass,
+    'ncPass': admin_app_pass,
     'contactId': contact_id,
     'requestId': request_id,
     'contractId': contract_id,
