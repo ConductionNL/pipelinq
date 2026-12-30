@@ -34,12 +34,14 @@ marketing copy (e.g. "Requires: OpenRegister") SHALL be documented in
 as a comment rather than a machine-checked tag.
 
 #### Scenario: Docs Nextcloud version matches info.xml
+@e2e exclude covered by tests/Unit/Settings/BetaAlignmentTest.php::testDocsNextcloudVersionMatchesInfoXml (phpunit)
 - **WHEN** `docs/installation.md` (or any other doc) states a minimum
   Nextcloud version
 - **THEN** it matches `<nextcloud min-version="..." max-version="...">` in
   `appinfo/info.xml`.
 
 #### Scenario: Claimed app dependency is documented in info.xml
+@e2e exclude covered by tests/Unit/Settings/BetaAlignmentTest.php::testClaimedAppDependencyIsDocumentedInInfoXml (phpunit)
 - **WHEN** the app description or product page states the app requires
   another Conduction/Nextcloud app to function
 - **THEN** `appinfo/info.xml`'s `<dependencies>` block carries a comment
