@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\Controller\AnalyticsController;
+use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
@@ -64,6 +65,13 @@ class AnalyticsControllerTest extends TestCase {
 	private AnalyticsService $service;
 
 	/**
+	 * The overview read from the report engine.
+	 *
+	 * @var Customer360ReportServiceInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private Customer360ReportServiceInterface $customer360;
+
+	/**
 	 * Mock user session.
 	 *
 	 * @var IUserSession&MockObject
@@ -85,6 +93,7 @@ class AnalyticsControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
 		$this->service = $this->createMock(AnalyticsService::class);
+		$this->customer360 = $this->createMock(Customer360ReportServiceInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}
@@ -98,6 +107,7 @@ class AnalyticsControllerTest extends TestCase {
 		return new AnalyticsController(
 			request: $this->request,
 			analyticsService: $this->service,
+			customer360: $this->customer360,
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $this->logger,
 		);
@@ -118,7 +128,7 @@ class AnalyticsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
 
-		$this->service->method('getOverview')->willReturn([
+		$this->customer360->method('overview')->willReturn([
 			'leadConversionRate' => 20.0,
 			'avgRequestResolutionTime' => 4.0,
 			'contactMomentVolume' => 12,
@@ -211,7 +221,7 @@ class AnalyticsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
 
-		$this->service->method('getOverview')->willThrowException(new \RuntimeException('boom'));
+		$this->customer360->method('overview')->willThrowException(new \RuntimeException('boom'));
 
 		$response = $this->buildController()->overview();
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
@@ -399,6 +409,7 @@ class AnalyticsControllerTest extends TestCase {
 				objectService: $store,
 				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
+			customer360: $this->customer360,
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $this->logger,
 		);
@@ -656,7 +667,7 @@ class AnalyticsControllerTest extends TestCase {
 	public function testOverviewMapsAServiceRefusalToBadRequest(): void {
 		$this->signIn();
 		$this->request->method('getParam')->willReturn('month');
-		$this->service->method('getOverview')->willThrowException(new InvalidArgumentException('whatever'));
+		$this->customer360->method('overview')->willThrowException(new InvalidArgumentException('whatever'));
 
 		$response = $this->buildController()->overview();
 
@@ -722,13 +733,14 @@ class AnalyticsControllerTest extends TestCase {
 		$user->method('getUID')->willReturn('joe');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
-		$this->service->expects($this->never())->method('getOverview');
+		$this->customer360->expects($this->never())->method('overview');
 		$this->service->expects($this->never())->method('getTrends');
 		$this->service->expects($this->never())->method('getFunnels');
 
 		$controller = new AnalyticsController(
 			request: $this->request,
 			analyticsService: $this->service,
+			customer360: $this->customer360,
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => false, 'mayAccess' => false])),
 			logger: $this->logger,
 		);

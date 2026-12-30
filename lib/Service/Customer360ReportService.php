@@ -1,0 +1,185 @@
+<?php
+
+/**
+ * Pipelinq Customer360ReportService.
+ *
+ * The customer 360 overview of the analytics dashboard, read from OpenRegister's
+ * report engine: the template `customer-360` that pipelinq ships in its register
+ * configuration computes the figures, and this service renders it for the period
+ * and for the period before it and answers in the overview's shape.
+ *
+ * @category Service
+ * @package  OCA\Pipelinq\Service
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Service;
+
+use DateTimeImmutable;
+use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
+use OCA\Pipelinq\Util\CastingPayloadToArray;
+use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
+use RuntimeException;
+
+/**
+ * Renders the template `customer-360` as json for two windows of whole days.
+ *
+ * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ */
+class Customer360ReportService implements Customer360ReportServiceInterface {
+	use CastingPayloadToArray;
+
+	/**
+	 * The slug of the template pipelinq ships.
+	 */
+	public const TEMPLATE_SLUG = 'customer-360';
+
+	/**
+	 * The register and schema of OpenRegister's report templates.
+	 */
+	private const TEMPLATES = 'report-templates';
+
+	/**
+	 * The days each period selector spans.
+	 *
+	 * @var array<string, int>
+	 */
+	public const PERIOD_DAYS = ['week' => 7, 'month' => 30, 'quarter' => 90, 'year' => 365];
+
+	/**
+	 * The template's sections, in the overview's answer order.
+	 *
+	 * @var array<int, string>
+	 */
+	public const SECTION_KEYS = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectServiceInterface  $objectService Reads the installed template.
+	 * @param ReportTemplateGenerator $generator     The report engine.
+	 * @param ITimeFactory            $clock         Gives today.
+	 */
+	public function __construct(
+		private readonly ObjectServiceInterface $objectService,
+		private readonly ReportTemplateGenerator $generator,
+		private readonly ITimeFactory $clock,
+	) {
+	}//end __construct()
+
+	/**
+	 * The overview for a period and the period before it.
+	 *
+	 * @param string $period week, month, quarter or year.
+	 *
+	 * @return array<string, mixed> The figures, the period and previousPeriod.
+	 *
+	 * @throws InvalidArgumentException When the period is not recognised.
+	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function overview(string $period): array {
+		$days = self::PERIOD_DAYS[$period] ?? throw new InvalidArgumentException('Invalid period');
+		$template = $this->template();
+
+		$today = new DateTimeImmutable($this->clock->getDateTime('today')->format('Y-m-d'));
+		$from = $today->modify(sprintf('-%d days', ($days - 1)));
+		$previousTo = $from->modify('-1 day');
+		$previousFrom = $previousTo->modify(sprintf('-%d days', ($days - 1)));
+
+		$current = $this->figures(template: $template, period: new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d')));
+		$previous = $this->figures(template: $template, period: new ReportPeriod(from: $previousFrom->format('Y-m-d'), to: $previousTo->format('Y-m-d')));
+
+		return $current + ['period' => $period, 'previousPeriod' => $previous];
+	}//end overview()
+
+	/**
+	 * The template as OpenRegister holds it.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When it is not installed.
+	 */
+	private function template(): array {
+		$found = $this->objectService->searchObjectsBySlug(
+			target: new RegisterSchemaSlugs(register: self::TEMPLATES, schema: self::TEMPLATES),
+			filters: ['slug' => self::TEMPLATE_SLUG]
+		);
+
+		foreach ((array)$found as $object) {
+			$template = $this->toArray(object: $object);
+			if (($template['slug'] ?? null) === self::TEMPLATE_SLUG) {
+				return $template;
+			}
+		}
+
+		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' is not installed');
+	}//end template()
+
+	/**
+	 * The four figures of one window, from the engine's json render.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The window.
+	 *
+	 * @return array<string, float|int|null>
+	 *
+	 * @throws RuntimeException When the template lacks a section.
+	 */
+	private function figures(array $template, ReportPeriod $period): array {
+		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
+		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		$byKey = [];
+		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
+			$byKey[(string)($section['key'] ?? '')] = (array)($document['sections'][$position] ?? []);
+		}
+
+		$missing = array_diff(self::SECTION_KEYS, array_keys($byKey));
+		if ($missing !== []) {
+			throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the sections ' . implode(', ', $missing));
+		}
+
+		return [
+			'leadConversionRate' => self::metricValue(section: $byKey['leadConversionRate']),
+			'avgRequestResolutionTime' => self::metricValue(section: $byKey['avgRequestResolutionTime']),
+			'contactMomentVolume' => (int)($byKey['contactMomentVolume']['groups'][0]['value'] ?? 0),
+			'customerSatisfactionScore' => null,
+		];
+	}//end figures()
+
+	/**
+	 * A metric section's value, null when the engine had nothing to compute it over.
+	 *
+	 * @param array<string, mixed> $section The rendered section.
+	 *
+	 * @return float|null
+	 */
+	private static function metricValue(array $section): ?float {
+		$value = ($section['metric']['value'] ?? null);
+		if (is_numeric($value) === false) {
+			return null;
+		}
+
+		return (float)$value;
+	}//end metricValue()
+}//end class

@@ -1,0 +1,206 @@
+<?php
+
+/**
+ * Unit tests for Customer360ReportService.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service;
+
+use DateTime;
+use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\Pipelinq\Service\Customer360ReportService;
+use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+/**
+ * The overview is the engine's json render of customer-360 for the period and the period before it.
+ */
+class Customer360ReportServiceTest extends TestCase {
+	/**
+	 * The periods the fake engine was asked for, in order.
+	 *
+	 * @var array<int, array{0: string, 1: string}>
+	 */
+	private array $periods = [];
+
+	/**
+	 * A month reads the 30 days up to today and the 30 days before them, and maps the sections.
+	 *
+	 * @return void
+	 */
+	public function testMonthReadsTwoWindowsAndMapsTheSections(): void {
+		$service = $this->service(template: self::template(), documents: [
+			self::document(conversion: 33.3, hours: 10.28, contactMoments: 3),
+			self::document(conversion: null, hours: null, contactMoments: 0),
+		]);
+
+		$overview = $service->overview(period: 'month');
+
+		$this->assertSame([['2026-12-01', '2026-12-30'], ['2026-11-01', '2026-11-30']], $this->periods);
+		$this->assertSame(
+			[
+				'leadConversionRate' => 33.3,
+				'avgRequestResolutionTime' => 10.28,
+				'contactMomentVolume' => 3,
+				'customerSatisfactionScore' => null,
+				'period' => 'month',
+				'previousPeriod' => [
+					'leadConversionRate' => null,
+					'avgRequestResolutionTime' => null,
+					'contactMomentVolume' => 0,
+					'customerSatisfactionScore' => null,
+				],
+			],
+			$overview
+		);
+	}//end testMonthReadsTwoWindowsAndMapsTheSections()
+
+	/**
+	 * A week is today and the six days before it.
+	 *
+	 * @return void
+	 */
+	public function testWeekIsSevenDaysIncludingToday(): void {
+		$document = self::document(conversion: 50.0, hours: 1.0, contactMoments: 1);
+		$this->service(template: self::template(), documents: [$document, $document])->overview(period: 'week');
+
+		$this->assertSame([['2026-12-24', '2026-12-30'], ['2026-12-17', '2026-12-23']], $this->periods);
+	}//end testWeekIsSevenDaysIncludingToday()
+
+	/**
+	 * An unknown period is refused before the engine is asked.
+	 *
+	 * @return void
+	 */
+	public function testUnknownPeriodIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		try {
+			$this->service(template: self::template(), documents: [])->overview(period: 'decade');
+		} finally {
+			$this->assertSame([], $this->periods);
+		}
+	}//end testUnknownPeriodIsRefused()
+
+	/**
+	 * Without the template installed the overview is refused, not guessed.
+	 *
+	 * @return void
+	 */
+	public function testMissingTemplateIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('customer-360 is not installed');
+
+		$this->service(template: null, documents: [])->overview(period: 'month');
+	}//end testMissingTemplateIsRefused()
+
+	/**
+	 * A template that lost a section is refused.
+	 *
+	 * @return void
+	 */
+	public function testTemplateWithoutASectionIsRefused(): void {
+		$template = self::template();
+		array_pop($template['sections']);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('lacks the sections avgRequestResolutionTime');
+
+		$this->service(template: $template, documents: [self::document(conversion: 1.0, hours: 1.0, contactMoments: 1)])->overview(period: 'month');
+	}//end testTemplateWithoutASectionIsRefused()
+
+	/**
+	 * The service over a fake engine that answers the given json documents in turn, on 30 December 2026.
+	 *
+	 * @param array<string, mixed>|null       $template  The installed template, or none.
+	 * @param array<int, array<string, mixed>> $documents The json documents the engine answers.
+	 *
+	 * @return Customer360ReportService
+	 */
+	private function service(?array $template, array $documents): Customer360ReportService {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('searchObjectsBySlug')->willReturn($template === null ? [] : [$template]);
+
+		$clock = $this->createMock(ITimeFactory::class);
+		$clock->method('getDateTime')->willReturnCallback(static fn(): DateTime => new DateTime('2026-12-30 00:00:00'));
+
+		$periods = &$this->periods;
+		$engine = new class($documents, $periods) extends ReportTemplateGenerator {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int, array<string, mixed>>        $documents The answers.
+			 * @param array<int, array{0: string, 1: string}> $periods   Collects the periods asked for.
+			 */
+			public function __construct(
+				private array $documents,
+				private array &$periods,
+			) {
+			}
+
+			/**
+			 * @param array<string, mixed> $template The template.
+			 * @param ReportPeriod         $period   The period.
+			 * @param string               $format   The format.
+			 *
+			 * @return array{mime: string, filename: string, bytes: string}
+			 */
+			public function generate(array $template, ReportPeriod $period, string $format): array {
+				$this->periods[] = [$period->from, $period->to];
+				return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => (string)json_encode(array_shift($this->documents))];
+			}
+		};
+
+		return new Customer360ReportService(objectService: $objects, generator: $engine, clock: $clock);
+	}//end service()
+
+	/**
+	 * The template's section keys, in the order the shipped template has them.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function template(): array {
+		return [
+			'slug' => 'customer-360',
+			'sections' => [
+				['key' => 'leadConversionRate', 'type' => 'metric'],
+				['key' => 'contactMomentVolume', 'type' => 'total'],
+				['key' => 'avgRequestResolutionTime', 'type' => 'metric'],
+			],
+		];
+	}//end template()
+
+	/**
+	 * A json render of the template, in its section order.
+	 *
+	 * @param float|null $conversion     The lead conversion rate.
+	 * @param float|null $hours          The mean resolution hours.
+	 * @param integer    $contactMoments The contact-moment count.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function document(?float $conversion, ?float $hours, int $contactMoments): array {
+		return [
+			'sections' => [
+				['key' => 'leadConversionRate', 'type' => 'metric', 'groups' => [], 'metric' => ['value' => $conversion, 'decimals' => 1]],
+				['key' => 'contactMomentVolume', 'type' => 'total', 'groups' => [['key' => 'Contact moments', 'value' => $contactMoments]]],
+				['key' => 'avgRequestResolutionTime', 'type' => 'metric', 'groups' => [], 'metric' => ['value' => $hours, 'decimals' => 2]],
+			],
+		];
+	}//end document()
+}//end class

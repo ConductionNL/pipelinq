@@ -193,6 +193,7 @@ use OCA\Pipelinq\Kernel\Contracts\PosPaymentServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosRefundServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosRoleServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosStaffReportServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosStaffServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosTenderServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosTransactionServiceInterface;
@@ -705,6 +706,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(PosRefundServiceInterface::class, PosRefundService::class);
 		$context->registerServiceAlias(PosRoleServiceInterface::class, PosRoleService::class);
 		$context->registerServiceAlias(PosStaffReportServiceInterface::class, PosStaffReportService::class);
+		$context->registerServiceAlias(Customer360ReportServiceInterface::class, Customer360ReportService::class);
 		$context->registerServiceAlias(PosStaffServiceInterface::class, PosStaffService::class);
 		$context->registerServiceAlias(PosTenderServiceInterface::class, PosTenderService::class);
 		$context->registerServiceAlias(PosTransactionServiceInterface::class, PosTransactionService::class);

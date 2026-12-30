@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Controller;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AnalyticsServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Controller;
@@ -52,12 +53,14 @@ class AnalyticsController extends Controller {
 	 *
 	 * @param IRequest $request The HTTP request.
 	 * @param AnalyticsServiceInterface $analyticsService Analytics summary service.
+	 * @param Customer360ReportServiceInterface $customer360 The overview, read from the report engine.
 	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private AnalyticsServiceInterface $analyticsService,
+		private Customer360ReportServiceInterface $customer360,
 		private CrmPrivilegeCheck $privilege,
 		private LoggerInterface $logger,
 	) {
@@ -67,13 +70,15 @@ class AnalyticsController extends Controller {
 	/**
 	 * GET /api/analytics/overview.
 	 *
-	 * Cross-module KPI snapshot for the unified analytics widget. Period
+	 * Cross-module KPI snapshot for the unified analytics widget, rendered by
+	 * OpenRegister's report engine from the template customer-360. Period
 	 * defaults to "month" when omitted. Invalid period -> 400. OpenRegister
 	 * outage -> 500 with a static message.
 	 *
 	 * @return JSONResponse The overview payload, or an error envelope.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[NoAdminRequired]
 	public function overview(): JSONResponse {
@@ -83,7 +88,7 @@ class AnalyticsController extends Controller {
 		}
 
 		try {
-			return new JSONResponse($this->analyticsService->getOverview(period: $period));
+			return new JSONResponse($this->customer360->overview(period: $period));
 		} catch (InvalidArgumentException) {
 			return new JSONResponse(['message' => 'Invalid period'], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
