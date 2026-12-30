@@ -157,7 +157,8 @@ class DeliveryCostRecorder {
 			return null;
 		}
 
-		return $this->deliveredEvent(id: (string)($decoded['MessageSid'] ?? ($decoded['SmsSid'] ?? ($decoded['externalMessageId'] ?? ''))), payload: $decoded);
+		$id = (string)($decoded['MessageSid'] ?? ($decoded['SmsSid'] ?? ($decoded['externalMessageId'] ?? '')));
+		return $this->deliveredEvent(id: $id, payload: $decoded);
 	}//end deliveryEvent()
 
 	/**

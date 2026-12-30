@@ -61,7 +61,7 @@ use Throwable;
  * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Budget gating spans many period/threshold branches; complexity is inherent.
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The budget row, the alert, the cost value object and the OpenRegister save options are its whole job.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The budget row, its alert and the cost it counts are its whole job.
  */
 class BudgetService implements BudgetServiceInterface {
 	use PayloadToArray;
