@@ -67,6 +67,21 @@ class Customer360TemplateGoldenTest extends TestCase {
 	];
 
 	/**
+	 * Requests resolved in and around the window, one still open and one without occurredAt.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const REQUESTS = [
+		['ticketType' => 'request', 'occurredAt' => '2026-12-01T08:00:00+00:00', 'resolvedAt' => '2026-12-01T10:00:00+00:00'],
+		['ticketType' => 'request', 'occurredAt' => '2026-11-30T20:00:00+00:00', 'resolvedAt' => '2026-12-01T00:30:00+00:00'],
+		['ticketType' => 'request', 'occurredAt' => '2026-12-10T09:00:00+00:00', 'resolvedAt' => '2026-12-11T09:20:00+00:00'],
+		['ticketType' => 'request', 'occurredAt' => '2026-12-20T09:00:00+00:00'],
+		['ticketType' => 'request', 'resolvedAt' => '2026-12-21T09:00:00+00:00'],
+		['ticketType' => 'request', 'occurredAt' => '2026-12-31T09:00:00+00:00', 'resolvedAt' => '2027-01-02T09:00:00+00:00'],
+		['ticketType' => 'complaint', 'occurredAt' => '2026-12-05T09:00:00+00:00', 'resolvedAt' => '2026-12-05T19:00:00+00:00'],
+	];
+
+	/**
 	 * The lead conversion rate from the template equals the old figure.
 	 *
 	 * @return void
@@ -140,6 +155,32 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end testContactMomentSectionReadsTheTickets()
 
 	/**
+	 * The mean resolution time from the template equals the old figure: the
+	 * requests resolved in the window, from occurredAt to resolvedAt, in hours.
+	 *
+	 * @return void
+	 */
+	public function testResolutionTimeEqualsTheOldFigure(): void {
+		$section = self::section(key: 'avgRequestResolutionTime');
+		$requests = array_values(array_filter(self::REQUESTS, static fn(array $ticket): bool => $ticket['ticketType'] === 'request'));
+
+		$this->assertSame(10.28, self::render(section: $section, rows: self::REQUESTS));
+		$this->assertSame(self::oldResolutionHours(requests: $requests), self::render(section: $section, rows: self::REQUESTS));
+	}//end testResolutionTimeEqualsTheOldFigure()
+
+	/**
+	 * No request resolved in the window gives null, as before.
+	 *
+	 * @return void
+	 */
+	public function testNoResolvedRequestGivesNull(): void {
+		$open = [['ticketType' => 'request', 'occurredAt' => '2026-12-20T09:00:00+00:00']];
+
+		$this->assertNull(self::render(section: self::section(key: 'avgRequestResolutionTime'), rows: $open));
+		$this->assertNull(self::oldResolutionHours(requests: $open));
+	}//end testNoResolvedRequestGivesNull()
+
+	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
 	 *
 	 * @return void
@@ -196,17 +237,23 @@ class Customer360TemplateGoldenTest extends TestCase {
 	 */
 	private static function render(array $section, array $rows): ?float {
 		$dateField = (string)($section['dateField'] ?? self::shippedTemplate()['dateField']);
+		$filters = (array)($section['filters'] ?? []);
 		$inWindow = array_values(
 			array_filter(
 				$rows,
-				static function (array $row) use ($dateField): bool {
+				static function (array $row) use ($dateField, $filters): bool {
 					$time = isset($row[$dateField]) === true ? strtotime((string)$row[$dateField]) : false;
-					return $time !== false && $time >= self::WINDOW['from'] && $time < self::WINDOW['to'];
+					$inPeriod = $time !== false && $time >= self::WINDOW['from'] && $time < self::WINDOW['to'];
+					return $inPeriod === true && array_intersect_assoc($filters, $row) === $filters;
 				}
 			)
 		);
 		if ($inWindow === []) {
 			return null;
+		}
+
+		if (preg_match("/^DATEDIFF\\((\\w+), (\\w+), 'hours'\\)$/", (string)$section['expression'], $diff) === 1) {
+			return self::meanHours(rows: $inWindow, later: $diff[1], earlier: $diff[2], decimals: (int)($section['decimals'] ?? 1));
 		}
 
 		$expression = preg_replace_callback(
@@ -254,6 +301,33 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end renderTotal()
 
 	/**
+	 * DATEDIFF in hours as the engine averages it: objects missing either date left out.
+	 *
+	 * @param array<int, array<string, mixed>> $rows     The objects in the period.
+	 * @param string                           $later    The later date property.
+	 * @param string                           $earlier  The earlier date property.
+	 * @param integer                          $decimals The decimals to round to.
+	 *
+	 * @return float|null Null when no object has both dates.
+	 */
+	private static function meanHours(array $rows, string $later, string $earlier, int $decimals): ?float {
+		$hours = [];
+		foreach ($rows as $row) {
+			if (isset($row[$later], $row[$earlier]) === false) {
+				continue;
+			}
+
+			$hours[] = (strtotime((string)$row[$later]) - strtotime((string)$row[$earlier])) / 3600;
+		}
+
+		if ($hours === []) {
+			return null;
+		}
+
+		return round(array_sum($hours) / count($hours), $decimals);
+	}//end meanHours()
+
+	/**
 	 * Left-to-right * and / over numbers, which is all the lead section's expression holds after the counts are filled in.
 	 *
 	 * @param string $expression Numbers joined by * and /.
@@ -299,4 +373,18 @@ class Customer360TemplateGoldenTest extends TestCase {
 
 		return $method->invoke($service, $contactMoments, self::WINDOW);
 	}//end oldContactMomentVolume()
+
+	/**
+	 * The figure the old AnalyticsService gives for the same requests and window.
+	 *
+	 * @param array<int, array<string, mixed>> $requests The request tickets.
+	 *
+	 * @return float|null
+	 */
+	private static function oldResolutionHours(array $requests): ?float {
+		$service = (new ReflectionClass(AnalyticsService::class))->newInstanceWithoutConstructor();
+		$method = new \ReflectionMethod(AnalyticsService::class, 'avgResolutionHours');
+
+		return $method->invoke($service, $requests, self::WINDOW);
+	}//end oldResolutionHours()
 }//end class

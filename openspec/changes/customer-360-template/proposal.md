@@ -14,12 +14,13 @@ Pipelinq computes its customer 360 analytics in its own code: `AnalyticsService`
 - `leadConversionRate`: of the leads created in the window (`createdAt`, else `created`, else `expectedCloseDate`), the share with status `won`, in percent to one decimal; null when there are none.
 - `avgRequestResolutionTime`: over the request tickets resolved in the window (`resolvedAt`, else `completedAt`), the mean of resolved minus `occurredAt`, in hours to two decimals.
 - `contactMomentVolume`: the number of contact-moment tickets whose `occurredAt` (else `createdAt`) falls in the window.
-- `customerSatisfactionScore`: always null today; the survey responses moved to the forms leaf and are not read. The template leaves this figure out until they are.
+- `customerSatisfactionScore`: always null today; the survey responses moved to the forms leaf and are not read. The template leaves this figure out until they are, and the overview keeps answering null for it.
 
 ## Differences from the old analytics
 Each slice lists here any figure the engine computes differently, with the reason.
 - `leadConversionRate` reads one date field, `createdAt`. The old code also dated a lead by `created` or `expectedCloseDate` when `createdAt` was empty; the engine leaves such a lead out of the period. Every lead pipelinq writes carries `createdAt`, so only rows imported without it differ. `Customer360TemplateGoldenTest::testALeadWithoutCreatedAtIsTheNamedDifference` pins this.
 - `contactMomentVolume` reads `occurredAt` only. The old code also dated a contact moment by `createdAt` when `occurredAt` was empty; the engine leaves such a ticket out. A contact moment is always written with `occurredAt`, so only imported rows can differ. The section counts the ticket schema of pipelinq's own register (`register.d/99-unify-ticket-supertype.json`) with `ticketType` `interaction`, the filter `TicketService::findByType` used.
+- `avgRequestResolutionTime` is `DATEDIFF(resolvedAt, occurredAt, 'hours')` over the request tickets resolved in the period, to two decimals. The old code also took `completedAt` when `resolvedAt` was empty, and counted a request resolved before it occurred as 0 hours; the engine reads `resolvedAt` only and averages the difference as it is. `completedAt` is kept for legacy rows only, and a negative duration is a data error the report should show rather than hide.
 - `previousPeriod` is a second render of the same template for the window before, not a section: the engine's `compareWithPreviousYear` compares with a year earlier, not with the window before.
 
 Story: ConductionNL/pipelinq#5659
