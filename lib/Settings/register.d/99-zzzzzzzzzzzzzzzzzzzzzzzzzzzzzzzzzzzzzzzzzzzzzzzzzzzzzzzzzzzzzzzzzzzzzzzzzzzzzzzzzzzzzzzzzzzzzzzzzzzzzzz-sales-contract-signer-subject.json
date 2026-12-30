@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "_note": "A contract's named signer can be bound to a person's portal subject, so that only that person signs for the name on the contract (pipelinq#6388, receiver in pipelinq#6386). A signer without a subjectRef is matched by name as before. Named to merge after every earlier salesContract fragment so its version wins: salesContract 1.11.0 -> 1.12.0.",
+  "components": {
+    "schemas": {
+      "salesContract": {
+        "slug": "salesContract",
+        "version": "1.12.0",
+        "properties": {
+          "signers": {
+            "items": {
+              "properties": {
+                "subjectRef": {
+                  "type": "string",
+                  "title": "Portal subject",
+                  "description": "The portal subject reference of the person who signs under this name. Empty when the signer has no portal account; the signer is then matched by name.",
+                  "maxLength": 255
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
