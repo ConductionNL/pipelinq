@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,7 +35,9 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/marketing-blast/spec.md#requirement-send-via-openconnector-with-per-tenant-provider
+ * @uses \OCA\Pipelinq\Service\ForecastOverrideService
  */
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
 class BlastObjectStoreTest extends TestCase {
 
 	private LoggerInterface $logger;
