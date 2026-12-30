@@ -26,4 +26,7 @@ Each slice lists here any figure the engine computes differently, with the reaso
 - `requests-by-category` is the grouped section `requestsByCategory` over the request tickets, by `occurredAt` only (the old code fell back to `createdAt`). Empty categories and zero counts are left out and the largest count comes first, as before; categories with equal counts keep the engine's order instead of the order they were first met.
 - `previousPeriod` is a second render of the same template for the window before (`Customer360ReportService`), not a section: the engine's `compareWithPreviousYear` compares with a year earlier, not with the window before.
 
+## Open points
+- `revenue` adds the settled and confirmed POS totals to the won lead values, per bucket. Each side dates its rows by the first of several fields: a transaction by `settledAt`, else `confirmedAt`, else `created`; a lead by `stageEnteredAt`, else `expectedCloseDate`. A section reads one date field, so a confirmed transaction that is not settled yet has no `settledAt` and would drop out. Either give the engine a coalesced date (`dateField` as a list, tried in order), or let one section per status read its own field (confirmed by `confirmedAt`, settled by `settledAt`) and add them up in the service. The second needs no engine change and keeps every transaction; check first whether a settled transaction always carries `settledAt`.
+
 Story: ConductionNL/pipelinq#5659
