@@ -225,6 +225,7 @@ The portal SHALL let the owner of an organisation account grant another portal a
 The portal SHALL let a client request an export of their data, build it in the background, and send the client a download link by email within 30 days.
 
 #### Scenario: Requesting an export
+@e2e exclude covered in part by tests/Unit/Service/Portal/PortalExportServiceTest.php::testBuildExport and ::testRequestExport (phpunit): the export gathers the account, its audit events and its invoices, and requesting it signs a 30-day download link, mails it to the account and audits the request; the collection runs in the request, not in a background job, and documents beyond invoices are not part of it yet
 
 - GIVEN a logged-in client
 - WHEN they request a data export

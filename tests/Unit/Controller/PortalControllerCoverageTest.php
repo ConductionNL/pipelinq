@@ -118,6 +118,7 @@ class PortalCoverageObjectService {
 #[UsesClass(\OCA\Pipelinq\Util\Base64UrlDecode::class)]
 #[UsesClass(\OCA\Pipelinq\Util\AppointmentServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ManageLinkSigner::class)]
 class PortalControllerCoverageTest extends TestCase {
 
 	private const VALID_BOOK = [

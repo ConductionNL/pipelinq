@@ -599,6 +599,7 @@ The system MUST provide reporting capabilities for request management performanc
 - **THEN** the chart MUST support toggling between daily, weekly, and monthly intervals
 
 #### Scenario: Average handling time KPI
+@e2e exclude covered in part by tests/Unit/Service/ReportingServiceScenariosTest.php::testAverageHandlingTimeIsShownAsMinutesAndSeconds (phpunit): handling times of 4:00 and 4:46 average to 4:23. The trend against the previous period is not asserted
 - **GIVEN** 20 completed requests exist with varying durations from `new` to `completed`
 - **WHEN** user views the request KPI cards on the dashboard
 - **THEN** the system MUST display the average handling time across all completed requests

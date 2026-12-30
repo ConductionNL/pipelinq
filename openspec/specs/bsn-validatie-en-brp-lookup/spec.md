@@ -272,6 +272,7 @@ Voor VOG-aanvragen wordt een extra audit-vlag gezet voor Justis-controle.
 **Files**: frontend modal, `lib/Service/BsnAuditService.php`
 
 #### Scenario: VOG-verwerking gemarkeerd (REQ-BSN-007-01)
+@e2e exclude covered in part by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal fills the statutory purpose and the Justis flag when the reason is VOG screening (vitest) and tests/Unit/Service/BsnAuditServiceCoverageTest.php::testRecordLookupUsesSuppliedSubjectHash and ::testRecordLookupPersistsRecordAndReturnsUuid (phpunit): choosing VOG screening fills the purpose "VOG-screening — Wet Justitiele Gegevens art. 9" and sends `vogScreening: true`, and the audit record keeps `vogScreening` as sent. The audit export to Justis is not asserted
 
 - GIVEN een verzoek is van type "VOG-aanvraag" en gebruikt het BSN
 - WHEN de medewerker de BRP-lookup uitvoert

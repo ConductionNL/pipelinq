@@ -204,6 +204,8 @@ class PartyIndicatorServiceCoverageTest extends TestCase {
 	 * A successful acknowledgement records who and when, and saves in scope.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/contactmomenten/spec.md#scenario-an-acknowledgement-is-recorded
 	 */
 	public function testAcknowledgeRecordsUserAndSaves(): void {
 		$user = $this->createMock(IUser::class);
