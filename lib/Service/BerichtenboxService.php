@@ -61,6 +61,8 @@ use SensitiveParameter;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     The state machine spans the
  *  full outbound/inbound/fallback/retry lifecycle; splitting would just shuffle
  *  the transitions across files.
+ * @SuppressWarnings(PHPMD.TooManyMethods)           The transitions are small
+ *  private steps so every method stays under the unit-size threshold.
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
  */
