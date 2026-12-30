@@ -1,0 +1,212 @@
+<?php
+
+/**
+ * Parity test for the customer 360 analytics on OpenRegister's report engine.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service;
+
+use OCA\Pipelinq\Service\AnalyticsService;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+
+/**
+ * Evaluates the shipped customer-360 template's sections over a fixture, the way
+ * the engine does (objects whose dateField falls in the period, the expression over
+ * their aggregations, rounded to the section's decimals), and compares each figure
+ * with the one the old AnalyticsService computes for the same fixture and window.
+ */
+class Customer360TemplateGoldenTest extends TestCase {
+	/**
+	 * The window both sides read: 1 to 31 December 2026.
+	 *
+	 * @var array{from: int, to: int}
+	 */
+	private const WINDOW = ['from' => 1796083200, 'to' => 1798761600];
+
+	/**
+	 * Leads in and around the window; every one carries createdAt.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const LEADS = [
+		['status' => 'won', 'createdAt' => '2026-12-02T10:00:00+00:00'],
+		['status' => 'won', 'createdAt' => '2026-12-10T10:00:00+00:00'],
+		['status' => 'lost', 'createdAt' => '2026-12-11T10:00:00+00:00'],
+		['status' => 'open', 'createdAt' => '2026-12-20T10:00:00+00:00'],
+		['status' => 'open', 'createdAt' => '2026-12-21T10:00:00+00:00'],
+		['status' => 'open', 'createdAt' => '2026-12-30T23:59:59+00:00'],
+		['status' => 'won', 'createdAt' => '2026-11-30T23:59:59+00:00'],
+		['status' => 'won', 'createdAt' => '2027-01-01T00:00:00+00:00'],
+	];
+
+	/**
+	 * The lead conversion rate from the template equals the old figure.
+	 *
+	 * @return void
+	 */
+	public function testLeadConversionRateEqualsTheOldFigure(): void {
+		$section = self::section(key: 'leadConversionRate');
+
+		$this->assertSame(33.3, self::render(section: $section, rows: self::LEADS));
+		$this->assertSame(self::oldLeadConversionRate(leads: self::LEADS), self::render(section: $section, rows: self::LEADS));
+	}//end testLeadConversionRateEqualsTheOldFigure()
+
+	/**
+	 * Every lead won gives 100, as the old code did.
+	 *
+	 * @return void
+	 */
+	public function testAllWonGivesAHundred(): void {
+		$leads = [['status' => 'won', 'createdAt' => '2026-12-05T00:00:00+00:00']];
+
+		$this->assertSame(100.0, self::render(section: self::section(key: 'leadConversionRate'), rows: $leads));
+		$this->assertSame(self::oldLeadConversionRate(leads: $leads), self::render(section: self::section(key: 'leadConversionRate'), rows: $leads));
+	}//end testAllWonGivesAHundred()
+
+	/**
+	 * The deliberate difference the proposal names: a lead without createdAt is
+	 * dated by `created` in the old code and left out by the engine, which reads one date field.
+	 *
+	 * @return void
+	 */
+	public function testALeadWithoutCreatedAtIsTheNamedDifference(): void {
+		$leads = array_merge(self::LEADS, [['status' => 'won', 'created' => '2026-12-15T00:00:00+00:00']]);
+
+		$this->assertSame(42.9, self::oldLeadConversionRate(leads: $leads));
+		$this->assertSame(33.3, self::render(section: self::section(key: 'leadConversionRate'), rows: $leads));
+	}//end testALeadWithoutCreatedAtIsTheNamedDifference()
+
+	/**
+	 * The template reads the lead schema of pipelinq's register by createdAt.
+	 *
+	 * @return void
+	 */
+	public function testTemplateReadsTheLeads(): void {
+		$template = self::shippedTemplate();
+
+		$this->assertSame(['register' => 'pipelinq', 'schema' => 'lead'], $template['dataSource']);
+		$this->assertSame('createdAt', $template['dateField']);
+		$this->assertSame('metric', self::section(key: 'leadConversionRate')['type']);
+	}//end testTemplateReadsTheLeads()
+
+	/**
+	 * The template as pipelinq ships it in its register configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function shippedTemplate(): array {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/pipelinq_register.json'), true, 512, JSON_THROW_ON_ERROR);
+		foreach ($register['components']['objects'] as $object) {
+			if (($object['@self']['schema'] ?? null) === 'report-templates' && ($object['slug'] ?? null) === 'customer-360') {
+				return $object;
+			}
+		}
+
+		self::fail('pipelinq_register.json ships no customer-360 template');
+	}//end shippedTemplate()
+
+	/**
+	 * One section of the shipped template.
+	 *
+	 * @param string $key The section key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function section(string $key): array {
+		foreach (self::shippedTemplate()['sections'] as $section) {
+			if ($section['key'] === $key) {
+				return $section;
+			}
+		}
+
+		self::fail('customer-360 has no section ' . $key);
+	}//end section()
+
+	/**
+	 * A metric section as the engine renders it: the rows whose date field falls in
+	 * the window, the expression over their counts, rounded to the section's decimals.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<int, array<string, mixed>> $rows    The objects.
+	 *
+	 * @return float|null Null when no object falls in the window.
+	 */
+	private static function render(array $section, array $rows): ?float {
+		$dateField = (string)($section['dateField'] ?? self::shippedTemplate()['dateField']);
+		$inWindow = array_values(
+			array_filter(
+				$rows,
+				static function (array $row) use ($dateField): bool {
+					$time = isset($row[$dateField]) === true ? strtotime((string)$row[$dateField]) : false;
+					return $time !== false && $time >= self::WINDOW['from'] && $time < self::WINDOW['to'];
+				}
+			)
+		);
+		if ($inWindow === []) {
+			return null;
+		}
+
+		$expression = preg_replace_callback(
+			"/COUNT\\((\\*|(\\w+)(!?=)'([^']*)')\\)/",
+			static function (array $match) use ($inWindow): string {
+				if ($match[1] === '*') {
+					return (string)count($inWindow);
+				}
+
+				$hits = array_filter(
+					$inWindow,
+					static fn(array $row): bool => (((string)($row[$match[2]] ?? '')) === $match[4]) === ($match[3] === '=')
+				);
+				return (string)count($hits);
+			},
+			(string)$section['expression']
+		);
+
+		return round(self::arithmetic(expression: (string)$expression), (int)($section['decimals'] ?? 1));
+	}//end render()
+
+	/**
+	 * Left-to-right * and / over numbers, which is all the lead section's expression holds after the counts are filled in.
+	 *
+	 * @param string $expression Numbers joined by * and /.
+	 *
+	 * @return float
+	 */
+	private static function arithmetic(string $expression): float {
+		$tokens = preg_split('/\s+/', trim($expression));
+		$value = (float)array_shift($tokens);
+		while ($tokens !== []) {
+			$operator = array_shift($tokens);
+			$operand = (float)array_shift($tokens);
+			$value = ($operator === '*') ? ($value * $operand) : ($value / $operand);
+		}
+
+		return $value;
+	}//end arithmetic()
+
+	/**
+	 * The figure the old AnalyticsService gives for the same leads and window.
+	 *
+	 * @param array<int, array<string, mixed>> $leads The leads.
+	 *
+	 * @return float|null
+	 */
+	private static function oldLeadConversionRate(array $leads): ?float {
+		$service = (new ReflectionClass(AnalyticsService::class))->newInstanceWithoutConstructor();
+		$method = new \ReflectionMethod(AnalyticsService::class, 'leadConversionRate');
+
+		return $method->invoke($service, $leads, self::WINDOW);
+	}//end oldLeadConversionRate()
+}//end class

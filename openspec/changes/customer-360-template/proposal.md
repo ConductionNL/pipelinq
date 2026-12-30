@@ -17,6 +17,8 @@ Pipelinq computes its customer 360 analytics in its own code: `AnalyticsService`
 - `customerSatisfactionScore`: always null today; the survey responses moved to the forms leaf and are not read. The template leaves this figure out until they are.
 
 ## Differences from the old analytics
-None yet. Each slice lists here any figure the engine computes differently, with the reason.
+Each slice lists here any figure the engine computes differently, with the reason.
+- `leadConversionRate` reads one date field, `createdAt`. The old code also dated a lead by `created` or `expectedCloseDate` when `createdAt` was empty; the engine leaves such a lead out of the period. Every lead pipelinq writes carries `createdAt`, so only rows imported without it differ. `Customer360TemplateGoldenTest::testALeadWithoutCreatedAtIsTheNamedDifference` pins this.
+- `previousPeriod` is a second render of the same template for the window before, not a section: the engine's `compareWithPreviousYear` compares with a year earlier, not with the window before.
 
 Story: ConductionNL/pipelinq#5659
