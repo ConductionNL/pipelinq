@@ -29,6 +29,6 @@ Each slice lists here any figure the engine computes differently, with the reaso
 - `previousPeriod` is a second render of the same template for the window before (`Customer360ReportService`), not a section: the engine's `compareWithPreviousYear` compares with a year earlier, not with the window before.
 
 ## Open points
-- `revenue` adds the settled and confirmed POS totals to the won lead values, per bucket. Each side dates its rows by the first of several fields: a transaction by `settledAt`, else `confirmedAt`, else `created`; a lead by `stageEnteredAt`, else `expectedCloseDate`. A section reads one date field, so a confirmed transaction that is not settled yet has no `settledAt` and would drop out. Either give the engine a coalesced date (`dateField` as a list, tried in order), or let one section per status read its own field (confirmed by `confirmedAt`, settled by `settledAt`) and add them up in the service. The second needs no engine change and keeps every transaction; check first whether a settled transaction always carries `settledAt`.
+- `revenue` (decided, cb-7): one series per part, each with its own status and date field, added up per bucket in `Customer360ReportService`: settled POS sales by `settledAt`, confirmed POS sales by `confirmedAt`, won lead value by `stageEnteredAt`. The old fallbacks (`created`, `createdAt`, `expectedCloseDate`) are dropped, so a row without its own date no longer counts. `top-customers` and `revenue-by-product-category` read the same revenue rows and follow the same split.
 
 Story: ConductionNL/pipelinq#5659

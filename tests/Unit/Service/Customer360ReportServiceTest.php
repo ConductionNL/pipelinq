@@ -124,8 +124,8 @@ class Customer360ReportServiceTest extends TestCase {
 	 */
 	public function testUnknownTrendAndMissingSeriesAreRefused(): void {
 		try {
-			$this->service(template: self::template(), documents: [])->trend(metric: 'revenue', period: 'month');
-			$this->fail('revenue was answered');
+			$this->service(template: self::template(), documents: [])->trend(metric: 'top-customers', period: 'month');
+			$this->fail('top-customers was answered');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame('Unsupported metric', $e->getMessage());
 		}
@@ -227,6 +227,25 @@ class Customer360ReportServiceTest extends TestCase {
 			$trend['series']
 		);
 	}//end testPipelineByStageInStageOrder()
+
+	/**
+	 * A quarter's revenue adds the settled and confirmed sales and the won lead value per week.
+	 *
+	 * @return void
+	 */
+	public function testRevenueAddsTheThreeWeeklySeries(): void {
+		$template = self::template();
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$values = ['settledSales' => [['key' => '2026-W51', 'value' => 100.004]], 'confirmedSales' => [['key' => '2026-W51', 'value' => 20], ['key' => '2026-W49', 'value' => 5]], 'wonLeadValue' => [['key' => '2026-W52', 'value' => 1000]]];
+		foreach ($values as $part => $groups) {
+			$template['sections'][] = ['key' => $part . 'PerWeek', 'type' => 'series'];
+			$document['sections'][] = ['key' => $part . 'PerWeek', 'groups' => $groups];
+		}
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'revenue', period: 'quarter');
+
+		$this->assertSame([['date' => '2026-W49', 'value' => 5.0], ['date' => '2026-W51', 'value' => 120.0], ['date' => '2026-W52', 'value' => 1000.0]], $trend['series']);
+	}//end testRevenueAddsTheThreeWeeklySeries()
 
 	/**
 	 * An unknown period is refused before the engine is asked.

@@ -269,6 +269,22 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end testStageSectionsReadTheOpenLeads()
 
 	/**
+	 * Each revenue part reads its own status and date: settled sales by settledAt,
+	 * confirmed sales by confirmedAt, won leads by stageEnteredAt, per day, week and month.
+	 *
+	 * @return void
+	 */
+	public function testRevenuePartsReadTheirOwnDates(): void {
+		$parts = ['settledSales' => ['posTransaction', 'settled', 'settledAt', 'total'], 'confirmedSales' => ['posTransaction', 'confirmed', 'confirmedAt', 'total'], 'wonLeadValue' => ['lead', 'won', 'stageEnteredAt', 'value']];
+		foreach ($parts as $part => [$schema, $status, $dateField, $field]) {
+			foreach (['Day' => 'day', 'Week' => 'week', 'Month' => 'month'] as $suffix => $interval) {
+				$section = self::section(key: $part . 'Per' . $suffix);
+				$this->assertSame(['series', $interval, 'sum', $field, $schema, $dateField, ['status' => $status]], [$section['type'], $section['interval'], $section['metric'], $section['field'], $section['schema'], $section['dateField'], $section['filters']]);
+			}
+		}
+	}//end testRevenuePartsReadTheirOwnDates()
+
+	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
 	 *
 	 * @return void

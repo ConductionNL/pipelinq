@@ -94,6 +94,12 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'quarter' => 'openValueByStage',
 			'year' => 'openValueByStage',
 		],
+		'revenue' => [
+			'week' => 'Day',
+			'month' => 'Day',
+			'quarter' => 'Week',
+			'year' => 'Month',
+		],
 		'requests-by-category' => [
 			'week' => 'requestsByCategory',
 			'month' => 'requestsByCategory',
@@ -101,6 +107,13 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'year' => 'requestsByCategory',
 		],
 	];
+
+	/**
+	 * The series the revenue trend adds up per bucket, each with its own status and date.
+	 *
+	 * @var array<int, string>
+	 */
+	private const REVENUE_PARTS = ['settledSales', 'confirmedSales', 'wonLeadValue'];
 
 	/**
 	 * Constructor.
@@ -171,6 +184,11 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		$window = new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d'));
 		$rendered = $this->generator->generate(template: $template, period: $window, format: 'json');
 		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		if ($metric === 'revenue') {
+			$revenue = $this->revenueSeries(template: $template, document: $document, interval: $sections[$period]);
+			return ['metric' => $metric, 'period' => $period, 'series' => $revenue];
+		}
 
 		$groups = $this->sectionGroups(template: $template, document: $document, key: $sections[$period]);
 		if ($metric === 'requests-by-category') {
@@ -290,6 +308,35 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		usort($rows, static fn(array $left, array $right): int => ($left['order'] <=> $right['order']));
 		return array_map(static fn(array $row): array => ['date' => $row['date'], 'value' => $row['value']], $rows);
 	}//end stageSeries()
+
+	/**
+	 * The revenue per bucket: the settled and confirmed POS sales and the won lead value added up, oldest bucket first.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $document The json render.
+	 * @param string               $interval Day, Week or Month.
+	 *
+	 * @return array<int, array{date: string, value: float}>
+	 *
+	 * @throws RuntimeException When the template lacks one of the series.
+	 */
+	private function revenueSeries(array $template, array $document, string $interval): array {
+		$buckets = [];
+		foreach (self::REVENUE_PARTS as $part) {
+			foreach ($this->sectionGroups(template: $template, document: $document, key: $part . 'Per' . $interval) as $group) {
+				$bucket = (string)($group['key'] ?? '');
+				$buckets[$bucket] = (($buckets[$bucket] ?? 0.0) + (float)($group['value'] ?? 0));
+			}
+		}
+
+		ksort($buckets);
+		$series = [];
+		foreach ($buckets as $bucket => $value) {
+			$series[] = ['date' => (string)$bucket, 'value' => round($value, 2)];
+		}
+
+		return $series;
+	}//end revenueSeries()
 
 	/**
 	 * The per-category counts as the old trend answered them: no empty category,

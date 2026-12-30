@@ -698,7 +698,7 @@ class AnalyticsControllerTest extends TestCase {
 	 */
 	public function testTrendsAndFunnelsFailuresAreStaticServerErrors(): void {
 		$this->signIn();
-		$this->request->method('getParam')->willReturn('revenue');
+		$this->request->method('getParam')->willReturn('top-customers');
 		$this->service->method('getTrends')->willThrowException(new \RuntimeException('secret-trends'));
 		$this->customer360->method('funnels')->willThrowException(new \RuntimeException('secret-funnels'));
 		$logged = [];
