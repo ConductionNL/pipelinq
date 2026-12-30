@@ -3785,6 +3785,8 @@
         "Send through": "Send through",
         "Send to": "Send to",
         "Send to billing": "Send to billing",
+        "Offer for signing": "Offer for signing",
+        "The client can now sign this contract in the portal.": "The client can now sign this contract in the portal.",
         "Send to invoicing": "Send to invoicing",
         "Status changed to {changed.status}": "Status changed to {changed.status}",
         "Renewal lead created": "Renewal lead created",
