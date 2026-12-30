@@ -9,6 +9,13 @@ Pipelinq computes its customer 360 analytics in its own code: `AnalyticsService`
 - A parity test runs the old service and the template over one fixture and compares every figure. A deliberate difference is named in this proposal.
 - When every figure is moved, `AnalyticsService` and `AnalyticsController` are removed with their tests, and the routes either answer from the engine render or are removed.
 
+## Figures, first slice: the overview
+`getOverview(period)` returns four figures for the period (7, 30 or 90 days back from now) and the same four for the period before it (`previousPeriod`):
+- `leadConversionRate`: of the leads created in the window (`createdAt`, else `created`, else `expectedCloseDate`), the share with status `won`, in percent to one decimal; null when there are none.
+- `avgRequestResolutionTime`: over the request tickets resolved in the window (`resolvedAt`, else `completedAt`), the mean of resolved minus `occurredAt`, in hours to two decimals.
+- `contactMomentVolume`: the contact-moment tickets in the window.
+- `customerSatisfactionScore`: always null today; the survey responses moved to the forms leaf and are not read. The template leaves this figure out until they are.
+
 ## Differences from the old analytics
 None yet. Each slice lists here any figure the engine computes differently, with the reason.
 
