@@ -4,18 +4,16 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
 	<div ref="root" class="portal-widget">
-		<component :is="innerView" :embedded="true" @logout="onLogout" />
+		<PortalDashboard :embedded="true" @logout="onLogout" />
 	</div>
 </template>
 
 <script>
 import PortalDashboard from './PortalDashboard.vue'
-import PortalLogin from './PortalLogin.vue'
-import { getToken } from '../portalApi.js'
 
 export default {
 	name: 'PortalWidget',
-	components: { PortalLogin, PortalDashboard },
+	components: { PortalDashboard },
 	data() {
 		return { observer: null }
 	},
@@ -23,10 +21,6 @@ export default {
 	computed: {
 		isEmbedded() {
 			return window.self !== window.top
-		},
-
-		innerView() {
-			return getToken() ? 'PortalDashboard' : 'PortalLogin'
 		},
 	},
 
