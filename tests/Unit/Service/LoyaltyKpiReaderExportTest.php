@@ -50,7 +50,7 @@ class LoyaltyKpiReaderExportTest extends TestCase {
 			]
 		);
 
-		$file = $this->reader(engine: $engine)->export(programmeId: 'prog-1', format: 'XLSX', from: '2026-01-01', to: '2026-12-31');
+		$file = $this->reader(engine: $engine)->export(query: ['programmeId' => 'prog-1', 'from' => '2026-01-01', 'to' => '2026-12-31'], format: 'XLSX');
 
 		$this->assertSame('xlsx', $engine->format);
 		$this->assertSame('2026-01-01', $engine->period?->from);
@@ -74,12 +74,12 @@ class LoyaltyKpiReaderExportTest extends TestCase {
 		$engine = LoyaltyTemplateEngineFake::forProgramme(programmeId: 'prog-1', accounts: [], entriesByType: []);
 		$reader = $this->reader(engine: $engine);
 		foreach (LoyaltyKpiReader::EXPORT_FORMATS as $format) {
-			$reader->export(programmeId: 'prog-1', format: $format);
+			$reader->export(query: ['programmeId' => 'prog-1'], format: $format);
 			$this->assertSame($format, $engine->format);
 		}
 
 		$this->expectException(InvalidArgumentException::class);
-		$reader->export(programmeId: 'prog-1', format: 'json');
+		$reader->export(query: ['programmeId' => 'prog-1'], format: 'json');
 	}//end testExportAcceptsOnlyTheEngineFileFormats()
 
 	/**

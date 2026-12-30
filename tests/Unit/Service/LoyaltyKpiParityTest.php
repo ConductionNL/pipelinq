@@ -82,7 +82,7 @@ class LoyaltyKpiParityTest extends TestCase {
 	 */
 	public function testTheTemplateGivesTheOldFigures(): void {
 		$old = self::oldFigures(accounts: self::ACCOUNTS, ledger: self::LEDGER);
-		$new = $this->reader(accounts: self::ACCOUNTS, ledger: self::LEDGER)->figures(programmeId: self::PROGRAMME, from: '2026-01-01', to: '2026-12-31');
+		$new = $this->reader(accounts: self::ACCOUNTS, ledger: self::LEDGER)->figures(query: ['programmeId' => self::PROGRAMME, 'from' => '2026-01-01', 'to' => '2026-12-31']);
 
 		foreach (array_keys($new) as $figure) {
 			self::assertSame($old[$figure], $new[$figure], 'figure ' . $figure);
@@ -111,7 +111,7 @@ class LoyaltyKpiParityTest extends TestCase {
 	public function testNothingIssuedGivesZeroRates(): void {
 		$ledger = [['programmeId' => self::PROGRAMME, 'type' => 'expiry', 'count' => -3]];
 		$old    = self::oldFigures(accounts: [], ledger: $ledger);
-		$new    = $this->reader(accounts: [], ledger: $ledger)->figures(programmeId: self::PROGRAMME);
+		$new    = $this->reader(accounts: [], ledger: $ledger)->figures(query: ['programmeId' => self::PROGRAMME]);
 
 		foreach (array_keys($new) as $figure) {
 			self::assertSame($old[$figure], $new[$figure], 'figure ' . $figure);
@@ -128,7 +128,7 @@ class LoyaltyKpiParityTest extends TestCase {
 	 */
 	public function testThePeriodReachesTheEngine(): void {
 		$engine = $this->engine(accounts: self::ACCOUNTS, ledger: self::LEDGER);
-		$this->reader(accounts: [], ledger: [], engine: $engine)->figures(programmeId: self::PROGRAMME, from: '2026-03-01', to: '2026-03-31');
+		$this->reader(accounts: [], ledger: [], engine: $engine)->figures(query: ['programmeId' => self::PROGRAMME, 'from' => '2026-03-01', 'to' => '2026-03-31']);
 
 		self::assertSame('json', $engine->format);
 		self::assertSame('2026-03-01', $engine->period->from);
@@ -148,7 +148,7 @@ class LoyaltyKpiParityTest extends TestCase {
 		$this->expectExceptionMessage('loyalty is not installed');
 
 		(new LoyaltyKpiReader(objectService: $objects, generator: $this->engine(accounts: [], ledger: []), parameters: new ReportParameters()))
-			->figures(programmeId: self::PROGRAMME);
+			->figures(query: ['programmeId' => self::PROGRAMME]);
 	}//end testAMissingTemplateIsRefused()
 
 	/**

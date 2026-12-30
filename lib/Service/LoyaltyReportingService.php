@@ -150,18 +150,17 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	/**
 	 * The programme's loyalty report as a file from the report engine's own writer.
 	 *
-	 * @param string $programmeId The programme UUID.
+	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme UUID and the ISO date window
+	 *                                                                               (null `from`: all time, null `to`: today).
 	 * @param string $format One of LoyaltyKpiReader::EXPORT_FORMATS.
-	 * @param string|null $from ISO date lower bound (inclusive), or null for all time.
-	 * @param string|null $to ISO date upper bound (inclusive), or null for today.
 	 *
 	 * @return array{mime: string, filename: string, bytes: string}
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
 	 */
 	#[Override]
-	public function export(string $programmeId, string $format, ?string $from = null, ?string $to = null): array {
-		return $this->kpiReader->export(programmeId: $programmeId, format: $format, from: $from, to: $to);
+	public function export(array $query, string $format): array {
+		return $this->kpiReader->export(query: $query, format: $format);
 	}//end export()
 
 	/**
@@ -177,23 +176,18 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	#[Override]
 	public function getKpis(string $programmeId, ?string $from = null, ?string $to = null): array {
-		$figures = $this->kpiReader->figures(programmeId: $programmeId, from: $from, to: $to);
-		$debits = $this->ledgerEntries(query: ['programmeId' => $programmeId, 'from' => $from, 'to' => $to], type: 'debit');
+		$query = ['programmeId' => $programmeId, 'from' => $from, 'to' => $to];
+		$figures = $this->kpiReader->figures(query: $query);
+		$debits = $this->ledgerEntries(query: $query, type: 'debit');
 
-		$programme = $this->programmeService->getProgramme(programmeId: $programmeId);
-		$pointValue = (float)($programme['pointValue'] ?? 0.01);
 		$totals = [
 			'tierDistribution' => $figures['tierDistribution'],
 			'outstandingPoints' => $figures['outstandingPoints'],
-			'pointValue' => $pointValue,
+			'pointValue' => (float)($this->programmeService->getProgramme(programmeId: $programmeId)['pointValue'] ?? 0.01),
 		];
-		$points = [];
-		foreach (LoyaltyKpiReader::POINT_FIGURES as $name) {
-			$points[$name] = $figures[$name];
-		}
 
 		return ['activeAccounts' => $figures['activeAccounts']]
-			+ $points
+			+ array_intersect_key($figures, array_flip(LoyaltyKpiReader::POINT_FIGURES))
 			+ $this->valueKpis(totals: $totals, debits: $debits)
 			+ ['period' => ['from' => $from, 'to' => $to]];
 	}//end getKpis()
@@ -253,7 +247,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	#[Override]
 	public function getLiabilitySnapshot(string $programmeId): array {
-		$outstanding = $this->kpiReader->figures(programmeId: $programmeId)['outstandingPoints'];
+		$outstanding = $this->kpiReader->figures(query: ['programmeId' => $programmeId])['outstandingPoints'];
 
 		$programme = $this->programmeService->getProgramme(programmeId: $programmeId);
 		$pointValue = (float)($programme['pointValue'] ?? 0.01);
@@ -280,7 +274,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		// The accounts per tier come from the loyalty template's render; when the
 		// engine cannot answer, the PHP path still renders the report.
 		try {
-			$byTier = $this->kpiReader->figures(programmeId: $programmeId)['tierDistribution'];
+			$byTier = $this->kpiReader->figures(query: ['programmeId' => $programmeId])['tierDistribution'];
 		} catch (\Throwable $e) {
 			$this->logger->debug('Pipelinq: tier report from the loyalty template failed; using PHP fallback', ['exception' => $e->getMessage()]);
 			return $this->getTierReportPhp(programmeId: $programmeId);

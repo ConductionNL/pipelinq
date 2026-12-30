@@ -667,7 +667,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$service = $this->createMock(LoyaltyReportingService::class);
 		$service->expects($this->never())->method('getKpis');
 		$service->expects($this->once())->method('export')
-			->with('prog-1', 'xlsx', '2026-01-01', '2026-03-31')
+			->with(['programmeId' => 'prog-1', 'from' => '2026-01-01', 'to' => '2026-03-31'], 'xlsx')
 			->willReturn(['mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'filename' => 'loyalty.xlsx', 'bytes' => 'XLSX']);
 
 		$response = $this->buildController($service)->kpis(programmeId: 'prog-1', from: '2026-01-01', to: '2026-03-31', format: 'XLSX');
@@ -685,7 +685,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$service = $this->createMock(LoyaltyReportingService::class);
 		$service->expects($this->never())->method('getTierReport');
 		$service->expects($this->once())->method('export')
-			->with('prog-1', 'pdf', null, null)
+			->with(['programmeId' => 'prog-1', 'from' => null, 'to' => null], 'pdf')
 			->willReturn(['mime' => 'application/pdf', 'filename' => 'loyalty.pdf', 'bytes' => '%PDF']);
 
 		$response = $this->buildController($service)->tierDistribution(programmeId: 'prog-1', format: 'pdf');

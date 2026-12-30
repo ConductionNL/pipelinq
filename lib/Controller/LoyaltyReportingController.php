@@ -155,12 +155,7 @@ class LoyaltyReportingController extends Controller {
 	 * @return DataDownloadResponse
 	 */
 	private function engineFile(array $query, string $format): DataDownloadResponse {
-		$file = $this->reportingService->export(
-			programmeId: $query['programmeId'],
-			format: strtolower($format),
-			from: $query['from'],
-			to: $query['to']
-		);
+		$file = $this->reportingService->export(query: $query, format: strtolower($format));
 
 		return new DataDownloadResponse(data: $file['bytes'], filename: $file['filename'], contentType: $file['mime']);
 	}//end engineFile()
@@ -210,6 +205,18 @@ class LoyaltyReportingController extends Controller {
 			return $refusal;
 		}
 
+		return $this->tiersResponse(programmeId: $programmeId, format: $format);
+	}//end tierDistribution()
+
+	/**
+	 * The tier report as JSON, as a CSV download or as a file from the report engine.
+	 *
+	 * @param string $programmeId The programme UUID.
+	 * @param string $format `json`, `csv` or one of the engine's file formats.
+	 *
+	 * @return JSONResponse|DataDownloadResponse The tier report.
+	 */
+	private function tiersResponse(string $programmeId, string $format): JSONResponse|DataDownloadResponse {
 		if ($this->isEngineFile(format: $format) === true) {
 			return $this->engineFile(query: ['programmeId' => $programmeId, 'from' => null, 'to' => null], format: $format);
 		}
@@ -224,7 +231,7 @@ class LoyaltyReportingController extends Controller {
 		}
 
 		return new JSONResponse(['tiers' => $tiers]);
-	}//end tierDistribution()
+	}//end tiersResponse()
 
 	/**
 	 * GET expiry forecast.

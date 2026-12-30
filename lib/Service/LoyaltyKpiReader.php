@@ -82,9 +82,8 @@ class LoyaltyKpiReader {
 	/**
 	 * The programme's account and ledger figures for a period.
 	 *
-	 * @param string $programmeId The programme.
-	 * @param string|null $from First day of the period (Y-m-d), or null for all time.
-	 * @param string|null $to Last day of the period (Y-m-d), or null for today.
+	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme and the period (Y-m-d):
+	 *                                                                               null `from` is all time, null `to` is today.
 	 *
 	 * @return array<string, mixed> activeAccounts, tierDistribution, outstandingPoints and the ledger figures.
 	 *
@@ -92,20 +91,9 @@ class LoyaltyKpiReader {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
 	 */
-	public function figures(string $programmeId, ?string $from = null, ?string $to = null): array {
-		$template = $this->boundTemplate(programmeId: $programmeId);
-		$rendered = $this->generator->generate(template: $template, period: $this->period(from: $from, to: $to), format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
-		$sections = [];
-		foreach ((array)($document['sections'] ?? []) as $position => $section) {
-			$key = (string)(array_values((array)$template['sections'])[$position]['key'] ?? ($section['key'] ?? ''));
-			$sections[$key] = (array)$section;
-		}
-
-		$outstanding = $this->metricValues(
-			section: $this->section(sections: $sections, key: 'outstandingPoints'),
-			names: ['outstandingPoints']
-		);
+	public function figures(array $query): array {
+		$sections = $this->renderedSections(query: $query);
+		$outstanding = $this->metricValues(section: $this->section(sections: $sections, key: 'outstandingPoints'), names: ['outstandingPoints']);
 		$points = $this->metricValues(section: $this->section(sections: $sections, key: 'points'), names: self::POINT_FIGURES);
 
 		return [
@@ -118,10 +106,8 @@ class LoyaltyKpiReader {
 	/**
 	 * The programme's report as a file from the engine's own writer, for downloads and schedules.
 	 *
-	 * @param string $programmeId The programme.
+	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme and the period, as for figures().
 	 * @param string $format One of EXPORT_FORMATS.
-	 * @param string|null $from First day of the period (Y-m-d), or null for all time.
-	 * @param string|null $to Last day of the period (Y-m-d), or null for today.
 	 *
 	 * @return array{mime: string, filename: string, bytes: string} The rendered file.
 	 *
@@ -130,18 +116,36 @@ class LoyaltyKpiReader {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
 	 */
-	public function export(string $programmeId, string $format, ?string $from = null, ?string $to = null): array {
+	public function export(array $query, string $format): array {
 		$format = strtolower($format);
 		if (in_array($format, self::EXPORT_FORMATS, true) === false) {
 			throw new InvalidArgumentException('Unknown loyalty report format: ' . $format);
 		}
 
-		return $this->generator->generate(
-			template: $this->boundTemplate(programmeId: $programmeId),
-			period: $this->period(from: $from, to: $to),
-			format: $format
-		);
+		$template = $this->boundTemplate(programmeId: $query['programmeId']);
+
+		return $this->generator->generate(template: $template, period: $this->period(query: $query), format: $format);
 	}//end export()
+
+	/**
+	 * The template's rendered sections by key, for the programme and period.
+	 *
+	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme and the period.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function renderedSections(array $query): array {
+		$template = $this->boundTemplate(programmeId: $query['programmeId']);
+		$rendered = $this->generator->generate(template: $template, period: $this->period(query: $query), format: 'json');
+		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+		$templated = array_values((array)$template['sections']);
+		$sections = [];
+		foreach ((array)($document['sections'] ?? []) as $position => $section) {
+			$sections[(string)($templated[$position]['key'] ?? ($section['key'] ?? ''))] = (array)$section;
+		}
+
+		return $sections;
+	}//end renderedSections()
 
 	/**
 	 * The installed template with the programme bound into its data sources.
@@ -157,15 +161,14 @@ class LoyaltyKpiReader {
 	/**
 	 * The report period: all time when no start is given, up to today when no end is given.
 	 *
-	 * @param string|null $from First day, or null.
-	 * @param string|null $to Last day, or null.
+	 * @param array{from?: string|null, to?: string|null} $query The requested period.
 	 *
 	 * @return ReportPeriod
 	 */
-	private function period(?string $from, ?string $to): ReportPeriod {
+	private function period(array $query): ReportPeriod {
 		return new ReportPeriod(
-			from: ($from ?? self::ALL_TIME_FROM),
-			to: ($to ?? (new DateTimeImmutable('now'))->format('Y-m-d'))
+			from: ($query['from'] ?? self::ALL_TIME_FROM),
+			to: ($query['to'] ?? (new DateTimeImmutable('now'))->format('Y-m-d'))
 		);
 	}//end period()
 
@@ -271,21 +274,31 @@ class LoyaltyKpiReader {
 	 */
 	private function pointFigures(array $values): array {
 		$issued = (int)$values['pointsIssued'];
-		$breakage = 0.0;
-		$redeeming = 0.0;
-		if ($issued > 0) {
-			$breakage = round((float)$values['breakagePercent'], 2);
-			$redeeming = round((float)$values['redemptionRate'], 2);
-		}
 
 		return [
 			'pointsIssued' => $issued,
 			'pointsRedeemed' => (int)$values['pointsRedeemed'],
 			'pointsExpired' => (int)$values['pointsExpired'],
-			'breakagePercent' => $breakage,
-			'redemptionRate' => $redeeming,
+			'breakagePercent' => $this->rate(value: $values['breakagePercent'], issued: $issued),
+			'redemptionRate' => $this->rate(value: $values['redemptionRate'], issued: $issued),
 		];
 	}//end pointFigures()
+
+	/**
+	 * A rate rounded to two places, zero when nothing was issued.
+	 *
+	 * @param float|int $value The rendered rate.
+	 * @param int $issued The points issued.
+	 *
+	 * @return float
+	 */
+	private function rate(float|int $value, int $issued): float {
+		if ($issued > 0) {
+			return round((float)$value, 2);
+		}
+
+		return 0.0;
+	}//end rate()
 
 	/**
 	 * A rendered cell as a number, zero when it is not numeric.

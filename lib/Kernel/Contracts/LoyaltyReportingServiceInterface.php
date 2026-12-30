@@ -125,14 +125,13 @@ interface LoyaltyReportingServiceInterface {
 	/**
 	 * The programme's loyalty report as a file from the report engine's own writer.
 	 *
-	 * @param string $programmeId The programme UUID.
+	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme UUID and the ISO date window
+	 *                                                                               (null `from`: all time, null `to`: today).
 	 * @param string $format One of LoyaltyKpiReader::EXPORT_FORMATS.
-	 * @param string|null $from ISO date lower bound (inclusive), or null for all time.
-	 * @param string|null $to ISO date upper bound (inclusive), or null for today.
 	 *
 	 * @return array{mime: string, filename: string, bytes: string}
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
 	 */
-	public function export(string $programmeId, string $format, ?string $from = null, ?string $to = null): array;
+	public function export(array $query, string $format): array;
 }//end interface
