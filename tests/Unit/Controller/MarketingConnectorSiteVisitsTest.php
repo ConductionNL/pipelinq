@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Pipelinq\Controller\MarketingConnectorController::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SearchConsole\SearchReportWindow::class)]
 class MarketingConnectorSiteVisitsTest extends TestCase {
 
 	/**

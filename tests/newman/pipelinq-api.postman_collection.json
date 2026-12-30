@@ -8,7 +8,7 @@
     "type": "basic",
     "basic": [
       { "key": "username", "value": "{{username}}", "type": "string" },
-      { "key": "password", "value": "{{password}}", "type": "string" }
+      { "key": "password", "value": "{{adminAppPassword}}", "type": "string" }
     ]
   },
   "event": [
@@ -644,7 +644,7 @@
               "type": "basic",
               "basic": [
                 { "key": "username", "value": "{{nonAdminUsername}}", "type": "string" },
-                { "key": "password", "value": "{{nonAdminPassword}}", "type": "string" }
+                { "key": "password", "value": "{{nonAdminAppPassword}}", "type": "string" }
               ]
             },
             "header": [
@@ -695,7 +695,7 @@
               "type": "basic",
               "basic": [
                 { "key": "username", "value": "{{nonAdminUsername}}", "type": "string" },
-                { "key": "password", "value": "{{nonAdminPassword}}", "type": "string" }
+                { "key": "password", "value": "{{nonAdminAppPassword}}", "type": "string" }
               ]
             },
             "header": [
@@ -995,7 +995,7 @@
                 },
                 {
                   "key": "password",
-                  "value": "{{nonAdminPassword}}",
+                  "value": "{{nonAdminAppPassword}}",
                   "type": "string"
                 }
               ]
@@ -1060,7 +1060,7 @@
                 },
                 {
                   "key": "password",
-                  "value": "{{nonAdminPassword}}",
+                  "value": "{{nonAdminAppPassword}}",
                   "type": "string"
                 }
               ]

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
 use OCA\Pipelinq\Service\Quote\QuoteLineAmounts;
+use OCA\Pipelinq\Util\StoredReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -54,6 +55,25 @@ final class QuoteLineAmountsProbe {
 	private static function reference(mixed $value): string {
 		return (is_string($value) === true) ? $value : '';
 	}//end reference()
+}//end class
+
+/**
+ * A host with the reference reader the real users take from StoredReference.
+ */
+final class QuoteLineAmountsStoredReferenceProbe {
+	use QuoteLineAmounts;
+	use StoredReference;
+
+	/**
+	 * The contract line item of a line.
+	 *
+	 * @param array<string, mixed> $line The quote line.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function itemOf(array $line): array {
+		return self::lineItem(line: $line);
+	}//end itemOf()
 }//end class
 
 /**
@@ -147,4 +167,32 @@ final class QuoteLineAmountsTest extends TestCase {
 		$without = QuoteLineAmountsProbe::call('lineItem', ['description' => 'Custom']);
 		$this->assertSame(['description' => 'Custom', 'quantity' => 1.0, 'unitValue' => 0.0], $without);
 	}//end testLineItemAddsTheProductReferenceOnlyWhenSet()
+
+	/**
+	 * The product reference is read from an object id, or from a string, trimmed.
+	 *
+	 * @return void
+	 */
+	public function testTheProductReferenceIsReadLikeTheContractDoes(): void {
+		$this->assertSame(
+			['description' => 'Support plan', 'quantity' => 2.0, 'unitValue' => 49.95, 'productRef' => 'p-1'],
+			QuoteLineAmountsStoredReferenceProbe::itemOf(
+				['name' => ' Support plan ', 'description' => 'ignored', 'quantity' => 2, 'unitPrice' => 49.95, 'product' => ['id' => 'p-1']]
+			)
+		);
+		$this->assertSame(
+			['description' => 'Setup', 'quantity' => 1.0, 'unitValue' => 0.0, 'productRef' => 'p-2'],
+			QuoteLineAmountsStoredReferenceProbe::itemOf(['name' => '  ', 'description' => ' Setup ', 'product' => ' p-2 '])
+		);
+	}//end testTheProductReferenceIsReadLikeTheContractDoes()
+
+	/**
+	 * A product that names no id gets no product reference.
+	 *
+	 * @return void
+	 */
+	public function testAProductWithoutAnIdHasNoReference(): void {
+		$this->assertArrayNotHasKey('productRef', QuoteLineAmountsStoredReferenceProbe::itemOf(['product' => ['name' => 'no id']]));
+		$this->assertArrayNotHasKey('productRef', QuoteLineAmountsStoredReferenceProbe::itemOf(['product' => 42]));
+	}//end testAProductWithoutAnIdHasNoReference()
 }//end class
