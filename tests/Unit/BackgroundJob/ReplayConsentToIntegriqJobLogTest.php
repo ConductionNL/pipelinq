@@ -24,12 +24,12 @@ use OCA\Pipelinq\Kernel\Contracts\ConsentServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the refusal warning of ReplayConsentToIntegriqJob.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\ReplayConsentToIntegriqJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ReplayConsentToIntegriqJob::class)]
 class ReplayConsentToIntegriqJobLogTest extends TestCase {
 
 	/**

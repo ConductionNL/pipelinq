@@ -230,6 +230,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/my-work/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
+	#[\Override]
 	public function getMine(string $userId, ?int $limit=null, string $scope=WorkScope::MINE, string $member=''): array {
 		$leads    = [];
 		$requests = [];
@@ -451,6 +452,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
 	 */
+	#[\Override]
 	public function items(string $userId, array $view=[]): array {
 		$list = [
 			'now'      => new DateTimeImmutable(),
@@ -651,6 +653,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
+	#[\Override]
 	public function getWeekStats(string $userId, string $scope='mine'): array {
 		$tickets = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope) as $filter) {
@@ -674,6 +677,7 @@ class WorklistService implements WorklistServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
+	#[\Override]
 	public function summary(string $userId): string {
 		$items = $this->items(userId: $userId, view: ['clientNames' => false])['items'];
 		$counts = (new WorkBuckets())->countsByLens(items: $items);
@@ -800,26 +804,36 @@ class WorklistService implements WorklistServiceInterface {
 		// A due date counts when set and non-empty, as the client's truthiness test does (MyWorkWidget.vue:108-110).
 		$hasDueA = ($a['dueDate'] ?? '') !== '';
 		$hasDueB = ($b['dueDate'] ?? '') !== '';
-		if ($hasDueA === true && $hasDueB === true) {
-			if ($a['dueTimestamp'] === null || $b['dueTimestamp'] === null) {
-				// Unparseable date string: the client comparator yields NaN,
-				// which Array.prototype.sort treats as 0 (keep order).
-				return 0;
-			}
-
-			return ($a['dueTimestamp'] <=> $b['dueTimestamp']);
+		if ($hasDueA !== $hasDueB) {
+			// Rows with a due date go before rows without: -1 when only A has one, 1 when only B has one.
+			return ($hasDueB <=> $hasDueA);
 		}
 
-		if ($hasDueA === true) {
-			return -1;
+		if ($hasDueA === false) {
+			return 0;
 		}
 
-		if ($hasDueB === true) {
-			return 1;
-		}
-
-		return 0;
+		return self::compareTimestamps(a: $a['dueTimestamp'], b: $b['dueTimestamp']);
 	}//end compareDueDates()
+
+	/**
+	 * Compare two parsed due dates; an unparseable one keeps the order.
+	 *
+	 * The client comparator yields NaN for an unparseable date string, which
+	 * Array.prototype.sort treats as 0.
+	 *
+	 * @param int|null $a Left timestamp, null when unparseable.
+	 * @param int|null $b Right timestamp, null when unparseable.
+	 *
+	 * @return int Comparator result.
+	 */
+	private static function compareTimestamps(?int $a, ?int $b): int {
+		if ($a === null || $b === null) {
+			return 0;
+		}
+
+		return ($a <=> $b);
+	}//end compareTimestamps()
 
 	/**
 	 * Stage names flagged isClosed across all pipelines.

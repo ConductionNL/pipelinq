@@ -173,6 +173,7 @@ class SocialAdvocacyService implements SocialAdvocacyServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-an-account-no-application-may-post-to-asks-its-owner-to-share
 	 */
+	#[\Override]
 	public function shareBundle(string $publicationId, string $uid): array {
 		$context = $this->authorised(publicationId: $publicationId, uid: $uid);
 		if (isset($context['error']) === true) {
@@ -234,6 +235,7 @@ class SocialAdvocacyService implements SocialAdvocacyServiceInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-an-account-no-application-may-post-to-asks-its-owner-to-share
 	 */
+	#[\Override]
 	public function confirmShare(string $publicationId, string $uid, string $url = ''): array {
 		return $this->shareConfirmed(caller: ['publicationId' => $publicationId, 'uid' => $uid], url: $url);
 	}//end confirmShare()

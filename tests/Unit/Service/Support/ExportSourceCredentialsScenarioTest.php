@@ -30,13 +30,13 @@ use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Support\ExportSourceCredentials;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Drives the trait through a host that carries ExportDestinationService's own
  * legacy secret field list.
- *
- * @covers \OCA\Pipelinq\Service\Support\ExportSourceCredentials
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\ExportSourceCredentials::class)]
 class ExportSourceCredentialsScenarioTest extends TestCase {
 
 	/**

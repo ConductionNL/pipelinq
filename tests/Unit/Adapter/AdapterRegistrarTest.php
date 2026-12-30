@@ -31,14 +31,15 @@ use OCA\Pipelinq\Adapter\SnowflakeExportAdapter;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The registrar binds ExportSinkRegistry to a factory that fetches every export
  * adapter from the container and registers each under its own type.
- *
- * @covers \OCA\Pipelinq\Adapter\AdapterRegistrar
- * @uses   \OCA\Pipelinq\Adapter\ExportSinkRegistry
  */
+#[CoversClass(\OCA\Pipelinq\Adapter\AdapterRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
 class AdapterRegistrarTest extends TestCase {
 
 	/**

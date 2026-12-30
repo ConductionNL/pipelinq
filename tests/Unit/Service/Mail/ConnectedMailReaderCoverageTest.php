@@ -33,13 +33,13 @@ use OCA\Pipelinq\Service\Mail\ConnectedMailReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Coverage tests for ConnectedMailReader::read() against both getSource()
  * signatures of the Mail app.
- *
- * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailReader
  */
+#[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailReader::class)]
 class ConnectedMailReaderCoverageTest extends TestCase {
 
 	private const SOURCE = "Subject: Eerste\r\nSubject: Tweede\r\n\r\nbody";

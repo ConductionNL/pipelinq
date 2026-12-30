@@ -23,12 +23,12 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A register file that is not JSON is refused with the parser's reason.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
 class ConfigFileLoaderServiceTail2Test extends TestCase {
 
 	/**

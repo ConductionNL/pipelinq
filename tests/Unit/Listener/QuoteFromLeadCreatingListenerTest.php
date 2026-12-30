@@ -30,12 +30,12 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A quote made on a lead takes the lead's client and contact.
- *
- * @covers \OCA\Pipelinq\Listener\QuoteFromLeadCreatingListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteFromLeadCreatingListener::class)]
 class QuoteFromLeadCreatingListenerTest extends TestCase {
 	/**
 	 * The listener with a salesQuote schema "70" and the given leads.

@@ -172,6 +172,7 @@ class TierService implements TierServiceInterface {
 	 * @return array{from: ?string, to: ?string, changed: bool} Summary.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-003
 	 */
+	#[\Override]
 	public function updateTierIfNeeded(string $accountId): array {
 		$account = $this->accountService->getAccount(accountId: $accountId);
 		if ($account === null) {

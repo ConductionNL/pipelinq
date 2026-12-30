@@ -26,13 +26,14 @@ use OCA\Pipelinq\Service\WebChat\WebChatVisitorWrites;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The visitor writes over a mocked service account.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatVisitorWrites
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatVisitorWrites::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
 class WebChatVisitorWritesTest extends TestCase {
 
 	/**

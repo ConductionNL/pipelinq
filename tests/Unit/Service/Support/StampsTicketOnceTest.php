@@ -28,12 +28,12 @@ use OCA\Pipelinq\Service\Support\StampsTicketOnce;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The shared write of the deferred ticket stamps (satisfaction, first response).
- *
- * @covers \OCA\Pipelinq\Service\Support\StampsTicketOnce
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\StampsTicketOnce::class)]
 class StampsTicketOnceTest extends TestCase {
 	/**
 	 * A host of the trait that stamps `stamp` unless it is already 'kept'.

@@ -33,10 +33,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\EmailSyncController
- */
+#[CoversClass(\OCA\Pipelinq\Controller\EmailSyncController::class)]
 class EmailSyncControllerFailureTest extends TestCase {
 
 	/**

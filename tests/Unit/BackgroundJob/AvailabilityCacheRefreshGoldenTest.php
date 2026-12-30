@@ -29,6 +29,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -107,6 +108,7 @@ final class AvailabilityCacheRefreshGoldenTest extends TestCase {
 			appConfig: $appConfig,
 			availabilityService: $availability,
 			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 		return $this->events;

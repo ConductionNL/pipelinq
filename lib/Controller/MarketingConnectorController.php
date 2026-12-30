@@ -36,6 +36,7 @@ use DateTimeZone;
 use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Service\SearchConsole\SearchReportWindow;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -110,7 +111,11 @@ class MarketingConnectorController extends Controller {
 			return $refusal;
 		}
 
-		[$start, $end] = $this->window(from: $from, to: $to);
+		// Valid explicit dates win, else the last DEFAULT_WINDOW_DAYS days.
+		[$start, $end] = (new SearchReportWindow())->between(
+			requested: ['from' => $from, 'to' => $to],
+			clock: ['now' => $this->time->getTime(), 'defaultDays' => self::DEFAULT_WINDOW_DAYS]
+		);
 
 		return new JSONResponse($this->matomo->report(from: $start, to: $end));
 	}//end matomo()
@@ -177,42 +182,4 @@ class MarketingConnectorController extends Controller {
 
 		return new JSONResponse(['rows' => $this->audit->rows(), 'summary' => $summary]);
 	}//end connectionAudit()
-
-	/**
-	 * The window: valid explicit dates win, else the last 28 days.
-	 *
-	 * @param string|null $from Requested start.
-	 * @param string|null $to Requested end.
-	 *
-	 * @return array{0: string, 1: string} from, to.
-	 */
-	private function window(?string $from, ?string $to): array {
-		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
-		$end = ($this->day(value: $to) ?? $today);
-		$start = ($this->day(value: $from) ?? $end->modify('-' . self::DEFAULT_WINDOW_DAYS . ' days'));
-		if ($start > $end) {
-			$start = $end;
-		}
-
-		return [$start->format('Y-m-d'), $end->format('Y-m-d')];
-	}//end window()
-
-	/**
-	 * Parse a `YYYY-MM-DD` string, or null.
-	 *
-	 * @param string|null $value The string.
-	 *
-	 * @return DateTimeImmutable|null UTC midnight, or null.
-	 */
-	private function day(?string $value): ?DateTimeImmutable {
-		if ($value === null || preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', trim($value), $matches) !== 1) {
-			return null;
-		}
-
-		if (checkdate((int)$matches[2], (int)$matches[3], (int)$matches[1]) === false) {
-			return null;
-		}
-
-		return new DateTimeImmutable((trim($value) . 'T00:00:00'), new DateTimeZone('UTC'));
-	}//end day()
 }//end class

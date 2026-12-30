@@ -103,15 +103,12 @@ class RequestConversation {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
 	 */
 	public function messages(string $requestId): array {
-		$request = $this->tickets->find(schemaKey: self::SCHEMA, id: $requestId);
-		if ($request === null || ($request['ticketType'] ?? null) !== 'request') {
+		$request = $this->requestWithClient(requestId: $requestId);
+		if ($request === null) {
 			return [];
 		}
 
-		$client = $this->text(value: ($request['client'] ?? null));
-		if ($client === '') {
-			return [];
-		}
+		$client = $this->text(value: $request['client']);
 
 		$rows = $this->tickets->findAll(
 			schemaKey: self::SCHEMA,
@@ -132,6 +129,26 @@ class RequestConversation {
 
 		return $entries;
 	}//end messages()
+
+	/**
+	 * The request ticket, when it is a request and names a client.
+	 *
+	 * @param string $requestId The request ticket id.
+	 *
+	 * @return array<string, mixed>|null The ticket, or null.
+	 */
+	private function requestWithClient(string $requestId): ?array {
+		$request = $this->tickets->find(schemaKey: self::SCHEMA, id: $requestId);
+		if ($request === null || ($request['ticketType'] ?? null) !== 'request') {
+			return null;
+		}
+
+		if ($this->text(value: ($request['client'] ?? null)) === '') {
+			return null;
+		}
+
+		return $request;
+	}//end requestWithClient()
 
 	/**
 	 * The status timeline of one request ticket, oldest first (board

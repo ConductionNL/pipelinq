@@ -168,6 +168,53 @@ class WorkBucketsTest extends TestCase {
 	}//end testSortsByDeadlineOrPriority()
 
 	/**
+	 * Within one priority the earlier due date comes first and an undated item last, and the ranks run urgent, high, normal, low.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#scenario-default-sort-order-within-groups
+	 *
+	 * @return void
+	 */
+	public function testPriorityComesFirstThenTheDueDateAscending(): void {
+		$rows = [
+			['id' => 'low-early', 'priority' => 'low', 'dueAt' => '2026-10-01', 'record' => []],
+			['id' => 'normal-none', 'priority' => 'normal', 'dueAt' => null, 'record' => []],
+			['id' => 'normal-late', 'priority' => 'normal', 'dueAt' => '2026-10-12', 'record' => []],
+			['id' => 'urgent-late', 'priority' => 'urgent', 'dueAt' => '2026-10-20', 'record' => []],
+			['id' => 'high-late', 'priority' => 'high', 'dueAt' => '2026-10-15', 'record' => []],
+			['id' => 'normal-early', 'priority' => 'normal', 'dueAt' => '2026-10-03', 'record' => []],
+			['id' => 'high-early', 'priority' => 'high', 'dueAt' => '2026-10-02', 'record' => []],
+		];
+		usort($rows, (new WorkBuckets())->comparator(sort: 'priority'));
+
+		self::assertSame(
+			expected: ['urgent-late', 'high-early', 'high-late', 'normal-early', 'normal-late', 'normal-none', 'low-early'],
+			actual: array_column($rows, 'id')
+		);
+	}//end testPriorityComesFirstThenTheDueDateAscending()
+
+	/**
+	 * An item whose term has passed is answered today, and a dateless item that is not waiting on the customer waits on me.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#scenario-the-term-is-today-or-has-passed
+	 * @spec openspec/specs/my-work/spec.md#scenario-an-item-without-a-term
+	 *
+	 * @return void
+	 */
+	public function testAPassedTermIsAnsweredTodayAndNoTermWaitsOnMe(): void {
+		$passed = $this->row(kind: 'request', record: ['status' => 'in_progress', 'slaDeadline' => '2026-10-05T09:00:00+00:00']);
+		self::assertSame(expected: 'answer-today', actual: $passed['bucket']);
+		self::assertSame(expected: 'late', actual: $passed['dueGroup']);
+
+		$today = $this->row(kind: 'request', record: ['status' => 'new', 'slaDeadline' => '2026-10-07T17:00:00+00:00']);
+		self::assertSame(expected: 'answer-today', actual: $today['bucket']);
+		self::assertSame(expected: 'today', actual: $today['dueGroup']);
+
+		$none = $this->row(kind: 'request', record: ['status' => 'in_progress']);
+		self::assertSame(expected: 'waiting-on-me', actual: $none['bucket']);
+		self::assertNull(actual: $none['dueAt']);
+	}//end testAPassedTermIsAnsweredTodayAndNoTermWaitsOnMe()
+
+	/**
 	 * Listing keeps one bucket and lens and sorts what is left.
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list

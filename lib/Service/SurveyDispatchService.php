@@ -157,6 +157,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-configurable-survey-dispatch-rules
 	 */
+	#[\Override]
 	public function matchingRules(string $entityType, string $status, string $channel = ''): array {
 		$matching = [];
 		$interaction = new CompletedInteraction(entityType: $entityType, status: $status, channel: $channel);
@@ -457,6 +458,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
+	#[\Override]
 	public function onInteractionCompleted(string $entityType, array $entity, array $contact): array {
 		$rules = $this->matchingRules(
 			entityType: $entityType,
@@ -526,6 +528,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-survey-fatigue-throttling-and-opt-out
 	 */
+	#[\Override]
 	public function read(array $filters): array {
 		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyInvitation_schema', '');
@@ -570,6 +573,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
+	#[\Override]
 	public function write(array $invitation, ?string $uuid = null): bool {
 		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyInvitation_schema', '');
@@ -614,6 +618,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-response-rate-analytics
 	 */
+	#[\Override]
 	public function responseRate(array $invitations): array {
 		$figures = new SurveyInvitationFigures();
 		$out     = $figures->rate(invitations: $invitations);
@@ -633,6 +638,7 @@ class SurveyDispatchService implements SurveyDispatchServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-response-rate-analytics
 	 */
+	#[\Override]
 	public function withinDays(array $invitations, int $days, ?DateTimeImmutable $now = null): array {
 		return (new SurveyInvitationFigures())->withinDays(invitations: $invitations, days: $days, now: $now);
 	}//end withinDays()

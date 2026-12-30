@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\PostVariantMerge;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for PostVariantMerge: overlaying a per-network variant onto a resolved post, and picking the variant for a network.
- *
- * @covers \OCA\Pipelinq\Service\PostVariantMerge
  */
+#[CoversClass(\OCA\Pipelinq\Service\PostVariantMerge::class)]
 class PostVariantMergeTest extends TestCase {
 
 	/**

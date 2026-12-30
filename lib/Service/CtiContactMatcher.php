@@ -285,6 +285,7 @@ class CtiContactMatcher implements CtiContactMatcherInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.3
 	 */
+	#[\Override]
 	public function normaliseStoredPhoneNumbers(): array {
 		$register = $this->resolvedRegisterId();
 		$contactSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
