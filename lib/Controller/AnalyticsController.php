@@ -121,11 +121,11 @@ class AnalyticsController extends Controller {
 				$filter = [];
 			}
 
-			$overview = $this->analyticsService->getCommercialOverview(period: $period, leadFilter: $filter);
-			$engine = $this->customer360->commercial(period: $period, leadFilter: $filter);
-			$engine['previousPeriod'] = array_merge((array)($overview['previousPeriod'] ?? []), (array)($engine['previousPeriod'] ?? []));
+			$overview = $this->customer360->commercial(period: $period, leadFilter: $filter);
+			$previous = ($overview['previousPeriod'] ?? []);
+			unset($overview['previousPeriod']);
 
-			return new JSONResponse(array_merge($overview, $engine));
+			return new JSONResponse($overview + ['period' => $period, 'previousPeriod' => $previous]);
 		} catch (InvalidArgumentException) {
 			return new JSONResponse(['message' => 'Invalid period'], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {

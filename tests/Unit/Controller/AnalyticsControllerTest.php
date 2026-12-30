@@ -29,20 +29,14 @@ use OCA\Pipelinq\Controller\AnalyticsController;
 use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
-use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\AnalyticsService;
-use OCA\Pipelinq\Service\RegisterResolverService;
-use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
-use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 
 /**
  * Asserts the new overview/trends/funnels surface — happy path, bad metric,
@@ -257,165 +251,6 @@ class AnalyticsControllerTest extends TestCase {
 	}
 
 	/**
-	 * Build an in-memory OpenRegister ObjectService double.
-	 *
-	 * Register/schema context is taken ONLY from `$config['filters']`, exactly
-	 * as ObjectService::prepareFindAllConfig() does; the remaining filter keys
-	 * are object-field equality filters; soft-deleted rows are excluded.
-	 *
-	 * @return object The store.
-	 */
-	private function buildObjectStore(): object {
-		return new class extends \OCA\OpenRegister\Service\ObjectService {
-			/**
-			 * Rows keyed by uuid.
-			 *
-			 * @var array<string, array<string, mixed>>
-			 */
-			public array $store = [];
-
-			/**
-			 * Seed one row.
-			 *
-			 * @param string $uuid Row uuid.
-			 * @param string $register Register slug.
-			 * @param string $schema Schema slug.
-			 * @param array<string, mixed> $data Row body.
-			 *
-			 * @return void
-			 */
-			public function seed(string $uuid, string $register, string $schema, array $data): void {
-				$data['id'] = $uuid;
-				$data['@self'] = ['id' => $uuid, 'register' => $register, 'schema' => $schema];
-				$this->store[$uuid] = $data;
-			}
-
-			/**
-			 * Query rows.
-			 *
-			 * @param array<string, mixed> $config Query config.
-			 * @param bool $_rbac RBAC posture.
-			 * @param bool $_multitenancy Tenancy posture.
-			 *
-			 * @return array<int, array<string, mixed>>
-			 */
-			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
-				$filters = ($config['filters'] ?? []);
-				$register = (string)($filters['register'] ?? '');
-				$schema = (string)($filters['schema'] ?? '');
-				if ($register === '' || $schema === '') {
-					return [];
-				}
-
-				$reserved = ['register', 'schema', 'registers', 'schemas', 'extend'];
-				$fields = [];
-				foreach ($filters as $key => $value) {
-					if (in_array($key, $reserved, true) === true || str_starts_with((string)$key, '_') === true) {
-						continue;
-					}
-
-					$fields[$key] = $value;
-				}
-
-				$out = [];
-				foreach ($this->store as $row) {
-					if (($row['_deleted'] ?? null) !== null) {
-						continue;
-					}
-
-					if ((string)($row['@self']['register'] ?? '') !== $register) {
-						continue;
-					}
-
-					if ((string)($row['@self']['schema'] ?? '') !== $schema) {
-						continue;
-					}
-
-					$matches = true;
-					foreach ($fields as $key => $value) {
-						if (($row[$key] ?? null) !== $value) {
-							$matches = false;
-							break;
-						}
-					}
-
-					if ($matches === true) {
-						$out[] = $row;
-					}
-				}
-
-				return $out;
-			}
-
-			/**
-			 * Count rows.
-			 *
-			 * @param array<string, mixed> $config Query config.
-			 *
-			 * @return int
-			 */
-			public function count(array $config = []): int {
-				return count($this->findAll(config: $config));
-			}
-		};
-	}
-
-	/**
-	 * Build a controller wired to the REAL AnalyticsService over the given
-	 * object store, so the commercial aggregate is measured end to end.
-	 *
-	 * @param object $store The ObjectService double.
-	 *
-	 * @return AnalyticsController
-	 */
-	private function buildRealController(object $store): AnalyticsController {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($store): object {
-				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
-					return $store;
-				}
-
-				throw new \RuntimeException('not registered: ' . $id);
-			}
-		);
-
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = ''): string {
-				$map = [
-					'register' => 'pipelinq',
-					'lead_schema' => 'lead',
-					'posTransaction_schema' => 'posTransaction',
-					'ticket_schema' => 'ticket',
-				];
-
-				return ($map[$key] ?? $default);
-			}
-		);
-
-		return new AnalyticsController(
-			request: $this->request,
-			analyticsService: new AnalyticsService(
-				appConfig: $appConfig,
-				logger: $this->logger,
-				ticketService: new TicketService(
-					appConfig: $appConfig,
-					logger: $this->logger,
-					objectService: $store,
-					mcp: new McpAnswer(new NullLogger()),
-					registerResolver: new RegisterResolverService(appConfig: $appConfig),
-				),
-				objectService: $store,
-				registerResolver: new RegisterResolverService(appConfig: $appConfig),
-			),
-			customer360: $this->customer360,
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
-			logger: $this->logger,
-		);
-	}
-
-	/**
 	 * The commercial overview hands the list's `filter` to the service as the
 	 * lead filter, and a filter that is not a map as none.
 	 *
@@ -432,16 +267,17 @@ class AnalyticsControllerTest extends TestCase {
 			fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
-		$this->service->expects($this->once())
-			->method('getCommercialOverview')
+		$this->customer360->expects($this->once())
+			->method('commercial')
 			->with('month', ['pipeline' => 'sales', 'status' => 'open'])
 			->willReturn([]);
+		$this->service->expects($this->never())->method('getCommercialOverview');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->buildController()->commercial()->getStatus());
 	}//end testCommercialPassesTheListFilter()
 
 	/**
-	 * The realised commercial figures come from the engine and replace the old ones, the outlook stays.
+	 * The commercial overview comes from the engine alone, with the period before the previous period.
 	 *
 	 * @return void
 	 */
@@ -451,16 +287,11 @@ class AnalyticsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
 
-		$this->service->method('getCommercialOverview')->willReturn([
-			'revenue' => 1.0,
-			'wonValue' => 1.0,
-			'weightedForecast' => 4500.0,
-			'period' => 'month',
-			'previousPeriod' => ['revenue' => 2.0, 'wonValue' => 2.0],
-		]);
+		$this->service->expects($this->never())->method('getCommercialOverview');
 		$this->customer360->expects($this->once())->method('commercial')->with('month', [])->willReturn([
 			'revenue' => 12000.0,
 			'wonValue' => 9000.0,
+			'weightedForecast' => 4500.0,
 			'openPipelineValue' => 15000.0,
 			'openCount' => 3,
 			'previousPeriod' => ['revenue' => 8000.0],
@@ -468,13 +299,11 @@ class AnalyticsControllerTest extends TestCase {
 
 		$data = $this->buildController()->commercial()->getData();
 
+		$this->assertSame(['revenue', 'wonValue', 'weightedForecast', 'openPipelineValue', 'openCount', 'period', 'previousPeriod'], array_keys($data));
 		$this->assertSame(12000.0, $data['revenue']);
-		$this->assertSame(9000.0, $data['wonValue']);
 		$this->assertSame(4500.0, $data['weightedForecast']);
-		$this->assertSame(15000.0, $data['openPipelineValue']);
-		$this->assertSame(3, $data['openCount']);
 		$this->assertSame('month', $data['period']);
-		$this->assertSame(['revenue' => 8000.0, 'wonValue' => 2.0], $data['previousPeriod']);
+		$this->assertSame(['revenue' => 8000.0], $data['previousPeriod']);
 	}//end testCommercialTakesTheRealisedFiguresFromTheEngine()
 
 	/**
@@ -492,14 +321,13 @@ class AnalyticsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
 
-		$this->service->method('getCommercialOverview')->willReturn([
+		$this->customer360->method('commercial')->willReturn([
 			'revenue' => 12000.0,
 			'wonValue' => 9000.0,
 			'winRate' => 60.0,
 			'avgDealSize' => 3000.0,
 			'weightedForecast' => 4500.0,
 			'openPipelineValue' => 15000.0,
-			'period' => 'month',
 			'previousPeriod' => ['revenue' => 8000.0, 'wonValue' => 6000.0, 'winRate' => 50.0, 'avgDealSize' => 2000.0],
 		]);
 
@@ -540,7 +368,7 @@ class AnalyticsControllerTest extends TestCase {
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('fortnight');
-		$this->service->method('getCommercialOverview')
+		$this->customer360->method('commercial')
 			->willThrowException(new InvalidArgumentException('Invalid period'));
 
 		$response = $this->buildController()->commercial();
@@ -578,7 +406,7 @@ class AnalyticsControllerTest extends TestCase {
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
-		$this->service->method('getCommercialOverview')
+		$this->customer360->method('commercial')
 			->willThrowException(new \RuntimeException('postgres: FATAL password authentication failed'));
 
 		$response = $this->buildController()->commercial();
@@ -587,102 +415,6 @@ class AnalyticsControllerTest extends TestCase {
 		$payload = $response->getData();
 		$this->assertSame('Analytics unavailable', $payload['message']);
 		$this->assertStringNotContainsString('password', $payload['message']);
-	}
-
-	/**
-	 * The commercial aggregate must report the SEEDED leads and POS
-	 * transactions — a 200 carrying zeros over seeded data is not a healthy
-	 * answer.
-	 *
-	 * @return void
-	 */
-	public function testCommercialAggregatesTheSeededLeadsAndPosTransactions(): void {
-		$user = $this->createMock(IUser::class);
-		// getUID() must be stubbed now that the CRM guard reads it — an
-		// unstubbed mock returns null, and IUser::getUID() is declared to
-		// return string, so the null is a test artefact rather than a shape
-		// the controller has to defend against.
-		$user->method('getUID')->willReturn('test-user');
-		$this->userSession->method('getUser')->willReturn($user);
-		$this->request->method('getParam')->willReturn('month');
-
-		$inWindow = gmdate('Y-m-d\TH:i:s\Z', (time() - (5 * 86400)));
-
-		$store = $this->buildObjectStore();
-		$store->seed('lead-won', 'pipelinq', 'lead', [
-			'status' => 'won',
-			'value' => 4000,
-			'stageEnteredAt' => $inWindow,
-		]);
-		$store->seed('lead-lost', 'pipelinq', 'lead', [
-			'status' => 'lost',
-			'value' => 1000,
-			'stageEnteredAt' => $inWindow,
-		]);
-		$store->seed('lead-open', 'pipelinq', 'lead', [
-			'status' => 'open',
-			'value' => 10000,
-			'qualificationScore' => 25,
-		]);
-		$store->seed('pos-1', 'pipelinq', 'posTransaction', [
-			'status' => 'settled',
-			'total' => 250.5,
-			'settledAt' => $inWindow,
-		]);
-		// A void transaction must not count toward revenue.
-		$store->seed('pos-void', 'pipelinq', 'posTransaction', [
-			'status' => 'voided',
-			'total' => 9999,
-			'settledAt' => $inWindow,
-		]);
-
-		$response = $this->buildRealController($store)->commercial();
-		$data = $response->getData();
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(4250.5, $data['revenue']);
-		$this->assertSame(4000.0, $data['wonValue']);
-		$this->assertSame(50.0, $data['winRate']);
-		$this->assertSame(4000.0, $data['avgDealSize']);
-		$this->assertSame(10000.0, $data['openPipelineValue']);
-		$this->assertSame(2500.0, $data['weightedForecast']);
-		$this->assertSame('month', $data['period']);
-	}
-
-	/**
-	 * A soft-deleted lead must not enter the commercial aggregate.
-	 *
-	 * @return void
-	 */
-	public function testCommercialExcludesSoftDeletedLeads(): void {
-		$user = $this->createMock(IUser::class);
-		// getUID() must be stubbed now that the CRM guard reads it — an
-		// unstubbed mock returns null, and IUser::getUID() is declared to
-		// return string, so the null is a test artefact rather than a shape
-		// the controller has to defend against.
-		$user->method('getUID')->willReturn('test-user');
-		$this->userSession->method('getUser')->willReturn($user);
-		$this->request->method('getParam')->willReturn('month');
-
-		$inWindow = gmdate('Y-m-d\TH:i:s\Z', (time() - (5 * 86400)));
-
-		$store = $this->buildObjectStore();
-		$store->seed('lead-won', 'pipelinq', 'lead', [
-			'status' => 'won',
-			'value' => 4000,
-			'stageEnteredAt' => $inWindow,
-		]);
-		$store->seed('lead-deleted', 'pipelinq', 'lead', [
-			'status' => 'won',
-			'value' => 50000,
-			'stageEnteredAt' => $inWindow,
-			'_deleted' => ['deleted' => $inWindow],
-		]);
-
-		$data = $this->buildRealController($store)->commercial()->getData();
-
-		$this->assertSame(4000.0, $data['wonValue']);
-		$this->assertSame(4000.0, $data['revenue']);
 	}
 
 	/**

@@ -110,7 +110,10 @@ class Customer360CommercialFigures {
 
 		$cover = $this->pipelineCover(openValue: $open['openPipelineValue'], wonValue: $realised['wonValue']);
 
-		return $realised + $open + ['wonShareOfOpen' => $wonShare] + $cover;
+		$previous = $realised['previousPeriod'];
+		unset($realised['previousPeriod']);
+
+		return $realised + $open + ['wonShareOfOpen' => $wonShare] + $cover + ['previousPeriod' => $previous];
 	}//end commercial()
 
 	/**

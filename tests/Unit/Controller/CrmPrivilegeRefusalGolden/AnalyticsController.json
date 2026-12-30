@@ -64,6 +64,7 @@
         "class": "OCP\\AppFramework\\Http\\JSONResponse",
         "status": 200,
         "data": {
+            "period": "month",
             "previousPeriod": []
         },
         "trace": [
@@ -71,9 +72,6 @@
                 "ObjectOwnerAccessPolicy::isPrivileged": [
                     "crm-user"
                 ]
-            },
-            {
-                "AnalyticsServiceInterface::getCommercialOverview": []
             },
             {
                 "Customer360ReportServiceInterface::commercial": [
