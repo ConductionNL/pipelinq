@@ -101,6 +101,7 @@ The system MUST allow attaching named modifier groups to a product so that POS s
 The system MUST allow defining price tiers so that the unit price automatically decreases when the ordered quantity reaches a threshold.
 
 #### Scenario: Price tier selection at checkout
+@e2e exclude covered in part by ProductCatalogServiceTest::testResolveEffectivePriceAppliesTier (phpunit): A4 Papier 500 vel at quantity 6 resolves at 4.75 from source 'tier' with the tier label, and resolveTier picks the highest tier at or below the quantity; reversing the quantity comparison fails six tests. Not covered: the line total of 6 x 4.75 = 28.50, which the cart computes in the browser.
 
 - GIVEN a product "A4 Papier 500 vel" with tiers: qty≥1 → €5.49, qty≥5 → €4.75, qty≥10 → €4.25
 - WHEN the POS operator sets quantity to 6
