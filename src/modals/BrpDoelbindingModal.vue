@@ -133,11 +133,20 @@ export default {
 					value: 'AVG art. 6 lid 1 sub e',
 					label: this.t('pipelinq', 'GDPR art. 6(1)(e) (public task)'),
 				},
-				{
-					value: 'Rechtmatig belang',
-					label: this.t('pipelinq', 'Legitimate interest'),
-				},
 			]
+		},
+
+		/**
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
+		 */
+		vogBindingOption() {
+			return {
+				value: VOG_PURPOSE,
+				label: this.t(
+					'pipelinq',
+					'VOG screening: Wet justitiële gegevens art. 9',
+				),
+			}
 		},
 
 		/**
@@ -147,12 +156,10 @@ export default {
 			return [
 				...this.legalBindingOptions,
 				{
-					value: VOG_PURPOSE,
-					label: this.t(
-						'pipelinq',
-						'VOG screening: Wet justitiële gegevens art. 9',
-					),
+					value: 'Rechtmatig belang',
+					label: this.t('pipelinq', 'Legitimate interest'),
 				},
+				this.vogBindingOption,
 				{ value: 'Overig', label: this.t('pipelinq', 'Other') },
 			]
 		},
