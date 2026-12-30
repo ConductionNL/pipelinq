@@ -97,6 +97,7 @@ class SegmentSignalServiceTest extends TestCase {
 		$signals = $this->service()->signalsFor(clientId: 'client-1');
 
 		$this->assertSame(expected: 28000.0, actual: $signals[SegmentSignalService::FIELD_REVENUE]);
+		$this->assertSame(expected: 'top', actual: $signals[SegmentSignalService::FIELD_VALUE_TIER], 'the unpaid 90,000 does not lift the tier');
 	}//end testRecognisedRevenueSumsPaidInvoicesInTheWindow()
 
 	/**
