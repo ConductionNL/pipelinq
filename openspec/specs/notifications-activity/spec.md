@@ -472,7 +472,7 @@ transactional email templates beyond the OR `email` channel's subject-as-body.
 **Feature tier**: V1
 
 #### Scenario: Representable notifications are declarative
-@e2e exclude covered by RepresentableNotificationsDeclarativeTest::testCreateAndTransitionNotificationsAreRegisterRules (phpunit)
+@e2e exclude covered by RepresentableNotificationsDeclarativeTest::testCreateAndTransitionNotificationsAreRegisterRules and NotificationDeclarationSplitTest::testRepresentableNotificationsAreDeclared (phpunit): the merged register declares group and assignee-field recipients for create and transition triggers as x-openregister-notifications rules, and NotificationService has no public dispatcher beyond the recorded imperative set
 
 - GIVEN a CRM notification whose trigger is object create / lifecycle transition and whose recipients are a group, an assignee field, or the object ACL
 - WHEN the notification is authored
