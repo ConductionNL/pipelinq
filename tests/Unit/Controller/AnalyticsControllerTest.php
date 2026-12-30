@@ -458,12 +458,13 @@ class AnalyticsControllerTest extends TestCase {
 			'period' => 'month',
 			'previousPeriod' => ['revenue' => 2.0, 'wonValue' => 2.0],
 		]);
-		$this->customer360->expects($this->once())->method('realisedCommercial')->with('month')->willReturn([
+		$this->customer360->expects($this->once())->method('commercial')->with('month', [])->willReturn([
 			'revenue' => 12000.0,
 			'wonValue' => 9000.0,
+			'openPipelineValue' => 15000.0,
+			'openCount' => 3,
 			'previousPeriod' => ['revenue' => 8000.0],
 		]);
-		$this->customer360->expects($this->once())->method('openPipeline')->with([])->willReturn(['openPipelineValue' => 15000.0, 'openCount' => 3]);
 
 		$data = $this->buildController()->commercial()->getData();
 

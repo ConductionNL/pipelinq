@@ -33,9 +33,12 @@ use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\ForecastServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IAppConfig;
 use Override;
 use RuntimeException;
 use Throwable;
@@ -139,11 +142,13 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param ObjectServiceInterface  $objectService Reads the installed template.
 	 * @param ReportTemplateGenerator $generator     The report engine.
 	 * @param ITimeFactory            $clock         Gives today.
+	 * @param IAppConfig              $appConfig     Holds the pipeline target.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ReportTemplateGenerator $generator,
 		private readonly ITimeFactory $clock,
+		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
 
@@ -441,6 +446,58 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return $series;
 	}//end categorySeries()
+
+	/**
+	 * The commercial overview's engine figures: the realised figures for a period and the one before,
+	 * the open pipeline narrowed by the list's filter, the won share of the open value and the cover
+	 * of the remaining pipeline target.
+	 *
+	 * @param string               $period     week, month, quarter or year.
+	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the period is not recognised.
+	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function commercial(string $period, array $leadFilter): array {
+		$realised = $this->realisedCommercial(period: $period);
+		$open = $this->openPipeline(leadFilter: $leadFilter);
+
+		$wonShare = null;
+		if ($open['openPipelineValue'] > 0.0) {
+			$wonShare = (int)round(($realised['wonValue'] * 100.0) / $open['openPipelineValue']);
+		}
+
+		$cover = $this->pipelineCover(openValue: $open['openPipelineValue'], wonValue: $realised['wonValue']);
+
+		return $realised + $open + ['wonShareOfOpen' => $wonShare] + $cover;
+	}//end commercial()
+
+	/**
+	 * How much of the pipeline target is left after the won value, and how often the open value covers it.
+	 *
+	 * @param float $openValue The open pipeline value.
+	 * @param float $wonValue  The won value of the period.
+	 *
+	 * @return array{targetRemaining: float|null, pipelineCover: float|null} Both null without a target.
+	 */
+	private function pipelineCover(float $openValue, float $wonValue): array {
+		$target = $this->appConfig->getValueInt(AppIdentity::APP_ID, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0);
+		if ($target <= 0) {
+			return ['targetRemaining' => null, 'pipelineCover' => null];
+		}
+
+		$remaining = max(0.0, ((float)$target - $wonValue));
+		if ($remaining <= 0.0) {
+			return ['targetRemaining' => 0.0, 'pipelineCover' => null];
+		}
+
+		return ['targetRemaining' => round($remaining, 2), 'pipelineCover' => round(($openValue / $remaining), 1)];
+	}//end pipelineCover()
 
 	/**
 	 * The realised commercial figures for a period and the period before it.

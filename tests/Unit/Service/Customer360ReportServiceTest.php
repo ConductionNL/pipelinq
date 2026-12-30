@@ -24,6 +24,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\Pipelinq\Service\Customer360ReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -44,6 +45,11 @@ class Customer360ReportServiceTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $templates = [];
+
+	/**
+	 * The app configuration the service reads the pipeline target from, when a test sets one.
+	 */
+	private ?IAppConfig $appConfig = null;
 
 	/**
 	 * A month reads the 30 days up to today and the 30 days before them, and maps the sections.
@@ -345,6 +351,69 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testOpenPipelineAddsTheListFilterAndKeepsTheStatus()
 
 	/**
+	 * The commercial figures add the won share of the open value and the cover of the remaining target.
+	 *
+	 * @return void
+	 */
+	public function testCommercialAddsTheShareAndTheCover(): void {
+		$template = self::template();
+		$documents = [];
+		$sections = [
+			'closedLeadsByStatus' => [['key' => 'won', 'value' => 2]],
+			'closedLeadValueByStatus' => [['key' => 'won', 'value' => 4000]],
+			'settledSalesTotal' => [],
+			'confirmedSalesTotal' => [],
+			'openLeadValue' => [['key' => 'open', 'value' => 10000]],
+			'openLeadCount' => [['key' => 'open', 'value' => 4]],
+		];
+		foreach (array_keys($sections) as $key) {
+			$template['sections'][] = ['key' => $key, 'type' => 'grouped'];
+		}
+
+		for ($render = 0; $render < 3; $render++) {
+			$document = self::document(conversion: null, hours: null, contactMoments: 0);
+			foreach ($sections as $key => $groups) {
+				$document['sections'][] = ['key' => $key, 'groups' => $groups];
+			}
+
+			$documents[] = $document;
+		}
+
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig->method('getValueInt')->willReturn(9000);
+
+		$figures = $this->service(template: $template, documents: $documents)->commercial(period: 'month', leadFilter: []);
+
+		$this->assertSame([4000.0, 10000.0, 4, 40, 5000.0, 2.0], [$figures['wonValue'], $figures['openPipelineValue'], $figures['openCount'], $figures['wonShareOfOpen'], $figures['targetRemaining'], $figures['pipelineCover']]);
+		$this->assertSame(4000.0, $figures['previousPeriod']['wonValue']);
+	}//end testCommercialAddsTheShareAndTheCover()
+
+	/**
+	 * Without a target there is no cover, and a target the won value reaches leaves nothing.
+	 *
+	 * @return void
+	 */
+	public function testCommercialWithoutTargetOrWithTheTargetReached(): void {
+		$template = self::template();
+		foreach (['closedLeadsByStatus', 'closedLeadValueByStatus', 'settledSalesTotal', 'confirmedSalesTotal', 'openLeadValue', 'openLeadCount'] as $key) {
+			$template['sections'][] = ['key' => $key, 'type' => 'grouped'];
+		}
+
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		foreach (['closedLeadsByStatus' => [], 'closedLeadValueByStatus' => [['key' => 'won', 'value' => 500]], 'settledSalesTotal' => [], 'confirmedSalesTotal' => [], 'openLeadValue' => [], 'openLeadCount' => []] as $key => $groups) {
+			$document['sections'][] = ['key' => $key, 'groups' => $groups];
+		}
+
+		$none = $this->service(template: $template, documents: [$document, $document, $document])->commercial(period: 'week', leadFilter: []);
+		$this->assertSame([null, null, null], [$none['wonShareOfOpen'], $none['targetRemaining'], $none['pipelineCover']]);
+
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig->method('getValueInt')->willReturn(400);
+		$reached = $this->service(template: $template, documents: [$document, $document, $document])->commercial(period: 'week', leadFilter: []);
+		$this->assertSame([0.0, null], [$reached['targetRemaining'], $reached['pipelineCover']]);
+	}//end testCommercialWithoutTargetOrWithTheTargetReached()
+
+	/**
 	 * The top customers add the three client series, drop rows without a client and come largest first, named.
 	 *
 	 * @return void
@@ -454,7 +523,7 @@ class Customer360ReportServiceTest extends TestCase {
 			}
 		};
 
-		return new Customer360ReportService(objectService: $objects, generator: $engine, clock: $clock);
+		return new Customer360ReportService(objectService: $objects, generator: $engine, clock: $clock, appConfig: $this->appConfig ?? $this->createMock(IAppConfig::class));
 	}//end service()
 
 	/**

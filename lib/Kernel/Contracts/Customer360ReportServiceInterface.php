@@ -107,4 +107,19 @@ interface Customer360ReportServiceInterface {
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function openPipeline(array $leadFilter): array;
+	/**
+	 * The commercial overview's engine figures: realised for the period and the one before, the open
+	 * pipeline narrowed by the list's filter, wonShareOfOpen, targetRemaining and pipelineCover.
+	 *
+	 * @param string               $period     week, month, quarter or year.
+	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws \InvalidArgumentException When the period is not recognised.
+	 * @throws \RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	public function commercial(string $period, array $leadFilter): array;
 }//end interface
