@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\ObjectSelection;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A selection scopes its filters to a register and its schema.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\ObjectSelection
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\ObjectSelection::class)]
 class ObjectSelectionTest extends TestCase {
 
 	/**

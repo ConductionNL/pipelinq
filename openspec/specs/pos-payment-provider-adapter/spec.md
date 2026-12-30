@@ -54,30 +54,33 @@ The system MUST provide a pluggable adapter interface that all payment providers
 
 ### Requirement: Provider Credential Storage & Encryption (REQ-PAY-002)
 
-Payment provider credentials MUST be stored encrypted and never exposed in API responses or logs.
+Pipelinq holds no PSP API key (see "Pipelinq holds no PSP API key"). It stores a reference to a credential in OpenRegister's credential broker, and the one secret it still holds itself, the webhook signature secret, is stored encrypted and never exposed in API responses or logs.
 
 **Feature tier**: MVP
 
-#### Scenario: Mollie API key stored encrypted
+#### Scenario: A submitted API key is not stored, the credential reference is
+@e2e exclude admin API rule with no screen of its own: covered by PosPaymentServiceTest::testUpdateProviderRefusesTheRetiredApiKeyAndStoresTheCredentialReference (phpunit): of an update carrying `apiKey`, `credentialId` and `webhookSecret`, the response and the stored config hold the credential id and no API key anywhere, and the webhook secret is stored encrypted and returned masked.
 
-- GIVEN an admin enters `sk_live_1234567890abcdef` in the Mollie credential form
-- WHEN the form is submitted
-- THEN the API key MUST be encrypted before storing in `IAppConfig` under `pipelinq.payment_provider.mollie.apiKey`
-- AND the API response MUST NOT include the decrypted key (omit or return `***` masked value)
+- GIVEN an admin submits `apiKey` `sk_live_secret` together with `credentialId` `cred-uuid-1234` for Mollie
+- WHEN `PosPaymentService::updateProvider()` stores the update
+- THEN the credential id is stored and returned, and no API key is stored, encrypted or not
+- AND the response does not include any API key
 
-#### Scenario: CCV API secret decrypted only when needed
+#### Scenario: A provider without a credential cannot take a payment
+@e2e exclude backend rule with no screen of its own: covered by PosPaymentScenarioTest::testAProviderWithoutACredentialCannotTakeAPayment (phpunit): initiating a payment for a provider with no credential id is refused with "Payment provider mollie has no credential", the broker is never resolved, and the transaction is not saved.
 
-- GIVEN CCV credentials are stored encrypted
-- WHEN `PosPaymentService::initiatePayment()` needs to call CCV, it decrypts the secret
-- THEN decryption happens in-memory only, not logged or exposed
-- AND after the API call, the decrypted value is discarded
+- GIVEN a confirmed transaction and a provider that has no credential id
+- WHEN a payment is initiated with that provider
+- THEN the request is refused with an error that the provider has no credential
+- AND no call is made through the broker and the transaction is unchanged
 
-#### Scenario: Webhook signature secrets stored separately
+#### Scenario: A webhook with a wrong signature changes nothing
+@e2e exclude webhook rule with no screen of its own: covered by PosPaymentScenarioTest::testAWronglySignedWebhookChangesNothing and PosPaymentWebhookTest::testABadSignatureIsRefusedBeforeParsing (phpunit): a payload signed with another secret returns an invalid result with "Signature mismatch", nothing is saved, the transaction stays pending and the payload is not parsed.
 
-- GIVEN each provider has a webhook signature secret (e.g., Mollie `whsec_...`)
-- WHEN the webhook is received, `PosPaymentService::handleWebhook()` loads the secret
-- THEN it decrypts it from `IAppConfig`, validates the payload signature, and discards the decrypted value
-- AND if the signature is invalid, the webhook is rejected with HTTP 401 without updating transaction state
+- GIVEN a provider with a webhook secret and a pending transaction
+- WHEN a webhook arrives whose signature does not match the secret
+- THEN `handleWebhook()` reports it as invalid without parsing the payload, and the controller answers 400 "Invalid webhook signature"
+- AND the transaction state is not updated
 
 ### Requirement: Payment Initiation (REQ-PAY-003)
 

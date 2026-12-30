@@ -199,6 +199,34 @@ describe('the A/B pairs', () => {
 		expect(pairs[0].variants.every((v) => v.winner === false)).toBe(true)
 	})
 
+	it('keeps the counts and computes no significance below 500 delivered per variant', () => {
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
+		const sentAt = new Date(Date.now() - 3 * day).toISOString()
+		const ctx = bind({
+			blasts: [
+				blast({ id: 'p', sentAt, totals: { delivered: 320, clicked: 10 } }),
+				blast({
+					id: 'v',
+					abVariantOf: 'p',
+					sentAt,
+					totals: { delivered: 285, clicked: 120 },
+				}),
+			],
+		})
+
+		const [pair] = ctx.abPairs
+
+		expect(pair).toMatchObject({
+			eligible: false,
+			significant: false,
+			pValueLabel: '—',
+			verdictLabel: 'Results not yet available.',
+		})
+		expect([pair.a.delivered, pair.b.delivered]).toEqual([320, 285])
+		expect(pair.variants.every((variant) => variant.winner === false)).toBe(true)
+	})
+
 	it('needs enough delivered per variant, and names the verdict of each outcome', () => {
 		vi.useFakeTimers()
 		vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))

@@ -73,7 +73,6 @@ class CallbackAttemptThresholdTest extends TestCase {
 		$service = new CallbackService(
 			groupManager: $this->createMock(originalClassName: IGroupManager::class),
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
 		return new CallbackController(
@@ -100,7 +99,6 @@ class CallbackAttemptThresholdTest extends TestCase {
 		$service = new CallbackService(
 			groupManager: $this->createMock(originalClassName: IGroupManager::class),
 			userSession: $this->controllerSession(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 		$before = ['subject' => 'Bel terug', 'attempts' => [['result' => 'bereikt']]];
 

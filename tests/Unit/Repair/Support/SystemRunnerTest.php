@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 
 use OCA\Pipelinq\Repair\Support\SystemRunner;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The operation runs through runAsSystem() when the service has it.
- *
- * @covers \OCA\Pipelinq\Repair\Support\SystemRunner
  */
+#[CoversClass(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
 class SystemRunnerTest extends TestCase {
 
 	/**
@@ -42,41 +42,39 @@ class SystemRunnerTest extends TestCase {
 			/**
 			 * @param string $method  The private method.
 			 * @param mixed  ...$args The arguments.
-			 * @return mixed
+			 * @return void
 			 */
-			public function call(string $method, mixed ...$args): mixed {
-				return $this->$method(...$args);
+			public function call(string $method, mixed ...$args): void {
+				$this->$method(...$args);
 			}
 		};
 
-		$ran = [];
-		$plain = new \stdClass();
-		$host->call('execAsSystem', $plain, static function () use (&$ran): void {
-			$ran[] = 'direct';
+		$calls = [];
+		$host->call('execAsSystem', new \stdClass(), static function () use (&$calls): void {
+			$calls[] = 'direct';
 		});
-		$this->assertSame(expected: ['direct'], actual: $ran);
+		$this->assertSame(['direct'], $calls, 'Without runAsSystem() the operation runs directly.');
 
 		$system = new class {
 			/**
-			 * The callers seen through runAsSystem.
-			 *
 			 * @var array<int, string>
 			 */
-			public array $seen = [];
+			public array $calls = [];
 
 			/**
 			 * @param callable $operation The operation.
 			 * @return void
 			 */
 			public function runAsSystem(callable $operation): void {
-				$this->seen[] = 'system';
+				$this->calls[] = 'system';
 				$operation();
 			}
 		};
-		$host->call('execAsSystem', $system, static function () use (&$ran): void {
-			$ran[] = 'op';
+		$calls = [];
+		$host->call('execAsSystem', $system, static function () use (&$calls): void {
+			$calls[] = 'op';
 		});
-		$this->assertSame(expected: ['system'], actual: $system->seen);
-		$this->assertSame(expected: ['direct', 'op'], actual: $ran);
+		$this->assertSame(['system'], $system->calls, 'The operation is handed to runAsSystem().');
+		$this->assertSame(['op'], $calls, 'runAsSystem() runs the operation once.');
 	}//end testBehaviour()
 }//end class

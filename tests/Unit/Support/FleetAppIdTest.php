@@ -15,13 +15,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Resolving a fleet app by its canonical id when it may still be installed
  * under its former id, and finding its services under either namespace.
- *
- * @covers \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class FleetAppIdTest extends TestCase {
 	/**
 	 * An app manager with these apps installed; any app in $broken throws.

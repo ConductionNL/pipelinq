@@ -24,13 +24,13 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The register file is found through the app path, parsed, and refused when
  * missing or not JSON.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
 class ConfigFileLoaderParsingContractTest extends TestCase {
 
 	/**

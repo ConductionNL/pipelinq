@@ -24,13 +24,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\CastingSerialisedToArray;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Arrays, serialisable entities, plain objects, scalars and result lists.
- *
- * @covers \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class CastingSerialisedToArrayTest extends TestCase {
 
 	/**

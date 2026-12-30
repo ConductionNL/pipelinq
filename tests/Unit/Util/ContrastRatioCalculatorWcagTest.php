@@ -26,12 +26,12 @@ use InvalidArgumentException;
 use OCA\Pipelinq\Util\ContrastRatioCalculator;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Known WCAG ratios either side of the AA line, argument order, the linear sRGB segment and input parsing.
- *
- * @covers \OCA\Pipelinq\Util\ContrastRatioCalculator
  */
+#[CoversClass(\OCA\Pipelinq\Util\ContrastRatioCalculator::class)]
 class ContrastRatioCalculatorWcagTest extends TestCase {
 
 	/**

@@ -26,10 +26,9 @@ use OCA\Pipelinq\Controller\ClientCaseController;
 use OCA\Pipelinq\Kernel\Contracts\ClientCaseReaderInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\ClientCaseController
- */
+#[CoversClass(\OCA\Pipelinq\Controller\ClientCaseController::class)]
 class ClientCaseControllerTest extends TestCase {
 
 	/**

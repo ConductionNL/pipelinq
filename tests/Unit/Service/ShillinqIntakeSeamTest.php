@@ -24,16 +24,17 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use Exception;
 use OCA\Pipelinq\Service\ShillinqIntakeSeam;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * The seam answers with shillinq's services, or with nothing and `default` when they are absent.
  *
- * @covers \OCA\Pipelinq\Service\ShillinqIntakeSeam
  *
  * @spec openspec/specs/time-approval-workflow/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\ShillinqIntakeSeam::class)]
 class ShillinqIntakeSeamTest extends TestCase {
 
 	/**

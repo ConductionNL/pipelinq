@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\WebChat;
 
 use OCA\Pipelinq\Service\WebChat\WebChatRefusal;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A refusal carries the message the window may show and its HTTP status.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
 class WebChatRefusalTest extends TestCase {
 
 	/**

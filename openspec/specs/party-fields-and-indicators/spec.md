@@ -25,6 +25,7 @@ case (`ost_help_topic_form`, form types U for user, O for organisation, A for as
 L1 for a list item).
 
 #### Scenario: A field is added without a release
+@e2e exclude covered by tests/vitest/clientCustomFields.spec.js 'offers every added single-value property in schema order, typed, and nothing pipelinq ships' (vitest): a property added to the client schema, such as a text field contractNumber, is offered on the client form with its type and label, and none of the properties the app itself ships is offered as an added one; no schema file is read from the app. The test uses the client schema, which holds the organisation records, and does not name vestigingsnummer.
 - **GIVEN** an administrator who needs "vestigingsnummer" on organisations
 - **WHEN** they add it to the organisation field set as a text field
 - **THEN** it is offered on organisation records, and no schema file was edited to

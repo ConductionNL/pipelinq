@@ -48,6 +48,7 @@ pipelinq MUST NOT retain any internal `AvgRequests`/`AvgIntake`/`AvgRequestDetai
 - **AND** pipelinq MUST NOT render its own AVG dashboard/intake/detail pages
 
 #### Scenario: No internal AVG route remains
+@e2e exclude covered by tests/vitest/noInternalAvgSurface.spec.js (vitest): the bundled manifest and every manifest.d fragment hold no AvgRequests, AvgIntake or AvgRequestDetail page, component or menu entry and no `/avg` route, so no former AVG path resolves to a page; adding one fails it.
 - **WHEN** pipelinq's manifest, menu layout and router are inspected after this change
 - **THEN** no internal `AvgRequests`/`AvgIntake`/`AvgRequestDetail` route, page component or menu entry MUST remain
 - **AND** opening a former AVG path in pipelinq MUST NOT render an AVG page

@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserManager;
@@ -39,24 +39,40 @@ if (class_exists(ActorForwardedJob::class) === false) {
 	abstract class ActorForwardedJob extends QueuedJob {
 
 		/**
+		 * Session to impersonate on / restore.
+		 *
+		 * @var IUserSession
+		 */
+		private readonly IUserSession $userSession;
+
+		/**
+		 * Resolver for the captured user id.
+		 *
+		 * @var IUserManager
+		 */
+		private readonly IUserManager $userManager;
+
+		/**
+		 * PSR logger shared with subclasses.
+		 *
+		 * @var LoggerInterface
+		 */
+		protected readonly LoggerInterface $logger;
+
+		/**
 		 * Wire the identity plumbing shared by all actor-forwarded jobs.
 		 *
 		 * @param ITimeFactory $time Time factory for the parent job class.
-		 * @param IUserSession $userSession Session to impersonate on / restore.
-		 * @param IUserManager $userManager Resolver for the captured user id.
-		 * @param OrganisationService $organisation Active-organisation resolver.
-		 * @param LoggerInterface $logger PSR logger shared with subclasses.
+		 * @param ActorForwardingServices $actor The session, user manager, organisation
+		 *                                       resolver and logger the work runs with.
 		 *
 		 * @return void
 		 */
-		public function __construct(
-			ITimeFactory $time,
-			private readonly IUserSession $userSession,
-			private readonly IUserManager $userManager,
-			private readonly OrganisationService $organisation,
-			protected readonly LoggerInterface $logger,
-		) {
+		public function __construct(ITimeFactory $time, ActorForwardingServices $actor) {
 			parent::__construct(time: $time);
+			$this->userSession = $actor->userSession;
+			$this->userManager = $actor->userManager;
+			$this->logger      = $actor->logger;
 		}//end __construct()
 
 		/**

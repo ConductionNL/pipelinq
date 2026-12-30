@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 use OCA\Pipelinq\Controller\Support\RequestFields;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Absent params stay absent; strings are cast, arrays kept only when arrays.
- *
- * @covers \OCA\Pipelinq\Controller\Support\RequestFields
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\RequestFields::class)]
 class RequestFieldsTest extends TestCase {
 
 	/**

@@ -19,15 +19,15 @@ use OCA\Pipelinq\Service\Export\ExportExtraction;
 use OCA\Pipelinq\Service\Export\PendingExportRun;
 use OCA\Pipelinq\Service\Export\SchemaExtractRun;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The values an export run carries between its steps: the pending run's
  * ids and watermark, and whether a schema extract is incremental.
- *
- * @covers \OCA\Pipelinq\Service\Export\PendingExportRun
- * @covers \OCA\Pipelinq\Service\Export\SchemaExtractRun
- * @covers \OCA\Pipelinq\Service\Export\ExportExtraction
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\PendingExportRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\SchemaExtractRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportExtraction::class)]
 class ExportRunValuesTest extends TestCase {
 
 	/**
