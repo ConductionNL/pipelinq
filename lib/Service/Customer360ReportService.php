@@ -71,6 +71,11 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	public const SECTION_KEYS = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume'];
 
 	/**
+	 * The period the funnels count over: every object, as the old funnels did.
+	 */
+	private const ALL_TIME_FROM = '1970-01-01';
+
+	/**
 	 * The trends this template answers, by the series section each period reads.
 	 *
 	 * @var array<string, array<string, string>>
@@ -175,6 +180,71 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return ['metric' => $metric, 'period' => $period, 'series' => $series];
 	}//end trend()
+
+	/**
+	 * The lead and request funnels: counts per status over all time, with the won and completed shares.
+	 *
+	 * @return array{leadFunnel: array<string, int|float|null>, requestFunnel: array<string, int|float|null>}
+	 *
+	 * @throws RuntimeException When the template is not installed or lacks a funnel section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function funnels(): array {
+		$template = $this->template();
+		$today = $this->clock->getDateTime('today')->format('Y-m-d');
+		$rendered = $this->generator->generate(template: $template, period: new ReportPeriod(from: self::ALL_TIME_FROM, to: $today), format: 'json');
+		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		$leads = self::statusCounts(
+			groups: $this->sectionGroups(template: $template, document: $document, key: 'leadFunnel'),
+			statuses: ['open', 'won', 'lost']
+		);
+		$requests = self::statusCounts(
+			groups: $this->sectionGroups(template: $template, document: $document, key: 'requestFunnel'),
+			statuses: ['new', 'in_progress', 'completed', 'rejected']
+		);
+
+		return [
+			'leadFunnel' => $leads + ['conversionRate' => self::percentOf(part: $leads['won'], total: array_sum($leads))],
+			'requestFunnel' => $requests + ['resolutionRate' => self::percentOf(part: $requests['completed'], total: array_sum($requests))],
+		];
+	}//end funnels()
+
+	/**
+	 * The count of each status, 0 for a status the engine did not answer.
+	 *
+	 * @param array<int, array<string, mixed>> $groups   The rendered groups.
+	 * @param array<int, string>               $statuses The statuses, in answer order.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function statusCounts(array $groups, array $statuses): array {
+		$values = array_column($groups, 'value', 'key');
+		$counts = [];
+		foreach ($statuses as $status) {
+			$counts[$status] = (int)($values[$status] ?? 0);
+		}
+
+		return $counts;
+	}//end statusCounts()
+
+	/**
+	 * A share in percent to one decimal, null over nothing.
+	 *
+	 * @param integer $part  The part.
+	 * @param integer $total The whole.
+	 *
+	 * @return float|null
+	 */
+	private static function percentOf(int $part, int $total): ?float {
+		if ($total > 0) {
+			return round(((float)$part * 100.0) / (float)$total, 1);
+		}
+
+		return null;
+	}//end percentOf()
 
 	/**
 	 * The per-category counts as the old trend answered them: no empty category,

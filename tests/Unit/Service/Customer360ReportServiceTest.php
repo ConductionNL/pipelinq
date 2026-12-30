@@ -158,6 +158,50 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testRequestsByCategoryAsTheOldSeries()
 
 	/**
+	 * The funnels count each status over all time, 0 for one the engine left out, with their shares.
+	 *
+	 * @return void
+	 */
+	public function testFunnelsCountEveryStatusOverAllTime(): void {
+		$template = self::template();
+		$template['sections'][] = ['key' => 'leadFunnel', 'type' => 'grouped'];
+		$template['sections'][] = ['key' => 'requestFunnel', 'type' => 'grouped'];
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$document['sections'][] = ['key' => 'leadFunnel', 'groups' => [['key' => 'open', 'value' => 5], ['key' => 'won', 'value' => 2], ['key' => 'lost', 'value' => 1]]];
+		$document['sections'][] = ['key' => 'requestFunnel', 'groups' => [['key' => 'new', 'value' => 0], ['key' => 'completed', 'value' => 3]]];
+
+		$funnels = $this->service(template: $template, documents: [$document])->funnels();
+
+		$this->assertSame([['1970-01-01', '2026-12-30']], $this->periods);
+		$this->assertSame(
+			[
+				'leadFunnel' => ['open' => 5, 'won' => 2, 'lost' => 1, 'conversionRate' => 25.0],
+				'requestFunnel' => ['new' => 0, 'in_progress' => 0, 'completed' => 3, 'rejected' => 0, 'resolutionRate' => 100.0],
+			],
+			$funnels
+		);
+	}//end testFunnelsCountEveryStatusOverAllTime()
+
+	/**
+	 * Empty funnels give null shares, as before.
+	 *
+	 * @return void
+	 */
+	public function testEmptyFunnelsGiveNullShares(): void {
+		$template = self::template();
+		$template['sections'][] = ['key' => 'leadFunnel', 'type' => 'grouped'];
+		$template['sections'][] = ['key' => 'requestFunnel', 'type' => 'grouped'];
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$document['sections'][] = ['key' => 'leadFunnel', 'groups' => []];
+		$document['sections'][] = ['key' => 'requestFunnel', 'groups' => []];
+
+		$funnels = $this->service(template: $template, documents: [$document])->funnels();
+
+		$this->assertNull($funnels['leadFunnel']['conversionRate']);
+		$this->assertNull($funnels['requestFunnel']['resolutionRate']);
+	}//end testEmptyFunnelsGiveNullShares()
+
+	/**
 	 * An unknown period is refused before the engine is asked.
 	 *
 	 * @return void

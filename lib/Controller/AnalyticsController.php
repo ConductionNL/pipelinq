@@ -189,7 +189,7 @@ class AnalyticsController extends Controller {
 		}
 
 		try {
-			return new JSONResponse($this->analyticsService->getFunnels());
+			return new JSONResponse($this->customer360->funnels());
 		} catch (\Throwable $e) {
 			return $this->unavailable(action: 'funnels', error: $e);
 		}

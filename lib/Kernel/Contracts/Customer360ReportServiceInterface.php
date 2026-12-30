@@ -70,4 +70,15 @@ interface Customer360ReportServiceInterface {
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function trend(string $metric, string $period): array;
+
+	/**
+	 * The lead and request funnels over all time, read from the engine.
+	 *
+	 * @return array{leadFunnel: array<string, int|float|null>, requestFunnel: array<string, int|float|null>}
+	 *
+	 * @throws \RuntimeException When the template is not installed or lacks a funnel section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	public function funnels(): array;
 }//end interface

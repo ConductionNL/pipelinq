@@ -240,6 +240,22 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end testRequestsByCategoryEqualTheOldCounts()
 
 	/**
+	 * The funnel sections show every status the old funnels counted, 0 included,
+	 * over the leads and over the request tickets.
+	 *
+	 * @return void
+	 */
+	public function testFunnelSectionsShowTheOldStatuses(): void {
+		$leads = self::section(key: 'leadFunnel');
+		$requests = self::section(key: 'requestFunnel');
+
+		$this->assertSame(['grouped', 'status', 'count', ['open', 'won', 'lost']], [$leads['type'], $leads['groupBy'], $leads['metric'], $leads['rows']]);
+		$this->assertArrayNotHasKey('schema', $leads);
+		$this->assertSame(['grouped', 'status', 'ticket', ['new', 'in_progress', 'completed', 'rejected']], [$requests['type'], $requests['groupBy'], $requests['schema'], $requests['rows']]);
+		$this->assertSame(['ticketType' => 'request'], $requests['filters']);
+	}//end testFunnelSectionsShowTheOldStatuses()
+
+	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
 	 *
 	 * @return void

@@ -244,7 +244,7 @@ class AnalyticsControllerTest extends TestCase {
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$this->service->method('getFunnels')->willReturn([
+		$this->customer360->method('funnels')->willReturn([
 			'leadFunnel' => ['open' => 1, 'won' => 1, 'lost' => 0, 'conversionRate' => 50.0],
 			'requestFunnel' => ['new' => 0, 'in_progress' => 0, 'completed' => 1, 'rejected' => 0, 'resolutionRate' => 100.0],
 		]);
@@ -700,7 +700,7 @@ class AnalyticsControllerTest extends TestCase {
 		$this->signIn();
 		$this->request->method('getParam')->willReturn('revenue');
 		$this->service->method('getTrends')->willThrowException(new \RuntimeException('secret-trends'));
-		$this->service->method('getFunnels')->willThrowException(new \RuntimeException('secret-funnels'));
+		$this->customer360->method('funnels')->willThrowException(new \RuntimeException('secret-funnels'));
 		$logged = [];
 		$this->logger->expects($this->exactly(2))->method('warning')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$logged): void {
@@ -735,7 +735,7 @@ class AnalyticsControllerTest extends TestCase {
 		$this->request->method('getParam')->willReturn('month');
 		$this->customer360->expects($this->never())->method('overview');
 		$this->service->expects($this->never())->method('getTrends');
-		$this->service->expects($this->never())->method('getFunnels');
+		$this->customer360->expects($this->never())->method('funnels');
 
 		$controller = new AnalyticsController(
 			request: $this->request,
@@ -760,7 +760,7 @@ class AnalyticsControllerTest extends TestCase {
 	public function testTrendsAndFunnelsRefuseAnonymousCallers(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->service->expects($this->never())->method('getTrends');
-		$this->service->expects($this->never())->method('getFunnels');
+		$this->customer360->expects($this->never())->method('funnels');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->trends()->getStatus());
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->funnels()->getStatus());
