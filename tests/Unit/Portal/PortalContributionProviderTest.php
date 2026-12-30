@@ -445,7 +445,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
 	 */
 	public function testClientServiceLevelsDelegatesToTheService(): void {
 		$service = $this->createMock(originalClassName: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
