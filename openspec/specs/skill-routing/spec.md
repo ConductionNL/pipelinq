@@ -42,6 +42,7 @@ Skill-based routing enables intelligent work distribution by matching requests t
 The system SHALL support defining skills as OpenRegister objects. Skills represent areas of expertise that can be assigned to agents and matched to request categories for routing. Each skill SHALL be stored with `@type` set to `schema:DefinedTerm`.
 
 #### Scenario: Create a skill
+@e2e exclude covered by SkillSchemaTest::testASkillWithTitleAndCategoriesIsAnActiveDefinedTerm (phpunit): the skill schema maps to schema:DefinedTerm, needs only a title, takes category tags and defaults to active, so routing and assignment see a new skill
 - **WHEN** an admin creates a skill with title "Vergunningen" and categories ["vergunningen", "omgevingsrecht"]
 - **THEN** the system SHALL create an OpenRegister object with `@type` set to `schema:DefinedTerm`
 - **THEN** the skill SHALL be available for assignment to users
