@@ -519,6 +519,65 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	}//end realised()
 
 	/**
+	 * The open pipeline's value and lead count over all time, narrowed by the list's filter.
+	 *
+	 * A filter key that is not a plain field name is ignored, and the filter cannot widen the
+	 * sections beyond the open leads, as in the old overview.
+	 *
+	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
+	 *
+	 * @return array{openPipelineValue: float, openCount: int}
+	 *
+	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function openPipeline(array $leadFilter): array {
+		$template = $this->withLeadFilter(template: $this->template(), sections: ['openLeadValue', 'openLeadCount'], filter: $leadFilter);
+
+		$today = $this->clock->getDateTime('today')->format('Y-m-d');
+		$rendered = $this->generator->generate(template: $template, period: new ReportPeriod(from: self::ALL_TIME_FROM, to: $today), format: 'json');
+		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		$value = array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'openLeadValue')));
+		$count = array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'openLeadCount')));
+
+		return ['openPipelineValue' => round($value, 2), 'openCount' => (int)$count];
+	}//end openPipeline()
+
+	/**
+	 * The template with the list's filter added to the named sections, their own status kept.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param array<int, string>   $sections The section keys to narrow.
+	 * @param array<string, mixed> $filter   Field => value or values.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withLeadFilter(array $template, array $sections, array $filter): array {
+		$fields = [];
+		foreach ($filter as $key => $expected) {
+			if (is_string($key) === true && preg_match('/^[A-Za-z0-9_]+$/', $key) === 1) {
+				$values = array_values(array_map('strval', (array)$expected));
+				$fields[$key] = $values;
+				if (count($values) === 1) {
+					$fields[$key] = $values[0];
+				}
+			}
+		}
+
+		foreach ((array)($template['sections'] ?? []) as $position => $section) {
+			if (in_array(($section['key'] ?? null), $sections, true) === true) {
+				$own = (array)($section['filters'] ?? []);
+				$template['sections'][$position]['filters'] = array_merge($fields, $own);
+			}
+		}
+
+		return $template;
+	}//end withLeadFilter()
+
+	/**
 	 * A section's groups as key => value.
 	 *
 	 * @param array<int, array<string, mixed>> $groups The rendered groups.

@@ -125,7 +125,7 @@ class AnalyticsController extends Controller {
 			$realised = $this->customer360->realisedCommercial(period: $period);
 			$realised['previousPeriod'] = array_merge((array)($overview['previousPeriod'] ?? []), (array)($realised['previousPeriod'] ?? []));
 
-			return new JSONResponse(array_merge($overview, $realised));
+			return new JSONResponse(array_merge($overview, $realised, $this->customer360->openPipeline(leadFilter: $filter)));
 		} catch (InvalidArgumentException) {
 			return new JSONResponse(['message' => 'Invalid period'], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {

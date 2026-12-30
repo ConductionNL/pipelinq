@@ -39,6 +39,13 @@ class Customer360ReportServiceTest extends TestCase {
 	private array $periods = [];
 
 	/**
+	 * The templates the fake engine was asked to render, in order.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $templates = [];
+
+	/**
 	 * A month reads the 30 days up to today and the 30 days before them, and maps the sections.
 	 *
 	 * @return void
@@ -311,6 +318,33 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testRealisedCommercialRefusesAnUnknownPeriodAndMissingSections()
 
 	/**
+	 * The open pipeline reads every open lead, narrowed by the list's filter, which cannot change the status.
+	 *
+	 * @return void
+	 */
+	public function testOpenPipelineAddsTheListFilterAndKeepsTheStatus(): void {
+		$template = self::template();
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		foreach (['openLeadValue' => 'sum', 'openLeadCount' => 'count'] as $key => $metric) {
+			$template['sections'][] = ['key' => $key, 'type' => 'grouped', 'metric' => $metric, 'filters' => ['status' => 'open']];
+		}
+
+		$document['sections'][] = ['key' => 'openLeadValue', 'groups' => [['key' => 'open', 'value' => 10000.004]]];
+		$document['sections'][] = ['key' => 'openLeadCount', 'groups' => [['key' => 'open', 'value' => 4]]];
+
+		$figures = $this->service(template: $template, documents: [$document])->openPipeline(
+			leadFilter: ['source' => 'web', 'stage' => ['offer', 'deal'], 'status' => 'won', 'bad key' => 'x']
+		);
+
+		$this->assertSame(['openPipelineValue' => 10000.0, 'openCount' => 4], $figures);
+		$this->assertSame([['1970-01-01', '2026-12-30']], $this->periods);
+		$expected = ['source' => 'web', 'stage' => ['offer', 'deal'], 'status' => 'open'];
+		$this->assertSame($expected, $this->templates[0]['sections'][3]['filters']);
+		$this->assertSame($expected, $this->templates[0]['sections'][4]['filters']);
+		$this->assertArrayNotHasKey('filters', $this->templates[0]['sections'][0]);
+	}//end testOpenPipelineAddsTheListFilterAndKeepsTheStatus()
+
+	/**
 	 * The top customers add the three client series, drop rows without a client and come largest first, named.
 	 *
 	 * @return void
@@ -390,16 +424,19 @@ class Customer360ReportServiceTest extends TestCase {
 		$clock->method('getDateTime')->willReturnCallback(static fn(): DateTime => new DateTime('2026-12-30 00:00:00'));
 
 		$periods = &$this->periods;
-		$engine = new class($documents, $periods) extends ReportTemplateGenerator {
+		$templates = &$this->templates;
+		$engine = new class($documents, $periods, $templates) extends ReportTemplateGenerator {
 			/**
 			 * Constructor.
 			 *
 			 * @param array<int, array<string, mixed>>        $documents The answers.
 			 * @param array<int, array{0: string, 1: string}> $periods   Collects the periods asked for.
+			 * @param array<int, array<string, mixed>>        $templates Collects the templates rendered.
 			 */
 			public function __construct(
 				private array $documents,
 				private array &$periods,
+				private array &$templates,
 			) {
 			}
 
@@ -412,6 +449,7 @@ class Customer360ReportServiceTest extends TestCase {
 			 */
 			public function generate(array $template, ReportPeriod $period, string $format): array {
 				$this->periods[] = [$period->from, $period->to];
+				$this->templates[] = $template;
 				return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => (string)json_encode(array_shift($this->documents))];
 			}
 		};

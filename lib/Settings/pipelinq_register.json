@@ -4317,6 +4317,31 @@
             "filters": {
               "status": "confirmed"
             }
+          },
+          {
+            "key": "openLeadValue",
+            "title": "Open pipeline value",
+            "type": "grouped",
+            "groupBy": "status",
+            "metric": "sum",
+            "field": "value",
+            "register": "pipelinq",
+            "schema": "lead",
+            "filters": {
+              "status": "open"
+            }
+          },
+          {
+            "key": "openLeadCount",
+            "title": "Open leads",
+            "type": "grouped",
+            "groupBy": "status",
+            "metric": "count",
+            "register": "pipelinq",
+            "schema": "lead",
+            "filters": {
+              "status": "open"
+            }
           }
         ],
         "formats": [

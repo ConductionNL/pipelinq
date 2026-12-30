@@ -95,4 +95,16 @@ interface Customer360ReportServiceInterface {
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function realisedCommercial(string $period): array;
+	/**
+	 * The open pipeline's value and lead count over all time, narrowed by the list's filter, read from the engine.
+	 *
+	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match; other keys are ignored.
+	 *
+	 * @return array{openPipelineValue: float, openCount: int}
+	 *
+	 * @throws \RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	public function openPipeline(array $leadFilter): array;
 }//end interface

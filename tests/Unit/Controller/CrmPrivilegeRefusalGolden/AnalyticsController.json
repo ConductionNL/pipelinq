@@ -79,6 +79,11 @@
                 "Customer360ReportServiceInterface::realisedCommercial": [
                     "month"
                 ]
+            },
+            {
+                "Customer360ReportServiceInterface::openPipeline": [
+                    []
+                ]
             }
         ]
     },

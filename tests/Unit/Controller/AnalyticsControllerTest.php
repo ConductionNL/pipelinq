@@ -463,12 +463,15 @@ class AnalyticsControllerTest extends TestCase {
 			'wonValue' => 9000.0,
 			'previousPeriod' => ['revenue' => 8000.0],
 		]);
+		$this->customer360->expects($this->once())->method('openPipeline')->with([])->willReturn(['openPipelineValue' => 15000.0, 'openCount' => 3]);
 
 		$data = $this->buildController()->commercial()->getData();
 
 		$this->assertSame(12000.0, $data['revenue']);
 		$this->assertSame(9000.0, $data['wonValue']);
 		$this->assertSame(4500.0, $data['weightedForecast']);
+		$this->assertSame(15000.0, $data['openPipelineValue']);
+		$this->assertSame(3, $data['openCount']);
 		$this->assertSame('month', $data['period']);
 		$this->assertSame(['revenue' => 8000.0, 'wonValue' => 2.0], $data['previousPeriod']);
 	}//end testCommercialTakesTheRealisedFiguresFromTheEngine()

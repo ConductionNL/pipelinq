@@ -330,6 +330,29 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end testRealisedCommercialSectionsEqualTheOldFigures()
 
 	/**
+	 * The open pipeline sections give the old open value and count, over the open leads only.
+	 *
+	 * @return void
+	 */
+	public function testOpenPipelineSectionsEqualTheOldFigures(): void {
+		$leads = [
+			['status' => 'open', 'value' => 6000, 'createdAt' => '2026-12-03T10:00:00+00:00'],
+			['status' => 'open', 'value' => 4000.5, 'createdAt' => '2026-12-04T10:00:00+00:00'],
+			['status' => 'won', 'value' => 900, 'createdAt' => '2026-12-05T10:00:00+00:00'],
+			['status' => 'lost', 'value' => 700, 'createdAt' => '2026-12-06T10:00:00+00:00'],
+		];
+		foreach (['openLeadValue' => 'sum', 'openLeadCount' => 'count'] as $key => $metric) {
+			$section = self::section(key: $key);
+			$this->assertSame(['grouped', 'status', $metric, 'lead', ['status' => 'open']], [$section['type'], $section['groupBy'], $section['metric'], $section['schema'], $section['filters']]);
+			$this->assertArrayNotHasKey('dateField', $section);
+		}
+
+		$open = array_filter($leads, static fn(array $lead): bool => $lead['status'] === 'open');
+		$this->assertSame(round(array_sum(array_column($open, 'value')), 2), round(array_sum(self::sumGrouped(section: self::section(key: 'openLeadValue'), rows: $leads)), 2));
+		$this->assertSame(count($open), (int)array_sum(self::sumGrouped(section: self::section(key: 'openLeadCount'), rows: $leads)));
+	}//end testOpenPipelineSectionsEqualTheOldFigures()
+
+	/**
 	 * A grouped section over rows in the window: count, or sum of its field, per value of groupBy, limited to its filters and rows.
 	 *
 	 * @param array<string, mixed>             $section The section.
@@ -341,7 +364,7 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$filters = (array)($section['filters'] ?? []);
 		$values = [];
 		foreach ($rows as $row) {
-			$time = strtotime((string)($row[$section['dateField']] ?? ''));
+			$time = strtotime((string)($row[($section['dateField'] ?? 'createdAt')] ?? ''));
 			if ($time === false || $time < self::WINDOW['from'] || $time >= self::WINDOW['to'] || array_intersect_assoc($filters, $row) !== $filters) {
 				continue;
 			}
