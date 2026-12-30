@@ -166,6 +166,7 @@ The point of sale SHALL show the selected customer's recent purchases, to a conf
 **AND** the panel is still collapsible
 
 #### Scenario: History Depth Configuration
+@e2e exclude covered by PosCustomerLinkServiceTest::testAnAdminHistoryDepthOfTwentyReturnsTwentySales (phpunit): with customerHistoryDepth 20, a history lookup that names no limit answers the 20 newest sales instead of the default 10. The checkout sends limit 0 and the server applies the configured depth, and the panel shows the count as its subtitle ("latest 20 transactions"), so the limit=20 request and the "Aankoopgeschiedenis (20)" header in the Then are not literal
 
 **GIVEN** an admin has configured history depth to "Last 20 transactions"  
 **WHEN** a customer is selected  
