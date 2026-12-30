@@ -481,7 +481,7 @@ class WorklistService implements WorklistServiceInterface {
 
 		$result = ['items' => $items, 'total' => count($items)];
 		if ($grouped === true) {
-			$result['buckets'] = WorkBuckets::grouped(items: $items);
+			$result['buckets'] = (new WorkBuckets())->grouped(items: $items);
 			// The week figures of the scope too, so My work's tiles send no request of their own (REQ-MW-090).
 			$result['week'] = $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE));
 			// And the header sentence, so My work's description needs no request of its own either.
