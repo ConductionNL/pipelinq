@@ -26,11 +26,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Class OC\\\\App\\\\AppStore\\\\Fetcher\\\\AppFetcher not found\\.$#"
-			count: 1
-			path: lib/AppInfo/Application.php
-
-		-
 			message: "#^Parameter \\#2 \\$listener of method OCP\\\\AppFramework\\\\Bootstrap\\\\IRegistrationContext\\:\\:registerEventListener\\(\\) expects class\\-string\\<OCP\\\\EventDispatcher\\\\IEventListener\\<OCP\\\\EventDispatcher\\\\Event\\>\\>,#"
 			count: 1
 			path: lib/AppInfo/Application.php
@@ -48,6 +43,3 @@ parameters:
 
 		# AppInfo/Application.php: registerEventListener class-string type issue (runtime works;
 		# stub over-constrains the second parameter to IEventListener class-string).
-
-		# AppInfo/Application.php: OC\App\AppStore\Fetcher\AppFetcher is a server internal
-		# class (not in nextcloud/ocp stubs); used for feature-flags at runtime.
