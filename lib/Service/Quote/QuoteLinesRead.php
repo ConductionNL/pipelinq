@@ -45,15 +45,15 @@ trait QuoteLinesRead {
 	/**
 	 * The quote's lines in sort order.
 	 *
-	 * @param string $register   Register id.
-	 * @param string $lineSchema Quote-line schema id.
-	 * @param string $quoteId    The quote's id.
+	 * @param array{register: string, schema: string} $lineTarget Register id and quote-line schema id.
+	 * @param string                                  $quoteId    The quote's id.
 	 *
 	 * @return list<array<string, mixed>> The lines.
 	 */
-	private function linesOfQuote(string $register, string $lineSchema, string $quoteId): array {
-		$found = $this->objects->findAll(
-			config: ['filters' => ['register' => $register, 'schema' => $lineSchema, 'quote' => $quoteId], 'limit' => self::QUOTE_LINE_LIMIT],
+	private function linesOfQuote(array $lineTarget, string $quoteId): array {
+		$filters = ['register' => $lineTarget['register'], 'schema' => $lineTarget['schema'], 'quote' => $quoteId];
+		$found   = $this->objects->findAll(
+			config: ['filters' => $filters, 'limit' => self::QUOTE_LINE_LIMIT],
 			_rbac: false,
 			_multitenancy: false
 		);

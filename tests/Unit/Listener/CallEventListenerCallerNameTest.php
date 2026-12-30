@@ -27,15 +27,15 @@ use OCA\Pipelinq\Listener\CallEventListener;
 use OCA\Pipelinq\Service\Calls\CallMirror;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
 
 /**
  * A known caller whose name fields are all blank is mirrored without a name,
  * and a later name key is used when the earlier ones are blank or not strings.
- *
- * @covers \OCA\Pipelinq\Listener\CallEventListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\CallEventListener::class)]
 class CallEventListenerCallerNameTest extends TestCase {
 
 	/**

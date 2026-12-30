@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -55,11 +56,13 @@ class RecipientNameReader {
 	 * @param ContainerInterface $container DI container (OpenRegister's ObjectService).
 	 * @param IAppConfig $appConfig The register and schema ids.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -122,7 +125,7 @@ class RecipientNameReader {
 	 * @return array<string, mixed>|null The record's data.
 	 */
 	private function recordFor(string $recipientId): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($recipientId === '' || $register === '') {
 			return null;
 		}

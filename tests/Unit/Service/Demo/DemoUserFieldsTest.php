@@ -17,11 +17,11 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Demo\DemoUserFields
- * @uses   \OCA\Pipelinq\Service\Demo\ExampleUserAccounts
- */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoUserFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\ExampleUserAccounts::class)]
 class DemoUserFieldsTest extends TestCase {
 
 	/**

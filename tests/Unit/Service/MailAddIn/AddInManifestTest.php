@@ -27,14 +27,15 @@ use OCA\Pipelinq\Service\MailAddIn\AddInManifest;
 use OCP\IConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The manifest Outlook installs: well-formed, pointing at this instance only.
  *
- * @covers \OCA\Pipelinq\Service\MailAddIn\AddInManifest
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md#requirement-pipelinq-serves-an-outlook-add-in-req-mai-001
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailAddIn\AddInManifest::class)]
 class AddInManifestTest extends TestCase {
 	/**
 	 * A manifest for an instance at the given base URL.

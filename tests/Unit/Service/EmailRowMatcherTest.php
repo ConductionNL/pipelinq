@@ -25,18 +25,19 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use JsonSerializable;
 use OCA\Pipelinq\Service\EmailRowMatcher;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for EmailRowMatcher: the rows whose email matches exactly, and the first organisation whose email ends in a domain suffix.
- *
- * @covers \OCA\Pipelinq\Service\EmailRowMatcher
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\RowIdOf
- * @uses \OCA\Pipelinq\Util\RowIdentity
  */
+#[CoversClass(\OCA\Pipelinq\Service\EmailRowMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
 class EmailRowMatcherTest extends TestCase {
 
 	/**

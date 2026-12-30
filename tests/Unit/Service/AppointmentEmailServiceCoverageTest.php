@@ -24,33 +24,34 @@ use OCA\Pipelinq\Service\AppointmentEmailService;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\Pipelinq\Tests\Unit\Support\RecordingMessage;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Coverage tests for the AppointmentEmailService send pipeline.
- *
- * @covers \OCA\Pipelinq\Service\AppointmentEmailService
- * @uses   \OCA\Pipelinq\Service\UnsubscribeMail
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentAsk
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Service\AppointmentMail
- * @uses   \OCA\Pipelinq\Service\AppointmentIcs
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentEmailService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\UnsubscribeMail::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentMail::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentIcs::class)]
 class AppointmentEmailServiceCoverageTest extends TestCase {
 
 	/**

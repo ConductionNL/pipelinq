@@ -25,10 +25,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\TimeEntryWipController;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ShillinqWipService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Tests for TimeEntryWipController.
  */
 #[CoversClass(TimeEntryWipController::class)]
+#[UsesClass(RegisterResolverService::class)]
 class TimeEntryWipControllerTest extends TestCase {
 
 	/**
@@ -195,7 +198,8 @@ class TimeEntryWipControllerTest extends TestCase {
 			$this->wip,
 			$container,
 			$appConfig,
-			$this->logger
+			$this->logger,
+			new RegisterResolverService($appConfig)
 		);
 	}//end controller()
 

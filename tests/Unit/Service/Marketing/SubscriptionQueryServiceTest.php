@@ -29,14 +29,15 @@ use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the read side of mailing-list membership.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\SubscriptionQueryService
  *
  * @spec openspec/specs/marketing-lists/spec.md#requirement-a-pending-subscription-never-receives-a-blast
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SubscriptionQueryService::class)]
 class SubscriptionQueryServiceTest extends TestCase {
 
 	/**

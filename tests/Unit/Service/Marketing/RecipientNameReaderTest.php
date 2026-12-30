@@ -21,21 +21,25 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The name a mail greets its recipient by.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\RecipientNameReader
  *
  * @spec openspec/changes/clients-preferred-name/specs/client-preferred-name/spec.md#requirement-the-preferred-name-is-used-where-a-person-is-addressed-req-cpn-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\RecipientNameReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RecipientNameReaderTest extends TestCase {
 	/**
 	 * Build a reader over rows keyed `<schema>/<id>`.
@@ -86,7 +90,7 @@ class RecipientNameReaderTest extends TestCase {
 			fn (string $app, string $key, string $default): string => ($config[$key] ?? $default)
 		);
 
-		return new RecipientNameReader($container, $appConfig, new NullLogger());
+		return new RecipientNameReader($container, $appConfig, new NullLogger(), new RegisterResolverService(appConfig: $appConfig));
 	}//end reader()
 
 	/**

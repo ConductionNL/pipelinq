@@ -26,12 +26,12 @@ use OCA\Pipelinq\Kernel\Contracts\ListObjectStoreInterface;
 use OCA\Pipelinq\Service\Marketing\SubmitterIdentity;
 use OCA\Pipelinq\Service\Marketing\SubmitterParties;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A match by the first address that finds one wins; otherwise the record is created.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\SubmitterParties
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SubmitterParties::class)]
 class SubmitterPartiesTest extends TestCase {
 
 	/**
