@@ -17,14 +17,15 @@ use OCA\Pipelinq\Listener\QuoteLineTotalListener;
 use OCA\Pipelinq\Service\LineTotals\LineTotalMath;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A quote line stores its own total however it is written
  * (product-catalog-quoting, Line item discount calculation).
- *
- * @covers \OCA\Pipelinq\Listener\QuoteLineTotalListener
- * @uses   \OCA\Pipelinq\Service\LineTotals\LineTotalMath
  */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteLineTotalListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LineTotals\LineTotalMath::class)]
 class QuoteLineTotalListenerTest extends TestCase {
 
 	/**

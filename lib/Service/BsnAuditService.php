@@ -36,6 +36,7 @@ use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SensitiveParameter;
@@ -63,6 +64,13 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 * Default retention for audit records (5 years per RvIG guideline).
 	 */
 	private const RETENTION_YEARS = 5;
+
+	/**
+	 * Audit records read per pass when a BSN's records are pseudonymised.
+	 *
+	 * @var int
+	 */
+	private const RECORDS_PAGE = 500;
 
 	/**
 	 * Constructor.
@@ -98,6 +106,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::mask is a pure stateless helper.
 	 */
+	#[\Override]
 	public function recordLookup(string $actor, LookupAudit $lookup): string {
 		$record = $this->auditRecord(actor: $actor, lookup: $lookup);
 
@@ -233,6 +242,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
+	#[Override]
 	public function pseudonymise(
 		#[SensitiveParameter]
 		string $rawBsn,
@@ -276,9 +286,44 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		$newHash = hash_hmac('sha256', $rawBsn, $secret);
 
 		$scope = ['register' => $register, 'schema' => $schema];
-		$records = $this->recordsWithHash(hash: $oldHash, scope: $scope);
-		return $this->rewriteRecords(records: $records, target: ['bsnHash' => $newHash] + $scope);
+
+		return $this->rewritePages(hash: $oldHash, target: ['bsnHash' => $newHash] + $scope);
 	}//end pseudonymiseRecords()
+
+	/**
+	 * Rewrite a BSN's records page by page, reading again while a pass filled the page and rewrote something.
+	 *
+	 * @param string                $hash   The bsnHash the records carry now.
+	 * @param array<string, string> $target The pseudonym hash (`bsnHash`), the register id and the schema id.
+	 *
+	 * @return int Number of records saved.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function rewritePages(string $hash, array $target): int {
+		$scope = ['register' => $target['register'], 'schema' => $target['schema']];
+		$count = 0;
+		do {
+			$records = $this->recordsWithHash(hash: $hash, scope: $scope);
+			$pass = $this->rewriteRecords(records: $records, target: $target);
+			$count += $pass;
+		} while ($pass > 0 && $this->pageWasFull(records: $records) === true);
+
+		return $count;
+	}//end rewritePages()
+
+	/**
+	 * Whether a read filled its page, so more records may follow.
+	 *
+	 * @param mixed $records The records a read returned.
+	 *
+	 * @return bool True when the page was full.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function pageWasFull(mixed $records): bool {
+		return is_countable($records) === true && count($records) >= self::RECORDS_PAGE;
+	}//end pageWasFull()
 
 	/**
 	 * Read the configured pseudonym secret, warning when none is set.
@@ -317,6 +362,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 		return $this->getObjectService()->findAll(
 			config: [
 				'filters' => ['bsnHash' => $hash] + $scope,
+				'limit' => self::RECORDS_PAGE,
 			]
 		);
 	}//end recordsWithHash()

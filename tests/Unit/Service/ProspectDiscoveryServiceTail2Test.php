@@ -32,12 +32,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tail tests for ProspectDiscoveryService.
- *
- * @covers \OCA\Pipelinq\Service\ProspectDiscoveryService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProspectDiscoveryService::class)]
 class ProspectDiscoveryServiceTail2Test extends TestCase {
 	/**
 	 * @var ProspectSources&MockObject

@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ReceiptLines;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for ReceiptLines: the VAT lines and item lines a receipt prints.
- *
- * @covers \OCA\Pipelinq\Service\ReceiptLines
  */
+#[CoversClass(\OCA\Pipelinq\Service\ReceiptLines::class)]
 class ReceiptLinesTest extends TestCase {
 
 	/**

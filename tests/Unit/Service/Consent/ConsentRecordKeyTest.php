@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Consent;
 
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The key that finds one stored consent row.
- *
- * @covers \OCA\Pipelinq\Service\Consent\ConsentRecordKey
  */
+#[CoversClass(\OCA\Pipelinq\Service\Consent\ConsentRecordKey::class)]
 class ConsentRecordKeyTest extends TestCase {
 
 	/**

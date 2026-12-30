@@ -18,12 +18,12 @@ use OCA\Pipelinq\Activity\Setting\StageStatusSetting;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The activity filter's name, icon, priority and the types and apps it lets through.
- *
- * @covers \OCA\Pipelinq\Activity\Filter
  */
+#[CoversClass(\OCA\Pipelinq\Activity\Filter::class)]
 class FilterBehaviourTest extends TestCase {
 	public function testTheNameIsTranslated(): void {
 		$l10n = $this->createMock(originalClassName: IL10N::class);

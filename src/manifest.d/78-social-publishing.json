@@ -32,22 +32,10 @@
   "pages": [
     {
       "id": "SocialAccounts",
-      "_note": "Connected accounts as a CUSTOM page rather than a declarative type:index (social-publishing). The reason is not styling: Connect is a three-step conversation the grammar has no verb for. Pipelinq answers WHAT to connect, the browser posts that to OpenRegister's own connect endpoint with the user's session, and the network's consent screen returns to this page's own path. The authorization code and the token never pass through Pipelinq, which is rule 2 of the marketing architecture and cannot be expressed as a form field.",
-      "route": "/social-accounts",
+      "_note": "Connected accounts as a CUSTOM page rather than a declarative type:index (social-publishing). The reason is not styling: Connect is a three-step conversation the grammar has no verb for. Pipelinq answers WHAT to connect, the browser posts that to OpenRegister's own connect endpoint with the user's session, and the network's consent screen returns to this page's own path. The authorization code and the token never pass through Pipelinq, which is rule 2 of the marketing architecture and cannot be expressed as a form field. The optional :id carries the account being connected, because OpenRegister's safeReturnUrl() keeps only the PATH of a return URL and drops a query string.",
+      "route": "/social-accounts/:id?",
       "type": "custom",
       "title": "Social accounts",
-      "component": "SocialAccountsView",
-      "config": {
-        "register": "pipelinq",
-        "schema": "socialAccount"
-      }
-    },
-    {
-      "id": "SocialAccountDetail",
-      "_note": "The same view, addressed per account. It exists because OpenRegister's safeReturnUrl() keeps only the PATH of a proposed return URL: a query string is dropped, so the account being connected has to be IN the path for the browser to be identifiable on the way back from the consent screen.",
-      "route": "/social-accounts/:id",
-      "type": "custom",
-      "title": "Social account",
       "component": "SocialAccountsView",
       "config": {
         "register": "pipelinq",
@@ -306,7 +294,7 @@
               },
               "rowAction": {
                 "type": "open-page",
-                "target": "SocialAccountDetail",
+                "target": "SocialAccounts",
                 "variant": "outlined",
                 "label": "Open",
                 "labels": {

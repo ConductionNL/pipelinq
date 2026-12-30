@@ -2270,6 +2270,11 @@
 								},
 								{
 									"action": "update",
+									"field": "team",
+									"label": "Moved to team {to} by {actor}"
+								},
+								{
+									"action": "update",
 									"field": "status",
 									"to": "new",
 									"label": "Set back to new by {actor}"

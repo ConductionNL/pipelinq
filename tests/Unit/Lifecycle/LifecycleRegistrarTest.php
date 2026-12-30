@@ -25,6 +25,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\Pipelinq\Kernel\Contracts\BillingHandoffAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\ForecastAccessInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SessionUserInterface;
 use OCA\Pipelinq\Lifecycle\BillingHandoffAccessPolicy;
 use OCA\Pipelinq\Lifecycle\ForecastAccess;
@@ -43,22 +44,23 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The guard tags the POS schemas name are registered, and each factory
  * builds a guard wired to the shared access policy.
- *
- * @covers \OCA\Pipelinq\Lifecycle\LifecycleRegistrar
- * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\PosTransactionAccessGuard
- * @uses   \OCA\Pipelinq\Lifecycle\PosTransactionConfirmGuard
- * @uses   \OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard
- * @uses   \OCA\Pipelinq\Lifecycle\PosRefundManagerGuard
- * @uses   \OCA\Pipelinq\Lifecycle\TicketAssigneeGuard
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses   \OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar
  */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\LifecycleRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosTransactionAccessGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosTransactionConfirmGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosRefundManagerGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\TicketAssigneeGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar::class)]
 class LifecycleRegistrarTest extends TestCase {
 
 	/**
@@ -145,6 +147,7 @@ class LifecycleRegistrarTest extends TestCase {
 		return $this->container(
 			[
 				IAppConfig::class => $this->createMock(IAppConfig::class),
+				RegisterResolverServiceInterface::class => $this->createMock(RegisterResolverServiceInterface::class),
 				IGroupManager::class => $groupManager,
 				LoggerInterface::class => $this->createMock(LoggerInterface::class),
 			]
@@ -284,10 +287,10 @@ class LifecycleRegistrarTest extends TestCase {
 		);
 
 		$this->assertInstanceOf(PosTransactionConfirmGuard::class, $this->factories[PosTransactionConfirmGuard::class]($container));
-		$this->assertSame([PosAccessPolicy::class, ContainerInterface::class, IAppConfig::class, LoggerInterface::class], $asked);
+		$this->assertSame([PosAccessPolicy::class, ContainerInterface::class, IAppConfig::class, LoggerInterface::class, RegisterResolverServiceInterface::class], $asked);
 
 		$asked = [];
 		$this->assertInstanceOf(PosRefundManagerGuard::class, $this->factories[PosRefundManagerGuard::class]($container));
-		$this->assertSame([PosAccessPolicy::class, ContainerInterface::class, IAppConfig::class, LoggerInterface::class], $asked);
+		$this->assertSame([PosAccessPolicy::class, ContainerInterface::class, IAppConfig::class, LoggerInterface::class, RegisterResolverServiceInterface::class], $asked);
 	}//end testTheContainerAwareGuardsResolveTheirCollaborators()
 }//end class

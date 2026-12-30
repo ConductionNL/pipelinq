@@ -28,10 +28,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability
- */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability::class)]
 class ListQueryWhereCapabilityTest extends TestCase {
 
 	/**

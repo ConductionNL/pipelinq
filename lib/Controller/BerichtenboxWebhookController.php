@@ -233,6 +233,17 @@ class BerichtenboxWebhookController extends Controller {
 			);
 		}
 
+		return $this->replyCreated(created: $created);
+	}//end handleReply()
+
+	/**
+	 * The answer to an accepted reply.
+	 *
+	 * @param array<string, mixed> $created What the Berichtenbox service made of the reply.
+	 *
+	 * @return JSONResponse The created contact moment and reply ids.
+	 */
+	private function replyCreated(array $created): JSONResponse {
 		return new JSONResponse(
 			[
 				'ok' => true,
@@ -240,7 +251,7 @@ class BerichtenboxWebhookController extends Controller {
 				'replyId' => (string)($created['uuid'] ?? ''),
 			]
 		);
-	}//end handleReply()
+	}//end replyCreated()
 
 	/**
 	 * Read the raw request body.

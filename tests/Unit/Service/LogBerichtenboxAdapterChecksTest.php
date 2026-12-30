@@ -22,15 +22,16 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\External\Berichtenbox\LogBerichtenboxAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The log adapter reports itself dormant, strips either spelling of the
  * signature header, notices an absent signature, and flags a BSN that is not
  * nine digits long, all without logging the BSN.
- *
- * @covers \OCA\Pipelinq\Service\External\Berichtenbox\LogBerichtenboxAdapter
- * @uses   \OCA\Pipelinq\Service\External\Berichtenbox\BerichtenboxResult
  */
+#[CoversClass(\OCA\Pipelinq\Service\External\Berichtenbox\LogBerichtenboxAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\External\Berichtenbox\BerichtenboxResult::class)]
 class LogBerichtenboxAdapterChecksTest extends TestCase {
 
 	/**

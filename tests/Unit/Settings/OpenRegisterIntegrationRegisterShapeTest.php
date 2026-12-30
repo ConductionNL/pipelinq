@@ -21,12 +21,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * The register file carries the metadata, schemas and views the import needs.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenRegisterIntegrationRegisterShapeTest extends TestCase {
 
 	/**

@@ -97,6 +97,7 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function compute(array $params): array {
 		$bucket = self::validOption(params: $params, key: 'bucket');
 		$groupBy = self::validOption(params: $params, key: 'groupBy');
@@ -456,12 +457,9 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 * @return array{tracked: array<string, array<string, mixed>>, policies: array<string, array<string, mixed>>, clients: array<string, string>}
 	 */
 	private function buildGroupingContext(string $groupBy, array $trackedRows): array {
-		$tracked = [];
-		foreach ($trackedRows as $row) {
-			if (($row['id'] ?? '') !== '') {
-				$tracked[(string)$row['id']] = $row;
-			}
-		}
+		// Tracked rows by id; a row without one is left out, a repeated id keeps the last row.
+		$withId  = array_values(array_filter($trackedRows, static fn (array $row): bool => ($row['id'] ?? '') !== ''));
+		$tracked = array_combine(array_map(static fn (array $row): string => (string)$row['id'], $withId), $withId);
 
 		$policies = [];
 		if (in_array($groupBy, ['policy', 'tier'], true) === true) {
@@ -670,22 +668,31 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 			return $row;
 		}
 
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			$object = $row->getObject();
-			if (is_array($object) === true) {
-				return $object;
-			}
-		}
-
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$json = $row->jsonSerialize();
-			if (is_array($json) === true) {
-				return $json;
-			}
-
+		if (is_object($row) === false) {
 			return [];
 		}
 
-		return [];
+		return ($this->methodArray(row: $row, method: 'getObject') ?? $this->methodArray(row: $row, method: 'jsonSerialize') ?? []);
 	}//end normalise()
+
+	/**
+	 * Call a method of a row object and keep the result when it is an array.
+	 *
+	 * @param object $row    The OR row or entity.
+	 * @param string $method The method to call when the row has it.
+	 *
+	 * @return array<string, mixed>|null The array, or null.
+	 */
+	private function methodArray(object $row, string $method): ?array {
+		if (method_exists($row, $method) === false) {
+			return null;
+		}
+
+		$value = $row->$method();
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return $value;
+	}//end methodArray()
 }//end class

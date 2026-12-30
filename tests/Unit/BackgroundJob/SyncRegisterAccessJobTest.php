@@ -27,12 +27,13 @@ use OCA\Pipelinq\Service\Access\RegisterAccessSync;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * @covers \OCA\Pipelinq\BackgroundJob\SyncRegisterAccessJob
  *
  * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SyncRegisterAccessJob::class)]
 class SyncRegisterAccessJobTest extends TestCase {
 
 	/**

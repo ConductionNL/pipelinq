@@ -26,13 +26,13 @@ use OCA\Pipelinq\Service\Egress\EgressResult;
 use OCA\Pipelinq\Service\Search\HtmlTextExtractor;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\PageWatchReader
- * @uses \OCA\Pipelinq\Service\Competitor\WatchOutcome
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
- * @uses \OCA\Pipelinq\Service\Search\HtmlTextExtractor
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\PageWatchReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\HtmlTextExtractor::class)]
 class PageWatchReaderTest extends TestCase {
 
 	/**

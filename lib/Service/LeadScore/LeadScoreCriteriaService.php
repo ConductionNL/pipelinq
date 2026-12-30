@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service\LeadScore;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadScoreCriteriaServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -98,6 +99,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 * @param IAppConfig         $appConfig The app config.
 	 * @param ContainerInterface $container Resolves OpenRegister's services.
 	 * @param LoggerInterface    $logger    The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
@@ -105,6 +107,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 		$this->criteria = new LeadScoreCriteria();
 	}//end __construct()
@@ -168,11 +171,27 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	/**
 	 * Whether OpenRegister's calculation engine knows the `length` operator.
 	 *
+	 * The evaluator's operator catalogue is read through its static
+	 * `operators()` accessor, or through the `OPERATORS` constant on an
+	 * OpenRegister that predates the accessor.
+	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	protected function openRegisterHasLength(): bool {
-		$operators = self::EVALUATOR . '::OPERATORS';
-		if (class_exists(self::EVALUATOR) === false || defined($operators) === false) {
+		$evaluator = self::EVALUATOR;
+		if (class_exists($evaluator) === false) {
+			return false;
+		}
+
+		$accessor = [$evaluator, 'operators'];
+		if (is_callable($accessor) === true) {
+			return array_key_exists('length', (array) call_user_func($accessor));
+		}
+
+		$operators = $evaluator.'::OPERATORS';
+		if (defined($operators) === false) {
 			return false;
 		}
 
@@ -187,7 +206,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 * @throws LeadScoreCriteriaException When Pipelinq is not configured or OpenRegister is missing (503).
 	 */
 	private function leadTable(): object {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new LeadScoreCriteriaException(message: 'The lead schema is not configured yet.', httpStatus: 503);

@@ -714,6 +714,20 @@
 						}
 					},
 					{
+						"id": "offer-for-signing",
+						"type": "api-call",
+						"label": "Offer for signing",
+						"icon": "FileSign",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/contracts/@objectId/offer-signature",
+						"successMessage": "The client can now sign this contract in the portal.",
+						"visibleWhen": {
+							"field": "signatureStatus",
+							"op": "neq",
+							"value": "awaiting"
+						}
+					},
+					{
 						"id": "open-renewal-lead",
 						"type": "navigate",
 						"label": "Open renewal lead",

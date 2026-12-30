@@ -34,13 +34,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * An unexpected failure is logged with its context and answered with a
  * generic 500 that does not leak the exception message.
- *
- * @covers \OCA\Pipelinq\Controller\PosTenderController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PosTenderController::class)]
 class PosTenderControllerFailureTest extends TestCase {
 
 	/**

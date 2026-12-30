@@ -19,15 +19,16 @@ namespace OCA\Pipelinq\Tests\Unit\Middleware\Support;
 
 use OCA\Pipelinq\Middleware\Support\StandardProtocolPaths;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The OpenAPI document describes the `/api/v1/` paths, and exactly the ones
  * the app routes: no documented path without a route, no versioned route
  * left out.
- *
- * @covers \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
- * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
  */
+#[CoversClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
 class OpenApiDocumentTest extends TestCase {
 
 	/**

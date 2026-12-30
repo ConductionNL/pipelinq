@@ -18,13 +18,14 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which events the provider parses, in which language, and what it sets on them.
- *
- * @covers \OCA\Pipelinq\Activity\Provider
- * @uses   \OCA\Pipelinq\Activity\ProviderSubjectHandler
  */
+#[CoversClass(\OCA\Pipelinq\Activity\Provider::class)]
+#[UsesClass(\OCA\Pipelinq\Activity\ProviderSubjectHandler::class)]
 class ProviderBehaviourTest extends TestCase {
 	/**
 	 * An event of pipelinq with this subject.
@@ -80,7 +81,10 @@ class ProviderBehaviourTest extends TestCase {
 	 * @return array<string, array{0: string}>
 	 */
 	public static function handledSubjects(): array {
-		$subjects = ['lead_created', 'lead_assigned', 'lead_stage_changed', 'request_created', 'request_status_changed', 'note_added', 'lead_won', 'lead_lost'];
+		$subjects = [
+			'lead_created', 'lead_assigned', 'lead_stage_changed', 'request_created', 'request_status_changed',
+			'ticket_created', 'ticket_assigned', 'ticket_status_changed', 'note_added', 'lead_won', 'lead_lost',
+		];
 		return array_combine($subjects, array_map(static fn (string $s): array => [$s], $subjects));
 	}
 

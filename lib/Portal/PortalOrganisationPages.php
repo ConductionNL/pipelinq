@@ -70,9 +70,11 @@ final class PortalOrganisationPages {
 
 	/**
 	 * The blocks of the organisation's requests page: intro, the intake action, the table,
-	 * the opened ticket, its conversation and its timeline.
+	 * the month against the service levels, the opened ticket, its conversation and its timeline.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	private static function requestBlocks(): array {
 		return [
@@ -82,6 +84,11 @@ final class PortalOrganisationPages {
 			],
 			['type' => 'action', 'action' => 'createRequest'],
 			['type' => 'collection', 'collection' => 'clientRequests'],
+			// How the operator did this month against the organisation's service
+			// levels (board conduction/PtTickets, "De maand tegen de afspraken").
+			// The page's record is clientRequests, so the block reads its own
+			// collection's row with eachRecord.
+			['type' => 'serviceLevels', 'collection' => 'clientOrganisation', 'eachRecord' => true],
 			// One ticket opened from the table (board conduction/PtTicket):
 			// the card waits quietly until a row is chosen. Its status history
 			// is the timeline block below, so the card does not repeat it.

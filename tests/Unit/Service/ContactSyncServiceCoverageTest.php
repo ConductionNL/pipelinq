@@ -37,15 +37,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Contact sync over mocked Contacts, register and collaborator services.
- *
- * @covers \OCA\Pipelinq\Service\ContactSyncService
- * @uses   \OCA\Pipelinq\Service\VcardRevision
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactSyncService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\VcardRevision::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ContactSyncServiceCoverageTest extends TestCase {
 
 	/**

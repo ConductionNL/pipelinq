@@ -142,6 +142,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function resolvePolicyForObject(string $objectType, string $objectId, array $metadata): ?array {
 		unset($objectId);
 		$policies = $this->activePoliciesOrNull();
@@ -301,6 +302,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function evaluateTargets(array $currentTargets, array $policy, DateTimeInterface $now): array {
 		return $this->evaluateTargetsAt(targets: $currentTargets, at: $this->slaInstant(policy: $policy, now: $now));
 	}//end evaluateTargets()
@@ -427,6 +429,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $priorTargets is part of the public signature (positional callers exist outside this class)
 	 */
+	#[\Override]
 	public function executeEscalations(
 		array $policy,
 		string $objectType,
@@ -531,6 +534,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function pauseTimer(array $slaStatus, DateTimeInterface $now): array {
 		// `isset()` is already false for null — the `!== null` conjunct this
 		// replaces was unreachable.
@@ -555,6 +559,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function resumeTimer(array $slaStatus, array $policy, DateTimeInterface $now): array {
 		return $this->resumeTimerAt(slaStatus: $slaStatus, at: $this->slaInstant(policy: $policy, now: $now));
 	}//end resumeTimer()
@@ -679,6 +684,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function initialiseStatus(array $policy, DateTimeInterface $startTime): array {
 		return [
 			'policyId' => $this->policyIdentity(policy: $policy),
@@ -702,6 +708,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function markTargetMet(array $slaStatus, string $kind, DateTimeInterface $when): array {
 		$targets = $slaStatus['targets'] ?? [];
 		foreach ($targets as $idx => $target) {
@@ -732,6 +739,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function loadActivePolicies(): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_policy_schema', '');
@@ -1393,6 +1401,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function policyIdentity(array $policy): string {
 		if (isset($policy['id']) === true && $policy['id'] !== '') {
 			return (string)$policy['id'];

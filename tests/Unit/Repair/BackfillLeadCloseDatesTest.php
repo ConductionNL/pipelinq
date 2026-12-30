@@ -18,6 +18,8 @@ use OCA\Pipelinq\Repair\BackfillLeadCloseDates;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -25,6 +27,8 @@ use Psr\Log\LoggerInterface;
 /**
  * An in-memory ObjectService: findAll by schema, saveObject records the save.
  */
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class FakeCloseDatesObjectService {
 
 	/**
@@ -88,13 +92,12 @@ class FakeCloseDatesObjectService {
 /**
  * A closed lead gets wonAt / closedAt from when it entered its stage; nothing
  * set is overwritten and open leads are left alone.
- *
- * @covers \OCA\Pipelinq\Repair\BackfillLeadCloseDates
- * @uses   \OCA\Pipelinq\Repair\Support\ResolvesObjectService
- * @uses   \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
- * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Repair\BackfillLeadCloseDates::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ResolvesObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class BackfillLeadCloseDatesTest extends TestCase {
 
 	/**

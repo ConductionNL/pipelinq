@@ -30,8 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Pipelinq\Kernel\AppIdentity;
-use OCP\IAppConfig;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 
 /**
  * Finds the descriptor's records by schema and slug in the pipelinq register
@@ -52,14 +51,14 @@ class DemoRecordSweeper {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig    $appConfig     Holds the provisioned register id.
 	 * @param SchemaMapper  $schemaMapper  Resolves a schema slug to its id.
 	 * @param ObjectService $objectService Finds and deletes stored records.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
-		private readonly IAppConfig $appConfig,
 		private readonly SchemaMapper $schemaMapper,
 		private readonly ObjectService $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -73,7 +72,7 @@ class DemoRecordSweeper {
 	 * @spec openspec/changes/archive/2026-10-07-example-data-out-of-the-register/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
 	public function removeMatching(array $objects): ?array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
 			return null;
 		}
@@ -104,7 +103,7 @@ class DemoRecordSweeper {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
 	public function presentSlugs(array $objects): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
 			return [];
 		}
