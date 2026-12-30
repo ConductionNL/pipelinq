@@ -41,7 +41,6 @@ use RuntimeException;
 /**
  * A minimal ObjectService fake for the refund guard.
  */
-#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RefundGuardFakeObjectService {
 	/**
 	 * Transactions by id.
@@ -122,6 +121,7 @@ class RefundGuardFakeObjectService {
 #[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosRefundManagerGuardTest extends TestCase {
 
 	/**
