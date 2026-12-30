@@ -40,7 +40,7 @@ interface Customer360ReportServiceInterface {
 	 *
 	 * @var array<int, string>
 	 */
-	public const TREND_METRICS = ['leads', 'pipeline-value'];
+	public const TREND_METRICS = ['leads', 'pipeline-value', 'requests-by-category'];
 
 	/**
 	 * The customer 360 overview for a period and the period before it, read from the engine.
@@ -57,9 +57,9 @@ interface Customer360ReportServiceInterface {
 	public function overview(string $period): array;
 
 	/**
-	 * A lead trend (leads or pipeline-value) for a period, read from the engine.
+	 * A trend (leads, pipeline-value or requests-by-category) for a period, read from the engine.
 	 *
-	 * @param string $metric leads or pipeline-value.
+	 * @param string $metric leads, pipeline-value or requests-by-category.
 	 * @param string $period week, month, quarter or year.
 	 *
 	 * @return array{metric: string, period: string, series: array<int, array{date: string, value: int|float}>}

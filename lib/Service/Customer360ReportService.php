@@ -83,6 +83,12 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'quarter' => 'pipelineValuePerWeek',
 			'year' => 'pipelineValuePerMonth',
 		],
+		'requests-by-category' => [
+			'week' => 'requestsByCategory',
+			'month' => 'requestsByCategory',
+			'quarter' => 'requestsByCategory',
+			'year' => 'requestsByCategory',
+		],
 	];
 
 	/**
@@ -128,9 +134,9 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	}//end overview()
 
 	/**
-	 * A lead trend for a period: the series section the period reads, bucket by bucket.
+	 * A trend for a period: the section the period reads, bucket by bucket.
 	 *
-	 * @param string $metric leads or pipeline-value.
+	 * @param string $metric leads, pipeline-value or requests-by-category.
 	 * @param string $period week, month, quarter or year.
 	 *
 	 * @return array{metric: string, period: string, series: array<int, array{date: string, value: int|float}>}
@@ -152,8 +158,13 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		$rendered = $this->generator->generate(template: $template, period: $window, format: 'json');
 		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
 
+		$groups = $this->sectionGroups(template: $template, document: $document, key: $sections[$period]);
+		if ($metric === 'requests-by-category') {
+			return ['metric' => $metric, 'period' => $period, 'series' => self::categorySeries(groups: $groups)];
+		}
+
 		$series = [];
-		foreach ($this->sectionGroups(template: $template, document: $document, key: $sections[$period]) as $group) {
+		foreach ($groups as $group) {
 			$value = round((float)($group['value'] ?? 0), 2);
 			if ($metric === 'leads') {
 				$value = (int)($group['value'] ?? 0);
@@ -164,6 +175,33 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return ['metric' => $metric, 'period' => $period, 'series' => $series];
 	}//end trend()
+
+	/**
+	 * The per-category counts as the old trend answered them: no empty category,
+	 * no zero count, the largest first (equal counts keep the engine's order).
+	 *
+	 * @param array<int, array<string, mixed>> $groups The rendered groups.
+	 *
+	 * @return array<int, array{date: string, value: int}>
+	 */
+	private static function categorySeries(array $groups): array {
+		$counts = [];
+		foreach ($groups as $group) {
+			$category = (string)($group['key'] ?? '');
+			$count = (int)($group['value'] ?? 0);
+			if ($category !== '' && $count > 0) {
+				$counts[$category] = $count;
+			}
+		}
+
+		arsort($counts);
+		$series = [];
+		foreach ($counts as $category => $count) {
+			$series[] = ['date' => (string)$category, 'value' => $count];
+		}
+
+		return $series;
+	}//end categorySeries()
 
 	/**
 	 * The groups of one rendered section, found by its key in the template.

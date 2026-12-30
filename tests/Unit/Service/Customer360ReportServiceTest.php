@@ -136,6 +136,28 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testUnknownTrendAndMissingSeriesAreRefused()
 
 	/**
+	 * Requests per category leave out an empty category and a zero count, the largest first.
+	 *
+	 * @return void
+	 */
+	public function testRequestsByCategoryAsTheOldSeries(): void {
+		$template = self::template();
+		$template['sections'][] = ['key' => 'requestsByCategory', 'type' => 'grouped'];
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$document['sections'][] = ['key' => 'requestsByCategory', 'groups' => [
+			['key' => 'parking', 'value' => 2],
+			['key' => '', 'value' => 5],
+			['key' => 'waste', 'value' => 7],
+			['key' => 'permits', 'value' => 0],
+		]];
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'requests-by-category', period: 'year');
+
+		$this->assertSame([['date' => 'waste', 'value' => 7], ['date' => 'parking', 'value' => 2]], $trend['series']);
+		$this->assertSame([['2025-12-31', '2026-12-30']], $this->periods);
+	}//end testRequestsByCategoryAsTheOldSeries()
+
+	/**
 	 * An unknown period is refused before the engine is asked.
 	 *
 	 * @return void

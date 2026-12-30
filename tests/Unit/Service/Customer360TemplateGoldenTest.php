@@ -217,6 +217,29 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end testTrendsHaveADayWeekAndMonthSeries()
 
 	/**
+	 * Requests per category count the request tickets that occurred in the window,
+	 * per category, as the old series did.
+	 *
+	 * @return void
+	 */
+	public function testRequestsByCategoryEqualTheOldCounts(): void {
+		$section = self::section(key: 'requestsByCategory');
+		$tickets = [
+			['ticketType' => 'request', 'category' => 'waste', 'occurredAt' => '2026-12-03T10:00:00+00:00'],
+			['ticketType' => 'request', 'category' => 'waste', 'occurredAt' => '2026-12-04T10:00:00+00:00'],
+			['ticketType' => 'request', 'category' => 'parking', 'occurredAt' => '2026-12-05T10:00:00+00:00'],
+			['ticketType' => 'request', 'category' => 'parking', 'occurredAt' => '2026-11-05T10:00:00+00:00'],
+			['ticketType' => 'complaint', 'category' => 'parking', 'occurredAt' => '2026-12-06T10:00:00+00:00'],
+		];
+		$requests = array_values(array_filter($tickets, static fn(array $ticket): bool => $ticket['ticketType'] === 'request'));
+
+		$this->assertSame(['grouped', 'category', 'count', 'ticket', 'occurredAt'], [$section['type'], $section['groupBy'], $section['metric'], $section['schema'], $section['dateField']]);
+		$this->assertSame(['ticketType' => 'request'], $section['filters']);
+		$this->assertSame(['waste' => 2, 'parking' => 1], self::renderGrouped(section: $section, rows: $tickets));
+		$this->assertSame(self::oldCategoryCounts(requests: $requests), self::renderGrouped(section: $section, rows: $tickets));
+	}//end testRequestsByCategoryEqualTheOldCounts()
+
+	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
 	 *
 	 * @return void
@@ -399,6 +422,31 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end renderSeries()
 
 	/**
+	 * A grouped count section as the engine renders it: per value of groupBy, the
+	 * objects its filters keep whose date field falls in the window, largest first.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<int, array<string, mixed>> $rows    The objects.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function renderGrouped(array $section, array $rows): array {
+		$counts = [];
+		foreach ($rows as $row) {
+			$time = strtotime((string)($row[$section['dateField']] ?? ''));
+			if ($time === false || $time < self::WINDOW['from'] || $time >= self::WINDOW['to'] || array_intersect_assoc($section['filters'], $row) !== $section['filters']) {
+				continue;
+			}
+
+			$key = (string)($row[$section['groupBy']] ?? '');
+			$counts[$key] = (($counts[$key] ?? 0) + 1);
+		}
+
+		arsort($counts);
+		return $counts;
+	}//end renderGrouped()
+
+	/**
 	 * Left-to-right * and / over numbers, which is all the lead section's expression holds after the counts are filled in.
 	 *
 	 * @param string $expression Numbers joined by * and /.
@@ -444,6 +492,26 @@ class Customer360TemplateGoldenTest extends TestCase {
 
 		return $method->invoke($service, $contactMoments, self::WINDOW);
 	}//end oldContactMomentVolume()
+
+	/**
+	 * The per-category counts the old trend code gives for the requests in the window.
+	 *
+	 * @param array<int, array<string, mixed>> $requests The request tickets.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function oldCategoryCounts(array $requests): array {
+		$counts = [];
+		foreach ($requests as $request) {
+			$time = strtotime((string)$request['occurredAt']);
+			if ($time >= self::WINDOW['from'] && $time <= (self::WINDOW['to'] - 1) && (string)($request['category'] ?? '') !== '') {
+				$counts[$request['category']] = (($counts[$request['category']] ?? 0) + 1);
+			}
+		}
+
+		$series = (new \ReflectionMethod(AnalyticsService::class, 'countSeries'))->invoke(null, $counts);
+		return array_column($series, 'value', 'date');
+	}//end oldCategoryCounts()
 
 	/**
 	 * The day buckets the old trend code gives for the window, as date => value.
