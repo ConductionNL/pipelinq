@@ -206,6 +206,8 @@ class ProductCatalogServiceTest extends TestCase {
 		$this->assertSame('tier', $result['source']);
 		$this->assertSame('Doos (5 pakken)', $result['tierLabel']);
 		$this->assertSame(21, $result['taxRate']);
+		// The line total of 6 packs at the tier price is 28.50.
+		$this->assertSame(28.5, round(6 * $result['unitPrice'], 2));
 	}//end testResolveEffectivePriceAppliesTier()
 
 	/**
