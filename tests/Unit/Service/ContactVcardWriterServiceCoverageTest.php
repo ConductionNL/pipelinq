@@ -259,8 +259,6 @@ class ContactVcardWriterServiceCoverageTest extends TestCase {
 	 * A createOrUpdate failure in writeToAddressBook is logged and returns null.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/contacts-sync/spec.md#scenario-write-back-failure-does-not-block-save
 	 */
 	public function testWriteToAddressBookCreateFailureReturnsNull(): void {
 		$book = $this->book();
