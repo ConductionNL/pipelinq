@@ -55,6 +55,8 @@ class CostCaptureServiceTest extends TestCase {
 	 * A vendor price in a foreign currency is converted and rounded to six decimals.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md#scenario-cost-capture-from-provider-webhooks-case-1
 	 */
 	public function testConvertsTheVendorPriceToEur(): void {
 		$this->exchangeRate->expects($this->once())->method('toEur')
@@ -82,6 +84,8 @@ class CostCaptureServiceTest extends TestCase {
 	 * Without a live rate the cost is zero and marked pending conversion.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md#scenario-cost-capture-from-provider-webhooks-case-3
 	 */
 	public function testMarksThePriceAsPendingWithoutARate(): void {
 		$this->exchangeRate->method('toEur')->willReturn(null);
@@ -132,6 +136,8 @@ class CostCaptureServiceTest extends TestCase {
 	 * A non-numeric precomputed cost falls back to the price table, with the given category and country.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md#scenario-cost-capture-from-provider-webhooks-case-2
 	 */
 	public function testEstimatesFromThePriceTable(): void {
 		$this->estimator->expects($this->once())->method('estimate')
