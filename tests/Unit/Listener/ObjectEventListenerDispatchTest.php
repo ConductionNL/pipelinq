@@ -29,6 +29,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Listener\ObjectEventListener;
 use OCA\Pipelinq\Service\ObjectEventHandlerService;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class ObjectEventListenerDispatchTest extends TestCase {
 	/**
 	 * The handler service.

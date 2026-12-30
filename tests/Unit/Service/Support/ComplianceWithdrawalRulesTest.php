@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
 use OCA\Pipelinq\Service\Consent\ConsentWithdrawal;
 use OCA\Pipelinq\Service\Support\ComplianceWithdrawal;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -29,7 +30,11 @@ use ReflectionMethod;
  * Tests for the pure rules of ComplianceWithdrawal, run on a host class that supplies the queued status list.
  *
  * @covers \OCA\Pipelinq\Service\Support\ComplianceWithdrawal
+ * @uses \OCA\Pipelinq\Service\Consent\ConsentRecordKey
+ * @uses \OCA\Pipelinq\Service\Consent\ConsentWithdrawal
  */
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentRecordKey::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentWithdrawal::class)]
 class ComplianceWithdrawalRulesTest extends TestCase {
 
 	/**
