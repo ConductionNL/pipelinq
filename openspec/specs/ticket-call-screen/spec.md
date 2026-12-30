@@ -19,6 +19,7 @@ SHALL not show while the ticket does not name what it reads.
 - THEN the side column shows Tim Bos with his phone masked to its last four digits and Show, the company, its open cases and the three earlier contact moments
 
 #### Scenario: A ticket without a client
+@e2e exclude covered by tests/vitest/ticketCallScreenSideColumn.spec.js 'shows no caller card for a ticket without a client and without a UID' (vitest): for a contact moment with neither client nor contactsUid, the visibleWhen of all three side cards (caller, open cases, earlier contact moments) is false
 
 - GIVEN a ticket without a client and without a UID
 - WHEN the agent opens it
