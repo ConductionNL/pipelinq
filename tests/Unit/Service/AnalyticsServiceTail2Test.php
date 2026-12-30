@@ -160,23 +160,12 @@ class AnalyticsServiceTail2Test extends TestCase {
 		);
 
 		try {
-			$service->getOverview(period: 'week');
+			$service->getTrends(metric: 'leads', period: 'week');
 			$this->fail('Expected RuntimeException');
 		} catch (RuntimeException $e) {
 			$this->assertSame('Analytics query failed', $e->getMessage());
 			$this->assertSame('or down', $e->getPrevious()?->getMessage());
 		}
-	}
-
-	/**
-	 * getOverview rejects an unknown period.
-	 *
-	 * @return void
-	 */
-	public function testGetOverviewRejectsUnknownPeriod(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Invalid period');
-		$this->build()->getOverview(period: 'decade');
 	}
 
 	/**

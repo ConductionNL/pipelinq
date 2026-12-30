@@ -272,7 +272,6 @@ class AnalyticsControllerTest extends TestCase {
 			->method('commercial')
 			->with('month', ['pipeline' => 'sales', 'status' => 'open'])
 			->willReturn([]);
-		$this->service->expects($this->never())->method('getCommercialOverview');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->buildController()->commercial()->getStatus());
 	}//end testCommercialPassesTheListFilter()
@@ -288,7 +287,6 @@ class AnalyticsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
 
-		$this->service->expects($this->never())->method('getCommercialOverview');
 		$this->customer360->expects($this->once())->method('commercial')->with('month', [])->willReturn([
 			'revenue' => 12000.0,
 			'wonValue' => 9000.0,

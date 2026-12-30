@@ -35,7 +35,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
@@ -131,35 +130,6 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
 	public const ALLOWED_OVERVIEW_PERIODS = ['week', 'month', 'quarter', 'year'];
-
-	/**
-	 * The current window's KPIs the cross-module overview answers with, in answer order.
-	 *
-	 * @var array<int, string>
-	 */
-	private const OVERVIEW_KEYS = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume', 'customerSatisfactionScore'];
-
-	/**
-	 * The realised figures of the commercial overview, in answer order.
-	 *
-	 * @var array<int, string>
-	 */
-	private const REALISED_KEYS = ['revenue', 'wonValue', 'winRate', 'avgDealSize', 'wonCount', 'lostCount'];
-
-	/**
-	 * The forecast and cover figures of the commercial overview, in answer order.
-	 *
-	 * @var array<int, string>
-	 */
-	private const OUTLOOK_KEYS = [
-		'weightedForecast',
-		'openPipelineValue',
-		'openCount',
-		'scoredOpenCount',
-		'wonShareOfOpen',
-		'targetRemaining',
-		'pipelineCover',
-	];
 
 	/**
 	 * Constructor.
@@ -260,107 +230,6 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	}//end readAll()
 
 	/**
-	 * Cross-module KPI overview for the unified analytics widget.
-	 *
-	 * Computes:
-	 *   - leadConversionRate:        won-leads / total-leads within the period (0-100)
-	 *   - avgRequestResolutionTime:  mean hours between the request ticket's occurredAt
-	 *                                and its resolvedAt for requests resolved within the
-	 *                                period (null if none)
-	 *   - contactMomentVolume:       count of contactmoment tickets within the period
-	 *   - customerSatisfactionScore: mean surveyResponse.score within the period (null if none)
-	 *   - period:                    echo of the period key
-	 *   - previousPeriod:            same metric block for the prior equal-length window
-	 *
-	 * @param string $period One of ALLOWED_OVERVIEW_PERIODS.
-	 *
-	 * @return array{
-	 *   leadConversionRate: float|null,
-	 *   avgRequestResolutionTime: float|null,
-	 *   contactMomentVolume: int,
-	 *   customerSatisfactionScore: float|null,
-	 *   period: string,
-	 *   previousPeriod: array<string, mixed>
-	 * }
-	 *
-	 * @throws InvalidArgumentException When the period is not recognised.
-	 * @throws RuntimeException When OpenRegister is unreachable.
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
-	 * @spec openspec/specs/report-periods-and-delivery/spec.md#REQ-RPD-001
-	 */
-	#[\Override]
-	public function getOverview(string $period = self::DEFAULT_PERIOD): array {
-		if (in_array($period, self::ALLOWED_OVERVIEW_PERIODS, true) === false) {
-			throw new InvalidArgumentException(message: 'Invalid period');
-		}
-
-		$days = self::PERIOD_DAYS[$period];
-		$now = new DateTimeImmutable();
-
-		$currentStart = $now->modify(sprintf('-%d days', $days));
-		$previousStart = $currentStart->modify(sprintf('-%d days', $days));
-
-		$leads = $this->findObjects(schemaKey: 'lead_schema');
-		$requests = $this->findTickets(ticketType: TicketService::TYPE_REQUEST);
-		$cms = $this->findTickets(ticketType: TicketService::TYPE_CONTACTMOMENT);
-		// Survey responses migrated to the OpenRegister forms leaf (NC Forms).
-		// CSAT will be re-sourced from form-link responses once the leaf
-		// exposes a query helper; see openspec/changes/migrate-forms-to-forms-leaf.
-		$responses = [];
-
-		$rows = ['leads' => $leads, 'requests' => $requests, 'cms' => $cms, 'responses' => $responses];
-		$current = $this->aggregateOverviewWindow(
-			window: ['from' => $currentStart->getTimestamp(), 'to' => $now->getTimestamp()],
-			rows: $rows
-		);
-		$previous = $this->aggregateOverviewWindow(
-			window: ['from' => $previousStart->getTimestamp(), 'to' => $currentStart->getTimestamp()],
-			rows: $rows
-		);
-
-		return self::picked(row: $current, keys: self::OVERVIEW_KEYS) + ['period' => $period, 'previousPeriod' => $previous];
-	}//end getOverview()
-
-	/**
-	 * The named entries of a row, in the order of the names.
-	 *
-	 * @param array<string, mixed> $row  The row.
-	 * @param array<int, string>   $keys The names to take.
-	 *
-	 * @return array<string, mixed> The entries.
-	 */
-	private static function picked(array $row, array $keys): array {
-		$picked = [];
-		foreach ($keys as $key) {
-			$picked[$key] = $row[$key];
-		}
-
-		return $picked;
-	}//end picked()
-
-	/**
-	 * Aggregate the four overview KPIs for one time window.
-	 *
-	 * Stateless helper called twice from getOverview() (current + previous).
-	 *
-	 * @param array{from: int, to: int} $window Inclusive lower and exclusive upper bound, as Unix timestamps.
-	 * @param array<string, array<int, array<string, mixed>>> $rows Rows under leads, requests, cms (contactmoment tickets) and responses (survey).
-	 *
-	 * @return array<string, float|int|null>
-	 *
-	 * @spec openspec/specs/report-periods-and-delivery/spec.md#REQ-RPD-001
-	 */
-	private function aggregateOverviewWindow(array $window, array $rows): array {
-		return [
-			'leadConversionRate' => $this->leadConversionRate(leads: $rows['leads'], window: $window),
-			'avgRequestResolutionTime' => $this->avgResolutionHours(requests: $rows['requests'], window: $window),
-			'contactMomentVolume' => $this->contactMomentVolume(cms: $rows['cms'], window: $window),
-			'customerSatisfactionScore' => $this->satisfactionScore(responses: $rows['responses'], window: $window),
-		];
-	}//end aggregateOverviewWindow()
-
-	/**
 	 * Share of the leads created in the window that are won, in percent.
 	 *
 	 * @param array<int, array<string, mixed>> $leads Lead rows.
@@ -432,29 +301,6 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		return $cmCount;
 	}//end contactMomentVolume()
 
-	/**
-	 * Mean survey score (surveyResponse.score) of the responses in the window.
-	 *
-	 * @param array<int, array<string, mixed>> $responses Survey-response rows.
-	 * @param array{from: int, to: int} $window The time window.
-	 *
-	 * @return float|null Null when no scored response falls in the window.
-	 */
-	private function satisfactionScore(array $responses, array $window): ?float {
-		$scores = [];
-		foreach ($responses as $response) {
-			$timestamp = $this->extractTimestamp(row: $response, fields: ['submittedAt', 'createdAt']);
-			if ($this->inWindow(timestamp: $timestamp, window: $window) === false
-				|| isset($response['score']) === false || is_numeric($response['score']) === false
-			) {
-				continue;
-			}
-
-			$scores[] = (float)$response['score'];
-		}
-
-		return $this->roundedMean(values: $scores, precision: 2);
-	}//end satisfactionScore()
 
 	/**
 	 * The mean of the values, rounded, or null when there are none.
@@ -753,125 +599,6 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	}//end percentOf()
 
 	/**
-	 * Commercial KPI overview for the Commercial dashboard.
-	 *
-	 * Computes, for the trailing window of $period:
-	 *   - revenue:           settled-POS turnover + won-deal value closed in window
-	 *   - wonValue:          sum of won-lead value closed in window
-	 *   - winRate:           won / (won + lost) leads closed in window (0-100, null if none)
-	 *   - avgDealSize:       mean won-lead value in window (null if none)
-	 *   - weightedForecast:  sum over OPEN leads of value * win chance (qualification score / 100)
-	 *   - openPipelineValue: sum of value over OPEN leads (forward-looking)
-	 *   - wonCount/lostCount: deals won and lost in window
-	 *   - openCount/scoredOpenCount: OPEN leads, and those with a qualification score
-	 *   - wonShareOfOpen:    won value as a whole percentage of the open value (null with nothing open)
-	 *   - targetRemaining/pipelineCover: target less won value, open value over it (null without a target)
-	 *   - previousPeriod:    windowed figures for the preceding equal-length window
-	 *
-	 * @param string $period One of ALLOWED_OVERVIEW_PERIODS.
-	 * @param array<string, mixed> $leadFilter Field filters the open-pipeline figures follow, as the leads list sends them.
-	 *
-	 * @return array{
-	 *   revenue: float,
-	 *   wonValue: float,
-	 *   winRate: float|null,
-	 *   avgDealSize: float|null,
-	 *   wonCount: int,
-	 *   lostCount: int,
-	 *   weightedForecast: float,
-	 *   openPipelineValue: float,
-	 *   openCount: int,
-	 *   scoredOpenCount: int,
-	 *   wonShareOfOpen: int|null,
-	 *   targetRemaining: float|null,
-	 *   pipelineCover: float|null,
-	 *   period: string,
-	 *   previousPeriod: array<string, float|int|null>
-	 * }
-	 *
-	 * @throws InvalidArgumentException When the period is not recognised.
-	 * @throws RuntimeException When OpenRegister is unreachable.
-	 *
-	 * @spec openspec/specs/commercial-dashboard/spec.md
-	 */
-	#[\Override]
-	public function getCommercialOverview(string $period = self::DEFAULT_PERIOD, array $leadFilter = []): array {
-		if (in_array($period, self::ALLOWED_OVERVIEW_PERIODS, true) === false) {
-			throw new InvalidArgumentException(message: 'Invalid period');
-		}
-
-		$windows = $this->overviewWindows(period: $period);
-
-		$leads = $this->findObjects(schemaKey: 'lead_schema');
-		$pos = $this->findObjects(schemaKey: 'posTransaction_schema');
-
-		$records = new CommercialRecords(leads: $leads, pos: $pos);
-
-		$current = $this->aggregateCommercialWindow(window: $windows['current'], records: $records);
-		$previous = $this->aggregateCommercialWindow(window: $windows['previous'], records: $records);
-
-		$forecast = $this->aggregateOpenPipeline(
-			leads: $this->leadsMatching(leads: $leads, filter: $leadFilter),
-			chances: $this->stageChances(pipelines: $this->findObjects(schemaKey: 'pipeline_schema'))
-		);
-		$cover = $this->pipelineCover(openValue: $forecast['openPipelineValue'], wonValue: $current['wonValue']);
-
-		$forecast['wonShareOfOpen'] = $this->wonShareOfOpen(wonValue: $current['wonValue'], openValue: $forecast['openPipelineValue']);
-		return self::picked(row: $current, keys: self::REALISED_KEYS) + self::picked(row: $forecast + $cover, keys: self::OUTLOOK_KEYS)
-			+ ['period' => $period, 'previousPeriod' => $previous];
-	}//end getCommercialOverview()
-
-	/**
-	 * The current trailing window of a period, ending now, and the window of
-	 * the same length before it; each upper bound is exclusive.
-	 *
-	 * @param string $period One of ALLOWED_OVERVIEW_PERIODS.
-	 *
-	 * @return array{current: ReportingWindow, previous: ReportingWindow} The two windows.
-	 */
-	private function overviewWindows(string $period): array {
-		$days = self::PERIOD_DAYS[$period];
-		$now = new DateTimeImmutable();
-
-		$currentStart = $now->modify(sprintf('-%d days', $days));
-		$previousStart = $currentStart->modify(sprintf('-%d days', $days));
-
-		return [
-			'current' => new ReportingWindow(startTs: $currentStart->getTimestamp(), lastTs: ($now->getTimestamp() - 1)),
-			'previous' => new ReportingWindow(startTs: $previousStart->getTimestamp(), lastTs: ($currentStart->getTimestamp() - 1)),
-		];
-	}//end overviewWindows()
-
-	/**
-	 * Aggregate the windowed commercial figures for one time window.
-	 *
-	 * @param ReportingWindow   $window  The window, upper bound exclusive.
-	 * @param CommercialRecords $records The lead and POS transaction rows.
-	 *
-	 * @return array{revenue: float, wonValue: float, winRate: float|null, avgDealSize: float|null, wonCount: int, lostCount: int}
-	 *
-	 * @spec openspec/specs/commercial-dashboard/spec.md
-	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-the-commercial-overview-counts-the-deals-behind-its-figures
-	 */
-	private function aggregateCommercialWindow(ReportingWindow $window, CommercialRecords $records): array {
-		$posRevenue = $this->posRevenueTotal(pos: $this->revenueTransactionsWithin(pos: $records->pos, window: $window));
-		$closed = $this->closedDealsWithin(leads: $records->leads, window: $window);
-
-		// Revenue adds the won value as it is shown (rounded to cents), so the
-		// two figures stay consistent instead of drifting on float halves.
-		$wonValue = round($closed['wonValue'], 2);
-
-		return [
-			'revenue' => round(($posRevenue + $wonValue), 2),
-			'wonValue' => $wonValue,
-			'winRate' => $this->winRate(closed: $closed),
-			'avgDealSize' => $this->avgDealSize(closed: $closed),
-			'wonCount' => $closed['wonCount'],
-			'lostCount' => $closed['lostCount'],
-		];
-	}//end aggregateCommercialWindow()
-
-	/**
 	 * The POS transactions that realised revenue inside a window.
 	 *
 	 * @param array<int, array<string, mixed>> $pos    POS transaction rows.
@@ -890,62 +617,8 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		return $within;
 	}//end revenueTransactionsWithin()
 
-	/**
-	 * The summed total of POS transactions.
-	 *
-	 * @param array<int, array<string, mixed>> $pos POS transaction rows.
-	 *
-	 * @return float The total.
-	 */
-	private function posRevenueTotal(array $pos): float {
-		$total = 0.0;
-		foreach ($pos as $txn) {
-			$total += (float)($txn['total'] ?? 0);
-		}
 
-		return $total;
-	}//end posRevenueTotal()
 
-	/**
-	 * The won value and the won and lost counts of the deals closed inside a window.
-	 *
-	 * @param array<int, array<string, mixed>> $leads  Lead rows.
-	 * @param ReportingWindow                  $window The window.
-	 *
-	 * @return array{wonValue: float, wonCount: int, lostCount: int}
-	 */
-	private function closedDealsWithin(array $leads, ReportingWindow $window): array {
-		$closed = ['wonValue' => 0.0, 'wonCount' => 0, 'lostCount' => 0];
-		foreach ($leads as $lead) {
-			$status = (string)($lead['status'] ?? '');
-			if (in_array($status, ['won', 'lost'], true) === false || $window->contains(timestamp: $this->leadCloseTimestamp(lead: $lead)) === false) {
-				continue;
-			}
-
-			$closed = $this->withClosedDeal(closed: $closed, lead: $lead);
-		}
-
-		return $closed;
-	}//end closedDealsWithin()
-
-	/**
-	 * Count one closed lead into the won value and the won or lost count.
-	 *
-	 * @param array{wonValue: float, wonCount: int, lostCount: int} $closed The tally so far.
-	 * @param array<string, mixed>                                  $lead   A won or lost lead row.
-	 *
-	 * @return array{wonValue: float, wonCount: int, lostCount: int} The tally with the lead counted.
-	 */
-	private function withClosedDeal(array $closed, array $lead): array {
-		if ((string)($lead['status'] ?? '') === 'won') {
-			$closed['wonValue'] += (float)($lead['value'] ?? 0);
-			$closed['wonCount']++;
-			return $closed;
-		}
-
-		$closed['lostCount']++;
-		return $closed;
-	}//end withClosedDeal()
 
 	/**
 	 * The share of closed deals that was won, as a percentage.
@@ -978,54 +651,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		return round($closed['wonValue'] / (float)$closed['wonCount'], 2);
 	}//end avgDealSize()
 
-	/**
-	 * Forward-looking open-pipeline figures (current state, not windowed).
-	 *
-	 * @param array<int, array<string, mixed>>    $leads   Lead rows.
-	 * @param array<string, array<string, float>> $chances Win chance per pipeline and stage (stageChances()).
-	 *
-	 * @return array{weightedForecast: float, openPipelineValue: float, openCount: int, scoredOpenCount: int}
-	 *
-	 * @spec openspec/specs/commercial-dashboard/spec.md
-	 * @spec openspec/specs/commercial-dashboard/spec.md
-	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-the-commercial-overview-counts-the-deals-behind-its-figures
-	 */
-	private function aggregateOpenPipeline(array $leads, array $chances = []): array {
-		$weightedForecast = 0.0;
-		$openPipelineValue = 0.0;
-		$openCount = 0;
-		$scoredOpenCount = 0;
-		foreach (self::openLeads(leads: $leads) as $lead) {
-			$openCount++;
-			if (is_numeric($lead['qualificationScore'] ?? null) === true) {
-				$scoredOpenCount++;
-			}
 
-			$openPipelineValue += (float)($lead['value'] ?? 0);
-			$weightedForecast += $this->winChanceWeightedValue(
-				lead: $lead,
-				stageChance: $this->stageChanceOf(lead: $lead, chances: $chances)
-			);
-		}
-
-		return [
-			'weightedForecast' => round($weightedForecast, 2),
-			'openPipelineValue' => round($openPipelineValue, 2),
-			'openCount' => $openCount,
-			'scoredOpenCount' => $scoredOpenCount,
-		];
-	}//end aggregateOpenPipeline()
-
-	/**
-	 * The leads that are still open.
-	 *
-	 * @param array<int, array<string, mixed>> $leads The lead rows.
-	 *
-	 * @return array<int, array<string, mixed>> The open leads.
-	 */
-	private static function openLeads(array $leads): array {
-		return array_filter($leads, static fn (mixed $lead): bool => ((string)($lead['status'] ?? '')) === 'open');
-	}//end openLeads()
 
 	/**
 	 * The open pipeline over what is still to come in against the pipeline
@@ -1076,56 +702,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		return (int)round(($wonValue * 100.0) / $openValue);
 	}//end wonShareOfOpen()
 
-	/**
-	 * The leads every filter field matches: equal to its value, or to one of
-	 * its values for a list. A key that is not a plain field name is ignored.
-	 *
-	 * @param array<int, array<string, mixed>> $leads Lead rows.
-	 * @param array<string, mixed> $filter Field filters.
-	 *
-	 * @return array<int, array<string, mixed>> The matching leads.
-	 *
-	 * @spec openspec/specs/leads-list-board-line/spec.md#requirement-the-weighted-forecast-follows-the-list
-	 */
-	private function leadsMatching(array $leads, array $filter): array {
-		$fields = $this->filterFields(filter: $filter);
-		if ($fields === []) {
-			return $leads;
-		}
 
-		return array_values(
-			array_filter(
-				$leads,
-				static function (array $lead) use ($fields): bool {
-					foreach ($fields as $key => $values) {
-						if (in_array((string)($lead[$key] ?? ''), $values, true) === false) {
-							return false;
-						}
-					}
-
-					return true;
-				}
-			)
-		);
-	}//end leadsMatching()
-
-	/**
-	 * The filter's safe field names mapped to their accepted values as strings.
-	 *
-	 * @param array<mixed, mixed> $filter The requested filter.
-	 *
-	 * @return array<string, array<int, string>> Field name to accepted values.
-	 */
-	private function filterFields(array $filter): array {
-		$fields = [];
-		foreach ($filter as $key => $expected) {
-			if (is_string($key) === true && preg_match('/^[A-Za-z0-9_]+$/', $key) === 1) {
-				$fields[$key] = array_map('strval', (array)$expected);
-			}
-		}
-
-		return $fields;
-	}//end filterFields()
 
 	/**
 	 * Time-bucketed revenue series: settled-POS turnover + won-deal value.
