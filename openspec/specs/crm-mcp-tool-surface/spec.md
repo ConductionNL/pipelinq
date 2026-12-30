@@ -221,7 +221,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 **Feature tier**: V1
 
 #### Scenario: Curated writes validate, then authorize, then act
-
+@e2e exclude covered by TicketWriteOrderTest::testAnInvalidCreateIsInvalidArgumentsNotForbidden (phpunit): a create with an unsupported subtype and an update that sets a status answer `invalid_arguments` although the register would refuse the write, testAValidCreateTheRegisterRefusesIsForbidden answers `forbidden` and saves nothing, and TicketServiceTest::testUpdateTicketNotFoundAndNoFields answers `not_found` without writing; seen red with the validation moved after the write
 
 - **WHEN** a curated write tool is invoked
 - **THEN** cheap argument validation (`McpArgumentValidator`-style) runs before authorization, and authorization before the write
