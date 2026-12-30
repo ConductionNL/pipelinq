@@ -200,8 +200,8 @@ class DemoDataSetup {
 	/**
 	 * A failed seed's answer.
 	 *
-	 * @param string $message Why the seed failed.
-	 * @param int    $status  The HTTP status.
+	 * @param string                                                         $message Why the seed failed.
+	 * @param Http::STATUS_PRECONDITION_FAILED|Http::STATUS_INTERNAL_SERVER_ERROR $status  The HTTP status.
 	 *
 	 * @return DataResponse The answer.
 	 */
