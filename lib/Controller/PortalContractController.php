@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\PortalContractAnswer;
 use OCA\Pipelinq\Service\Portal\PortalContractSignature;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -67,6 +68,13 @@ class PortalContractController extends Controller {
 	public const CLIENT_CLAIM = 'clientId';
 
 	/**
+	 * The assertion claim holding the client role portaliq checked, and the only role that may sign or refuse.
+	 */
+	public const ROLE_CLAIM = 'clientRole';
+
+	private const ADMINISTRATOR = 'administrator';
+
+	/**
 	 * Brute-force throttler action for rejected assertions and foreign contracts.
 	 *
 	 * @var string
@@ -100,6 +108,29 @@ class PortalContractController extends Controller {
 	}//end __construct()
 
 	/**
+	 * The verified claims of an administrator's assertion, else the refusal.
+	 *
+	 * Portaliq already asks the role before it forwards; the receiver asks again, so a valid assertion
+	 * for another contact of the organisation never signs or refuses a contract.
+	 *
+	 * @return array<string, mixed>|JSONResponse The claims, or the 401/403 answer.
+	 *
+	 * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
+	 */
+	private function requireAdministrator(): array|JSONResponse {
+		$claims = $this->requirePortalClaims();
+		if ($claims instanceof JSONResponse) {
+			return $claims;
+		}
+
+		if ((string)($claims[self::ROLE_CLAIM] ?? '') !== self::ADMINISTRATOR) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $claims;
+	}//end requireAdministrator()
+
+	/**
 	 * The client's answer the request carries: the client only from the
 	 * verified claims, the contract, the words in the named field and the
 	 * signing confirmation.
@@ -117,7 +148,8 @@ class PortalContractController extends Controller {
 			clientRef: (string)($claims[self::CLIENT_CLAIM] ?? ''),
 			contractId: $this->text(name: 'contract'),
 			text: $this->text(name: $textField),
-			confirmed: ($confirmed === true || $confirmed === 'true')
+			confirmed: ($confirmed === true || $confirmed === 'true'),
+			subjectRef: (string)($claims['sub'] ?? '')
 		);
 	}//end answerFor()
 
@@ -133,7 +165,7 @@ class PortalContractController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function sign(): JSONResponse {
-		$claims = $this->requirePortalClaims();
+		$claims = $this->requireAdministrator();
 		if ($claims instanceof JSONResponse) {
 			return $claims;
 		}
@@ -154,7 +186,7 @@ class PortalContractController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function refuse(): JSONResponse {
-		$claims = $this->requirePortalClaims();
+		$claims = $this->requireAdministrator();
 		if ($claims instanceof JSONResponse) {
 			return $claims;
 		}
