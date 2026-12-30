@@ -19,6 +19,7 @@ Pipelinq computes its customer 360 analytics in its own code: `AnalyticsService`
 ## Differences from the old analytics
 Each slice lists here any figure the engine computes differently, with the reason.
 - `leadConversionRate` reads one date field, `createdAt`. The old code also dated a lead by `created` or `expectedCloseDate` when `createdAt` was empty; the engine leaves such a lead out of the period. Every lead pipelinq writes carries `createdAt`, so only rows imported without it differ. `Customer360TemplateGoldenTest::testALeadWithoutCreatedAtIsTheNamedDifference` pins this.
+- `contactMomentVolume` reads `occurredAt` only. The old code also dated a contact moment by `createdAt` when `occurredAt` was empty; the engine leaves such a ticket out. A contact moment is always written with `occurredAt`, so only imported rows can differ. The section counts the ticket schema of pipelinq's own register (`register.d/99-unify-ticket-supertype.json`) with `ticketType` `interaction`, the filter `TicketService::findByType` used.
 - `previousPeriod` is a second render of the same template for the window before, not a section: the engine's `compareWithPreviousYear` compares with a year earlier, not with the window before.
 
 Story: ConductionNL/pipelinq#5659

@@ -23,8 +23,8 @@ use ReflectionClass;
 
 /**
  * Evaluates the shipped customer-360 template's sections over a fixture, the way
- * the engine does (objects whose dateField falls in the period, the expression over
- * their aggregations, rounded to the section's decimals), and compares each figure
+ * the engine does (objects whose dateField falls in the period and that the section's
+ * filters keep; a metric's expression over their counts, rounded to its decimals), and compares each figure
  * with the one the old AnalyticsService computes for the same fixture and window.
  */
 class Customer360TemplateGoldenTest extends TestCase {
@@ -49,6 +49,21 @@ class Customer360TemplateGoldenTest extends TestCase {
 		['status' => 'open', 'createdAt' => '2026-12-30T23:59:59+00:00'],
 		['status' => 'won', 'createdAt' => '2026-11-30T23:59:59+00:00'],
 		['status' => 'won', 'createdAt' => '2027-01-01T00:00:00+00:00'],
+	];
+
+	/**
+	 * Tickets of every type in and around the window; the contact moments are type interaction.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const TICKETS = [
+		['ticketType' => 'interaction', 'occurredAt' => '2026-12-01T00:00:00+00:00'],
+		['ticketType' => 'interaction', 'occurredAt' => '2026-12-14T09:30:00+00:00'],
+		['ticketType' => 'interaction', 'occurredAt' => '2026-12-31T23:59:59+00:00'],
+		['ticketType' => 'interaction', 'occurredAt' => '2027-01-01T00:00:00+00:00'],
+		['ticketType' => 'interaction', 'occurredAt' => '2026-11-30T12:00:00+00:00'],
+		['ticketType' => 'request', 'occurredAt' => '2026-12-05T00:00:00+00:00'],
+		['ticketType' => 'complaint', 'occurredAt' => '2026-12-06T00:00:00+00:00'],
 	];
 
 	/**
@@ -87,6 +102,42 @@ class Customer360TemplateGoldenTest extends TestCase {
 		$this->assertSame(42.9, self::oldLeadConversionRate(leads: $leads));
 		$this->assertSame(33.3, self::render(section: self::section(key: 'leadConversionRate'), rows: $leads));
 	}//end testALeadWithoutCreatedAtIsTheNamedDifference()
+
+	/**
+	 * The contact-moment count from the template equals the old figure: the
+	 * interaction tickets that occurred in the window, other types left out.
+	 *
+	 * @return void
+	 */
+	public function testContactMomentVolumeEqualsTheOldFigure(): void {
+		$section = self::section(key: 'contactMomentVolume');
+		$contactMoments = array_values(array_filter(self::TICKETS, static fn(array $ticket): bool => $ticket['ticketType'] === 'interaction'));
+
+		$this->assertSame(3, self::renderTotal(section: $section, rows: self::TICKETS));
+		$this->assertSame(self::oldContactMomentVolume(contactMoments: $contactMoments), self::renderTotal(section: $section, rows: self::TICKETS));
+	}//end testContactMomentVolumeEqualsTheOldFigure()
+
+	/**
+	 * No contact moment in the window counts 0, as before, not null.
+	 *
+	 * @return void
+	 */
+	public function testNoContactMomentCountsZero(): void {
+		$this->assertSame(0, self::renderTotal(section: self::section(key: 'contactMomentVolume'), rows: []));
+		$this->assertSame(0, self::oldContactMomentVolume(contactMoments: []));
+	}//end testNoContactMomentCountsZero()
+
+	/**
+	 * The contact-moment section reads pipelinq's ticket schema, by occurredAt.
+	 *
+	 * @return void
+	 */
+	public function testContactMomentSectionReadsTheTickets(): void {
+		$section = self::section(key: 'contactMomentVolume');
+
+		$this->assertSame(['pipelinq', 'ticket', 'occurredAt', 'total'], [$section['register'], $section['schema'], $section['dateField'], $section['type']]);
+		$this->assertSame(['ticketType' => 'interaction'], $section['filters']);
+	}//end testContactMomentSectionReadsTheTickets()
 
 	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
@@ -178,6 +229,31 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end render()
 
 	/**
+	 * A total count section as the engine renders it: the objects its filters keep
+	 * whose date field falls in the window.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<int, array<string, mixed>> $rows    The objects.
+	 *
+	 * @return integer
+	 */
+	private static function renderTotal(array $section, array $rows): int {
+		$kept = 0;
+		foreach ($rows as $row) {
+			$time = isset($row[$section['dateField']]) === true ? strtotime((string)$row[$section['dateField']]) : false;
+			if ($time === false || $time < self::WINDOW['from'] || $time >= self::WINDOW['to']) {
+				continue;
+			}
+
+			if (array_intersect_assoc($section['filters'], $row) === $section['filters']) {
+				$kept++;
+			}
+		}
+
+		return $kept;
+	}//end renderTotal()
+
+	/**
 	 * Left-to-right * and / over numbers, which is all the lead section's expression holds after the counts are filled in.
 	 *
 	 * @param string $expression Numbers joined by * and /.
@@ -209,4 +285,18 @@ class Customer360TemplateGoldenTest extends TestCase {
 
 		return $method->invoke($service, $leads, self::WINDOW);
 	}//end oldLeadConversionRate()
+
+	/**
+	 * The figure the old AnalyticsService gives for the same contact moments and window.
+	 *
+	 * @param array<int, array<string, mixed>> $contactMoments The contact-moment tickets.
+	 *
+	 * @return integer
+	 */
+	private static function oldContactMomentVolume(array $contactMoments): int {
+		$service = (new ReflectionClass(AnalyticsService::class))->newInstanceWithoutConstructor();
+		$method = new \ReflectionMethod(AnalyticsService::class, 'contactMomentVolume');
+
+		return $method->invoke($service, $contactMoments, self::WINDOW);
+	}//end oldContactMomentVolume()
 }//end class
