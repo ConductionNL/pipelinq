@@ -47,8 +47,6 @@ use RuntimeException;
 /**
  * In-memory ObjectService double matching OpenRegister's real signatures.
  */
-#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class FakeBackfillObjectService {
 
 	/**
@@ -129,6 +127,8 @@ class FakeBackfillObjectService {
 #[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BackfillLeadRelationsTest extends TestCase {
 
 	/**

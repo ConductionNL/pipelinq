@@ -336,6 +336,12 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame('sent', $result['status']);
 		$this->assertSame('twilio', $result['vendor']);
 		$this->assertSame('twilio-sid', $result['externalMessageId']);
+		// The message is persisted with the provider's id and its delivery status.
+		$message = end($this->objectService->saved);
+		$this->assertSame('outbound', $message['direction']);
+		$this->assertSame('twilio-sid', $message['externalMessageId']);
+		$this->assertSame('queued', $message['deliveryStatus']);
+		$this->assertSame('prov-2', $message['providerId']);
 	}//end testSendFailsOverOnTransient()
 
 	/**
@@ -963,6 +969,36 @@ class SmsAdapterTest extends TestCase {
 		$this->assertCount(1, $this->objectService->saved);
 		$this->assertSame('conv-9', $this->objectService->saved[0]['conversationId']);
 	}//end testSendReusesTheOpenConversation()
+
+	/**
+	 * An SMS send stores the message with its delivery status and answers its id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#scenario-send-api-dispatches-and-persists
+	 */
+	public function testASendPersistsTheMessageWithItsDeliveryStatus(): void {
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'messagebird', 'priority' => 1]]);
+		$this->providerFactory->expects($this->once())->method('create')->willReturn($this->buildClient('messagebird', 'success', 'mock-sid-1'));
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello');
+
+		$this->assertSame('sent', $result['status']);
+		$this->assertNotSame('', $result['messageId']);
+		$messages = array_values(array_filter(
+			$this->objectService->saved,
+			static fn (array $row): bool => ($row['direction'] ?? '') === 'outbound'
+		));
+		$this->assertCount(1, $messages);
+		$stored = $messages[0];
+		$this->assertSame('outbound', $stored['direction']);
+		$this->assertSame('queued', $stored['deliveryStatus']);
+		$this->assertSame('mock-sid-1', $stored['externalMessageId']);
+		$this->assertSame('contact-1', $stored['contactId']);
+		$this->assertSame('Hello', $stored['body']);
+	}//end testASendPersistsTheMessageWithItsDeliveryStatus()
 
 	/**
 	 * A contact moment that cannot be written does not change a send that went out.
