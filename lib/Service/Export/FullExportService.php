@@ -188,15 +188,9 @@ class FullExportService implements FullExportServiceInterface {
 	 */
 	private function addSchema(array $job, string $slug): array {
 		$rows        = $this->rows->rowsOf(slug: $slug);
-		$attachments = 0;
-		if ($job['reader'] !== null) {
-			$attachments = (new FullExportAttachedFiles())->addAll(
-				zip: $job['zip'],
-				schema: ['reader' => $job['reader'], 'slug' => $slug, 'rows' => ($rows ?? [])]
-			);
-		}
-
-		$this->addDataFiles(job: $job, schema: ['slug' => $slug, 'rows' => ($rows ?? [])]);
+		$found       = ['slug' => $slug, 'rows' => ($rows ?? [])];
+		$attachments = $this->attachedFiles(job: $job, found: $found);
+		$this->addDataFiles(job: $job, schema: $found);
 		return [
 			'schema'        => $slug,
 			'configured'    => $rows !== null,
@@ -205,6 +199,22 @@ class FullExportService implements FullExportServiceInterface {
 			'files'         => $this->fileNames(slug: $slug),
 		];
 	}//end addSchema()
+
+	/**
+	 * Copy one schema's attached files into the archive; none without an object file reader.
+	 *
+	 * @param array<string, mixed>                                    $job   `zip` and the object file `reader` (null without one).
+	 * @param array{slug: string, rows: list<array<string, mixed>>} $found The schema slug and its objects.
+	 *
+	 * @return int The number of files copied.
+	 */
+	private function attachedFiles(array $job, array $found): int {
+		if ($job['reader'] === null) {
+			return 0;
+		}
+
+		return (new FullExportAttachedFiles())->addAll(zip: $job['zip'], schema: ['reader' => $job['reader']] + $found);
+	}//end attachedFiles()
 
 	/**
 	 * Add one schema's rows in every format and its JSON schema to the archive.
