@@ -371,13 +371,24 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 			return $this->failBatch(batch: $batch, outcome: $outcome);
 		}
 
-		$currency = $this->appConfig->getValueString(AppIdentity::APP_ID, 'currency', 'EUR');
-		$body     = $this->payload->body(period: $period, entries: $entries, currency: $currency);
-		$payload  = ['batchId' => $batchId, 'organisationRef' => $organisationRef] + $body;
+		$payload = ['batchId' => $batchId, 'organisationRef' => $organisationRef] + $this->bodyFor(period: $period, entries: $entries);
 
 		$outcome = $this->callIntake(intakeService: $intakeService, request: ['payload' => $payload, 'clientName' => $clientName]);
 		return $this->settleBatch(outcome: $outcome, batch: $batch);
 	}//end dispatchBatch()
+
+	/**
+	 * The intake request body of a batch, in the configured currency.
+	 *
+	 * @param ClientBillingPeriod              $period  The client and billing period.
+	 * @param array<int, array<string, mixed>> $entries The batch's time entries.
+	 *
+	 * @return array<string, mixed> The request body.
+	 */
+	private function bodyFor(ClientBillingPeriod $period, array $entries): array {
+		$currency = $this->appConfig->getValueString(AppIdentity::APP_ID, 'currency', 'EUR');
+		return ['currency' => $currency] + $this->payload->body(period: $period, entries: $entries);
+	}//end bodyFor()
 
 	/**
 	 * Settle a batch after the intake call: failed, conflict/unmapped, or synced.

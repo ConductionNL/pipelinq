@@ -255,12 +255,12 @@ class SegmentQueryCompiler {
 	 * @return array<string, mixed>|null
 	 */
 	private function comparison(SegmentProperty $property, array $condition): ?array {
-		$value = $condition['value'];
-		if ($property->numeric === false || is_numeric($value) === false || is_string($value) === true && trim($value) !== $value) {
+		$value = (new SegmentPlainNumber())->fromValue(value: $condition['value']);
+		if ($property->numeric === false || $value === null) {
 			return null;
 		}
 
-		return ['field' => $property->field, 'operator' => $condition['operator'], 'value' => ($value + 0)];
+		return ['field' => $property->field, 'operator' => $condition['operator'], 'value' => $value];
 	}//end comparison()
 
 	/**
