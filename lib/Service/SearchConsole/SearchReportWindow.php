@@ -41,7 +41,7 @@ class SearchReportWindow {
 	 *
 	 * @param array{from: string|null, to: string|null} $requested The requested start and end.
 	 * @param array{now: int, defaultDays: int}          $clock     The current Unix time and the days a window spans
-	 *                                                               when no start is given.
+	 *                                                              when no start is given.
 	 *
 	 * @return array{0: string, 1: string} from, to.
 	 *
