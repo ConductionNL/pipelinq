@@ -15,10 +15,8 @@
 #
 # Do NOT regenerate this baseline without first triaging issue #496.
 #
-# BlastSendJob::$container (added 2026-12-26, pipelinq#5683) is read by the
-# ContainerObjectService trait; the diff-scoped CI run analyses the job without the
-# trait, so it reports the property as unread. Not lint debt: drop it once phpstan
-# runs with lib/Util in scope.
+# The unread `$container` of classes that use the ContainerObjectService trait is
+# ignored in phpstan.neon (property.onlyWritten, reportUnmatched: false), not here.
 #
 # The Export services and BlastService read their constants and `$connectorRegister`
 # through the ExportSourceCredentials and ConfiguredBlastDeliverySchemaSlug traits; a
