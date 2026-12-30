@@ -471,6 +471,7 @@ transactional email templates beyond the OR `email` channel's subject-as-body.
 **Feature tier**: V1
 
 #### Scenario: Representable notifications are declarative
+@e2e exclude covered by RepresentableNotificationsDeclarativeTest::testCreateAndTransitionNotificationsAreRegisterRules (phpunit)
 
 - GIVEN a CRM notification whose trigger is object create / lifecycle transition and whose recipients are a group, an assignee field, or the object ACL
 - WHEN the notification is authored
