@@ -371,6 +371,30 @@ class ContactSyncServiceCoverageTest extends TestCase {
 	}//end testSearchFormatsResultsAndFlagsLinkedCards()
 
 	/**
+	 * The search asks the signed-in user's contacts manager once and keeps the cards of every addressbook it
+	 * answers with, shared ones included.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md#scenario-search-results-are-scoped-to-the-current-user
+	 *
+	 * @return void
+	 */
+	public function testSearchKeepsTheCardsOfEveryAddressBookTheUserCanReach(): void {
+		$this->contacts->method('isEnabled')->willReturn(true);
+		$this->contacts->expects($this->once())->method('search')->willReturn(
+			[
+				['UID' => 'own-1', 'FN' => 'Own card', 'addressbook-key' => 'contacts'],
+				['UID' => 'shared-1', 'FN' => 'Shared card', 'addressbook-key' => 'shared-by-maria'],
+			]
+		);
+		$this->linked->method('getLinkedContactsUids')->willReturn([]);
+
+		$results = $this->service->searchContacts(query: 'card');
+
+		$this->assertSame(expected: ['own-1', 'shared-1'], actual: array_column(array: $results, column_key: 'uid'));
+		$this->assertSame(expected: ['contacts', 'shared-by-maria'], actual: array_column(array: $results, column_key: 'addressBookKey'));
+	}//end testSearchKeepsTheCardsOfEveryAddressBookTheUserCanReach()
+
+	/**
 	 * A search with no hits returns an empty list.
 	 *
 	 * @return void

@@ -220,6 +220,7 @@ The system MUST handle conflicts between Pipelinq and Nextcloud Contacts data gr
 - AND the `contactsUid` MUST link the two records for future write-back sync
 
 #### Scenario: UID mismatch is handled gracefully
+<!-- @e2e exclude partly covered by tests/Unit/Service/ContactVcardWriterServiceUpdateTest.php::testMissingCardIsRecreatedInAWritableAddressBook (phpunit): a linked contact whose card is gone gets a new card in a writable addressbook, never the system one. Spec drift: the card is recreated under the linked UID, so no new UID replaces the stale one on the object -->
 - GIVEN a Pipelinq object has a `contactsUid` that no longer exists in any Nextcloud addressbook
 - WHEN the user triggers a write-back sync
 - THEN the system MUST create a new vCard in the addressbook (since `createOrUpdate` with unknown UID creates)
@@ -362,6 +363,7 @@ Each user's sync operations MUST be scoped to their own Nextcloud addressbooks, 
 - AND User B's addressbooks MUST NOT be modified
 
 #### Scenario: Search results are scoped to the current user
+<!-- @e2e exclude covered by tests/Unit/Service/ContactSyncServiceCoverageTest.php::testSearchKeepsTheCardsOfEveryAddressBookTheUserCanReach (phpunit): the search goes once to the signed-in user's contacts manager and returns the cards of every addressbook it answers with, a shared one included. Which books a user can reach is Nextcloud's, not asserted here -->
 - GIVEN User A searches for contacts to import
 - WHEN the search query is executed via `IContactsManager::search()`
 - THEN results MUST only include contacts from User A's accessible addressbooks
