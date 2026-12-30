@@ -221,8 +221,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 **Feature tier**: V1
 
 #### Scenario: Curated writes validate, then authorize, then act
-@e2e exclude covered by TicketServiceTest (phpunit): testAnInvalidCuratedWriteIsRefusedBeforeAuthorizationIsAsked shows an invalid call answers invalid_arguments before authorization is asked and a valid but denied one answers forbidden, testCreateTicketRefusesAContactmoment limits createTicket to request and complaint, testUpdateTicketNotFoundAndNoFields answers not_found without writing, and no write happens in any refused case.
-
+@e2e exclude covered by TicketServiceTest (phpunit): testAnInvalidCuratedWriteIsRefusedBeforeAuthorizationIsAsked shows an invalid call answers invalid_arguments before authorization is asked and a valid but denied one answers forbidden, testCreateTicketRefusesAContactmoment limits createTicket to request and complaint, testUpdateTicketNotFoundAndNoFields answers not_found without writing, and no write happens in any refused case; and TicketWriteOrderTest (phpunit), over a register that refuses every write: testAnInvalidCreateIsInvalidArgumentsNotForbidden and testAnInvalidUpdateIsInvalidArgumentsNotForbidden still answer invalid_arguments, and testAValidCreateTheRegisterRefusesIsForbidden answers forbidden with nothing saved.
 
 - **WHEN** a curated write tool is invoked
 - **THEN** cheap argument validation (`McpArgumentValidator`-style) runs before authorization, and authorization before the write
