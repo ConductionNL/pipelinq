@@ -33,6 +33,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\Pipelinq\Kernel\Contracts\PosStaffReportServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
+use Override;
 use RuntimeException;
 
 /**
@@ -108,7 +109,7 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
 	 */
-	#[\Override]
+	#[Override]
 	public function staffSalesReport(): array {
 		$template = $this->template();
 		$period = new ReportPeriod(from: self::ALL_TIME_FROM, to: (new DateTimeImmutable('now'))->format('Y-m-d'));
