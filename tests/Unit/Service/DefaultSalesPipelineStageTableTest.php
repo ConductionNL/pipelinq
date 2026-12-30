@@ -22,12 +22,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\PipelineStageData;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The default Sales Pipeline holds exactly the seven documented stages.
- *
- * @covers \OCA\Pipelinq\Service\PipelineStageData
  */
+#[CoversClass(\OCA\Pipelinq\Service\PipelineStageData::class)]
 class DefaultSalesPipelineStageTableTest extends TestCase {
 
 	/**

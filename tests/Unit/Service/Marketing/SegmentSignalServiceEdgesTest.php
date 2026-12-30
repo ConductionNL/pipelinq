@@ -28,16 +28,18 @@ use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the SegmentSignalService paths the derivation tests do not reach.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\SegmentSignalService
- * @uses   \OCA\Pipelinq\Service\Marketing\BookkeepingSignals
- * @uses   \OCA\Pipelinq\Service\Marketing\LastContactReader
  *
  * @spec openspec/changes/marketing-integrated-campaigns/specs/marketing-integrated-campaigns/spec.md#requirement-an-unresolved-signal-shrinks-the-audience
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SegmentSignalService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\BookkeepingSignals::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\LastContactReader::class)]
 class SegmentSignalServiceEdgesTest extends TestCase {
 
 	/**

@@ -17,10 +17,9 @@ use OCA\Pipelinq\Service\IntegriqConsentClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ClientManagementIntegration
- */
+#[CoversClass(\OCA\Pipelinq\Service\ClientManagementIntegration::class)]
 class ClientManagementIntegrationCoverageTest extends TestCase {
 
 	/**

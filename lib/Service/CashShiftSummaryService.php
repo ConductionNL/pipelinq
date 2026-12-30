@@ -200,7 +200,7 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 
 		$reports = [];
 		foreach ($results as $row) {
-			if ($this->isDrawersReport(row: $row, drawer: $drawer, day: $day) === false) {
+			if ($this->isDrawersReport(row: $row, shift: ['drawer' => $drawer, 'day' => $day]) === false) {
 				continue;
 			}
 
@@ -219,18 +219,17 @@ class CashShiftSummaryService implements CashShiftSummaryServiceInterface {
 	 * Whether a Z report is the drawer's on the day: its till names the start
 	 * of the drawer's name and its report date falls on the day.
 	 *
-	 * @param array<string, mixed> $row    The Z report.
-	 * @param string               $drawer The shift's drawer.
-	 * @param string               $day    The shift's day, Y-m-d.
+	 * @param array<string, mixed>              $row   The Z report.
+	 * @param array{drawer: string, day: string} $shift The shift's drawer and its day, Y-m-d.
 	 *
 	 * @return bool
 	 */
-	private function isDrawersReport(array $row, string $drawer, string $day): bool {
+	private function isDrawersReport(array $row, array $shift): bool {
 		$till = trim((string)($row['terminalId'] ?? ''));
-		if ($till === '' || substr((string)($row['reportDate'] ?? ''), 0, 10) !== $day) {
+		if ($till === '' || substr((string)($row['reportDate'] ?? ''), 0, 10) !== $shift['day']) {
 			return false;
 		}
 
-		return stripos($drawer, $till) === 0;
+		return stripos($shift['drawer'], $till) === 0;
 	}//end isDrawersReport()
 }//end class

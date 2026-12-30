@@ -60,48 +60,6 @@ abstract class AbstractPortalReadFacade implements PortalReadFacadeInterface {
 	}//end __construct()
 
 	/**
-	 * The main-register schema config key this facade reads (e.g. posTransaction_schema).
-	 *
-	 * @return string The schema key.
-	 */
-	abstract protected function schemaKey(): string;
-
-	/**
-	 * The delegation scope that widens this facade's visibility.
-	 *
-	 * @return string The scope (e.g. view-invoices).
-	 */
-	abstract protected function delegationScope(): string;
-
-	/**
-	 * Extract the owning [contactId, clientId] from a raw object.
-	 *
-	 * @param array<string, mixed> $object The raw object.
-	 *
-	 * @return array{0: string|null, 1: string|null} The owner ids.
-	 */
-	abstract protected function ownerIds(array $object): array;
-
-	/**
-	 * Map a raw object to the portal API output shape.
-	 *
-	 * @param array<string, mixed> $object The raw object.
-	 * @param string|null $delegatedFrom The grantor id, or null for own.
-	 *
-	 * @return array<string, mixed> The output row.
-	 */
-	abstract protected function present(array $object, ?string $delegatedFrom): array;
-
-	/**
-	 * The field used to sort newest-first (ISO-8601 string).
-	 *
-	 * @param array<string, mixed> $object The raw object.
-	 *
-	 * @return string The sort key.
-	 */
-	abstract protected function sortKey(array $object): string;
-
-	/**
 	 * List the account's accessible rows, paginated and newest-first.
 	 *
 	 * @param array<string, mixed> $account The authenticated account.
@@ -227,4 +185,46 @@ abstract class AbstractPortalReadFacade implements PortalReadFacadeInterface {
 	protected function objectId(array $object): ?string {
 		return $this->rowIdentity(row: $object);
 	}//end objectId()
+
+	/**
+	 * The main-register schema config key this facade reads (e.g. posTransaction_schema).
+	 *
+	 * @return string The schema key.
+	 */
+	abstract protected function schemaKey(): string;
+
+	/**
+	 * The delegation scope that widens this facade's visibility.
+	 *
+	 * @return string The scope (e.g. view-invoices).
+	 */
+	abstract protected function delegationScope(): string;
+
+	/**
+	 * Extract the owning [contactId, clientId] from a raw object.
+	 *
+	 * @param array<string, mixed> $object The raw object.
+	 *
+	 * @return array{0: string|null, 1: string|null} The owner ids.
+	 */
+	abstract protected function ownerIds(array $object): array;
+
+	/**
+	 * Map a raw object to the portal API output shape.
+	 *
+	 * @param array<string, mixed> $object The raw object.
+	 * @param string|null $delegatedFrom The grantor id, or null for own.
+	 *
+	 * @return array<string, mixed> The output row.
+	 */
+	abstract protected function present(array $object, ?string $delegatedFrom): array;
+
+	/**
+	 * The field used to sort newest-first (ISO-8601 string).
+	 *
+	 * @param array<string, mixed> $object The raw object.
+	 *
+	 * @return string The sort key.
+	 */
+	abstract protected function sortKey(array $object): string;
 }//end class

@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\ShillinqInvoiceProjection;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Drafts, stateless and id-less rows are dropped; the rest are reduced.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\ShillinqInvoiceProjection
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\ShillinqInvoiceProjection::class)]
 class ShillinqInvoiceProjectionWholeTest extends TestCase {
 
 	/**

@@ -25,12 +25,12 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every retired AVG job is unregistered, and one that cannot be does not stop the rest.
- *
- * @covers \OCA\Pipelinq\Repair\RemoveRetiredAvgJobs
  */
+#[CoversClass(\OCA\Pipelinq\Repair\RemoveRetiredAvgJobs::class)]
 class RemoveRetiredAvgJobsTest extends TestCase {
 
 	/**
