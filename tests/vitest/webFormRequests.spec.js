@@ -62,22 +62,18 @@ describe('loadBindingOptions', () => {
 
 	it('answers the lists as they came and the safe defaults for a thin answer', async () => {
 		const full = {
-			get: vi
-				.fn()
-				.mockResolvedValue({
-					data: {
-						formsAvailable: true,
-						questions: [{ id: 1 }],
-						properties: [{ name: 'a' }],
-					},
-				}),
+			get: vi.fn().mockResolvedValue({
+				data: {
+					formsAvailable: true,
+					questions: [{ id: 1 }],
+					properties: [{ name: 'a' }],
+				},
+			}),
 		}
 		const thin = {
-			get: vi
-				.fn()
-				.mockResolvedValue({
-					data: { formsAvailable: 'yes', questions: 'x', properties: {} },
-				}),
+			get: vi.fn().mockResolvedValue({
+				data: { formsAvailable: 'yes', questions: 'x', properties: {} },
+			}),
 		}
 
 		expect(await loadBindingOptions({}, full, url)).toEqual({

@@ -16,12 +16,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const loadCatalogue = vi.hoisted(() => vi.fn().mockResolvedValue())
 const openMailCreateDialog = vi.hoisted(() => vi.fn().mockResolvedValue('opened'))
 
-vi.mock('../../src/l10nOnDemand.js', () => ({ onDemandCatalogue: vi.fn(() => loadCatalogue) }))
+vi.mock('../../src/l10nOnDemand.js', () => ({
+	onDemandCatalogue: vi.fn(() => loadCatalogue),
+}))
 vi.mock('../../src/mailCreateDialog/kinds.js', () => ({
 	MAIL_CREATE_KINDS: ['ticket', 'lead'],
 	mailCreateTitle: (kind) => `Own title of ${kind}`,
 }))
-vi.mock('../../src/mailCreateDialog/openMailCreateDialog.js', () => ({ openMailCreateDialog }))
+vi.mock('../../src/mailCreateDialog/openMailCreateDialog.js', () => ({
+	openMailCreateDialog,
+}))
 
 /**
  * Put the page's carried titles in place (a state element holding base64 JSON).
@@ -29,9 +33,10 @@ vi.mock('../../src/mailCreateDialog/openMailCreateDialog.js', () => ({ openMailC
  * @param {string|null} value The element's value; null for no element.
  */
 function carry(value) {
-	document.body.innerHTML = value === null
-		? ''
-		: `<input id="initial-state-pipelinq-mailCreateTitles" value="${value}">`
+	document.body.innerHTML =
+		value === null
+			? ''
+			: `<input id="initial-state-pipelinq-mailCreateTitles" value="${value}">`
 }
 
 /**
@@ -57,37 +62,60 @@ describe('mail-create-dialog entry', () => {
 
 		const dialogs = await loadEntry()
 
-		expect(dialogs.map((dialog) => [dialog.register, dialog.schema, dialog.title])).toEqual([
+		expect(
+			dialogs.map((dialog) => [dialog.register, dialog.schema, dialog.title]),
+		).toEqual([
 			['pipelinq', 'ticket', 'Nieuw ticket'],
 			['pipelinq', 'lead', 'Nieuwe lead'],
 		])
 	})
 
-	it('falls back to the kind\'s own title for a missing, empty or non-string title, and when the page carries none', async () => {
+	it("falls back to the kind's own title for a missing, empty or non-string title, and when the page carries none", async () => {
 		carry(btoa(JSON.stringify({ ticket: '', lead: 5 })))
-		expect((await loadEntry()).map((dialog) => dialog.title)).toEqual(['Own title of ticket', 'Own title of lead'])
+		expect((await loadEntry()).map((dialog) => dialog.title)).toEqual([
+			'Own title of ticket',
+			'Own title of lead',
+		])
 
 		delete window.OCA
 		carry(null)
-		expect((await loadEntry()).map((dialog) => dialog.title)).toEqual(['Own title of ticket', 'Own title of lead'])
+		expect((await loadEntry()).map((dialog) => dialog.title)).toEqual([
+			'Own title of ticket',
+			'Own title of lead',
+		])
 	})
 
 	it('survives carried titles that cannot be read', async () => {
 		carry('not base64 json')
-		expect((await loadEntry()).map((dialog) => dialog.title)).toEqual(['Own title of ticket', 'Own title of lead'])
+		expect((await loadEntry()).map((dialog) => dialog.title)).toEqual([
+			'Own title of ticket',
+			'Own title of lead',
+		])
 
 		delete window.OCA
 		carry(btoa('"just a string"'))
-		expect((await loadEntry()).map((dialog) => dialog.title)).toEqual(['Own title of ticket', 'Own title of lead'])
+		expect((await loadEntry()).map((dialog) => dialog.title)).toEqual([
+			'Own title of ticket',
+			'Own title of lead',
+		])
 	})
 
 	it('adds to the dialogs another app already offered, keeping the namespace it found', async () => {
 		carry(null)
-		window.OCA = { OpenRegister: { mailCreateDialogs: [{ register: 'dossiq', schema: 'case' }], other: 1 } }
+		window.OCA = {
+			OpenRegister: {
+				mailCreateDialogs: [{ register: 'dossiq', schema: 'case' }],
+				other: 1,
+			},
+		}
 
 		const dialogs = await loadEntry()
 
-		expect(dialogs.map((dialog) => dialog.register)).toEqual(['dossiq', 'pipelinq', 'pipelinq'])
+		expect(dialogs.map((dialog) => dialog.register)).toEqual([
+			'dossiq',
+			'pipelinq',
+			'pipelinq',
+		])
 		expect(window.OCA.OpenRegister.other).toBe(1)
 	})
 

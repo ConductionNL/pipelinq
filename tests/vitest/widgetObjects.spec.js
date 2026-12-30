@@ -13,7 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 
-const { createWidgetObject, optionValue, readWidgetObjects, widgetObjectsUrl } = await import('../../src/views/widgets/widgetObjects.js')
+const { createWidgetObject, optionValue, readWidgetObjects, widgetObjectsUrl } =
+	await import('../../src/views/widgets/widgetObjects.js')
 
 const type = { register: 'pipelinq', schema: 'lead' }
 
@@ -28,17 +29,28 @@ afterEach(() => {
 
 describe('widgetObjectsUrl', () => {
 	it('addresses the register and schema, with the query appended as given', () => {
-		expect(widgetObjectsUrl(type, '')).toBe('/index.php/apps/openregister/api/objects/pipelinq/lead')
-		expect(widgetObjectsUrl(type, '?_limit=5')).toBe('/index.php/apps/openregister/api/objects/pipelinq/lead?_limit=5')
+		expect(widgetObjectsUrl(type, '')).toBe(
+			'/index.php/apps/openregister/api/objects/pipelinq/lead',
+		)
+		expect(widgetObjectsUrl(type, '?_limit=5')).toBe(
+			'/index.php/apps/openregister/api/objects/pipelinq/lead?_limit=5',
+		)
 	})
 })
 
 describe('readWidgetObjects', () => {
 	it('reads with the request token, and answers the results of an envelope or a bare list', async () => {
-		fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ results: [{ id: 1 }] }) })
+		fetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ results: [{ id: 1 }] }),
+		})
 		expect(await readWidgetObjects('/objects')).toEqual([{ id: 1 }])
 		expect(fetch).toHaveBeenCalledWith('/objects', {
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok-1', 'OCS-APIREQUEST': 'true' },
+			headers: {
+				'Content-Type': 'application/json',
+				requesttoken: 'tok-1',
+				'OCS-APIREQUEST': 'true',
+			},
 		})
 
 		fetch.mockResolvedValueOnce({ ok: true, json: async () => [{ id: 2 }] })
@@ -53,9 +65,17 @@ describe('readWidgetObjects', () => {
 })
 
 describe('createWidgetObject', () => {
-	it('posts the body as JSON to the type\'s objects and answers the id, else the uuid', async () => {
-		fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'new-1' }) })
-		expect(await createWidgetObject(type, { body: { title: 'Deal' }, failure: 'No' })).toBe('new-1')
+	it("posts the body as JSON to the type's objects and answers the id, else the uuid", async () => {
+		fetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ id: 'new-1' }),
+		})
+		expect(
+			await createWidgetObject(type, {
+				body: { title: 'Deal' },
+				failure: 'No',
+			}),
+		).toBe('new-1')
 
 		const [url, init] = fetch.mock.calls[0]
 		expect(url).toBe('/index.php/apps/openregister/api/objects/pipelinq/lead')
@@ -63,14 +83,24 @@ describe('createWidgetObject', () => {
 		expect(init.body).toBe('{"title":"Deal"}')
 		expect(init.headers.requesttoken).toBe('tok-1')
 
-		fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ uuid: 'u-2' }) })
-		expect(await createWidgetObject(type, { body: {}, failure: 'No' })).toBe('u-2')
+		fetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ uuid: 'u-2' }),
+		})
+		expect(await createWidgetObject(type, { body: {}, failure: 'No' })).toBe(
+			'u-2',
+		)
 	})
 
-	it('throws the widget\'s own failure text when the post is refused', async () => {
+	it("throws the widget's own failure text when the post is refused", async () => {
 		fetch.mockResolvedValue({ ok: false, json: async () => ({}) })
 
-		await expect(createWidgetObject(type, { body: {}, failure: 'Could not create the lead.' })).rejects.toThrow('Could not create the lead.')
+		await expect(
+			createWidgetObject(type, {
+				body: {},
+				failure: 'Could not create the lead.',
+			}),
+		).rejects.toThrow('Could not create the lead.')
 	})
 })
 

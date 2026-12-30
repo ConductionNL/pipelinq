@@ -109,14 +109,18 @@ describe('docs/features.json', () => {
 describe('docs house style', () => {
 	it('has no em-dash in a markdown file under docs/', () => {
 		const walk = (dir) =>
-			fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
-				const rel = path.join(dir, entry.name)
-				if (entry.isDirectory()) {
-					return entry.name === 'node_modules' ? [] : walk(rel)
-				}
-				return entry.name.endsWith('.md') ? [rel] : []
-			})
-		const offenders = walk('docs').filter((file) => read(file).includes('\u2014'))
+			fs
+				.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+				.flatMap((entry) => {
+					const rel = path.join(dir, entry.name)
+					if (entry.isDirectory()) {
+						return entry.name === 'node_modules' ? [] : walk(rel)
+					}
+					return entry.name.endsWith('.md') ? [rel] : []
+				})
+		const offenders = walk('docs').filter((file) =>
+			read(file).includes('\u2014'),
+		)
 		expect(offenders).toEqual([])
 	})
 })
@@ -124,11 +128,14 @@ describe('docs house style', () => {
 describe('features overlay honesty', () => {
 	const overlay = JSON.parse(read('openspec/features.overlay.json'))
 	const find = (node, slug) => {
-		if (Array.isArray(node)) return node.map((child) => find(child, slug)).find(Boolean)
+		if (Array.isArray(node))
+			return node.map((child) => find(child, slug)).find(Boolean)
 		if (node && typeof node === 'object') {
 			return node.slug === slug
 				? node
-				: Object.values(node).map((child) => find(child, slug)).find(Boolean)
+				: Object.values(node)
+						.map((child) => find(child, slug))
+						.find(Boolean)
 		}
 		return undefined
 	}
@@ -142,7 +149,9 @@ describe('features overlay honesty', () => {
 
 	it('has an overlay entry for every feature slug the spec names', () => {
 		const spec = read('openspec/specs/docs-product-pages-conformance/spec.md')
-		const named = [...spec.matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)` entry/g)].map((m) => m[1])
+		const named = [...spec.matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)` entry/g)].map(
+			(m) => m[1],
+		)
 		expect(named.length).toBeGreaterThan(0)
 		for (const slug of named) {
 			expect(find(overlay, slug), slug).toBeDefined()

@@ -65,7 +65,12 @@ describe('the curated roadmap (pl2 PqRoadmap)', () => {
 			if (feature.spec) {
 				expect(
 					existsSync(
-						resolve(__dirname, '../../openspec/specs', feature.spec, 'spec.md'),
+						resolve(
+							__dirname,
+							'../../openspec/specs',
+							feature.spec,
+							'spec.md',
+						),
 					),
 					`${feature.slug} names spec ${feature.spec}`,
 				).toBe(true)

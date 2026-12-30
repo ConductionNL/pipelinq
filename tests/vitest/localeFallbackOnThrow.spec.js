@@ -38,11 +38,14 @@ describe('getUserLocale', () => {
 		expect(getUserLocale()).toBe('nl-NL')
 	})
 
-	it.each([[''], [null], [undefined]])('falls back to nl-NL when OC.getLocale() answers %j', (answer) => {
-		vi.stubGlobal('OC', { getLocale: () => answer })
+	it.each([[''], [null], [undefined]])(
+		'falls back to nl-NL when OC.getLocale() answers %j',
+		(answer) => {
+			vi.stubGlobal('OC', { getLocale: () => answer })
 
-		expect(getUserLocale()).toBe('nl-NL')
-	})
+			expect(getUserLocale()).toBe('nl-NL')
+		},
+	)
 
 	it('turns a Nextcloud locale into a BCP 47 tag', () => {
 		vi.stubGlobal('OC', { getLocale: () => 'en_GB' })
