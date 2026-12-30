@@ -181,6 +181,42 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end testNoResolvedRequestGivesNull()
 
 	/**
+	 * The daily leads and pipeline-value series equal the old day buckets: the old
+	 * buckets of one day counted from the window's start at midnight are calendar days.
+	 *
+	 * @return void
+	 */
+	public function testDailyTrendsEqualTheOldBuckets(): void {
+		$leads = [
+			['createdAt' => '2026-12-02T08:00:00+00:00', 'value' => 100.0],
+			['createdAt' => '2026-12-02T17:30:00+00:00', 'value' => 50.255],
+			['createdAt' => '2026-12-09T09:00:00+00:00'],
+			['createdAt' => '2026-12-31T23:00:00+00:00', 'value' => 10.0],
+			['createdAt' => '2026-11-30T23:00:00+00:00', 'value' => 999.0],
+		];
+
+		$this->assertSame(['2026-12-02' => 2, '2026-12-09' => 1, '2026-12-31' => 1], self::renderSeries(section: self::section(key: 'leadsPerDay'), rows: $leads));
+		$this->assertSame(self::oldDayBuckets(leads: $leads, metric: 'leads'), self::renderSeries(section: self::section(key: 'leadsPerDay'), rows: $leads));
+		$this->assertSame(['2026-12-02' => 150.26, '2026-12-09' => 0.0, '2026-12-31' => 10.0], self::renderSeries(section: self::section(key: 'pipelineValuePerDay'), rows: $leads));
+		$this->assertSame(self::oldDayBuckets(leads: $leads, metric: 'pipeline-value'), self::renderSeries(section: self::section(key: 'pipelineValuePerDay'), rows: $leads));
+	}//end testDailyTrendsEqualTheOldBuckets()
+
+	/**
+	 * Each trend has a series per day, week and month, the buckets the old periods used.
+	 *
+	 * @return void
+	 */
+	public function testTrendsHaveADayWeekAndMonthSeries(): void {
+		foreach (['Day' => 'day', 'Week' => 'week', 'Month' => 'month'] as $suffix => $interval) {
+			$leads = self::section(key: 'leadsPer' . $suffix);
+			$value = self::section(key: 'pipelineValuePer' . $suffix);
+
+			$this->assertSame(['series', $interval, 'count'], [$leads['type'], $leads['interval'], $leads['metric']]);
+			$this->assertSame(['series', $interval, 'sum', 'value'], [$value['type'], $value['interval'], $value['metric'], $value['field']]);
+		}
+	}//end testTrendsHaveADayWeekAndMonthSeries()
+
+	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
 	 *
 	 * @return void
@@ -328,6 +364,41 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end meanHours()
 
 	/**
+	 * A day series as the engine renders it: per calendar day of the date field in
+	 * the window, the count or the sum of the field, sums rounded to cents.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<int, array<string, mixed>> $rows    The objects.
+	 *
+	 * @return array<string, int|float>
+	 */
+	private static function renderSeries(array $section, array $rows): array {
+		$dateField = (string)($section['dateField'] ?? self::shippedTemplate()['dateField']);
+		$buckets = [];
+		foreach ($rows as $row) {
+			$time = strtotime((string)($row[$dateField] ?? ''));
+			if ($time === false || $time < self::WINDOW['from'] || $time >= self::WINDOW['to']) {
+				continue;
+			}
+
+			$day = gmdate('Y-m-d', $time);
+			if ($section['metric'] === 'count') {
+				$buckets[$day] = (($buckets[$day] ?? 0) + 1);
+				continue;
+			}
+
+			$buckets[$day] = (($buckets[$day] ?? 0.0) + (float)($row[$section['field']] ?? 0));
+		}
+
+		ksort($buckets);
+		if ($section['metric'] === 'count') {
+			return $buckets;
+		}
+
+		return array_map(static fn(float $sum): float => round($sum, 2), $buckets);
+	}//end renderSeries()
+
+	/**
 	 * Left-to-right * and / over numbers, which is all the lead section's expression holds after the counts are filled in.
 	 *
 	 * @param string $expression Numbers joined by * and /.
@@ -373,6 +444,26 @@ class Customer360TemplateGoldenTest extends TestCase {
 
 		return $method->invoke($service, $contactMoments, self::WINDOW);
 	}//end oldContactMomentVolume()
+
+	/**
+	 * The day buckets the old trend code gives for the window, as date => value.
+	 *
+	 * @param array<int, array<string, mixed>> $leads  The leads.
+	 * @param string                           $metric leads or pipeline-value.
+	 *
+	 * @return array<string, int|float>
+	 */
+	private static function oldDayBuckets(array $leads, string $metric): array {
+		$service = (new ReflectionClass(AnalyticsService::class))->newInstanceWithoutConstructor();
+		$buckets = (new \ReflectionMethod(AnalyticsService::class, 'leadBuckets'))->invoke(
+			$service,
+			$leads,
+			['metric' => $metric, 'window' => [self::WINDOW['from'], (self::WINDOW['to'] - 1), 86400]]
+		);
+		$series = (new \ReflectionMethod(AnalyticsService::class, 'bucketSeries'))->invoke(null, $buckets, $metric);
+
+		return array_column($series, 'value', 'date');
+	}//end oldDayBuckets()
 
 	/**
 	 * The figure the old AnalyticsService gives for the same requests and window.
