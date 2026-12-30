@@ -40,7 +40,7 @@ interface Customer360ReportServiceInterface {
 	 *
 	 * @var array<int, string>
 	 */
-	public const TREND_METRICS = ['leads', 'pipeline-value', 'pipeline-by-stage', 'requests-by-category', 'revenue'];
+	public const TREND_METRICS = ['leads', 'pipeline-value', 'pipeline-by-stage', 'requests-by-category', 'revenue', 'top-customers'];
 
 	/**
 	 * The customer 360 overview for a period and the period before it, read from the engine.

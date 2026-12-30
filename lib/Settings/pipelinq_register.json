@@ -4179,6 +4179,48 @@
             }
           },
           {
+            "key": "settledSalesByClient",
+            "title": "Settled POS sales per client",
+            "type": "grouped",
+            "groupBy": "client",
+            "metric": "sum",
+            "field": "total",
+            "register": "pipelinq",
+            "schema": "posTransaction",
+            "dateField": "settledAt",
+            "filters": {
+              "status": "settled"
+            }
+          },
+          {
+            "key": "confirmedSalesByClient",
+            "title": "Confirmed POS sales per client",
+            "type": "grouped",
+            "groupBy": "client",
+            "metric": "sum",
+            "field": "total",
+            "register": "pipelinq",
+            "schema": "posTransaction",
+            "dateField": "confirmedAt",
+            "filters": {
+              "status": "confirmed"
+            }
+          },
+          {
+            "key": "wonLeadValueByClient",
+            "title": "Value of won leads per client",
+            "type": "grouped",
+            "groupBy": "client",
+            "metric": "sum",
+            "field": "value",
+            "register": "pipelinq",
+            "schema": "lead",
+            "dateField": "stageEnteredAt",
+            "filters": {
+              "status": "won"
+            }
+          },
+          {
             "key": "wonLeadValuePerDay",
             "title": "Value of won leads per day",
             "type": "series",

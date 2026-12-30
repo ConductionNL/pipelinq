@@ -29,6 +29,6 @@ Each slice lists here any figure the engine computes differently, with the reaso
 - `previousPeriod` is a second render of the same template for the window before (`Customer360ReportService`), not a section: the engine's `compareWithPreviousYear` compares with a year earlier, not with the window before.
 
 ## Open points
-- `revenue` (decided, cb-7): one series per part, each with its own status and date field, added up per bucket in `Customer360ReportService`: settled POS sales by `settledAt`, confirmed POS sales by `confirmedAt`, won lead value by `stageEnteredAt`. The old fallbacks (`created`, `createdAt`, `expectedCloseDate`) are dropped, so a row without its own date no longer counts. `top-customers` and `revenue-by-product-category` read the same revenue rows and follow the same split.
+- `revenue` (decided, cb-7): one series per part, each with its own status and date field, added up per bucket in `Customer360ReportService`: settled POS sales by `settledAt`, confirmed POS sales by `confirmedAt`, won lead value by `stageEnteredAt`. The old fallbacks (`created`, `createdAt`, `expectedCloseDate`) are dropped, so a row without its own date no longer counts. `top-customers` follows the same split, grouped by client (done); `revenue-by-product-category` and the commercial overview follow.
 
 Story: ConductionNL/pipelinq#5659

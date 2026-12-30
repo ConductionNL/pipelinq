@@ -30,6 +30,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
@@ -37,6 +38,7 @@ use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
 use RuntimeException;
+use Throwable;
 
 /**
  * Renders the template `customer-360` as json for two windows of whole days.
@@ -55,6 +57,11 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * The register and schema of OpenRegister's report templates.
 	 */
 	private const TEMPLATES = 'report-templates';
+
+	/**
+	 * The register the clients live in.
+	 */
+	private const REGISTER = 'pipelinq';
 
 	/**
 	 * The days each period selector spans.
@@ -100,6 +107,12 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'quarter' => 'Week',
 			'year' => 'Month',
 		],
+		'top-customers' => [
+			'week' => 'ByClient',
+			'month' => 'ByClient',
+			'quarter' => 'ByClient',
+			'year' => 'ByClient',
+		],
 		'requests-by-category' => [
 			'week' => 'requestsByCategory',
 			'month' => 'requestsByCategory',
@@ -114,6 +127,11 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @var array<int, string>
 	 */
 	private const REVENUE_PARTS = ['settledSales', 'confirmedSales', 'wonLeadValue'];
+
+	/**
+	 * How many customers the top-customers trend returns.
+	 */
+	private const TOP_CUSTOMERS_LIMIT = 8;
 
 	/**
 	 * Constructor.
@@ -184,6 +202,11 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		$window = new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d'));
 		$rendered = $this->generator->generate(template: $template, period: $window, format: 'json');
 		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		if ($metric === 'top-customers') {
+			$customers = $this->topCustomers(template: $template, document: $document, suffix: $sections[$period]);
+			return ['metric' => $metric, 'period' => $period, 'series' => $customers];
+		}
 
 		if ($metric === 'revenue') {
 			$revenue = $this->revenueSeries(template: $template, document: $document, interval: $sections[$period]);
@@ -337,6 +360,60 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return $series;
 	}//end revenueSeries()
+
+	/**
+	 * The revenue per client, the largest first and named: settled and confirmed POS sales and won lead value added up.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $document The json render.
+	 * @param string               $suffix   The end of the section keys, ByClient.
+	 *
+	 * @return array<int, array{date: string, value: float}> At most TOP_CUSTOMERS_LIMIT entries, rows without a client left out.
+	 *
+	 * @throws RuntimeException When the template lacks one of the series.
+	 */
+	private function topCustomers(array $template, array $document, string $suffix): array {
+		$byClient = [];
+		foreach (self::REVENUE_PARTS as $part) {
+			foreach ($this->sectionGroups(template: $template, document: $document, key: $part . $suffix) as $group) {
+				$client = (string)($group['key'] ?? '');
+				if ($client !== '') {
+					$byClient[$client] = (($byClient[$client] ?? 0.0) + (float)($group['value'] ?? 0));
+				}
+			}
+		}
+
+		arsort($byClient);
+		$series = [];
+		foreach (array_slice($byClient, 0, self::TOP_CUSTOMERS_LIMIT, true) as $client => $value) {
+			$series[] = ['date' => $this->clientName(clientId: (string)$client), 'value' => round($value, 2)];
+		}
+
+		return $series;
+	}//end topCustomers()
+
+	/**
+	 * A client's display name; the id when it cannot be read.
+	 *
+	 * @param string $clientId The client's id.
+	 *
+	 * @return string The name.
+	 */
+	private function clientName(string $clientId): string {
+		try {
+			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'client'));
+		} catch (Throwable) {
+			return $clientId;
+		}
+
+		if ($client === null) {
+			return $clientId;
+		}
+
+		$row = $this->toArray(object: $client);
+
+		return (string)($row['name'] ?? $clientId);
+	}//end clientName()
 
 	/**
 	 * The per-category counts as the old trend answered them: no empty category,

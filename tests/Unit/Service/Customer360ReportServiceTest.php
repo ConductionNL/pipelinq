@@ -124,7 +124,7 @@ class Customer360ReportServiceTest extends TestCase {
 	 */
 	public function testUnknownTrendAndMissingSeriesAreRefused(): void {
 		try {
-			$this->service(template: self::template(), documents: [])->trend(metric: 'top-customers', period: 'month');
+			$this->service(template: self::template(), documents: [])->trend(metric: 'revenue-by-product-category', period: 'month');
 			$this->fail('top-customers was answered');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame('Unsupported metric', $e->getMessage());
@@ -246,6 +246,28 @@ class Customer360ReportServiceTest extends TestCase {
 
 		$this->assertSame([['date' => '2026-W49', 'value' => 5.0], ['date' => '2026-W51', 'value' => 120.0], ['date' => '2026-W52', 'value' => 1000.0]], $trend['series']);
 	}//end testRevenueAddsTheThreeWeeklySeries()
+
+	/**
+	 * The top customers add the three client series, drop rows without a client and come largest first, named.
+	 *
+	 * @return void
+	 */
+	public function testTopCustomersAddTheClientSeriesAndNameThem(): void {
+		$template = self::template();
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$values = ['settledSales' => [['key' => 'c1', 'value' => 100.004], ['key' => '', 'value' => 999]], 'confirmedSales' => [['key' => 'c1', 'value' => 20], ['key' => 'c2', 'value' => 5]], 'wonLeadValue' => [['key' => 'c3', 'value' => 1000]]];
+		foreach ($values as $part => $groups) {
+			$template['sections'][] = ['key' => $part . 'ByClient', 'type' => 'grouped'];
+			$document['sections'][] = ['key' => $part . 'ByClient', 'groups' => $groups];
+		}
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'top-customers', period: 'month');
+
+		$this->assertSame(
+			[['date' => 'c3', 'value' => 1000.0], ['date' => 'c1', 'value' => 120.0], ['date' => 'c2', 'value' => 5.0]],
+			$trend['series']
+		);
+	}//end testTopCustomersAddTheClientSeriesAndNameThem()
 
 	/**
 	 * An unknown period is refused before the engine is asked.
