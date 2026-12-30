@@ -133,6 +133,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhoneNormaliser $phoneNormaliser Normalises an inbound sender to E.164.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param DeliveryCostRecorder|null $costRecorder Records the cost a delivery webhook reports.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -147,6 +148,7 @@ class SmsAdapter implements SmsAdapterInterface {
 		private LoggerInterface $logger,
 		private PhoneNormaliser $phoneNormaliser,
 		private readonly RegisterResolverServiceInterface $registerResolver,
+		private readonly ?DeliveryCostRecorder $costRecorder=null,
 	) {
 	}//end __construct()
 
@@ -408,6 +410,16 @@ class SmsAdapter implements SmsAdapterInterface {
 		$delivery = new InboundWebhookDelivery(rawBody: $rawBody, signature: $signature, providerId: $providerId);
 		if ($this->hasValidSignature(client: $client, delivery: $delivery) === false) {
 			return ['status' => 'invalidSignature'];
+		}
+
+		$cost = $this->costRecorder?->recordFromWebhook(
+			rawBody: $rawBody,
+			providerId: $providerId,
+			vendor: $client->getVendor(),
+			channel: 'sms',
+		);
+		if ($cost !== null) {
+			return ['status' => 'received'] + $cost;
 		}
 
 		return $this->ingestVerifiedDelivery(delivery: $delivery);

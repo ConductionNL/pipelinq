@@ -150,6 +150,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param PhoneNormaliser $phoneNormaliser Normalises an inbound sender to E.164.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param DeliveryCostRecorder|null $costRecorder Records the cost a delivery webhook reports.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -164,6 +165,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		private LoggerInterface $logger,
 		private PhoneNormaliser $phoneNormaliser,
 		private readonly RegisterResolverServiceInterface $registerResolver,
+		private readonly ?DeliveryCostRecorder $costRecorder=null,
 	) {
 	}//end __construct()
 
@@ -865,6 +867,16 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 		$delivery = new InboundWebhookDelivery(rawBody: $rawBody, signature: $signature, providerId: $providerId);
 		if ($this->hasValidSignature(row: $row, delivery: $delivery) === false) {
 			return ['status' => 'invalidSignature'];
+		}
+
+		$cost = $this->costRecorder?->recordFromWebhook(
+			rawBody: $rawBody,
+			providerId: $providerId,
+			vendor: (string)($row['vendor'] ?? 'meta'),
+			channel: 'whatsapp',
+		);
+		if ($cost !== null) {
+			return ['status' => 'received'] + $cost;
 		}
 
 		return $this->ingestVerifiedDelivery(row: $row, delivery: $delivery);

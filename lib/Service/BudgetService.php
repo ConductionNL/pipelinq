@@ -182,6 +182,40 @@ class BudgetService implements BudgetServiceInterface {
 	}//end recordSend()
 
 	/**
+	 * Add a delivered message's realised cost to the provider's budget.
+	 *
+	 * The message itself was counted when it was sent, so only
+	 * `currentPeriodCostEur` grows here. The soft-alert fires once per period,
+	 * as for a send.
+	 *
+	 * @param string $tenantId Tenant id.
+	 * @param string $providerId Provider UUID.
+	 * @param float $costEur Realised cost in EUR.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
+	 */
+	public function recordCost(string $tenantId, string $providerId, float $costEur): void {
+		$budget = $this->loadBudget(tenantId: $tenantId, providerId: $providerId);
+		if ($budget === null || $costEur <= 0.0) {
+			return;
+		}
+
+		$newCost = ((float)($budget['currentPeriodCostEur'] ?? 0)) + $costEur;
+		$payload = $budget;
+		$payload['currentPeriodCostEur'] = $newCost;
+
+		$messages = (int)($budget['currentPeriodMessages'] ?? 0);
+		if ($this->crossesAlertThreshold(budget: $budget, newMessages: $messages, newCost: $newCost) === true) {
+			$payload['alertedAtPeriodStart'] = $this->nowIso();
+			$this->fireAlert(tenantId: $tenantId, providerId: $providerId, budget: $payload);
+		}
+
+		$this->saveObject(payload: $payload, id: $this->extractId(payload: $budget));
+	}//end recordCost()
+
+	/**
 	 * Whether this send crosses the alert threshold (messages or cost) for the first time this period.
 	 *
 	 * Soft-alert: fire exactly once per period when crossing the
