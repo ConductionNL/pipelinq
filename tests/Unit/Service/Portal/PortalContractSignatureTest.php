@@ -17,6 +17,8 @@ use OCA\Pipelinq\Portal\PortalContractSigning;
 use OCA\Pipelinq\Service\Portal\PortalContractAnswer;
 use OCA\Pipelinq\Service\Portal\PortalContractSignature;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Lock\ILockingProvider;
+use OCP\Lock\LockedException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -35,15 +37,19 @@ class PortalContractSignatureTest extends TestCase {
 	/** @var MainRegisterReader&MockObject */
 	private MainRegisterReader $contracts;
 
+	/** @var ILockingProvider&MockObject */
+	private ILockingProvider $locking;
+
 	protected function setUp(): void {
 		$this->contracts = $this->createMock(MainRegisterReader::class);
+		$this->locking   = $this->createMock(ILockingProvider::class);
 	}
 
 	private function service(): PortalContractSignature {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(self::NOW));
 
-		return new PortalContractSignature(contracts: $this->contracts, time: $time);
+		return new PortalContractSignature(contracts: $this->contracts, time: $time, locking: $this->locking);
 	}
 
 	/**
@@ -191,5 +197,55 @@ class PortalContractSignatureTest extends TestCase {
 		$this->contracts->expects($this->never())->method('save');
 
 		$this->assertSame(['status' => 'incomplete'], $this->service()->refuse(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: ' ', confirmed: false)));
+	}
+
+	public function testASignWhileAnotherAnswerHoldsTheLockIsNotRecorded(): void {
+		$this->locking->method('acquireLock')->willThrowException(new LockedException('pipelinq/contract-signature/k1'));
+		$this->contracts->expects($this->never())->method('find');
+		$this->contracts->expects($this->never())->method('save');
+
+		$result = $this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Jan de Vries', confirmed: true));
+
+		$this->assertSame(['status' => 'not_open'], $result);
+	}
+
+	public function testARefuseWhileAnotherAnswerHoldsTheLockIsNotRecorded(): void {
+		$this->locking->method('acquireLock')->willThrowException(new LockedException('pipelinq/contract-signature/k1'));
+		$this->contracts->expects($this->never())->method('save');
+
+		$result = $this->service()->refuse(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Too expensive', confirmed: false));
+
+		$this->assertSame(['status' => 'not_open'], $result);
+	}
+
+	public function testTheLockIsHeldAroundTheWriteAndReleasedAfterIt(): void {
+		$events = [];
+		$this->locking->method('acquireLock')->willReturnCallback(function (string $key, int $type) use (&$events): void {
+			$events[] = 'lock ' . $key;
+		});
+		$this->locking->method('releaseLock')->willReturnCallback(function (string $key, int $type) use (&$events): void {
+			$events[] = 'release ' . $key;
+		});
+		$this->contracts->method('find')->willReturn($this->contract());
+		$this->contracts->method('save')->willReturnCallback(function (string $schema, array $data, ?string $id) use (&$events): array {
+			$events[] = 'save';
+			return $data;
+		});
+
+		$this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Jan de Vries', confirmed: true));
+
+		$this->assertSame(
+			['lock pipelinq/contract-signature/k1', 'save', 'release pipelinq/contract-signature/k1'],
+			$events
+		);
+	}
+
+	public function testTheLockIsReleasedWhenTheSaveFails(): void {
+		$this->contracts->method('find')->willReturn($this->contract());
+		$this->contracts->method('save')->willThrowException(new \RuntimeException('down'));
+		$this->locking->expects($this->once())->method('releaseLock');
+
+		$this->expectException(\RuntimeException::class);
+		$this->service()->refuse(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'No', confirmed: false));
 	}
 }

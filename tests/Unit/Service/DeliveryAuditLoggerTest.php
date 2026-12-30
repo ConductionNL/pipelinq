@@ -215,4 +215,39 @@ class DeliveryAuditLoggerTest extends TestCase {
 
 		$this->assertSame([], $this->captured);
 	}//end testAnUnconfiguredSchemaLogsTheFailedWrite()
+	/**
+	 * Every state change appends its own row: a new object with no id, carrying the
+	 * message id, the event, a UTC eventAt, the actor, the payload hash and a
+	 * retentionUntil in the future.
+	 *
+	 * @return void
+	 */
+	public function testEveryStateChangeAppendsARowWithTheAuditFields(): void {
+		$logger = $this->buildLogger();
+		$logger->logQueued('msg-1', 'h-queued');
+		$logger->logSent('msg-1', 'logius-1', 'h-sent');
+		$logger->logRead('msg-1', 'h-read');
+		$logger->logFailed('msg-1', 'timeout', 'h-failed');
+		$logger->logFallback('msg-1', 'no-mailbox', 'h-fallback');
+		$logger->logOptedOut('msg-1', 'h-opted');
+		$logger->logReplyReceived('reply-1', 'h-reply');
+		$logger->logProcessingError('reply-1', 'boom', 'h-error');
+
+		$this->assertSame(
+			['queued', 'sent', 'read', 'failed', 'fallback', 'opted-out', 'reply-received', 'processing-error'],
+			array_column($this->captured, 'event')
+		);
+		$this->assertSame(
+			['h-queued', 'h-sent', 'h-read', 'h-failed', 'h-fallback', 'h-opted', 'h-reply', 'h-error'],
+			array_column($this->captured, 'payloadHash')
+		);
+		foreach ($this->captured as $row) {
+			$this->assertArrayNotHasKey('id', $row);
+			$this->assertArrayNotHasKey('uuid', $row);
+			$this->assertContains($row['messageId'], ['msg-1', 'reply-1']);
+			$this->assertSame('system', $row['actor']);
+			$this->assertStringEndsWith('+00:00', $row['eventAt']);
+			$this->assertGreaterThan(time(), (new DateTimeImmutable($row['retentionUntil']))->getTimestamp());
+		}
+	}//end testEveryStateChangeAppendsARowWithTheAuditFields()
 }//end class

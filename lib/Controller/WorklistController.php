@@ -31,8 +31,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
-use OCA\Pipelinq\Service\Worklist\WorkBuckets;
-use OCA\Pipelinq\Service\Worklist\WorkFilters;
+use OCA\Pipelinq\Service\Worklist\WorkRequestCheck;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -170,7 +169,7 @@ class WorklistController extends Controller {
 		}
 
 		$bucket = (string)$this->request->getParam('bucket', '');
-		if (in_array($bucket, ['', 'answer-today', 'waiting-on-me', 'waiting-on-customer', WorkBuckets::GROUPED], true) === false) {
+		if ((new WorkRequestCheck())->knowsBucket(bucket: $bucket) === false) {
 			return new JSONResponse(['message' => 'Invalid bucket'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -202,9 +201,7 @@ class WorklistController extends Controller {
 			'priority' => (string)$this->request->getParam('priority', ''),
 			'pipeline' => (string)$this->request->getParam('pipeline', ''),
 		];
-		try {
-			new WorkFilters(priorities: $filters['priority'], pipeline: $filters['pipeline']);
-		} catch (\InvalidArgumentException $e) {
+		if ((new WorkRequestCheck())->acceptsFilters(priorities: $filters['priority'], pipeline: $filters['pipeline']) === false) {
 			return new JSONResponse(['message' => 'Invalid priority'], Http::STATUS_BAD_REQUEST);
 		}
 
