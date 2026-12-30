@@ -441,7 +441,7 @@ The Navi API MUST enforce Nextcloud authentication and MUST NOT expose data outs
 - AND the response body MUST contain `{ "message": "Unauthorized" }` (static, no stack trace)
 
 #### Scenario: Query scoped to user's data
-
+@e2e exclude covered by NaviServiceTest::testEveryObjectQueryKeepsTheStandardTenancyAndRbacContext (phpunit): every findAll the assistant runs keeps the default RBAC and multi-tenancy switches; seen red with multi-tenancy turned off.
 
 - GIVEN the user is authenticated
 - WHEN NaviService dispatches OpenRegister queries

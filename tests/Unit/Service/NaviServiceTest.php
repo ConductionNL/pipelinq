@@ -68,12 +68,20 @@ class NaviServiceTest extends TestCase {
 	private array $rows = [];
 
 	/**
+	 * The RBAC and multi-tenancy switches of every findAll() the fake received.
+	 *
+	 * @var array<int, array{rbac: bool, multitenancy: bool}>
+	 */
+	private array $findAllCalls = [];
+
+	/**
 	 * Reset the shared preference rows between tests.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		$this->rows = [];
+		$this->findAllCalls = [];
 	}
 
 	/**
@@ -120,7 +128,8 @@ class NaviServiceTest extends TestCase {
 		// cannot drift from it.
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
-			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($byCollection, $findAllFailure): array {
+			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($byCollection, $findAllFailure): array {
+				$this->findAllCalls[] = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				if ($findAllFailure !== null) {
 					throw $findAllFailure;
 				}
@@ -353,6 +362,26 @@ class NaviServiceTest extends TestCase {
 			],
 			$response
 		);
+	}
+
+	/**
+	 * Every query the assistant runs keeps OpenRegister's standard RBAC and
+	 * multi-tenancy context, so an answer only holds what the user may read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md
+	 */
+	public function testEveryObjectQueryKeepsTheStandardTenancyAndRbacContext(): void {
+		$service = $this->buildService(byCollection: ['lead_schema' => [['status' => 'open']]]);
+
+		$service->processQuery(query: 'Show the lead trend', userId: 'alice');
+		$service->processQuery(query: 'What is my conversion rate?', userId: 'alice');
+
+		$this->assertNotSame(expected: [], actual: $this->findAllCalls);
+		foreach ($this->findAllCalls as $call) {
+			$this->assertSame(expected: ['rbac' => true, 'multitenancy' => true], actual: $call);
+		}
 	}
 
 	/**
