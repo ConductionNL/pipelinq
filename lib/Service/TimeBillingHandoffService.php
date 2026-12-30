@@ -387,7 +387,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 */
 	private function bodyFor(ClientBillingPeriod $period, array $entries): array {
 		$currency = $this->appConfig->getValueString(AppIdentity::APP_ID, 'currency', 'EUR');
-		return $this->payload->body(period: $period, entries: $entries, currency: $currency);
+		return ['currency' => $currency] + $this->payload->body(period: $period, entries: $entries);
 	}//end bodyFor()
 
 	/**
