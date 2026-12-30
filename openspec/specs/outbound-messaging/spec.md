@@ -76,6 +76,7 @@ The system MUST render a Messages conversation section (registered `kind:'sectio
 The system MUST expose an authenticated send endpoint (`messaging#send`, POST `/api/messaging/send`) that accepts contact id, channel, body or `templateId` + parameters, and an optional provider hint, orchestrates `WhatsAppAdapter::send()` / `SmsAdapter::send()` (all consent, budget, template, and failover gating server-side), and returns the adapter outcome envelope (sent / consent-missing / budget-exceeded / template-missing / failed) with an HTTP status that never leaks provider credentials or raw vendor errors. A preflight response (or dedicated GET) MUST expose the composer's gating facts: available channels, session-window state, consent state, approved templates. The endpoint MUST be group-authorized (`#[NoAdminRequired]` + per-object access via the contact's register RBAC) — no admin requirement, no public access.
 
 #### Scenario: Send API dispatches and persists
+@e2e exclude covered by SmsAdapterTest::testASendPersistsTheMessageWithItsDeliveryStatus (phpunit): an SMS send through the adapter stores the outbound message with its delivery status and external id and answers its message id; the mock-mode leaf transport itself is left to the CI contract ring
 
 - **WHEN** an authorized agent POSTs a valid SMS send for a consenting contact
 - **THEN** the response MUST carry the outcome envelope with the persisted `message` id and delivery status
