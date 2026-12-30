@@ -59,3 +59,35 @@ reason and the moment.
 - **GIVEN** the client contribution
 - **WHEN** portaliq reads `signContract` and `refuseContract`
 - **THEN** both declare `clientRole: administrator`, `scopeClaim: clientId` and are offered only on an awaiting contract
+
+#### Scenario: Two answers at once
+@e2e exclude Concurrency at the server seam; pinned by PortalContractSignatureTest
+
+- **GIVEN** a contract that awaits the client's signature
+- **WHEN** a sign and a refuse arrive at the same moment
+- **THEN** exactly one is recorded and the other is answered 409, because the status check and the save run under one lock on the contract
+
+### Requirement: A contract's named signer is bound to a portal subject
+
+An employee offers a contract for signing from its detail page. Each named signer who has a portal account of the contract's client carries that account's `subjectRef`, so only that person signs for the name.
+
+#### Scenario: The signer list carries the subject
+@e2e exclude Employee action at the server seam; pinned by ContractSigningOfferTest and ContractSigningControllerTest
+
+- **GIVEN** a contract of client c1 with a named signer who has a portal account of client c1
+- **WHEN** the employee offers the contract for signing
+- **THEN** the contract's `signatureStatus` is `awaiting` and the signer carries that account's `subjectRef`
+
+#### Scenario: A signer without an account is matched by name
+@e2e exclude Receiver contract; pinned by PortalContractSignatureTest and ContractSigningOfferTest
+
+- **GIVEN** a named signer with no portal account, or whose name two accounts of the client bear
+- **WHEN** the contract is offered, and an administrator signs under that name
+- **THEN** the signer carries no `subjectRef` and the signature is accepted as before
+
+#### Scenario: A signed contract is not offered again
+@e2e exclude Refusal at the server seam; pinned by ContractSigningControllerTest
+
+- **GIVEN** a contract that is signed
+- **WHEN** the employee offers it for signing
+- **THEN** the answer is 409 and nothing is saved
