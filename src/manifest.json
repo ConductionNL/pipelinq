@@ -4601,6 +4601,27 @@
 							"emptyText": "No open tickets"
 						}
 					},
+					{
+						"id": "side-contract",
+						"type": "record-list",
+						"title": "Contract",
+						"visibleWhen": { "field": "type", "op": "eq", "value": "organization" },
+						"_note": "PqCustomer Contract: the client's running sales contract, the one that ends first, with its number and end date (96-contracts).",
+						"content": {
+							"register": "pipelinq",
+							"schema": "salesContract",
+							"filter": { "clientRef": "@objectId", "status": { "in": ["active", "expiring"] } },
+							"sort": { "field": "endDate", "dir": "asc" },
+							"limit": 1,
+							"presentation": "rows",
+							"density": "stacked",
+							"title": "{title}",
+							"meta": { "parts": ["{contractNumber}"] },
+							"trailing": ["Ends {endDate|date}"],
+							"rowRoute": "ContractDetail",
+							"emptyText": "No running contract"
+						}
+					},
 					"client-channels",
 					"client-relationships",
 					{

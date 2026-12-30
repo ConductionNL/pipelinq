@@ -12084,6 +12084,8 @@
         "The citizen hears we could not reach them": "The citizen hears we could not reach them",
         "The citizen hears their callback is done": "The citizen hears their callback is done",
         "VOG screening: Wet justitiële gegevens art. 9": "VOG screening: Wet justitiële gegevens art. 9",
-        "Move the leads and requests to another pipeline first, then you can delete this one.": "Move the leads and requests to another pipeline first, then you can delete this one."
+        "Move the leads and requests to another pipeline first, then you can delete this one.": "Move the leads and requests to another pipeline first, then you can delete this one.",
+        "No running contract": "No running contract",
+        "Ends {endDate|date}": "Ends {endDate|date}"
     }
 }

@@ -15506,7 +15506,9 @@ OC.L10N.register(
         "The citizen hears we could not reach them": "De burger hoort dat we hem niet konden bereiken",
         "The citizen hears their callback is done": "De burger hoort dat het terugbelverzoek is afgehandeld",
         "VOG screening: Wet justitiële gegevens art. 9": "VOG-screening: Wet justitiële gegevens art. 9",
-        "Move the leads and requests to another pipeline first, then you can delete this one.": "Verplaats de leads en verzoeken eerst naar een andere pijplijn, daarna kun je deze verwijderen."
+        "Move the leads and requests to another pipeline first, then you can delete this one.": "Verplaats de leads en verzoeken eerst naar een andere pijplijn, daarna kun je deze verwijderen.",
+        "No running contract": "Geen lopend contract",
+        "Ends {endDate|date}": "Loopt af op {endDate|date}"
     },
     "nplurals=2; plural=(n != 1);"
 )
