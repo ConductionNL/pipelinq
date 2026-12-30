@@ -19,6 +19,7 @@ pipelinq SHALL expose a `provision-register` setup action (`POST /apps/pipelinq/
 
 
 #### Scenario: Provision blocked without OpenRegister
+@e2e exclude covered by SetupControllerProvisionTest::testProvisioningWithoutOpenRegisterIsAPreconditionFailure (phpunit): without OpenRegister the action answers 412 with the install message and runs no import.
 
 
 - GIVEN OpenRegister is not installed
@@ -106,6 +107,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 
 
 #### Scenario: Declining example data means no example data
+@e2e exclude covered by RegisterCarriesNoExampleDataTest::testTheRegisterSeedsReferenceDataOnly and testTheExampleDescriptorIsOnDemand (phpunit): every record the register imports belongs to a reference schema, and the example descriptor is a mock OpenRegister never imports by itself.
 
 - GIVEN a clean install
 - WHEN the administrator picks "None" at the example data step and completes setup
