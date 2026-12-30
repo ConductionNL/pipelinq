@@ -29,15 +29,16 @@ use OCA\Pipelinq\Service\Portal\PortalTenantService;
 use OCA\Pipelinq\Util\ContrastRatioCalculator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tenant resolution, config reads and writes, feature flags and the
  * brand-colour contrast check.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalTenantService
- * @uses   \OCA\Pipelinq\Util\ContrastRatioCalculator
- * @uses   \OCA\Pipelinq\Service\Portal\PortalException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalTenantService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContrastRatioCalculator::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
 class PortalTenantServiceTest extends TestCase {
 	/**
 	 * Repository mock.

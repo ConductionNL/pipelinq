@@ -27,15 +27,16 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Quote\QuoteNewVersion;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The next version of a quote.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteNewVersion
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteNewVersion::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class QuoteNewVersionTest extends TestCase {
 	/**
 	 * A draft is edited, every other status can be versioned.

@@ -31,14 +31,15 @@ use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\ObjectServiceContract;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Only a form whose own body says published and matches is taken.
- *
- * @covers \OCA\Pipelinq\Service\WebForm\WebFormFinder
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Service\WebForm\WebFormSubmitException
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebForm\WebFormFinder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormSubmitException::class)]
 class WebFormFinderTest extends TestCase {
 
 	use ObjectServiceContract;

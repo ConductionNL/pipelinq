@@ -36,8 +36,8 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\ManageLinkSigner;
 use OCA\Pipelinq\Util\AppointmentServiceLookup;
-use OCA\Pipelinq\Util\Base64UrlDecode;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\EntityIdOf;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
@@ -46,11 +46,9 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -80,25 +78,7 @@ class PortalController extends Controller {
 	use EntityIdOf;
 	use NullablePayloadToArray;
 	use ConfiguredRegisterId;
-	use Base64UrlDecode;
 	use AppointmentServiceLookup;
-
-	/**
-	 * Signing-key app-config key (per-instance HMAC secret, ADR-005).
-	 *
-	 * Lazily minted by the controller the first time a link is signed; reused
-	 * across signs so a link issued today still verifies tomorrow.
-	 *
-	 * @var string
-	 */
-	private const SIGNING_KEY_CONFIG = 'appointment_portal_signing_key';
-
-	/**
-	 * Signed link expiry (30 days as per design.md).
-	 *
-	 * @var int
-	 */
-	private const LINK_TTL_DAYS = 30;
 
 	/**
 	 * Maximum length for free-form text fields submitted by anonymous users.
@@ -117,8 +97,7 @@ class PortalController extends Controller {
 	 * @param ContainerInterface $container The DI container (OpenRegister lookup).
 	 * @param IAppManager $appManager The app manager (OR-availability guard).
 	 * @param IURLGenerator $urlGenerator The URL generator (signed deep-links).
-	 * @param ITimeFactory $time The time factory (signed-link expiry).
-	 * @param ISecureRandom $secureRandom The CSPRNG (signing-key minting).
+	 * @param ManageLinkSigner $linkSigner Signs and opens the booking manage links.
 	 * @param LoggerInterface $logger The logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
@@ -130,8 +109,7 @@ class PortalController extends Controller {
 		private ContainerInterface $container,
 		private IAppManager $appManager,
 		private IURLGenerator $urlGenerator,
-		private ITimeFactory $time,
-		private ISecureRandom $secureRandom,
+		private ManageLinkSigner $linkSigner,
 		private LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
@@ -850,7 +828,7 @@ class PortalController extends Controller {
 	}//end buildManageLinks()
 
 	/**
-	 * Sign a manage-deep-link with HMAC-SHA256 and the configured TTL.
+	 * Sign a manage-deep-link; see {@see ManageLinkSigner::signLink()}.
 	 *
 	 * @param string $bookingId Booking UUID embedded in the payload.
 	 * @param string $action `reschedule` or `cancel`.
@@ -861,27 +839,11 @@ class PortalController extends Controller {
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	public function signLink(string $bookingId, string $action, string $customerId = ''): string {
-		$issuedAt = $this->time->getTime();
-		$expiresAt = ($issuedAt + (self::LINK_TTL_DAYS * 24 * 3600));
-
-		$payload = [
-			'bookingId' => $bookingId,
-			'action' => $action,
-			'customerId' => $customerId,
-			'issuedAt' => $issuedAt,
-			'expiresAt' => $expiresAt,
-		];
-
-		$encoded = $this->base64UrlEncode(data: (string)json_encode($payload));
-		$signature = $this->base64UrlEncode(data: hash_hmac('sha256', $encoded, $this->signingKey(), true));
-		return ($encoded . '.' . $signature);
+		return $this->linkSigner->signLink(bookingId: $bookingId, action: $action, customerId: $customerId);
 	}//end signLink()
 
 	/**
-	 * Validate a signed link issued by {@see signLink()}.
-	 *
-	 * Returns the decoded payload on success, or the string sentinel
-	 * `'expired'` / `'invalid'` the caller maps to 410.
+	 * Validate a signed link; see {@see ManageLinkSigner::openSignedLink()}.
 	 *
 	 * @param string $token The presented token.
 	 *
@@ -890,44 +852,8 @@ class PortalController extends Controller {
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	public function openSignedLink(string $token): array|string {
-		$encoded = $this->verifiedLinkBody(token: $token);
-		if ($encoded === null) {
-			return 'invalid';
-		}
-
-		$decoded = json_decode((string)$this->base64UrlDecode(data: $encoded), true);
-		if (is_array($decoded) === false || isset($decoded['expiresAt']) === false) {
-			return 'invalid';
-		}
-
-		if ((int)$decoded['expiresAt'] < $this->time->getTime()) {
-			return 'expired';
-		}
-
-		return $decoded;
+		return $this->linkSigner->openSignedLink(token: $token);
 	}//end openSignedLink()
-
-	/**
-	 * The encoded payload of a token whose shape and signature check out.
-	 *
-	 * @param string $token The presented token.
-	 *
-	 * @return string|null The encoded payload, or null when the token is malformed or forged.
-	 */
-	private function verifiedLinkBody(string $token): ?string {
-		$parts = explode('.', $token);
-		if (count($parts) !== 2) {
-			return null;
-		}
-
-		[$encoded, $signature] = $parts;
-		$expected = $this->base64UrlEncode(data: hash_hmac('sha256', $encoded, $this->signingKey(), true));
-		if (hash_equals($expected, $signature) === false) {
-			return null;
-		}
-
-		return $encoded;
-	}//end verifiedLinkBody()
 
 	/**
 	 * Validate a signed link bound to a specific booking id.
@@ -980,32 +906,6 @@ class PortalController extends Controller {
 
 		return (string)($data['customerId'] ?? '');
 	}//end lookupCustomerForBooking()
-
-	/**
-	 * Resolve (or lazily mint) the per-instance HMAC signing key.
-	 *
-	 * @return string The signing key.
-	 */
-	private function signingKey(): string {
-		$key = $this->appConfig->getValueString(AppIdentity::APP_ID, self::SIGNING_KEY_CONFIG, '');
-		if ($key === '') {
-			$key = $this->secureRandom->generate(64, ISecureRandom::CHAR_ALPHANUMERIC);
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::SIGNING_KEY_CONFIG, $key, false, true);
-		}
-
-		return $key;
-	}//end signingKey()
-
-	/**
-	 * Base64url-encode (RFC 4648 §5, no padding).
-	 *
-	 * @param string $data The raw data.
-	 *
-	 * @return string The encoded string.
-	 */
-	private function base64UrlEncode(string $data): string {
-		return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
-	}//end base64UrlEncode()
 
 	/**
 	 * Resolve the OpenRegister ObjectService via the DI container.

@@ -26,12 +26,12 @@ use OCA\Pipelinq\Controller\PartyRelationshipController;
 use OCA\Pipelinq\Service\Relationship\PartyRelationshipReader;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A party's relationships are answered with the party they are for.
- *
- * @covers \OCA\Pipelinq\Controller\PartyRelationshipController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PartyRelationshipController::class)]
 class PartyRelationshipControllerTest extends TestCase {
 
 	/**

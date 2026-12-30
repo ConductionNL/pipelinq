@@ -27,12 +27,12 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins the request, the rows returned and every refusal of the API answer.
- *
- * @covers \OCA\Pipelinq\Service\SearchConsole\PropertyEndpoint
  */
+#[CoversClass(\OCA\Pipelinq\Service\SearchConsole\PropertyEndpoint::class)]
 class PropertyEndpointTest extends TestCase {
 
 	/**

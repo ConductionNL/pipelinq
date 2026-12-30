@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -52,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
  */
 class TaskAssignedListener implements IEventListener {
+	use ResolvesRegister;
 	use SerialisedToArray;
 
 	/**
@@ -198,7 +200,7 @@ class TaskAssignedListener implements IEventListener {
 			return '';
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
 		try {
 			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));

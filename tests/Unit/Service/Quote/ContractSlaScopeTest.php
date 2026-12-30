@@ -25,12 +25,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\Quote\ContractSlaScope;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A signed contract joins the scope of a contract-scoped SLA policy, and only that.
- *
- * @covers \OCA\Pipelinq\Service\Quote\ContractSlaScope
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\ContractSlaScope::class)]
 final class ContractSlaScopeTest extends TestCase {
 
 	/**

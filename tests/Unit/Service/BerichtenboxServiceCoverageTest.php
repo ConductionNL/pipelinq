@@ -41,28 +41,31 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Error paths and branches of the Berichtenbox state machine: the dispatch
  * pass, the 5-working-day fallback pass, inbound-reply failure handling,
  * crypto-shredding, retry exhaustion and template lookup.
  *
- * @covers \OCA\Pipelinq\Service\BerichtenboxService
- * @uses   \OCA\Pipelinq\Service\EncryptionService
- * @uses   \OCA\Pipelinq\Service\TemplateRenderer
- * @uses   \OCA\Pipelinq\Service\DutchHolidayCalendar
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\MessageOptions
- * @uses   \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Tests the orchestrator.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   One test per branch.
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-RETRY-012
  */
+#[CoversClass(\OCA\Pipelinq\Service\BerichtenboxService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EncryptionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TemplateRenderer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DutchHolidayCalendar::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BerichtenboxServiceCoverageTest extends TestCase {
 
 	/**

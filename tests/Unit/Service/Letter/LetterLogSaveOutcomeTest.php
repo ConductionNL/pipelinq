@@ -31,13 +31,14 @@ use OCA\Pipelinq\Service\TicketService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the outcome of LetterLog::log().
- *
- * @covers \OCA\Pipelinq\Service\Letter\LetterLog
- * @uses   \OCA\Pipelinq\Service\Letter\LoggedLetter
  */
+#[CoversClass(\OCA\Pipelinq\Service\Letter\LetterLog::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Letter\LoggedLetter::class)]
 class LetterLogSaveOutcomeTest extends TestCase
 {
 

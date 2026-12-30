@@ -150,7 +150,7 @@ class ReportingService implements ReportingServiceInterface {
 			$totalWithin += $this->countWithinSla(channel: $channel, moments: $items);
 		}
 
-		return round(($totalWithin / $total) * 100, 1);
+		return round(((float)$totalWithin / (float)$total) * 100.0, 1);
 	}//end overallSlaCompliance()
 
 	/**
@@ -487,7 +487,7 @@ class ReportingService implements ReportingServiceInterface {
 		}
 
 		$within = $this->countWithinSla(channel: $channel, moments: $channelItems);
-		return round(($within / $total) * 100, 1);
+		return round(((float)$within / (float)$total) * 100.0, 1);
 	}//end complianceOf()
 
 	/**
@@ -516,7 +516,7 @@ class ReportingService implements ReportingServiceInterface {
 			)
 		);
 
-		return round(($resolved / $total) * 100, 1);
+		return round(((float)$resolved / (float)$total) * 100.0, 1);
 	}//end calculateFcr()
 
 	/**

@@ -18,13 +18,14 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which events the provider parses, in which language, and what it sets on them.
- *
- * @covers \OCA\Pipelinq\Activity\Provider
- * @uses   \OCA\Pipelinq\Activity\ProviderSubjectHandler
  */
+#[CoversClass(\OCA\Pipelinq\Activity\Provider::class)]
+#[UsesClass(\OCA\Pipelinq\Activity\ProviderSubjectHandler::class)]
 class ProviderBehaviourTest extends TestCase {
 	/**
 	 * An event of pipelinq with this subject.

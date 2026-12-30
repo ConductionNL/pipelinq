@@ -33,14 +33,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tail tests for Customer360SummaryService.
- *
- * @covers \OCA\Pipelinq\Service\Customer360SummaryService
- * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Customer360SummaryService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class Customer360SummaryServiceTail2Test extends TestCase {
 	/**
 	 * @var ActivityTimelineService&MockObject
