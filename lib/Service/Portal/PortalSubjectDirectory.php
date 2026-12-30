@@ -158,7 +158,9 @@ class PortalSubjectDirectory {
 				return [];
 			}
 
-			return (array)$this->query(clientRef: $clientRef);
+			$objects = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+
+			return (array)$this->query(objects: $objects, clientRef: $clientRef);
 		} catch (Throwable $e) {
 			$this->logger->warning('Pipelinq: portal accounts could not be read', ['reason' => $e->getMessage()]);
 			return [];
@@ -168,12 +170,13 @@ class PortalSubjectDirectory {
 	/**
 	 * Ask OpenRegister for the accounts of a client, with an explicit page size.
 	 *
+	 * @param object $objects   OpenRegister's object service.
 	 * @param string $clientRef The client.
 	 *
 	 * @return mixed The rows.
 	 */
-	private function query(string $clientRef): mixed {
-		return $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
+	private function query(object $objects, string $clientRef): mixed {
+		return $objects->findAll(
 			config: ['filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'clientOrganisation' => $clientRef], 'limit' => 1000],
 			_rbac: false,
 			_multitenancy: false
