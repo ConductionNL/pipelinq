@@ -200,6 +200,7 @@ Inbound and outbound messages MUST support image, document, audio, and video att
 The adapter MUST periodically sync template approval state from Meta (and equivalent for BSPs) and reflect status changes in `message_template.status`, alerting on rejections.
 
 #### Scenario: Template approval lifecycle sync, case 1
+@e2e exclude covered in part by tests/Unit/Service/TemplateApprovalSyncServiceTest.php::testAPendingTemplateTheProviderApprovedBecomesApprovedAndIsStampedWithTheSyncTime (phpunit): a pending template that the provider reports as approved is saved as `approved` with a fresh `lastSyncedAt`, and the sync reports one status change; that an approved template shows in the send-pickers is not asserted here
 
 - GIVEN a template was submitted as `pending`
 - WHEN the sync job runs and Meta reports it as `approved`

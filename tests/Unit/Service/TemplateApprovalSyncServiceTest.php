@@ -259,6 +259,32 @@ class TemplateApprovalSyncServiceTest extends TestCase {
 	}//end testCreatesNewAndUpdatesKnownTemplates()
 
 	/**
+	 * A pending template that the provider reports as approved becomes approved and carries a fresh sync time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md#scenario-template-approval-lifecycle-sync-case-1
+	 */
+	public function testAPendingTemplateTheProviderApprovedBecomesApprovedAndIsStampedWithTheSyncTime(): void {
+		$store = self::store(
+			rows: [['uuid' => 'local-1', 'externalId' => 'welcome', 'language' => 'nl', 'status' => 'pending', 'lastSyncedAt' => '2020-01-01T00:00:00Z']]
+		);
+		$this->useStore(store: $store);
+		$this->client->method('listTemplates')->willReturn([['name' => 'welcome', 'language' => 'nl', 'status' => 'APPROVED']]);
+
+		$summary = $this->service->syncOne(channelProvider: ['id' => 'prov-1']);
+
+		self::assertSame(expected: ['templatesUpdated' => 1, 'statusChanges' => 1], actual: $summary);
+		self::assertSame(expected: 'local-1', actual: $store->saved[0]['uuid']);
+		self::assertSame(expected: 'approved', actual: $store->saved[0]['object']['status']);
+		self::assertNotSame(expected: '2020-01-01T00:00:00Z', actual: $store->saved[0]['object']['lastSyncedAt']);
+		self::assertMatchesRegularExpression(
+			pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/',
+			string: $store->saved[0]['object']['lastSyncedAt']
+		);
+	}//end testAPendingTemplateTheProviderApprovedBecomesApprovedAndIsStampedWithTheSyncTime()
+
+	/**
 	 * Provider statuses map to the four local ones; an unchanged status sends no notification.
 	 *
 	 * @return void
