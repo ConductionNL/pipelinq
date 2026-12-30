@@ -15,10 +15,8 @@
 #
 # Do NOT regenerate this baseline without first triaging issue #496.
 #
-# BlastSendJob::$container (added 2026-12-26, pipelinq#5683) is read by the
-# ContainerObjectService trait; the diff-scoped CI run analyses the job without the
-# trait, so it reports the property as unread. Not lint debt: drop it once phpstan
-# runs with lib/Util in scope.
+# The unread `$container` of classes that use the ContainerObjectService trait is
+# ignored in phpstan.neon (property.onlyWritten, reportUnmatched: false), not here.
 #
 # The Export services and BlastService read their constants and `$connectorRegister`
 # through the ExportSourceCredentials and ConfiguredBlastDeliverySchemaSlug traits; a
@@ -36,46 +34,6 @@ parameters:
 			message: "#^Parameter \\#2 \\$listener of method OCP\\\\AppFramework\\\\Bootstrap\\\\IRegistrationContext\\:\\:registerEventListener\\(\\) expects class\\-string\\<OCP\\\\EventDispatcher\\\\IEventListener\\<OCP\\\\EventDispatcher\\\\Event\\>\\>,#"
 			count: 1
 			path: lib/AppInfo/Application.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/ForecastSettingsController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 3
-			path: lib/Controller/LeadSourceController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/MailTransportController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/MessagingController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 2
-			path: lib/Controller/PosCustomerSettingsController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 3
-			path: lib/Controller/RequestChannelController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 8
-			path: lib/Controller/SettingsController.php
-
-		-
-			message: "#^Parameter \\#1 \\$settings of attribute class OCP\\\\AppFramework\\\\Http\\\\Attribute\\\\AuthorizedAdminSetting constructor expects class\\-string\\<OCP\\\\Settings\\\\IDelegatedSettings\\>, string given\\.$#"
-			count: 1
-			path: lib/Controller/TimeEntryWipController.php
 
 		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
 		# (same documented stub mistype as the other settings controllers above).

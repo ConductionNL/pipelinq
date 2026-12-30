@@ -1,21 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
-  <file src="lib/Service/Marketing/SegmentQueryCompiler.php">
-    <InvalidOperand>
-      <code><![CDATA[$value + 0]]></code>
-      <code><![CDATA[$value + 0]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/ReportingService.php">
-    <InvalidOperand>
-      <code><![CDATA[($resolved / $total) * 100]]></code>
-      <code><![CDATA[($totalWithin / $total) * 100]]></code>
-      <code><![CDATA[($within / $total) * 100]]></code>
-    </InvalidOperand>
-  </file>
-  <file src="lib/Service/SurveyResponseService.php">
-    <InvalidOperand>
-      <code><![CDATA[array_sum($ratings) / count($ratings)]]></code>
-    </InvalidOperand>
-  </file>
 </files>

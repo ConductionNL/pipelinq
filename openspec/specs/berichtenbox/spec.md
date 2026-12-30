@@ -342,6 +342,8 @@ The system SHALL let an administrator manage message templates per zaaktype and 
 5. The rendered subject is truncated to 200 characters if needed
 6. The rendered body is validated as XHTML strict before storing; invalid markup triggers a fallback message
 
+@e2e exclude covered by tests/Unit/Service/BerichtenboxServiceCoverageTest.php::testQueueOutboundMessageFallsBackWhenTheTemplateFailsToRender and ::testQueueOutboundMessageWarnsWhenNoTemplateMatches (phpunit)
+
 ### Requirement: Deep-Link to Burgerportaal (REQ-DEEPLINK-014)
 
 The system SHALL include a deep link to the resident's case in the burgerportaal in each message.
