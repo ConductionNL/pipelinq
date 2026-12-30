@@ -148,4 +148,18 @@ class ProspectSettingsControllerTest extends TestCase {
 
 		$this->assertSame(500, $response->getStatus());
 	}//end testUpdateReturns500OnException()
+
+	/**
+	 * Both endpoints name the delegated settings class, so an admin can
+	 * delegate them like the app's other admin endpoints.
+	 *
+	 * @return void
+	 */
+	public function testTheEndpointsNameTheDelegatedSettingsClass(): void {
+		foreach (['index', 'update'] as $name) {
+			$attributes = (new \ReflectionMethod(\OCA\Pipelinq\Controller\ProspectSettingsController::class, $name))->getAttributes(\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class);
+			$this->assertCount(expectedCount: 1, haystack: $attributes, message: $name);
+			$this->assertSame(expected: ['settings' => \OCA\Pipelinq\Settings\AdminSettings::class], actual: $attributes[0]->getArguments(), message: $name);
+		}
+	}//end testTheEndpointsNameTheDelegatedSettingsClass()
 }//end class

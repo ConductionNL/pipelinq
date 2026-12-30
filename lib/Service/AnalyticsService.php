@@ -405,7 +405,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$hours[] = max(0, ((float)($completedTs - $requestedTs)) / 3600.0);
+			$hours[] = max(0, (float)($completedTs - $requestedTs) / 3600.0);
 		}
 
 		return $this->roundedMean(values: $hours, precision: 2);
@@ -975,7 +975,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return null;
 		}
 
-		return round($closed['wonValue'] / (float)$closed['wonCount'], 2);
+		return round((float)$closed['wonValue'] / (float)$closed['wonCount'], 2);
 	}//end avgDealSize()
 
 	/**

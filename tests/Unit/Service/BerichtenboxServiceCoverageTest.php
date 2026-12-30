@@ -786,6 +786,52 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 	}//end testQueueOutboundMessageFallsBackWhenLookupFailsOrEmpty()
 
 	/**
+	 * A registry template whose body is not valid XHTML is replaced by the fallback template, with a warning.
+	 *
+	 * @return void
+	 */
+	public function testQueueOutboundMessageFallsBackWhenTheTemplateFailsToRender(): void {
+		$this->captureSaves();
+		$this->logius->method('newUuidV4')->willReturn('msg-bad');
+		$this->objects->method('findAll')->willReturn(
+			[self::entity(['uuid' => 'tpl-bad', 'subject' => 'Case {{caseId}}', 'body' => '<p>unclosed'])]
+		);
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains('failed to render'), $this->callback(
+				static fn (array $context): bool => $context['template'] === 'tpl-bad'
+			));
+
+		$saved = $this->service(['berichtenboxTemplate_schema' => 'sch-tpl'])->queueOutboundMessage(
+			new CaseStatusMessage('Z-7', null, 'open', '123456789')
+		);
+
+		$this->assertSame('fallback', $saved['templateId']);
+		$this->assertStringStartsWith('Status update voor zaak', $saved['subject']);
+		$this->assertStringContainsString('<strong>open</strong>', $saved['body']);
+	}//end testQueueOutboundMessageFallsBackWhenTheTemplateFailsToRender()
+
+	/**
+	 * A missing template logs a warning naming the case type and status, and queues the fallback.
+	 *
+	 * @return void
+	 */
+	public function testQueueOutboundMessageWarnsWhenNoTemplateMatches(): void {
+		$this->captureSaves();
+		$this->logius->method('newUuidV4')->willReturn('msg-none');
+		$this->objects->method('findAll')->willReturn([]);
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains('no template'), $this->callback(
+				static fn (array $context): bool => $context['status'] === 'open'
+			));
+
+		$saved = $this->service(['berichtenboxTemplate_schema' => 'sch-tpl'])->queueOutboundMessage(
+			new CaseStatusMessage('Z-8', null, 'open', '123456789')
+		);
+
+		$this->assertSame('fallback', $saved['templateId']);
+	}//end testQueueOutboundMessageWarnsWhenNoTemplateMatches()
+
+	/**
 	 * Without a template schema the registry is not queried, and without a
 	 * tenant id the BSN is hashed under the default tenant.
 	 *
