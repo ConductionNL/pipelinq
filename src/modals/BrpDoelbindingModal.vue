@@ -123,7 +123,7 @@ export default {
 		/**
 		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 		 */
-		bindingOptions() {
+		legalBindingOptions() {
 			return [
 				{
 					value: 'Publieke taak — Wet BRP art. 3.3',
@@ -137,6 +137,15 @@ export default {
 					value: 'Rechtmatig belang',
 					label: this.t('pipelinq', 'Legitimate interest'),
 				},
+			]
+		},
+
+		/**
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
+		 */
+		bindingOptions() {
+			return [
+				...this.legalBindingOptions,
 				{
 					value: VOG_PURPOSE,
 					label: this.t(
