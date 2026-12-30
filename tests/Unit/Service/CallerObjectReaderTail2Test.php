@@ -28,13 +28,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Missing configuration answers null, a refused read is logged, every object shape becomes an array.
- *
- * @covers \OCA\Pipelinq\Service\CallerObjectReader
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\CallerObjectReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class CallerObjectReaderTail2Test extends TestCase {
 
 	/**

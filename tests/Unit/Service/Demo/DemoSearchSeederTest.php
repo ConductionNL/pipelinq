@@ -24,12 +24,12 @@ use OCA\Pipelinq\Service\Demo\DemoSearchSeeder;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Without both a demo property and a demo source nothing is seeded or removed.
- *
- * @covers \OCA\Pipelinq\Service\Demo\DemoSearchSeeder
  */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSearchSeeder::class)]
 class DemoSearchSeederTest extends TestCase {
 
 	/**

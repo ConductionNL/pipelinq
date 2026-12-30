@@ -24,10 +24,9 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use OCA\Pipelinq\Flow\CompetitorWatchRunNode;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Flow\CompetitorWatchRunNode
- */
+#[CoversClass(\OCA\Pipelinq\Flow\CompetitorWatchRunNode::class)]
 class CompetitorWatchFlowTest extends TestCase {
 
 	/**

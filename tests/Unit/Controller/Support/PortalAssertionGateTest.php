@@ -27,12 +27,12 @@ use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The gate over a verifier that accepts nothing and a throttler that fails.
- *
- * @covers \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
 class PortalAssertionGateTest extends TestCase {
 
 	/**

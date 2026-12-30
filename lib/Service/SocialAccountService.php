@@ -340,7 +340,11 @@ class SocialAccountService implements SocialAccountServiceInterface {
 		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
 			// Refuse, and say what is missing. The account is left as it is: a
 			// row sitting in `pending` would read as a connection under way.
-			$this->stampStatus(accountId: $request['accountId'], account: $account, status: self::STATUS_NOT_CONFIGURED, reason: $readiness['reason']);
+			$this->store->save(
+				schemaSlug: $this->schema(),
+				payload: self::withStatus(account: $account, status: self::STATUS_NOT_CONFIGURED, reason: $readiness['reason']),
+				id: $request['accountId']
+			);
 			return ['error' => $readiness['reason']];
 		}
 
@@ -587,7 +591,11 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			return;
 		}
 
-		$this->stampStatus(accountId: $accountId, account: $account, status: self::STATUS_RELINK_NEEDED, reason: $reason);
+		$this->store->save(
+			schemaSlug: $this->schema(),
+			payload: self::withStatus(account: $account, status: self::STATUS_RELINK_NEEDED, reason: $reason),
+			id: $accountId
+		);
 		$this->notifyRelink(accountId: $accountId, account: $account);
 	}//end markRelinkNeeded()
 
@@ -710,7 +718,11 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			return $account;
 		}
 
-		return $this->stampStatus(accountId: $accountId, account: $account, status: $status, reason: '');
+		return $this->store->save(
+			schemaSlug: $this->schema(),
+			payload: self::withStatus(account: $account, status: $status, reason: ''),
+			id: $accountId
+		);
 	}//end syncStatus()
 
 	/**
@@ -787,19 +799,18 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	}//end resolveCredential()
 
 	/**
-	 * Write a status and its reason onto an account.
+	 * An account with a status and its reason set, ready to save.
 	 *
-	 * @param string $accountId The account.
 	 * @param array<string, mixed> $account The account as read.
 	 * @param string $status The status to store.
 	 * @param string $reason The reason to store.
 	 *
-	 * @return array<string, mixed>|null The updated account, or null.
+	 * @return array<string, mixed> The account with the status set.
 	 */
-	private function stampStatus(string $accountId, array $account, string $status, string $reason): ?array {
+	private static function withStatus(array $account, string $status, string $reason): array {
 		$account['status'] = $status;
 		$account['statusReason'] = $reason;
 
-		return $this->store->save(schemaSlug: $this->schema(), payload: $account, id: $accountId);
-	}//end stampStatus()
+		return $account;
+	}//end withStatus()
 }//end class

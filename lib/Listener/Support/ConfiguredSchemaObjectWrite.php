@@ -50,7 +50,7 @@ trait ConfiguredSchemaObjectWrite {
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function persist(string $uuid, array $data): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, self::OBJECT_SCHEMA_KEY, '');
 		if ($register === '' || $schema === '' || $uuid === '') {
 			return;

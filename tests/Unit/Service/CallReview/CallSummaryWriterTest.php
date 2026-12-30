@@ -23,14 +23,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A call summary comes from hermiq, or is empty.
  *
- * @covers \OCA\Pipelinq\Service\CallReview\CallSummaryWriter
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.4
  */
+#[CoversClass(\OCA\Pipelinq\Service\CallReview\CallSummaryWriter::class)]
 class CallSummaryWriterTest extends TestCase {
 
 	/**

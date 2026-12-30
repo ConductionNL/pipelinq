@@ -30,18 +30,19 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for ConnectorEgress.
- *
- * @covers \OCA\Pipelinq\Service\Egress\ConnectorEgress
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
- * @uses \OCA\Pipelinq\Service\Egress\ConnectorRead
- * @uses \OCA\Pipelinq\Service\ConnectorSourceRegister
- * @uses \OCA\Pipelinq\Support\FleetAppId
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Egress\ConnectorEgress::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\ConnectorRead::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ConnectorEgressCoverageTest extends TestCase {
 
 	/**

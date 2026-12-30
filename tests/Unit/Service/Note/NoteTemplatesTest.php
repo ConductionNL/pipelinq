@@ -27,14 +27,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Note;
 use OCA\Pipelinq\Service\Note\NoteTemplates;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The shipped list serves while nothing is configured, a configured list
  * replaces it (an empty one too), and a record kind gets its own and the
  * generic templates.
- *
- * @covers \OCA\Pipelinq\Service\Note\NoteTemplates
  */
+#[CoversClass(\OCA\Pipelinq\Service\Note\NoteTemplates::class)]
 class NoteTemplatesTest extends TestCase {
 
 	/**

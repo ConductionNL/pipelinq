@@ -27,15 +27,17 @@ use OCA\Pipelinq\Service\Marketing\WeeklyReviewService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the WeeklyReviewService branches the main test does not reach.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\WeeklyReviewService
- * @uses   \OCA\Pipelinq\Service\Marketing\WeeklyReviewNumbers
  *
  * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\WeeklyReviewService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\WeeklyReviewNumbers::class)]
 class WeeklyReviewServiceEdgesTest extends TestCase {
 
 	/**

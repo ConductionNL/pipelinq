@@ -23,6 +23,8 @@ The engine MUST resolve exactly one `sla_policy` per tracked object at creation 
 - AND `slaStatus.policyId` MUST be set to Policy A's UUID
 - AND `slaStatus.targets` MUST be computed using Policy A's target definitions
 
+@e2e exclude covered by SlaPolicyScenariosTest::testGoldTierPolicyIsSelectedOverTheBaseline (phpunit): with a baseline policy (priority 100) and a gold policy (priority 10) a gold customer resolves the gold policy
+
 #### Scenario: Baseline policy selected when no tier match
 
 - **GIVEN** a request is created for customer with no `slaTier` attribute
@@ -30,6 +32,8 @@ The engine MUST resolve exactly one `sla_policy` per tracked object at creation 
 - **WHEN** the engine evaluates policies
 - **THEN** the baseline policy MUST be selected
 - AND no error MUST be thrown (default to bronze tier behavior)
+
+@e2e exclude covered by SlaPolicyScenariosTest::testBaselinePolicyIsSelectedWhenTheCustomerHasNoTier (phpunit): a customer without a tier resolves the baseline policy and no error is thrown
 
 #### Scenario: Per-customer override scope
 
@@ -41,11 +45,15 @@ The engine MUST resolve exactly one `sla_policy` per tracked object at creation 
 - **WHEN** the request is created against contract Y
 - **THEN** Policy A (most specific scope: contract > organisation) MUST be selected
 
+@e2e exclude covered by SlaPolicyScenariosTest::testAContractScopeBeatsAnOrganisationScope (phpunit): a gold customer in organisation X on contract Y resolves the contract-scoped policy over the organisation-scoped one
+
 #### Scenario: Tie-breaking by validFrom date
 
 - **GIVEN** two policies match with identical `priority` and `customerTier`, and Policy A has `validFrom: 2026-05-20T00:00:00Z` and Policy B has `validFrom: 2026-05-19T00:00:00Z`
 - **WHEN** the engine evaluates on 2026-05-21
 - **THEN** Policy A (most recent `validFrom`) MUST be selected
+
+@e2e exclude covered by SlaPolicyScenariosTest::testTheNewestValidFromWinsATie (phpunit): of two equal-priority policies the one with validFrom 2026-05-20 wins over 2026-05-19, in either list order
 
 #### Scenario: Policy immutability per object
 
@@ -114,6 +122,8 @@ The engine MUST pause and resume the timer when the tracked object's status ente
 - AND `slaStatus.targets[*].dueAt` MUST NOT change (deadline stays the same)
 - AND `slaStatus.lastEvaluatedAt` MUST be updated
 
+@e2e exclude covered by SlaEngineServiceTest::testPausingStampsTheTimeAndKeepsTheDeadlines (phpunit): pausing sets pausedAt and lastEvaluatedAt to the pause time and leaves every target dueAt unchanged; the status change that triggers the pause is the listener's and is not part of this test
+
 #### Scenario: Timer resumed and deadline extended
 
 - **GIVEN** a request with `pausedAt: 12:00` (paused for 2 hours) and `totalPausedMs: 0`
@@ -121,6 +131,8 @@ The engine MUST pause and resume the timer when the tracked object's status ente
 - **THEN** `slaStatus.pausedAt` MUST be cleared
 - AND `slaStatus.totalPausedMs` MUST be incremented by 7200000 (2 hours in ms)
 - AND each `targets[*].dueAt` MUST be extended by 2 hours (or 2 business hours if `calendar: business-hours`)
+
+@e2e exclude covered by SlaEngineServiceTest::testResumingAfterTwoHoursExtendsTheDeadlineByTwoHours (phpunit): resuming after a pause from 12:00 to 14:00 clears pausedAt, adds 7200000 to totalPausedMs and moves the 24x7 deadline from 17:00 to 19:00
 
 #### Scenario: Partial pause counts only business-hours
 

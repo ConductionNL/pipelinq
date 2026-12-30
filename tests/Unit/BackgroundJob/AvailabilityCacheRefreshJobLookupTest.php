@@ -24,6 +24,8 @@ use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,10 +33,9 @@ use RuntimeException;
 
 /**
  * Tests for the resource lookup of AvailabilityCacheRefreshJob.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AvailabilityCacheRefreshJobLookupTest extends TestCase {
 
 	/**

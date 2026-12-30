@@ -33,17 +33,18 @@ use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The list reads empty (the shipped templates) by default, stores a list of
  * templates and refuses a malformed one without changing the stored value.
- *
- * @covers \OCA\Pipelinq\Service\SettingsService
- * @uses   \OCA\Pipelinq\Service\Relationship\RelationshipTypes
- * @uses   \OCA\Pipelinq\Service\Note\NoteTemplates
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
- * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Relationship\RelationshipTypes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Note\NoteTemplates::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 class SettingsServiceNoteTemplatesTest extends TestCase {
 
 	/**

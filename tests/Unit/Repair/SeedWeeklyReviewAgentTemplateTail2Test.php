@@ -29,14 +29,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A missing ObjectService, a failing read and a non-iterable read are all survived.
  *
- * @covers \OCA\Pipelinq\Repair\SeedWeeklyReviewAgentTemplate
  *
  * @spec openspec/changes/marketing-integrated-campaigns/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-ships-as-an-agent-template-with-no-send-tool
  */
+#[CoversClass(\OCA\Pipelinq\Repair\SeedWeeklyReviewAgentTemplate::class)]
 final class SeedWeeklyReviewAgentTemplateTail2Test extends TestCase {
 
 	/**

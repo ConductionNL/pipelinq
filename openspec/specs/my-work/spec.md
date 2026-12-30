@@ -51,6 +51,7 @@ The system MUST provide a "My Work" view showing all leads and requests assigned
 Within each temporal group, items MUST be sorted by priority first, then by due date ascending.
 
 #### Scenario: Default sort order within groups
+@e2e exclude covered by tests/Unit/Service/Worklist/WorkBucketsTest.php::testPriorityComesFirstThenTheDueDateAscending (phpunit): urgent, high, normal and low rows come out in that order, and within one priority by due date ascending with the dateless row last; a comparator that ignores priority fails it
 - WHEN the user views My Work
 - THEN within each group, items MUST be sorted by priority (urgent > high > normal > low), then by due date ascending
 
@@ -298,7 +299,6 @@ My work SHALL show a row of four tiles headed "Your week so far", taken from boa
 - **AND** "Within the deadline" shows 93% with the team's percentage as its note
 
 #### Scenario: A week with nothing answered yet
-@e2e exclude covered by tests/Unit/Service/Worklist/WeekStatsTest.php::testAWeekWithNothingAnswered (phpunit): with nothing answered the week computes answered 0 and no average answer time or deadline share (null, which the tile reads as a dash); the tile styling is the board's
 - **GIVEN** it is Monday morning and the agent has answered nothing this week
 - **WHEN** the agent opens My work
 - **THEN** "Answered" shows 0 and "Average answer time" shows a dash, not 0 days

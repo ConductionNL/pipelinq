@@ -26,6 +26,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A calendar file that cannot be parsed, or whose root is not an object,
@@ -34,10 +36,9 @@ use Psr\Log\LoggerInterface;
  *
  * The calendar files are fixtures written into the bundled directory under a
  * unique slug and removed after each test, since only a slug reaches a file.
- *
- * @covers \OCA\Pipelinq\Service\HolidayCalendarService
- * @uses   \OCA\Pipelinq\Service\CalendarYear
  */
+#[CoversClass(\OCA\Pipelinq\Service\HolidayCalendarService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CalendarYear::class)]
 class HolidayCalendarServiceTail2Test extends TestCase {
 
 	/**
