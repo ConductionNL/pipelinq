@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentProperty::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentPlainNumber::class)]
 class SegmentQueryCompilerTest extends TestCase {
 
 	/**
@@ -156,6 +157,31 @@ class SegmentQueryCompilerTest extends TestCase {
 		$this->assertNull($this->where(['type' => 'NOT', 'children' => [['field' => 'place', 'operator' => 'equals', 'value' => 'x']]]));
 		$this->assertNull($this->where([]));
 	}//end testAnOrWithAnUnsendableChildAndANotAreNotSent()
+
+	/**
+	 * A numeric rule value is sent as the number it spells: an int for an
+	 * integer spelling, a float otherwise; a padded string stays in PHP.
+	 *
+	 * @return void
+	 */
+	public function testANumericValueIsSentAsTheNumberItSpells(): void {
+		$sent = function (mixed $value): mixed {
+			$where = $this->where(['field' => 'employees', 'operator' => 'greaterThan', 'value' => $value]);
+			return ($where['children'][0]['value'] ?? null);
+		};
+
+		$this->assertSame(10, $sent('10'));
+		$this->assertSame(7, $sent('007'));
+		$this->assertSame(7, $sent('+7'));
+		$this->assertSame(-3, $sent('-3'));
+		$this->assertSame(1.5, $sent('1.5'));
+		$this->assertSame(1000.0, $sent('1e3'));
+		$this->assertSame(1.0E20, $sent('99999999999999999999'));
+		$this->assertSame(4, $sent(4));
+		$this->assertSame(2.5, $sent(2.5));
+		$this->assertNull($this->where(['field' => 'employees', 'operator' => 'greaterThan', 'value' => ' 10']));
+		$this->assertNull($this->where(['field' => 'employees', 'operator' => 'greaterThan', 'value' => 'ten']));
+	}//end testANumericValueIsSentAsTheNumberItSpells()
 
 	/**
 	 * Numbers compare as numbers; an inclusive comparison also keeps rows without a value.

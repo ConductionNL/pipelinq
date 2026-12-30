@@ -7,7 +7,7 @@ The POS staff sales report: per staff member, the number of fiscally final trans
 
 ### Requirement: The POS staff sales report is a report template on OpenRegister's engine
 
-Pipelinq SHALL ship a report template `pos-staff-sales` in its register configuration. For each staff member it gives the number of fiscally final transactions (confirmed, settled, refunded), the total and the tax, with refunds subtracted. `GET /api/pos/reports/staff-sales` SHALL answer from that template's render. Pipelinq SHALL NOT compute these figures in its own code beyond netting the engine's grouped sums and naming the staff member.
+Pipelinq SHALL ship a report template `pos-staff-sales` in its register configuration. For each staff member it gives the number of fiscally final transactions (confirmed, settled, refunded), the total and the tax, with refunds subtracted. `GET /api/pos/reports/staff-sales` SHALL answer from that template's render. The template SHALL be one grouped section whose calculated columns net the refunds per staff member (SUM with a condition, openregister#21938). Pipelinq SHALL NOT compute these figures in its own code beyond naming the staff member.
 
 #### Scenario: The template gives the same figures
 - **GIVEN** a fixture of POS transactions and the figures the current POS staff sales report code produces for it

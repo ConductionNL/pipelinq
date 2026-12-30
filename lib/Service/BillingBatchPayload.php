@@ -47,19 +47,17 @@ class BillingBatchPayload {
 	private const BILLING_MODEL = 't_and_m';
 
 	/**
-	 * Build the intake request body without batch id and organisation reference.
+	 * Build the intake request body without currency, batch id and organisation reference.
 	 *
 	 * @param ClientBillingPeriod $period The client and period.
 	 * @param array<int, array<string, mixed>> $entries The selected time entries.
-	 * @param string $currency The currency code of the batch.
 	 *
 	 * @return array<string, mixed> The intake request body.
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
-	public function body(ClientBillingPeriod $period, array $entries, string $currency): array {
+	public function body(ClientBillingPeriod $period, array $entries): array {
 		return [
-			'currency' => $currency,
 			'billingModel' => self::BILLING_MODEL,
 			'period' => [
 				'start' => $period->periodStart,
