@@ -14,6 +14,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/contactmomenten/spec.md
  */
 
 declare(strict_types=1);
