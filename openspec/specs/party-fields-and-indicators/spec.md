@@ -71,6 +71,7 @@ passers dimpact-zac (Betrokkenen, `docs/user-manual-features.md`) and itop.
 - e2e: `tests/e2e/party-fields-and-indicators.spec.ts`
 
 #### Scenario: A new concern needs no schema change
+@e2e exclude covered in part by PartyIndicatorRegisterTest::testANewConcernIsARowNotAProperty (phpunit): the partyIndicator code is free text with no enum and only code, label and severity are required, so a concern is a row; adding an enum fails it. Not covered: setting a value against the new row through the API.
 - **GIVEN** an organisation that needs "bewindvoering"
 - **WHEN** an administrator declares it as an indicator
 - **THEN** values can be set against it, and no property was added to the party
@@ -95,6 +96,7 @@ an indicator lifted today SHALL stop showing everywhere at once.
 - **THEN** none of the twenty shows it on the next read, and no sweep ran
 
 #### Scenario: No copies exist to go stale
+@e2e exclude covered by PartyIndicatorRegisterTest::testNoCopiesExistToGoStale (phpunit): across the register and its fragments only partyIndicator and partyIndicatorValue carry an indicator or its block flags, and the value points at a party by uuid; a copy property on the client schema fails it.
 - **WHEN** the register is inspected for stored indicator values
 - **THEN** they exist only as `partyIndicatorValue` against a party
 
