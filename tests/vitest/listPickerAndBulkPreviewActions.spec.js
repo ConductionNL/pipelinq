@@ -30,15 +30,33 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['disabled', 'variant'],
 		emits: ['click'],
 		render() {
-			return h('button', { disabled: this.disabled, 'data-variant': this.variant, onClick: () => this.$emit('click') }, [this.$slots.icon?.(), this.$slots.default?.()])
+			return h(
+				'button',
+				{
+					disabled: this.disabled,
+					'data-variant': this.variant,
+					onClick: () => this.$emit('click'),
+				},
+				[this.$slots.icon?.(), this.$slots.default?.()],
+			)
 		},
 	}),
-	NcLoadingIcon: defineComponent({ name: 'NcLoadingIcon', render: () => h('span', { class: 'loading' }) }),
+	NcLoadingIcon: defineComponent({
+		name: 'NcLoadingIcon',
+		render: () => h('span', { class: 'loading' }),
+	}),
 }))
-vi.mock('vue-material-design-icons/Check.vue', () => ({ default: defineComponent({ name: 'Check', render: () => h('i', { class: 'check' }) }) }))
+vi.mock('vue-material-design-icons/Check.vue', () => ({
+	default: defineComponent({
+		name: 'Check',
+		render: () => h('i', { class: 'check' }),
+	}),
+}))
 
-const { default: ListPickerDialog } = await import('../../src/dialogs/ListPickerDialog.vue')
-const { default: BulkPreviewActions } = await import('../../src/components/BulkPreviewActions.vue')
+const { default: ListPickerDialog } =
+	await import('../../src/dialogs/ListPickerDialog.vue')
+const { default: BulkPreviewActions } =
+	await import('../../src/components/BulkPreviewActions.vue')
 
 const translate = { mixins: [{ methods: { t: (app, text) => text } }] }
 
@@ -49,18 +67,27 @@ describe('ListPickerDialog', () => {
 	]
 
 	it('shows one button per choice, the active one as primary, under the given title', () => {
-		const wrapper = mount(ListPickerDialog, { props: { title: 'Priority', choices } })
+		const wrapper = mount(ListPickerDialog, {
+			props: { title: 'Priority', choices },
+		})
 
 		expect(wrapper.find('[data-name]').attributes('data-name')).toBe('Priority')
 		const buttons = wrapper.findAll('button')
-		expect(buttons.map((button) => [button.text(), button.attributes('data-variant')])).toEqual([
+		expect(
+			buttons.map((button) => [
+				button.text(),
+				button.attributes('data-variant'),
+			]),
+		).toEqual([
 			['Low', 'secondary'],
 			['High', 'primary'],
 		])
 	})
 
 	it('emits the value of the clicked choice, not its label', async () => {
-		const wrapper = mount(ListPickerDialog, { props: { title: 'Priority', choices } })
+		const wrapper = mount(ListPickerDialog, {
+			props: { title: 'Priority', choices },
+		})
 
 		await wrapper.findAll('button')[0].trigger('click')
 		await wrapper.findAll('button')[1].trigger('click')
@@ -83,36 +110,60 @@ describe('BulkPreviewActions', () => {
 	 * @return {object} The mounted footer.
 	 */
 	function footer(props = {}) {
-		return mount(BulkPreviewActions, { props: { testidPrefix: 'bulk', ...props }, global: translate })
+		return mount(BulkPreviewActions, {
+			props: { testidPrefix: 'bulk', ...props },
+			global: translate,
+		})
 	}
 
 	it('offers Cancel and a Preview that waits for what a preview needs', () => {
 		const wrapper = footer()
 
-		expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['Cancel', 'Preview'])
-		expect(wrapper.find('[data-testid="bulk-preview"]').element.disabled).toBe(true)
+		expect(wrapper.findAll('button').map((button) => button.text())).toEqual([
+			'Cancel',
+			'Preview',
+		])
+		expect(wrapper.find('[data-testid="bulk-preview"]').element.disabled).toBe(
+			true,
+		)
 		expect(wrapper.find('[data-testid="bulk-confirm"]').exists()).toBe(false)
 	})
 
 	it('enables Preview when the dialog can preview, and disables it again while one runs, with a spinner', () => {
-		expect(footer({ canPreview: true }).find('[data-testid="bulk-preview"]').element.disabled).toBe(false)
+		expect(
+			footer({ canPreview: true }).find('[data-testid="bulk-preview"]').element
+				.disabled,
+		).toBe(false)
 
 		const running = footer({ canPreview: true, previewing: true })
-		expect(running.find('[data-testid="bulk-preview"]').element.disabled).toBe(true)
+		expect(running.find('[data-testid="bulk-preview"]').element.disabled).toBe(
+			true,
+		)
 		expect(running.find('.loading').exists()).toBe(true)
 	})
 
 	it('swaps Preview for Confirm once a preview stands, and confirms only when it changes something', () => {
 		const empty = footer({ previewed: true, changed: 0 })
-		expect(empty.findAll('button').map((button) => button.text())).toEqual(['Cancel', 'Confirm'])
+		expect(empty.findAll('button').map((button) => button.text())).toEqual([
+			'Cancel',
+			'Confirm',
+		])
 		expect(empty.find('[data-testid="bulk-preview"]').exists()).toBe(false)
-		expect(empty.find('[data-testid="bulk-confirm"]').element.disabled).toBe(true)
+		expect(empty.find('[data-testid="bulk-confirm"]').element.disabled).toBe(
+			true,
+		)
 
 		const ready = footer({ previewed: true, changed: 4 })
-		expect(ready.find('[data-testid="bulk-confirm"]').element.disabled).toBe(false)
+		expect(ready.find('[data-testid="bulk-confirm"]').element.disabled).toBe(
+			false,
+		)
 		expect(ready.find('.check').exists()).toBe(true)
 
-		expect(footer({ previewed: true, changed: 4, committing: true }).find('[data-testid="bulk-confirm"]').element.disabled).toBe(true)
+		expect(
+			footer({ previewed: true, changed: 4, committing: true }).find(
+				'[data-testid="bulk-confirm"]',
+			).element.disabled,
+		).toBe(true)
 	})
 
 	it('emits close, preview and confirm from their buttons, and locks Cancel while committing', async () => {
@@ -126,6 +177,10 @@ describe('BulkPreviewActions', () => {
 		await confirm.find('[data-testid="bulk-confirm"]').trigger('click')
 		expect(confirm.emitted('confirm')).toHaveLength(1)
 
-		expect(footer({ previewed: true, changed: 2, committing: true }).findAll('button')[0].element.disabled).toBe(true)
+		expect(
+			footer({ previewed: true, changed: 2, committing: true }).findAll(
+				'button',
+			)[0].element.disabled,
+		).toBe(true)
 	})
 })

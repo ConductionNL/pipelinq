@@ -28,8 +28,10 @@ vi.mock('@nextcloud/vue', () => ({
 let component
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
-	component = (await import('../../src/views/admin/PosCustomerSettings.vue')).default
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
+	component = (await import('../../src/views/admin/PosCustomerSettings.vue'))
+		.default
 }, 60000)
 
 beforeEach(() => {
@@ -77,7 +79,12 @@ describe('save', () => {
 
 	it('sends the four settings and says they are saved', async () => {
 		api.updateCustomerSettings.mockResolvedValue({})
-		const ctx = page({ customerSearchFields: ['email'], customerHistoryDepth: 20, enablePipelinqSync: false, requireCustomerForOnAccount: true })
+		const ctx = page({
+			customerSearchFields: ['email'],
+			customerHistoryDepth: 20,
+			enablePipelinqSync: false,
+			requireCustomerForOnAccount: true,
+		})
 
 		await ctx.save()
 

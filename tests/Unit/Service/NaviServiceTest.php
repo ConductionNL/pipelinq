@@ -480,7 +480,7 @@ class NaviServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/dashboard/spec.md#scenario-querys-scoped-to-users-data
+	 * @spec openspec/specs/dashboard/spec.md#scenario-query-scoped-to-users-data
 	 */
 	public function testEveryFindAllCallUsesTheStandardMultiTenancyContext(): void {
 		$calls = new \ArrayObject();

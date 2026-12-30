@@ -525,7 +525,10 @@ class Application extends App implements IBootstrap {
 		$server = $context->getServerContainer();
 		$appStoreLookup = [];
 		try {
-			$appFetcher = $server->get(\OC\App\AppStore\Fetcher\AppFetcher::class);
+			// A server-internal class that the nextcloud/ocp stubs do not ship, so it is
+			// named by string instead of ::class.
+			$fetcherClass = 'OC\\App\\AppStore\\Fetcher\\AppFetcher';
+			$appFetcher   = $server->get($fetcherClass);
 			foreach ($appFetcher->get() as $storeApp) {
 				if (empty($storeApp['id']) === false && empty($storeApp['categories']) === false) {
 					$appStoreLookup[$storeApp['id']] = (array)$storeApp['categories'];
