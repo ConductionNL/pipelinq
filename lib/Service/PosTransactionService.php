@@ -47,7 +47,6 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use RuntimeException;
 
 /**
@@ -1289,7 +1288,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.3
 	 */
 	private function mapTransitionError(\Throwable $e): \Throwable {
-		$short = (new ReflectionClass($e))->getShortName();
+		$short = substr((string) strrchr('\\' . $e::class, '\\'), 1);
 		$message = $e->getMessage();
 
 		// Per-object RBAC denial from the engine → 403.

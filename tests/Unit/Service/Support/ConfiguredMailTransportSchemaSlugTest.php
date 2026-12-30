@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A configured slug wins; an empty value falls back to the host's default.
- *
- * @covers \OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug::class)]
 class ConfiguredMailTransportSchemaSlugTest extends TestCase {
 
 	/**

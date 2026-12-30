@@ -20,17 +20,20 @@ use OCA\Pipelinq\Service\FetchedMailMessage;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCA\Pipelinq\Service\MessageLinkRun;
 use OCA\Pipelinq\Service\RegisterSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each carrier hands back exactly what it was built with and cannot be changed.
- *
- * @covers \OCA\Pipelinq\Service\BsnLookup
- * @covers \OCA\Pipelinq\Service\ContactMomentCases
- * @covers \OCA\Pipelinq\Service\EmailLeaf
- * @covers \OCA\Pipelinq\Service\MessageLinkRun
- * @covers \OCA\Pipelinq\Service\RegisterSchema
  */
+#[CoversClass(\OCA\Pipelinq\Service\BsnLookup::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ContactMomentCases::class)]
+#[CoversClass(\OCA\Pipelinq\Service\EmailLeaf::class)]
+#[CoversClass(\OCA\Pipelinq\Service\MessageLinkRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
+#[UsesClass(\OCA\Pipelinq\Service\FetchedMailMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
 class MailAndLookupCarriersTest extends TestCase {
 	/**
 	 * A message link run keeps its leaf and its message together.

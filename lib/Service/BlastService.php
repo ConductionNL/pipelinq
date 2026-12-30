@@ -557,7 +557,7 @@ class BlastService implements BlastServiceInterface {
 
 		$parent['uuid'] ??= $parentBlastId;
 
-		$created = $this->saveObject(
+		$created = $this->objectStore()->save(
 			payload: $this->abVariantPayload(parent: $parent, variantData: $variantData),
 			schemaSlug: $this->getBlastSchemaSlug(),
 		);
@@ -647,7 +647,7 @@ class BlastService implements BlastServiceInterface {
 			$payload['status'] = $this->sendingOutcome(deliveries: $deliveries, totals: $totals);
 		}
 
-		$this->saveObject(
+		$this->objectStore()->save(
 			payload: $payload,
 			schemaSlug: $this->getBlastSchemaSlug(),
 			id: $this->extractId(payload: $blast),
@@ -708,7 +708,7 @@ class BlastService implements BlastServiceInterface {
 			$payload = $delivery;
 			$payload['status'] = $newStatus;
 			$payload['unsubscribedAt'] = $this->nowIso();
-			$this->saveObject(
+			$this->objectStore()->save(
 				payload: $payload,
 				schemaSlug: $this->getBlastDeliverySchemaSlug(),
 				id: $this->extractId(payload: $delivery),
@@ -811,7 +811,7 @@ class BlastService implements BlastServiceInterface {
 			$object['scheduledFor'] = $payload['scheduledFor'];
 		}
 
-		$saved = $this->saveObject(payload: $object, schemaSlug: $this->getBlastSchemaSlug());
+		$saved = $this->objectStore()->save(payload: $object, schemaSlug: $this->getBlastSchemaSlug());
 		if ($saved === null) {
 			return ['error' => 'Could not create blast'];
 		}
@@ -987,7 +987,7 @@ class BlastService implements BlastServiceInterface {
 		$payload = $blast;
 		$payload['name'] = $name;
 		$payload['updatedAt'] = $this->nowIso();
-		return $this->saveObject(
+		return $this->objectStore()->save(
 			payload: $payload,
 			schemaSlug: $this->getBlastSchemaSlug(),
 			id: $this->extractId(payload: $blast),
@@ -1026,7 +1026,7 @@ class BlastService implements BlastServiceInterface {
 			$row = $delivery;
 			$row['status'] = self::STATUS_UNSUBSCRIBED_BEFORE_SEND;
 			$row['unsubscribedAt'] = $this->nowIso();
-			$this->saveObject(
+			$this->objectStore()->save(
 				payload: $row,
 				schemaSlug: $this->getBlastDeliverySchemaSlug(),
 				id: $this->extractId(payload: $delivery),
@@ -1599,7 +1599,7 @@ class BlastService implements BlastServiceInterface {
 			$payload['phone'] = (string)($member['phone'] ?? '');
 		}
 
-		$created = $this->saveObject(
+		$created = $this->objectStore()->save(
 			payload: $payload,
 			schemaSlug: $this->getBlastDeliverySchemaSlug(),
 		);
@@ -1730,23 +1730,6 @@ class BlastService implements BlastServiceInterface {
 
 		return $size;
 	}//end resolveBatchSize()
-
-	/**
-	 * Persist a payload via OpenRegister's ObjectService.
-	 *
-	 * @param array<string, mixed> $payload Payload.
-	 * @param string $schemaSlug Schema slug.
-	 * @param string|null $id Existing object id or null.
-	 *
-	 * @return array<string, mixed>|null Saved row or null on failure.
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-04-blast-attribution-services/tasks.md#task-2.3
-	 *
-	 * @psalm-suppress UnusedReturnValue Some callers keep the saved row, others only save.
-	 */
-	private function saveObject(array $payload, string $schemaSlug, ?string $id = null): ?array {
-		return $this->objectStore()->save(payload: $payload, schemaSlug: $schemaSlug, id: $id);
-	}//end saveObject()
 
 	/**
 	 * Load one Blast payload.
@@ -1922,7 +1905,7 @@ class BlastService implements BlastServiceInterface {
 
 		$blast['skippedNoConsent'] = $run->noConsent();
 		$blast['skippedSuppressed'] = $run->suppressed();
-		$this->saveObject(
+		$this->objectStore()->save(
 			payload: $blast,
 			schemaSlug: $this->getBlastSchemaSlug(),
 			id: $this->extractId(payload: $blast),
@@ -1987,7 +1970,7 @@ class BlastService implements BlastServiceInterface {
 			$payload = $this->withSentContent(blast: $payload);
 		}
 
-		$this->saveObject(
+		$this->objectStore()->save(
 			payload: $payload,
 			schemaSlug: $this->getBlastSchemaSlug(),
 			id: $this->extractId(payload: $blast),

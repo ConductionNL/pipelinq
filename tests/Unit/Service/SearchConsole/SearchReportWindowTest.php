@@ -43,7 +43,7 @@ class SearchReportWindowTest extends TestCase {
 
 		$this->assertSame(
 			expected: ['2026-11-29', '2026-12-27'],
-			actual: (new SearchReportWindow())->between(from: null, to: null, now: $now, defaultDays: 28)
+			actual: (new SearchReportWindow())->between(requested: ['from' => null, 'to' => null], clock: ['now' => $now, 'defaultDays' => 28])
 		);
 	}//end testTheDefaultWindowEndsToday()
 
@@ -56,9 +56,9 @@ class SearchReportWindowTest extends TestCase {
 		$window = new SearchReportWindow();
 		$now = strtotime('2026-12-27T00:00:00+00:00');
 
-		$this->assertSame(expected: ['2026-12-01', '2026-12-10'], actual: $window->between(from: '2026-12-01', to: '2026-12-10', now: $now, defaultDays: 28));
-		$this->assertSame(expected: ['2026-12-10', '2026-12-10'], actual: $window->between(from: '2026-12-20', to: '2026-12-10', now: $now, defaultDays: 28));
-		$this->assertSame(expected: ['2026-11-29', '2026-12-27'], actual: $window->between(from: '2026-02-30', to: 'soon', now: $now, defaultDays: 28));
+		$this->assertSame(expected: ['2026-12-01', '2026-12-10'], actual: $window->between(requested: ['from' => '2026-12-01', 'to' => '2026-12-10'], clock: ['now' => $now, 'defaultDays' => 28]));
+		$this->assertSame(expected: ['2026-12-10', '2026-12-10'], actual: $window->between(requested: ['from' => '2026-12-20', 'to' => '2026-12-10'], clock: ['now' => $now, 'defaultDays' => 28]));
+		$this->assertSame(expected: ['2026-11-29', '2026-12-27'], actual: $window->between(requested: ['from' => '2026-02-30', 'to' => 'soon'], clock: ['now' => $now, 'defaultDays' => 28]));
 	}//end testExplicitDaysWinAndBadOnesAreIgnored()
 
 	/**

@@ -29,13 +29,13 @@ use OCA\Pipelinq\Service\Zgw\ZtcClient;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A created case or decision is logged as externally created only when it
  * has a url and no mapping already links it to a pipelinq object.
- *
- * @covers \OCA\Pipelinq\Listener\NrcNotificationListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\NrcNotificationListener::class)]
 class NrcNotificationListenerCreatedTest extends TestCase {
 	/**
 	 * The register access.

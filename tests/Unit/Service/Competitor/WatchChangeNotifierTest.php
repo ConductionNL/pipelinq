@@ -36,12 +36,12 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\WatchChangeNotifier
- * @covers \OCA\Pipelinq\Service\Competitor\CompetitorWatchService
- * @uses   \OCA\Pipelinq\Service\Competitor\WatchOutcome
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\WatchChangeNotifier::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\CompetitorWatchService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
 class WatchChangeNotifierTest extends TestCase {
 
 	/**

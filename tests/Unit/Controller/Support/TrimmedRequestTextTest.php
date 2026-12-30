@@ -24,13 +24,13 @@ namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 
 use OCA\Pipelinq\Controller\Support\TrimmedRequestText;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A request parameter reads as trimmed text, and anything that is not a string reads as empty.
- *
- * @covers \OCA\Pipelinq\Controller\Support\TrimmedRequestText
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
 class TrimmedRequestTextTest extends TestCase {
 
 	/**

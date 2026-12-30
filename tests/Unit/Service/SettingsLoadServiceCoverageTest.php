@@ -31,13 +31,14 @@ use OCA\Pipelinq\Service\SettingsMapBuilder;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for SettingsLoadService.
- *
- * @covers \OCA\Pipelinq\Service\SettingsLoadService
- * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsLoadService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
 class SettingsLoadServiceCoverageTest extends TestCase {
 	/**
 	 * The portal and SLA register ids and the default view are written from the import result.

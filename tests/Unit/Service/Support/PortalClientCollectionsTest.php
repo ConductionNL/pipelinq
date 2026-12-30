@@ -23,14 +23,16 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\PortalClientCollections;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a client organisation may read through the portal: scoping, narrowing and the field projection.
- *
- * @covers \OCA\Pipelinq\Service\Support\PortalClientCollections
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\PortalClientCollections::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalContractSigning::class)]
 class PortalClientCollectionsTest extends TestCase {
 
 	/**

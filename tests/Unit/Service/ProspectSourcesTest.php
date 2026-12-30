@@ -16,14 +16,14 @@ use OCA\Pipelinq\Service\IcpConfigService;
 use OCA\Pipelinq\Service\KvkApiClient;
 use OCA\Pipelinq\Service\OpenCorporatesApiClient;
 use OCA\Pipelinq\Service\ProspectSources;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Where prospects come from: the KVK first, OpenCorporates for what the KVK did not give.
- *
- * @covers \OCA\Pipelinq\Service\ProspectSources
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProspectSources::class)]
 class ProspectSourcesTest extends TestCase {
 
 	/**

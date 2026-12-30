@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Lifecycle;
 
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Reading lifecycles, states and configuration across register files.
- *
- * @covers \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
  */
+#[CoversClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
 class SchemaLifecycleGraphFilesTest extends TestCase {
 
 	/**

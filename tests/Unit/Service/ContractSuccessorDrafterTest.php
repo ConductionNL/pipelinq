@@ -25,16 +25,17 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\ContractSuccessorDrafter;
 use OCA\Pipelinq\Service\ContractSystemStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A renewed contract gets one successor draft.
- *
- * @covers \OCA\Pipelinq\Service\ContractSuccessorDrafter
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContractSuccessorDrafter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ContractSuccessorDrafterTest extends TestCase {
 
 	/**

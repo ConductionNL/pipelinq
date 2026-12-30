@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\PublishingAccount;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The network and publish mode of a social account row.
- *
- * @covers \OCA\Pipelinq\Service\PublishingAccount
  */
+#[CoversClass(\OCA\Pipelinq\Service\PublishingAccount::class)]
 class PublishingAccountTest extends TestCase {
 
 	/**

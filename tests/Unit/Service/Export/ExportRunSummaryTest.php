@@ -14,13 +14,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What an export job shows about its last run and its next one.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportRunSummary
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportRunSummary::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
 class ExportRunSummaryTest extends TestCase {
 
 	/**

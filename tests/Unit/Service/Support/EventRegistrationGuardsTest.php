@@ -24,14 +24,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome;
 use OCA\Pipelinq\Service\Support\EventRegistrationGuards;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The closed and duplicate refusals, the capacity check and the saved outcome.
- *
- * @covers \OCA\Pipelinq\Service\Support\EventRegistrationGuards
- * @uses   \OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\EventRegistrationGuards::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome::class)]
 class EventRegistrationGuardsTest extends TestCase {
 
 	/**

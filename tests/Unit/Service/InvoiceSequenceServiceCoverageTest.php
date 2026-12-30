@@ -33,12 +33,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The real service; every query goes through a recording query builder mock.
- *
- * @covers \OCA\Pipelinq\Service\InvoiceSequenceService
  */
+#[CoversClass(\OCA\Pipelinq\Service\InvoiceSequenceService::class)]
 class InvoiceSequenceServiceCoverageTest extends TestCase {
 
 	/**

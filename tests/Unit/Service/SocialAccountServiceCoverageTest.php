@@ -31,13 +31,13 @@ use OCA\Pipelinq\Service\SocialAccountService;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Branch coverage for SocialAccountService.
- *
- * @covers \OCA\Pipelinq\Service\SocialAccountService
- * @covers \OCA\Pipelinq\Service\Support\ClientWritableFields
  */
+#[CoversClass(\OCA\Pipelinq\Service\SocialAccountService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Support\ClientWritableFields::class)]
 class SocialAccountServiceCoverageTest extends TestCase {
 
 	/** @var ListObjectStore&MockObject */

@@ -221,7 +221,7 @@ class UplListImporter implements UplListImporterInterface {
 			return 'unchanged';
 		}
 
-		if ((new UplRowSaver(logger: $this->logger))->save(target: $target, row: $row, existing: $existing) === false) {
+		if ((new UplRowSaver(logger: $this->logger, target: $target))->save(row: $row, existing: $existing) === false) {
 			return 'failed';
 		}
 

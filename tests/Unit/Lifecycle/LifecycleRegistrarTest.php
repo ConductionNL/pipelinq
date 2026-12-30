@@ -44,22 +44,23 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The guard tags the POS schemas name are registered, and each factory
  * builds a guard wired to the shared access policy.
- *
- * @covers \OCA\Pipelinq\Lifecycle\LifecycleRegistrar
- * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\PosTransactionAccessGuard
- * @uses   \OCA\Pipelinq\Lifecycle\PosTransactionConfirmGuard
- * @uses   \OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard
- * @uses   \OCA\Pipelinq\Lifecycle\PosRefundManagerGuard
- * @uses   \OCA\Pipelinq\Lifecycle\TicketAssigneeGuard
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses   \OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar
  */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\LifecycleRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosTransactionAccessGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosTransactionConfirmGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosRefundManagerGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\TicketAssigneeGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar::class)]
 class LifecycleRegistrarTest extends TestCase {
 
 	/**

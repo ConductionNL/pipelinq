@@ -30,27 +30,28 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Coverage tests for PosRefundService's failure paths: transition error
  * mapping, CloudEvent dispatch failures and refund-line persistence.
- *
- * @covers \OCA\Pipelinq\Service\PosRefundService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\Support\RandomUuid
- * @uses   \OCA\Pipelinq\Service\Support\PosRegisterSchemaIds
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
- * @uses   \OCA\Pipelinq\Util\PosObjectFetch
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Service\Support\PosRefundTransitionErrors
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosRefundService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
+#[UsesClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PosObjectFetch::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\PosRefundTransitionErrors::class)]
 class PosRefundServiceCoverageTest extends TestCase {
 
 	/**

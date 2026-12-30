@@ -24,15 +24,16 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Only an admin reads or picks the account, and both routes exist.
- *
- * @covers \OCA\Pipelinq\Controller\BackgroundServiceAccountController
- * @uses \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
- * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccountStatus
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BackgroundServiceAccountController::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccountStatus::class)]
 class BackgroundServiceAccountControllerTest extends TestCase {
 	/**
 	 * The account.

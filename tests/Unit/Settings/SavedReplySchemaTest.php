@@ -24,13 +24,13 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * `savedReply` in register.d/81-saved-replies.json, and the channelMessage rows
  * Send again writes, in register.d/80-whatsapp-sms-channel.json.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SavedReplySchemaTest extends TestCase {
 
 	/**

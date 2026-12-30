@@ -27,15 +27,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for collecting the Contacts-app UIDs linked to clients and contacts.
- *
- * @covers \OCA\Pipelinq\Service\ContactLinkedUidsService
- * @covers \OCA\Pipelinq\Util\ResultToArray
- * @covers \OCA\Pipelinq\Util\InjectedObjectService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactLinkedUidsService::class)]
+#[CoversClass(\OCA\Pipelinq\Util\ResultToArray::class)]
+#[CoversClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ContactLinkedUidsServiceCoverageTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

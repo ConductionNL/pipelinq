@@ -32,15 +32,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * GET /api/settings answers a non-admin, and the removed admin maps and endpoints stay gone.
- *
- * @covers \OCA\Pipelinq\Controller\SettingsController
- * @uses \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class SettingsReadContractTest extends TestCase {
 	/**
 	 * A controller for a user who is or is not an admin, on a server with the given apps.

@@ -29,14 +29,17 @@ use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\Cti\AgentPresenceReader;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Pipelinq\Service\Cti\AgentPresenceReader
  */
+#[CoversClass(\OCA\Pipelinq\Service\Cti\AgentPresenceReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientFieldValues::class)]
 class AgentPresenceReaderTest extends TestCase {
 
 	/**

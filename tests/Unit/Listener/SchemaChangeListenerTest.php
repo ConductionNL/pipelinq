@@ -35,13 +35,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for SchemaChangeListener.
- *
- * @covers \OCA\Pipelinq\Listener\SchemaChangeListener
- * @uses   \OCA\Pipelinq\Service\Export\SchemaEvolutionService
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SchemaChangeListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\SchemaEvolutionService::class)]
 class SchemaChangeListenerTest extends TestCase {
 
 	/**

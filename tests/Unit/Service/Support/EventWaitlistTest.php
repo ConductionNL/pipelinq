@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\EventWaitlist;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Waitlist promotion, renumbering, the full flag and the attend touchpoint.
- *
- * @covers \OCA\Pipelinq\Service\Support\EventWaitlist
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\EventWaitlist::class)]
 class EventWaitlistTest extends TestCase {
 
 	/**

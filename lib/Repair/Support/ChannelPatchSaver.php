@@ -60,27 +60,39 @@ class ChannelPatchSaver {
 	 * @spec openspec/specs/contacts-sync/spec.md#requirement-existing-records-backfill-channel-arrays-on-upgrade
 	 */
 	public function save(SchemaWriteTarget $target, array $record): string {
-		$uuid = (string)$record['id'];
 		try {
-			$target->objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $target->register, schema: $target->schema),
-					uuid: $uuid,
-					actor: new SaveActor(currentUser: $target->actingAdmin)
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-
+			$this->write(target: $target, record: $record);
 			return 'fixed';
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'BackfillContactChannelArrays: failed to save record',
-				['uuid' => $uuid, 'schema' => $target->schema, 'error' => $e->getMessage()]
+				['uuid' => (string)$record['id'], 'schema' => $target->schema, 'error' => $e->getMessage()]
 			);
 
 			return 'stuck';
 		}
 	}//end save()
+
+	/**
+	 * Save the patched row under its own UUID, as the target's acting admin.
+	 *
+	 * @param SchemaWriteTarget   $target Where to save, and as whom.
+	 * @param array<string,mixed> $record The stored row with the patch merged onto it.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the ObjectService refuses the save.
+	 */
+	private function write(SchemaWriteTarget $target, array $record): void {
+		$target->objectService->saveObject(
+			object: $record,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $target->register, schema: $target->schema),
+				uuid: (string)$record['id'],
+				actor: new SaveActor(currentUser: $target->actingAdmin)
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end write()
 }//end class

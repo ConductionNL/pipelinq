@@ -17,10 +17,9 @@ use OCA\Pipelinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Pipelinq\Service\Matomo\MatomoReportService;
 use OCA\Pipelinq\Service\Matomo\ReportingMatomoReader;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Matomo\ReportingMatomoReader
- */
+#[CoversClass(\OCA\Pipelinq\Service\Matomo\ReportingMatomoReader::class)]
 class ReportingMatomoReaderTest extends TestCase {
 
 	/**
