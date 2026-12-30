@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\Pipelinq\Service\Portal\TicketFileNames;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -21,9 +22,8 @@ use RuntimeException;
 
 /**
  * The names a portal message shows for the files attached to a ticket.
- *
- * @covers \OCA\Pipelinq\Service\Portal\TicketFileNames
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\TicketFileNames::class)]
 class TicketFileNamesTest extends TestCase {
 
 	/**

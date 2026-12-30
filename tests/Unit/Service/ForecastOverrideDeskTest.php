@@ -16,6 +16,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ForecastOverrideDesk;
 use OCA\Pipelinq\Service\ForecastOverrideService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -23,9 +24,8 @@ use RuntimeException;
 
 /**
  * The desk over a mocked override service and logger.
- *
- * @covers \OCA\Pipelinq\Service\ForecastOverrideDesk
  */
+#[CoversClass(\OCA\Pipelinq\Service\ForecastOverrideDesk::class)]
 class ForecastOverrideDeskTest extends TestCase {
 	/**
 	 * The override service the desk talks to.

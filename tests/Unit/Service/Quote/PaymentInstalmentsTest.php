@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
 use OCA\Pipelinq\Service\Quote\PaymentInstalments;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The board's thirty/seventy, three parts, rounding to the cent, and the terms that stay text.
- *
- * @covers \OCA\Pipelinq\Service\Quote\PaymentInstalments
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\PaymentInstalments::class)]
 final class PaymentInstalmentsTest extends TestCase {
 
 	/**

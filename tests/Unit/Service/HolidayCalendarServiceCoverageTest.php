@@ -26,13 +26,14 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Branch coverage for HolidayCalendarService.
- *
- * @covers \OCA\Pipelinq\Service\HolidayCalendarService
- * @uses   \OCA\Pipelinq\Service\CalendarYear
  */
+#[CoversClass(\OCA\Pipelinq\Service\HolidayCalendarService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CalendarYear::class)]
 class HolidayCalendarServiceCoverageTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

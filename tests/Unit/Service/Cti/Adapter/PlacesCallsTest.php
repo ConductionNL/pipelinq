@@ -15,20 +15,21 @@ use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Placing a call through a CTI platform's HTTP API, reported under the adapter's own platform name.
- *
- * @covers \OCA\Pipelinq\Service\Cti\Adapter\PlacesCalls
- * @uses   \OCA\Pipelinq\Service\Cti\Adapter\CallOriginator
- * @uses   \OCA\Pipelinq\Service\Cti\Adapter\CtiPlatform
- * @uses   \OCA\Pipelinq\Service\Cti\Adapter\OriginateEndpoint
- * @uses   \OCA\Pipelinq\Service\Cti\Adapter\OriginateRequest
- * @uses   \OCA\Pipelinq\Service\Cti\Result\CtiCallResult
  */
+#[CoversClass(\OCA\Pipelinq\Service\Cti\Adapter\PlacesCalls::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Adapter\CallOriginator::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Adapter\CtiPlatform::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Adapter\OriginateEndpoint::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Adapter\OriginateRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\Result\CtiCallResult::class)]
 class PlacesCallsTest extends TestCase {
 	private function host(IClientService $clientService, ?LoggerInterface $logger = null): object {
 		return new class($clientService, $logger ?? $this->createMock(originalClassName: LoggerInterface::class)) {

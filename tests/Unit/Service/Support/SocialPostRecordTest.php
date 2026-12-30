@@ -22,12 +22,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\SocialPostRecord;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for SocialPostRecord.
- *
- * @covers \OCA\Pipelinq\Service\Support\SocialPostRecord
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\SocialPostRecord::class)]
 class SocialPostRecordTest extends TestCase {
 
 	/**

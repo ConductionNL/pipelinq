@@ -33,22 +33,21 @@ use OCA\Pipelinq\Service\Portal\PortalClient;
 use OCA\Pipelinq\Service\RemainingMinutes;
 use OCA\Pipelinq\Service\ShillinqApproval;
 use OCA\Pipelinq\Service\Sla\SlaInstant;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each carrier hands back exactly what it was built with and cannot be changed afterwards.
- *
- * @covers \OCA\Pipelinq\Service\RemainingMinutes
- * @covers \OCA\Pipelinq\Service\Sla\SlaInstant
- * @covers \OCA\Pipelinq\Service\NoticeRecipient
- * @covers \OCA\Pipelinq\Service\Portal\PortalActor
- * @covers \OCA\Pipelinq\Service\Portal\PortalClient
- * @covers \OCA\Pipelinq\Service\ShillinqApproval
- * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
- * @covers \OCA\Pipelinq\Service\Marketing\PreferenceChoice
- * @uses \OCA\Pipelinq\Service\NoticedObject
  */
+#[CoversClass(\OCA\Pipelinq\Service\RemainingMinutes::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaInstant::class)]
+#[CoversClass(\OCA\Pipelinq\Service\NoticeRecipient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalActor::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalClient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ShillinqApproval::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ReminderWindow::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\PreferenceChoice::class)]
 #[UsesClass(\OCA\Pipelinq\Service\NoticedObject::class)]
 class ValueCarriersTest extends TestCase {
 

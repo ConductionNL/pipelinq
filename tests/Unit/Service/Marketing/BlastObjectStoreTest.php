@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -30,14 +31,15 @@ use RuntimeException;
 /**
  * The marketing blast reads and writes its objects through OpenRegister, and says so when it cannot.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\BlastObjectStore
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/marketing-blast/spec.md#requirement-send-via-openconnector-with-per-tenant-provider
- * @uses \OCA\Pipelinq\Service\ForecastOverrideService
  */
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\BlastObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PointsRuleEngine::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastOverrideService::class)]
 class BlastObjectStoreTest extends TestCase {
 
 	private LoggerInterface $logger;

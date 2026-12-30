@@ -23,12 +23,12 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The drop notification reads as the board draws it and opens the pipeline.
- *
- * @covers \OCA\Pipelinq\Notification\Notifier
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierPipelineValueDropTest extends TestCase {
 
 	/**

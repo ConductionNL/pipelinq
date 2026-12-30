@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\IcpConfigReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Coverage tests for IcpConfigReader.
- *
- * @covers \OCA\Pipelinq\Service\IcpConfigReader
  */
+#[CoversClass(\OCA\Pipelinq\Service\IcpConfigReader::class)]
 class IcpConfigReaderCoverageTest extends TestCase {
 	/**
 	 * A sensitive value is stored sensitive and lazy.

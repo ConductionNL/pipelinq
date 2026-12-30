@@ -23,12 +23,12 @@ use OCA\Pipelinq\Repair\RelinkOrphanedLeads;
 use OCA\Pipelinq\Service\OrphanedLeadRepairService;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The step runs the orphaned-lead repair once and reports its counts.
- *
- * @covers \OCA\Pipelinq\Repair\RelinkOrphanedLeads
  */
+#[CoversClass(\OCA\Pipelinq\Repair\RelinkOrphanedLeads::class)]
 class RelinkOrphanedLeadsTest extends TestCase {
 
 	/**

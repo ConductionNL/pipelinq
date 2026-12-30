@@ -21,16 +21,17 @@ use OCA\Pipelinq\Service\FieldMatch;
 use OCA\Pipelinq\Service\Forecast\CategoryOverride;
 use OCA\Pipelinq\Service\LandingPageOrder;
 use OCA\Pipelinq\Service\LandingPlacement;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\FieldMatch
- * @covers \OCA\Pipelinq\Service\DaySpan
- * @covers \OCA\Pipelinq\Service\LandingPageOrder
- * @covers \OCA\Pipelinq\Service\Forecast\CategoryOverride
- * @covers \OCA\Pipelinq\Service\LandingPlacement
- * @covers \OCA\Pipelinq\Service\CommercialRecords
  */
+#[CoversClass(\OCA\Pipelinq\Service\FieldMatch::class)]
+#[CoversClass(\OCA\Pipelinq\Service\DaySpan::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LandingPageOrder::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Forecast\CategoryOverride::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LandingPlacement::class)]
+#[CoversClass(\OCA\Pipelinq\Service\CommercialRecords::class)]
 class ValueCarriersJc3Test extends TestCase {
 
 	/**

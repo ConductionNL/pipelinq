@@ -28,14 +28,15 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A contract status change or a detractor answer recomputes its client at once.
  *
- * @covers \OCA\Pipelinq\Listener\ClientRiskChangeListener
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
  */
+#[CoversClass(\OCA\Pipelinq\Listener\ClientRiskChangeListener::class)]
 class ClientRiskChangeListenerTest extends TestCase {
 
 	/**

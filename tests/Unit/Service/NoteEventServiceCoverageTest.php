@@ -20,10 +20,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\NoteEventService
- */
+#[CoversClass(\OCA\Pipelinq\Service\NoteEventService::class)]
 class NoteEventServiceCoverageTest extends TestCase {
 
 	/**

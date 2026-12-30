@@ -28,12 +28,12 @@ use OCP\Calendar\ICalendar;
 use OCP\Calendar\ICalendarQuery;
 use OCP\Calendar\IManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Deleted calendars, events without a start and non-text properties in busy().
- *
- * @covers \OCA\Pipelinq\Service\BookingLink\OwnCalendar
  */
+#[CoversClass(\OCA\Pipelinq\Service\BookingLink\OwnCalendar::class)]
 class OwnCalendarBusyTest extends TestCase {
 
 	/**

@@ -24,16 +24,16 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ComplianceTemplates;
 use OCA\Pipelinq\Service\Support\PageCount;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Campaign templates: the compliance check, paging, creating and patching.
- *
- * @covers \OCA\Pipelinq\Service\Support\ComplianceTemplates
- * @uses \OCA\Pipelinq\Service\Marketing\MailBlockRenderer
- * @uses \OCA\Pipelinq\Service\Support\PageCount
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\ComplianceTemplates::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\MailBlockRenderer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ComplianceService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\PageCount::class)]
 class ComplianceTemplatesTest extends TestCase {
 

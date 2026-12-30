@@ -20,6 +20,8 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Service\Calls\FakeObjectStore;
 use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -28,20 +30,21 @@ use Psr\Log\NullLogger;
  * An agent's dial line: off without a platform, a switch or an extension;
  * on with the agent's own extension, busy during a call.
  *
- * @covers \OCA\Pipelinq\Service\Cti\DialLineReader
- * @covers \OCA\Pipelinq\Service\Cti\AgentPresenceReader
- * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccountUnavailableException
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
  */
+#[CoversClass(\OCA\Pipelinq\Service\Cti\DialLineReader::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Cti\AgentPresenceReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccountUnavailableException::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DialLineReaderTest extends TestCase {
 	/**
 	 * The store.

@@ -28,13 +28,13 @@ use OCA\Pipelinq\Service\Quote\QuoteLeadAccess;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A quote is read only for a signed-in caller who may use its lead.
- *
- * @covers \OCA\Pipelinq\Controller\Support\ReadsCallerQuote
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\ReadsCallerQuote::class)]
 class ReadsCallerQuoteTest extends TestCase {
 
 	/**
