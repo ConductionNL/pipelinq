@@ -39,7 +39,6 @@ use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Read-only reporting service.
@@ -151,6 +150,23 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	}//end tiersToCsv()
 
 	/**
+	 * The programme's loyalty report as a file from the report engine's own writer.
+	 *
+	 * @param string $programmeId The programme UUID.
+	 * @param string $format One of LoyaltyKpiReader::EXPORT_FORMATS.
+	 * @param string|null $from ISO date lower bound (inclusive), or null for all time.
+	 * @param string|null $to ISO date upper bound (inclusive), or null for today.
+	 *
+	 * @return array{mime: string, filename: string, bytes: string}
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
+	 */
+	#[\Override]
+	public function export(string $programmeId, string $format, ?string $from = null, ?string $to = null): array {
+		return $this->kpiReader->export(programmeId: $programmeId, format: $format, from: $from, to: $to);
+	}//end export()
+
+	/**
 	 * Compute the headline KPIs for a programme over a date window.
 	 *
 	 * @param string $programmeId The programme UUID.
@@ -184,8 +200,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 			+ ['period' => ['from' => $from, 'to' => $to]];
 	}//end getKpis()
 
-
-
 	/**
 	 * Read the ledger entries of one type for a programme and date window.
 	 *
@@ -204,7 +218,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 			to: $query['to']
 		);
 	}//end ledgerEntries()
-
 
 	/**
 	 * The cost, tier and liability KPIs.
@@ -277,7 +290,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 
 		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
 	}//end getTierReport()
-
 
 	/**
 	 * The report rows for per-tier counts: every tier rule of the programme in
@@ -529,7 +541,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * One object of a configured schema, or null when unconfigured, unknown or unreadable.
 	 *
 	 * @param string $schemaKey The app-config key of the schema.
-	 * @param string $id        The object id.
+	 * @param string $id The object id.
 	 *
 	 * @return ?array<string, mixed>
 	 *
@@ -561,6 +573,5 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	private function getOption(string $optionId): ?array {
 		return $this->findObject(schemaKey: 'redemptionOption_schema', id: $optionId);
 	}//end getOption()
-
 
 }//end class

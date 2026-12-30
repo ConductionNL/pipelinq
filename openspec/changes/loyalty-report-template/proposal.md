@@ -23,6 +23,7 @@ Pipelinq computes the loyalty programme report in its own code: `LoyaltyReportin
 - The engine's period applies to the object's creation time. A ledger entry is created at the moment its `timestamp` records, so the window counts the same entries; an entry imported later with an older timestamp would fall in the period of its import instead. The parity test checks this on the fixture.
 - The expiry forecast (accounts whose balance expires within N days by the programme's expiry policy) and the programme cost estimate (which reads each redemption's option and sale) are not aggregations over one schema. They stay out of the template in this change and are listed in tasks as their own follow-up, with the route answering from the existing code until then.
 - Every other figure is meant to be the same; the parity test names any difference it finds.
+- Downloads: `xlsx`, `ods`, `html` and `pdf` of the kpis and tiers routes are the engine's own file of the whole template, new with this change. The `csv` downloads stay the route's own until the engine can compute the liability, which needs a parameter inside a metric expression (ConductionNL/openregister#22703); moving them earlier would drop `estimatedLiability` and the programme cost from the KPI file.
 
 ## Out of scope
 Loyalty accounts, the ledger writes, tiers and redemptions themselves. They are not reports.
