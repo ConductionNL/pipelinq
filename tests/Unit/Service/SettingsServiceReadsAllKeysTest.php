@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openregister-integration/spec.md
  */
 #[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
 class SettingsServiceReadsAllKeysTest extends TestCase {
 	/**
 	 * The nine keys of the spec scenario, with `ticket_schema` for the retired `request_schema`.
