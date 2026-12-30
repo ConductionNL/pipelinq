@@ -19,14 +19,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Time\BillingLineBookingBackfill
- * @uses   \OCA\Pipelinq\Service\ObjectPageReader
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- */
+#[CoversClass(\OCA\Pipelinq\Service\Time\BillingLineBookingBackfill::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ObjectPageReader::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class BillingLineBookingBackfillCoverageTest extends TestCase {
 
 	/**

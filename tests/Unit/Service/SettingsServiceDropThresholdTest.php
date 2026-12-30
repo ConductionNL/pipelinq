@@ -33,16 +33,17 @@ use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The pipeline value drop threshold reads empty (off) by default, stores a
  * whole percentage and refuses anything else without changing the stored value.
- *
- * @covers \OCA\Pipelinq\Service\SettingsService
- * @uses   \OCA\Pipelinq\Service\Alert\PipelineValueDropAlert
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
- * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Alert\PipelineValueDropAlert::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 class SettingsServiceDropThresholdTest extends TestCase {
 
 	/**

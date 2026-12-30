@@ -30,10 +30,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\PosCustomerSettingsController
- */
+#[CoversClass(\OCA\Pipelinq\Controller\PosCustomerSettingsController::class)]
 class PosCustomerSettingsControllerCoverageTest extends TestCase {
 
 	/**

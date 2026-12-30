@@ -20,15 +20,16 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Alert;
 use OCA\Pipelinq\Service\Alert\OpenPipelineValue;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Sums the value of the open leads of the configured register and schema.
- *
- * @covers \OCA\Pipelinq\Service\Alert\OpenPipelineValue
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Alert\OpenPipelineValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class OpenPipelineValueTest extends TestCase {
 
 	/**

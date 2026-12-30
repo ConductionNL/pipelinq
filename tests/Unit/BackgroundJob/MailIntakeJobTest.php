@@ -20,12 +20,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see MailIntakeJob}.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\MailIntakeJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\MailIntakeJob::class)]
 final class MailIntakeJobTest extends TestCase {
 
 	/**

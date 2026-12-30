@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 use OCA\Pipelinq\Controller\Support\KeyedServiceResult;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * 'Not found' is a 404, another error a 400, otherwise the keyed record.
- *
- * @covers \OCA\Pipelinq\Controller\Support\KeyedServiceResult
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\KeyedServiceResult::class)]
 class KeyedServiceResultTest extends TestCase {
 
 	/**

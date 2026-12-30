@@ -33,14 +33,15 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers the controller's paths end to end with the history value objects in use.
- *
- * @covers \OCA\Pipelinq\Controller\SlaPolicyController
- * @uses   \OCA\Pipelinq\Service\Sla\SlaPolicyChange
- * @uses   \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SlaPolicyController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyChange::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyHistory::class)]
 class SlaPolicyControllerTail2Test extends TestCase {
 
 	/**

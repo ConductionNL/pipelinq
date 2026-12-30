@@ -31,14 +31,15 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for CallbackOverdueJob::markNotified and its pruning.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\CallbackOverdueJob
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
- * @uses   \OCA\Pipelinq\BackgroundJob\OverdueCallbackFinder
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\CallbackOverdueJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\OverdueCallbackFinder::class)]
 class CallbackOverdueJobMarkTest extends TestCase {
 
 	/**

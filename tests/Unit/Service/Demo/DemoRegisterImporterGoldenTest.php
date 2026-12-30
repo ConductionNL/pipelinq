@@ -25,34 +25,35 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Demo;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
 use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
+use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\Demo\DemoUserFields;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * Runs import() or remove() against a scripted descriptor and scripted
  * OpenRegister services, and compares the result and every call with
  * DemoRegisterImporterGolden.json. Set DEMO_IMPORTER_GOLDEN_RECORD=1 to
  * rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
- * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRegisterImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordSweeper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DemoRegisterImporterGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/DemoRegisterImporterGolden.json';

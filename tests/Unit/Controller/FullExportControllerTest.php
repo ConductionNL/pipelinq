@@ -32,12 +32,12 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Only an administrator starts the full export.
- *
- * @covers \OCA\Pipelinq\Controller\FullExportController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\FullExportController::class)]
 class FullExportControllerTest extends TestCase {
 
 	/**

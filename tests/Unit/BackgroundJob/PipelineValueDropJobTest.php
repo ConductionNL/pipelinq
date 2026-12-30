@@ -22,12 +22,12 @@ use OCA\Pipelinq\BackgroundJob\PipelineValueDropJob;
 use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The job evaluates hourly and hands the current time to the drop check.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\PipelineValueDropJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\PipelineValueDropJob::class)]
 class PipelineValueDropJobTest extends TestCase {
 
 	/**

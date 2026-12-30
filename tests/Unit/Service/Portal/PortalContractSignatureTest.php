@@ -17,15 +17,17 @@ use OCA\Pipelinq\Portal\PortalContractSigning;
 use OCA\Pipelinq\Service\Portal\PortalContractAnswer;
 use OCA\Pipelinq\Service\Portal\PortalContractSignature;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\Portal\PortalContractSignature
- * @uses   \OCA\Pipelinq\Service\Portal\PortalContractAnswer
  *
  * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalContractSignature::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractAnswer::class)]
 class PortalContractSignatureTest extends TestCase {
 
 	private const NOW = '2026-12-26T22:40:00+00:00';

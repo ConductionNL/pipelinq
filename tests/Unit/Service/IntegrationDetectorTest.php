@@ -28,13 +28,14 @@ use OCA\Pipelinq\Service\IntegrationDetector;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for IntegrationDetector.
- *
- * @covers \OCA\Pipelinq\Service\IntegrationDetector
- * @uses   \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Service\IntegrationDetector::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class IntegrationDetectorTest extends TestCase {
 	/**
 	 * Build the detector over a set of installed app ids.

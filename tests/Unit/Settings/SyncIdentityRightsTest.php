@@ -25,13 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\Access\RegisterAccessSync;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
  *
  * @spec openspec/changes/sync-identity-rights/specs/register-access/spec.md#requirement-the-sync-group-may-write-assign-and-note-leads-and-tickets
  */
+#[CoversNothing]
 class SyncIdentityRightsTest extends TestCase {
 
 	/**

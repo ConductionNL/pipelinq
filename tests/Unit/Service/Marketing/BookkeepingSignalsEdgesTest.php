@@ -27,14 +27,15 @@ use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the BookkeepingSignals branches the main test does not reach.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\BookkeepingSignals
  *
  * @spec openspec/changes/marketing-integrated-campaigns/specs/marketing-integrated-campaigns/spec.md#requirement-the-bookkeeping-supplies-six-segment-fields-and-pipelinq-stores-none-of-them
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\BookkeepingSignals::class)]
 class BookkeepingSignalsEdgesTest extends TestCase {
 
 	/**
