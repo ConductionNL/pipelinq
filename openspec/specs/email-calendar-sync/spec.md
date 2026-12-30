@@ -444,6 +444,7 @@ The sync settings UI MUST display the last matching-job run timestamp, count of 
 - **THEN** the status MUST show "Last synced: [date] at 14:30" (formatted per user locale)
 
 #### Scenario: Status shows error when run failed
+@e2e exclude covered by EmailMatchJobTest::testContinuesOnPerUserFailure and EmailMatchServiceCoverageTest::testStatusReadBack (phpunit): a failed run stores the fixed message 'Match run failed' (no exception text, path or SQL) and getStatus returns it as the error.
 
 - **GIVEN** the last run produced an error (e.g., mail account unreachable)
 - **WHEN** the user views sync settings
