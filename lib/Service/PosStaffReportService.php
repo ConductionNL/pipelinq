@@ -36,15 +36,14 @@ use OCA\Pipelinq\Util\CastingPayloadToArray;
 use RuntimeException;
 
 /**
- * Renders the template `pos-staff-sales` as json and turns its five grouped
- * sections into one row per staff member.
+ * Renders the template `pos-staff-sales` as json and turns its one grouped
+ * section into one row per staff member.
  *
- * The engine's calculated metric is one value per period, not one per group, so
- * it cannot subtract the refunds per staff member. The template therefore gives
- * the sales and the refunds as separate grouped sums, and the net is taken here:
+ * The template nets the refunds itself, per staff member, with the engine's
+ * conditional SUM in calculated columns, so this service only names the staff:
  *
- *   total(staff)    = SUM(total | confirmed,settled)    - SUM(total | refunded)
- *   totalTax(staff) = SUM(totalTax | confirmed,settled) - SUM(totalTax | refunded)
+ *   total    = SUM(total, status!='refunded')    - SUM(total, status='refunded')
+ *   totalTax = SUM(totalTax, status!='refunded') - SUM(totalTax, status='refunded')
  *
  * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
  */
@@ -73,11 +72,18 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	private const ALL_TIME_FROM = '1970-01-01';
 
 	/**
-	 * The section keys the template must carry.
+	 * The key of the template's one grouped section.
+	 *
+	 * @var string
+	 */
+	public const SECTION_KEY = 'staffSales';
+
+	/**
+	 * The calculated columns the section must list, by their `as` key.
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_KEYS = ['transactionCount', 'positiveTotal', 'refundedTotal', 'positiveTax', 'refundedTax'];
+	public const COLUMNS = ['transactionCount', 'total', 'totalTax'];
 
 	/**
 	 * Constructor.
@@ -109,8 +115,8 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
 		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
 
-		$maps = $this->sectionMaps(template: $template, sections: (array)($document['sections'] ?? []));
-		return array_values($this->roundedToCents(byStaff: $this->withDisplayNames(byStaff: $this->staffRows(maps: $maps))));
+		$groups = $this->sectionGroups(template: $template, sections: (array)($document['sections'] ?? []));
+		return array_values($this->roundedToCents(byStaff: $this->withDisplayNames(byStaff: $this->staffRows(groups: $groups))));
 	}//end staffSalesReport()
 
 	/**
@@ -137,7 +143,7 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	}//end template()
 
 	/**
-	 * Each section's `staffMemberId => value` map, by the section key the template gives it.
+	 * The groups the rendered staff section holds.
 	 *
 	 * The engine writes the sections in the template's order, so the n-th rendered
 	 * section belongs to the template's n-th section.
@@ -145,88 +151,77 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	 * @param array<string, mixed> $template The template.
 	 * @param array<int, array<string, mixed>> $sections The rendered sections.
 	 *
-	 * @return array<string, array<string, float|int>> The maps.
+	 * @return array<int, mixed> The section's groups.
 	 *
-	 * @throws RuntimeException When the render does not hold every section the report needs.
+	 * @throws RuntimeException When the template lacks the section or the render does not hold it.
 	 */
-	private function sectionMaps(array $template, array $sections): array {
-		$maps = [];
+	private function sectionGroups(array $template, array $sections): array {
 		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
-			$key = (string)($section['key'] ?? '');
-			if (in_array($key, self::SECTION_KEYS, true) === false) {
+			if ((string)($section['key'] ?? '') !== self::SECTION_KEY) {
 				continue;
 			}
 
-			$maps[$key] = $this->valuesByKey(groups: (array)($sections[$position]['groups'] ?? []));
+			$this->assertColumns(section: (array)$section);
+			if (isset($sections[$position]) === false) {
+				throw new RuntimeException('The report render of ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
+			}
+
+			return (array)($sections[$position]['groups'] ?? []);
 		}
 
-		$missing = array_diff(self::SECTION_KEYS, array_keys($maps));
-		if ($missing !== []) {
-			throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the sections ' . implode(', ', $missing));
-		}
-
-		return $maps;
-	}//end sectionMaps()
+		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
+	}//end sectionGroups()
 
 	/**
-	 * The groups as a `key => value` map, leaving out groups without a key or with an empty one.
+	 * Refuse a section that does not list the columns the report reads.
 	 *
-	 * @param array<int, mixed> $groups The section's groups.
+	 * @param array<string, mixed> $section The template's section.
 	 *
-	 * @return array<string, float|int> The map.
+	 * @return void
+	 *
+	 * @throws RuntimeException When a column is missing.
 	 */
-	private function valuesByKey(array $groups): array {
-		$map = [];
-		foreach ($groups as $group) {
-			$key = (string)($group['key'] ?? '');
-			if ($key === '') {
-				continue;
-			}
-
-			$map[$key] = ($group['value'] ?? 0);
+	private function assertColumns(array $section): void {
+		$listed = [];
+		foreach ((array)($section['metrics'] ?? []) as $metric) {
+			$listed[] = (string)($metric['as'] ?? '');
 		}
 
-		return $map;
-	}//end valuesByKey()
+		$missing = array_diff(self::COLUMNS, $listed);
+		if ($missing !== []) {
+			throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the columns ' . implode(', ', $missing));
+		}
+	}//end assertColumns()
 
 	/**
-	 * Combine the grouped sections into one row per staff member.
+	 * One row per staff member, from the section's groups.
 	 *
-	 * @param array<string, array<string, float|int>> $maps Each section's staffMemberId => value map.
+	 * A group without a key, or with an empty one, is left out.
+	 *
+	 * @param array<int, mixed> $groups The section's groups: `key` and a `values` map by column.
 	 *
 	 * @return array<string, array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}>
 	 */
-	private function staffRows(array $maps): array {
-		$all = [];
-		foreach ($maps as $map) {
-			$all += $map;
-		}
-
+	private function staffRows(array $groups): array {
 		$byStaff = [];
-		foreach (array_keys($all) as $staffId) {
-			$byStaff[(string)$staffId] = $this->staffRow(staffId: (string)$staffId, maps: $maps);
+		foreach ($groups as $group) {
+			$staffId = (string)($group['key'] ?? '');
+			if ($staffId === '') {
+				continue;
+			}
+
+			$values = (array)($group['values'] ?? []);
+			$byStaff[$staffId] = [
+				'staffMemberId' => $staffId,
+				'displayName' => '',
+				'transactionCount' => (int)($values['transactionCount'] ?? 0),
+				'total' => (float)($values['total'] ?? 0.0),
+				'totalTax' => (float)($values['totalTax'] ?? 0.0),
+			];
 		}
 
 		return $byStaff;
 	}//end staffRows()
-
-	/**
-	 * One staff member's row: the transaction count and the refund-netted totals.
-	 *
-	 * @param string $staffId The staff member id.
-	 * @param array<string, array<string, float|int>> $maps Each section's staffMemberId => value map.
-	 *
-	 * @return array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}
-	 */
-	private function staffRow(string $staffId, array $maps): array {
-		return [
-			'staffMemberId' => $staffId,
-			'displayName' => '',
-			'transactionCount' => (int)($maps['transactionCount'][$staffId] ?? 0),
-			'total' => ((float)($maps['positiveTotal'][$staffId] ?? 0.0) - (float)($maps['refundedTotal'][$staffId] ?? 0.0)),
-			'totalTax' => ((float)($maps['positiveTax'][$staffId] ?? 0.0) - (float)($maps['refundedTax'][$staffId] ?? 0.0)),
-		];
-	}//end staffRow()
 
 	/**
 	 * Resolve display names from posStaff. Failures fall back to the UUID.
