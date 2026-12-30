@@ -35,7 +35,7 @@ use SensitiveParameter;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BrpCacheServiceInterface {
+interface BrpCacheServiceInterface extends BsnErasableInterface {
 
 	/**
 	 * Return the most recent unexpired BrpPersoon for a raw BSN, or null on cache-miss.

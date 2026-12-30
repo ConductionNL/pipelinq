@@ -16,6 +16,7 @@ Phone numbers, email addresses and postal addresses on client and contact pages 
 - **THEN** the dialler opens with 0612345678 and the page still shows the number as typed
 
 #### Scenario: Tap for directions
+@e2e exclude covered by tests/vitest/phoneOnTheRoad.spec.js 'opens the map app with the address' (vitest): the address renders as a geo: link with the address as its query, which a phone hands to its map app; opening the map app itself is the phone's, not the page's
 
 - **GIVEN** the client has a postal address
 - **WHEN** Pieter taps the address

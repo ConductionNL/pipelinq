@@ -28,13 +28,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A refused tender answers its own message and status.
- *
- * @covers \OCA\Pipelinq\Controller\PosResponses
- * @uses   \OCA\Pipelinq\Service\InvalidTenderException
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PosResponses::class)]
+#[UsesClass(\OCA\Pipelinq\Service\InvalidTenderException::class)]
 class PosResponsesTest extends TestCase {
 
 	/**

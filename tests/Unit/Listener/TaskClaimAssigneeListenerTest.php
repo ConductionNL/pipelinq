@@ -17,13 +17,14 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A claimed task becomes the claimer's (callback-management, Claim group task).
- *
- * @covers \OCA\Pipelinq\Listener\TaskClaimAssigneeListener
- * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TaskClaimAssigneeListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ObjectSave::class)]
 class TaskClaimAssigneeListenerTest extends TestCase {
 
 	/**

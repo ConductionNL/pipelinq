@@ -24,12 +24,14 @@ use OCA\Pipelinq\Service\ForecastExportService;
 use OCA\Pipelinq\Service\ForecastService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Pipelinq\Service\ForecastExportService
- */
+#[CoversClass(\OCA\Pipelinq\Service\ForecastExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ForecastExportServiceCoverageTest extends TestCase {
 	public function testToCsvFlattensSnapshotsInHeaderOrderWithDefaults(): void {
 		$reporting = $this->createMock(ReportingService::class);

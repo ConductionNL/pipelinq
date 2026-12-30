@@ -30,13 +30,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The service-resource counts read the requested services from the query, and one
  * service lists its matching resources for privileged colleagues only.
- *
- * @covers \OCA\Pipelinq\Controller\AppointmentEligibilityController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\AppointmentEligibilityController::class)]
 class AppointmentEligibilityControllerTest extends TestCase {
 
 	/**

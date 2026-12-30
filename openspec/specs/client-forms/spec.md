@@ -41,6 +41,7 @@ The client edit form SHALL let the user change the name, email address and phone
 A new client or contact person SHALL NOT receive a `language` value by default. `correspondenceLanguage` holds the language choice.
 
 #### Scenario: New client in English
+@e2e exclude covered by tests/Unit/Service/ClientFormsDeclarationTest.php::testNeitherSchemaDefaultsTheLanguage (phpunit): neither the client nor the contact schema gives `language` or `correspondenceLanguage` a default, so a new party carries no `nl` of its own. Saving a client in English through the dialog is not driven.
 
 - GIVEN a user who creates a client with correspondence language English
 - WHEN the client is saved
@@ -52,6 +53,7 @@ A new client or contact person SHALL NOT receive a `language` value by default. 
 The create and edit forms for clients, contact persons, tasks, products and deal lines SHALL show help a user understands, or none. The technical description SHALL stay with the property for developers (`x-notes`).
 
 #### Scenario: Create contact
+@e2e exclude covered by tests/Unit/Service/ClientFormsDeclarationTest.php::testTheContactClientFieldShowsPlainHelp (phpunit): the contact's client property declares the help "The client this person works for." and not the UUID reference text. The rendered form is not driven.
 
 - GIVEN the Create contact form
 - WHEN it renders the client field
@@ -83,6 +85,7 @@ read-only, so OpenRegister accepts a change made in the Edit dialog. The change
 SHALL still be written back to the linked Nextcloud Contact.
 
 #### Scenario: Change a client's phone
+@e2e exclude partly covered by tests/Unit/Service/ClientFormsDeclarationTest.php::testNameEmailAndPhoneCanBeWritten (phpunit): name, email and phone are not read-only on the client or the contact schema, which is what OpenRegister checks before it can answer "Cannot modify readOnly property". Saving through the Edit dialog and the write-back to the Nextcloud Contact are not driven here.
 
 - GIVEN a client without a phone number
 - WHEN the user enters a phone number in the client Edit dialog and saves

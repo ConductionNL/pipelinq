@@ -28,13 +28,13 @@ use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The attempt is counted under the host's action and the caller's address; a
  * throttler failure is logged under the host's short class name.
- *
- * @covers \OCA\Pipelinq\Controller\Support\RejectedTokenCount
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
 class RejectedTokenCountTest extends TestCase {
 
 	/**

@@ -62,6 +62,35 @@ final class WorkSummary {
 	}//end __construct()
 
 	/**
+	 * Whether a worklist view reads the same items as the header sentence:
+	 * the user's own open work, every kind, with no filter. Sort and bucket
+	 * do not change which items are read, so they do not count.
+	 *
+	 * @param array<string, mixed> $view The view of a worklist read (scope, member, lens, done, priority, pipeline).
+	 *
+	 * @return bool True when the sentence can be written from that read's items.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	public function coversView(array $view): bool {
+		if (in_array((string)($view['scope'] ?? ''), ['', 'mine'], true) === false) {
+			return false;
+		}
+
+		if (in_array((string)($view['lens'] ?? ''), ['', 'all'], true) === false) {
+			return false;
+		}
+
+		foreach (['member', 'priority', 'pipeline'] as $key) {
+			if ((string)($view[$key] ?? '') !== '') {
+				return false;
+			}
+		}
+
+		return ($view['done'] ?? false) !== true;
+	}//end coversView()
+
+	/**
 	 * The sentence for the given items.
 	 *
 	 * @param array<int, array<string, mixed>>         $items  The worklist items, each with a `bucket`.

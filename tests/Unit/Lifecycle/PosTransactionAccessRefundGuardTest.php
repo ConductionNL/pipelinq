@@ -28,14 +28,14 @@ use OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\PosTransactionAccessGuard
- * @covers \OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard
- * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\PosTransactionAccessGuard::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\PosTransactionRefundGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
 class PosTransactionAccessRefundGuardTest extends TestCase {
 
 	private const ACCESS_DENIAL = 'U mag deze transactie niet wijzigen. Alleen de eigen kassamedewerker, '

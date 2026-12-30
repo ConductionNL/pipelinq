@@ -21,13 +21,13 @@ use OCA\Pipelinq\Util\StoredObjectData;
 use OCA\Pipelinq\Util\StoredReference;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The row data and reference readers the quote services and listeners share.
- *
- * @covers \OCA\Pipelinq\Util\StoredObjectData
- * @covers \OCA\Pipelinq\Util\StoredReference
  */
+#[CoversClass(\OCA\Pipelinq\Util\StoredObjectData::class)]
+#[CoversClass(\OCA\Pipelinq\Util\StoredReference::class)]
 final class StoredRowReadsTest extends TestCase {
 	/**
 	 * A host class exposing both traits' private static methods.

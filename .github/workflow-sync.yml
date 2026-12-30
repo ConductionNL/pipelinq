@@ -176,6 +176,8 @@ quality:
   #
   # cwd for this step is the Nextcloud server root.
   newman-seed-command: 'bash apps/pipelinq/tests/newman/ci-seed.sh'
+  # Newman budget non-blocking for 0.6.0-beta.21–beta.23 only (Ruben 29 Dec 2026); restore once https://github.com/ConductionNL/pipelinq/issues/6503 lands.
+  newman-budget-blocking: false
   # ── E2E browser tests ────────────────────────────────────────────────
   # `playwright-test-path` does double duty in the shared workflow:
   #   1. it is the directory the "Validate Playwright tests exist" step
@@ -192,6 +194,12 @@ quality:
   # report to the app root where the upload step actually looks.
   enable-playwright: true
   playwright-test-path: tests/e2e
+  # Four legs, each with its own Nextcloud. One leg ran 530 of the 1,034
+  # tests before the 45-minute cap cancelled it with no tally (0.6.0-beta.22
+  # release run 52563070119, and every nightly since 26 Dec). The 60-minute
+  # cap leaves room for setup; playwright.config.ts stops each leg at 45.
+  e2e-shards: 4
+  e2e-timeout-minutes: 60
   enable-playwright-coverage: true
   # RATCHET, not an aspiration. This was 75 while the number the workflow
   # actually computed was 28% — and the gate emitted `::warning::` and

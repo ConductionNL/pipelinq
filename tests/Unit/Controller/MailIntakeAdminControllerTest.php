@@ -22,12 +22,12 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see MailIntakeAdminController}.
- *
- * @covers \OCA\Pipelinq\Controller\MailIntakeAdminController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\MailIntakeAdminController::class)]
 final class MailIntakeAdminControllerTest extends TestCase {
 
 	/** @var IRequest&MockObject */

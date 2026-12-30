@@ -46,22 +46,23 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WCH-002 to REQ-WCH-005 on the service.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatService
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatAssistantTurn
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatVisitorWrites
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRecords
- * @uses   \OCA\Pipelinq\Service\WebChat\ChatAssistant
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatStore
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatAccess
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatHandover
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatMessages
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatWindow
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatAssistantTurn::class)]
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatVisitorWrites::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRecords::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\ChatAssistant::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatAccess::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatHandover::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatMessages::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatWindow::class)]
 class WebChatServiceTest extends TestCase {
 
 	/**
