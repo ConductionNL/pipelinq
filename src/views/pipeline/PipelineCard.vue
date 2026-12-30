@@ -275,7 +275,11 @@ function isRequestOverdue(request) {
 		return false
 	}
 	// A request that is already completed, rejected or converted is never overdue.
-	if (TERMINAL_REQUEST_STATUSES.includes(String(request.status || '').toLowerCase())) {
+	if (
+		TERMINAL_REQUEST_STATUSES.includes(
+			String(request.status || '').toLowerCase(),
+		)
+	) {
 		return false
 	}
 	const daysSince = Math.floor(

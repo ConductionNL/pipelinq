@@ -30,7 +30,8 @@ describe('registerObjectTypes', () => {
 	})
 
 	it('registers every object type by its slug against its group register slug', async () => {
-		const { objectTypes, objectTypeGroupsByKey } = await import('../../src/config/objectTypes.js')
+		const { objectTypes, objectTypeGroupsByKey } =
+			await import('../../src/config/objectTypes.js')
 		const { registerObjectTypes } = await import('../../src/store/store.js')
 
 		registerObjectTypes()
@@ -38,11 +39,21 @@ describe('registerObjectTypes', () => {
 		const groups = objectTypeGroupsByKey()
 		const expected = objectTypes().filter(({ group }) => groups[group])
 		expect(expected.length).toBeGreaterThan(20)
-		expect(hoisted.objectStore.registerObjectType).toHaveBeenCalledTimes(expected.length)
+		expect(hoisted.objectStore.registerObjectType).toHaveBeenCalledTimes(
+			expected.length,
+		)
 		for (const { slug, group } of expected) {
-			expect(hoisted.objectStore.registerObjectType).toHaveBeenCalledWith(slug, slug, groups[group].registerSlug)
+			expect(hoisted.objectStore.registerObjectType).toHaveBeenCalledWith(
+				slug,
+				slug,
+				groups[group].registerSlug,
+			)
 		}
-		expect(hoisted.objectStore.registerObjectType).toHaveBeenCalledWith('exportJob', 'exportJob', 'pipelinq')
+		expect(hoisted.objectStore.registerObjectType).toHaveBeenCalledWith(
+			'exportJob',
+			'exportJob',
+			'pipelinq',
+		)
 	})
 })
 
@@ -82,7 +93,9 @@ describe('initializeStores', () => {
 	})
 
 	it('retries after a rejected load and passes the error on', async () => {
-		hoisted.settingsStore.fetchSettings.mockRejectedValueOnce(new Error('offline')).mockResolvedValue()
+		hoisted.settingsStore.fetchSettings
+			.mockRejectedValueOnce(new Error('offline'))
+			.mockResolvedValue()
 		const { initializeStores } = await import('../../src/store/store.js')
 
 		await expect(initializeStores()).rejects.toThrow('offline')
