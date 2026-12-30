@@ -43,6 +43,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyKindRegistryServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -53,6 +54,7 @@ use Throwable;
  * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
  */
 class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
+	use ResolvesRegister;
 	use JsonSerializableRows;
 
 	/**
@@ -87,6 +89,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
 	 */
+	#[\Override]
 	public function vocabulary(): array {
 		$byCode = [];
 		foreach ($this->read(schemaKey: 'partyKind_schema', filters: []) as $row) {
@@ -113,6 +116,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-the-picker-shall-offer-only-the-declared-kinds-in-the-declared-order-req-pkr-003
 	 */
+	#[\Override]
 	public function kindsFor(string $recordType): array {
 		$vocabulary = $this->vocabulary();
 		$declared = $this->acceptanceFor(recordType: $recordType);
@@ -154,6 +158,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	 *
 	 * @return array<int, string>|null The declared codes, or null.
 	 */
+	#[\Override]
 	public function acceptanceFor(string $recordType): ?array {
 		$recordType = trim($recordType);
 		if ($recordType === '') {
@@ -455,7 +460,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	 * @return array{register: string, schema: string}|null
 	 */
 	private function scopeOf(string $schemaKey): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			$this->logger->debug(

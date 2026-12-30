@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
@@ -54,11 +55,13 @@ class CallerObjectReader implements CallerObjectReaderInterface
      * @param ContainerInterface $container OpenRegister's ObjectService.
      * @param IAppConfig         $appConfig The register and schema ids.
      * @param LoggerInterface    $logger    Logger.
+     * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
      */
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly IAppConfig $appConfig,
         private readonly LoggerInterface $logger,
+        private readonly RegisterResolverServiceInterface $registerResolver,
     ) {
 
     }//end __construct()
@@ -70,9 +73,10 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[\Override]
     public function register(): string
     {
-        return $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+        return $this->registerResolver->resolve();
 
     }//end register()
 
@@ -86,11 +90,28 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
+    #[\Override]
     public function read(string $id, string $schemaKey): ?array
     {
-        return $this->readFromSchema(id: $id, schema: $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, ''));
+        return $this->readFromSchema(id: $id, schema: $this->schema(schemaKey: $schemaKey));
 
     }//end read()
+
+    /**
+     * The schema id an app config key holds, or '' when unconfigured.
+     *
+     * @param string $schemaKey The app config key, e.g. `client_schema`.
+     *
+     * @return string The schema id.
+     *
+     * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+     */
+    #[\Override]
+    public function schema(string $schemaKey): string
+    {
+        return $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+
+    }//end schema()
 
     /**
      * One object's data from a schema named by id or slug, or null.
@@ -102,6 +123,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/record-documents/spec.md#requirement-a-configured-record-type-has-a-document
      */
+    #[\Override]
     public function readFromSchema(string $id, string $schema): ?array
     {
         $register = $this->register();

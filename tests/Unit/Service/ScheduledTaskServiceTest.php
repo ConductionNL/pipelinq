@@ -455,6 +455,27 @@ class ScheduledTaskServiceTest extends TestCase {
 	}//end testOverdueQueryIncludesInProgressTasks()
 
 	/**
+	 * The overdue query takes the oldest deadlines first and at most 100 rows.
+	 *
+	 * @return void
+	 */
+	public function testOverdueQueryTakesTheOldestHundredFirst(): void {
+		$stub = $this->overdueStub(task: []);
+		$seen = null;
+		$stub->findAllCallback = static function (array $config) use (&$seen): array {
+			if (isset($config['filters']['deadline']['<']) === true) {
+				$seen = [$config['order'], $config['limit']];
+			}
+
+			return [];
+		};
+
+		$this->makeService(objectService: $stub)->processScheduledTasks();
+
+		$this->assertSame(expected: [['deadline' => 'ASC'], 100], actual: $seen);
+	}//end testOverdueQueryTakesTheOldestHundredFirst()
+
+	/**
 	 * An in-progress task past the expiry cut expires.
 	 *
 	 * @return void
@@ -502,6 +523,38 @@ class ScheduledTaskServiceTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $stub->lastSaveArgs);
 	}//end testInProgressTaskWithinTheCutIsLeftAlone()
+
+	/**
+	 * An open task past its deadline but within the expiry cut moves to in progress, gets a notified
+	 * attempt, and its assignee is reminded once with the task's subject.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-warn-on-tasks-due-within-the-expiry-cut
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-approaching-deadline-warning
+	 */
+	public function testAnOpenTaskWithinTheCutIsMarkedInProgressAndItsAssigneeIsReminded(): void {
+		$stub = $this->overdueStub(
+			task: [
+				'id' => 'task-warn',
+				'status' => 'open',
+				'subject' => 'Call the applicant',
+				'deadline' => (new \DateTimeImmutable('-1 hour'))->format(\DateTimeInterface::ATOM),
+				'assigneeUserId' => 'alice',
+				'attempts' => [],
+			]
+		);
+		$this->notificationService->expects($this->once())
+			->method('notifyAssignment')
+			->with('task', 'Call the applicant', 'alice', 'task-warn', 'system');
+		$this->notificationService->expects($this->never())->method('notifyTaskExpired');
+
+		$this->makeService(objectService: $stub)->processScheduledTasks();
+
+		$this->assertSame(expected: 'in_progress', actual: $stub->lastSaveArgs['object']['status']);
+		$this->assertCount(expectedCount: 1, haystack: $stub->lastSaveArgs['object']['attempts']);
+		$this->assertSame(expected: 'notified', actual: $stub->lastSaveArgs['object']['attempts'][0]['result']);
+	}//end testAnOpenTaskWithinTheCutIsMarkedInProgressAndItsAssigneeIsReminded()
 
 	/**
 	 * An open task without a deadline, or with one that does not parse, is never treated as due.

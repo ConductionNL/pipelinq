@@ -24,24 +24,27 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Unconfigured registers, unreadable stores, odd rows and single-step services.
- *
- * @covers \OCA\Pipelinq\Service\EligibilityService
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\RowIdOf
- * @uses   \OCA\Pipelinq\Util\RowIdentity
- * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
  */
+#[CoversClass(\OCA\Pipelinq\Service\EligibilityService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[UsesClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class EligibilityServiceCoverageTest extends TestCase {
 
 	/**
@@ -94,7 +97,7 @@ class EligibilityServiceCoverageTest extends TestCase {
 			}
 		);
 
-		return new EligibilityService(appConfig: $config, availabilityService: $this->availability, logger: $this->logger, objectService: $this->objects);
+		return new EligibilityService(appConfig: $config, availabilityService: $this->availability, logger: $this->logger, objectService: $this->objects,registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end service()
 
 	/**

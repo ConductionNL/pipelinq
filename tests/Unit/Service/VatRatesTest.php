@@ -30,22 +30,23 @@ use OCA\Pipelinq\Service\VatRates;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for VatRates and its use in ProductCatalogService.
- *
- * @covers \OCA\Pipelinq\Service\VatRates
- * @covers \OCA\Pipelinq\Service\ProductCatalogService
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
  */
+#[CoversClass(\OCA\Pipelinq\Service\VatRates::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 class VatRatesTest extends TestCase {
 	/**
 	 * Nothing stored means the Dutch rates.

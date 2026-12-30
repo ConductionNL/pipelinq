@@ -25,6 +25,8 @@ use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
 use OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,17 +36,17 @@ use RuntimeException;
 /**
  * The adapter of a transport kind sends the mail; a kind nobody knows is refused and logged.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\InstanceMailerTransport
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailAccountTransport
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceTransport
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailAddressing
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailContent
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\RenderedMail
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\SendResult
  *
  * @spec openspec/specs/marketing-blast/spec.md#requirement-send-via-openconnector-with-per-tenant-provider
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\InstanceMailerTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAccountTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAddressing::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\SendResult::class)]
 class TransportDispatcherTest extends TestCase {
 
 	private IMailer&MockObject $mailer;

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CostReconciliationServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
@@ -74,6 +75,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 * @param IAppConfig $appConfig App config.
 	 * @param MessagingExchangeRateService $exchangeRate Rate service.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -82,6 +84,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 		private IAppConfig $appConfig,
 		private MessagingExchangeRateService $exchangeRate,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -92,6 +95,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[\Override]
 	public function reconcile(): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -180,13 +184,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	private function findCandidateRows(object $objectService): mixed {
 		try {
 			return $objectService->findAll(
-				config: [
-					'filters' => [
-						'metadata.costCurrencyPending' => true,
-						'register' => $this->getRegisterSlug(),
-						'schema' => $this->getSchemaSlug(),
-					],
-				]
+				config: $this->rowConfig(extra: ['metadata.costCurrencyPending' => true])
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -197,17 +195,28 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 
 		try {
 			return $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => $this->getRegisterSlug(),
-						'schema' => $this->getSchemaSlug(),
-					],
-				]
+				config: $this->rowConfig(extra: [])
 			);
 		} catch (Throwable $e2) {
 			return null;
 		}
 	}//end findCandidateRows()
+
+	/**
+	 * The findAll config for this app's rows, narrowed by extra filters.
+	 *
+	 * @param array<string, mixed> $extra Filters placed before the register and schema.
+	 *
+	 * @return array<string, array<string, mixed>> The config.
+	 */
+	private function rowConfig(array $extra): array {
+		return [
+			'filters' => $extra + [
+				'register' => $this->getRegisterSlug(),
+				'schema' => $this->getSchemaSlug(),
+			],
+		];
+	}//end rowConfig()
 
 	/**
 	 * A pending row with its cost converted to EUR, or null when it cannot be.

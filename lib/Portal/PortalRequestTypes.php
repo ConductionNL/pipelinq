@@ -48,6 +48,19 @@ final class PortalRequestTypes {
 	];
 
 	/**
+	 * Per type its card in the form, as board PtTicketNew draws it: a label
+	 * that says what the client does and a line under it.
+	 *
+	 * @var array<string, array{label: string, description: string}>
+	 */
+	public const TYPE_CARDS = [
+		'bug' => ['label' => 'Bug melden', 'description' => 'Iets werkt anders dan het hoort.'],
+		'storing' => ['label' => 'Storing melden', 'description' => 'Iets werkt niet of is niet bereikbaar.'],
+		'vraag' => ['label' => 'Vraag stellen', 'description' => 'Over gebruik, je contract of een factuur.'],
+		'aanvraag' => ['label' => 'App of omgeving aanvragen', 'description' => 'Een app erbij, een omgeving of meer ruimte.'],
+	];
+
+	/**
 	 * Per type, the ticket fields that apply besides title and description.
 	 *
 	 * @var array<string, array<int, string>>
@@ -142,8 +155,8 @@ final class PortalRequestTypes {
 	}//end fields()
 
 	/**
-	 * The createRequest action with the attachments field and the steps
-	 * (PortalRequestSteps). Kept here so the provider depends on one
+	 * The createRequest action with the attachments field, the steps and the
+	 * draft (PortalRequestSteps). Kept here so the provider depends on one
 	 * request-form class only.
 	 *
 	 * @param array<string, mixed> $action The action without them.
@@ -159,6 +172,8 @@ final class PortalRequestTypes {
 		$action['fields'][] = PortalRequestSteps::ATTACHMENTS;
 		$action['fieldConfigs'][PortalRequestSteps::ATTACHMENTS] = PortalRequestSteps::attachmentsConfig();
 		$action['steps'] = PortalRequestSteps::steps();
+		$action['draft'] = PortalRequestSteps::DRAFT;
+		$action['draftLabel'] = PortalRequestSteps::DRAFT_LABEL;
 		return $action;
 	}//end withSteps()
 
@@ -181,11 +196,12 @@ final class PortalRequestTypes {
 	/**
 	 * Where the environment choices come from: the client's own environments
 	 * in stackiq (`clientEnvironments`, scoped to the signed-in client by
-	 * portaliq), valued by object id and named by host. No escapes: the
-	 * ticket's `environment` is a uuid reference to a stackiq object, so an
-	 * unknown or unrelated environment is left empty.
+	 * portaliq), valued by object id and named by host, then Anders and
+	 * N.v.t. (board PtTicketNew). The ticket's `environment` holds either a
+	 * stackiq object id or one of those two keys; TicketRelationsListener
+	 * reads only an id.
 	 *
-	 * @return array<string, string> The `optionsFrom` declaration.
+	 * @return array<string, string|array<int, array{value: string, label: string}>> The `optionsFrom` declaration.
 	 *
 	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
 	 */
@@ -195,8 +211,25 @@ final class PortalRequestTypes {
 			'collection' => self::ENVIRONMENTS_COLLECTION,
 			'value' => 'id',
 			'label' => 'host',
+			'extra' => self::escapeOptions(),
 		];
 	}//end environmentOptions()
+
+	/**
+	 * Anders and N.v.t. as option objects, in that order.
+	 *
+	 * @return array<int, array{value: string, label: string}> The options.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
+	 */
+	private static function escapeOptions(): array {
+		$options = [];
+		foreach (self::ESCAPES as $value => $label) {
+			$options[] = ['value' => $value, 'label' => $label];
+		}
+
+		return $options;
+	}//end escapeOptions()
 
 	/**
 	 * Where the app choices come from: the apps installed on the environment
@@ -208,11 +241,6 @@ final class PortalRequestTypes {
 	 * @spec openspec/changes/portal-request-options-from-environments/specs/portal-contribution/spec.md#requirement-the-environment-and-app-of-a-request-come-from-the-clients-own-environments
 	 */
 	public static function environmentAppOptions(): array {
-		$extra = [];
-		foreach (self::ESCAPES as $value => $label) {
-			$extra[] = ['value' => $value, 'label' => $label];
-		}
-
 		return [
 			'app' => self::ENVIRONMENTS_APP,
 			'collection' => self::ENVIRONMENTS_COLLECTION,
@@ -220,7 +248,7 @@ final class PortalRequestTypes {
 			'label' => 'name',
 			'list' => 'apps',
 			'dependsOn' => 'environment',
-			'extra' => $extra,
+			'extra' => self::escapeOptions(),
 		];
 	}//end environmentAppOptions()
 
@@ -234,9 +262,9 @@ final class PortalRequestTypes {
 	 */
 	public static function fieldConfigs(): array {
 		return self::withEnvironmentOptions(configs: self::withTypeConditions(configs: [
-			'requestType' => ['label' => 'Soort verzoek'],
-			'environment' => ['label' => 'Omgeving', 'help' => 'Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat.'],
-			'affectedApp' => ['label' => 'App', 'help' => 'Bij een bug of storing: de app die het niet goed doet.'],
+			'requestType' => ['label' => 'Soort ticket'],
+			'environment' => ['label' => 'Waar gebeurde het?', 'help' => 'De omgeving waar het om gaat, of Anders of N.v.t.'],
+			'affectedApp' => ['label' => 'In welke app?', 'help' => 'De app die het niet goed doet.'],
 			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
 			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
 			'noticedAt' => ['label' => 'Wanneer zag je het?', 'input' => 'datetime'],
@@ -244,6 +272,42 @@ final class PortalRequestTypes {
 			'desiredStart' => ['label' => 'Gewenste start', 'help' => 'Bij een aanvraag: vanaf wanneer je het nodig hebt.', 'input' => 'date'],
 		]));
 	}//end fieldConfigs()
+
+	/**
+	 * The description field of a client request: required, full width, with
+	 * its label per type (descriptionLabels).
+	 *
+	 * @return array<string, mixed> The field config.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-first-step-of-a-client-request-asks-in-the-words-of-board-ptticketnew
+	 */
+	public static function descriptionConfig(): array {
+		return [
+			'label' => 'Omschrijving',
+			'labelWhen' => self::descriptionLabels(),
+			'required' => true,
+			'size' => 'full',
+			'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk',
+		];
+	}//end descriptionConfig()
+
+	/**
+	 * The description's label per type, as board PtTicketNew asks it: what
+	 * went wrong for a bug or an outage. Portaliq shows the first label whose
+	 * condition the chosen type meets (`labelWhen`), else "Omschrijving".
+	 *
+	 * @return array<int, array{when: array<string, mixed>, label: string}> The labels.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-first-step-of-a-client-request-asks-in-the-words-of-board-ptticketnew
+	 */
+	public static function descriptionLabels(): array {
+		return [
+			[
+				'when' => ['field' => 'requestType', 'op' => 'in', 'value' => self::typesAsking(field: 'impactScope')],
+				'label' => 'Wat ging er mis?',
+			],
+		];
+	}//end descriptionLabels()
 
 	/**
 	 * Give each field its widget (WIDGETS), and each field that only some
@@ -305,13 +369,29 @@ final class PortalRequestTypes {
 		);
 
 		return [
-			'requestType' => self::provider(labels: self::TYPES),
+			'requestType' => self::typeCards(),
 			'affectedApp' => self::provider(labels: $apps + self::ESCAPES),
 			'topic' => self::provider(labels: self::TOPICS + self::ESCAPES),
 			'appToInstall' => self::provider(labels: $apps + self::ESCAPES),
 			'impactScope' => self::provider(labels: self::IMPACT_SCOPES),
 		];
 	}//end optionsProviders()
+
+	/**
+	 * The request types as a static provider of cards with their line.
+	 *
+	 * @return array{type: string, options: array<int, array{value: string, label: string, description: string}>} The provider.
+	 *
+	 * @spec openspec/changes/ticket-new-step-one/specs/portal-contribution/spec.md#requirement-the-first-step-of-a-client-request-asks-in-the-words-of-board-ptticketnew
+	 */
+	private static function typeCards(): array {
+		$options = [];
+		foreach (self::TYPE_CARDS as $value => $card) {
+			$options[] = ['value' => $value, 'label' => $card['label'], 'description' => $card['description']];
+		}
+
+		return ['type' => 'static', 'options' => $options];
+	}//end typeCards()
 
 	/**
 	 * One static provider over a key => label map.

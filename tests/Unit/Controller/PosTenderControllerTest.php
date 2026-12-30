@@ -35,7 +35,9 @@ use OCA\Pipelinq\Controller\PosTenderController;
 use OCA\Pipelinq\Service\InvalidTenderException;
 use OCA\Pipelinq\Service\PosTenderService;
 use OCA\Pipelinq\Service\TenderTypeNotFoundException;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -398,4 +400,18 @@ class PosTenderControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertFalse($response->getData()['balanced']);
 	}//end testSummaryReturnsValidation()
+
+	/**
+	 * The tender-type admin endpoints name the delegated settings class, so an
+	 * admin can delegate them like the app's other admin endpoints.
+	 *
+	 * @return void
+	 */
+	public function testTheTypeEndpointsNameTheDelegatedSettingsClass(): void {
+		foreach (['createType', 'updateType', 'destroyType'] as $name) {
+			$attributes = (new \ReflectionMethod(PosTenderController::class, $name))->getAttributes(AuthorizedAdminSetting::class);
+			$this->assertCount(expectedCount: 1, haystack: $attributes, message: $name);
+			$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $attributes[0]->getArguments(), message: $name);
+		}
+	}//end testTheTypeEndpointsNameTheDelegatedSettingsClass()
 }//end class

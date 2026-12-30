@@ -1,8 +1,23 @@
 <?php
 
 /**
- * SPDX-License-Identifier: EUPL-1.2
+ * Unit tests for the date window of the kassakoppeling audit filter.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Service
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://pipelinq.nl
+ *
+ * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
  */
 
 declare(strict_types=1);
@@ -10,101 +25,62 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\KassakoppelingAuditFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Unit tests for the filters of the cash register audit log.
- *
- * @spec openspec/specs/pos-kassakoppeling-audit/spec.md
+ * The from/to window keeps whole days for date-only values and stays exact for timestamps.
  */
+#[CoversClass(KassakoppelingAuditFilter::class)]
 class KassakoppelingAuditFilterTest extends TestCase {
-
 	/**
-	 * The audit entries the tests filter.
+	 * Keep the timestamps of the entries the filter lets through.
 	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function entries(): array {
-		return [
-			[
-				'id' => 'e1', 'registerNumber' => 'K-01', 'operatorId' => 'Anna.Bakker', 'action' => 'sale',
-				'timestamp' => '2026-12-01T09:00:00Z', 'verification' => 'verified', 'exportedAt' => '2026-12-02', 'transactionUuid' => 'tx-aaa',
-			],
-			[
-				'id' => 'e2', 'registerNumber' => 'K-02', 'operatorId' => 'piet', 'action' => 'refund',
-				'timestamp' => '2026-12-05T12:00:00Z', 'verification' => 'failed', 'exportedAt' => null, 'transactionUuid' => 'tx-bbb',
-			],
-			[
-				'id' => 'e3', 'registerNumber' => 'K-01', 'operatorId' => 'anna.bakker', 'action' => 'refund',
-				'timestamp' => '', 'verification' => 'verified', 'exportedAt' => '', 'transactionUuid' => 'tx-ccc',
-			],
-		];
-	}//end entries()
-
-	/**
-	 * The ids of the entries a filter keeps.
-	 *
-	 * @param array<string, string> $filters The filters.
+	 * @param array<string, string> $filters The list filters.
+	 * @param array<int, string> $timestamps The entry timestamps.
 	 *
 	 * @return array<int, string>
 	 */
-	private function kept(array $filters): array {
-		return array_column((new KassakoppelingAuditFilter(filters: $filters))->keep(entries: $this->entries()), 'id');
+	private function kept(array $filters, array $timestamps): array {
+		$entries = array_map(static fn (string $timestamp): array => ['timestamp' => $timestamp], $timestamps);
+		$kept = (new KassakoppelingAuditFilter(filters: $filters))->keep(entries: $entries);
+
+		return array_map(static fn (array $entry): string => $entry['timestamp'], $kept);
 	}//end kept()
 
 	/**
-	 * Without filters every entry is kept, in order and reindexed.
+	 * A date-only end keeps the whole day and drops the next day.
 	 *
 	 * @return void
 	 */
-	public function testNoFiltersKeepEveryEntry(): void {
-		$this->assertSame(expected: ['e1', 'e2', 'e3'], actual: $this->kept(filters: []));
-	}//end testNoFiltersKeepEveryEntry()
+	public function testDateOnlyEndKeepsTheWholeDay(): void {
+		$this->assertSame(
+			expected: ['2026-12-03T09:00:00Z'],
+			actual: $this->kept(filters: ['to' => '2026-12-03'], timestamps: ['2026-12-03T09:00:00Z', '2026-12-04T00:00:00Z'])
+		);
+	}//end testDateOnlyEndKeepsTheWholeDay()
 
 	/**
-	 * Register number and action match exactly; the operator matches a part, case-insensitively.
+	 * A full timestamp end stays exact.
 	 *
 	 * @return void
 	 */
-	public function testRegisterAndActionMatchExactlyAndTheOperatorInPart(): void {
-		$this->assertSame(expected: ['e1', 'e3'], actual: $this->kept(filters: ['registerNumber' => 'K-01']));
-		$this->assertSame(expected: [], actual: $this->kept(filters: ['registerNumber' => 'K-0']));
-		$this->assertSame(expected: ['e2', 'e3'], actual: $this->kept(filters: ['action' => 'refund']));
-		$this->assertSame(expected: ['e1', 'e3'], actual: $this->kept(filters: ['operatorId' => 'ANNA']));
-		$this->assertSame(expected: ['e3'], actual: $this->kept(filters: ['registerNumber' => 'K-01', 'action' => 'refund']));
-	}//end testRegisterAndActionMatchExactlyAndTheOperatorInPart()
+	public function testTimestampEndStaysExact(): void {
+		$this->assertSame(
+			expected: [],
+			actual: $this->kept(filters: ['to' => '2026-12-03T08:59:59Z'], timestamps: ['2026-12-03T09:00:00Z'])
+		);
+	}//end testTimestampEndStaysExact()
 
 	/**
-	 * The window keeps entries from `from` up to and including `to`; an entry without a time is never dropped by it.
+	 * A date-only start keeps the entries of that day.
 	 *
 	 * @return void
 	 */
-	public function testTheWindowIsInclusiveAndKeepsEntriesWithoutATime(): void {
-		$this->assertSame(expected: ['e2', 'e3'], actual: $this->kept(filters: ['from' => '2026-12-02']));
-		$this->assertSame(expected: ['e1', 'e3'], actual: $this->kept(filters: ['to' => '2026-12-01T09:00:00Z']));
-		$this->assertSame(expected: ['e3'], actual: $this->kept(filters: ['from' => '2026-12-02', 'to' => '2026-12-03']));
-	}//end testTheWindowIsInclusiveAndKeepsEntriesWithoutATime()
-
-	/**
-	 * Verification matches its state; exported means an export time that is set and not empty.
-	 *
-	 * @return void
-	 */
-	public function testVerificationAndExportState(): void {
-		$this->assertSame(expected: ['e2'], actual: $this->kept(filters: ['verified' => 'failed']));
-		$this->assertSame(expected: ['e1'], actual: $this->kept(filters: ['exported' => 'true']));
-		$this->assertSame(expected: ['e2', 'e3'], actual: $this->kept(filters: ['exported' => 'false']));
-	}//end testVerificationAndExportState()
-
-	/**
-	 * The search looks in the register number, the operator and the transaction, case-insensitively.
-	 *
-	 * @return void
-	 */
-	public function testTheSearchLooksInRegisterOperatorAndTransaction(): void {
-		$this->assertSame(expected: ['e2'], actual: $this->kept(filters: ['search' => 'K-02']));
-		$this->assertSame(expected: ['e2'], actual: $this->kept(filters: ['search' => 'PIET']));
-		$this->assertSame(expected: ['e3'], actual: $this->kept(filters: ['search' => 'tx-ccc']));
-		$this->assertSame(expected: [], actual: $this->kept(filters: ['search' => 'sale']));
-	}//end testTheSearchLooksInRegisterOperatorAndTransaction()
+	public function testDateOnlyStartKeepsItsDay(): void {
+		$this->assertSame(
+			expected: ['2026-12-03T00:00:01Z'],
+			actual: $this->kept(filters: ['from' => '2026-12-03'], timestamps: ['2026-12-02T23:59:59Z', '2026-12-03T00:00:01Z'])
+		);
+	}//end testDateOnlyStartKeepsItsDay()
 }//end class

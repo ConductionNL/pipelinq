@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactObjectReader;
 use OCA\Pipelinq\Service\ContactVcardPropertyBuilder;
 use OCA\Pipelinq\Service\ContactVcardService;
@@ -36,17 +37,21 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Client -> vCard sync through the real property builder and writer.
  *
- * @covers \OCA\Pipelinq\Service\ContactVcardService
- * @uses \OCA\Pipelinq\Service\ContactVcardPropertyBuilder
- * @uses \OCA\Pipelinq\Service\ContactVcardWriterService
- * @uses \OCA\Pipelinq\Service\VcardWrite
  *
  * @spec openspec/specs/client-management/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactVcardService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContactVcardPropertyBuilder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContactVcardWriterService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\VcardWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ClientToContactsSyncScenarioTest extends TestCase {
 	/**
 	 * The object service: every saveObject call's arguments land here.
@@ -81,11 +86,13 @@ class ClientToContactsSyncScenarioTest extends TestCase {
 	 * Build the sync service with real builder + writer over one addressbook.
 	 *
 	 * @param IAddressBook $book The user's single addressbook.
-	 * @param array $client The client object the reader returns.
+	 * @param array $client The object the reader returns.
+	 * @param string $type The object type the reader is asked for.
+	 * @param string $id The object id the reader is asked for.
 	 *
 	 * @return ContactVcardService
 	 */
-	private function service(IAddressBook $book, array $client): ContactVcardService {
+	private function service(IAddressBook $book, array $client, string $type='client', string $id='client-1'): ContactVcardService {
 		$contacts = $this->createMock(IContactsManager::class);
 		$contacts->method('isEnabled')->willReturn(true);
 		$contacts->method('getUserAddressBooks')->willReturn([$book]);
@@ -99,7 +106,7 @@ class ClientToContactsSyncScenarioTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$reader = $this->createMock(ContactObjectReader::class);
-		$reader->method('fetch')->with('client', 'client-1')->willReturn($client);
+		$reader->method('fetch')->with($type, $id)->willReturn($client);
 
 		$writer = new ContactVcardWriterService(
 			$contacts,
@@ -205,6 +212,52 @@ class ClientToContactsSyncScenarioTest extends TestCase {
 		$this->assertCount(1, $this->saved);
 		$this->assertTrue($this->carriesUid($this->saved[0], 'vcard-utrecht'), 'the vCard UID must be stored on the client');
 	}//end testClientSyncCreatesVcardAndStoresUidOnClient()
+
+	/**
+	 * Scenario "Create new contact syncs to Nextcloud", the contact half: a new
+	 * contact person gets a card with FN, EMAIL, TEL, ROLE and its client's name
+	 * as ORG, and the card's UID is stored back on the contact.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md#scenario-create-new-contact-syncs-to-nextcloud
+	 */
+	public function testNewContactSyncCreatesVcardWithRoleAndOrgAndStoresUid(): void {
+		$client = new ObjectEntity();
+		$client->setUuid('client-uuid-1');
+		$client->setObject(['name' => 'Acme BV']);
+		$this->objectService->method('find')->willReturn($client);
+
+		$contact = [
+			'id' => 'contact-1',
+			'name' => 'Jan Jansen',
+			'email' => 'jan@acme.example',
+			'phone' => '+31612345678',
+			'role' => 'Inkoper',
+			'client' => 'client-uuid-1',
+		];
+
+		$sent = null;
+		$book = $this->book();
+		$book->expects($this->once())->method('createOrUpdate')->willReturnCallback(
+			function (array $properties) use (&$sent): array {
+				$sent = $properties;
+				return ['UID' => 'vcard-jan'];
+			}
+		);
+
+		$uid = $this->service($book, $contact, 'contact', 'contact-1')->syncToContacts('contact', 'contact-1');
+
+		$this->assertSame('vcard-jan', $uid);
+		$this->assertSame('Jan Jansen', $sent['FN']);
+		$this->assertStringContainsString('jan@acme.example', $this->flat($sent['EMAIL'] ?? null));
+		$this->assertStringContainsString('+31612345678', $this->flat($sent['TEL'] ?? null));
+		$this->assertSame('Inkoper', $sent['ROLE']);
+		$this->assertSame('Acme BV', $sent['ORG']);
+		$this->assertArrayNotHasKey('UID', $sent, 'an unlinked contact must create a new card');
+		$this->assertCount(1, $this->saved);
+		$this->assertTrue($this->carriesUid($this->saved[0], 'vcard-jan'), 'the vCard UID must be stored on the contact');
+	}//end testNewContactSyncCreatesVcardWithRoleAndOrgAndStoresUid()
 
 	/**
 	 * Same scenario, "subsequent updates propagate": a client already linked

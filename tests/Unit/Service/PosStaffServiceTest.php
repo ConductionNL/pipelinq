@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\PosRoleService;
 use OCA\Pipelinq\Service\PosStaffService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -284,6 +285,7 @@ class PosStaffServiceTest extends TestCase {
 			logger: $logger,
 			objectService: $this->os,
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		$this->service = new PosStaffService(
@@ -291,6 +293,7 @@ class PosStaffServiceTest extends TestCase {
 			posRoleService: $this->roleService,
 			logger: $logger,
 			objectService: $this->os,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 
 		// Seed a role.
@@ -395,6 +398,24 @@ class PosStaffServiceTest extends TestCase {
 		$this->expectException(OCSForbiddenException::class);
 		$this->service->validatePin(staffId: $saved['id'], pin: '5678');
 	}//end testFiveFailedAttemptsLocksAccount()
+
+	public function testAFailedPinOnARecordWithoutActiveFlagKeepsItActive(): void {
+		$saved = $this->service->saveStaff(
+			data: ['displayName' => 'Eva', 'posRole' => $this->roleId, 'pin' => '5678']
+		);
+		unset($this->os->store['sch-posStaff'][$saved['id']]['isActive']);
+
+		try {
+			$this->service->validatePin(staffId: $saved['id'], pin: '0000');
+			$this->fail('Bad PIN should throw');
+		} catch (OCSForbiddenException $e) {
+			// expected
+		}
+
+		$stored = $this->os->store['sch-posStaff'][$saved['id']];
+		$this->assertTrue($stored['isActive']);
+		$this->assertSame(1, $stored['failedPinAttempts']);
+	}
 
 	public function testInactiveAccountIsRejected(): void {
 		$saved = $this->service->saveStaff(
@@ -560,12 +581,14 @@ class PosStaffServiceTest extends TestCase {
 			logger: $logger,
 			objectService: $this->os,
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$this->service = new PosStaffService(
 			appConfig: $this->appConfig,
 			posRoleService: $this->roleService,
 			logger: $logger,
 			objectService: $this->os,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end useFailingWrites()
 

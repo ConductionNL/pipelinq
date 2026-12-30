@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -57,6 +58,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/specs/product-vendor-master/spec.md
  */
 class ProductVendorProviderService {
+	use ResolvesRegister;
 	/**
 	 * Registry provider slug used when announcing this provider to the
 	 * OpenRegister pluggable-integration-registry.
@@ -258,19 +260,7 @@ class ProductVendorProviderService {
 				return null;
 			}
 
-			$results = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						$match->field => $match->value,
-						'register' => $ids[0],
-						'schema' => $ids[1],
-					],
-					'limit' => 1,
-					'offset' => 0,
-				]
-			);
-
-			return self::firstObject(results: $results);
+			return $this->findFirst(ids: $ids, match: $match);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'ProductVendorProviderService: lookup failed',
@@ -281,6 +271,30 @@ class ProductVendorProviderService {
 	}//end fetchObjectBySchemaAndId()
 
 	/**
+	 * The first object of a register and schema whose field equals the match value.
+	 *
+	 * @param array{0: string, 1: string} $ids   Register id and schema id.
+	 * @param FieldMatch                  $match The property and the value to match.
+	 *
+	 * @return array<string,mixed>|null The first matching object, or null.
+	 */
+	private function findFirst(array $ids, FieldMatch $match): ?array {
+		$results = $this->objectService->findAll(
+			config: [
+				'filters' => [
+					$match->field => $match->value,
+					'register' => $ids[0],
+					'schema' => $ids[1],
+				],
+				'limit' => 1,
+				'offset' => 0,
+			]
+		);
+
+		return self::firstObject(results: $results);
+	}//end findFirst()
+
+	/**
 	 * The register id and the schema id of a schema slug; null (logged) when either is unset.
 	 *
 	 * @param string $schema The schema slug.
@@ -288,7 +302,7 @@ class ProductVendorProviderService {
 	 * @return array{0: string, 1: string}|null
 	 */
 	private function configuredIds(string $schema): ?array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, "{$schema}_schema", '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(

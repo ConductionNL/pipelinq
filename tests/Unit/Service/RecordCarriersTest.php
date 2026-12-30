@@ -20,15 +20,16 @@ use OCA\Pipelinq\Service\DaySpan;
 use OCA\Pipelinq\Service\LandingPageOrder;
 use OCA\Pipelinq\Service\LandingPlacement;
 use OCA\Pipelinq\Service\ShillinqApproval;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\CommercialRecords
- * @covers \OCA\Pipelinq\Service\DaySpan
- * @covers \OCA\Pipelinq\Service\LandingPageOrder
- * @covers \OCA\Pipelinq\Service\LandingPlacement
- * @covers \OCA\Pipelinq\Service\ShillinqApproval
  */
+#[CoversClass(\OCA\Pipelinq\Service\CommercialRecords::class)]
+#[CoversClass(\OCA\Pipelinq\Service\DaySpan::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LandingPageOrder::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LandingPlacement::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ShillinqApproval::class)]
 class RecordCarriersTest extends TestCase {
 
 	/**

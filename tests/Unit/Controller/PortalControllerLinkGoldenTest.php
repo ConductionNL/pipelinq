@@ -27,13 +27,13 @@ use InvalidArgumentException;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -120,7 +120,6 @@ class PortalControllerLinkGoldenTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 		$time = $this->createConfiguredMock(ITimeFactory::class, ['getTime' => $time]);
-		$random = $this->createConfiguredMock(ISecureRandom::class, ['generate' => str_repeat('K', 64)]);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['error', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
@@ -138,10 +137,10 @@ class PortalControllerLinkGoldenTest extends TestCase {
 			$container,
 			$this->createConfiguredMock(IAppManager::class, ['getInstalledApps' => ['openregister']]),
 			$this->createMock(IURLGenerator::class),
-			$time,
-			$random,
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $time),
 			$logger
-		);
+		,
+			new RegisterResolverService($appConfig));
 	}//end controller()
 
 	/**

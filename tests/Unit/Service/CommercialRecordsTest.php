@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use Error;
 use OCA\Pipelinq\Service\CommercialRecords;
 use PHPUnit\Framework\TestCase;
 
@@ -42,4 +43,16 @@ class CommercialRecordsTest extends TestCase {
 		$this->assertSame([['id' => 1], ['id' => 2]], $records->leads);
 		$this->assertSame([['total' => 9.5]], $records->pos);
 	}//end testKeepsLeadsAndPosRowsApart()
+
+	/**
+	 * The leads cannot be replaced.
+	 *
+	 * @return void
+	 */
+	public function testTheLeadsCannotBeReplaced(): void {
+		$records = new CommercialRecords(leads: [], pos: []);
+
+		$this->expectException(exception: Error::class);
+		$records->leads = [['id' => 'lead-2']];
+	}//end testTheLeadsCannotBeReplaced()
 }//end class

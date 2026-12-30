@@ -82,6 +82,7 @@ The system MUST allow agents to create callback requests (terugbelverzoeken) wit
 - AND the agent MUST only need to add subject, assignee, priority, and deadline
 
 #### Scenario: Validate required fields on creation
+@e2e exclude covered in part by tests/Unit/Settings/CrmTaskSchemaTest.php::testTheTaskSchemaIsRegisteredWithItsCoreFields (phpunit): crmTask requires exactly subject and type, so a task without a subject is refused by the register. Not covered and not met by the schema: an assignee is not required (neither assigneeUserId nor assigneeGroupId is), and the deadline has no default of the next business day at 17:00; the inline errors on the form are not asserted either
 
 - **WHEN** an agent attempts to save a task without subject or assignee
 - **THEN** the system MUST display inline validation errors for the missing required fields
@@ -395,14 +396,14 @@ The system MUST provide a `CallbackOverdueJob` background job that checks for ov
 **Feature tier**: MVP
 
 #### Scenario: Detect overdue callbacks
-@e2e exclude no test can prove this yet: `CallbackOverdueJob::run()` only logs its start and end, with a note that production queries OpenRegister. It queries no tasks and sends no notification, so the scenario is a gap in the code, not only in the tests. The cooldown helpers it would use are covered by CallbackOverdueJobTest and CallbackOverdueJobMarkTest
+@e2e exclude covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testAnOverdueCallbackNotifiesItsAssignee, ::testAnOverdueCallbackOfAGroupNotifiesItsMembers and ::testOnlyAnOpenCallbackPastItsDeadlineIsReminded (phpunit; the job runs on cron, so no browser drives it)
 
 - **WHEN** the job runs on its 15-minute interval
-- **THEN** it MUST query OpenRegister for tasks with type "terugbelverzoek", status in ["open", "in_behandeling"], and deadline in the past
+- **THEN** it MUST query OpenRegister for tasks with type `callbackRequest`, status in [`open`, `in_progress`], and deadline in the past
 - AND for each overdue task, it MUST send a notification to the assignee (or group members) via NotificationService
 
 #### Scenario: Skip already-notified tasks
-@e2e exclude partly covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testWasRecentlyNotifiedReturnsTrueForRecent and ::testWasRecentlyNotifiedReturnsFalseForOld (phpunit: a stamp under `callback_notified_{taskId}` an hour old counts as notified, one older than the 24-hour cooldown does not) and CallbackOverdueJobMarkTest::testMarkingStampsAndPrunesOldStamps (marking writes the stamp now). Not asserted: that a full run of the job sends no second notification for a task already stamped.
+@e2e exclude covered by tests/Unit/BackgroundJob/CallbackOverdueJobTest.php::testACallbackNotifiedWithinADayIsSkipped (phpunit; the job runs on cron, so no browser drives it)
 
 - **WHEN** the job finds an overdue callback that was already notified in the current 24-hour window
 - **THEN** it MUST NOT send a duplicate notification
@@ -527,6 +528,7 @@ The system MUST calculate task deadlines respecting business hours and MUST supp
 
 #### Scenario: Deadline business hours calculation
 
+@e2e exclude not built: a task deadline is taken as given, CallbackService has no business hours or holiday setting
 - **GIVEN** an agent creates a task on Friday at 16:00 with a 24-hour deadline
 - **WHEN** the system calculates the deadline
 - **THEN** the deadline MUST be set to Monday 16:00 (skipping weekend)
@@ -535,6 +537,7 @@ The system MUST calculate task deadlines respecting business hours and MUST supp
 
 #### Scenario: Priority escalation on approaching deadline
 
+@e2e exclude not built: CallbackOverdueJob only finds callbacks already past their deadline, nothing is shown at a raised priority and no reminder goes out before the deadline
 - **GIVEN** a terugbelverzoek with priority "Normaal" and deadline in 2 hours
 - **WHEN** the CallbackOverdueJob detects the approaching deadline
 - **THEN** the task's visual priority MUST be elevated to display as "Hoog" in the inbox
@@ -543,6 +546,7 @@ The system MUST calculate task deadlines respecting business hours and MUST supp
 
 #### Scenario: Bulk reassignment
 
+@e2e exclude not built: the task list offers reassignment one task at a time (POST /api/callbacks/{id}/reassign), there is no bulk action or summary notification
 - **GIVEN** 5 open tasks are assigned to agent "Pieter Jansen" who is unexpectedly absent
 - **WHEN** a manager selects all 5 tasks and chooses "Hertoewijzen aan" > "Mark de Groot"
 - **THEN** all 5 tasks MUST be reassigned to Mark de Groot

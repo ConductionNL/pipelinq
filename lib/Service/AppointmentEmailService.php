@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentEmailServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\InjectedObjectService;
@@ -129,6 +130,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param IntegriqConsentClient $integriq Asks integriq before each mail, as `reminder`.
 	 * @param UnsubscribeMail $unsubscribeMail Puts integriq's link in the body and the headers.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -139,6 +141,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IntegriqConsentClient $integriq,
 		private readonly UnsubscribeMail $unsubscribeMail,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -156,6 +159,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
+	#[\Override]
 	public function lastRefusal(): ?array {
 		return $this->lastRefusal;
 	}//end lastRefusal()
@@ -187,21 +191,12 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return false;
 		}
 
-		$startLocal = $this->formatLocal(iso: (string)($context['booking']['startAt'] ?? ''), pattern: 'd-m-Y H:i');
-		$subject = $this->l10n->t(
-			'Uw afspraak is bevestigd: %1$s, %2$s',
-			[(string)($context['service']['name'] ?? ''), $startLocal]
-		);
-
 		$decision = $this->askIntegriq(context: $context);
 		if ($decision['send'] === false) {
 			return false;
 		}
 
-		$body = $this->unsubscribeMail->appendLine(body: $this->composeConfirmationBody(context: $context), unsubscribe: $decision['unsubscribe']);
-		$ics = $this->buildIcs(context: $context);
-
-		$mail = new AppointmentMail(recipient: (string)$context['recipientEmail'], subject: $subject, body: $body, icsContent: $ics);
+		$mail = $this->confirmationMail(context: $context, unsubscribe: $decision['unsubscribe']);
 		$accepted = $this->dispatch(mail: $mail, unsubscribe: $decision['unsubscribe']);
 		if ($accepted === true) {
 			$this->stamp(bookingId: $bookingId, field: 'confirmationSentAt');
@@ -209,6 +204,30 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 
 		return $accepted;
 	}//end sendConfirmation()
+
+	/**
+	 * The confirmation mail of a booking: subject with the service and local start, body and calendar file.
+	 *
+	 * @param array<string, mixed> $context     The booking context.
+	 * @param array<string, mixed>|null $unsubscribe Integriq's unsubscribe material.
+	 *
+	 * @return AppointmentMail The mail.
+	 */
+	private function confirmationMail(array $context, ?array $unsubscribe): AppointmentMail {
+		$startLocal = $this->formatLocal(iso: (string)($context['booking']['startAt'] ?? ''), pattern: 'd-m-Y H:i');
+		$subject = $this->l10n->t(
+			'Uw afspraak is bevestigd: %1$s, %2$s',
+			[(string)($context['service']['name'] ?? ''), $startLocal]
+		);
+		$body = $this->unsubscribeMail->appendLine(body: $this->composeConfirmationBody(context: $context), unsubscribe: $unsubscribe);
+
+		return new AppointmentMail(
+			recipient: (string)$context['recipientEmail'],
+			subject: $subject,
+			body: $body,
+			icsContent: (new AppointmentIcs())->event(context: $context, now: $this->nowIso())
+		);
+	}//end confirmationMail()
 
 	/**
 	 * Send the 24-hour reminder for a booking (called by ReminderDispatchJob).
@@ -221,6 +240,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function sendReminder(string $bookingId): bool {
 		if ($bookingId === '') {
 			return false;
@@ -279,49 +299,84 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 * @return string
 	 */
 	private function composeConfirmationBody(array $context): string {
-		$customerName = (string)($context['customerName'] ?? '');
-		$serviceName = (string)($context['service']['name'] ?? '');
-		$resourceName = (string)($context['resourceName'] ?? '');
 		$startLocal = $this->formatLocal(iso: (string)($context['booking']['startAt'] ?? ''), pattern: 'd-m-Y H:i');
-		$endLocal = $this->formatLocal(iso: (string)($context['booking']['endAt'] ?? ''), pattern: 'H:i');
-		$notes = (string)($context['booking']['notes'] ?? '');
-		$price = $this->formatPrice(context: $context);
+		$endLocal   = $this->formatLocal(iso: (string)($context['booking']['endAt'] ?? ''), pattern: 'H:i');
+		$notes      = (string)($context['booking']['notes'] ?? '');
 
-		$greetingName = $customerName;
+		$lines = $this->openingLines(context: $context, message: $this->l10n->t('Uw afspraak is bevestigd.'));
+		$lines = array_merge(
+			$lines,
+			$this->serviceLines(context: $context, timeLine: $this->l10n->t('Datum en tijd: %1$s tot %2$s', [$startLocal, $endLocal]))
+		);
+		if ($notes !== '') {
+			$lines = array_merge($lines, ['', $this->l10n->t('Opmerkingen:'), $notes]);
+		}
+
+		$lines = array_merge($lines, $this->closingLines(context: $context, farewell: $this->l10n->t('Tot ziens!')));
+
+		return implode("\n", $lines);
+	}//end composeConfirmationBody()
+
+	/**
+	 * The greeting, a blank line, the message and a blank line.
+	 *
+	 * @param array<string, mixed> $context Email composition context.
+	 * @param string               $message The translated message under the greeting.
+	 *
+	 * @return list<string> The lines.
+	 */
+	private function openingLines(array $context, string $message): array {
+		$greetingName = (string)($context['customerName'] ?? '');
 		if ($greetingName === '') {
 			$greetingName = $this->l10n->t('klant');
 		}
 
-		$lines = [];
-		$lines[] = $this->l10n->t('Beste %s,', [$greetingName]);
-		$lines[] = '';
-		$lines[] = $this->l10n->t('Uw afspraak is bevestigd.');
-		$lines[] = '';
-		$lines[] = $this->l10n->t('Dienst: %s', [$serviceName]);
+		return [$this->l10n->t('Beste %s,', [$greetingName]), '', $message, ''];
+	}//end openingLines()
+
+	/**
+	 * The service, the resource when known, the given time line and the price when known.
+	 *
+	 * @param array<string, mixed> $context  Email composition context.
+	 * @param string               $timeLine The translated time line.
+	 *
+	 * @return list<string> The lines.
+	 */
+	private function serviceLines(array $context, string $timeLine): array {
+		$resourceName = (string)($context['resourceName'] ?? '');
+		$price        = $this->formatPrice(context: $context);
+
+		$lines = [$this->l10n->t('Dienst: %s', [(string)($context['service']['name'] ?? '')])];
 		if ($resourceName !== '') {
 			$lines[] = $this->l10n->t('Medewerker/locatie: %s', [$resourceName]);
 		}
 
-		$lines[] = $this->l10n->t('Datum en tijd: %1$s tot %2$s', [$startLocal, $endLocal]);
+		$lines[] = $timeLine;
 		if ($price !== '') {
 			$lines[] = $this->l10n->t('Prijs: %s', [$price]);
 		}
 
-		if ($notes !== '') {
-			$lines[] = '';
-			$lines[] = $this->l10n->t('Opmerkingen:');
-			$lines[] = $notes;
-		}
+		return $lines;
+	}//end serviceLines()
 
-		$lines[] = '';
-		$lines[] = $this->l10n->t('Wilt u uw afspraak verplaatsen of annuleren?');
-		$lines[] = $this->l10n->t('Afspraak verplaatsen: %s', [(string)($context['rescheduleLink'] ?? '')]);
-		$lines[] = $this->l10n->t('Afspraak annuleren: %s', [(string)($context['cancelLink'] ?? '')]);
-		$lines[] = '';
-		$lines[] = $this->l10n->t('Tot ziens!');
-
-		return implode("\n", $lines);
-	}//end composeConfirmationBody()
+	/**
+	 * The reschedule and cancel links, then the farewell.
+	 *
+	 * @param array<string, mixed> $context  Email composition context.
+	 * @param string               $farewell The translated farewell.
+	 *
+	 * @return list<string> The lines.
+	 */
+	private function closingLines(array $context, string $farewell): array {
+		return [
+			'',
+			$this->l10n->t('Wilt u uw afspraak verplaatsen of annuleren?'),
+			$this->l10n->t('Afspraak verplaatsen: %s', [(string)($context['rescheduleLink'] ?? '')]),
+			$this->l10n->t('Afspraak annuleren: %s', [(string)($context['cancelLink'] ?? '')]),
+			'',
+			$farewell,
+		];
+	}//end closingLines()
 
 	/**
 	 * Compose the reminder email body.
@@ -331,100 +386,16 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 * @return string
 	 */
 	private function composeReminderBody(array $context): string {
-		$customerName = (string)($context['customerName'] ?? '');
-		$serviceName = (string)($context['service']['name'] ?? '');
-		$resourceName = (string)($context['resourceName'] ?? '');
 		$startLocal = $this->formatLocal(iso: (string)($context['booking']['startAt'] ?? ''), pattern: 'd-m-Y H:i');
-		$price = $this->formatPrice(context: $context);
 
-		$greetingName = $customerName;
-		if ($greetingName === '') {
-			$greetingName = $this->l10n->t('klant');
-		}
-
-		$lines = [];
-		$lines[] = $this->l10n->t('Beste %s,', [$greetingName]);
-		$lines[] = '';
-		$lines[] = $this->l10n->t('Een vriendelijke herinnering: uw afspraak is morgen.');
-		$lines[] = '';
-		$lines[] = $this->l10n->t('Dienst: %s', [$serviceName]);
-		if ($resourceName !== '') {
-			$lines[] = $this->l10n->t('Medewerker/locatie: %s', [$resourceName]);
-		}
-
-		$lines[] = $this->l10n->t('Tijd: %s', [$startLocal]);
-		if ($price !== '') {
-			$lines[] = $this->l10n->t('Prijs: %s', [$price]);
-		}
-
-		$lines[] = '';
-		$lines[] = $this->l10n->t('Wilt u uw afspraak verplaatsen of annuleren?');
-		$lines[] = $this->l10n->t('Afspraak verplaatsen: %s', [(string)($context['rescheduleLink'] ?? '')]);
-		$lines[] = $this->l10n->t('Afspraak annuleren: %s', [(string)($context['cancelLink'] ?? '')]);
-		$lines[] = '';
-		$lines[] = $this->l10n->t('Tot morgen!');
+		$lines = array_merge(
+			$this->openingLines(context: $context, message: $this->l10n->t('Een vriendelijke herinnering: uw afspraak is morgen.')),
+			$this->serviceLines(context: $context, timeLine: $this->l10n->t('Tijd: %s', [$startLocal])),
+			$this->closingLines(context: $context, farewell: $this->l10n->t('Tot morgen!'))
+		);
 
 		return implode("\n", $lines);
 	}//end composeReminderBody()
-
-	/**
-	 * Build a RFC-5545 iCalendar attachment body.
-	 *
-	 * The format is intentionally minimal but RFC-compliant — DTSTAMP / UID /
-	 * DTSTART / DTEND / SUMMARY / DESCRIPTION / ATTENDEE / ORGANIZER, CRLF line
-	 * endings as the spec requires, and event UID stable across resends so
-	 * Outlook/Gmail can update the calendar entry on reschedule.
-	 *
-	 * @param array<string, mixed> $context Email composition context.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/appointment-booking/spec.md
-	 */
-	private function buildIcs(array $context): string {
-		$bookingId = (string)($context['bookingId'] ?? '');
-		$startIso = (string)($context['booking']['startAt'] ?? '');
-		$endIso = (string)($context['booking']['endAt'] ?? '');
-		$summary = $this->icsEscape(value: (string)($context['service']['name'] ?? 'Booking'));
-		$desc = $this->icsEscape(value: (string)($context['booking']['notes'] ?? ''));
-		$attendee = (string)($context['recipientEmail'] ?? '');
-		$organiser = (string)($context['organiserEmail'] ?? '');
-
-		$dtstamp = $this->toIcsDateTime(iso: $this->nowIso());
-		$dtstart = $this->toIcsDateTime(iso: $startIso);
-		$dtend = $this->toIcsDateTime(iso: $endIso);
-
-		$lines = [];
-		$lines[] = 'BEGIN:VCALENDAR';
-		$lines[] = 'VERSION:2.0';
-		$lines[] = 'PRODID:-//Conduction//Pipelinq//EN';
-		$lines[] = 'CALSCALE:GREGORIAN';
-		$lines[] = 'METHOD:REQUEST';
-		$lines[] = 'BEGIN:VEVENT';
-		$lines[] = 'UID:' . $bookingId . '@pipelinq';
-		$lines[] = 'DTSTAMP:' . $dtstamp;
-		$lines[] = 'DTSTART:' . $dtstart;
-		$lines[] = 'DTEND:' . $dtend;
-		$lines[] = 'SUMMARY:' . $summary;
-		if ($desc !== '') {
-			$lines[] = 'DESCRIPTION:' . $desc;
-		}
-
-		if ($attendee !== '') {
-			$lines[] = 'ATTENDEE;CN=' . $this->icsEscape(value: (string)($context['customerName'] ?? '')) . ';RSVP=TRUE:mailto:' . $attendee;
-		}
-
-		if ($organiser !== '') {
-			$lines[] = 'ORGANIZER:mailto:' . $organiser;
-		}
-
-		$lines[] = 'STATUS:CONFIRMED';
-		$lines[] = 'END:VEVENT';
-		$lines[] = 'END:VCALENDAR';
-
-		// RFC 5545 mandates CRLF line endings.
-		return implode("\r\n", $lines) . "\r\n";
-	}//end buildIcs()
 
 	/**
 	 * Dispatch an email through `IMailer` (the seam for the email-calendar-sync leaf).
@@ -599,42 +570,62 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 		$service = $this->loadObject(schemaKey: self::SERVICE_SCHEMA_KEY, id: (string)($booking['serviceId'] ?? ''));
 		$customer = $this->loadObject(schemaKey: self::CUSTOMER_SCHEMA_KEY, id: (string)($booking['customerId'] ?? ''));
 
+		$recipient = $this->recipientOf(customer: $customer, bookingId: $bookingId);
+		if ($recipient === '') {
+			return null;
+		}
+
+		// Signed reschedule + cancel links (30-day expiry).
+		$link = ['bookingId' => $bookingId, 'expiresAt' => (time() + self::LINK_TTL_SECONDS)];
+
+		return [
+			'bookingId' => $bookingId,
+			'booking' => $booking,
+			'service' => ($service ?? []),
+			'customerName' => $this->resolveCustomerName(customer: $customer),
+			'resourceName' => $this->resolveResourceName(booking: $booking),
+			'recipientEmail' => $recipient,
+			'organiserEmail' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'appointment_email_sender', ''),
+			'rescheduleLink' => $this->portalLink(link: $link, action: 'reschedule'),
+			'cancelLink' => $this->portalLink(link: $link, action: 'cancel'),
+		];
+	}//end composeContext()
+
+	/**
+	 * The customer's email address; logs the skip when it has none.
+	 *
+	 * @param array<string, mixed>|null $customer  The customer, or null when it could not be read.
+	 * @param string                    $bookingId The Booking UUID (for the log line).
+	 *
+	 * @return string The address, or '' when there is none.
+	 */
+	private function recipientOf(?array $customer, string $bookingId): string {
 		$recipient = $this->resolveCustomerEmail(customer: $customer);
 		if ($recipient === '') {
 			$this->logger->info(
 				'Pipelinq appointment email: skipped — no recipient email on customer',
 				['booking' => $bookingId]
 			);
-			return null;
 		}
 
-		$customerName = $this->resolveCustomerName(customer: $customer);
-		$resourceName = $this->resolveResourceName(booking: $booking);
+		return $recipient;
+	}//end recipientOf()
 
-		// Signed reschedule + cancel links (30-day expiry).
-		$expiresAt = (time() + self::LINK_TTL_SECONDS);
-		$rescheduleToken = $this->signLinkToken(bookingId: $bookingId, action: 'reschedule', expiresAt: $expiresAt);
-		$cancelToken = $this->signLinkToken(bookingId: $bookingId, action: 'cancel', expiresAt: $expiresAt);
+	/**
+	 * The signed portal link that reschedules or cancels a booking.
+	 *
+	 * @param array{bookingId: string, expiresAt: int} $link   The Booking UUID and the Unix expiry of the link.
+	 * @param string                                   $action 'reschedule' or 'cancel' (also the portal path).
+	 *
+	 * @return string The absolute link.
+	 */
+	private function portalLink(array $link, string $action): string {
+		$bookingId = $link['bookingId'];
+		$token     = $this->signLinkToken(bookingId: $bookingId, action: $action, expiresAt: $link['expiresAt']);
 
-		$rescheduleLink = $this->urlGenerator->getAbsoluteURL('/index.php/apps/pipelinq/portal/reschedule')
-			. '?link=' . rawurlencode($rescheduleToken) . '&bookingId=' . rawurlencode($bookingId);
-		$cancelLink = $this->urlGenerator->getAbsoluteURL('/index.php/apps/pipelinq/portal/cancel')
-			. '?link=' . rawurlencode($cancelToken) . '&bookingId=' . rawurlencode($bookingId);
-
-		$organiser = $this->appConfig->getValueString(AppIdentity::APP_ID, 'appointment_email_sender', '');
-
-		return [
-			'bookingId' => $bookingId,
-			'booking' => $booking,
-			'service' => ($service ?? []),
-			'customerName' => $customerName,
-			'resourceName' => $resourceName,
-			'recipientEmail' => $recipient,
-			'organiserEmail' => $organiser,
-			'rescheduleLink' => $rescheduleLink,
-			'cancelLink' => $cancelLink,
-		];
-	}//end composeContext()
+		return $this->urlGenerator->getAbsoluteURL('/index.php/apps/pipelinq/portal/' . $action)
+			. '?link=' . rawurlencode($token) . '&bookingId=' . rawurlencode($bookingId);
+	}//end portalLink()
 
 	/**
 	 * Stamp a timestamp field on a booking (best-effort).
@@ -929,29 +920,61 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return null;
 		}
 
-		$register = $this->registerId();
-		$schema = $this->schemaId(key: $schemaKey);
-		if ($register === '' || $schema === '') {
+		$lookup = $this->findInSchema(schemaKey: $schemaKey, id: $id);
+		if ($lookup === null) {
 			return null;
 		}
 
-		try {
-			$found = $this->getObjectService()->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema)
-			);
-		} catch (DoesNotExistException $e) {
-			$found = null;
-		} catch (\Throwable $e) {
-			return null;
-		}
-
+		$found = $lookup['found'];
 		if ($found === null) {
 			throw new DoesNotExistException('No object '.$id.' in schema '.$schemaKey);
 		}
 
 		return $this->toArray(object: $found);
 	}//end lookupObject()
+
+	/**
+	 * Look an object up in a configured schema.
+	 *
+	 * @param string $schemaKey App-config key of the schema.
+	 * @param string $id        Object UUID/slug.
+	 *
+	 * @return array{found: mixed}|null What the lookup found (null when it does not exist),
+	 *                                  or null when the schema is not configured or the lookup failed.
+	 */
+	private function findInSchema(string $schemaKey, string $id): ?array {
+		$options = $this->schemaOptions(schemaKey: $schemaKey);
+		if ($options === null) {
+			return null;
+		}
+
+		try {
+			$found = $this->getObjectService()->find(id: $id, options: $options);
+		} catch (DoesNotExistException $e) {
+			$found = null;
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		return ['found' => $found];
+	}//end findInSchema()
+
+	/**
+	 * The register and a configured schema as find options, or null when either is not configured.
+	 *
+	 * @param string $schemaKey App-config key of the schema.
+	 *
+	 * @return ObjectFindOptions|null The find options.
+	 */
+	private function schemaOptions(string $schemaKey): ?ObjectFindOptions {
+		$register = $this->registerId();
+		$schema   = $this->schemaId(key: $schemaKey);
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end schemaOptions()
 
 	/**
 	 * Read or lazily-generate the HMAC signing secret.
@@ -996,37 +1019,6 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return $iso;
 		}
 	}//end formatLocal()
-
-	/**
-	 * Convert an ISO timestamp to iCalendar UTC `YYYYMMDDTHHMMSSZ` format.
-	 *
-	 * @param string $iso ISO-8601 timestamp.
-	 *
-	 * @return string
-	 */
-	private function toIcsDateTime(string $iso): string {
-		try {
-			$dateTime = new DateTimeImmutable($iso);
-			$dateTime = $dateTime->setTimezone(new DateTimeZone('UTC'));
-			return $dateTime->format('Ymd\THis\Z');
-		} catch (\Throwable $e) {
-			return '';
-		}
-	}//end toIcsDateTime()
-
-	/**
-	 * Escape a string for an iCalendar text field per RFC 5545 § 3.3.11.
-	 *
-	 * @param string $value Raw value.
-	 *
-	 * @return string
-	 */
-	private function icsEscape(string $value): string {
-		$value = str_replace('\\', '\\\\', $value);
-		$value = str_replace([',', ';'], ['\\,', '\\;'], $value);
-		$value = str_replace(["\r\n", "\n", "\r"], '\\n', $value);
-		return $value;
-	}//end icsEscape()
 
 	/**
 	 * Now in ISO-8601 UTC.

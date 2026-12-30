@@ -19,11 +19,12 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Calls\CallerResolver
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- */
+#[CoversClass(\OCA\Pipelinq\Service\Calls\CallerResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CallerResolverCoverageTest extends TestCase {
 
 	/**

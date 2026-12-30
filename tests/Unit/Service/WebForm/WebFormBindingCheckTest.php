@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\FormsQuestionReader;
 use OCA\Pipelinq\Service\WebForm\WebFormBindingCheck;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
@@ -76,7 +77,7 @@ class WebFormBindingCheckTest extends TestCase {
 			)
 		);
 
-		return new WebFormBindingCheck($container, new WebFormFinder($config, $this->contractOver(new FakeObjectStore(rows: ['40' => $storedForms]))), new FormsQuestionReader($container));
+		return new WebFormBindingCheck($container, new WebFormFinder($config, $this->contractOver(new FakeObjectStore(rows: ['40' => $storedForms])), registerResolver: new RegisterResolverService(appConfig: $config)), new FormsQuestionReader($container));
 	}//end check()
 
 	/**
@@ -226,7 +227,7 @@ class WebFormBindingCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testWritesOf(): void {
-		$finder = new WebFormFinder($this->createMock(IAppConfig::class), $this->contractOver(new FakeObjectStore()));
+		$finder = new WebFormFinder($this->createMock(IAppConfig::class), $this->contractOver(new FakeObjectStore()), registerResolver: new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)));
 		$this->assertSame(
 			[['as' => 'destination', 'register' => 'pipelinq', 'schema' => 'ticket', 'mapping' => ['fields' => []]]],
 			$finder->writesOf(form: ['destination' => ['register' => 'pipelinq', 'schema' => 'ticket'], 'mapping' => ['fields' => []]])
@@ -276,7 +277,7 @@ class WebFormBindingCheckTest extends TestCase {
 					'formsFormId' => 5,
 					'mapping' => [
 						'fields' => [
-							['field' => '11', 'property' => 'reporterEmail', 'type' => 'number'],
+							['field' => '11', 'property' => 'reporterEmail', 'type' => 'number', 'options' => ['stale']],
 							['field' => '12', 'property' => 'priority', 'type' => 'text', 'options' => ['made-up']],
 							['field' => '99', 'property' => 'title', 'type' => 'text'],
 						],
@@ -289,6 +290,7 @@ class WebFormBindingCheckTest extends TestCase {
 		$judged = $this->validator->calls[0]['mapping']['fields'];
 		$this->assertCount(2, $judged);
 		$this->assertSame('email', $judged[0]['type']);
+		$this->assertArrayNotHasKey('options', $judged[0]);
 		$this->assertSame('select', $judged[1]['type']);
 		$this->assertSame(['low', 'urgent'], $judged[1]['options']);
 	}//end testFormsBindingTakesTypesFromTheQuestions()

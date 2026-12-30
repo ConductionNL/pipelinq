@@ -30,12 +30,12 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A task assigned, reassigned, completed or expired carries its deadline or result in the notification's message.
- *
- * @covers \OCA\Pipelinq\Notification\Notifier
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierAssignmentMessageTest extends TestCase {
 
 	/**
@@ -146,6 +146,8 @@ class NotifierAssignmentMessageTest extends TestCase {
 		$cases = [
 			['lead_assigned', 'lead', 'leads'],
 			['request_assigned', 'request', 'requests'],
+			['ticket_assigned', 'ticket', 'tickets'],
+			['ticket_status_changed', 'ticket', 'tickets'],
 			['note_added', 'client', 'clients'],
 			['note_added', 'contact', 'contacts'],
 		];

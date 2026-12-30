@@ -19,13 +19,15 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The agent panel looks a caller up again with access checks on.
- *
- * @covers \OCA\Pipelinq\Service\Calls\CallerResolver
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
  */
+#[CoversClass(\OCA\Pipelinq\Service\Calls\CallerResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CallerResolverTest extends TestCase {
 	/**
 	 * App config values.

@@ -43,6 +43,7 @@ class PortalContractService extends AbstractPortalReadFacade implements PortalCo
 	 *
 	 * @return string The schema key.
 	 */
+	#[\Override]
 	protected function schemaKey(): string {
 		return 'salesContract';
 	}//end schemaKey()
@@ -52,6 +53,7 @@ class PortalContractService extends AbstractPortalReadFacade implements PortalCo
 	 *
 	 * @return string The scope.
 	 */
+	#[\Override]
 	protected function delegationScope(): string {
 		return 'view-contracts';
 	}//end delegationScope()
@@ -70,6 +72,7 @@ class PortalContractService extends AbstractPortalReadFacade implements PortalCo
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
+	#[\Override]
 	protected function ownerIds(array $object): array {
 		return [
 			$this->readId(value: ($object['contactRef'] ?? $object['contact'] ?? null)),
@@ -85,6 +88,7 @@ class PortalContractService extends AbstractPortalReadFacade implements PortalCo
 	 *
 	 * @return array<string, mixed> The contract row.
 	 */
+	#[\Override]
 	protected function present(array $object, ?string $delegatedFrom): array {
 		return [
 			'id' => $this->objectId(object: $object),
@@ -104,6 +108,7 @@ class PortalContractService extends AbstractPortalReadFacade implements PortalCo
 	 *
 	 * @return string The sort key.
 	 */
+	#[\Override]
 	protected function sortKey(array $object): string {
 		return (string)($object['startDate'] ?? '');
 	}//end sortKey()

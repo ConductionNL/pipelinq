@@ -86,6 +86,7 @@ class CampaignReportService implements CampaignReportServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-one-campaign-report-page
 	 */
+	#[\Override]
 	public function forCampaign(string $campaignId, ?string $from = null, ?string $to = null): ?array {
 		$campaign = $this->campaigns->find(id: $campaignId);
 		if ($campaign === null) {

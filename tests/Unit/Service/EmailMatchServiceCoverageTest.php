@@ -30,6 +30,8 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,22 +40,23 @@ use RuntimeException;
 
 /**
  * The service with an in-memory app config, a queued Mail database and fake OpenRegister services.
- *
- * @covers \OCA\Pipelinq\Service\EmailMatchService
- * @uses   \OCA\Pipelinq\Service\MailMessageReader
- * @uses   \OCA\Pipelinq\Service\MailMessageKey
- * @uses   \OCA\Pipelinq\Service\FetchedMailMessage
- * @uses   \OCA\Pipelinq\Service\MessageLinkRun
- * @uses   \OCA\Pipelinq\Service\EmailLeaf
- * @uses   \OCA\Pipelinq\Service\LinkedEmails
- * @uses   \OCA\Pipelinq\Service\EmailRowMatcher
- * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\RowIdOf
- * @uses   \OCA\Pipelinq\Util\RowIdentity
  */
+#[CoversClass(\OCA\Pipelinq\Service\EmailMatchService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MailMessageReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
+#[UsesClass(\OCA\Pipelinq\Service\FetchedMailMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MessageLinkRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EmailLeaf::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LinkedEmails::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EmailRowMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class EmailMatchServiceCoverageTest extends TestCase {
 
 	/**

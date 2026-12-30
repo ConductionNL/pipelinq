@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
@@ -33,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The chosen policy and every log line, for object types, customer metadata
@@ -41,11 +44,12 @@ use RuntimeException;
  * SLA_POLICY_RESOLVE_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\SlaEngineService
- * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyQuery
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaEngineService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaPolicyQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaPolicyResolveGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/SlaPolicyResolveGolden.json';
 
@@ -245,7 +249,8 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			notifications: $notifications,
-			logger: $logger
+			logger: $logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end engine()
 }//end class

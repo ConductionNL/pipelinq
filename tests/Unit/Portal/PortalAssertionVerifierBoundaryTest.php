@@ -28,12 +28,12 @@ namespace OCA\Pipelinq\Tests\Unit\Portal;
 use OCA\Pipelinq\Portal\PortalAssertionVerifier;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Edges of the assertion checks.
- *
- * @covers \OCA\Pipelinq\Portal\PortalAssertionVerifier
  */
+#[CoversClass(\OCA\Pipelinq\Portal\PortalAssertionVerifier::class)]
 class PortalAssertionVerifierBoundaryTest extends TestCase {
 
 	/**

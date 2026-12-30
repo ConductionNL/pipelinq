@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Coverage tests for QuoteSigningRequester::numberOf.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteSigningRequester
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteSigningRequester::class)]
 class QuoteSigningRequesterCoverageTest extends TestCase {
 	/**
 	 * A quote without a number is named by its trimmed title; a number wins over the title.

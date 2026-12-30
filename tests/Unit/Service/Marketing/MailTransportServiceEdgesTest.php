@@ -19,37 +19,41 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Transport resolution, rate-limit reading, adapter dispatch and first-party
  * tracking, each with its collaborator absent or failing.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\MailTransportService
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\InstanceMailerTransport
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\RenderedMail
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailAddressing
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailContent
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\SendResult
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportRow
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\MailTransportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\InstanceMailerTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAddressing::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\SendResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceRateLimit::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportRow::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\DailySendCounter::class)]
 class MailTransportServiceEdgesTest extends TestCase {
 
 	private const OBJECT_SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
@@ -194,7 +198,7 @@ class MailTransportServiceEdgesTest extends TestCase {
 			$this->logger,
 			$addresses,
 			$names,
-		);
+			new RegisterResolverService($appConfig),);
 	}//end service()
 
 	/**

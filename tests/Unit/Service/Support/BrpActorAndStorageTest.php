@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\BrpActorAndStorage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lookup role of a caller and the saving of BRP lookup records.
- *
- * @covers \OCA\Pipelinq\Service\Support\BrpActorAndStorage
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\BrpActorAndStorage::class)]
 class BrpActorAndStorageTest extends TestCase {
 
 	/**
@@ -61,6 +61,8 @@ class BrpActorAndStorageTest extends TestCase {
 			public object $userSession;
 
 			public object $appConfig;
+
+			public object $registerResolver;
 
 			public object $logger;
 
@@ -115,6 +117,7 @@ class BrpActorAndStorageTest extends TestCase {
 						return ($this->config[$key] ?? $default);
 					}
 				};
+				$this->registerResolver = new ConfigRegisterResolver(appConfig: $this->appConfig);
 				$this->logger = new class($self) {
 					public function __construct(private object $host) {
 					}

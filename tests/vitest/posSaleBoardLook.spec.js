@@ -573,6 +573,14 @@ describe('the sale as the board draws it (PqPointOfSale, PQB-7)', () => {
 		).toBe(true)
 	})
 
+	it('labels the price display and tender pickers by their input label', async () => {
+		const wrapper = await mountNew()
+		const labels = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.map((select) => select.props('inputLabel'))
+		expect(labels).toEqual(expect.arrayContaining(['Price display', 'Tender']))
+	})
+
 	it('heads the lines Product, Qty, Unit price, Discount %, VAT, Line total; a new empty line opens for editing', async () => {
 		const wrapper = await mountNew()
 		wrapper.vm.addProductLine({

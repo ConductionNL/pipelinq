@@ -117,6 +117,7 @@ class KeywordTargetService implements KeywordTargetServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-keyword-intelligence/spec.md#requirement-a-proposal-becomes-a-keyword-target-only-when-a-person-confirms-it
 	 */
+	#[\Override]
 	public function all(): array {
 		return $this->store->findAll(schemaSlug: $this->schemaSlug());
 	}//end all()
@@ -129,6 +130,7 @@ class KeywordTargetService implements KeywordTargetServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-keyword-intelligence/spec.md#requirement-a-proposal-becomes-a-keyword-target-only-when-a-person-confirms-it
 	 */
+	#[\Override]
 	public function confirmedTerms(): array {
 		$terms = [];
 		foreach ($this->all() as $target) {
@@ -153,6 +155,7 @@ class KeywordTargetService implements KeywordTargetServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-keyword-intelligence/spec.md#requirement-a-proposal-becomes-a-keyword-target-only-when-a-person-confirms-it
 	 */
+	#[\Override]
 	public function confirm(array $payload, string $uid): ?array {
 		$term = trim((string)($payload['term'] ?? ''));
 		if ($term === '') {

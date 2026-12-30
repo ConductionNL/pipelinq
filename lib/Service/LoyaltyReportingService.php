@@ -38,6 +38,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyReportingServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -57,6 +58,7 @@ use RuntimeException;
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008
  */
 class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
+	use ResolvesRegister;
 	use OptionalPayloadToArray;
 	use InjectedObjectService;
 
@@ -96,6 +98,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
+	#[\Override]
 	public function lastDaysWindow(int $days): array {
 		$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 
@@ -115,6 +118,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
+	#[\Override]
 	public function kpisToCsv(array $kpis): string {
 		$rows = [];
 		foreach ($kpis as $metric => $value) {
@@ -136,6 +140,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
+	#[\Override]
 	public function tiersToCsv(array $tiers): string {
 		$rows = [];
 		foreach ($tiers as $tier) {
@@ -156,6 +161,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
 	 */
+	#[\Override]
 	public function getKpis(string $programmeId, ?string $from = null, ?string $to = null): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 		$totals = $this->accountTotals(accounts: $accounts);
@@ -260,7 +266,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	private function percentOf(int $part, int $whole): float {
 		$percent = 0.0;
 		if ($whole > 0) {
-			$percent = round($part / $whole * 100, 2);
+			$percent = round((float)$part / (float)$whole * 100.0, 2);
 		}
 
 		return $percent;
@@ -300,6 +306,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-009-01
 	 */
+	#[\Override]
 	public function getLiabilitySnapshot(string $programmeId): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 
@@ -313,7 +320,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 
 		return [
 			'outstandingPoints' => $outstanding,
-			'estimatedLiability' => round($outstanding * $pointValue, 2),
+			'estimatedLiability' => round((float)$outstanding * $pointValue, 2),
 			'pointValue' => $pointValue,
 			'calculationDate' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d'),
 		];
@@ -332,6 +339,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function getTierReport(string $programmeId): array {
 		// Push the per-tier account COUNT down into OpenRegister: COUNT grouped
 		// by `currentTierId`, filtered to the programme. The prior PHP path
@@ -360,11 +368,24 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 			return $this->getTierReportPhp(programmeId: $programmeId);
 		}
 
+		$byTier = $this->countByTier(groups: ($result['groups'] ?? []));
+
+		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
+	}//end getTierReport()
+
+	/**
+	 * Sum the grouped account counts per tier id.
+	 *
+	 * A missing or empty tier key folds into the `unassigned` bucket, so two
+	 * source buckets (null and '') merge into one and the counts accumulate.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The aggregation groups.
+	 *
+	 * @return array<string, int> Account count by tier id.
+	 */
+	private function countByTier(array $groups): array {
 		$byTier = [];
-		foreach (($result['groups'] ?? []) as $group) {
-			// Fold a missing/empty tier key into the `unassigned` bucket,
-			// matching the prior `?? 'unassigned'` default. Two source buckets
-			// (e.g. null and '') therefore merge into one, so accumulate.
+		foreach ($groups as $group) {
 			$key = $group['key'] ?? null;
 			$tierId = (string)$key;
 			if ($key === null || $key === '') {
@@ -374,8 +395,8 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 			$byTier[$tierId] = ($byTier[$tierId] ?? 0) + (int)($group['value'] ?? 0);
 		}
 
-		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
-	}//end getTierReport()
+		return $byTier;
+	}//end countByTier()
 
 	/**
 	 * The report rows for per-tier counts: every tier rule of the programme in
@@ -441,6 +462,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function getExpiryForecast(string $programmeId, int $days = 30): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 
@@ -564,18 +586,13 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		$totalCost = 0.0;
 		$sales = [];
 		foreach ($debits as $entry) {
-			$source = ($entry['sourceDocument'] ?? []);
-			if (is_array($source) === false || isset($source['optionId']) === false) {
+			$redeemed = $this->redeemedOption(entry: $entry);
+			if ($redeemed === null) {
 				continue;
 			}
 
-			$option = $this->getOption(optionId: (string)$source['optionId']);
-			if ($option === null) {
-				continue;
-			}
-
-			$totalCost += (float)($option['costBasisEur'] ?? 0);
-			$sales += $this->associatedSale(redemptionId: (string)($source['redemptionId'] ?? ''));
+			$totalCost += (float)($redeemed['option']['costBasisEur'] ?? 0);
+			$sales += $this->associatedSale(redemptionId: $redeemed['redemptionId']);
 		}
 
 		$salesTotal = (float)array_sum($sales);
@@ -583,8 +600,29 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 			return 0.0;
 		}
 
-		return round(($totalCost / $salesTotal) * 100, 2);
+		return round(((float)$totalCost / $salesTotal) * 100.0, 2);
 	}//end estimateProgrammeCostPercent()
+
+	/**
+	 * The redemption option a debit entry paid for, with the redemption it came from.
+	 *
+	 * @param array<string, mixed> $entry The debit ledger entry.
+	 *
+	 * @return array{option: array<string, mixed>, redemptionId: string}|null Null when the entry names no option that exists.
+	 */
+	private function redeemedOption(array $entry): ?array {
+		$source = ($entry['sourceDocument'] ?? []);
+		if (is_array($source) === false || isset($source['optionId']) === false) {
+			return null;
+		}
+
+		$option = $this->getOption(optionId: (string)$source['optionId']);
+		if ($option === null) {
+			return null;
+		}
+
+		return ['option' => $option, 'redemptionId' => (string)($source['redemptionId'] ?? '')];
+	}//end redeemedOption()
 
 	/**
 	 * The POS sale a redemption was used in, as [posTransactionId => total], or [] when it has none.
@@ -617,7 +655,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-03
 	 */
 	private function findObject(string $schemaKey, string $id): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '' || $id === '') {
 			return null;
@@ -669,7 +707,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @throws RuntimeException When the register or schema is not configured.
 	 */
 	private function accountConfig(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'klantLoyaltyAccount_schema', '');
 		if ($register === '' || $schema === '') {
 			throw new RuntimeException('CustomerLoyaltyAccount register/schema is not configured.');

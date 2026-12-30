@@ -37,7 +37,6 @@ namespace OCA\Pipelinq\Mcp;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use Throwable;
 
 /**
@@ -125,7 +124,7 @@ class McpTransition {
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	private function refusal(Throwable $error, string $action, string $subject): array {
-		$short = (new ReflectionClass($error))->getShortName();
+		$short = substr(strrchr('\\' . get_class($error), '\\'), 1);
 		$message = $error->getMessage();
 
 		if (in_array($short, self::REFUSED, true) === true || stripos($message, 'permission') !== false) {

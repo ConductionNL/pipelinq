@@ -6,8 +6,8 @@
  * takes the chat over through a ticket in the Queue (requests-web-chat-and-bot
  * tasks 2.2 and 3.2).
  *
- *   @e2e requests-web-chat-and-bot::a-web-editor-adds-the-chat-to-the-municipality-site
- *   @e2e requests-web-chat-and-bot::another-site-cannot-frame-the-chat
+ *   @e2e web-chat-and-handover::a-web-editor-adds-the-chat-to-the-municipality-site
+ *   @e2e web-chat-and-handover::another-site-cannot-frame-the-chat
  *   @e2e web-chat-and-handover::a-visitor-asks-a-question
  *   @e2e web-chat-and-handover::a-colleague-answers-in-the-visitors-window
  *

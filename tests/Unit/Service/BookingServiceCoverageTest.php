@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\BookingService;
 use OCA\Pipelinq\Service\EligibilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -41,18 +42,20 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * BookingService against an in-memory object store.
- *
- * @covers \OCA\Pipelinq\Service\BookingService
- * @uses   \OCA\Pipelinq\Service\BookingReschedule
- * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\RowIdOf
- * @uses   \OCA\Pipelinq\Util\RowIdentity
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\BookingService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingReschedule::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BookingServiceCoverageTest extends TestCase {
 
 	/**
@@ -182,7 +185,7 @@ class BookingServiceCoverageTest extends TestCase {
 			logger: $logger,
 			jobList: $this->createMock(IJobList::class),
 			objectService: $objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	/**

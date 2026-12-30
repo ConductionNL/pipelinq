@@ -25,18 +25,21 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RetentionMetadataBackfillService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for RetentionMetadataBackfillService.
- *
- * @covers \OCA\Pipelinq\Service\RetentionMetadataBackfillService
  */
+#[CoversClass(\OCA\Pipelinq\Service\RetentionMetadataBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RetentionMetadataBackfillServiceCoverageTest extends TestCase {
 
 	/**
@@ -74,7 +77,7 @@ class RetentionMetadataBackfillServiceCoverageTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $class): object => $byClass[$class]);
 
-		return new RetentionMetadataBackfillService($appConfig, $objectService, $container, $logger);
+		return new RetentionMetadataBackfillService($appConfig, $objectService, $container, $logger, new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**

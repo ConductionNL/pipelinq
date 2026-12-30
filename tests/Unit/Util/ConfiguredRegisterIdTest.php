@@ -22,17 +22,21 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The configured register id is returned; an empty one is logged.
- *
- * @covers \OCA\Pipelinq\Util\ConfiguredRegisterId
  */
+#[CoversClass(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ConfiguredRegisterIdTest extends TestCase {
 
 	/**
@@ -49,15 +53,16 @@ class ConfiguredRegisterIdTest extends TestCase {
 			static fn (string $app, string $key, string $default): string => ($values[$key] ?? $default)
 		);
 
-		return new class($appConfig, $logger) {
+		return new class($appConfig, $logger, new RegisterResolverService(appConfig: $appConfig)) {
 			use ConfiguredRegisterId;
 			use LoggedRegisterSchemaIds;
 
 			/**
 			 * @param IAppConfig      $appConfig The app config.
 			 * @param LoggerInterface $logger    The logger.
+			 * @param RegisterResolverServiceInterface $registerResolver The register resolver.
 			 */
-			public function __construct(private IAppConfig $appConfig, private LoggerInterface $logger) {
+			public function __construct(private IAppConfig $appConfig, private LoggerInterface $logger, private RegisterResolverServiceInterface $registerResolver) {
 			}
 
 			/**

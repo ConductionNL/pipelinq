@@ -46,7 +46,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
-use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpTransition;
@@ -71,6 +71,7 @@ class TicketService implements TicketServiceInterface {
 	use \OCA\Pipelinq\Service\Support\TicketSave;
 	use \OCA\Pipelinq\Service\Support\TicketContactmoment;
 
+	use \OCA\Pipelinq\Util\ConfiguredSchemaSlug;
 	use TicketCaseSet;
 	use TicketClientMunicipality;
 
@@ -125,6 +126,7 @@ class TicketService implements TicketServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service.
 	 * @param McpAnswer $mcp Shapes what the MCP tools on this service answer.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param McpTransition|null $transitions Runs the ticket's declared lifecycle transitions;
 	 *                                        null answers `not_configured` from the transition tools.
 	 */
@@ -133,6 +135,7 @@ class TicketService implements TicketServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly McpAnswer $mcp,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?McpTransition $transitions = null,
 	) {
 	}//end __construct()
@@ -146,6 +149,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function getObjectService(): \OCA\OpenRegister\Contract\ObjectServiceInterface {
 		// Injected (ADR-083): a property read throws nothing, so the old
 		// catch was unreachable — phpstan reports it as a dead catch.
@@ -167,8 +171,9 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function getRegisterId(): string {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->registerResolver->resolve();
 		if ($registerId === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "register" is not configured; ticket reads/writes are refused, not run unscoped'
@@ -193,8 +198,9 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function getSchemaId(): string {
-		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ticket_schema', '');
+		$schemaId = $this->resolveSchemaSlug(key: 'ticket_schema', default: '');
 		if ($schemaId === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "ticket_schema" is not configured; ticket reads/writes are refused, not run unscoped'
@@ -211,6 +217,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function isConfigured(): bool {
 		return $this->getRegisterId() !== '' && $this->getSchemaId() !== '';
 	}//end isConfigured()
@@ -255,6 +262,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-unified-tickets-workspace
 	 */
+	#[\Override]
 	public function findByType(string $ticketType, array $extraFilters = [], int $limit = 10000, array $sort = []): array {
 		if ($this->isConfigured() === false) {
 			return [];
@@ -326,6 +334,20 @@ class TicketService implements TicketServiceInterface {
 			}
 		}
 
+		$this->assertDirection(payload: $payload);
+		$this->assertCaseSet(payload: $payload);
+	}//end assertFacetFields()
+
+	/**
+	 * Refuse a direction the schema does not offer; an absent or empty one passes.
+	 *
+	 * @param array<string, mixed> $payload The ticket fields.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the direction is not one of DIRECTIONS.
+	 */
+	private function assertDirection(array $payload): void {
 		$direction = ($payload['direction'] ?? null);
 		if (is_string($direction) === true && $direction !== ''
 			&& in_array($direction, self::DIRECTIONS, true) === false
@@ -334,9 +356,7 @@ class TicketService implements TicketServiceInterface {
 				'direction must be one of ' . implode(', ', self::DIRECTIONS) . "; got {$direction}."
 			);
 		}
-
-		$this->assertCaseSet(payload: $payload);
-	}//end assertFacetFields()
+	}//end assertDirection()
 
 	// The attribute sits ABOVE the docblock, which is the other way round
 	// from everywhere else in this app. A multi-line PHP attribute breaks the

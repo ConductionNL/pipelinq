@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\CostReconciliationService;
 use OCA\Pipelinq\Service\MessagingExchangeRateService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -32,21 +33,24 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The daily sweep that converts messages whose cost waited for an exchange
  * rate: which rows it scans, which it converts, how it saves them and how it
  * degrades when OpenRegister or a save fails.
  *
- * @covers \OCA\Pipelinq\Service\CostReconciliationService
- * @uses   \OCA\Pipelinq\Service\MessagingExchangeRateService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  *
  * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\CostReconciliationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MessagingExchangeRateService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CostReconciliationServiceTest extends TestCase {
 	/** @var ContainerInterface&MockObject */
 	private ContainerInterface $container;
@@ -94,7 +98,7 @@ class CostReconciliationServiceTest extends TestCase {
 			$this->appConfig,
 			new MessagingExchangeRateService($this->appConfig, $this->logger),
 			$this->logger,
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end service()
 
 	/**
@@ -310,7 +314,7 @@ class CostReconciliationServiceTest extends TestCase {
 			$this->appConfig,
 			new MessagingExchangeRateService($this->appConfig, $this->logger),
 			$this->logger,
-		);
+			new RegisterResolverService($this->appConfig),);
 
 		self::assertSame(['scanned' => 0, 'reconciled' => 0], $service->reconcile());
 	}//end testReconcileWithoutOpenRegister()

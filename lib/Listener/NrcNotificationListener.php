@@ -88,6 +88,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-007
 	 */
+	#[\Override]
 	public function dispatch(array $abonnement, array $notification): void {
 		$start = microtime(true);
 
@@ -196,7 +197,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 	 * @return void
 	 */
 	private function warnWhenOverBudget(float $start, array $notification): void {
-		$elapsedMs = (int)round((microtime(true) - $start) * 1000);
+		$elapsedMs = (int)round((microtime(true) - $start) * 1000.0);
 		if ($elapsedMs > self::TARGET_DISPATCH_MS) {
 			$this->logger->warning(
 				'ZGW NRC: dispatch exceeded 5s budget',

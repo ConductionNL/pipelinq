@@ -36,6 +36,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BookingFiguresServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -90,12 +91,14 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 * @param ITimeFactory           $timeFactory   The current time.
 	 * @param LoggerInterface        $logger        Logs failed reads.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private ITimeFactory $timeFactory,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -108,6 +111,7 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
 	 */
+	#[\Override]
 	public function serviceFigures(string $serviceId): array {
 		$week       = $this->week();
 		$monthStart = $this->now()->modify('first day of this month')->setTime(0, 0);
@@ -174,6 +178,7 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-resource-page-shows-how-much-of-its-bookable-time-is-booked-req-srg-004
 	 */
+	#[\Override]
 	public function resourceFigures(string $resourceId): array {
 		$week = $this->week();
 		[$count, $booked] = $this->tally(resourceId: $resourceId, window: $week);
@@ -334,7 +339,7 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 	 * @return string Empty when unconfigured; OpenRegister is then not called unscoped.
 	 */
 	private function registerId(): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($register === '') {
 			$this->logger->debug('Pipelinq: no register configured, booking figures stay empty');
 		}

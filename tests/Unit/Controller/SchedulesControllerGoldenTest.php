@@ -37,6 +37,7 @@ use DomainException;
 use RuntimeException;
 use InvalidArgumentException;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every action of SchedulesController over the session, admin and owner,
@@ -45,10 +46,9 @@ use Throwable;
  * by autowiring from the leaf doubles only. Compared with
  * SchedulesControllerGolden.json; set GOLDEN_RECORD=1 to rewrite it, then run
  * once more without it.
- *
- * @covers \OCA\Pipelinq\Controller\SchedulesController
- * @covers \OCA\Pipelinq\Lifecycle\SessionUser
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SchedulesController::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\SessionUser::class)]
 class SchedulesControllerGoldenTest extends TestCase {
 	use ComparesGolden;
 

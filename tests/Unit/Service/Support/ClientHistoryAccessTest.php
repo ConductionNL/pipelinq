@@ -25,6 +25,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Pipelinq\Service\Support\ClientHistoryAccess;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,10 +34,9 @@ use Throwable;
 
 /**
  * The status a caller gets when asking for a client's history.
- *
- * @covers \OCA\Pipelinq\Service\Support\ClientHistoryAccess
- * @uses   \OCA\Pipelinq\Service\RegisterSchema
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\ClientHistoryAccess::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
 class ClientHistoryAccessTest extends TestCase {
 
 	/**
@@ -72,11 +73,14 @@ class ClientHistoryAccessTest extends TestCase {
 		return new class($appConfig, $objectService, $logger ?? $this->createMock(LoggerInterface::class)) {
 			use ClientHistoryAccess;
 
+			private object $registerResolver;
+
 			public function __construct(
 				private object $appConfig,
 				public object $objectService,
 				private object $logger,
 			) {
+				$this->registerResolver = new ConfigRegisterResolver(appConfig: $appConfig);
 			}
 
 			public function call(string $client): int {

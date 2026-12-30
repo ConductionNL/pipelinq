@@ -48,6 +48,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
 use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
@@ -182,6 +183,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param TicketService $ticketService Resolver for the unified ticket schema.
 	 * @param WorkScope $workScope Whose work a scope lists.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -189,6 +191,7 @@ class WorklistService implements WorklistServiceInterface {
 		private LoggerInterface $logger,
 		private readonly TicketService $ticketService,
 		private readonly WorkScope $workScope,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -227,6 +230,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/my-work/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
+	#[\Override]
 	public function getMine(string $userId, ?int $limit=null, string $scope=WorkScope::MINE, string $member=''): array {
 		$leads    = [];
 		$requests = [];
@@ -425,7 +429,8 @@ class WorklistService implements WorklistServiceInterface {
 	 * `record` the object as stored, for the list's templates.
 	 *
 	 * The view, every key optional:
-	 *   - bucket: keep one list (`answer-today`, `waiting-on-me`, `waiting-on-customer`); '' for all.
+	 *   - bucket: keep one list (`answer-today`, `waiting-on-me`, `waiting-on-customer`); '' for all;
+	 *             `grouped` for all, with the three lists under `buckets` as well.
 	 *   - lens:   keep one kind of work (`tickets`, `leads`, `tasks`); '' or `all` for all.
 	 *   - sort:   `deadline` (default), `waiting` (oldest first), `newest` or `priority`.
 	 *   - done:   true to list finished work too (the page's "Toon afgerond").
@@ -438,7 +443,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @param string $userId The Nextcloud UID asking.
 	 * @param array<string, mixed> $view The view (the keys above).
 	 *
-	 * @return array{items: array<int, array<string, mixed>>, total: int}
+	 * @return array{items: array<int, array<string, mixed>>, total: int, buckets?: array<string, mixed>, week?: array<string, mixed>, text?: string}
 	 *
 	 * @throws RuntimeException When OpenRegister is unreachable.
 	 * @throws InvalidArgumentException For a scope the user may not choose, a member outside their team, or an unknown priority.
@@ -447,6 +452,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
 	 */
+	#[\Override]
 	public function items(string $userId, array $view=[]): array {
 		$list = [
 			'now'      => new DateTimeImmutable(),
@@ -461,14 +467,28 @@ class WorklistService implements WorklistServiceInterface {
 			scope: (string)($view['scope'] ?? WorkScope::MINE),
 			member: (string)($view['member'] ?? '')
 		);
+		$grouped = $list['bucket'] === WorkBuckets::GROUPED;
+		if ($grouped === true) {
+			$list['bucket'] = '';
+		}
+
 		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
 		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
 
-		if (($view['clientNames'] ?? true) === false) {
-			return ['items' => $items, 'total' => count($items)];
+		if (($view['clientNames'] ?? true) !== false) {
+			$items = $this->withClientNames(items: $items);
 		}
 
-		return ['items' => $this->withClientNames(items: $items), 'total' => count($items)];
+		$result = ['items' => $items, 'total' => count($items)];
+		if ($grouped === true) {
+			$result['buckets'] = WorkBuckets::grouped(items: $items);
+			// The week figures of the scope too, so My work's tiles send no request of their own (REQ-MW-090).
+			$result['week'] = $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE));
+			// And the header sentence, so My work's description needs no request of its own either.
+			$result['text'] = $this->headerSentence(userId: $userId, view: $view, items: $items);
+		}
+
+		return $result;
 	}//end items()
 
 	/**
@@ -633,6 +653,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
+	#[\Override]
 	public function getWeekStats(string $userId, string $scope='mine'): array {
 		$tickets = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope) as $filter) {
@@ -656,12 +677,38 @@ class WorklistService implements WorklistServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
+	#[\Override]
 	public function summary(string $userId): string {
 		$items = $this->items(userId: $userId, view: ['clientNames' => false])['items'];
 		$counts = (new WorkBuckets())->countsByLens(items: $items);
 
 		return (new WorkSummary(l10n: $this->l10n))->sentence(items: $items, counts: $counts);
 	}//end summary()
+
+	/**
+	 * The header sentence for a grouped read: written from the items that read
+	 * already holds when its view covers the user's own open work
+	 * ({@see WorkSummary::coversView()}), else read on its own, so a filtered
+	 * page still shows the same sentence as `/api/worklist/summary`.
+	 *
+	 * @param string                           $userId The Nextcloud UID.
+	 * @param array<string, mixed>             $view   The grouped read's view.
+	 * @param array<int, array<string, mixed>> $items  The grouped read's items.
+	 *
+	 * @return string The sentence.
+	 *
+	 * @throws RuntimeException When OpenRegister is unreachable.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	private function headerSentence(string $userId, array $view, array $items): string {
+		$summary = new WorkSummary(l10n: $this->l10n);
+		if ($summary->coversView(view: $view) === false) {
+			return $this->summary(userId: $userId);
+		}
+
+		return $summary->sentence(items: $items, counts: (new WorkBuckets())->countsByLens(items: $items));
+	}//end headerSentence()
 
 	/**
 	 * Each item with the name of its client (`clientName`), every client of
@@ -677,7 +724,8 @@ class WorklistService implements WorklistServiceInterface {
 		$names = new WorkClientNames(
 			objectService: $this->ticketService->getObjectService(),
 			appConfig: $this->appConfig,
-			logger: $this->logger
+			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig)
 		);
 		return $names->named(items: $items);
 	}//end withClientNames()
@@ -756,26 +804,36 @@ class WorklistService implements WorklistServiceInterface {
 		// A due date counts when set and non-empty, as the client's truthiness test does (MyWorkWidget.vue:108-110).
 		$hasDueA = ($a['dueDate'] ?? '') !== '';
 		$hasDueB = ($b['dueDate'] ?? '') !== '';
-		if ($hasDueA === true && $hasDueB === true) {
-			if ($a['dueTimestamp'] === null || $b['dueTimestamp'] === null) {
-				// Unparseable date string: the client comparator yields NaN,
-				// which Array.prototype.sort treats as 0 (keep order).
-				return 0;
-			}
-
-			return ($a['dueTimestamp'] <=> $b['dueTimestamp']);
+		if ($hasDueA !== $hasDueB) {
+			// Rows with a due date go before rows without: -1 when only A has one, 1 when only B has one.
+			return ($hasDueB <=> $hasDueA);
 		}
 
-		if ($hasDueA === true) {
-			return -1;
+		if ($hasDueA === false) {
+			return 0;
 		}
 
-		if ($hasDueB === true) {
-			return 1;
-		}
-
-		return 0;
+		return self::compareTimestamps(a: $a['dueTimestamp'], b: $b['dueTimestamp']);
 	}//end compareDueDates()
+
+	/**
+	 * Compare two parsed due dates; an unparseable one keeps the order.
+	 *
+	 * The client comparator yields NaN for an unparseable date string, which
+	 * Array.prototype.sort treats as 0.
+	 *
+	 * @param int|null $a Left timestamp, null when unparseable.
+	 * @param int|null $b Right timestamp, null when unparseable.
+	 *
+	 * @return int Comparator result.
+	 */
+	private static function compareTimestamps(?int $a, ?int $b): int {
+		if ($a === null || $b === null) {
+			return 0;
+		}
+
+		return ($a <=> $b);
+	}//end compareTimestamps()
 
 	/**
 	 * Stage names flagged isClosed across all pipelines.
@@ -915,7 +973,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @throws RuntimeException When OpenRegister is unreachable mid-query.
 	 */
 	private function findObjects(string $schemaKey, array $query): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
 			$this->logger->info(

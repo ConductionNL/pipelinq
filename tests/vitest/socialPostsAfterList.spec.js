@@ -64,7 +64,7 @@ describe('social posts after-list cards (board PqSocial)', () => {
 		})
 		expect(card.rowAction).toMatchObject({
 			type: 'open-page',
-			target: 'SocialAccountDetail',
+			target: 'SocialAccounts',
 			variant: 'outlined',
 		})
 		expect(nl[card.rowAction.labels.map.active]).toBe('Intrekken')

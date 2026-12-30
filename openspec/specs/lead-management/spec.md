@@ -182,6 +182,7 @@ The system MUST enforce validation rules on lead properties to maintain data int
 - THEN the system MUST reject the request with validation error "Probability must be between 0 and 100"
 
 #### Scenario 10: Warn on past expected close date
+@e2e exclude not covered, and not built: LeadForm.vue shows no warning for an expectedCloseDate in the past (the SHOULD line has no code and no test), and nothing in the form or the lead schema validates the date, so saving is allowed (the MUST line holds) but no test asserts it; the list only flags an open lead past its date with the lead-overdue row (tests/vitest/leadListOverdueRow.spec.js)
 
 - GIVEN a user creating a new lead
 - WHEN they set expectedCloseDate to "2025-01-15" (a date in the past)
@@ -344,6 +345,7 @@ The system MUST support tracking where leads originate from. Source values are m
 - AND admins MUST be able to add, rename, or remove source options via the lead source settings
 
 #### Scenario 28: Leave source unset
+@e2e exclude partly covered by LeadSourceSchemaTest::testALeadCanBeSavedWithoutASource (phpunit): source is a string and the lead schema's required list holds only title and pipeline, so OpenRegister saves a lead without a source; the empty or dash source cell in the list and the "No source" filter have no passing test yet
 
 - GIVEN a user creating a new lead
 - WHEN they leave the source field empty
@@ -476,6 +478,7 @@ The system MUST support an expected close date to track when a lead is anticipat
 - AND the lead list MUST show the date in the "Due" column
 
 #### Scenario 41: Overdue lead indicator
+@e2e exclude partly covered by tests/vitest/leadListOverdueRow.spec.js 'marks an open lead past its close date, and not a closed one' (vitest): an open lead past its expectedCloseDate gets the lead-overdue row class in the list, and a closed lead or a future date does not; the "5 days overdue" wording on a lead and the Overdue section of My Work have no passing test yet (tests/vitest/myWorkFollowUpRows.spec.js asserts that wording for follow-ups only)
 
 - GIVEN a lead with expectedCloseDate "2026-02-20" and the current date is "2026-02-25"
 - WHEN the lead is displayed in any view
@@ -498,6 +501,7 @@ The system MUST support four priority levels to enable triage and sorting of lea
 - AND only non-normal priorities (low, high, urgent) SHOULD show a visual badge to reduce noise
 
 #### Scenario 43: Default priority
+@e2e exclude partly covered by LeadSchemaConstraintsTest::testPriorityIsRankedLowToUrgentAndDefaultsToNormal (phpunit): the lead schema's priority default is normal; the missing badge on the kanban card for normal priority has no passing test yet
 
 - GIVEN a user creating a new lead without selecting a priority
 - WHEN the lead is saved
@@ -505,6 +509,7 @@ The system MUST support four priority levels to enable triage and sorting of lea
 - AND no priority badge SHOULD be displayed on the kanban card (normal is the baseline)
 
 #### Scenario 44: Priority sort order
+@e2e exclude covered by LeadSchemaConstraintsTest::testPriorityIsRankedLowToUrgentAndDefaultsToNormal (phpunit): the lead schema lists priority as low, normal, high, urgent and marks it x-enum-ranked, so OpenRegister sorts by that rank and not by the alphabet; and by WorkBucketsTest::testPriorityComesFirstThenTheDueDateAscending (phpunit) for the My Work comparator, which ranks urgent, high, normal, low; OpenRegister's own ranked sort is its test to carry
 
 - GIVEN leads with all four priority levels
 - WHEN sorting or grouping by priority
@@ -517,6 +522,7 @@ The system MUST support four priority levels to enable triage and sorting of lea
 The system MUST support quick actions on lead cards (in kanban and list views) to enable common operations without opening the detail view. This follows the pattern described in DESIGN-REFERENCES.md Section 3.2 and is a standard CRM pattern (HubSpot, Salesforce).
 
 #### Scenario 45: Quick move stage from kanban card
+@e2e exclude partly covered by tests/vitest/pipelineCardActions.spec.js 'moves a lead to another stage with the stage order, without the board fields' (vitest): picking a stage saves the lead with that stage and its order, closes the menu, toasts "Lead moved to Offer" and asks the board to refresh, and picking the current stage saves nothing; the dropdown listing every stage and the card animating between columns are not asserted
 
 - GIVEN a lead card "Gemeente ABC deal" in the "Nieuw" (New) column
 - WHEN the user right-clicks or opens the card action menu and selects "Move to stage"
@@ -525,6 +531,7 @@ The system MUST support quick actions on lead cards (in kanban and list views) t
 - AND the card MUST animate from the New column to the Qualified column
 
 #### Scenario 46: Quick assign from kanban card
+@e2e exclude partly covered by tests/vitest/pipelineCardActions.spec.js 'assigns the card, or puts the assignee back on failure' (vitest): opening the assign menu loads the users, picking another user saves that assignee at once, picking the current one saves nothing, and a failed save puts the previous assignee back with an error toast; the card's new avatar is not asserted
 
 - GIVEN an unassigned lead card on the kanban board
 - WHEN the user opens the card action menu and selects "Toewijzen" (Assign)
@@ -533,6 +540,7 @@ The system MUST support quick actions on lead cards (in kanban and list views) t
 - AND the card MUST update to show the new assignee's avatar
 
 #### Scenario 47: Quick set priority from kanban card
+@e2e exclude partly covered by tests/vitest/pipelineCardActions.spec.js 'sets the priority only when it changes' (vitest): opening the menu shows it, picking urgent saves the lead with priority urgent at once, closes the menu and toasts "Priority updated", and picking the current priority saves nothing; the four options listed and the urgent badge on the card are not asserted
 
 - GIVEN a lead card with priority "normal"
 - WHEN the user opens the card action menu and selects "Set priority"

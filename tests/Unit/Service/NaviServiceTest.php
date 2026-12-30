@@ -33,6 +33,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Covers intent detection, context building, empty-result degradation,
@@ -40,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * OpenRegister ObjectService is faked through the DI container so the tests run
  * without the OR app installed.
  */
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class NaviServiceTest extends TestCase {
 	/**
 	 * The clarification a query with no recognisable intent produces. A

@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Service\Sla\MergesBreachEvents;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -75,6 +76,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
+	use ResolvesRegister;
 	use MergesBreachEvents;
 	use SlaTrackedObjectStore;
 
@@ -147,6 +149,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -244,6 +247,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$schemaId = (string)($entry['schema'] ?? '');
@@ -446,7 +450,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @return array<string, mixed> Updated slaStatus.
 	 *
-	 * @spec openspec/changes/client-request-first-response/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-first-answer-meets-the-sla-first-response-target
 	 */
 	private function applyFirstResponse(array $slaStatus, array $answer): array {
 		$when = self::answerMoment(value: $answer['at']);

@@ -37,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Service\WorklistService;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
@@ -240,6 +241,7 @@ class WorklistServiceTest extends TestCase {
 			logger: $logger,
 			ticketService: $ticketService,
 			workScope: $workScope ?? $this->workScope(),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}
 
@@ -856,6 +858,144 @@ class WorklistServiceTest extends TestCase {
 		self::assertSame(expected: ['t3'], actual: array_column($waiting['items'], 'id'));
 		self::assertSame(expected: ['t1', 't3'], actual: array_column($service->items(userId: 'pieter', view: ['lens' => 'tickets'])['items'], 'id'));
 	}//end testItemsMixTicketsLeadsAndTasksPerList()
+
+	/**
+	 * `bucket=grouped` answers every item plus My work's three lists, each equal
+	 * to the list read for that bucket alone, from one read of the work and one
+	 * client-name query.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testGroupedItemsAnswerTheThreeListsFromOneRead(): void {
+		$collections = [
+			'lead_schema' => [
+				['id' => 'l1', 'title' => 'Catering', 'client' => 'c1', 'expectedCloseDate' => self::iso(modifier: '-1 day'), 'stage' => 'Offerte'],
+			],
+			'ticket_schema:request' => [
+				['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'in_progress', 'slaDeadline' => self::iso(modifier: '-1 day')],
+				['id' => 't3', 'title' => 'Geluidsoverlast', 'ticketType' => 'request', 'status' => 'awaiting_customer', 'client' => 'c1'],
+			],
+			'task_schema' => [['id' => 'k1', 'subject' => 'Terugbellen', 'deadline' => self::iso(modifier: '+3 days'), 'status' => 'open']],
+			'client_schema' => [['uuid' => 'c1', 'name' => 'Bakkerij De Graaf']],
+		];
+		$service = $this->buildService(byCollection: $collections);
+
+		$grouped = $service->items(userId: 'pieter', view: ['bucket' => 'grouped']);
+
+		self::assertSame(expected: ['l1', 't1', 'k1', 't3'], actual: array_column($grouped['items'], 'id'));
+		self::assertSame(expected: ['answer-today', 'waiting-on-me', 'waiting-on-customer'], actual: array_keys($grouped['buckets']));
+		self::assertSame(expected: ['l1', 't1'], actual: array_column($grouped['buckets']['answer-today'], 'id'));
+		self::assertSame(expected: ['k1'], actual: array_column($grouped['buckets']['waiting-on-me'], 'id'));
+		self::assertSame(expected: ['t3'], actual: array_column($grouped['buckets']['waiting-on-customer'], 'id'));
+		self::assertSame(expected: 'Bakkerij De Graaf', actual: $grouped['buckets']['waiting-on-customer'][0]['clientName']);
+		$byIds = array_values(array_filter($this->objectService->calls, static fn (array $config): bool => isset($config['ids'])));
+		self::assertCount(expectedCount: 1, haystack: $byIds);
+
+		$one = $this->buildService(byCollection: $collections);
+		foreach (['answer-today', 'waiting-on-me', 'waiting-on-customer'] as $bucket) {
+			$alone = $one->items(userId: 'pieter', view: ['bucket' => $bucket])['items'];
+			self::assertSame(expected: array_column($alone, 'id'), actual: array_column($grouped['buckets'][$bucket], 'id'), message: $bucket);
+		}
+
+		self::assertArrayNotHasKey(key: 'buckets', array: $one->items(userId: 'pieter', view: ['bucket' => 'answer-today']));
+	}//end testGroupedItemsAnswerTheThreeListsFromOneRead()
+
+	/**
+	 * The grouped read also answers the week figures of its scope under
+	 * `week`, equal to the week-stats read, so My work's tiles need no
+	 * request of their own; a list of one bucket carries none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
+	 *
+	 * @return void
+	 */
+	public function testGroupedItemsCarryTheWeekFigures(): void {
+		$answered = [
+			'status' => 'resolved',
+			'occurredAt' => self::iso(modifier: 'now'),
+			'resolvedAt' => self::iso(modifier: 'now'),
+			'slaDeadline' => self::iso(modifier: '+1 day'),
+		];
+		$collections = [
+			'ticket_schema:request' => [
+				$answered + ['id' => 'r1', 'title' => 'Afvalpas'],
+				['id' => 't1', 'title' => 'Paspoort', 'status' => 'in_progress'],
+			],
+			'ticket_schema:interaction' => [['id' => 'i1', 'status' => 'converted', 'resolvedAt' => self::iso(modifier: 'now')]],
+		];
+
+		$service = $this->buildService(byCollection: $collections);
+		$grouped = $service->items(userId: 'pieter', view: ['bucket' => 'grouped']);
+
+		self::assertSame(expected: 1, actual: $grouped['week']['answered']);
+		self::assertSame(expected: 1, actual: $grouped['week']['converted']);
+		self::assertSame(expected: 'mine', actual: $grouped['week']['scope']);
+		$alone = $this->buildService(byCollection: $collections)->getWeekStats(userId: 'pieter');
+		self::assertSame(expected: $alone, actual: $grouped['week']);
+		self::assertArrayNotHasKey(
+			key: 'week',
+			array: $service->items(userId: 'pieter', view: ['bucket' => 'answer-today'])
+		);
+	}//end testGroupedItemsCarryTheWeekFigures()
+
+	/**
+	 * The grouped read also answers the header sentence under `text`, equal
+	 * to the summary read: from its own items for the user's own open work,
+	 * and from a read of its own when the page is filtered, so the sentence
+	 * never follows the filter. A list of one bucket carries none.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testGroupedItemsCarryTheHeaderSentence(): void {
+		$collections = [
+			'lead_schema' => [['id' => 'l1', 'title' => 'Catering', 'priority' => 'normal', 'expectedCloseDate' => self::iso(modifier: '+9 days')]],
+			'ticket_schema:request' => [
+				[
+					'id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'priority' => 'urgent',
+					'status' => 'in_progress', 'slaDeadline' => self::iso(modifier: '-1 day'),
+				],
+				[
+					'id' => 't2', 'title' => 'Straatfeest', 'ticketType' => 'request', 'priority' => 'normal',
+					'status' => 'new', 'slaDeadline' => self::iso(modifier: '+2 days'),
+				],
+			],
+		];
+		$expected = 'three items are with you: two tickets and one lead; one must be answered today';
+
+		$service = $this->buildService(byCollection: $collections);
+		self::assertSame(expected: $expected, actual: $service->items(userId: 'pieter', view: ['bucket' => 'grouped', 'sort' => 'newest'])['text']);
+		self::assertSame(expected: $expected, actual: $service->items(userId: 'pieter', view: ['bucket' => 'grouped', 'lens' => 'tickets'])['text']);
+		self::assertSame(expected: $expected, actual: $service->items(userId: 'pieter', view: ['bucket' => 'grouped', 'priority' => 'urgent'])['text']);
+		self::assertSame(expected: $expected, actual: $service->summary(userId: 'pieter'));
+		self::assertArrayNotHasKey(
+			key: 'text',
+			array: $service->items(userId: 'pieter', view: ['bucket' => 'answer-today'])
+		);
+	}//end testGroupedItemsCarryTheHeaderSentence()
+
+	/**
+	 * A grouped read of the user's own open work writes the sentence from the
+	 * items it already read: one read of the leads, not two.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testTheHeaderSentenceOfTheOwnWorkReadsNothingMore(): void {
+		$this->buildService(byCollection: [
+			'lead_schema' => [['id' => 'l1', 'title' => 'Catering', 'expectedCloseDate' => self::iso(modifier: '+9 days')]],
+		])->items(userId: 'pieter', view: ['bucket' => 'grouped']);
+		$leadReads = array_filter(
+			$this->objectService->calls,
+			static fn (array $config): bool => ($config['filters']['schema'] ?? '') === 'lead_schema'
+		);
+
+		self::assertCount(expectedCount: 1, haystack: $leadReads);
+	}//end testTheHeaderSentenceOfTheOwnWorkReadsNothingMore()
 
 	/**
 	 * The header sentence counts the work by kind and what is due today.

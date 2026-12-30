@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -163,7 +164,7 @@ class TemplateControllerTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(SegmentSignalService::class),
 			new \OCA\Pipelinq\Service\IntegriqMarketingConsent(\OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, new \Psr\Log\NullLogger())),
-		);
+			new RegisterResolverService($appConfig),);
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(

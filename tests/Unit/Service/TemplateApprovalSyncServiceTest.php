@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TemplateApprovalSyncService;
 use OCA\Pipelinq\Service\WhatsAppProviderClient;
 use OCP\IAppConfig;
@@ -115,7 +116,8 @@ class TemplateApprovalSyncServiceTest extends TestCase {
 			providerClient: $this->client,
 			notificationService: $this->notifications,
 			logger: $this->logger
-		);
+		,
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig));
 	}//end setUp()
 
 	/**
@@ -395,4 +397,65 @@ class TemplateApprovalSyncServiceTest extends TestCase {
 			actual: $this->service->syncAll()
 		);
 	}//end testSyncAllSumsBothProviderKinds()
+
+	/**
+	 * A pending template that the provider now reports approved is stored as approved in place, with a fresh lastSyncedAt.
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAPendingTemplateApprovedByTheProviderBecomesApproved(): void {
+		$store = self::store(
+			rows: [
+				['uuid' => 'tpl-1', 'externalId' => 'intake', 'language' => 'nl', 'status' => 'pending', 'lastSyncedAt' => '2026-01-01T00:00:00Z'],
+			]
+		);
+		$this->useStore(store: $store);
+		$this->client->method('listTemplates')->willReturn([['name' => 'intake', 'language' => 'nl', 'status' => 'APPROVED']]);
+		$this->notifications->expects(self::once())->method('sendNotification')
+			->with(
+				'admin',
+				'messaging_template_status_changed',
+				self::callback(callback: static fn (array $p): bool => $p['oldStatus'] === 'pending' && $p['newStatus'] === 'approved')
+			);
+
+		$summary = $this->service->syncOne(channelProvider: ['id' => 'prov-1']);
+
+		self::assertSame(expected: ['templatesUpdated' => 1, 'statusChanges' => 1], actual: $summary);
+		self::assertCount(expectedCount: 1, haystack: $store->saved);
+		self::assertSame(expected: 'tpl-1', actual: $store->saved[0]['uuid']);
+		self::assertSame(expected: 'approved', actual: $store->saved[0]['object']['status']);
+		self::assertNotSame(expected: '2026-01-01T00:00:00Z', actual: $store->saved[0]['object']['lastSyncedAt']);
+		self::assertMatchesRegularExpression(
+			pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/',
+			string: $store->saved[0]['object']['lastSyncedAt']
+		);
+	}//end testAPendingTemplateApprovedByTheProviderBecomesApproved()
+
+	/**
+	 * An approved template that the provider disables is stored as disabled in place, and the admin is notified once.
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnApprovedTemplateDisabledByTheProviderIsDisabledAndNotified(): void {
+		$store = self::store(rows: [['uuid' => 'tpl-2', 'externalId' => 'promo', 'language' => 'nl', 'status' => 'approved']]);
+		$this->useStore(store: $store);
+		$this->client->method('listTemplates')->willReturn([['name' => 'promo', 'language' => 'nl', 'status' => 'DISABLED']]);
+		$this->notifications->expects(self::once())->method('sendNotification')
+			->with(
+				'admin',
+				'messaging_template_status_changed',
+				['providerId' => 'prov-1', 'externalId' => 'promo', 'oldStatus' => 'approved', 'newStatus' => 'disabled']
+			);
+
+		$summary = $this->service->syncOne(channelProvider: ['id' => 'prov-1']);
+
+		self::assertSame(expected: ['templatesUpdated' => 1, 'statusChanges' => 1], actual: $summary);
+		self::assertSame(expected: 'tpl-2', actual: $store->saved[0]['uuid']);
+		self::assertSame(expected: 'disabled', actual: $store->saved[0]['object']['status']);
+	}//end testAnApprovedTemplateDisabledByTheProviderIsDisabledAndNotified()
+
 }//end class

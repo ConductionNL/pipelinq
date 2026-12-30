@@ -36,19 +36,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the BlastSendJob cycle.
  *
  * @spec openspec/changes/marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#blastsendjob
- *
- * @covers \OCA\Pipelinq\BackgroundJob\BlastSendJob
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses   \OCA\Pipelinq\Service\SystemServiceAccount
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\BlastSendJob::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SystemServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BlastSendJobCycleTest extends TestCase {
 
 	/**
@@ -137,6 +140,7 @@ class BlastSendJobCycleTest extends TestCase {
 			($webhooks ?? $this->createMock(WebhookProcessorServiceInterface::class)),
 			$logger,
 			$this->systemAccount(),
+			new RegisterResolverService($config),
 		);
 	}//end job()
 

@@ -291,8 +291,6 @@ The engine MUST expose an aggregation endpoint that returns SLA attainment perce
 - AND as breached (1.0 fail) for resolution attainment
 - (Separate per-target accounting, not all-or-nothing at the request level)
 
-@e2e exclude covered by SlaAttainmentServiceTest::testGroupsByTargetCountEachMetTarget (phpunit): grouped by target, each target is counted on its own, so a request that met acknowledgement and breached resolution adds one met to acknowledgement and one breach to resolution
-
 #### Scenario: In-flight vs. closed breach distinction
 
 - **GIVEN** a request past its resolution deadline but still open, and another request resolved after its deadline
@@ -307,8 +305,6 @@ The engine MUST expose an aggregation endpoint that returns SLA attainment perce
 - **WHEN** the report is computed
 - **THEN** the response MUST show separate attainment percentages per tier: bronze, silver, gold, platinum
 - AND a row for untiered/default customers
-
-@e2e exclude covered by SlaAttainmentServiceTest::testGroupsMetAndBreachedObjectsByTheSameTier (phpunit): grouped by tier, met and breached objects land in their own tier row and a customer without a tier lands in the unspecified row; the test uses gold and unspecified only, not every tier
 
 #### Scenario: Breakdown by assignee team
 
@@ -410,6 +406,9 @@ Every change to an `sla_policy` (create, update, deactivate, target-edit) MUST b
 `@e2e exclude` the audit entry is emitted only to the PSR logger by `SlaPolicyController::auditLog()`; `appinfo/routes.php` exposes no audit read route for SLA policies (the only two are `slaPolicy#create` and `slaPolicy#update`), so there is nothing for a browser to read back. The justification gate that guards this write IS asserted end to end in `tests/e2e/spec-coverage/sla-engine-and-escalation.spec.ts`.
 
 #### Scenario: In-flight requests retain original deadlines
+@e2e exclude covered by tests/Unit/Service/SlaEngineServiceTest.php::testAnInFlightRequestKeepsItsOriginalDeadlineWhenThePolicyIsEdited (phpunit): a request created under `P3W` keeps its `dueAt` and its `P3W` target when it is evaluated against the policy edited to `P1W`, while a request created after the edit gets the one-week deadline; the justification gate on the save is covered by SlaPolicyChangeTest
+
+`@e2e exclude` covered by tests/Unit/Service/SlaEngineInFlightDeadlinesTest.php::testAnEditedPolicyDoesNotRecomputeCapturedDeadlines (phpunit): a target captured from a P3W resolution, evaluated against the policy as edited to P1W, keeps its `dueAt`, duration and start; only its consumed share and status are brought up to date, and no deadline is computed again.
 
 - **GIVEN** an in-flight request bound to a policy with `resolution: P3W`, and the policy is edited to `resolution: P1W`
 - **WHEN** the policy is saved with justification

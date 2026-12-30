@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
+ * @spec openspec/changes/archive/2026-12-26-example-set-wizard-step/specs/first-time-setup/spec.md
  */
 
 declare(strict_types=1);
@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCA\Pipelinq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
@@ -65,11 +66,9 @@ class SetupControllerExampleSetTest extends TestCase {
 			$request,
 			$appConfig,
 			$this->createMock(SettingsService::class),
-			$this->demoSeed,
+			new DemoDataSetup($appConfig, $this->demoSeed, $importer, new NullLogger(), $withSets ? $this->sets : null),
 			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$importer,
-			$withSets ? $this->sets : null
+			new NullLogger()
 		);
 	}
 

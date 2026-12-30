@@ -28,12 +28,15 @@ Users MUST receive Nextcloud notifications when CRM actions directly affect them
 - AND the notification MUST link to the lead detail view (via `#/leads/{objectId}` deep link)
 - AND if the previous assignee is different, no notification is sent to them (only the new assignee is notified)
 
-#### Scenario: Request assignment notification
-@e2e exclude covered by NotificationServiceTest::testNotifyAssignmentSendsForRequest (phpunit): a request assignment notifies the new assignee once with subject request_assigned; NotifierSubjectGoldenTest::testGolden (phpunit) pins the text 'Request assigned: {title}'; NotifierAssignmentMessageTest::testTheLinkOpensTheDetailViewOfTheEntityType pins the #/requests/{id} link.
-- GIVEN a user assigns a request to another user
-- WHEN the request is saved with a new assignee
-- THEN the new assignee MUST receive a notification with subject "Request assigned: {title}"
-- AND the notification MUST link to the request detail view
+#### Scenario: Ticket assignment notification
+@e2e exclude covered by NotificationServiceTest::testNotifyAssignmentSendsForTicket (phpunit): a ticket assignment notifies the new assignee once with subject ticket_assigned; ObjectEventListenerTicketTest (phpunit) runs a created, a reassigned and a status-changed ticket through the listener, handler, dispatcher and services; NotifierSubjectGoldenTest::testGolden (phpunit) pins the text 'Ticket assigned: {title}'; NotifierAssignmentMessageTest::testTheLinkOpensTheDetailViewOfTheEntityType pins the #/tickets/{id} link.
+- GIVEN a user creates a ticket for another user, or assigns a ticket to another user
+- WHEN the ticket is saved with a new assignee
+- THEN the new assignee MUST receive a notification with subject "Ticket assigned: {title}"
+- AND the notification MUST link to the ticket detail view
+- AND a status change of the ticket MUST notify its assignee with subject `ticket_status_changed`, linking to the ticket
+- AND a ticket written by a quiet run (`isQuiet()`) MUST notify nobody
+- AND notifications stored earlier with the `request_*` subjects MUST still render
 
 #### Scenario: Note added notification
 @e2e exclude covered by NotificationServiceTest::testNotifyNoteAddedNotifiesTheAssigneeAboutTheEntity (phpunit): the assignee gets one note_added notification on the entity carrying its type and title; testNotifyNoteAddedSkipsSelf asserts the author is not notified, and NotifierSubjectGoldenTest renders it as 'New note on lead: Acme'.
@@ -161,8 +164,8 @@ Notifications MUST be properly localized and formatted for display in the Nextcl
 - THEN the Pipelinq app icon MUST be shown (via `IURLGenerator::imagePath` for `app-dark.svg`)
 
 #### Scenario: Notification subject formatting
-@e2e exclude covered by NotifierSubjectGoldenTest::testGolden (phpunit): each of the five subjects renders its title and context text, and an unknown subject throws UnknownNotificationException.
-- GIVEN the five notification subjects: `lead_assigned`, `request_assigned`, `lead_stage_changed`, `request_status_changed`, `note_added`
+@e2e exclude covered by NotifierSubjectGoldenTest::testGolden (phpunit): each subject renders its title and context text, and an unknown subject throws UnknownNotificationException.
+- GIVEN the notification subjects `lead_assigned`, `request_assigned`, `ticket_assigned`, `lead_stage_changed`, `request_status_changed`, `ticket_status_changed`, `note_added`
 - WHEN each is rendered by the `Notifier`
 - THEN each MUST produce human-readable text including the entity title and relevant context (stage name, author name)
 - AND unknown subjects MUST throw `UnknownNotificationException`
@@ -188,7 +191,7 @@ The system MUST send celebratory notifications when leads reach the "Won" stage.
 - AND the activity text MUST include the deal value
 
 #### Scenario: Deal lost notification
-@e2e exclude covered by ObjectEventDispatcherTest::testDispatchDealLost, NotificationServiceTest::testNotifyDealLostSendsNotification and NotifierSubjectGoldenTest::testGolden (phpunit): a lead moved to lost calls notifyDealLost, which notifies the assignee (setUser user2) with subject lead_lost and the lead's title, and the Notifier renders it as 'Deal lost: Acme'
+@e2e exclude covered by ObjectEventDispatcherTest::testDispatchDealLost, NotificationServiceTest::testNotifyDealLostSendsNotification and NotifierSubjectGoldenTest::testGolden (phpunit): a lead moved to lost sends a `lead_lost` notice through sendNotification, which notifies the assignee (setUser user2) with subject lead_lost and the lead's title, and the Notifier renders it as 'Deal lost: Acme'
 - GIVEN a lead is moved to the "Lost" stage
 - WHEN the stage change is detected
 - THEN the lead's assignee MUST receive a notification: "Deal lost: {title}"
@@ -370,7 +373,7 @@ The system MUST handle notification volume gracefully to prevent notification fa
 
 ### Requirement: Activity and notification dispatch — documented operations
 
-The activity publishing and notification delivery implemented in this app MUST provide the operations enumerated in this change's tasks.md (for example `publishDealLost`, `notifyDealLost`, `sendNotification`). Each listed method realises an observable part of activity publishing and notification delivery and MUST behave as implemented in the current codebase.
+The activity publishing and notification delivery implemented in this app MUST provide the operations enumerated in this change's tasks.md (for example `publishDealLost`, `sendNotification`; a deal won or lost goes out through `sendNotification` with the subject `lead_won` or `lead_lost`). Each listed method realises an observable part of activity publishing and notification delivery and MUST behave as implemented in the current codebase.
 
 **Feature tier**: V1
 
@@ -446,6 +449,7 @@ Operations for object lifecycle event dispatch and deep-link registration MUST t
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for domain event dispatch
+@e2e exclude covered by ObjectEventHandlerMissingInputTest::testCreatedWithoutTitleOrAssigneeUsesEmptyDefaults (phpunit)
 
 - GIVEN an operation for object lifecycle event dispatch and deep-link registration is called with absent or invalid input
 - WHEN it executes
@@ -468,6 +472,7 @@ transactional email templates beyond the OR `email` channel's subject-as-body.
 **Feature tier**: V1
 
 #### Scenario: Representable notifications are declarative
+@e2e exclude covered by RepresentableNotificationsDeclarativeTest::testCreateAndTransitionNotificationsAreRegisterRules (phpunit)
 
 - GIVEN a CRM notification whose trigger is object create / lifecycle transition and whose recipients are a group, an assignee field, or the object ACL
 - WHEN the notification is authored
@@ -503,7 +508,7 @@ transactional email templates beyond the OR `email` channel's subject-as-body.
 - AND each WARN site (`NotificationService`, `Avg\AvgNotificationService`, `Notifier.php`) MUST carry a `@spec` pointer to this change documenting the OR-non-expressible behaviour that retains it, so the WARN is a reviewed retention rather than un-triaged debt
 
 ### Requirement: Each object type publishes its own created activity
-Pipelinq MUST publish a created activity only for the object types that have one: a lead publishes `lead_created` and a request publishes `request_created`, each carrying the object's own name. Any other object type, a contact among them, MUST NOT publish a pipelinq created activity. A contact's name MUST be read from its `name` field.
+Pipelinq MUST publish a created activity only for the object types that have one: a lead publishes `lead_created` and a ticket publishes `ticket_created`, each carrying the object's own name. Any other object type, a contact among them, MUST NOT publish a pipelinq created activity. A contact's name MUST be read from its `name` field.
 
 #### Scenario: A contact is created
 @e2e exclude The activity is rendered by Nextcloud's Activity app, not a pipelinq page. Asserted in tests/Unit/Service/ObjectEventHandlerServiceTest.php (testCreatedActivityThroughRealServices, through the real handler, dispatcher and ActivityService) and tests/Unit/Service/ActivityServiceTest.php (testPublishCreatedForContactPublishesNothing).

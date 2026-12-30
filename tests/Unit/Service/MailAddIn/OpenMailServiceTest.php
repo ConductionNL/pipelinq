@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\EmailMatchService;
 use OCA\Pipelinq\Service\MailAddIn\OpenMailService;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -41,6 +42,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Sender lookup, add as contact and log this mail, as the signed-in colleague.
@@ -49,16 +53,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * them answers only for the rows a test says the caller may read, which is how
  * a refused read looks to this service.
  *
- * @covers \OCA\Pipelinq\Service\MailAddIn\OpenMailService
- * @uses   \OCA\Pipelinq\Service\CallerObjectReader
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailAddIn\OpenMailService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallerObjectReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class OpenMailServiceTest extends TestCase {
 	private const ANNA = '11111111-1111-4111-8111-111111111111';
 	private const BAKKERIJ = '22222222-2222-4222-8222-222222222222';
@@ -136,8 +142,8 @@ class OpenMailServiceTest extends TestCase {
 
 		return new OpenMailService(
 			$this->matcher,
-			new CallerObjectReader($container, $appConfig, new NullLogger()),
-			new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger())),
+			new CallerObjectReader($container, $appConfig, new NullLogger(), new RegisterResolverService($appConfig)),
+			new TicketService($appConfig, new NullLogger(), $objects, new McpAnswer(new NullLogger()), new RegisterResolverService($appConfig)),
 			$this->contactSync,
 		);
 	}//end service()
@@ -352,9 +358,8 @@ class OpenMailServiceTest extends TestCase {
 	 * @param string $sentAt The date.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusableLogs
 	 */
+	#[DataProvider('unusableLogs')]
 	public function testAnUnusableLogIsRefused(string $type, string $subject, string $sentAt): void {
 		$service = $this->service();
 		$this->readable = ['contact/' . self::ANNA => ['name' => 'Anna Bakker']];

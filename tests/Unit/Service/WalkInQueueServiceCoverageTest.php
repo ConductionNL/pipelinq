@@ -28,23 +28,27 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WalkInQueueService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for WalkInQueueService.
- *
- * @covers \OCA\Pipelinq\Service\WalkInQueueService
- * @uses \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\RowIdentity
  */
+#[CoversClass(\OCA\Pipelinq\Service\WalkInQueueService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WalkInQueueServiceCoverageTest extends TestCase {
 
 	/**
@@ -101,7 +105,7 @@ class WalkInQueueServiceCoverageTest extends TestCase {
 			availabilityService: ($availability ?? $this->createMock(AvailabilityService::class)),
 			logger: $this->logger,
 			objectService: $objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end build()
 
 	/**
@@ -255,9 +259,8 @@ class WalkInQueueServiceCoverageTest extends TestCase {
 	 * @param array<string, string> $config App-config overrides.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noEtaProvider
 	 */
+	#[DataProvider('noEtaProvider')]
 	public function testCreateTicketLeavesEtaUnset(array $service, array $resources, array $config): void {
 		$objects = $this->objects(['appointmentResource' => $resources], $service);
 		$captured = null;

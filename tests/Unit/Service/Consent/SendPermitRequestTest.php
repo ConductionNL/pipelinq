@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Consent;
 
 use OCA\Pipelinq\Service\Consent\SendPermitRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Whether a send-permit question is about one list or the whole channel.
- *
- * @covers \OCA\Pipelinq\Service\Consent\SendPermitRequest
  */
+#[CoversClass(\OCA\Pipelinq\Service\Consent\SendPermitRequest::class)]
 class SendPermitRequestTest extends TestCase {
 
 	/**

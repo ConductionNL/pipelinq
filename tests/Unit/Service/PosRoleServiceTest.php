@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\PosRoleService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -133,6 +134,7 @@ class PosRoleServiceTest extends TestCase {
 			logger: $this->logger,
 			objectService: $objectService,
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 	}//end buildService()
 
@@ -170,4 +172,16 @@ class PosRoleServiceTest extends TestCase {
 
 		$this->assertSame(0, $count);
 	}//end testCountActiveStaffForRoleReturnsZeroWhenNone()
+
+	/**
+	 * A store that fails answers zero rather than an error.
+	 *
+	 * @return void
+	 */
+	public function testCountActiveStaffForRoleReturnsZeroWhenTheStoreFails(): void {
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('findAll')->willThrowException(new \RuntimeException('down'));
+
+		$this->assertSame(0, $this->buildService($store)->countActiveStaffForRole(roleId: 'role-1'));
+	}//end testCountActiveStaffForRoleReturnsZeroWhenTheStoreFails()
 }//end class

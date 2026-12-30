@@ -22,13 +22,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Competitor;
 use OCA\Pipelinq\Service\Competitor\FeedWatchReader;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Whole entries for every fallback, and the entry cap.
- *
- * @covers \OCA\Pipelinq\Service\Competitor\FeedWatchReader
- * @uses \OCA\Pipelinq\Service\Competitor\QuietXmlParser
  */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\FeedWatchReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\QuietXmlParser::class)]
 class FeedAtomEntriesGoldenTest extends TestCase {
 
 	/**

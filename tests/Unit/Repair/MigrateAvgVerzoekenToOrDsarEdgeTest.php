@@ -97,6 +97,8 @@ final class RecordingDsarLogger extends AbstractLogger {
 #[UsesClass(DsarMigrationSummary::class)]
 #[UsesClass(DsarSatelliteSchema::class)]
 #[UsesClass(RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class MigrateAvgVerzoekenToOrDsarEdgeTest extends TestCase {
 
 	/**

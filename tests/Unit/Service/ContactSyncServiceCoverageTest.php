@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\ContactImportService;
 use OCA\Pipelinq\Service\ContactLinkedUidsService;
 use OCA\Pipelinq\Service\ContactSyncService;
 use OCA\Pipelinq\Service\ContactVcardService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\VcardRevision;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\IAppConfig;
@@ -36,14 +37,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Contact sync over mocked Contacts, register and collaborator services.
- *
- * @covers \OCA\Pipelinq\Service\ContactSyncService
- * @uses   \OCA\Pipelinq\Service\VcardRevision
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactSyncService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\VcardRevision::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ContactSyncServiceCoverageTest extends TestCase {
 
 	/**
@@ -121,6 +124,7 @@ class ContactSyncServiceCoverageTest extends TestCase {
 			appConfig: $appConfig,
 			objectService: $this->objectService,
 			revisions: new VcardRevision(),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end setUp()
 

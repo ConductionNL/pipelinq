@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\PortalController;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\BookingService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -34,7 +35,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -83,13 +83,18 @@ class PortalControllerTest extends TestCase {
 		int $time = 1700000000,
 		array $requestParams = [],
 	): array {
-		// Reset the in-memory app-config store between builds.
+		// Reset the in-memory app-config store between builds, keeping the signing key
+		// the controller minted so a link signed by one build verifies in the next.
+		$signingKey = ($this->appConfigStore['appointment_portal_signing_key'] ?? null);
 		$this->appConfigStore = [
 			'register' => 'reg-1',
 			'service_schema' => 'svc-schema',
 			'booking_schema' => 'bk-schema',
 			'contact_schema' => 'ct-schema',
 		];
+		if ($signingKey !== null) {
+			$this->appConfigStore['appointment_portal_signing_key'] = $signingKey;
+		}
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
@@ -185,9 +190,6 @@ class PortalControllerTest extends TestCase {
 		$timeFactory = $this->createMock(ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn($time);
 
-		$secureRandom = $this->createMock(ISecureRandom::class);
-		$secureRandom->method('generate')->willReturn(str_repeat('A', 64));
-
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$controller = new PortalController($request,
@@ -197,10 +199,10 @@ class PortalControllerTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$timeFactory,
-			$secureRandom,
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $timeFactory),
 			$logger
-		);
+		,
+			new RegisterResolverService($appConfig));
 
 		return [$controller, $booking, $objectService, $request, $deposit, $logger];
 	}//end build()

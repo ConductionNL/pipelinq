@@ -40,6 +40,7 @@ use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
@@ -61,6 +62,7 @@ use RuntimeException;
  *  the append-and-update core five times.
  */
 class PointsLedgerService implements PointsLedgerServiceInterface {
+	use ResolvesRegister;
 	use PayloadToArray;
 	use InjectedObjectService;
 	use ConfiguredObjectSave;
@@ -105,6 +107,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#requirement-a-retried-movement-is-written-once-req-loy-011
 	 */
+	#[\Override]
 	public function forOperation(string $operationId): static {
 		$ledger = clone $this;
 		$ledger->operationId = $operationId;
@@ -214,6 +217,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-005-01
 	 */
+	#[\Override]
 	public function expirePoints(string $accountId, int $amount, string $reason): array {
 		self::assertPositive(amount: $amount, message: 'Expiry amount must be positive.');
 
@@ -327,6 +331,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function getLedgerHistory(string $accountId, ?string $from = null, ?string $to = null): array {
 		return $this->historyIn(accountId: $accountId, window: ['from' => $from, 'to' => $to]);
 	}//end getLedgerHistory()
@@ -745,7 +750,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *                                     when unconfigured.
 	 */
 	private function config(): array {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pointsLedgerEntry_schema', '');
 		if ($registerId === '' || $schemaId === '') {
 			$this->logger->warning(

@@ -31,12 +31,14 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for OrganisationEnrichmentService.
- *
- * @covers \OCA\Pipelinq\Service\OrganisationEnrichmentService
  */
+#[CoversClass(\OCA\Pipelinq\Service\OrganisationEnrichmentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class OrganisationEnrichmentServiceCoverageTest extends TestCase {
 
 	/**

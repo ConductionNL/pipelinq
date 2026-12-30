@@ -39,6 +39,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every call a watch pass makes on its readers, the scorer, the register and
@@ -46,24 +48,24 @@ use RuntimeException;
  * CompetitorWatchRunGolden.json. Set COMPETITOR_WATCH_GOLDEN_RECORD=1 to
  * rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\Competitor\CompetitorWatchService
- * @covers \OCA\Pipelinq\Service\Competitor\UrlWatchReaders
- * @covers \OCA\Pipelinq\Service\Competitor\WatchEventStore
- * @covers \OCA\Pipelinq\Service\Competitor\WatchReaders
- * @uses   \OCA\Pipelinq\Service\Competitor\WatchOutcome
- * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
  *
  * @spec openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
  */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\CompetitorWatchService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\UrlWatchReaders::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\WatchEventStore::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\WatchReaders::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 class CompetitorWatchRunGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/CompetitorWatchRunGolden.json';

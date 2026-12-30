@@ -147,6 +147,7 @@ are being refunded, and how much of each (supporting partial refunds).
 - AND the refund total MUST aggregate the three line totals
 
 #### Scenario 9: Reject refund with no items selected
+@e2e exclude the server refusal has no screen of its own: covered by PosRefundServiceCoverageTest::testConfirmRefundRejectsARefundWithoutLines (phpunit): confirming a refund that has no lines throws OCSBadRequestException "Selecteer ten minste één artikel om terug te geven." and applies no transition. The form-side check on save is not asserted here.
 
 - GIVEN a refund form with original transaction
 - WHEN the user tries to save without selecting any items
@@ -200,6 +201,7 @@ and the refund is completed, a stock movement event is emitted to Shillinq to re
   - NO stock movement event for "USB hub"
 
 #### Scenario 14: Non-returnable items (restock=false)
+@e2e exclude stock movement is a backend event with no screen: covered by PosRefundServiceTest::testConfirmEmitsStockMovementOnlyForRestockedLines (phpunit): of two lines only the restock=true line emits a stock movement, so a restock=false line leaves stock unchanged.
 
 - GIVEN a refund for food/beverage items (non-returnable)
 - WHEN the user unchecks "Teruggeven aan voorraad" for these items
@@ -228,6 +230,7 @@ movement events for restocked items.
   - Return the updated refund object
 
 #### Scenario 16: Refund event received by Shillinq
+@e2e exclude the event is emitted by pipelinq and read by another app, so no pipelinq screen shows it: the emitted side is covered by PosRefundServiceTest::testConfirmEmitsReversalEvent (phpunit): the completed-refund CloudEvent carries the refund id, the original transaction id, the reference and the negative reversal amounts. What Shillinq does with it is asserted in Shillinq.
 
 - GIVEN a completed refund event `pipelinq.TransactionRefund.completed`
 - WHEN Shillinq receives it
@@ -544,6 +547,7 @@ method the money went back to, and SHALL NOT recompute them in the browser.
 The refund page SHALL list the refundable sales, the refund reasons and the original sale's lines from the object store's collections, which the store keeps as plain arrays.
 
 #### Scenario: A refund from a sale
+@e2e exclude covered by vitest:tests/vitest/posRefundBoardLook.spec.js "lists the original sale and its lines from the store's plain arrays": the form reads the sale and its lines from the object store's plain-array collections; the browser walk from a sale is refund-form.spec.ts "a refund started from a sale has that sale locked in and its lines listed".
 - GIVEN the settled sale POS-2026-1043 with three lines
 - WHEN the cashier opens a new refund from it
 - THEN "Original transaction" shows POS-2026-1043 and the three lines are listed to take back
@@ -552,5 +556,6 @@ The refund page SHALL list the refundable sales, the refund reasons and the orig
 The refund page header SHALL hold only Save, with no More menu.
 
 #### Scenario: Header buttons
+@e2e exclude covered by vitest:tests/vitest/posRefundBoardLook.spec.js "has no More menu in its header, only Save": the page's actions menu has refresh and help links switched off.
 - WHEN the cashier opens a new refund
 - THEN the header shows Save and no More menu

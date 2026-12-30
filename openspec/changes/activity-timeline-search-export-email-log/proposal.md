@@ -148,6 +148,44 @@ Users must be able to enable or disable notifications for each activity type ind
 - AND all types MUST default to "enabled" for activity stream display
 - AND email/push notifications MUST default to "enabled" only for assignment and stage_status types
 
+### Opening a linked mail from the timeline
+
+Moved from the living spec's scenario "Email activity links to Nextcloud Mail message": no timeline component opens the linked mail yet.
+
+- GIVEN a timeline entry for a linked mail with `mailMessageId` in its metadata
+- WHEN the user clicks the entry
+- THEN the linked mail MUST open in Nextcloud Mail
+
 ## Spec
 
 The living spec openspec/specs/activity-timeline/spec.md now lists only behaviour the timeline has. A change that builds search, export or manual e-mail logging adds its requirement back as a delta, with the scenarios above.
+
+### Document and field-change entries on the timeline
+
+Moved from the living spec's requirement "Timeline MUST capture all interaction types": the timeline lists notes, messages, bookings, linked mails, tasks and interactions, and no code writes a `document` or `field_change` entry.
+
+- GIVEN a user uploads `offerte-2026-q1.pdf` to pipeline item `deal-1`
+- THEN a timeline entry MUST be created with type `document`, description "Document toegevoegd: offerte-2026-q1.pdf" and metadata `{"fileName", "fileId"}`
+- GIVEN a user changes the `expectedValue` of deal `deal-1` from 50000 to 75000
+- THEN a timeline entry MUST be created with type `field_change` and metadata `{"field": "expectedValue", "from": 50000, "to": 75000}`
+
+### Logged calls and meetings on several timelines
+
+Moved from the living spec's requirement "Timeline MUST support manual entries": a call is logged as a contact moment and lists only on its own record's timeline, and there is no "Log meeting" control.
+
+- GIVEN a call logged on a contact
+- THEN the entry MUST be visible on both the contact's and the related pipeline item's timeline
+- GIVEN a user logs a meeting with date, duration, participants and summary
+- THEN a timeline entry of type `meeting` MUST be created, and every participant who is a Pipelinq contact MUST have it on their timeline
+
+### Date groups and relative timestamps on the timeline
+
+Moved from the living spec's requirement "Timeline UI MUST display entries grouped by date": the Activity card draws the timeline as a feed, newest first, and names each row's moment as a day, a short month and a time. It draws no date headers and no relative times.
+
+- GIVEN contact "Maria Bakker" has 5 entries from today, 3 from yesterday, and 2 from last week
+- WHEN the user views Maria's timeline tab
+- THEN entries MUST be grouped under date headers: "Vandaag", "Gisteren", and the specific date (e.g., "13 maart 2026")
+- AND within each group, entries MUST be ordered newest-first
+- GIVEN a timeline entry was created 3 hours ago
+- THEN the entry MUST display "3u geleden" (or "3h ago" in English)
+- AND hovering over the relative time MUST show the full ISO 8601 timestamp in a tooltip

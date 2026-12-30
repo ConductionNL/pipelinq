@@ -36,14 +36,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PortalDelegationController.
- *
- * @covers \OCA\Pipelinq\Controller\PortalDelegationController
- * @covers \OCA\Pipelinq\Controller\PortalApiController
- * @uses   \OCA\Pipelinq\Service\Portal\PortalException
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PortalDelegationController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\PortalApiController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
 class PortalDelegationControllerTest extends TestCase {
 
 	/**

@@ -26,16 +26,19 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ContactDataBuilder;
 use OCA\Pipelinq\Service\ContactImportService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A re-import updates the object already carrying the addressbook UID; a
  * failed lookup or a lookup without a usable uuid creates.
- *
- * @covers \OCA\Pipelinq\Service\ContactImportService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactImportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ContactImportServiceTest extends TestCase {
 	/**
 	 * Build the service over a configured register and contact schema.
@@ -56,7 +59,7 @@ class ContactImportServiceTest extends TestCase {
 			->with(['FN' => 'Alice'], 'uid-1', 'client-1')
 			->willReturn(['name' => 'Alice', 'contactsUid' => 'card-1']);
 
-		return new ContactImportService($appConfig, $builder, objectService: $object);
+		return new ContactImportService($appConfig, $builder, objectService: $object, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end buildService()
 
 	/**

@@ -31,12 +31,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Staff-only reschedule with its required start, and a refused reminder that says why.
- *
- * @covers \OCA\Pipelinq\Controller\BookingAdminController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BookingAdminController::class)]
 class BookingAdminControllerRescheduleTest extends TestCase {
 
 	/**

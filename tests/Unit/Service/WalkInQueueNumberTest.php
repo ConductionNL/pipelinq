@@ -25,21 +25,23 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WalkInQueueService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\WalkInQueueService
- * @uses \OCA\Pipelinq\Service\EmailRowMatcher
- * @uses \OCA\Pipelinq\Service\ShillinqFxRateReader
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\RowIdentity
- */
+#[CoversClass(\OCA\Pipelinq\Service\WalkInQueueService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EmailRowMatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ShillinqFxRateReader::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WalkInQueueNumberTest extends TestCase {
 
 	/**
@@ -99,7 +101,7 @@ class WalkInQueueNumberTest extends TestCase {
 			availabilityService: $this->createMock(AvailabilityService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
-		);
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
 	public function testTheFirstVisitorOfTheDayGetsNumberOne(): void {

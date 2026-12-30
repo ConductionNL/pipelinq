@@ -22,8 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Listener\DealCreatedListener;
 use OCA\Pipelinq\Listener\DeferredObjectWork;
@@ -113,10 +114,12 @@ final class DeferredObjectListenerJobTest extends TestCase {
 		);
 		$job = new DeferredObjectListenerJob(
 			$this->createMock(ITimeFactory::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(IUserManager::class),
-			$this->getMockBuilder(OrganisationService::class)->disableOriginalConstructor()->getMock(),
-			$logger,
+			new ActorForwardingServices(
+				userSession: $this->createMock(IUserSession::class),
+				userManager: $this->createMock(IUserManager::class),
+				organisation: $this->createMock(OrganisationServiceInterface::class),
+				logger: $logger,
+			),
 			$container,
 		);
 		$context = new DeferredListenerContext(userId: 'tester', orgUuid: null, entries: $entries);

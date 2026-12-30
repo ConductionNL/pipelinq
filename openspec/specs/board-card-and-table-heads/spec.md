@@ -18,6 +18,8 @@ the head. A dashboard row list that the board draws with a rule above its first 
 
 #### Scenario: PqZReport bookkeeping table head
 
+@e2e exclude covered by tests/vitest/boardCardAndTableHeads.spec.js 'PqZReport bookkeeping table head is 14px at 600 in the muted ink on the board ground, no rule' (vitest): the Boekhouding table head rule of ZReportBookkeepingWidget sets 14px, 600, the muted text colour and the board's table head ground, and draws no rule under the head. Read as text from the component's style block.
+
 - **GIVEN** a Z-report in the board look
 - **THEN** the Boekhouding table heads are 14px/600, muted, on the board's head ground, with no rule under them
 

@@ -42,6 +42,9 @@ use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Fake OR ObjectService for the payment coverage tests.
@@ -187,22 +190,22 @@ class PayCovWebhooks {
 /**
  * Coverage tests for PosPaymentService: provider resolution, capture,
  * connection test, storage failure paths and the manager check.
- *
- * @covers \OCA\Pipelinq\Service\PosPaymentService
- * @uses \OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter
- * @uses \OCA\Pipelinq\Service\Payment\MollieAdapter
- * @uses \OCA\Pipelinq\Service\Payment\CcvAdapter
- * @uses \OCA\Pipelinq\Service\Payment\AdyenAdapter
- * @uses \OCA\Pipelinq\Service\Payment\StripeAdapter
- * @uses \OCA\Pipelinq\Service\Payment\BrokerHttpTransport
- * @uses \OCA\Pipelinq\Service\Payment\PaymentWebhook
- * @uses \OCA\Pipelinq\Service\Payment\PaymentRefund
- * @uses \OCA\Pipelinq\Service\Payment\SettlementUpdate
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\Payment\PosTransactionStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosPaymentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\MollieAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\CcvAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\AdyenAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\StripeAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\BrokerHttpTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\PaymentWebhook::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\PaymentRefund::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\SettlementUpdate::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\PosTransactionStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosPaymentServiceCoverageTest extends TestCase {
 
 	/**
@@ -368,9 +371,8 @@ class PosPaymentServiceCoverageTest extends TestCase {
 	 * @param class-string $class The expected adapter class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider providerProvider
 	 */
+	#[DataProvider('providerProvider')]
 	public function testGetPaymentProviderBuildsTheAdapter(string $name, string $class): void {
 		$this->config['payment_provider.' . $name . '.credentialId'] = 'cred-1';
 		$this->config['payment_provider.' . $name . '.webhookSecret'] = 'ENC';
@@ -610,9 +612,8 @@ class PosPaymentServiceCoverageTest extends TestCase {
 	 * @param bool $noStorage Whether the ObjectService is unavailable.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider loadFailureProvider
 	 */
+	#[DataProvider('loadFailureProvider')]
 	public function testLoadFailuresAreNotFound(string $id, mixed $found, bool $noStorage): void {
 		$this->objects->found = $found;
 		if ($noStorage === true) {

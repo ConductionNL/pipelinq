@@ -148,7 +148,7 @@ The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_sign
 
 ### Requirement: A client accepts their own quote in the portal
 
-Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of the quotes (`salesQuote`) whose `client` is the client the portal account names (`clientRef`), a page `quotes` that lists them with the one opened, and an endpoint action `acceptQuote` on a quote of that collection whose status is `sent`. The action MUST ask three statements as required ticks and the client's name as a signature. The receiver (`POST /api/portal/quotes/accept`) MUST take the subject and the client only from portaliq's verified assertion, MUST answer 404 for a quote whose `client` is not that client, 409 for a quote that is not `sent` and 422 for a missing statement or a blank name, and otherwise MUST store `acceptedName`, `acceptedAt` and `acceptedStatements` (in the words on the form) and move the quote along its lifecycle's `accept` transition, approved by pipelinq.
+Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of the quotes (`salesQuote`) whose `client` is the client the portal account names (`clientId`), a page `quotes` that lists them with the one opened, and an endpoint action `acceptQuote` on a quote of that collection whose status is `sent`. The action MUST ask three statements as required ticks and the client's name as a signature. The receiver (`POST /api/portal/quotes/accept`) MUST take the subject and the client only from portaliq's verified assertion, MUST answer 404 for a quote whose `client` is not that client, 409 for a quote that is not `sent` and 422 for a missing statement or a blank name, and otherwise MUST store `acceptedName`, `acceptedAt` and `acceptedStatements` (in the words on the form) and move the quote along its lifecycle's `accept` transition, approved by pipelinq.
 
 The collection MUST declare `openedAtField: openedAt`, so portaliq writes the first moment the client opens a quote (portaliq's portal-contribution-contract requirement "A collection may record when its owner first opened a record") and the lead and quote pages read when the client opened it.
 
@@ -169,11 +169,33 @@ The collection MUST declare `openedAtField: openedAt`, so portaliq writes the fi
 - WHEN Ahmed Benali opens it in Mijn Zuidwaard, and opens it again later
 - THEN `openedAt` holds the moment of the first open and the second open leaves it
 
+### Requirement: A client signs or declines their own quote in the portal
+
+Pipelinq MUST contribute to the `client` audience the portal's signing contract on `myQuotes`: endpoint row actions `sign` (fields `quote`, `consent`), `decline` (fields `quote`, `reason`), both only on a quote whose status is `sent`, and `viewDocument` (field `quote`), each with `rowField: quote` and `scopeClaim: clientId`, so portaliq's sign dialog shows the quote's PDF and asks the one statement "Ik heb dit document gelezen en ik onderteken het." (board conduction/PtContractSign). The signed quote is the contract. The receivers (`POST /api/portal/quotes/sign`, `/decline`, `/document`) MUST take the subject and the client only from portaliq's verified assertion and MUST answer 404 for a quote whose `client` is not that client. `sign` MUST answer 409 for a quote that is not `sent` and 422 without the consent, and otherwise MUST store `signingStatus: signed`, `signedAt`, `signedBy` (the assertion's subject), `acceptedAt` and `acceptedStatements` and move the quote along its `accept` transition. `decline` MUST answer 409 for a quote that is not `sent` and 422 for a blank reason, and otherwise MUST store `signingStatus: declined`, `declinedAt` and `declineReason` and move the quote along its `reject` transition. `viewDocument` MUST answer the quote's PDF as `documentName`, `mimeType` and `contentBase64`, or 404 when the quote has none.
+
+#### Scenario: Gemeente Zuiddrecht signs its hosting quote in Mijn Conduction
+@e2e exclude covered by PortalQuoteSigningTest::testSigningStoresTheSignatureAndAcceptsTheQuote (phpunit): the sent quote is saved signed by the assertion's subject, then the accept transition runs.
+- GIVEN the Zuiddrecht contact's portal account names its client and the hosting quote is sent
+- WHEN they open Documenten, Contracten, read the quote in the sign dialog, tick "Ik heb dit document gelezen en ik onderteken het." and sign
+- THEN the quote is accepted, signed by them at that moment, and becomes the contract
+
+#### Scenario: The contact declines with a reason
+@e2e exclude covered by PortalQuoteSigningTest::testDecliningKeepsTheReasonAndRejectsTheQuote (phpunit): the reason and moment are saved, then the reject transition runs.
+- GIVEN a sent quote of the contact's client
+- WHEN they choose "Weiger met deze reden" and give a reason
+- THEN the quote is rejected with the moment and the reason
+
+#### Scenario: Another client's quote cannot be signed, declined or read
+@e2e exclude covered by PortalQuoteSigningTest::testAnotherClientsQuoteIsNotFoundAndNothingIsWritten (phpunit): a quote of another client answers not_found with no save and no transition.
+- GIVEN a quote whose client is someone else
+- WHEN its id is sent to a receiver under the contact's assertion
+- THEN the answer is 404 and nothing is written
+
 ### Requirement: a client reads their messages in the customer portal (REQ-CMP-001)
 
 The customer contribution MUST declare a `kind: inbox` collection over the client's portal
 interactions: tickets with `ticketType` interaction and `channel` portal whose `client` is the
-client the portal account names (`clientRef`). It MUST project only the message's own fields
+client the portal account names (`clientId`). It MUST project only the message's own fields
 (title, text, moment, direction and the `portal*` fields), never the assignee, notes or call
 internals. The portal reads the sender from `portalSender`, the about line and its link from
 `portalAbout` and `portalAboutLink`, the filter chip from `portalTab`, and treats a message without
@@ -216,7 +238,7 @@ answered by Joost.
 
 The customer contribution MUST declare an endpoint row action on the `myMessages` inbox that lets
 the client reply to one of their own portal messages, with up to five files. The receiver MUST
-take the client only from the verified portal assertion (`clientRef`), MUST refuse a message that
+take the client only from the verified portal assertion (`clientId`), MUST refuse a message that
 is not a portal interaction on that client (404, nothing written), and MUST write the reply as a
 new inbound portal interaction on the same client: linked to the conversation through
 `parentTicket` (the replied message's own parent, or the message itself when it opens the
@@ -237,7 +259,7 @@ anything is written.
 #### Scenario: another client's message
 @e2e exclude covered by PortalMessageReplyTest::testAnotherClientsMessageIsNotFound (phpunit): a message of another client answers not_found and nothing is saved or checked.
 
-- GIVEN a portal account whose `clientRef` is not the message's client
+- GIVEN a portal account whose `clientId` is not the message's client
 - WHEN it sends a reply to that message
 - THEN the reply is refused as not found and nothing is written
 
@@ -511,6 +533,14 @@ the opened request, stamp kind, channel and direction server-side and stamp
 - **WHEN** a contact of `org-1` opens that request
 - **THEN** the opening message carries `senderName` "Fatima el Idrissi" and `senderOrganisation` "Gemeente Zuiddrecht"
 - **AND** the answer carries `senderName` "Jules" (the handler's first name, never a user id); a `portalSender` the handler chose wins over it
+
+#### Scenario: A post names the files it came with
+@e2e exclude covered by RequestConversationTest::testAPostNamesTheFilesItCameWith (phpunit): the opening post of req-1 names schermafbeelding-indexeren.png and log.zip, a reply names indexer.log, and a reply that lists a file of the request names nothing.
+
+- **GIVEN** request T-2026-0871 of `org-1` opened with the file "schermafbeelding-indexeren.png" and a reply that came with "indexer.log"
+- **WHEN** a contact of `org-1` opens that request
+- **THEN** the opening message carries `files` ["schermafbeelding-indexeren.png"] and the reply carries `files` ["indexer.log"]
+- **AND** a post names only files stored on its own ticket, and never a file id or path
 
 ### Requirement: An organisation reads how far the agreed term of its request has run
 
@@ -802,6 +832,34 @@ The `clientContracts` collection SHALL declare a `documents` provider `contractD
 - **THEN** `clientContracts` declares the `contractDocuments` provider
 - **AND** the `contracts` page lists the papers of every contract in one card, headed by folder
 
+### Requirement: A ticket records when the organisation first answered it
+
+A ticket SHALL keep `firstResponseAt`, the creation moment of the first
+outbound portal interaction whose `parentTicket` is the ticket. It SHALL be
+written once and SHALL NOT change on later replies. An inbound interaction (the
+customer's own message) SHALL NOT set it. It SHALL hold no actor and no message.
+
+#### Scenario: The organisation answers a ticket for the first time
+@e2e exclude covered by TicketFirstResponseListenerTest::testAnOutboundPortalReplyQueuesItsTicketWithTheReplyMoment and TicketFirstResponseListenerTest::testTheDeferredWorkWritesTheMomentOnATicketWithoutOne (phpunit): an outbound portal reply on t-1 created 2026-12-02T11:30 queues t-1 with that moment, and the deferred work writes firstResponseAt 2026-12-02T11:30:00+00:00 on the ticket, keeping its other fields
+
+- **GIVEN** request ticket `t-1` without `firstResponseAt`, opened on 2 December 09:00
+- **WHEN** a handler's portal reply with `parentTicket` `t-1` is created on 2 December 11:30
+- **THEN** `t-1`'s `firstResponseAt` is 2 December 11:30
+
+#### Scenario: A second reply does not move the moment
+@e2e exclude covered by TicketFirstResponseListenerTest::testALaterReplyNeverMovesTheMoment (phpunit): with firstResponseAt 2026-12-02T11:30 stored, a reply of 3 December saves nothing
+
+- **GIVEN** request ticket `t-1` with `firstResponseAt` 2 December 11:30
+- **WHEN** another outbound reply on `t-1` is created on 3 December
+- **THEN** `t-1`'s `firstResponseAt` stays 2 December 11:30
+
+#### Scenario: The customer's own message is no answer
+@e2e exclude covered by TicketFirstResponseListenerTest::testTheCustomersOwnMessageIsNoAnswer (phpunit): an inbound portal interaction on t-1 queues no first-response work
+
+- **GIVEN** request ticket `t-1` without `firstResponseAt`
+- **WHEN** an inbound portal interaction with `parentTicket` `t-1` is created
+- **THEN** `t-1` keeps no `firstResponseAt`
+
 ### Requirement: The first answer meets the SLA first-response target
 
 When a ticket holds `firstResponseAt`, every SLA re-evaluation of the ticket SHALL mark its `firstResponse` target met at that moment (`status` met, `withAt` the moment), unless the target was already breached at that moment. The target SHALL be judged at the answer's own moment, in the target's calendar, so an answer in time counts as met however late the evaluation runs, and a late answer stays breached. No other target SHALL be marked by the answer. A ticket without a readable `firstResponseAt` SHALL leave the target open.
@@ -842,3 +900,129 @@ A request's conversation SHALL name the sender of the handler's answers by the f
 - **GIVEN** a request with `handlerName` "Jules" whose latest assignment is "Noor de Vries"
 - **WHEN** the organisation reads the conversation
 - **THEN** the handler's answer is sent by "Jules"
+
+### Requirement: every pipelinq portal declaration reads the client from the one client claim
+
+Every collection and action pipelinq contributes to a portal that scopes on the client MUST read the
+client from the claim `clientId` in pipelinq's claim namespace (`claims.pipelinq.clientId`): the
+claim portaliq's client link writes when a portal account signs in, and the one the client
+audience's collections already read. No declaration MAY scope on a second name for the same client
+(such as `clientRef`), because an account carries only the claim the link wrote and a collection on
+another name reads nothing. A receiver that takes the client from the verified portal assertion
+MUST read that same claim.
+
+#### Scenario: Berichten on Mijn Conduction shows the seeded messages
+@e2e exclude covered by PortalContributionProviderTest::testEveryClientScopeReadsTheOneClientClaim (phpunit): every scopeClaim of the client and customer contributions is clientId, contactId or customerUid, never clientRef.
+- GIVEN a portal account whose client link wrote `claims.pipelinq.clientId`
+- AND portal messages seeded on that client
+- WHEN the account opens Berichten
+- THEN the `myMessages` inbox reads those messages, because it scopes on `clientId`
+
+### Requirement: A client request names its type and the fields of that type
+
+The client `createRequest` action SHALL let a client name the request type: `bug`, `storing`, `vraag` or `aanvraag` (App of omgeving aanvragen). It SHALL offer, besides the environment, the fields of those types: the affected app for a bug or an outage, the topic for a question and the app to install for an application. Every choice list of those fields SHALL end with Anders and N.v.t. The ticket SHALL store them as `requestType`, `affectedApp`, `topic` and `appToInstall`.
+
+#### Scenario: The request form offers the four types
+@e2e exclude covered by PortalRequestTypesTest::testTheRequestActionOffersTheFourTypes (phpunit): the client createRequest action whitelists requestType and offers bug, storing, vraag and aanvraag
+
+- **GIVEN** a client signed in to the customer portal
+- **WHEN** the portal reads pipelinq's client manifest
+- **THEN** the `createRequest` action whitelists `requestType` with the options Bug, Storing, Vraag and App of omgeving aanvragen
+
+#### Scenario: Every per-type choice list ends with Anders and N.v.t.
+@e2e exclude covered by PortalRequestTypesTest::testEveryChoiceListEndsWithAndersAndNvt (phpunit): affectedApp, topic and appToInstall end with anders and nvt
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the options of `affectedApp`, `topic` and `appToInstall`
+- **THEN** each list ends with Anders and N.v.t.
+
+#### Scenario: A type's own fields show only for that type
+@e2e exclude covered by PortalRequestTypesTest::testATypeFieldShowsOnlyForItsTypes (phpunit): affectedApp, topic and appToInstall carry a visibleWhen on requestType; environment and requestType carry none
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the field configs of `affectedApp`, `topic` and `appToInstall`
+- **THEN** each declares `visibleWhen` `{field: requestType, op: in, value: [...]}` with the types that ask for it (`affectedApp`: bug and storing; `topic`: vraag; `appToInstall`: aanvraag)
+- **AND** `environment`, which every type asks for, has no condition and always shows
+
+#### Scenario: The type is a card group and the per-type lists are pills
+@e2e exclude covered by PortalRequestTypesTest::testTheTypeIsACardGroupAndTheListsArePills (phpunit): requestType declares widget choices; environment, affectedApp, topic and appToInstall declare widget pills
+
+- **GIVEN** the client `createRequest` action
+- **WHEN** the portal reads the field configs of the request type fields
+- **THEN** `requestType` declares `widget: choices` (a radio card group)
+- **AND** `environment`, `affectedApp`, `topic` and `appToInstall` declare `widget: pills` (choice pills), which a portal without that widget drops for its default select
+
+#### Scenario: A bug or outage asks when and how many; an application asks the wanted start
+@e2e exclude covered by PortalRequestTypesTest::testABugAsksWhenAndHowManyAndAnApplicationItsStart (phpunit): noticedAt and impactScope show for bug and storing, desiredStart for aanvraag; the impact list ends with nvt
+
+- **GIVEN** the client `createRequest` action (board conduction/PtTicketNew)
+- **WHEN** the portal reads the field configs of `noticedAt`, `impactScope` and `desiredStart`
+- **THEN** `noticedAt` ("Wanneer zag je het?", input datetime) and `impactScope` ("Hoeveel mensen last?", pills: Alleen ik, Een paar collega's, Iedereen, N.v.t.) show only for bug and storing
+- **AND** `desiredStart` ("Gewenste start", input date) shows only for aanvraag
+- **AND** the ticket stores them as `noticedAt`, `impactScope` and `desiredStart`
+
+#### Scenario: The request runs in three steps with attachments as files
+@e2e exclude covered by PortalRequestStepsTest::testTheRequestRunsInThreeSteps, testEveryFieldSitsInOneStep and testTheAttachmentsAreAFileField (phpunit): steps Soort en details / Bijlagen / Verstuur (review); attachmentIds is a multiple file field
+
+- **GIVEN** the client `createRequest` action (board conduction/PtTicketNew)
+- **WHEN** the portal reads its `steps`
+- **THEN** the form runs "Soort en details" (the type, its fields, subject and description), "Bijlagen" (the ticket's `attachmentIds` as a multiple file field of at most 20 MB per file) and a review step "Verstuur"
+- **AND** every whitelisted field sits in exactly one step
+- **AND** the portal uploads attachments after the ticket is made and never writes `attachmentIds` from the request body
+
+### Requirement: The environment and app of a request come from the client's own environments
+The client `createRequest` action SHALL declare `optionsFrom` on stackiq `clientEnvironments` for `environment`
+(value `id`, label `host`) and for `affectedApp` (the `apps` list of the environment chosen in `environment`,
+value and label `name`), with Anders and N.v.t. after the apps. `environment` SHALL offer no escape values,
+because it references a stackiq object. The static app list SHALL stay declared as the fallback.
+
+#### Scenario: The environment is one of the client's own
+- GIVEN the client `createRequest` action
+- THEN `environment` declares `optionsFrom` with app `stackiq`, collection `clientEnvironments`, value `id` and label `host`
+- AND it declares no extra options
+
+#### Scenario: The app follows the chosen environment
+- GIVEN the client `createRequest` action
+- THEN `affectedApp` declares `optionsFrom` with list `apps`, dependsOn `environment`, value and label `name`
+- AND its extra options are Anders and N.v.t., in that order
+
+### Requirement: A contract carries its terms and signers
+
+`salesContract` SHALL declare `responseTimeHours`, `availability` (0 to 100), `paymentTermDays`, `pageCount`, a `signers` list of `{name, state (waiting|signed), signedAt}`, and `preparedBy`, `preparedByName` and `preparedAt`. The portal's `clientContracts` collection SHALL project all of them except `preparedBy`. The contract's Terms widget SHALL show them.
+
+#### Scenario: The contract holds its terms
+- **GIVEN** a `salesContract` in pipelinq
+- **WHEN** it is read through the portal
+- **THEN** it has a response time, an availability, a payment term in days and a page count, next to its dates and price
+
+#### Scenario: The contract names who signs
+- **GIVEN** a contract that waits for signatures
+- **WHEN** it is read through the portal
+- **THEN** it lists each signer with a name and a state (signed with date, or waiting)
+
+#### Scenario: Who prepared it
+- **GIVEN** a contract made ready by an employee
+- **WHEN** it is read through the portal
+- **THEN** it shows that employee's display name and the date it was made ready, and not their user id
+
+### Requirement: An organisation reads this month's service levels against its targets
+
+The client audience contribution SHALL declare a `serviceLevels` block on the `clientOrganisation` collection (the organisation's own record, scoped `id` = `clientId`), backed by the provider method `clientServiceLevels`, which portaliq calls with the organisation id it has proven to be the caller's. For the current calendar month it SHALL return, per target kind (`firstResponse`, `resolution`), the agreed duration from the organisation's SLA policy, the average measured duration over the organisation's request tickets whose first answer (for `firstResponse`) or resolution (for `resolution`) fell in that month, the number of tickets measured, and the margin (target minus average). Only tickets whose `client` is the caller's `clientId` SHALL be read or counted. A kind with no measured ticket SHALL carry its target and no average.
+
+#### Scenario: The month against the targets
+@e2e exclude the figures are computed server-side and portaliq does not render the block yet (portaliq#5104 task 4); covered by ClientServiceLevelsTest::testTheMonthAgainstTheTargets (phpunit): three tickets answered this month in 1, 2 and 2 hours against a 4-hour target read PT1H40M average, 3 measured, PT2H20M margin; a ticket answered last month is left out.
+- **GIVEN** Gemeente Zuiddrecht's first-response target is 4 hours, and its request tickets first answered this month took 1 hour, 2 hours and 2 hours on average 1 hour 40
+- **WHEN** Fatima's portal reads the `serviceLevels` block of her organisation
+- **THEN** the firstResponse row reads target PT4H, average PT1H40M, 3 tickets measured, margin PT2H20M
+
+#### Scenario: Another organisation's tickets are not counted
+@e2e exclude the figures are computed server-side and portaliq does not render the block yet (portaliq#5104 task 4); covered by ClientServiceLevelsTest::testAnotherOrganisationsTicketsAreNotCounted (phpunit): another organisation's ticket is not counted, even when the register read returns it.
+- **GIVEN** Gemeente Noorderwaard has request tickets answered this month
+- **WHEN** Fatima's portal reads the `serviceLevels` block of her organisation
+- **THEN** none of Noorderwaard's tickets is measured or counted
+
+#### Scenario: Nothing measured yet this month
+@e2e exclude the figures are computed server-side and portaliq does not render the block yet (portaliq#5104 task 4); covered by ClientServiceLevelsTest::testNothingMeasuredYetThisMonth (phpunit): with no ticket resolved this month the resolution row carries its target, no average, 0 measured and no margin.
+- **GIVEN** no request ticket of Gemeente Zuiddrecht was resolved this month
+- **WHEN** Fatima's portal reads the `serviceLevels` block of her organisation
+- **THEN** the resolution row carries its target, no average and 0 tickets measured

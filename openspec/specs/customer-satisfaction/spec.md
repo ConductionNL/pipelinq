@@ -48,12 +48,13 @@ The system MUST create a `satisfactionSurveyInvitation` with a unique token when
 **Feature tier**: MVP
 
 #### Scenario: Contactmoment closure triggers an email invitation
+@e2e exclude covered by SurveyInvitationSenderTest::testTheLinkOpensThePublicSurveyPage (phpunit): the email an invitation sends links to `/index.php/apps/pipelinq/portal/survey/{token}`, the public survey page, with the token URL-encoded; SurveyInvitationSenderTest::testEveryWayASendEnds checks the mail's text and the sent and failed outcomes.
 
 - GIVEN an enabled rule "contactmoment closed → KTO survey via email, delay 0"
 - AND a contactmoment linked to a contact with an email address
 - WHEN the contactmoment status is set to closed
 - THEN a `satisfactionSurveyInvitation` MUST be created with a unique token, `channel = email`, and the contact's `contactsUid`
-- AND on the next dispatch run an email containing the link `/apps/pipelinq/survey/i/{token}` MUST be sent
+- AND on the next dispatch run an email containing the link `/apps/pipelinq/portal/survey/{token}` MUST be sent
 - AND the invitation status MUST become `sent` with `sentAt` populated
 
 #### Scenario: Delivery failure does not break the interaction

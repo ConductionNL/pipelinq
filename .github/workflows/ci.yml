@@ -11,8 +11,11 @@ on:
     # ready_for_review: leaving draft starts the full run (ADR-144). A draft
     # itself runs no CI.
     types: [opened, synchronize, reopened, ready_for_review]
-  # A published release, the nightly run and a manual run check everything;
-  # pull requests into main and pushes to main check only what changed
+  # A stable release, the nightly run and a manual run check the whole tree.
+  # Pull requests into main, pushes to main and a published prerelease check
+  # only what changed against their base (a prerelease's base is the previous
+  # release tag); pushes and prereleases count findings per changed line. The
+  # release tier (Playwright, Newman, the database matrix) runs on releases
   # (quality.yml `scope: auto`).
   release:
     types: [published]
@@ -27,8 +30,10 @@ on:
     - cron: '10 1 * * 6'
     - cron: '10 22 * * *'
 
+# An `issues` run is a group of its own, as in the standalone issue-triage.yml
+# it replaces: no triage run ever cancels another.
 concurrency:
-  group: ci-${{ github.head_ref || github.ref_name }}${{ github.event_name != 'pull_request' && format('-{0}', github.event_name) || '' }}
+  group: ci-${{ github.head_ref || github.ref_name }}${{ github.event_name != 'pull_request' && format('-{0}', github.event_name) || '' }}${{ github.event_name == 'issues' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
@@ -40,12 +45,13 @@ jobs:
   # run=false, so every leg and the Quality Report report skipped instead of
   # pending (ADR-144).
   quality:
+    if: github.event_name != 'issues'
     permissions:
       contents: write
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/quality.yml@c6b21f7aeec01771a25e7064637a48944216d382
     with:
       app-name: pipelinq
       php-version: '8.4'
@@ -66,8 +72,16 @@ jobs:
       newman-collection-path: tests/newman
       newman-environment-path: tests/newman/ci.postman_environment.json
       newman-seed-command: bash apps/pipelinq/tests/newman/ci-seed.sh
+      # Newman budget non-blocking for 0.6.0-beta.21–beta.23 only (Ruben 29 Dec 2026); restore once https://github.com/ConductionNL/pipelinq/issues/6503 lands.
+      newman-budget-blocking: false
       enable-playwright: true
       playwright-test-path: tests/e2e
+      # Four legs, each with its own Nextcloud. One leg ran 530 of the 1,034
+      # tests before the 45-minute cap cancelled it with no tally (0.6.0-beta.22
+      # release run 52563070119, and every nightly since 26 Dec). The 60-minute
+      # cap leaves room for setup; playwright.config.ts stops each leg at 45.
+      e2e-shards: 4
+      e2e-timeout-minutes: 60
       enable-playwright-coverage: true
       playwright-coverage-threshold: 20
       additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/planix","app":"planninq","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"main"}]'
@@ -84,7 +98,7 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@c6b21f7aeec01771a25e7064637a48944216d382
     with:
       branch-model: main
 
@@ -97,16 +111,17 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@c6b21f7aeec01771a25e7064637a48944216d382
 
   checks:
     # A draft pull request runs no CI (ADR-144).
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    if: github.event_name != 'issues' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     permissions:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/ci.yml@c6b21f7aeec01771a25e7064637a48944216d382
     with:
       app-name: pipelinq
       l10n: true
+

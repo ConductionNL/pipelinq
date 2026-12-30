@@ -49,6 +49,7 @@ class CreateBackgroundServiceGroup extends CreateServiceGroup {
 	 * @return string The name.
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Create the group Pipelinq background work writes with';
 	}//end getName()
@@ -59,6 +60,7 @@ class CreateBackgroundServiceGroup extends CreateServiceGroup {
 	 * @return string The warning.
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
+	#[\Override]
 	protected function noAccountWarning(): string {
 		return 'Pipelinq background work has no service account yet, so incoming calls are not logged. Pick one in the Pipelinq settings.';
 	}//end noAccountWarning()

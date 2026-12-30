@@ -28,13 +28,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for WebChatAccess.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatAccess
- * @uses \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatAccess::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
 class WebChatAccessCoverageTest extends TestCase {
 
 	/**
@@ -162,9 +164,8 @@ class WebChatAccessCoverageTest extends TestCase {
 	 * @param int $status The expected status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedChatProvider
 	 */
+	#[DataProvider('refusedChatProvider')]
 	public function testChatOrRefuseRefuses(string $conversationId, ?array $conversation, string $secret, int $status): void {
 		$this->store->method('activeChannel')->willReturn(['id' => 'ch-1']);
 		$this->store->method('conversation')->willReturn($conversation);

@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Repair\NormaliseTicketTitle;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -32,15 +33,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A title stored as a translation map is rewritten to one plain string; everything else is left alone.
- *
- * @covers \OCA\Pipelinq\Repair\NormaliseTicketTitle
- * @uses \OCA\Pipelinq\Service\TicketService
- * @uses \OCA\Pipelinq\Mcp\McpAnswer
- * @uses   \OCA\Pipelinq\Service\TaskNameBackfillService
  */
+#[CoversClass(\OCA\Pipelinq\Repair\NormaliseTicketTitle::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class NormaliseTicketTitleTest extends TestCase {
 
 	/**
@@ -106,6 +109,7 @@ class NormaliseTicketTitleTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->objects,
 			mcp: new McpAnswer(logger: $this->createMock(LoggerInterface::class)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		$adminGroup = $this->createMock(IGroup::class);

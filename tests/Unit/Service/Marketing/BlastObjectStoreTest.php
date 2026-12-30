@@ -19,8 +19,10 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
-use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,12 +31,15 @@ use RuntimeException;
 /**
  * The marketing blast reads and writes its objects through OpenRegister, and says so when it cannot.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\BlastObjectStore
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/marketing-blast/spec.md#requirement-send-via-openconnector-with-per-tenant-provider
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\BlastObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PointsRuleEngine::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastOverrideService::class)]
 class BlastObjectStoreTest extends TestCase {
 
 	private LoggerInterface $logger;
@@ -43,7 +48,7 @@ class BlastObjectStoreTest extends TestCase {
 	 * A store over an object service (or none) and a configured register slug.
 	 *
 	 * @param object|null $objectService The OpenRegister object service; null when it is not installed.
-	 * @param string      $register      The register slug in app config.
+	 * @param string      $register      The register slug the resolver finds.
 	 *
 	 * @return BlastObjectStore
 	 */
@@ -55,15 +60,15 @@ class BlastObjectStoreTest extends TestCase {
 			$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($objectService);
 		}
 
-		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn($register);
+		$resolver = $this->createMock(RegisterResolverServiceInterface::class);
+		$resolver->method('resolve')->willReturn($register);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new BlastObjectStore($container, $config, $this->logger);
+		return new BlastObjectStore($container, $this->logger, $resolver);
 	}//end store()
 
 	/**
-	 * The register slug comes from config, else the default `pipelinq`.
+	 * The register slug comes from the resolver, else the default `pipelinq`.
 	 *
 	 * @return void
 	 */

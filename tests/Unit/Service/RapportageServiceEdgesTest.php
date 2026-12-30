@@ -22,20 +22,23 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\RapportageService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The reports read every lead once and bucket them by stage, source, age and outcome.
- *
- * @covers \OCA\Pipelinq\Service\RapportageService
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\RapportageService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RapportageServiceEdgesTest extends TestCase {
 
 	/**
@@ -84,7 +87,7 @@ class RapportageServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects);
+		return new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 	}//end service()
 
@@ -236,7 +239,7 @@ class RapportageServiceEdgesTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$service = new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects);
+		$service = new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$this->assertSame([], $service->getStageValues());
 
@@ -258,7 +261,7 @@ class RapportageServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		$service = new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects);
+		$service = new RapportageService(appConfig: $appConfig, logger: $this->logger, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$this->assertSame(0, $service->getAgingBuckets()[0]['count']);
 

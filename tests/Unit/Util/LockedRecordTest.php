@@ -24,10 +24,9 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\LockedRecord;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Util\LockedRecord
- */
+#[CoversClass(\OCA\Pipelinq\Util\LockedRecord::class)]
 class LockedRecordTest extends TestCase {
 
 	/**
