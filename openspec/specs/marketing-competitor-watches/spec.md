@@ -117,6 +117,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 
 - **WHEN** hermiq answers "very relevant" or "180"
 - **THEN** the event is stored unscored
+- @e2e exclude covered by RelevanceScorerTest::testNeverWritesZeroAsADegradedScore and RelevanceScorerTest::testAnAnswerOutsideTheRangeIsUnscored (phpunit): "very relevant" leaves the event fields empty, and 180 parses to no score
 
 #### Scenario: Scoring is off until an admin turns it on
 

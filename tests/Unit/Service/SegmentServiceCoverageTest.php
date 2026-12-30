@@ -577,6 +577,33 @@ class SegmentServiceCoverageTest extends TestCase {
 	}//end testUpdateSegmentPersistsAndWritesThroughCache()
 
 	/**
+	 * Another privileged user edits a segment: the change is stored and
+	 * `createdBy` stays the creator's, even when the body names the editor.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#scenario-another-privileged-user-edits-a-segment
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersEditStoresTheChangeAndKeepsTheCreator(): void {
+		$this->objectService->store['segment']['s1'] = [
+			'name' => 'Retail',
+			'entityType' => 'contact',
+			'createdBy' => 'user-a',
+			'rules' => $this->retail(),
+		];
+
+		$result = $this->service->updateSegment(
+			segmentId: 's1',
+			payload: ['rules' => ['field' => 'employees', 'operator' => 'gte', 'value' => 10], 'createdBy' => 'user-b']
+		);
+
+		$this->assertArrayNotHasKey(key: 'error', array: $result);
+		$saved = $this->objectService->saved[0]['object'];
+		$this->assertSame(expected: 'user-a', actual: $saved['createdBy']);
+		$this->assertSame(expected: ['field' => 'employees', 'operator' => 'gte', 'value' => 10], actual: $saved['rules']['children'][0]);
+	}//end testAnotherUsersEditStoresTheChangeAndKeepsTheCreator()
+
+	/**
 	 * A failed update save is reported and nothing is cached.
 	 *
 	 * @return void

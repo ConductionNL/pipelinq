@@ -132,6 +132,7 @@ The adapter MUST refuse to send WhatsApp or SMS to a contact whose `consent_reco
 Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that would breach a `hardStop: true` budget MUST be refused; sends past the `alertThresholdPct` MUST trigger a notification but proceed.
 
 #### Scenario: Send-budget enforcement per month, case 1
+@e2e exclude covered in part by tests/Unit/Service/BudgetServiceTest.php::testTheLastMessageOfAHardStopBudgetPassesAndTheNextIsRefused (phpunit): with 4.999 of 5.000 sent under a hard stop the 5.000th send is allowed and, once recorded, the next attempt is refused; the adapters answer a refused send as `budgetExceeded` (SmsAdapterTest). The admin notification is fired by the threshold alert, not by the refusal, and is not asserted here
 
 - GIVEN a monthly budget of 5.000 messages with `hardStop: true` and 4.999 already sent
 - WHEN a 6th attempt is made
@@ -156,18 +157,21 @@ Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that w
 Outbound message cost MUST be captured from the provider's delivery webhook (where exposed) or estimated from the provider's published price-list when not exposed, and written to `message.costEur` for budget and reporting purposes.
 
 #### Scenario: Cost capture from provider webhooks, case 1
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testConvertsTheVendorPriceToEur (phpunit): a webhook with `Price` and `PriceUnit` sets `costEur` from the price converted to EUR, rounded to six decimals, with `costEstimated` false; tests/Unit/Service/BudgetServiceTest.php::testRecordSendAdvancesCounters (phpunit) shows `currentPeriodCostEur` rises by the recorded cost
 
 - GIVEN Twilio's delivery webhook includes a `Price` field
 - WHEN the webhook arrives
 - THEN the `message.costEur` MUST be set from that value converted to EUR using the daily ECB rate, and `currentPeriodCostEur` MUST be incremented.
 
 #### Scenario: Cost capture from provider webhooks, case 2
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testEstimatesFromThePriceTable (phpunit): without a usable cost in the webhook the cost comes from the price table for the given category and country, with `costEstimated` true in the metadata; testEstimatesAUtilityMessageInTheNetherlandsByDefault covers the defaults
 
 - GIVEN Meta Cloud API does not return per-message cost in the webhook
 - WHEN the delivery webhook arrives
 - THEN the cost MUST be estimated from the provider's static price table (per-conversation pricing tier by category and country), and the `costEur` MUST be flagged `estimated: true` in the message metadata.
 
 #### Scenario: Cost capture from provider webhooks, case 3
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testMarksThePriceAsPendingWithoutARate (phpunit): with no rate the source currency and amount are kept and `costCurrencyPending` is true, and tests/Unit/Service/CostReconciliationServiceTest.php::testReconcileConvertsAndSavesUnderTheRowId (phpunit) converts the pending row to EUR once the rate is there
 
 - GIVEN the daily ECB rate fetch fails
 - WHEN a non-EUR-priced provider sends a webhook
@@ -200,6 +204,7 @@ Inbound and outbound messages MUST support image, document, audio, and video att
 The adapter MUST periodically sync template approval state from Meta (and equivalent for BSPs) and reflect status changes in `message_template.status`, alerting on rejections.
 
 #### Scenario: Template approval lifecycle sync, case 1
+@e2e exclude covered by TemplateApprovalSyncServiceTest::testAPendingTemplateApprovedByTheProviderBecomesApproved and MessagingServiceCoverageTest::testPreflightAsksForApprovedTemplatesOfTheRegister (phpunit): a pending template the provider reports approved is saved in place as approved with a new lastSyncedAt, and the send picker's preflight offers only approved templates
 
 - GIVEN a template was submitted as `pending`
 - WHEN the sync job runs and Meta reports it as `approved`

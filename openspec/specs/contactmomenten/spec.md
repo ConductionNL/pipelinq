@@ -574,6 +574,7 @@ declared dependency of this change. Its four existing requirements are unchanged
 - **THEN** the indicator appears above the moments
 
 #### Scenario: An acknowledgement is recorded
+@e2e exclude covered by tests/Unit/Service/PartyIndicatorServiceCoverageTest.php::testAcknowledgeRecordsUserAndSaves (phpunit)
 - **GIVEN** an indicator declaring `requiresAcknowledgement`
 - **WHEN** a handler confirms it
 - **THEN** the confirmation is stored with the handler and the time

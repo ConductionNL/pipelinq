@@ -441,6 +441,7 @@ The Navi API MUST enforce Nextcloud authentication and MUST NOT expose data outs
 - AND the response body MUST contain `{ "message": "Unauthorized" }` (static, no stack trace)
 
 #### Scenario: Query scoped to user's data
+@e2e exclude covered by NaviServiceTest::testEveryFindAllCallUsesTheStandardMultiTenancyContext (phpunit)
 
 
 - GIVEN the user is authenticated
