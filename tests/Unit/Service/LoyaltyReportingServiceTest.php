@@ -136,7 +136,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 			programmeService: $programmes,
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
-			aggregationRunner: ($runner ?? $this->nullAggregationRunner()),
 			tierService: $tiers,
 			reportingService: $reporting,
 			kpiReader: $this->kpiReader()

@@ -31,7 +31,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyReportingServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
@@ -69,7 +68,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @param LoyaltyProgrammeService $programmeService The programme service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-084).
-	 * @param AggregationRunner $aggregationRunner Runs the reporting aggregations.
 	 * @param TierService $tierService Reads the programme's tier rules, which name the tiers.
 	 * @param ReportingService $reportingService Writes the CSV downloads.
 	 * @param LoyaltyKpiReader $kpiReader The programme figures from the loyalty template.
@@ -81,7 +79,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		private LoyaltyProgrammeService $programmeService,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly AggregationRunner $aggregationRunner,
 		private readonly TierService $tierService,
 		private readonly ReportingService $reportingService,
 		private readonly LoyaltyKpiReader $kpiReader,

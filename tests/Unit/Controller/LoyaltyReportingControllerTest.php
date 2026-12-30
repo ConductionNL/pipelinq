@@ -162,7 +162,6 @@ class LoyaltyReportingControllerTest extends TestCase {
 			programmeService: $programmeService,
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
-			aggregationRunner: ($runner ?? $this->createMock(AggregationRunner::class)),
 			tierService: $this->createConfiguredMock(TierService::class, ['getTierRules' => $tierRules]),
 			reportingService: new ReportingService(
 				$this->appConfig(),
