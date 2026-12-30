@@ -42,7 +42,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Manual WIP re-dispatch controller.
  *
- * Gated with #[AuthorizedAdminSetting]; only Nextcloud administrators can
+ * Gated with #[AuthorizedAdminSetting] on AdminSettings; only Nextcloud administrators,
+ * and users an administrator delegated Pipelinq's admin settings to, can
  * trigger a re-dispatch of a time entry to the Shillinq WIP ledger. Idempotent
  * for entries already marked `synced` (returns the existing status without
  * dispatching a duplicate event).
