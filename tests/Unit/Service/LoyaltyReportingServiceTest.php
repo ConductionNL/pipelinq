@@ -368,6 +368,12 @@ class LoyaltyReportingServiceTest extends TestCase {
 	public function testTheAggregatedTierReport(): void {
 		$runner = $this->createMock(AggregationRunner::class);
 		$runner->method('runAdhocByRef')->willReturn(['groups' => [['key' => 'gold', 'value' => 4], ['key' => null, 'value' => 2], ['key' => '', 'value' => 1], ['key' => 'legacy', 'value' => 3]]]);
+		$this->accounts = array_merge(
+			array_fill(0, 4, ['currentTierId' => 'gold']),
+			array_fill(0, 2, []),
+			[['currentTierId' => '']],
+			array_fill(0, 3, ['currentTierId' => 'legacy'])
+		);
 
 		self::assertSame(
 			[
