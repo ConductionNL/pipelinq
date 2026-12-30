@@ -122,6 +122,40 @@ class ClientVcardControllerTest extends TestCase {
 	}//end testTheVcardIsNamedAfterTheClient()
 
 	/**
+	 * Path separators, ampersands and quotes never reach the file name; dots are kept and the ends trimmed.
+	 *
+	 * @return void
+	 */
+	public function testUnsafeCharactersNeverReachTheFileName(): void {
+		$this->reader->method('read')->willReturn(['name' => '  ../Jan & "Piet"/ ']);
+		$this->builder->method('build')->willReturn('VCARD');
+
+		$response = $this->controller->export(id: 'c-4');
+
+		self::assertSame(
+			expected: 'attachment; filename=..-Jan-Piet.vcf',
+			actual: self::headers(response: $response)['Content-Disposition']
+		);
+	}//end testUnsafeCharactersNeverReachTheFileName()
+
+	/**
+	 * A path in the name cannot leave the file name: slashes become dashes, dots stay.
+	 *
+	 * @return void
+	 */
+	public function testAPathInTheNameStaysOneFileName(): void {
+		$this->reader->method('read')->willReturn(['name' => '../etc/passwd & co']);
+		$this->builder->method('build')->willReturn('VCARD');
+
+		$response = $this->controller->export(id: 'c-4');
+
+		self::assertSame(
+			expected: 'attachment; filename=..-etc-passwd-co.vcf',
+			actual: self::headers(response: $response)['Content-Disposition']
+		);
+	}//end testAPathInTheNameStaysOneFileName()
+
+	/**
 	 * A client without a usable name downloads as client.vcf.
 	 *
 	 * @return void
