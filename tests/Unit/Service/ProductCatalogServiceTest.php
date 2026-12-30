@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\LineTotals\LineTotalMath;
 use OCA\Pipelinq\Service\ProductCatalogService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
@@ -207,6 +208,32 @@ class ProductCatalogServiceTest extends TestCase {
 		$this->assertSame('Doos (5 pakken)', $result['tierLabel']);
 		$this->assertSame(21, $result['taxRate']);
 	}//end testResolveEffectivePriceAppliesTier()
+
+	/**
+	 * The tier price at quantity 6 gives the line total of spec REQ-PPC-003:
+	 * 6 x EUR 4.75 = EUR 28.50.
+	 *
+	 * @spec openspec/specs/pos-product-catalogue/spec.md#scenario-price-tier-selection-at-checkout
+	 *
+	 * @return void
+	 */
+	public function testTierPriceGivesTheLineTotalAtCheckout(): void {
+		$product = [
+			'unitPrice' => 5.49,
+			'vatClass'  => 'high',
+			'priceTiers' => [
+				['minQuantity' => 1, 'unitPrice' => 5.49, 'label' => 'A'],
+				['minQuantity' => 5, 'unitPrice' => 4.75, 'label' => 'B'],
+				['minQuantity' => 10, 'unitPrice' => 4.25, 'label' => 'C'],
+			],
+		];
+
+		$price = $this->service->resolveEffectivePrice($product, 6.0);
+		$total = (new LineTotalMath())->quoteLineTotal(['quantity' => 6, 'unitPrice' => $price['unitPrice']]);
+
+		$this->assertSame(4.75, $price['unitPrice']);
+		$this->assertSame(28.5, $total);
+	}//end testTierPriceGivesTheLineTotalAtCheckout()
 
 	/**
 	 * resolveEffectivePrice falls back to the base price below the lowest tier.
