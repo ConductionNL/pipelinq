@@ -449,6 +449,7 @@ Operations for object lifecycle event dispatch and deep-link registration MUST t
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for domain event dispatch
+@e2e exclude covered by ObjectEventHandlerMissingInputTest::testCreatedWithoutTitleOrAssigneeUsesEmptyDefaults (phpunit)
 
 - GIVEN an operation for object lifecycle event dispatch and deep-link registration is called with absent or invalid input
 - WHEN it executes
