@@ -79,6 +79,8 @@ use Throwable;
  *  parsers (SendGrid, SES, Twilio, Brevo, Mailjet, Mailgun, Postmark), each
  *  individually simple; splitting the class would only scatter one cohesive
  *  concern (provider event ingestion) across several files.
+ * @SuppressWarnings(PHPMD.TooManyMethods) Each provider parser is split into
+ *  small private steps so every method stays under the unit-size threshold.
  *
  * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005

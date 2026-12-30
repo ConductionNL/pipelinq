@@ -75,6 +75,8 @@ use Throwable;
  *  decoration / persistence helpers. Splitting it would scatter one
  *  transactional concern (POS ↔ contact link) across several classes
  *  without reducing real complexity.
+ * @SuppressWarnings(PHPMD.TooManyMethods)           The primitives are built from
+ *  small private steps so every method stays under the unit-size threshold.
  *
  * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
  */
