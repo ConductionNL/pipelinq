@@ -107,7 +107,7 @@ class SettingsLoadServiceTest extends TestCase {
 			$lib . '/Service/SchemaMapService.php',
 			$lib . '/Service/SettingsService.php',
 			$lib . '/Service/LoyaltyAccountService.php',
-			$lib . '/Service/LoyaltyReportingService.php',
+			// LoyaltyReportingService no longer reads accounts itself: the `loyalty` report template does.
 		];
 
 		foreach ($readers as $reader) {

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
+use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
@@ -60,11 +61,16 @@ class LoyaltyKpiReader {
 	public const POINT_FIGURES = ['pointsIssued', 'pointsRedeemed', 'pointsExpired', 'breakagePercent', 'redemptionRate'];
 
 	/**
+	 * The file formats the engine writes the report in.
+	 */
+	public const EXPORT_FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf'];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectServiceInterface  $objectService The object service, to read the installed template.
-	 * @param ReportTemplateGenerator $generator     The report engine.
-	 * @param ReportParameters        $parameters    Binds the programme into the template.
+	 * @param ObjectServiceInterface $objectService The object service, to read the installed template.
+	 * @param ReportTemplateGenerator $generator The report engine.
+	 * @param ReportParameters $parameters Binds the programme into the template.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -76,9 +82,9 @@ class LoyaltyKpiReader {
 	/**
 	 * The programme's account and ledger figures for a period.
 	 *
-	 * @param string      $programmeId The programme.
-	 * @param string|null $from        First day of the period (Y-m-d), or null for all time.
-	 * @param string|null $to          Last day of the period (Y-m-d), or null for today.
+	 * @param string $programmeId The programme.
+	 * @param string|null $from First day of the period (Y-m-d), or null for all time.
+	 * @param string|null $to Last day of the period (Y-m-d), or null for today.
 	 *
 	 * @return array<string, mixed> activeAccounts, tierDistribution, outstandingPoints and the ledger figures.
 	 *
@@ -86,13 +92,9 @@ class LoyaltyKpiReader {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
 	 */
-	public function figures(string $programmeId, ?string $from=null, ?string $to=null): array {
-		$template = $this->parameters->bind(template: $this->template(), values: ['programmeId' => $programmeId]);
-		$period   = new ReportPeriod(
-			from: ($from ?? self::ALL_TIME_FROM),
-			to: ($to ?? (new DateTimeImmutable('now'))->format('Y-m-d'))
-		);
-		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
+	public function figures(string $programmeId, ?string $from = null, ?string $to = null): array {
+		$template = $this->boundTemplate(programmeId: $programmeId);
+		$rendered = $this->generator->generate(template: $template, period: $this->period(from: $from, to: $to), format: 'json');
 		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
 		$sections = [];
 		foreach ((array)($document['sections'] ?? []) as $position => $section) {
@@ -104,7 +106,7 @@ class LoyaltyKpiReader {
 			section: $this->section(sections: $sections, key: 'outstandingPoints'),
 			names: ['outstandingPoints']
 		);
-		$points      = $this->metricValues(section: $this->section(sections: $sections, key: 'points'), names: self::POINT_FIGURES);
+		$points = $this->metricValues(section: $this->section(sections: $sections, key: 'points'), names: self::POINT_FIGURES);
 
 		return [
 			'activeAccounts' => (int)$this->totalValue(section: $this->section(sections: $sections, key: 'activeAccounts')),
@@ -112,6 +114,60 @@ class LoyaltyKpiReader {
 			'outstandingPoints' => (int)$outstanding['outstandingPoints'],
 		] + $this->pointFigures(values: $points);
 	}//end figures()
+
+	/**
+	 * The programme's report as a file from the engine's own writer, for downloads and schedules.
+	 *
+	 * @param string $programmeId The programme.
+	 * @param string $format One of EXPORT_FORMATS.
+	 * @param string|null $from First day of the period (Y-m-d), or null for all time.
+	 * @param string|null $to Last day of the period (Y-m-d), or null for today.
+	 *
+	 * @return array{mime: string, filename: string, bytes: string} The rendered file.
+	 *
+	 * @throws InvalidArgumentException When the format is not one the engine writes as a file.
+	 * @throws RuntimeException When the template is not installed.
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
+	 */
+	public function export(string $programmeId, string $format, ?string $from = null, ?string $to = null): array {
+		$format = strtolower($format);
+		if (in_array($format, self::EXPORT_FORMATS, true) === false) {
+			throw new InvalidArgumentException('Unknown loyalty report format: ' . $format);
+		}
+
+		return $this->generator->generate(
+			template: $this->boundTemplate(programmeId: $programmeId),
+			period: $this->period(from: $from, to: $to),
+			format: $format
+		);
+	}//end export()
+
+	/**
+	 * The installed template with the programme bound into its data sources.
+	 *
+	 * @param string $programmeId The programme.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function boundTemplate(string $programmeId): array {
+		return $this->parameters->bind(template: $this->template(), values: ['programmeId' => $programmeId]);
+	}//end boundTemplate()
+
+	/**
+	 * The report period: all time when no start is given, up to today when no end is given.
+	 *
+	 * @param string|null $from First day, or null.
+	 * @param string|null $to Last day, or null.
+	 *
+	 * @return ReportPeriod
+	 */
+	private function period(?string $from, ?string $to): ReportPeriod {
+		return new ReportPeriod(
+			from: ($from ?? self::ALL_TIME_FROM),
+			to: ($to ?? (new DateTimeImmutable('now'))->format('Y-m-d'))
+		);
+	}//end period()
 
 	/**
 	 * The installed `loyalty` template.
@@ -139,7 +195,7 @@ class LoyaltyKpiReader {
 	 * One rendered section by its key.
 	 *
 	 * @param array<string, array<string, mixed>> $sections The rendered sections by key.
-	 * @param string                              $key      The section key.
+	 * @param string $key The section key.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -191,7 +247,7 @@ class LoyaltyKpiReader {
 	 * A total section's table has one row; a leading label cell, when present, is skipped.
 	 *
 	 * @param array<string, mixed> $section The rendered section.
-	 * @param array<int, string>   $names   The figures, in the template's metric order.
+	 * @param array<int, string> $names The figures, in the template's metric order.
 	 *
 	 * @return array<string, float|int>
 	 */
@@ -214,11 +270,11 @@ class LoyaltyKpiReader {
 	 * @return array{pointsIssued: int, pointsRedeemed: int, pointsExpired: int, breakagePercent: float, redemptionRate: float}
 	 */
 	private function pointFigures(array $values): array {
-		$issued    = (int)$values['pointsIssued'];
-		$breakage  = 0.0;
+		$issued = (int)$values['pointsIssued'];
+		$breakage = 0.0;
 		$redeeming = 0.0;
 		if ($issued > 0) {
-			$breakage  = round((float)$values['breakagePercent'], 2);
+			$breakage = round((float)$values['breakagePercent'], 2);
 			$redeeming = round((float)$values['redemptionRate'], 2);
 		}
 
