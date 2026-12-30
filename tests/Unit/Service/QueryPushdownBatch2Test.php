@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -164,6 +165,8 @@ class QueryPushdownBatch2Test extends TestCase {
 			$phpByTier[$tier] = ($phpByTier[$tier] ?? 0) + 1;
 		}
 
+		$templates = $this->createMock(ObjectServiceInterface::class);
+		$templates->method('searchObjectsBySlug')->willReturn([LoyaltyTemplateEngineFake::shippedTemplate()]);
 		$runner = new FakeAggregationRunner($accounts);
 		$service = new LoyaltyReportingService(
 			appConfig: $this->appConfig(),
@@ -175,7 +178,11 @@ class QueryPushdownBatch2Test extends TestCase {
 			aggregationRunner: $runner,
 			tierService: $this->createMock(TierService::class),
 			reportingService: $this->createMock(ReportingService::class),
-			kpiReader: $this->createMock(LoyaltyKpiReader::class),
+			kpiReader: new LoyaltyKpiReader(
+				objectService: $templates,
+				generator: LoyaltyTemplateEngineFake::forProgramme(programmeId: 'p1', accounts: $accounts, entriesByType: []),
+				parameters: new ReportParameters()
+			),
 		);
 
 		$report = $service->getTierReport(programmeId: 'p1');

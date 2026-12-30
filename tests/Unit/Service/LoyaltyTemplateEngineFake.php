@@ -32,7 +32,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 class LoyaltyTemplateEngineFake extends ReportTemplateGenerator {
 
 	/**
-	 * A fake over one programme's accounts and its ledger entries per type.
+	 * A fake over one programme's accounts and its ledger entries per type; a row that names another programme keeps it.
 	 *
 	 * @param string                                         $programmeId   The programme the rows belong to.
 	 * @param array<int, array<string, mixed>>               $accounts      The accounts.
@@ -44,11 +44,11 @@ class LoyaltyTemplateEngineFake extends ReportTemplateGenerator {
 		$ledger = [];
 		foreach ($entriesByType as $type => $entries) {
 			foreach ($entries as $entry) {
-				$ledger[] = ['programmeId' => $programmeId, 'type' => $type] + $entry;
+				$ledger[] = ['type' => $type] + $entry + ['programmeId' => $programmeId];
 			}
 		}
 
-		$owned = array_map(static fn (array $a): array => ['programmeId' => $programmeId] + $a, $accounts);
+		$owned = array_map(static fn (array $a): array => $a + ['programmeId' => $programmeId], $accounts);
 
 		return new self(rows: ['customerLoyaltyAccount' => $owned, 'pointsLedgerEntry' => $ledger]);
 	}//end forProgramme()

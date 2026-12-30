@@ -129,6 +129,17 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 *
 	 * @return LoyaltyReportingService
 	 */
+	private static function accountsFromGroups(array $groups): array {
+		$accounts = [];
+		foreach ($groups as $group) {
+			for ($i = 0; $i < (int)$group['value']; $i++) {
+				$accounts[] = ['currentTierId' => $group['key']];
+			}
+		}
+
+		return $accounts;
+	}//end accountsFromGroups()
+
 	private function realReportingService(
 		array $accounts,
 		array $programme = [],
@@ -298,14 +309,14 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTierDistributionReturnsTheSeededBuckets(): void {
-		$runner = new LoyaltyGroupedCountRunnerFake(
+		$groups = (
 			[
 				['key' => 'gold', 'value' => 2],
 				['key' => 'silver', 'value' => 1],
 				['key' => null, 'value' => 3],
 			]
 		);
-		$service = $this->realReportingService(accounts: [], runner: $runner);
+		$service = $this->realReportingService(accounts: self::accountsFromGroups(groups: $groups));
 
 		$response = $this->buildController($service)->tierDistribution(programmeId: 'prog-1');
 
@@ -370,15 +381,14 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTierDistributionNamesTheTiersInRuleOrder(): void {
-		$runner = new LoyaltyGroupedCountRunnerFake(
+		$groups = (
 			[
 				['key' => 't-zilver', 'value' => 4],
 				['key' => 't-brons', 'value' => 10],
 			]
 		);
 		$service = $this->realReportingService(
-			accounts: [],
-			runner: $runner,
+			accounts: self::accountsFromGroups(groups: $groups),
 			tierRules: [
 				['@self' => ['id' => 't-brons'], 'name' => 'Brons', 'sequence' => 1],
 				['@self' => ['id' => 't-zilver'], 'name' => 'Zilver', 'sequence' => 2],
@@ -405,10 +415,9 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTierDistributionDownloadsAsCsv(): void {
-		$runner = new LoyaltyGroupedCountRunnerFake([['key' => 't-brons', 'value' => 3]]);
+		$groups = ([['key' => 't-brons', 'value' => 3]]);
 		$service = $this->realReportingService(
-			accounts: [],
-			runner: $runner,
+			accounts: self::accountsFromGroups(groups: $groups),
 			tierRules: [['@self' => ['id' => 't-brons'], 'name' => 'Brons', 'sequence' => 1]]
 		);
 
