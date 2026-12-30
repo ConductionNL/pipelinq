@@ -54,6 +54,7 @@ The `retentionWindows` collection MUST include a fiscal `boekhoudplicht` window 
 - **AND** changing them in the pack MUST change resolution without a pipelinq code change
 
 #### Scenario: Seam selectors name pipelinq's registered providers with safe placeholders
+@e2e exclude covered by AvgNlPolicyPackTest::testSeamSelectorsNameRegisteredProvidersAndReferencesArePlaceholders (phpunit): the pack's identityVerifyProvider and regulatorEscalateProvider equal the provider ids pipelinq registers, every role and template reference is a placeholder, and the pack holds no UUID but the nil one and no token-shaped value
 - **WHEN** the NL pack is inspected
 - **THEN** `identityVerifyProvider` MUST name pipelinq's identity provider id and `regulatorEscalateProvider` MUST name pipelinq's regulator provider id
 - **AND** every id, token, role, and template reference in the pack MUST be a safe placeholder, never a realistic secret
