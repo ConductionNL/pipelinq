@@ -62,6 +62,7 @@ Audit log entries MUST be immutable, append-only records. Once created, an entry
   - All data immutable after creation
 
 #### Scenario: No PUT/PATCH allowed on audit entries (REQ-AUDIT-001-03)
+@e2e exclude covered by KassakoppelingAuditAppendOnlyTest::testNoRouteChangesOrRemovesAnAuditEntry (phpunit): no route under /api/kassakoppeling/audit takes PUT, PATCH or DELETE, so Nextcloud answers 405 and nothing can change an entry; testTheControllerHasNoMethodThatChangesAnEntry shows the controller has no such method.
 
 - GIVEN an existing audit log entry
 - WHEN an operator attempts `PUT /api/kassakoppeling/audit/{id}` to modify the entry
