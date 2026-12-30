@@ -14,7 +14,7 @@
 			},
 			{
 				"key": "password",
-				"value": "{{password}}",
+				"value": "{{adminAppPassword}}",
 				"type": "string"
 			}
 		]
