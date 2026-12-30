@@ -65,3 +65,13 @@ describe('ClientDetail contract card', () => {
 		expect(nl[card.content.emptyText]).toBe('Geen lopend contract')
 	})
 })
+
+describe('ClientDetail portal button', () => {
+	it('opens the portal from the header, first among the quick actions, when the client names one', () => {
+		const portal = config.headerActions.find((action) => action.id === 'open-portal')
+		expect(portal.type).toBe('navigate')
+		expect(portal.visibleWhen).toEqual({ field: 'portal', op: 'notEmpty' })
+		expect(config.quickActions[0]).toBe('open-portal')
+		expect(nl[portal.label]).toBe('Het portaal openen')
+	})
+})
