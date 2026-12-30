@@ -133,6 +133,8 @@ class RegisterCarriesNoExampleDataTest extends TestCase {
 	/**
 	 * The example-looking reference records are example data only.
 	 *
+	 * @spec openspec/specs/example-data/spec.md
+	 *
 	 * @return void
 	 */
 	public function testExampleLookingReferenceRecordsAreExampleDataOnly(): void {

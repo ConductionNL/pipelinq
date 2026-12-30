@@ -42,6 +42,8 @@ The system SHALL resolve whether a BSN has a Berichtenbox mailbox through Logius
 
 #### Scenario: BSN → Mailbox Resolution with TTL Cache
 
+@e2e exclude covered by MailboxResolverTest::testCacheMissCallsLogius, MailboxResolverTest::testCacheHitSkipsLogius, MailboxResolverTest::testExpiredCacheFallsThrough and MailboxResolverCacheRowTest::testTheStoredAnswerExpiresAfterTwentyFourHours (phpunit): a fresh cache row is used without a Logius call, an expired one is not, a miss calls Logius and stores the answer for 24 hours, and the cache is searched by the keyed hash only (MailboxResolverCacheRowTest::testTheCacheIsSearchedByHashNotByPlaintextBsn). The opted-out handling of step 5 is not covered here.
+
 **GIVEN** a BerichtenboxMessage queued for BSN 123456789
 
 **WHEN** the bridge needs to know whether the mailbox exists
