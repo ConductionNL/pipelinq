@@ -127,6 +127,7 @@ class MailboxResolverCacheRowTest extends TestCase {
 
 		$this->assertSame(expected: $result['bsnHash'], actual: $this->searchedFilters['bsnHash']);
 		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{64}$/', string: $result['bsnHash']);
+		$this->assertNotSame(expected: hash('sha256', self::BSN), actual: $result['bsnHash'], message: 'the hash is keyed (HMAC), not a plain SHA-256 of the BSN');
 		$this->assertStringNotContainsString(needle: self::BSN, haystack: json_encode($this->searchedFilters));
 	}//end testTheCacheIsSearchedByHashNotByPlaintextBsn()
 
