@@ -381,6 +381,7 @@ per performed action.
 **Feature tier**: V1
 
 #### Scenario: Which of my leads went stale this month
+@e2e exclude covered by tests/Unit/Mcp/LeadStaleReadSurfaceTest.php::testLeadSearchNeedsOnlyAReadGrantAndFiltersOnStatus (phpunit) and ::testLeadSchemaDeclaresTheCalculationsAndStalenessIsNotMaterialised (phpunit), which read the merged register: the lead search tool is read scope, user reach and read-only with a status filter, and the lead schema declares the five calculated fields with staleness computed on read; the grant check and the approval gate belong to hermiq and are not asserted here
 
 
 - **GIVEN** an agent holding only `read`-scope grants for pipelinq
