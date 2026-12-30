@@ -147,62 +147,62 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	 * The groups the rendered staff section holds, each with its `values` by column.
 	 *
 	 * The engine writes the sections in the template's order, so the n-th rendered
-	 * section belongs to the template's n-th section. A multi-column section's
-	 * `groups` carry only the first column, so the values come from its `table`:
-	 * one row per group, the key first and then one cell per column in the order
-	 * the template lists them.
+	 * section belongs to the template's n-th section. A section with several columns
+	 * reaches the json as `table.rows`: the group key first, then one cell per column.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<int, array<string, mixed>> $sections The rendered sections.
 	 *
-	 * @return array<int, mixed> The section's groups.
+	 * @return array<int, array{key: string, values: array<string, mixed>}> The section's groups.
 	 *
-	 * @throws RuntimeException When the template lacks the section or the render does not hold it.
+	 * @throws RuntimeException When the template lacks the section or a column, or the render does not hold the section.
 	 */
 	private function sectionGroups(array $template, array $sections): array {
-		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
-			if ((string)($section['key'] ?? '') !== self::SECTION_KEY) {
-				continue;
-			}
+		$position = $this->sectionPosition(template: $template);
+		$section = (array)(array_values((array)$template['sections'])[$position]);
 
-			$this->assertColumns(section: (array)$section);
-			if (isset($sections[$position]) === false) {
-				throw new RuntimeException('The report render of ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
-			}
-
-			return $this->groupsFromTable(section: (array)$section, rows: (array)($sections[$position]['table']['rows'] ?? []));
+		$this->assertColumns(section: $section);
+		if (isset($sections[$position]) === false) {
+			throw new RuntimeException('The report render of ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
 		}
 
-		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
+		return $this->groupsFromTable(columns: $this->columnKeys(section: $section), rows: (array)($sections[$position]['table']['rows'] ?? []));
 	}//end sectionGroups()
 
 	/**
-	 * The table rows as groups: `key` and a `values` map by the template's column keys.
+	 * Where the staff section sits in the template.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return int The section's position.
+	 *
+	 * @throws RuntimeException When the template lacks the section.
+	 */
+	private function sectionPosition(array $template): int {
+		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
+			if ((string)($section['key'] ?? '') === self::SECTION_KEY) {
+				return $position;
+			}
+		}
+
+		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
+	}//end sectionPosition()
+
+	/**
+	 * The `as` keys of a section's columns, in the template's order.
 	 *
 	 * @param array<string, mixed> $section The template's section.
-	 * @param array<int, mixed> $rows The rendered table rows: the key, then one cell per column.
 	 *
-	 * @return array<int, array{key: string, values: array<string, mixed>}> The groups.
+	 * @return array<int, string> The keys.
 	 */
-	private function groupsFromTable(array $section, array $rows): array {
-		$columns = [];
+	private function columnKeys(array $section): array {
+		$keys = [];
 		foreach ((array)($section['metrics'] ?? []) as $metric) {
-			$columns[] = (string)($metric['as'] ?? '');
+			$keys[] = (string)($metric['as'] ?? '');
 		}
 
-		$groups = [];
-		foreach ($rows as $row) {
-			$cells = array_values((array)$row);
-			$values = [];
-			foreach ($columns as $index => $column) {
-				$values[$column] = ($cells[($index + 1)] ?? null);
-			}
-
-			$groups[] = ['key' => (string)($cells[0] ?? ''), 'values' => $values];
-		}
-
-		return $groups;
-	}//end groupsFromTable()
+		return $keys;
+	}//end columnKeys()
 
 	/**
 	 * Refuse a section that does not list the columns the report reads.
@@ -214,16 +214,30 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	 * @throws RuntimeException When a column is missing.
 	 */
 	private function assertColumns(array $section): void {
-		$listed = [];
-		foreach ((array)($section['metrics'] ?? []) as $metric) {
-			$listed[] = (string)($metric['as'] ?? '');
-		}
-
-		$missing = array_diff(self::COLUMNS, $listed);
+		$missing = array_diff(self::COLUMNS, $this->columnKeys(section: $section));
 		if ($missing !== []) {
 			throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the columns ' . implode(', ', $missing));
 		}
 	}//end assertColumns()
+
+	/**
+	 * The table's rows as groups: the key and a `column => cell` map.
+	 *
+	 * @param array<int, string> $columns The column keys, in order.
+	 * @param array<int, mixed> $rows The table rows.
+	 *
+	 * @return array<int, array{key: string, values: array<string, mixed>}> The groups.
+	 */
+	private function groupsFromTable(array $columns, array $rows): array {
+		$groups = [];
+		foreach ($rows as $row) {
+			$cells = array_values((array)$row);
+			$cells = array_pad($cells, (count($columns) + 1), null);
+			$groups[] = ['key' => (string)$cells[0], 'values' => array_combine($columns, array_slice($cells, 1, count($columns)))];
+		}
+
+		return $groups;
+	}//end groupsFromTable()
 
 	/**
 	 * One row per staff member, from the section's groups.
@@ -238,22 +252,31 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 		$byStaff = [];
 		foreach ($groups as $group) {
 			$staffId = (string)($group['key'] ?? '');
-			if ($staffId === '') {
-				continue;
+			if ($staffId !== '') {
+				$byStaff[$staffId] = $this->staffRow(staffId: $staffId, values: (array)($group['values'] ?? []));
 			}
-
-			$values = (array)($group['values'] ?? []);
-			$byStaff[$staffId] = [
-				'staffMemberId' => $staffId,
-				'displayName' => '',
-				'transactionCount' => (int)($values['transactionCount'] ?? 0),
-				'total' => (float)($values['total'] ?? 0.0),
-				'totalTax' => (float)($values['totalTax'] ?? 0.0),
-			];
 		}
 
 		return $byStaff;
 	}//end staffRows()
+
+	/**
+	 * One staff member's row from the group's column values.
+	 *
+	 * @param string $staffId The staff member id.
+	 * @param array<string, mixed> $values The group's cells by column.
+	 *
+	 * @return array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}
+	 */
+	private function staffRow(string $staffId, array $values): array {
+		return [
+			'staffMemberId' => $staffId,
+			'displayName' => '',
+			'transactionCount' => (int)($values['transactionCount'] ?? 0),
+			'total' => (float)($values['total'] ?? 0.0),
+			'totalTax' => (float)($values['totalTax'] ?? 0.0),
+		];
+	}//end staffRow()
 
 	/**
 	 * Resolve display names from posStaff. Failures fall back to the UUID.
