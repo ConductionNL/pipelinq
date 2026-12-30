@@ -28,14 +28,15 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A permanently failed billing hand-off notifies every admin about the client.
- *
- * @covers \OCA\Pipelinq\Service\BillingHandoffNotifier
- * @uses \OCA\Pipelinq\Service\Support\AdminNotice
- * @uses \OCA\Pipelinq\Service\NoticedObject
  */
+#[CoversClass(\OCA\Pipelinq\Service\BillingHandoffNotifier::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\AdminNotice::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NoticedObject::class)]
 class BillingHandoffNotifierTest extends TestCase {
 
 	/**

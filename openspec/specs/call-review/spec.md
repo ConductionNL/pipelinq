@@ -43,6 +43,7 @@ agent SHALL see only reviews of their own calls.
 - THEN the review shows a weighted total and status shared
 
 #### Scenario: Agents do not see each other's reviews
+@e2e exclude the filtering is OpenRegister's per-object read rule that the register declares, so what pipelinq can pin is the rule itself; covered by CallReviewReadAccessTest (phpunit): the callReview schema is readable only by the call review group, the reviewer of the review and the agent whose call it is, and no grant is open to every authenticated user; opening the read rule to any signed-in user fails both cases.
 
 - GIVEN a shared review of Sanne's call
 - WHEN agent Mehmet opens My Work

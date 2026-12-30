@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ShortPlainText;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tags are stripped and long text is cut to 497 characters plus an ellipsis.
- *
- * @covers \OCA\Pipelinq\Service\Support\ShortPlainText
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\ShortPlainText::class)]
 class ShortPlainTextTest extends TestCase {
 
 	/**

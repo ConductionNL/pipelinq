@@ -31,16 +31,18 @@ use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * ZgwApiClient: inspectJwt and verifyJwt on malformed tokens, and a request
  * with an HTTP method the client does not speak.
  *
- * @covers \OCA\Pipelinq\Service\Zgw\ZgwApiClient
- * @uses   \OCA\Pipelinq\Service\Zgw\ZgwException
  *
  * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-001
  */
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ZgwApiClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Zgw\ZgwException::class)]
 class ZgwApiClientJwtEdgeTest extends TestCase {
 
 	/**

@@ -32,13 +32,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for RetentionMetadataBackfillService.
- *
- * @covers \OCA\Pipelinq\Service\RetentionMetadataBackfillService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\RetentionMetadataBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RetentionMetadataBackfillServiceCoverageTest extends TestCase {
 
 	/**

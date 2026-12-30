@@ -31,16 +31,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * These listeners run on every object update (and delete) of every app; the
  * Berichtenbox delivery chain, the event mail services and the consent
  * integration are resolved only when the listener has work to do.
- *
- * @covers \OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener
- * @covers \OCA\Pipelinq\Listener\EventCancelledListener
- * @covers \OCA\Pipelinq\Listener\ContactErasedListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener::class)]
+#[CoversClass(\OCA\Pipelinq\Listener\EventCancelledListener::class)]
+#[CoversClass(\OCA\Pipelinq\Listener\ContactErasedListener::class)]
 class UpdateListenersResolveOnMatchTest extends TestCase {
 	/**
 	 * A container that must never be asked for anything.

@@ -39,15 +39,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WCH-001 and REQ-WCH-002 on the controller.
- *
- * @covers \OCA\Pipelinq\Controller\WebChatController
- * @covers \OCA\Pipelinq\Controller\WebChatWindowController
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatFrame
  */
+#[CoversClass(\OCA\Pipelinq\Controller\WebChatController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\WebChatWindowController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatFrame::class)]
 class WebChatControllerTest extends TestCase {
 
 	/**

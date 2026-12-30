@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedRows;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -59,6 +60,7 @@ use Throwable;
  * @spec openspec/specs/client-management/spec.md
  */
 class NormalisePartyFormFields implements IRepairStep {
+	use ResolvesRegister;
 	use FirstAdminUser;
 	use SerialisedRows;
 
@@ -144,7 +146,7 @@ class NormalisePartyFormFields implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			$output->info('NormalisePartyFormFields: pipelinq register not configured, skipping');
 			return;

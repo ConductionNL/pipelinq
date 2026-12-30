@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What a BRP lookup and an address reveal answer, which collaborators they
@@ -56,21 +58,21 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * arguments at their default. Compared with BrpLookupGolden.json; set
  * BRP_LOOKUP_GOLDEN_RECORD=1 to rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Controller\BrpController
- * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupLinks
- * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupQuery
- * @uses   \OCA\Pipelinq\Service\PersonLookup\LookupRun
- * @uses   \OCA\Pipelinq\Service\PersonLookup\PersonFetch
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupAudit
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupReason
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
- * @uses   \OCA\Pipelinq\Service\BsnValidationService
- * @uses   \OCA\Pipelinq\Service\HaalCentraalException
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-005-01
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BrpController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupLinks::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\LookupRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PersonLookup\PersonFetch::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupAudit::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupSubject::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\HaalCentraalException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BrpLookupGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BrpLookupGolden.json';
 

@@ -35,17 +35,18 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Branch coverage for SlaEngineService.
- *
- * @covers \OCA\Pipelinq\Service\SlaEngineService
- * @uses   \OCA\Pipelinq\Service\HolidayCalendarService
- * @uses   \OCA\Pipelinq\Service\BusinessHoursCalculator
- * @uses   \OCA\Pipelinq\Service\Sla\SlaEscalation
- * @uses   \OCA\Pipelinq\Service\Sla\SlaTrackedObject
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaEngineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\HolidayCalendarService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BusinessHoursCalculator::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaEscalation::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaTrackedObject::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaEngineServiceCoverageTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

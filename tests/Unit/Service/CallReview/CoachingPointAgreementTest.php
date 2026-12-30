@@ -25,13 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\CallReview;
 use OCA\Pipelinq\Service\CallReview\CallReviewTotal;
 use OCA\Pipelinq\Service\CallReview\CoachingPointAgreement;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Who may agree a coaching point, and what agreeing it stores.
- *
- * @covers \OCA\Pipelinq\Service\CallReview\CoachingPointAgreement
- * @uses   \OCA\Pipelinq\Service\CallReview\CallReviewTotal
  */
+#[CoversClass(\OCA\Pipelinq\Service\CallReview\CoachingPointAgreement::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallReview\CallReviewTotal::class)]
 class CoachingPointAgreementTest extends TestCase {
 
 	private const REVIEW = [

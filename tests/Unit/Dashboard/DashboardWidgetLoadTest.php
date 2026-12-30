@@ -40,6 +40,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 if (class_exists(\OC::class) === false) {
 	require_once __DIR__ . '/WidgetLoadRuntimeStub.php';
@@ -48,17 +50,16 @@ if (class_exists(\OC::class) === false) {
 /**
  * Every widget loads only its own registrar entry and the widget styles; the
  * shared chunks and nextcloud-vue's stylesheet load when the widget is drawn.
- *
- * @covers \OCA\Pipelinq\Dashboard\AbstractPipelinqWidget
- * @covers \OCA\Pipelinq\Dashboard\CreateLeadWidget
- * @covers \OCA\Pipelinq\Dashboard\DealsOverviewWidget
- * @covers \OCA\Pipelinq\Dashboard\FindClientWidget
- * @covers \OCA\Pipelinq\Dashboard\MyLeadsWidget
- * @covers \OCA\Pipelinq\Dashboard\RecentActivitiesWidget
- * @covers \OCA\Pipelinq\Dashboard\StartRequestWidget
- * @uses   \OCA\Pipelinq\Dashboard\MyRequestsWidget
- * @uses   \OCA\Pipelinq\Dashboard\OpenTasksWidget
  */
+#[CoversClass(\OCA\Pipelinq\Dashboard\AbstractPipelinqWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\CreateLeadWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\DealsOverviewWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\FindClientWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\MyLeadsWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\RecentActivitiesWidget::class)]
+#[CoversClass(\OCA\Pipelinq\Dashboard\StartRequestWidget::class)]
+#[UsesClass(\OCA\Pipelinq\Dashboard\MyRequestsWidget::class)]
+#[UsesClass(\OCA\Pipelinq\Dashboard\OpenTasksWidget::class)]
 class DashboardWidgetLoadTest extends TestCase {
 
 	/**

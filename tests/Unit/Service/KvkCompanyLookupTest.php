@@ -23,12 +23,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\CompanyRegistryLeaf;
 use OCA\Pipelinq\Service\KvkCompanyLookup;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The company facts over a mocked registry leaf.
- *
- * @covers \OCA\Pipelinq\Service\KvkCompanyLookup
  */
+#[CoversClass(\OCA\Pipelinq\Service\KvkCompanyLookup::class)]
 class KvkCompanyLookupTest extends TestCase {
 
 	/**

@@ -21,13 +21,14 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Searches one country's register by name and answers what a new organisation needs.
- *
- * @covers \OCA\Pipelinq\Service\CompanyAbroadSearch
- * @uses   \OCA\Pipelinq\Service\CompanyRegistryHttp
  */
+#[CoversClass(\OCA\Pipelinq\Service\CompanyAbroadSearch::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CompanyRegistryHttp::class)]
 class CompanyAbroadSearchTest extends TestCase {
 	/**
 	 * Two companies as OpenCorporates answers them.

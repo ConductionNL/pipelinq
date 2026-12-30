@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Scriptable ObjectService fake: per-method canned results or throws.
@@ -166,15 +168,15 @@ class TenderCoverageObjectService {
 /**
  * Coverage tests for PosTenderService error branches and normalisation helpers.
  *
- * @covers \OCA\Pipelinq\Service\PosTenderService
- * @uses   \OCA\Pipelinq\Service\Support\RandomUuid
- * @uses   \OCA\Pipelinq\Event\TenderPostedEvent
- * @uses   \OCA\Pipelinq\Service\InvalidTenderException
- * @uses   \OCA\Pipelinq\Service\TenderTypeNotFoundException
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosTenderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
+#[UsesClass(\OCA\Pipelinq\Event\TenderPostedEvent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\InvalidTenderException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TenderTypeNotFoundException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosTenderServiceCoverageTest extends TestCase {
 
 	private TenderCoverageObjectService $objects;

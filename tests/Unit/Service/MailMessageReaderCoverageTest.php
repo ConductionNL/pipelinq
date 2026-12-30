@@ -28,14 +28,15 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the inbound-message cursor listing.
  *
- * @covers \OCA\Pipelinq\Service\MailMessageReader
  *
  * @spec openspec/specs/email-calendar-sync/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailMessageReader::class)]
 class MailMessageReaderCoverageTest extends TestCase {
 	/**
 	 * Rows come back as integer ids, the cursor parameters are bound, the
