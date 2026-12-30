@@ -132,6 +132,7 @@ The adapter MUST refuse to send WhatsApp or SMS to a contact whose `consent_reco
 Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that would breach a `hardStop: true` budget MUST be refused; sends past the `alertThresholdPct` MUST trigger a notification but proceed.
 
 #### Scenario: Send-budget enforcement per month, case 1
+@e2e exclude covered in part by tests/Unit/Service/BudgetServiceTest.php::testTheLastMessageOfAHardStopBudgetPassesAndTheNextIsRefused (phpunit): with 4.999 of 5.000 sent under a hard stop the 5.000th send is allowed and, once recorded, the next attempt is refused; the adapters answer a refused send as `budgetExceeded` (SmsAdapterTest). The admin notification is fired by the threshold alert, not by the refusal, and is not asserted here
 
 - GIVEN a monthly budget of 5.000 messages with `hardStop: true` and 4.999 already sent
 - WHEN a 6th attempt is made
