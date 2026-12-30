@@ -285,7 +285,7 @@ class WorkBucketsTest extends TestCase {
 			['id' => 'd', 'bucket' => 'someday'],
 		];
 
-		$grouped = WorkBuckets::grouped(items: $items);
+		$grouped = (new WorkBuckets())->grouped(items: $items);
 
 		$this->assertSame(expected: ['answer-today', 'waiting-on-me', 'waiting-on-customer'], actual: array_keys($grouped));
 		$this->assertSame(expected: ['b'], actual: array_column($grouped['answer-today'], 'id'));
@@ -310,7 +310,7 @@ class WorkBucketsTest extends TestCase {
 		$buckets = new WorkBuckets();
 		$list    = ['now' => new DateTimeImmutable(self::NOW), 'lens' => '', 'sort' => 'deadline'];
 
-		$grouped = WorkBuckets::grouped(items: $buckets->listed(rows: $rows, list: ['bucket' => ''] + $list));
+		$grouped = $buckets->grouped(items: $buckets->listed(rows: $rows, list: ['bucket' => ''] + $list));
 
 		foreach (WorkBuckets::LISTS as $bucket) {
 			$alone = $buckets->listed(rows: $rows, list: ['bucket' => $bucket] + $list);
