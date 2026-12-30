@@ -637,6 +637,39 @@ class BlastServiceCoverageTest extends TestCase {
 	}//end testSendBlastToListUsesSubscriptionAudience()
 
 	/**
+	 * A blast that targets a mailing list queues one delivery per confirmed
+	 * subscriber, each carrying the address stored on the subscription.
+	 *
+	 * @spec openspec/specs/marketing-blast/spec.md#scenario-a-blast-targeting-a-list-queues-its-confirmed-subscribers
+	 *
+	 * @return void
+	 */
+	public function testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber(): void {
+		$subscriptions = $this->createMock(SubscriptionQueryService::class);
+		$subscriptions->method('getBlastAudienceForList')->with('l1')->willReturn([
+			'members' => [
+				['contactId' => 'c1', 'email' => 'anna@example.org', 'unsubscribeUrl' => 'https://u/1'],
+				['contactId' => 'c2', 'email' => 'bram@example.org', 'unsubscribeUrl' => 'https://u/2'],
+			],
+			'skipped' => [],
+		]);
+		$this->services['OCA\\Pipelinq\\Service\\Marketing\\SubscriptionQueryService'] = $subscriptions;
+		$this->seed('blast', 'b1', ['uuid' => 'b1', 'status' => 'draft', 'listId' => 'l1', 'channel' => 'email']);
+
+		$summary = $this->service->sendBlast(blastId: 'b1', isDraft: false);
+
+		$this->assertSame(expected: 2, actual: $summary['queued']);
+		$deliveries = array_values(array_filter(
+			$this->objectService->saved,
+			static fn (array $call): bool => $call['schema'] === 'blastDelivery'
+		));
+		$this->assertCount(expectedCount: 2, haystack: $deliveries);
+		$addresses = array_map(static fn (array $call): string => (string)($call['object']['email'] ?? ''), $deliveries);
+		sort($addresses);
+		$this->assertSame(expected: ['anna@example.org', 'bram@example.org'], actual: $addresses);
+	}//end testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber()
+
+	/**
 	 * Every failure of the list audience fails closed to no recipients.
 	 *
 	 * @return void

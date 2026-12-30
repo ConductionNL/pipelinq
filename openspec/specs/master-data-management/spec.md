@@ -142,6 +142,7 @@ writing, and no-ops when OpenRegister is not installed.
 
 - WHEN the pipelinq register file and `lib/` tree are inspected
 - THEN there MUST be no `trustConfiguration` schema declaration, no `trustConfiguration` in the `pipelinq` `schemas[]`, no local trust seed rows, and no `TrustConfigurationService` class
+- @e2e exclude covered by NoLocalTrustConfigurationTest::testTheRegisterDeclaresNoTrustConfigurationSchema and NoLocalTrustConfigurationTest::testThereIsNoTrustConfigurationServiceClass (phpunit): the merged register holds no trustConfiguration schema, listing or seed object, and no TrustConfigurationService class or file exists
 
 
 ### Requirement: REQ-MDM-006 — Downstream Sync Queue with Retries and Confirmation
