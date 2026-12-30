@@ -6925,7 +6925,7 @@
 						"filterEmpty": "Unassigned"
 					}
 				],
-				"footerNote": "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in {days} days is called stale.",
+				"footerNote": "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in @config.lead_stale_threshold_days days is called stale. Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.",
 				"sidebar": {
 					"enabled": true,
 					"showMetadata": true
