@@ -313,6 +313,7 @@ The system SHALL support syncing profile photos between Pipelinq and Nextcloud C
 The system MUST handle sync failures gracefully without interrupting the user's workflow.
 
 #### Scenario: Write-back failure does not block save
+@e2e exclude covered by ContactsSyncWriteBackFailureTest::testAThrowingContactsBackendIsLoggedAndTheSyncDoesNotThrow (phpunit): a throwing Contacts backend is logged at error level with its message, the sync answers null instead of throwing and nothing is stored back; seen red with the failure rethrown.
 - GIVEN the Nextcloud Contacts backend is temporarily unavailable or throws an exception
 - WHEN the user saves a client or contact in Pipelinq
 - THEN the Pipelinq object MUST be saved successfully regardless of sync outcome
