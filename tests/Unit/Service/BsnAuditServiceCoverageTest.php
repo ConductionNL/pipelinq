@@ -188,6 +188,7 @@ class BsnAuditServiceCoverageTest extends TestCase {
 		self::assertSame('Pipelinq/pipelinq (Nextcloud)', $record['userAgent']);
 		self::assertArrayNotHasKey('linkedRequest', $record);
 		self::assertArrayNotHasKey('actorRole', $record);
+		self::assertFalse($record['vogScreening'], 'a lookup that is not a VOG screening is not flagged');
 		self::assertArrayNotHasKey('haalcentraalCorrelationId', $record);
 		self::assertStringNotContainsString(self::BSN, json_encode($record));
 
@@ -216,6 +217,7 @@ class BsnAuditServiceCoverageTest extends TestCase {
 							&& $record['ipAddress'] === ''
 							&& $record['actorRole'] === 'kcc'
 							&& $record['linkedRequest'] === 'req-9'
+							&& $record['vogScreening'] === true
 							&& $record['haalcentraalCorrelationId'] === 'corr-1'
 							&& $record['action'] === 'brp-address-revealed';
 					}
