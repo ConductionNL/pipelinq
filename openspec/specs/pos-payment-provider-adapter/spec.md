@@ -373,6 +373,7 @@ Payment failures and invalid transitions MUST show clear user-facing error messa
 **Feature tier**: MVP
 
 #### Scenario: Payment provider API timeout
+@e2e exclude covered in part by ProviderTimeoutTest::testATimedOutStartAnswersConnectionLostAndNotPending (phpunit): a request that times out answers a failed start with the connection-lost message, never a pending one, and the same transaction starts again without anything to confirm (testTheSameTransactionCanBeStartedAgainAfterATimeout). Not covered: the message as the cashier sees it and the transaction row staying `confirmed`, which belong to the screen and the transaction store.
 
 - GIVEN a cashier initiates a Stripe payment but Stripe API is unreachable
 - WHEN the HTTP request times out after 5 seconds
