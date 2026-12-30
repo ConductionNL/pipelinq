@@ -117,6 +117,8 @@ describe('ticket call screen knowledge base', () => {
 			},
 			path: 'title',
 		})
-		expect(kb.content.suggestCaption).toBe('Found on the subjects of this conversation')
+		expect(kb.content.suggestCaption).toBe(
+			'Found on the subjects of this conversation',
+		)
 	})
 })

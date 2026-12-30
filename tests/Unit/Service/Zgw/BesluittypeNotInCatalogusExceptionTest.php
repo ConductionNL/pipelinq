@@ -27,14 +27,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Zgw;
 use OCA\Pipelinq\Service\Zgw\BesluittypeNotInCatalogusException;
 use OCA\Pipelinq\Service\Zgw\ZgwException;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The exception keeps the omschrijving it failed on and names it.
  *
- * @covers \OCA\Pipelinq\Service\Zgw\BesluittypeNotInCatalogusException
  *
  * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-001
  */
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\BesluittypeNotInCatalogusException::class)]
 class BesluittypeNotInCatalogusExceptionTest extends TestCase {
 
 	/**

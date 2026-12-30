@@ -20,13 +20,13 @@ use OCA\Pipelinq\Service\LinePricing\LeadLinePricer;
 use OCA\Pipelinq\Service\LineTotals\LineTotalMath;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What the server does with a lead line's price when the line or the catalogue changes.
- *
- * @covers \OCA\Pipelinq\Service\LinePricing\LeadLinePricer
- * @covers \OCA\Pipelinq\Service\LineTotals\LineTotalMath
  */
+#[CoversClass(\OCA\Pipelinq\Service\LinePricing\LeadLinePricer::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LineTotals\LineTotalMath::class)]
 class LeadProductLineScenariosTest extends TestCase {
 
 	/** @var ProductCatalogServiceInterface&MockObject */

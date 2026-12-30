@@ -30,6 +30,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A VIES service class the container may answer, whose check fails.
@@ -51,10 +53,9 @@ class ViesVatLookupCoverageFailingVies {
 
 /**
  * Unresolvable, unknown and failing VIES services degrade to unchecked or unavailable.
- *
- * @covers \OCA\Pipelinq\Service\ViesVatLookup
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Service\ViesVatLookup::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class ViesVatLookupCoverageTest extends TestCase {
 
 	/**

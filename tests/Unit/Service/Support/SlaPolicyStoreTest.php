@@ -28,17 +28,18 @@ use OCA\Pipelinq\Service\Sla\SlaPolicyChange;
 use OCA\Pipelinq\Service\Support\SlaPolicyStore;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Saving an SLA policy with its history and audit line, and finding the one it replaces.
- *
- * @covers \OCA\Pipelinq\Service\Support\SlaPolicyStore
- * @uses   \OCA\Pipelinq\Service\Sla\SlaPolicyChange
- * @uses   \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\SlaPolicyStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyChange::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyHistory::class)]
 class SlaPolicyStoreTest extends TestCase {
 
 	/**

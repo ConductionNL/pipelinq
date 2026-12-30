@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,12 +40,11 @@ use RuntimeException;
 
 /**
  * Coverage tests for ContractService.
- *
- * @covers \OCA\Pipelinq\Service\ContractService
- * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContractService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ContractServiceCoverageTest extends TestCase {
 	/**
 	 * Temporary settings directories to remove.

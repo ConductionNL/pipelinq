@@ -39,8 +39,6 @@ use OCA\Pipelinq\Service\Support\ExportSourceCredentials;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
-use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -122,8 +120,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	 * @param ExportSinkRegistryInterface $sinks The sink adapter registry.
 	 * @param ConnectorSourceRegister $connectorRegister Which slug the source register answers to here.
 	 * @param LoggerInterface $logger The logger.
-	 * @param IUserManager|null $userManager Checks that a mail recipient user exists.
-	 * @param IGroupManager|null $groupManager Checks that a mail recipient group exists.
+	 * @param ExportDestinationValidator $validator Refuses an incomplete destination or an unknown recipient.
 	 */
 	public function __construct(
 		ContainerInterface $container,
@@ -133,8 +130,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 		private ExportSinkRegistryInterface $sinks,
 		private ConnectorSourceRegister $connectorRegister,
 		private LoggerInterface $logger,
-		private ?IUserManager $userManager=null,
-		private ?IGroupManager $groupManager=null,
+		private ExportDestinationValidator $validator=new ExportDestinationValidator(),
 	) {
 		parent::__construct(container: $container, appConfig: $appConfig, objectService: $objectService, registerResolver: $registerResolver);
 	}//end __construct()
@@ -184,7 +180,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	 */
 	#[\Override]
 	public function createDestination(array $data): array {
-		$this->validate(data: $data);
+		$this->validator->validate(data: $data);
 
 		$data = $this->sanitize(data: $data);
 		$data['validationStatus'] = 'untested';
@@ -218,7 +214,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 	public function updateDestination(string $id, array $data): array {
 		$existing = $this->getDestination(id: $id);
 		$merged = array_merge($existing, $this->sanitize(data: $data));
-		$this->validate(data: $merged);
+		$this->validator->validate(data: $merged);
 
 		$merged['validationStatus'] = 'untested';
 		$this->saveObjectData(schemaKey: self::SCHEMA_KEY, data: $merged, id: $id);
@@ -266,7 +262,7 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 
 		$valid = false;
 		if ($type === self::TYPE_MAIL) {
-			$valid = ($this->missingRecipient(recipients: $destination['recipients'] ?? null) === null);
+			$valid = ($this->validator->missingRecipient(recipients: $destination['recipients'] ?? null) === null);
 		} else if ($this->sinks->supports(type: $type) === true) {
 			$credentials = $this->resolveCredentials(destination: $destination);
 			$valid = $this->sinks->get(type: $type)->testConnection($credentials, $destination);
@@ -302,112 +298,6 @@ class ExportDestinationService extends AbstractExportService implements ExportDe
 
 		return (string)($destination['validationStatus'] ?? '') === 'valid';
 	}//end isValid()
-
-	/**
-	 * Validate destination input.
-	 *
-	 * @param array<string, mixed> $data The config.
-	 *
-	 * @return void
-	 *
-	 * @throws OCSBadRequestException On invalid input.
-	 */
-	private function validate(array $data): void {
-		if (trim((string)($data['name'] ?? '')) === '') {
-			throw new OCSBadRequestException('Destination name is required.');
-		}
-
-		$type = (string)($data['type'] ?? '');
-		if (in_array($type, self::TYPES, true) === false) {
-			throw new OCSBadRequestException("Unsupported destination type '{$type}'.");
-		}
-
-		if ($type === self::TYPE_MAIL) {
-			$this->validateRecipients(recipients: $data['recipients'] ?? null);
-			return;
-		}
-
-		if (trim((string)($data['connectorSourceId'] ?? '')) === '') {
-			throw new OCSBadRequestException('An OpenConnector source is required for credentials.');
-		}
-
-		if (trim((string)($data['pathTemplate'] ?? '')) === '') {
-			throw new OCSBadRequestException('A path template is required.');
-		}
-	}//end validate()
-
-	/**
-	 * Require at least one mail recipient, each a user or group that exists.
-	 *
-	 * @param mixed $recipients The recipients as posted.
-	 *
-	 * @return void
-	 *
-	 * @throws OCSBadRequestException When there is none, or one is malformed or unknown.
-	 *
-	 * @spec openspec/specs/report-periods-and-delivery/spec.md
-	 */
-	private function validateRecipients(mixed $recipients): void {
-		if (is_array($recipients) === false || $recipients === []) {
-			throw new OCSBadRequestException('A mailed report needs at least one recipient.');
-		}
-
-		$missing = $this->missingRecipient(recipients: $recipients);
-		if ($missing !== null) {
-			throw new OCSBadRequestException("Recipient '{$missing}' does not exist.");
-		}
-	}//end validateRecipients()
-
-	/**
-	 * The first recipient that is malformed or does not exist, or null when
-	 * every one is a user or group that exists.
-	 *
-	 * @param mixed $recipients The recipients.
-	 *
-	 * @return string|null The recipient as `type:id`, or null.
-	 *
-	 * @spec openspec/specs/report-periods-and-delivery/spec.md
-	 */
-	private function missingRecipient(mixed $recipients): ?string {
-		if (is_array($recipients) === false || $recipients === []) {
-			return '';
-		}
-
-		foreach ($recipients as $recipient) {
-			$type = '';
-			$id = '';
-			if (is_array($recipient) === true) {
-				$type = (string)($recipient['type'] ?? '');
-				$id = trim((string)($recipient['id'] ?? ''));
-			}
-
-			if ($this->recipientExists(type: $type, id: $id) === false) {
-				return $type . ':' . $id;
-			}
-		}
-
-		return null;
-	}//end missingRecipient()
-
-	/**
-	 * Whether a recipient is a user or group that exists.
-	 *
-	 * @param string $type 'user' or 'group'.
-	 * @param string $id The user or group id.
-	 *
-	 * @return bool
-	 */
-	private function recipientExists(string $type, string $id): bool {
-		if ($id === '') {
-			return false;
-		}
-
-		return match ($type) {
-			'user' => ($this->userManager?->userExists($id) === true),
-			'group' => ($this->groupManager?->groupExists($id) === true),
-			default => false,
-		};
-	}//end recipientExists()
 
 	/**
 	 * Strip never-trusted fields and normalise the destination payload.

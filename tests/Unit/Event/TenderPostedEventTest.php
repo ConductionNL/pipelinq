@@ -21,10 +21,9 @@ namespace OCA\Pipelinq\Tests\Unit\Event;
 
 use OCA\Pipelinq\Event\TenderPostedEvent;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Event\TenderPostedEvent
- */
+#[CoversClass(\OCA\Pipelinq\Event\TenderPostedEvent::class)]
 class TenderPostedEventTest extends TestCase {
 
 	/**

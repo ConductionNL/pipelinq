@@ -25,14 +25,15 @@ use OCA\Pipelinq\Tests\Unit\Service\PosCart\PosSaleStore;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The listener prices lead lines before they are written, and nothing else.
- *
- * @covers \OCA\Pipelinq\Listener\LeadLinePricingListener
- * @uses   \OCA\Pipelinq\Service\LinePricing\LeadLinePricer
- * @uses   \OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck
  */
+#[CoversClass(\OCA\Pipelinq\Listener\LeadLinePricingListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LinePricing\LeadLinePricer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck::class)]
 class LeadLinePricingListenerTest extends TestCase {
 	/**
 	 * The container the listener resolves its services from.

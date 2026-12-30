@@ -32,13 +32,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Error paths and fallbacks of the vCard writer.
- *
- * @covers \OCA\Pipelinq\Service\ContactVcardWriterService
- * @uses \OCA\Pipelinq\Service\VcardWrite
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactVcardWriterService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\VcardWrite::class)]
 class ContactVcardWriterServiceCoverageTest extends TestCase {
 	/**
 	 * The logger mock.

@@ -14,12 +14,12 @@ namespace OCA\Pipelinq\Tests\Unit\Flow;
 use OCA\Pipelinq\Flow\HandoverNodeItems;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The item helpers shared by the hand-over nodes.
- *
- * @covers \OCA\Pipelinq\Flow\HandoverNodeItems
  */
+#[CoversClass(\OCA\Pipelinq\Flow\HandoverNodeItems::class)]
 class HandoverNodeItemsTest extends TestCase {
 
 	/**

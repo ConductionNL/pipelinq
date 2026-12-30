@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\RowsOrEmpty;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Rows are read through a fetch; a failing fetch logs a warning and gives no rows.
- *
- * @covers \OCA\Pipelinq\Util\RowsOrEmpty
  */
+#[CoversClass(\OCA\Pipelinq\Util\RowsOrEmpty::class)]
 class RowsOrEmptyTest extends TestCase {
 
 	/**

@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Consent;
 
 use OCA\Pipelinq\Service\Consent\SegmentConsentRun;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The tally of one segment consent check.
- *
- * @covers \OCA\Pipelinq\Service\Consent\SegmentConsentRun
  */
+#[CoversClass(\OCA\Pipelinq\Service\Consent\SegmentConsentRun::class)]
 class SegmentConsentRunTest extends TestCase {
 
 	/**

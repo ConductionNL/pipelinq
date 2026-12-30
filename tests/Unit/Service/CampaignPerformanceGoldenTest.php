@@ -35,25 +35,26 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs forBlast() over scripted blasts, windows and portal rollups and
  * compares the record, every findAll() call and every warning with
  * CampaignPerformanceGolden.json. Set CAMPAIGN_PERFORMANCE_GOLDEN_RECORD=1
  * to rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Service\CampaignPerformanceService
- * @covers \OCA\Pipelinq\Service\CampaignSiteTraffic
- * @uses   \OCA\Pipelinq\Service\CampaignLinkDecorator
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
  */
+#[CoversClass(\OCA\Pipelinq\Service\CampaignPerformanceService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\CampaignSiteTraffic::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CampaignLinkDecorator::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 class CampaignPerformanceGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/CampaignPerformanceGolden.json';

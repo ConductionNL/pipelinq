@@ -21,16 +21,18 @@ use OCA\Pipelinq\Service\Consent\ConsentWithdrawal;
 use OCA\Pipelinq\Service\PublishingAccount;
 use OCA\Pipelinq\Service\Zgw\ClockSkewException;
 use OCA\Pipelinq\Service\Zgw\ZgwException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\AccountPublishRun
- * @covers \OCA\Pipelinq\Controller\LetterRun
- * @covers \OCA\Pipelinq\Service\Consent\ConsentWithdrawal
- * @covers \OCA\Pipelinq\Service\Zgw\ClockSkewException
- * @uses \OCA\Pipelinq\Service\Consent\ConsentRecordKey
- * @uses \OCA\Pipelinq\Service\PublishingAccount
  */
+#[CoversClass(\OCA\Pipelinq\Service\AccountPublishRun::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\LetterRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Consent\ConsentWithdrawal::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Zgw\ClockSkewException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentRecordKey::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PublishingAccount::class)]
 class ValueCarriersJc3bTest extends TestCase {
 
 	/**

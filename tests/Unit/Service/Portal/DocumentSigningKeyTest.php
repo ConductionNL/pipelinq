@@ -27,13 +27,13 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The signing key is generated and stored once when absent, and a correctly
  * signed token with an unusable payload is refused.
- *
- * @covers \OCA\Pipelinq\Service\Portal\DocumentSigningService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\DocumentSigningService::class)]
 class DocumentSigningKeyTest extends TestCase {
 	/**
 	 * Base64url without padding, as the service encodes.

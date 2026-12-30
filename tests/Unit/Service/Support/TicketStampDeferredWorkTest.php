@@ -28,6 +28,7 @@ use OCA\Pipelinq\Listener\DeferredObjectWork;
 use OCA\Pipelinq\Service\Support\TicketFirstResponseWork;
 use OCA\Pipelinq\Service\Support\TicketSatisfactionWork;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,11 +36,10 @@ use RuntimeException;
 
 /**
  * The satisfaction rating and the first answer are written on the ticket once, from the deferred queue.
- *
- * @covers \OCA\Pipelinq\Service\Support\TicketSatisfactionWork
- * @covers \OCA\Pipelinq\Service\Support\TicketFirstResponseWork
- * @covers \OCA\Pipelinq\Service\Support\StampsTicketOnce
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\TicketSatisfactionWork::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Support\TicketFirstResponseWork::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Support\StampsTicketOnce::class)]
 class TicketStampDeferredWorkTest extends TestCase {
 
 	/**

@@ -64,9 +64,11 @@ describe('board card titles', () => {
 		// The four cards the scenario names ("Zoekopdrachten", "Trefwoorden",
 		// "Concurrenten", "Verbindingscontrole") all use the class.
 		const template = read('views/marketing/SearchQueries.vue')
-		const titles = [...template.matchAll(
-			/class="search-queries__card-title">\s*\{\{ t\('pipelinq', '([^']+)'\) \}\}/g,
-		)].map((match) => match[1])
+		const titles = [
+			...template.matchAll(
+				/class="search-queries__card-title">\s*\{\{ t\('pipelinq', '([^']+)'\) \}\}/g,
+			),
+		].map((match) => match[1])
 		expect(titles).toEqual([
 			'Search queries',
 			'Keywords',

@@ -21,12 +21,12 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The read over a fake addressbooks table.
- *
- * @covers \OCA\Pipelinq\Service\AccountAddressBook
  */
+#[CoversClass(\OCA\Pipelinq\Service\AccountAddressBook::class)]
 class AccountAddressBookTest extends TestCase {
 	/**
 	 * The principal the last query asked for.

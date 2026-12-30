@@ -381,7 +381,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return null;
 		}
 
-		return round((count(array_keys($statuses, 'won', true)) * 100.0) / count($statuses), 1);
+		return round(((float)count(array_keys($statuses, 'won', true)) * 100.0) / (float)count($statuses), 1);
 	}//end leadConversionRate()
 
 	/**
@@ -405,7 +405,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$hours[] = max(0, ($completedTs - $requestedTs) / 3600.0);
+			$hours[] = max(0, (float)($completedTs - $requestedTs) / 3600.0);
 		}
 
 		return $this->roundedMean(values: $hours, precision: 2);
@@ -469,7 +469,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return null;
 		}
 
-		return round(array_sum($values) / count($values), $precision);
+		return round((float)array_sum($values) / (float)count($values), $precision);
 	}//end roundedMean()
 
 	/**
@@ -567,7 +567,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$buckets[$key] = (float)($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $series['metric']);
+			$buckets[$key] = (($buckets[$key] ?? 0.0) + self::leadAmount(lead: $lead, metric: $series['metric']));
 		}
 
 		return $buckets;
@@ -579,7 +579,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @param array<string, mixed> $lead   The lead row.
 	 * @param string               $metric `leads` counts, any other metric sums the lead value.
 	 *
-	 * @return float The amount.
+	 * @return float The amount; bucketSeries turns a lead count back into a whole number.
 	 */
 	private static function leadAmount(array $lead, string $metric): float {
 		if ($metric === 'leads') {
@@ -746,7 +746,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 */
 	private static function percentOf(int $part, int $total): ?float {
 		if ($total > 0) {
-			return round(($part * 100.0) / $total, 1);
+			return round(((float)$part * 100.0) / (float)$total, 1);
 		}
 
 		return null;
@@ -960,7 +960,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return null;
 		}
 
-		return round(($closed['wonCount'] * 100.0) / $closedCount, 1);
+		return round(((float)$closed['wonCount'] * 100.0) / (float)$closedCount, 1);
 	}//end winRate()
 
 	/**
@@ -975,7 +975,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return null;
 		}
 
-		return round($closed['wonValue'] / $closed['wonCount'], 2);
+		return round((float)$closed['wonValue'] / (float)$closed['wonCount'], 2);
 	}//end avgDealSize()
 
 	/**

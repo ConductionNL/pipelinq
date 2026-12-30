@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\Search\HtmlTextExtractor;
 use OCA\Pipelinq\Service\Search\SiteContentCrawler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Search\SiteContentCrawler
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
- * @uses \OCA\Pipelinq\Service\Search\HtmlTextExtractor
- */
+#[CoversClass(\OCA\Pipelinq\Service\Search\SiteContentCrawler::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\HtmlTextExtractor::class)]
 class SiteContentCrawlerTest extends TestCase {
 
 	/**

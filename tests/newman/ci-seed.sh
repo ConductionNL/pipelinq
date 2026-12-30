@@ -315,16 +315,56 @@ verify_endpoint "messaging preflight (contactId)" "${APP_BASE}/api/messaging/pre
 verify_endpoint "handoff request availability (requestId)" "${APP_BASE}/api/handoff/request/${REQUEST_ID}/availability"
 verify_endpoint "handoff contract availability (contractId)" "${APP_BASE}/api/handoff/contract/${CONTRACT_ID}/availability"
 
-# ── 6. Write the Postman environment the run step consumes ──────────────────
+# ── 6. App passwords for the collections ────────────────────────────────────
+# A login password is hashed again on every basic-auth request: on the sandbox
+# that is about 200 ms of a 347 ms `GET /ocs/v2.php/cloud/user`, while the same
+# request with an app password takes 148 ms (pipelinq enabled or not, ~3 ms
+# apart). Every request in the run paid that hash and failed the 300 ms budget
+# for it (pipelinq#6502). An app password authenticates as the same user with the
+# same rights, so the collections that do not mint their own get one per
+# identity ({{adminAppPassword}}, {{nonAdminAppPassword}}, {{ncPass}}). The four
+# collections that call core/getapppassword keep the login password, because
+# Nextcloud answers 403 to that call made with an app password. When minting fails the
+# login password is kept, so the run still authenticates.
+mint_app_password() {
+	local user="$1" pass="$2" body
+	body="$(curl -sS -u "${user}:${pass}" -H 'OCS-APIRequest: true' \
+		"${BASE}/ocs/v2.php/core/getapppassword?format=json" 2>/dev/null || true)"
+	python3 - "$body" <<'PY' 2>/dev/null || true
+import json, sys
+try:
+    print(json.loads(sys.argv[1])['ocs']['data']['apppassword'])
+except Exception:
+    pass
+PY
+}
+
+ADMIN_APP_PASS="$(mint_app_password "$ADMIN_NAME" "$ADMIN_PASS_VALUE")"
+NONADMIN_APP_PASS="$(mint_app_password "$NONADMIN_USER" "$NONADMIN_PASS")"
+if [ -n "$ADMIN_APP_PASS" ]; then
+	echo "[newman-seed] admin authenticates with an app password"
+else
+	echo "[newman-seed] could not mint an admin app password; the run uses the login password"
+	ADMIN_APP_PASS="$ADMIN_PASS_VALUE"
+fi
+if [ -n "$NONADMIN_APP_PASS" ]; then
+	echo "[newman-seed] ${NONADMIN_USER} authenticates with an app password"
+else
+	echo "[newman-seed] could not mint an app password for ${NONADMIN_USER}; the run uses the login password"
+	NONADMIN_APP_PASS="$NONADMIN_PASS"
+fi
+
+# ── 7. Write the Postman environment the run step consumes ──────────────────
 # The shared workflow reads `newman-environment-path` as
 # `$GITHUB_WORKSPACE/server/apps/<app>/<path>` and passes it as `--environment`.
 # Generated rather than committed on purpose: a committed file with placeholder
 # ids is indistinguishable from a seeded one right up until the assertions fail.
 python3 - "$ENV_FILE" "$BASE" "$ADMIN_NAME" "$ADMIN_PASS_VALUE" \
-	"$NONADMIN_USER" "$NONADMIN_PASS" "$CONTACT_ID" "$REQUEST_ID" "$CONTRACT_ID" <<'PY'
+	"$NONADMIN_USER" "$NONADMIN_PASS" "$CONTACT_ID" "$REQUEST_ID" "$CONTRACT_ID" \
+	"$ADMIN_APP_PASS" "$NONADMIN_APP_PASS" <<'PY'
 import json, sys
 (path, base, admin_user, admin_pass, nonadmin_user, nonadmin_pass,
- contact_id, request_id, contract_id) = sys.argv[1:10]
+ contact_id, request_id, contract_id, admin_app_pass, nonadmin_app_pass) = sys.argv[1:12]
 
 values = {
     # pipelinq-api.postman_collection.json
@@ -334,9 +374,14 @@ values = {
     'adminUsername': admin_user,
     'nonAdminUsername': nonadmin_user,
     'nonAdminPassword': nonadmin_pass,
+    # The login passwords above stay for the collections that mint their own
+    # app password (core/getapppassword answers 403 to an app password); the
+    # other collections sign in with these.
+    'adminAppPassword': admin_app_pass,
+    'nonAdminAppPassword': nonadmin_app_pass,
     # outbound-messaging + semantic-handoff
     'ncUser': admin_user,
-    'ncPass': admin_pass,
+    'ncPass': admin_app_pass,
     'contactId': contact_id,
     'requestId': request_id,
     'contractId': contract_id,

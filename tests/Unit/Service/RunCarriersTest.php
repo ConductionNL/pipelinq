@@ -19,15 +19,16 @@ use OCA\Pipelinq\Service\Demo\DemoRunScope;
 use OCA\Pipelinq\Service\Demo\DemoRunTarget;
 use OCA\Pipelinq\Service\Forecast\CategoryOverride;
 use OCA\Pipelinq\Service\Provider\InboundWebhookDelivery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\Forecast\CategoryOverride
- * @covers \OCA\Pipelinq\Service\Demo\DemoRunScope
- * @covers \OCA\Pipelinq\Service\Demo\DemoRunTarget
- * @covers \OCA\Pipelinq\Service\Provider\InboundWebhookDelivery
- * @covers \OCA\Pipelinq\Controller\LetterRun
  */
+#[CoversClass(\OCA\Pipelinq\Service\Forecast\CategoryOverride::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRunScope::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRunTarget::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\InboundWebhookDelivery::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\LetterRun::class)]
 class RunCarriersTest extends TestCase {
 
 	/**

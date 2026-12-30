@@ -22,13 +22,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Consent;
 use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Service\Consent\ConsentQuestion;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An ask becomes a plain question: no correlation, no reply, no probe.
- *
- * @covers \OCA\Pipelinq\Service\Consent\ConsentAsk
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentQuestion
  */
+#[CoversClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentQuestion::class)]
 class ConsentAskTest extends TestCase {
 
 	/**

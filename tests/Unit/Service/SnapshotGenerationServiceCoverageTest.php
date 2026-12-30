@@ -41,26 +41,28 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Hierarchy resolution, deal fetching, persistence, admin notification and
  * the quota-hierarchy report of a snapshot run.
  *
- * @covers \OCA\Pipelinq\Service\SnapshotGenerationService
- * @uses   \OCA\Pipelinq\Service\ExchangeRateService
- * @uses   \OCA\Pipelinq\Service\FiscalPeriodService
- * @uses   \OCA\Pipelinq\Service\ForecastRollupService
- * @uses   \OCA\Pipelinq\Service\RateOverrideStore
- * @uses   \OCA\Pipelinq\Service\Forecast\SnapshotLevel
- * @uses   \OCA\Pipelinq\Service\Forecast\SnapshotNode
- * @uses   \OCA\Pipelinq\Service\Forecast\SnapshotRun
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\Pipelinq\Service\SnapshotGenerationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ExchangeRateService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\FiscalPeriodService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastRollupService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RateOverrideStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Forecast\SnapshotLevel::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Forecast\SnapshotNode::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Forecast\SnapshotRun::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SnapshotGenerationServiceCoverageTest extends TestCase {
 	/**
 	 * App config values by key.

@@ -106,6 +106,16 @@ describe('ticket handover history', () => {
 		})
 	})
 
+	it('words a change of team next to a handover', () => {
+		const rules = full.content.changeLabels
+		const handover = rules.findIndex((rule) => rule.field === 'assignee')
+		expect(rules[handover + 1]).toEqual({
+			action: 'update',
+			field: 'team',
+			label: 'Moved to team {to} by {actor}',
+		})
+	})
+
 	it('words every status of the ticket schema, for updates only', () => {
 		const statusRules = full.content.changeLabels.filter(
 			(rule) => rule.field === 'status',
@@ -127,7 +137,7 @@ describe('ticket handover history', () => {
 		const labelled = new Set(changeLabels.map((rule) => rule.field))
 		// Only these fields have their own sentence; every other field of an update
 		// falls through to the generic update line.
-		expect([...labelled].sort()).toEqual(['assignee', 'status'])
+		expect([...labelled].sort()).toEqual(['assignee', 'status', 'team'])
 		expect(labelled.has('description')).toBe(false)
 		expect(actionLabels.update).toBe('Updated by {actor}')
 	})

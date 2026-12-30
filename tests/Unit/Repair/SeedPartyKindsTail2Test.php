@@ -28,6 +28,8 @@ use OCA\Pipelinq\Kernel\Contracts\PartyKindRegistryServiceInterface;
 use OCA\Pipelinq\Repair\SeedPartyKinds;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,11 +37,10 @@ use RuntimeException;
 
 /**
  * Tail tests for SeedPartyKinds.
- *
- * @covers \OCA\Pipelinq\Repair\SeedPartyKinds
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- * @uses \OCA\Pipelinq\Util\ResolvesRegister
  */
+#[CoversClass(\OCA\Pipelinq\Repair\SeedPartyKinds::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SeedPartyKindsTail2Test extends TestCase {
 	/**
 	 * @var ObjectServiceInterface&MockObject

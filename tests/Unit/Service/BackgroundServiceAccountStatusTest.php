@@ -17,12 +17,12 @@ use OCA\Pipelinq\Service\AccountAddressBook;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\BackgroundServiceAccountStatus;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The status over a given account and addressbook.
- *
- * @covers \OCA\Pipelinq\Service\BackgroundServiceAccountStatus
  */
+#[CoversClass(\OCA\Pipelinq\Service\BackgroundServiceAccountStatus::class)]
 class BackgroundServiceAccountStatusTest extends TestCase {
 	/**
 	 * Build the status over an account status and an addressbook answer.

@@ -23,15 +23,17 @@ use OCA\Pipelinq\Service\TicketPhoneNumber;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which number a ticket is about, from whichever field its writer filled.
  *
- * @covers \OCA\Pipelinq\Service\TicketPhoneNumber
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.2
  */
+#[CoversClass(\OCA\Pipelinq\Service\TicketPhoneNumber::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
 class TicketPhoneNumberTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\ObjectEventHandlerService;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every dispatcher call (by name, arguments by name) that an update of a
@@ -37,11 +38,11 @@ use PHPUnit\Framework\TestCase;
  * OBJECT_UPDATE_EVENTS_GOLDEN_RECORD=1 to rewrite the file, then run once
  * more without it.
  *
- * @covers \OCA\Pipelinq\Service\ObjectEventHandlerService
- * @covers \OCA\Pipelinq\Service\ObjectUpdateDiffService
  *
  * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-objects-expose-the-flow-leaf
  */
+#[CoversClass(\OCA\Pipelinq\Service\ObjectEventHandlerService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ObjectUpdateDiffService::class)]
 class ObjectUpdateEventsGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ObjectUpdateEventsGolden.json';
 
