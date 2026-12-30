@@ -202,7 +202,7 @@ class BudgetService implements BudgetServiceInterface {
 			return false;
 		}
 
-		if ($maxMessages > 0 && $newMessages >= (int)ceil($maxMessages * $thresholdPct)) {
+		if ($maxMessages > 0 && $newMessages >= (int)ceil((float)$maxMessages * $thresholdPct)) {
 			return true;
 		}
 

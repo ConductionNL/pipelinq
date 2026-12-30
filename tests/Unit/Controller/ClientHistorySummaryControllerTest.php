@@ -35,16 +35,18 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The history summary route reads the client as the caller first (task 2.2).
  *
- * @covers \OCA\Pipelinq\Controller\ClientHistorySummaryController
- * @uses \OCA\Pipelinq\Service\RegisterSchema
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.2
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ClientHistorySummaryController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ClientHistorySummaryControllerTest extends TestCase {
 
 	/**

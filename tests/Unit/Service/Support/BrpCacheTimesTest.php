@@ -29,11 +29,15 @@ use DateTimeZone;
 use OCA\Pipelinq\Service\Support\BrpCacheTimes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Entries expire after their time to live and the latest unexpired row wins.
  */
 #[CoversClass(BrpCacheTimes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PosRefundService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class BrpCacheTimesTest extends TestCase {
 	/**
 	 * A stamp sets the fetch time once and expires the entry after the time to live, at least an hour.
@@ -81,4 +85,19 @@ class BrpCacheTimesTest extends TestCase {
 		$this->assertNull(actual: (new BrpCacheTimes())->latestUnexpired(results: [$rows[2], $rows[3]]));
 		$this->assertNull(actual: (new BrpCacheTimes())->latestUnexpired(results: null));
 	}//end testTheLatestUnexpiredRowWins()
+
+	/**
+	 * The retention moment is the parsed date in UTC, and null when absent or unparsable.
+	 *
+	 * @return void
+	 */
+	public function testRetentionMomentParsesOrReturnsNull(): void {
+		$times = new BrpCacheTimes();
+		$moment = $times->retentionMoment(row: ['retentionTo' => '2026-05-01T12:00:00+02:00']);
+
+		$this->assertSame(expected: '2026-05-01T10:00:00+00:00', actual: $moment->setTimezone(new DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertNull(actual: $times->retentionMoment(row: []));
+		$this->assertNull(actual: $times->retentionMoment(row: ['retentionTo' => '']));
+		$this->assertNull(actual: $times->retentionMoment(row: ['retentionTo' => 'not a date']));
+	}//end testRetentionMomentParsesOrReturnsNull()
 }//end class

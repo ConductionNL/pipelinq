@@ -30,12 +30,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the MDM OpenRegister access facade.
- *
- * @covers \OCA\Pipelinq\Service\Mdm\MdmObjectRepository
  */
+#[CoversClass(\OCA\Pipelinq\Service\Mdm\MdmObjectRepository::class)]
 class MdmObjectRepositoryCoverageTest extends TestCase {
 
 	/** @var IAppConfig&MockObject */

@@ -33,19 +33,20 @@ use OCA\Pipelinq\Service\Social\XAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for BlueskyAdapter and XAdapter.
- *
- * @covers \OCA\Pipelinq\Service\Social\BlueskyAdapter
- * @covers \OCA\Pipelinq\Service\Social\XAdapter
- * @uses   \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
- * @uses   \OCA\Pipelinq\Service\Social\SocialBrokerGateway
- * @uses   \OCA\Pipelinq\Service\Social\SocialGatewayResult
- * @uses   \OCA\Pipelinq\Service\Social\SocialPublishOutcome
- * @uses   \OCA\Pipelinq\Service\Social\SocialPublishRequest
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\BlueskyAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Social\XAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialBrokerGateway::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
 class BlueskyAndXAdapterTest extends TestCase {
 
 	/**

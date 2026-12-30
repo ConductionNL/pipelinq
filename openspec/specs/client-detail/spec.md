@@ -9,6 +9,7 @@ The client page side column: appointments, what the client does business on, and
 The client page's side column SHALL show, after Relations, a resident's coming appointments (subject and time linking to the booking, status and handler under it), the business card (Projects and invoicing for a resident, Sales, contracts and invoicing for an organisation), Record history, and a Knowledge base search.
 
 #### Scenario: A resident's appointment
+@e2e exclude partly covered by tests/vitest/clientSideCards.spec.js "lists a resident's coming appointments as a linked line with status and handler" (vitest): the client page's Appointments card reads the client's bookings in time order and draws each as "{subject}, {startAt|datetime}" linking to the booking, with the status and "with {assignee|user}" under it, for residents only. The rendered line for Sanne's visit is not driven.
 - GIVEN Sanne de Vries has a confirmed site visit "Locatiebezoek Parkstraat" handled by Pieter Jansen
 - WHEN her client page opens
 - THEN the Appointments card reads "Locatiebezoek Parkstraat, <day>, 14:00" with "Confirmed · with Pieter Jansen" under it
@@ -32,6 +33,7 @@ GET /api/clients/{id}/business SHALL read the client with the caller's rights an
 The Knowledge base card SHALL show, under the empty search, the two best knowledge base articles for the subject of the client's most recent open ticket or contact moment, and nothing when there is no such subject or no match.
 
 #### Scenario: Sanne's open question
+@e2e exclude partly covered by tests/vitest/clientSideCards.spec.js 'searches the knowledge base in a side card' (vitest): the Knowledge base card suggests from the client's newest open ticket by title, limited to two articles, and calls the xwiki search endpoint. Which two articles come back is the search's answer and is not driven here.
 - GIVEN Sanne de Vries's most recent open ticket is "Vraag over vergunning straatfeest Parkstraat"
 - WHEN her client page opens
 - THEN the Knowledge base card lists the two best matching articles under the search

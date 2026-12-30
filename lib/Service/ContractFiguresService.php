@@ -202,28 +202,29 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 			return (int)((int)$start->format('Y') === $year);
 		}
 
-		return $this->periodStartsIn(start: $start, end: $end, months: $months, year: $year);
+		return $this->periodStartsIn(span: ['start' => $start, 'end' => $end, 'months' => $months], year: $year);
 	}//end periodsInYear()
 
 	/**
 	 * How many periods of a length, counted from a start and up to an optional end, start within a year.
 	 *
-	 * @param DateTimeImmutable      $start  The first period's start.
-	 * @param DateTimeImmutable|null $end    The contract's end, or null when open-ended.
-	 * @param int                    $months The period length in months, above 0.
-	 * @param int                    $year   The year.
+	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable|null, months: int} $span The first period's start,
+	 *                                                                                        the end (null when open-ended)
+	 *                                                                                        and the months per period.
+	 * @param int                                                                         $year The year.
 	 *
 	 * @return int The periods.
 	 */
-	private function periodStartsIn(DateTimeImmutable $start, ?DateTimeImmutable $end, int $months, int $year): int {
+	private function periodStartsIn(array $span, int $year): int {
 		$count = 0;
-		$periodStart = $start;
+		$end = $span['end'];
+		$periodStart = $span['start'];
 		while ((int)$periodStart->format('Y') <= $year && ($end === null || $periodStart <= $end)) {
 			if ((int)$periodStart->format('Y') === $year) {
 				$count++;
 			}
 
-			$periodStart = $periodStart->modify(sprintf('+%d months', $months));
+			$periodStart = $periodStart->modify(sprintf('+%d months', $span['months']));
 		}
 
 		return $count;

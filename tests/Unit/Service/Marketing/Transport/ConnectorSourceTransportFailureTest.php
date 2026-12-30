@@ -31,19 +31,20 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A send that cannot reach its provider is refused with the reason, never
  * thrown; an accepted send carries the provider's message id when it gave one.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceTransport
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailAddressing
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailContent
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\RenderedMail
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\SendResult
- * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
- * @uses   \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\ConnectorSourceTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAddressing::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\SendResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class ConnectorSourceTransportFailureTest extends TestCase {
 
 	/**

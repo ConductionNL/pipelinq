@@ -29,10 +29,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\MailTransportController
- */
+#[CoversClass(\OCA\Pipelinq\Controller\MailTransportController::class)]
 class MailTransportControllerTest extends TestCase {
 
 	/**

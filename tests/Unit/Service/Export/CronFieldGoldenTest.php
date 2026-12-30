@@ -28,16 +28,17 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Whether each field part is valid, and the minutes of one week that each
  * valid expression fires at, compared with CronFieldGolden.json. Set
  * CRON_FIELD_GOLDEN_RECORD=1 to rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\Export\CronExpressionHelper
  *
  * @spec openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-01
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\CronExpressionHelper::class)]
 class CronFieldGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/CronFieldGolden.json';
 

@@ -21,12 +21,12 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ClientCaseReader
- * @uses   \OCA\Pipelinq\Service\RegisterSchema
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
- */
+#[CoversClass(\OCA\Pipelinq\Service\ClientCaseReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ClientCaseReaderTest extends TestCase {
 
 	/**

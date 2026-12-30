@@ -20,20 +20,20 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\LoyaltyProgrammeService
- * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds
- * @uses   \OCA\Pipelinq\Service\Support\ConfiguredSchemaCount
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
- * @uses   \OCA\Pipelinq\Service\Support\ConfiguredObjectSave
- * @uses   \OCA\Pipelinq\Service\Support\ConfiguredObjectFind
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- */
+#[CoversClass(\OCA\Pipelinq\Service\LoyaltyProgrammeService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\ConfiguredSchemaCount::class)]
+#[UsesClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\ConfiguredObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\ConfiguredObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LoyaltyProgrammeServiceCoverageTest extends TestCase {
 
 	/**

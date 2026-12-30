@@ -31,7 +31,9 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -42,30 +44,29 @@ use ReflectionMethod;
  * Renders fixed templates for fixed deliveries and compares every field of
  * the resulting mail with RenderedMailGolden.json. Set
  * RENDERED_MAIL_GOLDEN_RECORD=1 to rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\MailTransportService
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\RenderedMail
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\MailAddressing
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\MailContent
- * @uses   \OCA\Pipelinq\Service\ConnectorSourceRegister
- * @uses   \OCA\Pipelinq\Service\ArticleService
- * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
- * @uses   \OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer
- * @uses   \OCA\Pipelinq\Service\Marketing\RecipientNameReader
- * @uses   \OCA\Pipelinq\Service\Marketing\PortaliqArticleStore
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\TransportRow
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\MailTransportService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAddressing::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ArticleService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\RecipientNameReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\PortaliqArticleStore::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportRow::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RenderedMailGoldenTest extends TestCase {
 	use \OCA\Pipelinq\Tests\Unit\Support\PortaliqArticleFixture;
 

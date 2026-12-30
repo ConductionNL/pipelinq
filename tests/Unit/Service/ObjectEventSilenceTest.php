@@ -14,12 +14,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ObjectEventSilence;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Whether OpenRegister withholds the object events of a write.
- *
- * @covers \OCA\Pipelinq\Service\ObjectEventSilence
  */
+#[CoversClass(\OCA\Pipelinq\Service\ObjectEventSilence::class)]
 class ObjectEventSilenceTest extends TestCase {
 
 	/**

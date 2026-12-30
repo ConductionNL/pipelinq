@@ -41,21 +41,22 @@ use ReflectionMethod;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs the sweep against scripted collaborators and compares every call it
  * makes (by parameter name) with SlaDeadlineSweepGolden.json. Set
  * SLA_SWEEP_GOLDEN_RECORD=1 to rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\SlaDeadlineSweepJob
- * @covers \OCA\Pipelinq\Service\Sla\SlaSweepSource
- * @covers \OCA\Pipelinq\Service\Sla\SlaEntitySweeper
- * @covers \OCA\Pipelinq\Service\Sla\SlaSweepRun
- * @covers \OCA\Pipelinq\Service\Sla\SlaSweepSurface
- * @covers \OCA\Pipelinq\Service\Sla\SlaSweptObject
- * @covers \OCA\Pipelinq\Service\Sla\MergesBreachEvents
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SlaDeadlineSweepJob::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweepSource::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaEntitySweeper::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweepRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweepSurface::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweptObject::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaDeadlineSweepGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/SlaDeadlineSweepGolden.json';

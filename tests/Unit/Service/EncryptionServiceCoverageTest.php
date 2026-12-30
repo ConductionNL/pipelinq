@@ -26,12 +26,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A failing vault falls back to derived keys; an empty secret falls back to the instance id.
- *
- * @covers \OCA\Pipelinq\Service\EncryptionService
  */
+#[CoversClass(\OCA\Pipelinq\Service\EncryptionService::class)]
 class EncryptionServiceCoverageTest extends TestCase {
 
 	/**

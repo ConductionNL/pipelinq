@@ -62,14 +62,14 @@ final class CtiDialRules {
 		// A dialable target is E.164, optionally with the separators a person
 		// might paste from a contact card, and an extension is digits. Anything
 		// else is refused here rather than interpreted downstream.
-		if (preg_match('/^\+?[0-9][0-9 ()-]{1,20}$/', $targetNumber) !== 1) {
+		if (preg_match('/^\+?[0-9][0-9 ()-]{1,20}$/D', $targetNumber) !== 1) {
 			return new JSONResponse(
 				['error' => 'targetNumber is not a dialable number'],
 				Http::STATUS_BAD_REQUEST
 			);
 		}
 
-		if (preg_match('/^[0-9]{1,10}$/', $extension) !== 1) {
+		if (preg_match('/^[0-9]{1,10}$/D', $extension) !== 1) {
 			return new JSONResponse(
 				['error' => 'extension is not a dialable extension'],
 				Http::STATUS_BAD_REQUEST

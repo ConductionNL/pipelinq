@@ -27,13 +27,14 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A configured slug wins; an empty value falls back to the host's default.
- *
- * @covers \OCA\Pipelinq\Util\ConfiguredRegisterSlug
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Util\ConfiguredRegisterSlug::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ConfiguredRegisterSlugTest extends TestCase {
 
 	/**
