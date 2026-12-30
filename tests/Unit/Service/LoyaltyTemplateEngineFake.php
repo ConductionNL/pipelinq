@@ -30,6 +30,45 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
  * Evaluates the loyalty template over rows keyed by schema.
  */
 class LoyaltyTemplateEngineFake extends ReportTemplateGenerator {
+
+	/**
+	 * A fake over one programme's accounts and its ledger entries per type.
+	 *
+	 * @param string                                         $programmeId   The programme the rows belong to.
+	 * @param array<int, array<string, mixed>>               $accounts      The accounts.
+	 * @param array<string, array<int, array<string, mixed>>> $entriesByType Ledger entries per type.
+	 *
+	 * @return self
+	 */
+	public static function forProgramme(string $programmeId, array $accounts, array $entriesByType): self {
+		$ledger = [];
+		foreach ($entriesByType as $type => $entries) {
+			foreach ($entries as $entry) {
+				$ledger[] = ['programmeId' => $programmeId, 'type' => $type] + $entry;
+			}
+		}
+
+		$owned = array_map(static fn (array $a): array => ['programmeId' => $programmeId] + $a, $accounts);
+
+		return new self(rows: ['customerLoyaltyAccount' => $owned, 'pointsLedgerEntry' => $ledger]);
+	}//end forProgramme()
+
+	/**
+	 * The loyalty template as pipelinq ships it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function shippedTemplate(): array {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/pipelinq_register.json'), true, 512, JSON_THROW_ON_ERROR);
+		foreach ($register['components']['objects'] as $object) {
+			if (($object['slug'] ?? null) === 'loyalty') {
+				return $object;
+			}
+		}
+
+		throw new \RuntimeException('pipelinq_register.json ships no loyalty template');
+	}//end shippedTemplate()
+
 		public string $format = '';
 
 		public ?ReportPeriod $period = null;

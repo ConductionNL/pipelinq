@@ -37,7 +37,10 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
+use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
+use OCA\Pipelinq\Tests\Unit\Service\LoyaltyTemplateEngineFake;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TicketService;
@@ -138,6 +141,9 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$programmeService = $this->createMock(LoyaltyProgrammeService::class);
 		$programmeService->method('getProgramme')->willReturn($programme);
 
+		$templates = $this->createMock(ObjectServiceInterface::class);
+		$templates->method('searchObjectsBySlug')->willReturn([LoyaltyTemplateEngineFake::shippedTemplate()]);
+
 		return new LoyaltyReportingService(
 			appConfig: $this->appConfig(),
 			accountService: $accountService,
@@ -151,6 +157,11 @@ class LoyaltyReportingControllerTest extends TestCase {
 				$this->appConfig(),
 				$this->createMock(LoggerInterface::class),
 				$this->createMock(TicketService::class)
+			),
+			kpiReader: new LoyaltyKpiReader(
+				objectService: $templates,
+				generator: LoyaltyTemplateEngineFake::forProgramme(programmeId: 'prog-1', accounts: $accounts, entriesByType: []),
+				parameters: new ReportParameters()
 			),
 		);
 	}//end realReportingService()

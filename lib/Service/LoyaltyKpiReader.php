@@ -239,10 +239,18 @@ class LoyaltyKpiReader {
 	 * @return float|int
 	 */
 	private function number(mixed $value): float|int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
 		if (is_numeric($value) === false) {
 			return 0;
 		}
 
-		return ($value + 0);
+		if ((string)(int)$value === (string)$value) {
+			return (int)$value;
+		}
+
+		return (float)$value;
 	}//end number()
 }//end class

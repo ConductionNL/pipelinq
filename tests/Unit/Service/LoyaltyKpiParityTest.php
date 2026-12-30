@@ -27,17 +27,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
-use OCA\Pipelinq\Service\LoyaltyProgrammeService;
-use OCA\Pipelinq\Service\LoyaltyReportingService;
-use OCA\Pipelinq\Service\PointsLedgerService;
-use OCA\Pipelinq\Service\ReportingService;
-use OCA\Pipelinq\Service\TierService;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -91,12 +82,10 @@ class LoyaltyKpiParityTest extends TestCase {
 	 */
 	public function testTheTemplateGivesTheOldFigures(): void {
 		$old = self::oldFigures(accounts: self::ACCOUNTS, ledger: self::LEDGER);
-		$live = $this->oldService(accounts: self::ACCOUNTS, ledger: self::LEDGER)->getKpis(programmeId: self::PROGRAMME, from: '2026-01-01', to: '2026-12-31');
 		$new = $this->reader(accounts: self::ACCOUNTS, ledger: self::LEDGER)->figures(programmeId: self::PROGRAMME, from: '2026-01-01', to: '2026-12-31');
 
 		foreach (array_keys($new) as $figure) {
 			self::assertSame($old[$figure], $new[$figure], 'figure ' . $figure);
-			self::assertSame($live[$figure], $new[$figure], 'getKpis figure ' . $figure);
 		}
 
 		self::assertSame(
@@ -250,39 +239,6 @@ class LoyaltyKpiParityTest extends TestCase {
 			parameters: new ReportParameters()
 		);
 	}//end reader()
-
-	/**
-	 * The old service over the same rows.
-	 *
-	 * @param array<int, array<string, mixed>> $accounts The programme's accounts.
-	 * @param array<int, array<string, mixed>> $ledger   The programme's ledger.
-	 *
-	 * @return LoyaltyReportingService
-	 */
-	private function oldService(array $accounts, array $ledger): LoyaltyReportingService {
-		$accountService = $this->createMock(LoyaltyAccountService::class);
-		$accountService->method('listAccountsForProgramme')->willReturn($accounts);
-		$ledgerService = $this->createMock(PointsLedgerService::class);
-		$ledgerService->method('getLedgerEntriesForProgramme')->willReturnCallback(
-			static fn (string $programmeId, string $type): array => array_values(array_filter($ledger, static fn (array $e): bool => $e['type'] === $type))
-		);
-		$programmes = $this->createMock(LoyaltyProgrammeService::class);
-		$programmes->method('getProgramme')->willReturn(['pointValue' => 0.05]);
-		$runner = $this->createStub(originalClassName: AggregationRunner::class);
-		$runner->method('runAdhocByRef')->willReturn(['value' => null, 'backend' => 'stub', 'cached' => false]);
-
-		return new LoyaltyReportingService(
-			appConfig: $this->createMock(IAppConfig::class),
-			accountService: $accountService,
-			ledgerService: $ledgerService,
-			programmeService: $programmes,
-			logger: $this->createMock(LoggerInterface::class),
-			objectService: $this->createMock(ObjectServiceInterface::class),
-			aggregationRunner: $runner,
-			tierService: $this->createMock(TierService::class),
-			reportingService: $this->createMock(ReportingService::class)
-		);
-	}//end oldService()
 
 	/**
 	 * A fake engine that evaluates the template's sections over rows, with the other programme's rows mixed in.
