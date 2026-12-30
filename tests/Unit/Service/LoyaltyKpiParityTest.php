@@ -26,7 +26,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
-use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
@@ -91,11 +90,13 @@ class LoyaltyKpiParityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTemplateGivesTheOldFigures(): void {
-		$old = $this->oldService(accounts: self::ACCOUNTS, ledger: self::LEDGER)->getKpis(programmeId: self::PROGRAMME, from: '2026-01-01', to: '2026-12-31');
+		$old = self::oldFigures(accounts: self::ACCOUNTS, ledger: self::LEDGER);
+		$live = $this->oldService(accounts: self::ACCOUNTS, ledger: self::LEDGER)->getKpis(programmeId: self::PROGRAMME, from: '2026-01-01', to: '2026-12-31');
 		$new = $this->reader(accounts: self::ACCOUNTS, ledger: self::LEDGER)->figures(programmeId: self::PROGRAMME, from: '2026-01-01', to: '2026-12-31');
 
 		foreach (array_keys($new) as $figure) {
 			self::assertSame($old[$figure], $new[$figure], 'figure ' . $figure);
+			self::assertSame($live[$figure], $new[$figure], 'getKpis figure ' . $figure);
 		}
 
 		self::assertSame(
@@ -120,7 +121,7 @@ class LoyaltyKpiParityTest extends TestCase {
 	 */
 	public function testNothingIssuedGivesZeroRates(): void {
 		$ledger = [['programmeId' => self::PROGRAMME, 'type' => 'expiry', 'count' => -3]];
-		$old    = $this->oldService(accounts: [], ledger: $ledger)->getKpis(programmeId: self::PROGRAMME);
+		$old    = self::oldFigures(accounts: [], ledger: $ledger);
 		$new    = $this->reader(accounts: [], ledger: $ledger)->figures(programmeId: self::PROGRAMME);
 
 		foreach (array_keys($new) as $figure) {
@@ -160,6 +161,59 @@ class LoyaltyKpiParityTest extends TestCase {
 		(new LoyaltyKpiReader(objectService: $objects, generator: $this->engine(accounts: [], ledger: []), parameters: new ReportParameters()))
 			->figures(programmeId: self::PROGRAMME);
 	}//end testAMissingTemplateIsRefused()
+
+	/**
+	 * The figures as the old LoyaltyReportingService computed them, kept here as the parity baseline.
+	 *
+	 * A copy of accountTotals() and ledgerPoints() from before the report moved onto the engine,
+	 * so the parity holds after getKpis() itself reads the engine and the old code is removed.
+	 *
+	 * @param array<int, array<string, mixed>> $accounts The programme's accounts.
+	 * @param array<int, array<string, mixed>> $ledger   The programme's ledger.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function oldFigures(array $accounts, array $ledger): array {
+		$active = 0;
+		$tiers  = [];
+		$outstanding = 0;
+		foreach ($accounts as $a) {
+			if ((string)($a['status'] ?? '') === 'active') {
+				$active++;
+			}
+
+			$tierId = (string)($a['currentTierId'] ?? 'unassigned');
+			$tiers[$tierId] = (($tiers[$tierId] ?? 0) + 1);
+			$outstanding   += max(0, (int)($a['currentBalance'] ?? 0));
+		}
+
+		$sum = static function (string $type, bool $absolute) use ($ledger): int {
+			$total = 0;
+			foreach ($ledger as $entry) {
+				if ($entry['type'] === $type) {
+					$count  = (int)($entry['count'] ?? 0);
+					$total += ($absolute === true) ? abs($count) : $count;
+				}
+			}
+
+			return $total;
+		};
+		$issued   = $sum('credit', false);
+		$redeemed = $sum('debit', true);
+		$expired  = $sum('expiry', true);
+		$percent  = static fn (int $part): float => ($issued > 0) ? round((float)$part / (float)$issued * 100.0, 2) : 0.0;
+
+		return [
+			'activeAccounts' => $active,
+			'tierDistribution' => $tiers,
+			'outstandingPoints' => $outstanding,
+			'pointsIssued' => $issued,
+			'pointsRedeemed' => $redeemed,
+			'pointsExpired' => $expired,
+			'breakagePercent' => $percent($expired),
+			'redemptionRate' => $percent($redeemed),
+		];
+	}//end oldFigures()
 
 	/**
 	 * The template as pipelinq ships it.
@@ -244,92 +298,6 @@ class LoyaltyKpiParityTest extends TestCase {
 			'pointsLedgerEntry' => array_merge($ledger, self::OTHER_PROGRAMME['pointsLedgerEntry']),
 		];
 
-		return new class($rows) extends ReportTemplateGenerator {
-			public string $format = '';
-
-			public ?ReportPeriod $period = null;
-
-			public function __construct(private array $rows) {
-			}
-
-			public function generate(array $template, ReportPeriod $period, string $format): array {
-				$this->format = $format;
-				$this->period = $period;
-				$sections     = [];
-				foreach ($template['sections'] as $section) {
-					$schema   = (string)($section['schema'] ?? $template['dataSource']['schema']);
-					$filters  = ($section['schema'] ?? null) === null ? array_merge($template['dataSource']['filters'], ($section['filters'] ?? [])) : $section['filters'];
-					$kept     = array_values(array_filter($this->rows[$schema], fn (array $row): bool => $this->matches(row: $row, filters: $filters)));
-					$sections[] = ['key' => $section['key'], 'type' => $section['type']] + $this->rendered(section: $section, rows: $kept);
-				}
-
-				return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => json_encode(['sections' => $sections], JSON_THROW_ON_ERROR)];
-			}
-
-			private function matches(array $row, array $filters): bool {
-				foreach ($filters as $field => $wanted) {
-					$ok = is_array($wanted) ? in_array($row[$field] ?? null, $wanted['in'], true) : (($row[$field] ?? null) === $wanted);
-					if ($ok === false) {
-						return false;
-					}
-				}
-
-				return true;
-			}
-
-			private function rendered(array $section, array $rows): array {
-				if (isset($section['metrics']) === true) {
-					$cells = [];
-					foreach ($section['metrics'] as $metric) {
-						$cells[] = round($this->evaluate(expression: (string)$metric['expression'], rows: $rows), (int)$metric['decimals']);
-					}
-
-					return ['groups' => [], 'table' => ['columns' => array_column($section['metrics'], 'label'), 'rows' => [$cells]]];
-				}
-
-				if ($section['type'] === 'total') {
-					return ['groups' => [['key' => $section['title'], 'value' => count($rows)]]];
-				}
-
-				$groups = [];
-				foreach ($rows as $row) {
-					$key          = (string)($row[$section['groupBy']] ?? '');
-					$groups[$key] = (($groups[$key] ?? 0) + 1);
-				}
-
-				$out = [];
-				foreach ($groups as $key => $value) {
-					$out[] = ['key' => (string)$key, 'value' => $value];
-				}
-
-				return ['groups' => $out];
-			}
-
-			private function evaluate(string $expression, array $rows): float {
-				$numeric = preg_replace_callback(
-					"/SUM\\((\\w+), (\\w+)(=|>)'?([\\w.]+)'?\\)/",
-					static function (array $m) use ($rows): string {
-						$sum = 0.0;
-						foreach ($rows as $row) {
-							$value = $row[$m[2]] ?? null;
-							$hit   = $m[3] === '=' ? ((string)$value === $m[4]) : ((float)$value > (float)$m[4]);
-							$sum  += $hit ? (float)$row[$m[1]] : 0.0;
-						}
-
-						return '(' . $sum . ')';
-					},
-					$expression
-				);
-				if (preg_match('/^[0-9.\\s+\\-*\\/()]+$/', (string)$numeric) !== 1) {
-					throw new \LogicException('The fake engine does not know ' . $expression);
-				}
-
-				if (preg_match('/\\/\\s*\\(0(\\.0)?\\)/', (string)$numeric) === 1) {
-					return 0.0;
-				}
-
-				return (float)eval('return ' . $numeric . ';');
-			}
-		};
+		return new LoyaltyTemplateEngineFake(rows: $rows);
 	}//end engine()
 }//end class
