@@ -44,6 +44,11 @@ class ContractSignerSubjectDeclarationTest extends TestCase {
 		return (array)($schemas['salesContract']['properties']['signers'] ?? []);
 	}//end signers()
 
+	/**
+	 * The signer item declares the optional portal subject.
+	 *
+	 * @return void
+	 */
 	public function testASignerCarriesThePortalSubjectItIsBoundTo(): void {
 		$items = (array)($this->signers()['items']['properties'] ?? []);
 
@@ -51,6 +56,11 @@ class ContractSignerSubjectDeclarationTest extends TestCase {
 		$this->assertSame(expected: 'string', actual: $items['subjectRef']['type']);
 	}//end testASignerCarriesThePortalSubjectItIsBoundTo()
 
+	/**
+	 * The subject stays optional, so a signer without an account is matched by name.
+	 *
+	 * @return void
+	 */
 	public function testASignerWithoutAnAccountIsStillMatchedByName(): void {
 		$items = (array)($this->signers()['items'] ?? []);
 
