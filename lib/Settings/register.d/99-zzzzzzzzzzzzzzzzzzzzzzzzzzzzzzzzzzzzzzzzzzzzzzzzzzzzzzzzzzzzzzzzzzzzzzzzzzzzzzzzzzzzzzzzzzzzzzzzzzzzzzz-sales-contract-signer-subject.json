@@ -11,6 +11,8 @@
         "version": "1.12.0",
         "properties": {
           "signers": {
+            "title": "Signers",
+            "description": "Everyone who signs the contract, with the state of each signature. The portal lists them under who signs.",
             "items": {
               "properties": {
                 "subjectRef": {

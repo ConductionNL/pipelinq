@@ -15,7 +15,7 @@
  *
  * @link https://pipelinq.app
  *
- * @spec openspec/changes/portal-contract-signing/specs/portal-contract-signing/spec.md
+ * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
  */
 
 declare(strict_types=1);
