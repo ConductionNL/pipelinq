@@ -409,6 +409,7 @@ After importing the register configuration, the system MUST map imported schema 
 - AND it MUST store the default view ID as `default_view` in IAppConfig
 
 #### Scenario: SettingsService exposes all config keys to the frontend
+@e2e exclude covered in part by SettingsServiceConfigKeysTest::testEveryRegisterAndSchemaKeyIsExposed and testMissingKeysDefaultToAnEmptyString (phpunit): getSettings answers the register and the client, contact, lead, ticket, pipeline, product, productCategory and leadProduct schema keys as a key-value map with their stored values, and a key never stored reads as an empty string; dropping a key from the list fails both. Not covered: `request_schema`, which the ticket supertype retired (the scenario text still names it).
 
 - GIVEN the `SettingsService::getSettings()` method
 - THEN it MUST read all 9 config keys from IAppConfig: `register`, `client_schema`, `contact_schema`, `lead_schema`, `request_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
