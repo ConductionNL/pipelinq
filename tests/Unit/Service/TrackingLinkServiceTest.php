@@ -91,6 +91,7 @@ class TrackingLinkServiceTest extends TestCase {
 		?AttributionService $attributionService = null,
 		?BlastService $blastService = null,
 		?TrafficEventEmitter $trafficEventEmitter = null,
+		?LoggerInterface $logger = null,
 	): TrackingLinkService {
 		$this->appConfigStore = [
 			'register' => 'pipelinq',
@@ -156,7 +157,7 @@ class TrackingLinkServiceTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger ??= $this->createMock(LoggerInterface::class);
 
 		return new TrackingLinkService($container,
 			$appConfig,
@@ -487,7 +488,12 @@ class TrackingLinkServiceTest extends TestCase {
 		$emitter = $this->createMock(TrafficEventEmitter::class);
 		$emitter->method('emitEmailEvent')->willThrowException(new \RuntimeException('portaliq is on fire'));
 
-		$service = $this->build(blastService: $blastService, trafficEventEmitter: $emitter);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('traffic dual-write failed'), $this->arrayHasKey('exception'));
+
+		$service = $this->build(blastService: $blastService, trafficEventEmitter: $emitter, logger: $logger);
 		$this->objectService->store[self::DELIVERY_ID] = [
 			'uuid' => self::DELIVERY_ID,
 			'blastId' => 'blast-1',

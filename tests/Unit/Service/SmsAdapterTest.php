@@ -336,6 +336,12 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame('sent', $result['status']);
 		$this->assertSame('twilio', $result['vendor']);
 		$this->assertSame('twilio-sid', $result['externalMessageId']);
+		// The message is persisted with the provider's id and its delivery status.
+		$message = end($this->objectService->saved);
+		$this->assertSame('outbound', $message['direction']);
+		$this->assertSame('twilio-sid', $message['externalMessageId']);
+		$this->assertSame('queued', $message['deliveryStatus']);
+		$this->assertSame('prov-2', $message['providerId']);
 	}//end testSendFailsOverOnTransient()
 
 	/**
