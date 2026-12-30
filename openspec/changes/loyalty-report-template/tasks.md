@@ -1,0 +1,9 @@
+# Tasks: loyalty-report-template
+
+- [x] 1.1 Write the OpenSpec change (proposal with the ledger design point, spec delta with the story's scenarios, tasks).
+- [ ] 2.1 Add `programmeId` to `pointsLedgerEntry`, written by PointsLedgerService, with a repair step that fills existing entries from their account.
+- [ ] 2.2 Define the template `loyalty` (parameters programmeId, from, to, pointValue; account and ledger sections) as a seed object in pipelinq's register configuration, with a register version bump and changelog line.
+- [ ] 3.1 Parity test: the old LoyaltyReportingService against the template on one fixture.
+- [ ] 4.1 Point the kpis, liability and tiers routes and the screen at the engine's render; exports and schedules are the engine's.
+- [ ] 4.2 Expiry forecast and programme cost: a follow-up story for what the engine cannot express yet.
+- [ ] 5.1 Remove the old service code, routes and tests that the engine replaces.

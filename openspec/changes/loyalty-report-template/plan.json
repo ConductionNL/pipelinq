@@ -1,0 +1,18 @@
+{
+  "change": "loyalty-report-template",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 5660,
+  "feature_branch": "feature/5660/loyalty-report-template",
+  "created": "2026-12-30",
+  "tasks": [
+    {"id": 1, "title": "1.1 Write the OpenSpec change.", "status": "done"},
+    {"id": 2, "title": "2.1 programmeId on pointsLedgerEntry, with a repair step.", "status": "todo"},
+    {"id": 3, "title": "2.2 The template loyalty as a seed object.", "status": "todo"},
+    {"id": 4, "title": "3.1 Parity test old service against the template.", "status": "todo"},
+    {"id": 5, "title": "4.1 Routes and screen read the engine.", "status": "todo"},
+    {"id": 6, "title": "4.2 Follow-up story for expiry forecast and programme cost.", "status": "todo"},
+    {"id": 7, "title": "5.1 Remove the old code, routes and tests.", "status": "todo"}
+  ]
+}
