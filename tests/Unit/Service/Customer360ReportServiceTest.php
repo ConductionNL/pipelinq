@@ -202,6 +202,33 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testEmptyFunnelsGiveNullShares()
 
 	/**
+	 * The pipeline by stage reads all time, sorts by stage order, names the empty stage
+	 * Unassigned and puts a stage without an order last.
+	 *
+	 * @return void
+	 */
+	public function testPipelineByStageInStageOrder(): void {
+		$template = self::template();
+		$template['sections'][] = ['key' => 'openValueByStage', 'type' => 'grouped'];
+		$template['sections'][] = ['key' => 'openStageOrder', 'type' => 'grouped'];
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$document['sections'][] = ['key' => 'openValueByStage', 'groups' => [
+			['key' => 'Proposal', 'value' => 300.005],
+			['key' => '', 'value' => 40],
+			['key' => 'Intake', 'value' => 100],
+		]];
+		$document['sections'][] = ['key' => 'openStageOrder', 'groups' => [['key' => 'Proposal', 'value' => 3], ['key' => 'Intake', 'value' => 1]]];
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'pipeline-by-stage', period: 'week');
+
+		$this->assertSame([['1970-01-01', '2026-12-30']], $this->periods);
+		$this->assertSame(
+			[['date' => 'Intake', 'value' => 100.0], ['date' => 'Proposal', 'value' => 300.01], ['date' => 'Unassigned', 'value' => 40.0]],
+			$trend['series']
+		);
+	}//end testPipelineByStageInStageOrder()
+
+	/**
 	 * An unknown period is refused before the engine is asked.
 	 *
 	 * @return void

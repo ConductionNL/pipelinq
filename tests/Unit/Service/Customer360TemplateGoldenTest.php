@@ -256,6 +256,19 @@ class Customer360TemplateGoldenTest extends TestCase {
 	}//end testFunnelSectionsShowTheOldStatuses()
 
 	/**
+	 * The stage sections sum the value and take the lowest stage order of the open leads, per stage.
+	 *
+	 * @return void
+	 */
+	public function testStageSectionsReadTheOpenLeads(): void {
+		$value = self::section(key: 'openValueByStage');
+		$order = self::section(key: 'openStageOrder');
+
+		$this->assertSame(['grouped', 'stage', 'sum', 'value', ['status' => 'open']], [$value['type'], $value['groupBy'], $value['metric'], $value['field'], $value['filters']]);
+		$this->assertSame(['grouped', 'stage', 'min', 'stageOrder', ['status' => 'open']], [$order['type'], $order['groupBy'], $order['metric'], $order['field'], $order['filters']]);
+	}//end testStageSectionsReadTheOpenLeads()
+
+	/**
 	 * The template reads the lead schema of pipelinq's register by createdAt.
 	 *
 	 * @return void

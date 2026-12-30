@@ -88,6 +88,12 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'quarter' => 'pipelineValuePerWeek',
 			'year' => 'pipelineValuePerMonth',
 		],
+		'pipeline-by-stage' => [
+			'week' => 'openValueByStage',
+			'month' => 'openValueByStage',
+			'quarter' => 'openValueByStage',
+			'year' => 'openValueByStage',
+		],
 		'requests-by-category' => [
 			'week' => 'requestsByCategory',
 			'month' => 'requestsByCategory',
@@ -159,6 +165,9 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		$today = new DateTimeImmutable($this->clock->getDateTime('today')->format('Y-m-d'));
 		$from = $today->modify(sprintf('-%d days', ($days - 1)));
+		if ($metric === 'pipeline-by-stage') {
+			$from = new DateTimeImmutable(self::ALL_TIME_FROM);
+		}
 		$window = new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d'));
 		$rendered = $this->generator->generate(template: $template, period: $window, format: 'json');
 		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
@@ -166,6 +175,11 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		$groups = $this->sectionGroups(template: $template, document: $document, key: $sections[$period]);
 		if ($metric === 'requests-by-category') {
 			return ['metric' => $metric, 'period' => $period, 'series' => self::categorySeries(groups: $groups)];
+		}
+
+		if ($metric === 'pipeline-by-stage') {
+			$order = $this->sectionGroups(template: $template, document: $document, key: 'openStageOrder');
+			return ['metric' => $metric, 'period' => $period, 'series' => self::stageSeries(groups: $groups, order: $order)];
 		}
 
 		$series = [];
@@ -245,6 +259,37 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return null;
 	}//end percentOf()
+
+	/**
+	 * The open value per stage in stage order, an empty stage named Unassigned and
+	 * a stage without an order last, as the old trend answered it.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The value per stage.
+	 * @param array<int, array<string, mixed>> $order  The lowest stageOrder per stage.
+	 *
+	 * @return array<int, array{date: string, value: float}>
+	 */
+	private static function stageSeries(array $groups, array $order): array {
+		$orders = array_column($order, 'value', 'key');
+		$rows = [];
+		foreach ($groups as $group) {
+			$stage = (string)($group['key'] ?? '');
+			$rank = 999;
+			if (is_numeric($orders[$stage] ?? null) === true) {
+				$rank = (int)$orders[$stage];
+			}
+
+			$name = $stage;
+			if ($stage === '') {
+				$name = 'Unassigned';
+			}
+
+			$rows[] = ['date' => $name, 'value' => round((float)($group['value'] ?? 0), 2), 'order' => $rank];
+		}
+
+		usort($rows, static fn(array $left, array $right): int => ($left['order'] <=> $right['order']));
+		return array_map(static fn(array $row): array => ['date' => $row['date'], 'value' => $row['value']], $rows);
+	}//end stageSeries()
 
 	/**
 	 * The per-category counts as the old trend answered them: no empty category,
