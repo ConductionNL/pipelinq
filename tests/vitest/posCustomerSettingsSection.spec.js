@@ -16,6 +16,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 const FieldsSection = { name: 'CnSettingsFieldsSection' }
 vi.mock('@conduction/nextcloud-vue', () => ({ CnSettingsFieldsSection: FieldsSection }))
+vi.mock('vue', () => ({ h: (component, props) => ({ component, props }) }))
 
 let section
 
@@ -104,10 +105,9 @@ describe('the lookup section', () => {
 	})
 
 	it('renders the shared fields section with those props', () => {
-		const h = vi.fn((component, data) => ({ component, data }))
-		const node = section.PosCustomerSettingsSection.render(h)
+		const node = section.PosCustomerSettingsSection.render()
 		expect(node.component).toBe(FieldsSection)
-		expect(node.data.props.url).toBe('/apps/pipelinq/api/admin/pos-customer-settings')
+		expect(node.props.url).toBe('/apps/pipelinq/api/admin/pos-customer-settings')
 	})
 })
 
@@ -120,7 +120,6 @@ describe('the till note', () => {
 		expect(props.fields).toEqual([
 			{ key: 'openTill', label: 'Open the till', type: 'action', href: '/apps/pipelinq/pos/new' },
 		])
-		const h = vi.fn((component, data) => ({ component, data }))
-		expect(section.PosTillNoteSection.render(h).data.props.fields[0].href).toBe('/apps/pipelinq/pos/new')
+		expect(section.PosTillNoteSection.render().props.fields[0].href).toBe('/apps/pipelinq/pos/new')
 	})
 })

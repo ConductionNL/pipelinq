@@ -11,6 +11,7 @@
  */
 
 import { CnSettingsFieldsSection } from '@conduction/nextcloud-vue'
+import { h } from 'vue'
 
 /** The history depths a cashier can be shown. */
 export const HISTORY_DEPTHS = [5, 10, 20, 50]
@@ -110,8 +111,8 @@ export function posTillNoteProps() {
 function fieldsSection(name, propsOf) {
 	return {
 		name,
-		render(h) {
-			return h(CnSettingsFieldsSection, { props: propsOf() })
+		render() {
+			return h(CnSettingsFieldsSection, propsOf())
 		},
 	}
 }
