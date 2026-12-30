@@ -899,6 +899,63 @@
                 }
             }
         },
+        "/analytics/export": {
+            "get": {
+                "operationId": "analytics-export",
+                "summary": "GET /api/analytics/export",
+                "description": "GET /api/analytics/export. The customer-360 report for the chosen period, written by the report engine as csv or pdf. Period defaults to \"month\", format to \"csv\". Invalid period or format -> 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": false,
+                        "description": "The period.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "required": false,
+                        "description": "csv or pdf.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The report file.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/analytics/overview": {
             "get": {
                 "operationId": "analytics-overview",

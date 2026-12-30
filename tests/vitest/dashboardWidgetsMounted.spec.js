@@ -85,7 +85,7 @@ vi.mock('../../src/components/xwiki/XWikiWidget.vue', () => ({
 
 const { default: MyWorkWidget } =
 	await import('../../src/views/dashboard/widgets/MyWorkWidget.vue')
-const { default: ReportExportPanel, overviewRows } =
+const { default: ReportExportPanel } =
 	await import('../../src/views/dashboard/widgets/ReportExportPanel.vue')
 const { default: XWikiDashboardWidget } =
 	await import('../../src/views/dashboard/widgets/XWikiDashboardWidget.vue')
@@ -261,39 +261,13 @@ describe('MyWorkWidget', () => {
 })
 
 describe('ReportExportPanel', () => {
-	it('lays the figures out against the period before', () => {
-		const rows = overviewRows(
-			{
-				leadConversionRate: 12,
-				contactMomentVolume: 0,
-				previousPeriod: { leadConversionRate: 10 },
-			},
-			(k) => k.toUpperCase(),
-		)
-		expect(rows).toEqual([
-			['LEADCONVERSIONRATE', 12, 10],
-			['AVGREQUESTRESOLUTIONTIME', '', ''],
-			['CONTACTMOMENTVOLUME', 0, ''],
-			['CUSTOMERSATISFACTIONSCORE', '', ''],
-		])
-		expect(overviewRows(null, (k) => k)[0]).toEqual([
-			'leadConversionRate',
-			'',
-			'',
-		])
-	})
-
-	it('downloads the overview of the chosen period as CSV', async () => {
-		http.get.mockResolvedValueOnce({
-			data: {
-				leadConversionRate: 40,
-				previousPeriod: { leadConversionRate: 30 },
-			},
-		})
-		const blobs = []
+	it('downloads the engine report of the chosen period in the chosen format', async () => {
+		const file = new Blob(['figure;value'], { type: 'text/csv' })
+		http.get.mockResolvedValue({ data: file })
+		const saved = []
 		vi.stubGlobal('URL', {
 			createObjectURL: vi.fn((blob) => {
-				blobs.push(blob)
+				saved.push(blob)
 				return 'blob:1'
 			}),
 			revokeObjectURL: vi.fn(),
@@ -309,19 +283,18 @@ describe('ReportExportPanel', () => {
 		})
 		await wrapper.findAll('button')[0].trigger('click')
 		await flushPromises()
-		expect(http.get).toHaveBeenCalledWith(
-			'/index.php/apps/pipelinq/api/analytics/overview',
-			{ params: { period: 'quarter' } },
+		expect(http.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/pipelinq/api/analytics/export',
+			{ params: { period: 'quarter', format: 'csv' }, responseType: 'blob' },
 		)
-		expect(click).toHaveBeenCalledTimes(1)
-		const text = (await blobs[0].text()).replace(/^\uFEFF/, '')
-		expect(text.split('\n')).toEqual([
-			'Figure;This period;The period before',
-			'Lead conversion;40;30',
-			'Average request turnaround;;',
-			'Contacts;;',
-			'Customer satisfaction;;',
-		])
+		await wrapper.findAll('button')[1].trigger('click')
+		await flushPromises()
+		expect(http.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/pipelinq/api/analytics/export',
+			{ params: { period: 'quarter', format: 'pdf' }, responseType: 'blob' },
+		)
+		expect(click).toHaveBeenCalledTimes(2)
+		expect(saved).toEqual([file, file])
 		expect(wrapper.vm.busy).toBe(false)
 		click.mockRestore()
 	})
@@ -332,21 +305,12 @@ describe('ReportExportPanel', () => {
 		await wrapper.findAll('button')[0].trigger('click')
 		await flushPromises()
 		expect(http.get).toHaveBeenCalledWith(
-			'/index.php/apps/pipelinq/api/analytics/overview',
-			{ params: { period: 'month' } },
+			'/index.php/apps/pipelinq/api/analytics/export',
+			{ params: { period: 'month', format: 'csv' }, responseType: 'blob' },
 		)
 		expect(wrapper.find('[role="alert"]').text()).toBe(
 			'The report could not be exported.',
 		)
-	})
-
-	it('prints for the PDF button', async () => {
-		const print = vi.fn()
-		vi.stubGlobal('print', print)
-		window.print = print
-		const wrapper = mount(ReportExportPanel, mountOptions)
-		await wrapper.findAll('button')[1].trigger('click')
-		expect(print).toHaveBeenCalledTimes(1)
 	})
 })
 

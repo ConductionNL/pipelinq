@@ -473,6 +473,39 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testUnknownPeriodIsRefused()
 
 	/**
+	 * The export hands the engine the chosen window and returns the engine's file untouched.
+	 *
+	 * @return void
+	 */
+	public function testExportRendersTheTemplateForTheChosenWindow(): void {
+		$file = $this->service(template: self::template(), documents: [['sections' => []]])->export(period: 'week', format: 'csv');
+
+		$this->assertSame([['2026-12-24', '2026-12-30']], $this->periods);
+		$this->assertSame('application/json', $file['mime']);
+		$this->assertSame('r.json', $file['filename']);
+		$this->assertSame('{"sections":[]}', $file['bytes']);
+	}//end testExportRendersTheTemplateForTheChosenWindow()
+
+	/**
+	 * An unknown format or period is refused before the engine is asked.
+	 *
+	 * @return void
+	 */
+	public function testExportRefusesAnUnknownFormatOrPeriod(): void {
+		$service = $this->service(template: self::template(), documents: []);
+
+		try {
+			$service->export(period: 'month', format: 'xlsx');
+			$this->fail('An unknown format must be refused.');
+		} catch (InvalidArgumentException $error) {
+			$this->assertSame('Invalid format', $error->getMessage());
+		}
+
+		$this->expectExceptionMessage('Invalid period');
+		$service->export(period: 'decade', format: 'csv');
+	}//end testExportRefusesAnUnknownFormatOrPeriod()
+
+	/**
 	 * Without the template installed the overview is refused, not guessed.
 	 *
 	 * @return void

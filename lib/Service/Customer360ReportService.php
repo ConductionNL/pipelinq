@@ -179,6 +179,34 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	}//end overview()
 
 	/**
+	 * The customer-360 template rendered by the engine's own writer for a period.
+	 *
+	 * @param string $period week, month, quarter or year.
+	 * @param string $format csv or pdf.
+	 *
+	 * @return array{mime: string, filename: string, bytes: string}
+	 *
+	 * @throws InvalidArgumentException When the period or the format is not recognised.
+	 * @throws RuntimeException When the template is not installed.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function export(string $period, string $format): array {
+		$days = self::PERIOD_DAYS[$period] ?? throw new InvalidArgumentException('Invalid period');
+		if (in_array($format, ['csv', 'pdf'], true) === false) {
+			throw new InvalidArgumentException('Invalid format');
+		}
+
+		$template = $this->template();
+		$today = new DateTimeImmutable($this->clock->getDateTime('today')->format('Y-m-d'));
+		$from = $today->modify(sprintf('-%d days', ($days - 1)));
+		$window = new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d'));
+
+		return $this->generator->generate(template: $template, period: $window, format: $format);
+	}//end export()
+
+	/**
 	 * A trend for a period: the section the period reads, bucket by bucket.
 	 *
 	 * @param string $metric leads, pipeline-value or requests-by-category.

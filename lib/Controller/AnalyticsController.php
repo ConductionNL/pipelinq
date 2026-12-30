@@ -36,6 +36,7 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -95,6 +96,34 @@ class AnalyticsController extends Controller {
 			return $this->unavailable(action: 'overview', error: $e);
 		}
 	}//end overview()
+
+	/**
+	 * GET /api/analytics/export.
+	 *
+	 * The customer-360 report for the chosen period, written by the report engine as csv or pdf.
+	 * Period defaults to "month", format to "csv". Invalid period or format -> 400.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The file, or an error envelope.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[NoAdminRequired]
+	public function export(): DataDownloadResponse|JSONResponse {
+		$period = $this->privilegedPeriod();
+		if ($period instanceof JSONResponse) {
+			return $period;
+		}
+
+		try {
+			$format = (string)$this->request->getParam('format', 'csv');
+			$file = $this->customer360->export(period: $period, format: $format);
+			return new DataDownloadResponse($file['bytes'], $file['filename'], $file['mime']);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (\Throwable $e) {
+			return $this->unavailable(action: 'export', error: $e);
+		}
+	}//end export()
 
 	/**
 	 * GET /api/analytics/commercial.

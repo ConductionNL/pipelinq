@@ -31,6 +31,7 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\AnalyticsService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -534,4 +535,58 @@ class AnalyticsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->trends()->getStatus());
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->funnels()->getStatus());
 	}//end testTrendsAndFunnelsFailuresAreStaticServerErrors()
+
+	/**
+	 * GET /api/analytics/export answers the engine's file as a download.
+	 *
+	 * @return void
+	 */
+	public function testExportDownloadsTheEnginesFile(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('test-user');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->request->method('getParam')->willReturnMap([['period', 'month', 'quarter'], ['format', 'csv', 'pdf']]);
+		$this->customer360->expects($this->once())->method('export')->with('quarter', 'pdf')
+			->willReturn(['mime' => 'application/pdf', 'filename' => 'customer-360.pdf', 'bytes' => '%PDF']);
+
+		$response = $this->buildController()->export();
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $response);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('%PDF', $response->render());
+	}//end testExportDownloadsTheEnginesFile()
+
+	/**
+	 * An unknown format is a 400 with the service's message.
+	 *
+	 * @return void
+	 */
+	public function testExportRefusesAnUnknownFormat(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('test-user');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->customer360->method('export')->willThrowException(new \InvalidArgumentException('Invalid format'));
+
+		$response = $this->buildController()->export();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'Invalid format'], $response->getData());
+	}//end testExportRefusesAnUnknownFormat()
+
+	/**
+	 * An engine failure is the static 500, never the exception text.
+	 *
+	 * @return void
+	 */
+	public function testExportFailureIsAStaticServerError(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('test-user');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->customer360->method('export')->willThrowException(new \RuntimeException('secret detail'));
+
+		$response = $this->buildController()->export();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertStringNotContainsString('secret detail', json_encode($response->getData()));
+	}//end testExportFailureIsAStaticServerError()
 }
