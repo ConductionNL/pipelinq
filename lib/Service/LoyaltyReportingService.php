@@ -74,6 +74,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @param AggregationRunner $aggregationRunner Runs the reporting aggregations.
 	 * @param TierService $tierService Reads the programme's tier rules, which name the tiers.
 	 * @param ReportingService $reportingService Writes the CSV downloads.
+	 * @param LoyaltyKpiReader $kpiReader The programme figures from the loyalty template.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -85,6 +86,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		private readonly AggregationRunner $aggregationRunner,
 		private readonly TierService $tierService,
 		private readonly ReportingService $reportingService,
+		private readonly LoyaltyKpiReader $kpiReader,
 	) {
 	}//end __construct()
 
@@ -163,76 +165,28 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	#[\Override]
 	public function getKpis(string $programmeId, ?string $from = null, ?string $to = null): array {
-		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
-		$totals = $this->accountTotals(accounts: $accounts);
-		[$debits, $points] = $this->ledgerPoints(query: ['programmeId' => $programmeId, 'from' => $from, 'to' => $to]);
+		$figures = $this->kpiReader->figures(programmeId: $programmeId, from: $from, to: $to);
+		$debits = $this->ledgerEntries(query: ['programmeId' => $programmeId, 'from' => $from, 'to' => $to], type: 'debit');
 
 		$programme = $this->programmeService->getProgramme(programmeId: $programmeId);
 		$pointValue = (float)($programme['pointValue'] ?? 0.01);
+		$totals = [
+			'tierDistribution' => $figures['tierDistribution'],
+			'outstandingPoints' => $figures['outstandingPoints'],
+			'pointValue' => $pointValue,
+		];
+		$points = [];
+		foreach (LoyaltyKpiReader::POINT_FIGURES as $name) {
+			$points[$name] = $figures[$name];
+		}
 
-		return ['activeAccounts' => $totals['activeAccounts']]
+		return ['activeAccounts' => $figures['activeAccounts']]
 			+ $points
-			+ $this->valueKpis(totals: $totals + ['pointValue' => $pointValue], debits: $debits)
+			+ $this->valueKpis(totals: $totals, debits: $debits)
 			+ ['period' => ['from' => $from, 'to' => $to]];
 	}//end getKpis()
 
-	/**
-	 * Count active accounts, the tier distribution and the outstanding points.
-	 *
-	 * @param array<int, array<string, mixed>> $accounts The programme's accounts.
-	 *
-	 * @return array{activeAccounts: int, tierDistribution: array<string, int>, outstandingPoints: int}
-	 *
-	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
-	 */
-	private function accountTotals(array $accounts): array {
-		$activeAccounts = 0;
-		$tierDistribution = [];
-		$outstandingPoints = 0;
-		foreach ($accounts as $a) {
-			if ((string)($a['status'] ?? '') === 'active') {
-				$activeAccounts++;
-			}
 
-			$tierId = (string)($a['currentTierId'] ?? 'unassigned');
-			$tierDistribution[$tierId] = ($tierDistribution[$tierId] ?? 0) + 1;
-			$outstandingPoints += max(0, (int)($a['currentBalance'] ?? 0));
-		}
-
-		return ['activeAccounts' => $activeAccounts, 'tierDistribution' => $tierDistribution, 'outstandingPoints' => $outstandingPoints];
-	}//end accountTotals()
-
-	/**
-	 * Read the credit, debit and expiry ledger entries and sum their points.
-	 *
-	 * The point KPIs are issued, redeemed and expired points with breakage and redemption rates.
-	 *
-	 * @param array{programmeId: string, from: string|null, to: string|null} $query The programme UUID and inclusive ISO date window.
-	 *
-	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, int|float>} The debit entries and the point KPIs.
-	 *
-	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
-	 */
-	private function ledgerPoints(array $query): array {
-		$credits = $this->ledgerEntries(query: $query, type: 'credit');
-		$debits = $this->ledgerEntries(query: $query, type: 'debit');
-		$expiries = $this->ledgerEntries(query: $query, type: 'expiry');
-
-		$issued = (int)array_sum(array_map(fn (array $e): int => (int)($e['count'] ?? 0), $credits));
-		$redeemed = (int)array_sum(array_map(fn (array $e): int => abs((int)($e['count'] ?? 0)), $debits));
-		$expired = (int)array_sum(array_map(fn (array $e): int => abs((int)($e['count'] ?? 0)), $expiries));
-
-		return [
-			$debits,
-			[
-				'pointsIssued' => $issued,
-				'pointsRedeemed' => $redeemed,
-				'pointsExpired' => $expired,
-				'breakagePercent' => $this->percentOf(part: $expired, whole: $issued),
-				'redemptionRate' => $this->percentOf(part: $redeemed, whole: $issued),
-			],
-		];
-	}//end ledgerPoints()
 
 	/**
 	 * Read the ledger entries of one type for a programme and date window.
@@ -253,24 +207,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		);
 	}//end ledgerEntries()
 
-	/**
-	 * A part as a percentage of a whole, rounded to two decimals; 0.0 when the whole is not positive.
-	 *
-	 * @param int $part The part.
-	 * @param int $whole The whole.
-	 *
-	 * @return float
-	 *
-	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
-	 */
-	private function percentOf(int $part, int $whole): float {
-		$percent = 0.0;
-		if ($whole > 0) {
-			$percent = round((float)$part / (float)$whole * 100.0, 2);
-		}
-
-		return $percent;
-	}//end percentOf()
 
 	/**
 	 * The cost, tier and liability KPIs.

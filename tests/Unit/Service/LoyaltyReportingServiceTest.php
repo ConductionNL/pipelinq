@@ -27,7 +27,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
+use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TierService;
@@ -136,9 +138,26 @@ class LoyaltyReportingServiceTest extends TestCase {
 			objectService: $objects,
 			aggregationRunner: ($runner ?? $this->nullAggregationRunner()),
 			tierService: $tiers,
-			reportingService: $reporting
+			reportingService: $reporting,
+			kpiReader: $this->kpiReader()
 		);
 	}//end service()
+
+	/**
+	 * The engine-backed figures over this test's accounts and ledger entries.
+	 *
+	 * @return LoyaltyKpiReader
+	 */
+	private function kpiReader(): LoyaltyKpiReader {
+		$templates = $this->createMock(ObjectServiceInterface::class);
+		$templates->method('searchObjectsBySlug')->willReturn([LoyaltyTemplateEngineFake::shippedTemplate()]);
+
+		return new LoyaltyKpiReader(
+			objectService: $templates,
+			generator: LoyaltyTemplateEngineFake::forProgramme(programmeId: 'prog-1', accounts: $this->accounts, entriesByType: $this->entries),
+			parameters: new ReportParameters()
+		);
+	}//end kpiReader()
 
 	/**
 	 * An aggregation runner that answers no value, as OpenRegister's stub does.

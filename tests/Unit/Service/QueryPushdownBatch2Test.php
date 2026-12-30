@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
+use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -174,6 +175,7 @@ class QueryPushdownBatch2Test extends TestCase {
 			aggregationRunner: $runner,
 			tierService: $this->createMock(TierService::class),
 			reportingService: $this->createMock(ReportingService::class),
+			kpiReader: $this->createMock(LoyaltyKpiReader::class),
 		);
 
 		$report = $service->getTierReport(programmeId: 'p1');
