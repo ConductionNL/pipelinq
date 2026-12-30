@@ -67,6 +67,8 @@ as metadata; Pipelinq SHALL NOT add a schema field for it.
 
 #### Scenario: GPS attaches to the leaf capture
 
+@e2e exclude covered by tests/vitest/mobileTimer.spec.js 'adds the location to the note when it is switched on for this device, read once at the start', 'reads no location while it is off' and 'is a routed page with a menu entry, a registered component and no time entry schema of its own' (vitest): with location capture switched on, the position is read once when the timer starts and handed to the leaf capture in its note (`Location: 52.09074, 5.12142`), nothing is read while it is off, and pipelinq declares no time entry schema of its own.
+
 - **GIVEN** the user has granted location permission and GPS capture is enabled
 - **WHEN** the timer starts
 - **THEN** latitude/longitude SHALL be attached to the leaf capture's
