@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedRows;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -59,6 +60,7 @@ use Throwable;
  * @spec openspec/specs/client-management/spec.md
  */
 class NormalisePartyFormFields implements IRepairStep {
+	use ResolvesRegister;
 	use FirstAdminUser;
 	use SerialisedRows;
 
@@ -99,6 +101,7 @@ class NormalisePartyFormFields implements IRepairStep {
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy a party language into correspondenceLanguage and wrap client industry into a list (idempotent)';
 	}//end getName()
@@ -141,8 +144,9 @@ class NormalisePartyFormFields implements IRepairStep {
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		if ($register === '') {
 			$output->info('NormalisePartyFormFields: pipelinq register not configured, skipping');
 			return;
@@ -246,6 +250,22 @@ class NormalisePartyFormFields implements IRepairStep {
 	}//end reportTotals()
 
 	/**
+	 * The save options for one party: its schema, its uuid and the acting admin.
+	 *
+	 * @param array{objectService: object, register: string, schema: string, actingAdmin: IUser|null} $pass Where and as whom rows are saved.
+	 * @param string $uuid The party's uuid.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(array $pass, string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $pass['register'], schema: $pass['schema']),
+			uuid: $uuid,
+			actor: new SaveActor(currentUser: $pass['actingAdmin'])
+		);
+	}//end saveOptions()
+
+	/**
 	 * Save one party's patch.
 	 *
 	 * @param array{objectService: object, register: string, schema: string, actingAdmin: IUser|null} $pass Where and as whom rows are saved.
@@ -260,19 +280,10 @@ class NormalisePartyFormFields implements IRepairStep {
 			return 'skipped';
 		}
 
-		$objectService = $pass['objectService'];
-		$register = $pass['register'];
-		$schema = $pass['schema'];
-		$actingAdmin = $pass['actingAdmin'];
-
 		try {
-			$objectService->saveObject(
+			$pass['objectService']->saveObject(
 				object: array_merge($row, $patch),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $uuid,
-					actor: new SaveActor(currentUser: $actingAdmin)
-				),
+				options: $this->saveOptions(pass: $pass, uuid: $uuid),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -281,7 +292,7 @@ class NormalisePartyFormFields implements IRepairStep {
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'NormalisePartyFormFields: failed to save record',
-				['uuid' => $uuid, 'schema' => $schema, 'error' => $e->getMessage()]
+				['uuid' => $uuid, 'schema' => $pass['schema'], 'error' => $e->getMessage()]
 			);
 
 			return 'stuck';

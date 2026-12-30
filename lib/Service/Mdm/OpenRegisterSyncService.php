@@ -98,6 +98,7 @@ class OpenRegisterSyncService implements OpenRegisterSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-011-sync-golden-record-to-openregister
 	 */
+	#[\Override]
 	public function syncMasterToRegister(string $masterId): ?array {
 		$entity = $this->repository->findMasterEntity($masterId);
 		if ($entity === null) {

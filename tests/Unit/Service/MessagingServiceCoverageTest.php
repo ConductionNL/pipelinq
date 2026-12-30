@@ -33,20 +33,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * MessagingService paths not reached by the existing tests.
  *
- * @covers \OCA\Pipelinq\Service\MessagingService
- * @uses   \OCA\Pipelinq\Service\Messaging\MessageRoute
- * @uses   \OCA\Pipelinq\Service\Messaging\MessageContent
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ConfiguredSchemaSlug
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\Pipelinq\Service\MessagingService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageRoute::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageContent::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ConfiguredSchemaSlug::class)]
 class MessagingServiceCoverageTest extends TestCase {
 
 	/**
@@ -119,6 +121,9 @@ class MessagingServiceCoverageTest extends TestCase {
 			/** @var array<int, array<string, mixed>> */
 			public array $finds = [];
 
+			/** @var array<int, array<string, mixed>> */
+			public array $queries = [];
+
 			/**
 			 * @param array<string, mixed> $rows       Rows.
 			 * @param bool                 $saveThrows Throw on save.
@@ -163,6 +168,7 @@ class MessagingServiceCoverageTest extends TestCase {
 			 * @return mixed
 			 */
 			public function findAll(array $config = []): mixed {
+				$this->queries[] = $config;
 				if ($this->findAll instanceof \Throwable) {
 					throw $this->findAll;
 				}
@@ -355,4 +361,20 @@ class MessagingServiceCoverageTest extends TestCase {
 		$this->assertSame([], $this->service(services: ['OCA\\OpenRegister\\Service\\ObjectService' => $or])->preflight(contactId: 'c1')['templates']);
 		$this->assertSame([], $this->service()->preflight(contactId: 'c1')['templates']);
 	}//end testPreflightTemplates()
+
+	/**
+	 * preflight asks the store for the approved templates of the pipelinq register only.
+	 *
+	 * @return void
+	 */
+	public function testPreflightAsksForApprovedTemplatesOfTheRegister(): void {
+		$or = $this->objectService(findAll: []);
+		$this->service(services: ['OCA\\OpenRegister\\Service\\ObjectService' => $or])->preflight(contactId: 'c1');
+
+		$this->assertCount(1, $or->queries);
+		$this->assertSame(
+			['status' => 'approved', 'register' => 'pipelinq', 'schema' => 'messageTemplate'],
+			$or->queries[0]['filters']
+		);
+	}//end testPreflightAsksForApprovedTemplatesOfTheRegister()
 }//end class

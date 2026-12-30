@@ -162,6 +162,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 *
 	 * @spec exclude No canonical spec covers the cross-app slug namespacing pass.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Namespace the pipelinq schema slugs that collided with another app';
 	}//end getName()
@@ -175,6 +176,7 @@ class RenameCollidingSchemaSlugs implements IRepairStep {
 	 *
 	 * @spec exclude No canonical spec covers the cross-app slug namespacing pass.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (self::RENAMES as $from => $rename) {
 			$this->renameOne(

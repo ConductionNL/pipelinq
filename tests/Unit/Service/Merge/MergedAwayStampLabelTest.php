@@ -28,15 +28,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Pipelinq\Service\Merge\MergedAwayStamp;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A contact is stamped like a client; the label drops a missing number or name;
  * an unset schema setting never matches a record without a schema.
  *
- * @covers \OCA\Pipelinq\Service\Merge\MergedAwayStamp
  *
  * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-013-mdm-steward-ui-deep-linked-to-openregister
  */
+#[CoversClass(\OCA\Pipelinq\Service\Merge\MergedAwayStamp::class)]
 class MergedAwayStampLabelTest extends TestCase {
 
 	/**

@@ -34,19 +34,21 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Requests and complaints stored before `reference` existed get a number once;
  * a second run writes nothing.
  *
- * @covers \OCA\Pipelinq\Repair\BackfillTicketReferences
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
- * @uses   \OCA\Pipelinq\Util\IsoDateTimes
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/archive/2026-11-26-ticket-leaf-closed-reference-assignee/tasks.md#task-3.1
  */
+#[CoversClass(\OCA\Pipelinq\Repair\BackfillTicketReferences::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Util\IsoDateTimes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BackfillTicketReferencesTest extends TestCase {
 
 	/**

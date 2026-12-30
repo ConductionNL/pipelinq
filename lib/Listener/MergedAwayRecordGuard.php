@@ -60,6 +60,7 @@ class MergedAwayRecordGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md#requirement-clients-and-contacts-merge-through-openregisters-reversible-merge-req-crm-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false || $this->refuses(event: $event) === false) {
 			return;

@@ -461,7 +461,7 @@ The admin settings MUST allow customizing the list of available lead source valu
 #### Scenario: Default lead sources
 - GIVEN a fresh Pipelinq installation
 - WHEN the repair step (`InitializeSettings`) runs
-- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `other`
+- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `tender`, `other`
 
 #### Scenario: List lead sources
 - GIVEN the admin views the Lead Sources section

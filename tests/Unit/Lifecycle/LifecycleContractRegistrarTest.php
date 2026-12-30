@@ -31,12 +31,12 @@ use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\SessionUser;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each lifecycle contract resolves to the class that implements it.
- *
- * @covers \OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar
  */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar::class)]
 class LifecycleContractRegistrarTest extends TestCase {
 
 	/**

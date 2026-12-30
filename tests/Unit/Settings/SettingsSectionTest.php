@@ -25,13 +25,13 @@ use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The section the admin settings of Pipelinq sit in: its id, translated
  * name, place in the list and icon.
- *
- * @covers \OCA\Pipelinq\Sections\SettingsSection
  */
+#[CoversClass(\OCA\Pipelinq\Sections\SettingsSection::class)]
 class SettingsSectionTest extends TestCase {
 
 	/**

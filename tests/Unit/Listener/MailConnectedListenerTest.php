@@ -21,13 +21,14 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A save that connects a mail to a ticket or lead files that mail, once, as the person who connected it.
- *
- * @covers \OCA\Pipelinq\Listener\MailConnectedListener
- * @uses   \OCA\Pipelinq\Service\Mail\ConnectedMailFiler
  */
+#[CoversClass(\OCA\Pipelinq\Listener\MailConnectedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Mail\ConnectedMailFiler::class)]
 class MailConnectedListenerTest extends TestCase {
 
 	/**

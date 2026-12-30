@@ -47,6 +47,7 @@ use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Service\LeadStagePlacer;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -61,6 +62,7 @@ use Throwable;
  * @spec openspec/specs/lead-management/spec.md#requirement-lead-crud-mvp
  */
 class BackfillLeadRelations implements IRepairStep {
+	use ResolvesRegister;
 	use \OCA\Pipelinq\Service\Support\LeadBackfillSave;
 	use ReadsSchemaRows;
 	use ResolvesObjectService;
@@ -98,6 +100,7 @@ class BackfillLeadRelations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/repair-steps/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Backfill the pipeline and stage every lead requires';
 	}//end getName()
@@ -176,8 +179,9 @@ class BackfillLeadRelations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-crud-mvp
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		$pipelineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 

@@ -88,11 +88,8 @@ final class PortalContractSignature {
 	 */
 	private function signLocked(PortalContractAnswer $answer): array {
 		[$contract, $refusal] = $this->openContract(answer: $answer);
-		$name = mb_substr(trim($answer->text), 0, 255);
-		if ($refusal === null && ($answer->confirmed === false || $name === '')) {
-			$refusal = 'incomplete';
-		}
-
+		$name    = mb_substr(trim($answer->text), 0, 255);
+		$refusal = ($refusal ?? $this->signRefusal(contract: $contract, answer: $answer));
 		if ($refusal !== null) {
 			return ['status' => $refusal];
 		}
@@ -196,6 +193,51 @@ final class PortalContractSignature {
 	private function unlock(string $key): void {
 		$this->locking->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
 	}//end unlock()
+
+	/**
+	 * Why an answer to an open contract cannot sign it, or null.
+	 *
+	 * `incomplete` without the confirmation or a name; `not_signer` when the typed name is a waiting
+	 * signer bound (by `subjectRef`) to another portal subject. A signer without a `subjectRef` is
+	 * matched by name alone.
+	 *
+	 * @param array<string, mixed> $contract The open contract.
+	 * @param PortalContractAnswer $answer   The client's answer.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function signRefusal(array $contract, PortalContractAnswer $answer): ?string {
+		$name = mb_substr(trim($answer->text), 0, 255);
+		if ($answer->confirmed === false || $name === '') {
+			return 'incomplete';
+		}
+
+		if (self::boundToAnother(signers: (array)($contract['signers'] ?? []), answer: $answer) === true) {
+			return 'not_signer';
+		}
+
+		return null;
+	}//end signRefusal()
+
+	/**
+	 * Whether the typed name is a waiting signer bound to another portal subject.
+	 *
+	 * @param array<int, mixed>    $signers The contract's signers.
+	 * @param PortalContractAnswer $answer  The answer: the typed name and the assertion's subject.
+	 *
+	 * @return bool True when the matched signer's `subjectRef` is set and is not the assertion's.
+	 */
+	private static function boundToAnother(array $signers, PortalContractAnswer $answer): bool {
+		$signers = array_values(array_filter($signers, 'is_array'));
+		$index   = self::waitingSigner(signers: $signers, name: mb_substr(trim($answer->text), 0, 255));
+		if ($index === null) {
+			return false;
+		}
+
+		$bound = (string)($signers[$index]['subjectRef'] ?? '');
+
+		return $bound !== '' && $bound !== $answer->subjectRef;
+	}//end boundToAnother()
 
 	/**
 	 * The client's own contract that waits for its signature, or the refusal.

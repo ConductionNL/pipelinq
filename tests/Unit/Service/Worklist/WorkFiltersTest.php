@@ -27,10 +27,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Worklist;
 use InvalidArgumentException;
 use OCA\Pipelinq\Service\Worklist\WorkFilters;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Worklist\WorkFilters
- */
+#[CoversClass(\OCA\Pipelinq\Service\Worklist\WorkFilters::class)]
 class WorkFiltersTest extends TestCase {
 
 	/**

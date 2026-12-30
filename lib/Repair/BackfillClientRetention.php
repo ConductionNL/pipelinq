@@ -67,6 +67,7 @@ class BackfillClientRetention implements IRepairStep {
 	 *
 	 * @spec openspec/changes/platform-client-retention/tasks.md#3-review-and-back-fill
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give existing clients and contact persons their retention term';
 	}//end getName()
@@ -80,6 +81,7 @@ class BackfillClientRetention implements IRepairStep {
 	 *
 	 * @spec openspec/changes/platform-client-retention/tasks.md#3-review-and-back-fill
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$result = $this->service->backfill(schemaKeys: self::SCHEMA_KEYS);
 

@@ -19,15 +19,17 @@ use OCA\Pipelinq\Service\Portal\PortalContractSignature;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\Portal\PortalContractSignature
- * @uses   \OCA\Pipelinq\Service\Portal\PortalContractAnswer
  *
  * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalContractSignature::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractAnswer::class)]
 class PortalContractSignatureTest extends TestCase {
 
 	private const NOW = '2026-12-26T22:40:00+00:00';
@@ -90,6 +92,32 @@ class PortalContractSignatureTest extends TestCase {
 		$this->assertCount(2, $saved['signers']);
 		$this->assertSame(['name' => 'Jan de Vries', 'state' => 'signed', 'signedAt' => self::NOW], $saved['signers'][1]);
 		$this->assertSame('2026-12-20T09:00:00+00:00', $saved['signers'][0]['signedAt'], 'an earlier signature is kept');
+	}
+
+	public function testAnotherAdministratorCannotSignAsTheNamedSigner(): void {
+		$signers = [['name' => 'Jan de Vries', 'state' => 'waiting', 'subjectRef' => 'subject-a']];
+		$this->contracts->method('find')->willReturn($this->contract(['signers' => $signers]));
+		$this->contracts->expects($this->never())->method('save');
+
+		$result = $this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Jan de Vries', confirmed: true, subjectRef: 'subject-b'));
+
+		$this->assertSame(['status' => 'not_signer'], $result);
+	}
+
+	public function testTheNamedSignerSignsAndKeepsTheirSubject(): void {
+		$signers = [['name' => 'Jan de Vries', 'state' => 'waiting', 'subjectRef' => 'subject-a']];
+		$this->contracts->method('find')->willReturn($this->contract(['signers' => $signers]));
+		$saved = null;
+		$this->contracts->method('save')->willReturnCallback(function (string $s, array $data) use (&$saved): array {
+			$saved = $data;
+			return $data;
+		});
+
+		$result = $this->service()->sign(new PortalContractAnswer(clientRef: 'c1', contractId: 'k1', text: 'Jan de Vries', confirmed: true, subjectRef: 'subject-a'));
+
+		$this->assertSame('signed', $result['status']);
+		$this->assertSame('subject-a', $saved['signers'][0]['subjectRef']);
+		$this->assertSame('signed', $saved['signers'][0]['state']);
 	}
 
 	public function testASignerNotOnTheListIsAdded(): void {

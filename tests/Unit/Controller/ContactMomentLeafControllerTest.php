@@ -26,13 +26,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each endpoint passes its arguments through and answers the service's status
  * as the HTTP status, with the status key removed from the body.
- *
- * @covers \OCA\Pipelinq\Controller\ContactMomentLeafController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ContactMomentLeafController::class)]
 class ContactMomentLeafControllerTest extends TestCase {
 
 	/**

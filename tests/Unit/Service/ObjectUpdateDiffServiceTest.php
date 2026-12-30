@@ -22,12 +22,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for ObjectUpdateDiffService.
- *
- * @covers \OCA\Pipelinq\Service\ObjectUpdateDiffService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ObjectUpdateDiffService::class)]
 class ObjectUpdateDiffServiceTest extends TestCase {
 	/**
 	 * The service under test.

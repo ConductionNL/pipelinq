@@ -32,17 +32,18 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A new thread opens one ticket in the Queue; its follow-ups stay on it.
- *
- * @covers \OCA\Pipelinq\Service\InboundTicketService
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\InboundTicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class InboundTicketServiceTest extends TestCase {
 
 	/**
@@ -65,6 +66,13 @@ class InboundTicketServiceTest extends TestCase {
 	 * @var list<array<string, string>>
 	 */
 	private array $sorts = [];
+
+	/**
+	 * The page size of every lookup.
+	 *
+	 * @var list<int>
+	 */
+	private array $limits = [];
 
 	/**
 	 * Every save: type, payload, uuid.
@@ -104,6 +112,7 @@ class InboundTicketServiceTest extends TestCase {
 				}
 
 				$this->sorts[] = ($config['sort'] ?? []);
+				$this->limits[] = (int) ($config['limit'] ?? 0);
 				$rows = array_values(array_filter(
 					$this->store,
 					static fn (array $t): bool => ($t['inboundThreadKey'] ?? null) === $config['filters']['inboundThreadKey']
@@ -244,6 +253,7 @@ class InboundTicketServiceTest extends TestCase {
 		$this->assertSame(['ticket' => 'ticket-26', 'created' => false, 'status' => 'new'], $result);
 		$this->assertCount(26, $this->store);
 		$this->assertSame(['@self.created' => 'desc'], end($this->sorts));
+		$this->assertSame(20, end($this->limits));
 	}//end testAThreadWithManyClosedTicketsStillFindsItsOpenTicket()
 
 	/**
@@ -394,6 +404,7 @@ class InboundTicketServiceTest extends TestCase {
 		$this->assertSame([], $this->saves);
 
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The open ticket of thread k could not be looked up: database gone');
 		$service->receive(message: ['channel' => 'sms', 'threadKey' => 'k']);
 	}//end testAFailedLookupOpensNoTicket()
 
