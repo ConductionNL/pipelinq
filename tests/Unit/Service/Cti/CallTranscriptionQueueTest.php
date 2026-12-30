@@ -31,16 +31,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An attached recording queues its transcription only when an administrator switched it on.
  *
- * @covers \OCA\Pipelinq\Service\CtiService
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- * @uses   \OCA\Pipelinq\Service\Cti\CallRecording
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.2
  */
+#[CoversClass(\OCA\Pipelinq\Service\CtiService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Cti\CallRecording::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CallTranscriptionQueueTest extends TestCase {
 
 	/**

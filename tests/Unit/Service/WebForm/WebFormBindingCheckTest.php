@@ -277,7 +277,7 @@ class WebFormBindingCheckTest extends TestCase {
 					'formsFormId' => 5,
 					'mapping' => [
 						'fields' => [
-							['field' => '11', 'property' => 'reporterEmail', 'type' => 'number'],
+							['field' => '11', 'property' => 'reporterEmail', 'type' => 'number', 'options' => ['stale']],
 							['field' => '12', 'property' => 'priority', 'type' => 'text', 'options' => ['made-up']],
 							['field' => '99', 'property' => 'title', 'type' => 'text'],
 						],
@@ -290,6 +290,7 @@ class WebFormBindingCheckTest extends TestCase {
 		$judged = $this->validator->calls[0]['mapping']['fields'];
 		$this->assertCount(2, $judged);
 		$this->assertSame('email', $judged[0]['type']);
+		$this->assertArrayNotHasKey('options', $judged[0]);
 		$this->assertSame('select', $judged[1]['type']);
 		$this->assertSame(['low', 'urgent'], $judged[1]['options']);
 	}//end testFormsBindingTakesTypesFromTheQuestions()

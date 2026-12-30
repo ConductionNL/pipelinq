@@ -20,14 +20,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\PhoneNeedles;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The fragments a number is matched on, shared by the screen pop and the ticket search.
  *
- * @covers \OCA\Pipelinq\Service\PhoneNeedles
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.1
  */
+#[CoversClass(\OCA\Pipelinq\Service\PhoneNeedles::class)]
 class PhoneNeedlesTest extends TestCase {
 
 	/**

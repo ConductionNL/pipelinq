@@ -29,12 +29,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\TemplateRenderer;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for TemplateRenderer.
- *
- * @covers \OCA\Pipelinq\Service\TemplateRenderer
  */
+#[CoversClass(\OCA\Pipelinq\Service\TemplateRenderer::class)]
 class TemplateRendererTest extends TestCase {
 	/**
 	 * Build the renderer.

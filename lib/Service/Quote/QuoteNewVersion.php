@@ -116,15 +116,26 @@ class QuoteNewVersion {
 			}
 		}
 
-		$version = $quote['version'] ?? 1;
-		if (is_numeric($version) === false || (int) $version < 1) {
-			$version = 1;
-		}
-
-		$next['version'] = ((int) $version + 1);
+		$next['version'] = (self::versionOf(quote: $quote) + 1);
 		$next['status']  = 'draft';
 		return $next;
 	}//end versionFrom()
+
+	/**
+	 * The quote's version number; 1 when it has none or one below 1.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return int
+	 */
+	private static function versionOf(array $quote): int {
+		$version = $quote['version'] ?? 1;
+		if (is_numeric($version) === false || (int) $version < 1) {
+			return 1;
+		}
+
+		return (int) $version;
+	}//end versionOf()
 
 	/**
 	 * A line's copy for the new version.

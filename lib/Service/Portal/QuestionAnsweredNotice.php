@@ -112,6 +112,7 @@ class QuestionAnsweredNotice implements QuestionAnsweredNoticeInterface {
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-the-answer-notice-says-the-question-was-answered
 	 */
+	#[\Override]
 	public function isAnswered(array $before, array $after): bool {
 		$answer = trim((string)($after['customerMessage'] ?? ''));
 
@@ -135,6 +136,7 @@ class QuestionAnsweredNotice implements QuestionAnsweredNoticeInterface {
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-the-answer-notice-says-the-question-was-answered
 	 */
+	#[\Override]
 	public function tell(array $ticket, string $ticketId): bool {
 		$subjectRef = trim((string)($ticket['portalSubject'] ?? ''));
 		if ($subjectRef === '' || $ticketId === '') {

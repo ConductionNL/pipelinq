@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 
 use OCA\Pipelinq\Repair\Support\SlugMatches;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A lookup is unreadable when either side failed; the old id is the first old match.
- *
- * @covers \OCA\Pipelinq\Repair\Support\SlugMatches
  */
+#[CoversClass(\OCA\Pipelinq\Repair\Support\SlugMatches::class)]
 class SlugMatchesTest extends TestCase {
 
 	/**

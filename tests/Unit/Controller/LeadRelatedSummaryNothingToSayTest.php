@@ -101,6 +101,7 @@ class LeadRelatedSummaryNothingToSayTest extends TestCase {
 			appConfig: $config,
 			objectService: $this->objects,
 			summary: new LeadRelatedSummary(appConfig: $config, l10n: $l10n, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $config)),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end controller()
 

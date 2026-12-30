@@ -29,13 +29,14 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every admin gets the notice; without an admin group nobody does.
- *
- * @covers \OCA\Pipelinq\Service\Support\AdminNotice
- * @uses \OCA\Pipelinq\Service\NoticedObject
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\AdminNotice::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NoticedObject::class)]
 class AdminNoticeTest extends TestCase {
 
 	/**

@@ -27,14 +27,14 @@ use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The exact wording, severity and category each service account check gives
  * for every state of its account.
- *
- * @covers \OCA\Pipelinq\SetupCheck\ServiceAccountCheck
- * @covers \OCA\Pipelinq\SetupCheck\MessagingServiceAccountCheck
  */
+#[CoversClass(\OCA\Pipelinq\SetupCheck\ServiceAccountCheck::class)]
+#[CoversClass(\OCA\Pipelinq\SetupCheck\MessagingServiceAccountCheck::class)]
 class ServiceAccountCheckTest extends TestCase {
 
 	private const MESSAGING_CONSEQUENCE = 'Until you choose one in the Pipelinq settings, incoming SMS and WhatsApp messages are not saved, and a STOP reply is not recorded.';

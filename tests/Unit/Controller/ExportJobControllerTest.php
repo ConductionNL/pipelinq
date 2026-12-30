@@ -303,7 +303,6 @@ class ExportJobControllerTest extends TestCase {
 			destinations: $destinationService,
 			data: $data,
 			cron: new CronExpressionHelper(),
-			logger: $this->createMock(LoggerInterface::class),
 			summary: new ExportRunSummary(cron: new CronExpressionHelper()),
 		);
 

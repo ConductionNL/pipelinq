@@ -26,6 +26,8 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Decision 207 (12 October 2026): `lead.client` is optional.
@@ -35,10 +37,9 @@ use PHPUnit\Framework\TestCase;
  * schema through the loader OpenRegister's import uses (the register file with
  * every `register.d` fragment merged onto it) and validate the payloads the app
  * really sends.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class LeadClientOptionalSchemaTest extends TestCase {
 
 	/**

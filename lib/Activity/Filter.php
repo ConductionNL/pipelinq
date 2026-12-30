@@ -25,6 +25,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\Activity\IFilter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use Override;
 
 /**
  * Activity filter for Pipelinq events.
@@ -50,6 +51,7 @@ class Filter implements IFilter {
 	 * @return string The filter identifier.
 	 * @spec openspec/specs/activity-stream-publishing/spec.md#requirement-activity-stream-publishing-uses-the-nextcloud-first-party-activity-api
 	 */
+	#[Override]
 	public function getIdentifier(): string {
 		return AppIdentity::APP_ID;
 	}//end getIdentifier()
@@ -60,6 +62,7 @@ class Filter implements IFilter {
 	 * @return string The filter name.
 	 * @spec openspec/specs/activity-stream-publishing/spec.md#requirement-activity-stream-publishing-uses-the-nextcloud-first-party-activity-api
 	 */
+	#[Override]
 	public function getName(): string {
 		return $this->l->t('Pipelinq');
 	}//end getName()
@@ -70,6 +73,7 @@ class Filter implements IFilter {
 	 * @return int The filter priority.
 	 * @spec openspec/specs/activity-stream-publishing/spec.md#requirement-activity-stream-publishing-uses-the-nextcloud-first-party-activity-api
 	 */
+	#[Override]
 	public function getPriority(): int {
 		return 50;
 	}//end getPriority()
@@ -80,6 +84,7 @@ class Filter implements IFilter {
 	 * @return string The icon URL.
 	 * @spec openspec/specs/activity-stream-publishing/spec.md#requirement-activity-stream-publishing-uses-the-nextcloud-first-party-activity-api
 	 */
+	#[Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->imagePath(appName: AppIdentity::APP_ID, file: 'app.svg')
@@ -96,6 +101,7 @@ class Filter implements IFilter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $types required by IFilter interface
 	 * @spec openspec/specs/activity-stream-publishing/spec.md#requirement-activity-stream-publishing-uses-the-nextcloud-first-party-activity-api
 	 */
+	#[Override]
 	public function filterTypes(array $types): array {
 		return ['pipelinq_assignment', 'pipelinq_stage_status', 'pipelinq_notes'];
 	}//end filterTypes()
@@ -106,6 +112,7 @@ class Filter implements IFilter {
 	 * @return array<array-key, string> The allowed app IDs.
 	 * @spec openspec/specs/activity-stream-publishing/spec.md#requirement-activity-stream-publishing-uses-the-nextcloud-first-party-activity-api
 	 */
+	#[Override]
 	public function allowedApps(): array {
 		return [AppIdentity::APP_ID];
 	}//end allowedApps()

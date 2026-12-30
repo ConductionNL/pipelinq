@@ -23,10 +23,9 @@ use InvalidArgumentException;
 use OCA\Pipelinq\Adapter\ExportSinkInterface;
 use OCA\Pipelinq\Adapter\ExportSinkRegistry;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Adapter\ExportSinkRegistry
- */
+#[CoversClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
 class ExportSinkRegistryTest extends TestCase {
 
 	/**

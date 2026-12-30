@@ -110,6 +110,7 @@ class LogBerichtenboxAdapter implements BerichtenboxAdapterInterface {
 	 * @return BerichtenboxResult The dispatch outcome.
 	 * @spec openspec/specs/berichtenbox/spec.md
 	 */
+	#[\Override]
 	public function dispatchMessage(array $message): BerichtenboxResult {
 		$reference = 'bbk-log-' . bin2hex(random_bytes(8));
 		$this->logger->info(
@@ -179,6 +180,7 @@ class LogBerichtenboxAdapter implements BerichtenboxAdapterInterface {
 	 * @return BerichtenboxResult The verification outcome.
 	 * @spec openspec/specs/berichtenbox/spec.md
 	 */
+	#[\Override]
 	public function verifyDeliveryWebhook(string $rawBody, array $headers): BerichtenboxResult {
 		$signature = $headers['X-Logius-Signature'] ?? ($headers['x-logius-signature'] ?? '');
 		unset($headers['X-Logius-Signature'], $headers['x-logius-signature']);
@@ -214,6 +216,7 @@ class LogBerichtenboxAdapter implements BerichtenboxAdapterInterface {
 	 * call. Pending in pipelinq#764.
 	 * @spec openspec/specs/berichtenbox/spec.md
 	 */
+	#[\Override]
 	public function checkMailbox(
 		#[SensitiveParameter]
 		string $bsn,
@@ -239,6 +242,7 @@ class LogBerichtenboxAdapter implements BerichtenboxAdapterInterface {
 	 * @return bool Always true for the log-only adapter.
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function isDormant(): bool {
 		return true;
 	}//end isDormant()

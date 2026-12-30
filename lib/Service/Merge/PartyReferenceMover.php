@@ -71,6 +71,7 @@ class PartyReferenceMover implements PartyReferenceMoverInterface {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
 	 */
+	#[\Override]
 	public function move(string $partyType, string $fromUuid, string $intoUuid): array {
 		$moved = [];
 		foreach ($this->referencesOf(partyType: $partyType) as $reference) {
@@ -97,6 +98,7 @@ class PartyReferenceMover implements PartyReferenceMoverInterface {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
 	 */
+	#[\Override]
 	public function restore(array $ledger, string $fromUuid, string $intoUuid): array {
 		$result = ['restored' => [], 'skipped' => []];
 		foreach ($ledger as $row) {

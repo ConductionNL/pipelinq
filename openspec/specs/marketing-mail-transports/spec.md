@@ -160,6 +160,8 @@ marked `default = true`.
 - **THEN** every `active = true` `mailTransport` is offered, and the one
   marked `default = true` is pre-selected
 
+@e2e exclude covered by tests/vitest/blastWizardScreen.spec.js (vitest, "offers the active mail transports and pre-selects the default one"): the wizard asks for `active=true` transports, offers each, and pre-selects the default one; dropping the `active=true` filter or the pre-selection fails it.
+
 ### Requirement: The deliverability panel shows SPF, DKIM and DMARC status per sender domain
 
 An admin settings section SHALL list every `mailTransport` with its active

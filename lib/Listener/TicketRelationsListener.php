@@ -380,29 +380,48 @@ class TicketRelationsListener extends TicketSaveListener {
 	private function appTitle(array $environment, mixed $category): string {
 		$wanted = mb_strtolower($this->text(value: $category));
 		$apps   = $environment['apps'] ?? [];
-		if ($wanted === '' || is_array($apps) === false) {
+		if (is_array($apps) === false) {
 			return '';
 		}
 
 		foreach ($apps as $app) {
-			if (is_array($app) === false) {
-				continue;
+			if ($this->isWanted(app: $app, wanted: $wanted) === true) {
+				return $this->titleOf(app: $app, category: $category);
 			}
-
-			$name = $this->text(value: ($app['name'] ?? null));
-			if ($this->isApp(app: $app, name: $name, wanted: $wanted) === false) {
-				continue;
-			}
-
-			if ($name === '') {
-				$name = $this->text(value: $category);
-			}
-
-			return trim($name . ' ' . $this->text(value: ($app['installedVersion'] ?? null)));
 		}
 
 		return '';
 	}//end appTitle()
+
+	/**
+	 * Whether one app of the environment is the one asked for.
+	 *
+	 * @param mixed  $app    One app of the environment.
+	 * @param string $wanted The lower-cased category asked for.
+	 *
+	 * @return bool True when the entry is an app and the wanted one.
+	 */
+	private function isWanted(mixed $app, string $wanted): bool {
+		return is_array($app) === true
+			&& $this->isApp(app: $app, name: $this->text(value: ($app['name'] ?? null)), wanted: $wanted) === true;
+	}//end isWanted()
+
+	/**
+	 * The app's title: its name, or the category when it has none, followed by its installed version.
+	 *
+	 * @param array<string, mixed> $app      The app asked for.
+	 * @param mixed                $category The category as given.
+	 *
+	 * @return string The title.
+	 */
+	private function titleOf(array $app, mixed $category): string {
+		$name = $this->text(value: ($app['name'] ?? null));
+		if ($name === '') {
+			$name = $this->text(value: $category);
+		}
+
+		return trim($name . ' ' . $this->text(value: ($app['installedVersion'] ?? null)));
+	}//end titleOf()
 
 	/**
 	 * Whether an app entry is the wanted one, by its name or its app id.
@@ -411,10 +430,11 @@ class TicketRelationsListener extends TicketSaveListener {
 	 * @param string       $name   The entry's name.
 	 * @param string       $wanted The lower-cased wanted name or id.
 	 *
-	 * @return bool True when the name or the app id matches.
+	 * @return bool True when the name or the app id matches; never for an empty wanted name.
 	 */
 	private function isApp(array $app, string $name, string $wanted): bool {
-		return ($wanted === mb_strtolower($name) || $wanted === mb_strtolower($this->text(value: ($app['appId'] ?? null))));
+		$keys = array_diff([mb_strtolower($name), mb_strtolower($this->text(value: ($app['appId'] ?? null)))], ['']);
+		return in_array(needle: $wanted, haystack: $keys, strict: true);
 	}//end isApp()
 
 	/**

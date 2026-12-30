@@ -172,6 +172,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function find(string $schemaSlug, string $id): ?array {
 		if ($id === '') {
 			return null;
@@ -214,6 +215,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function findAll(string $schemaSlug, array $filters = []): array {
 		$base = [
 			'register' => $this->registerId(),
@@ -263,6 +265,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function save(string $schemaSlug, array $data, ?string $id = null): array {
 		// Never trust a client-derived self envelope.
 		unset($data['@self']);
