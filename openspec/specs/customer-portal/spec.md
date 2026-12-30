@@ -116,6 +116,7 @@ The portal SHALL authenticate a client with a portal account that is separate fr
 - THEN the portal lists the invoices, contracts and requests of that contact only
 
 #### Scenario: A portal session opens nothing in Nextcloud
+@e2e exclude covered in part by tests/Unit/Service/Portal/PortalSessionOpensNoNextcloudLoginTest.php::testTheServiceCannotOpenANextcloudLogin (phpunit): the portal's sign-in and session services cannot reach the Nextcloud user session, so a portal session never becomes a Nextcloud login; Nextcloud's own rejection of the request is not tested here
 
 - GIVEN a valid portal session
 - WHEN it is used on a Nextcloud route outside the portal API
