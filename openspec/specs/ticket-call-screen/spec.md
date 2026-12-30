@@ -14,6 +14,8 @@ SHALL not show while the ticket does not name what it reads.
 
 #### Scenario: A call from a known entrepreneur
 
+@e2e exclude covered by tests/vitest/ticketCallScreenSideColumn.spec.js 'shows the caller by address-book UID with the phone masked, the open cases and three earlier contact moments' and 'masks the phone to its last four digits and shows the company the ticket names' (vitest): the simple ticket page's side column finds the caller by `contactsUid`, masks the phone to its last four digits with Show (`reveal`), shows the ticket's client as the company card by name and kind, and lists the client's open cases and the three earlier contact moments. Drawing the cards is nextcloud-vue's.
+
 - GIVEN contact moment KC-2026-2231 with client Klusbedrijf Tim Bos and Tim Bos's address-book UID
 - WHEN the agent opens it
 - THEN the side column shows Tim Bos with his phone masked to its last four digits and Show, the company, its open cases and the three earlier contact moments
