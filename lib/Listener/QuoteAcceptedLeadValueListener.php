@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\StoredReference;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management-enterprise
  */
 class QuoteAcceptedLeadValueListener implements IEventListener {
+	use ResolvesRegister;
 	use StoredReference;
 
 	use ConfiguredSchemaObjectRead;

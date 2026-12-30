@@ -33,21 +33,22 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Guard and degrade paths of AvailabilityService.
- *
- * @covers \OCA\Pipelinq\Service\AvailabilityService
- * @uses   \OCA\Pipelinq\Service\AvailabilityCacheScope
- * @uses   \OCA\Pipelinq\Util\RowIdOf
- * @uses   \OCA\Pipelinq\Util\RowIdentity
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\AvailabilityService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AvailabilityCacheScope::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[UsesClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AvailabilityServiceCoverageTest extends TestCase {
 
 	/**

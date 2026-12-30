@@ -24,10 +24,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Marketing\SegmentRuleTree
- */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
 class SegmentRuleTreeTest extends TestCase {
 
 	/**

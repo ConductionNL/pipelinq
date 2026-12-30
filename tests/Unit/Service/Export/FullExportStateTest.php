@@ -18,10 +18,9 @@ use OCA\Pipelinq\Service\Export\FullExportState;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Export\FullExportState
- */
+#[CoversClass(\OCA\Pipelinq\Service\Export\FullExportState::class)]
 class FullExportStateTest extends TestCase {
 
 	/**

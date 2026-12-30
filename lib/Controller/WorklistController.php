@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
+use OCA\Pipelinq\Service\Worklist\WorkBuckets;
 use OCA\Pipelinq\Service\Worklist\WorkFilters;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -150,7 +151,9 @@ class WorklistController extends Controller {
 	/**
 	 * GET /api/worklist/items: every open item of the session user's work
 	 * (tickets, leads, follow-up tasks) for one of My work's lists
-	 * (`?bucket=answer-today|waiting-on-me|waiting-on-customer`) and lens
+	 * (`?bucket=answer-today|waiting-on-me|waiting-on-customer`, or `?bucket=grouped`
+	 * for every item plus the three lists under `buckets`, the week figures under `week` and the header sentence
+	 * under `text`, one read for the page) and lens
 	 * (`?lens=tickets|leads|tasks`), in `?sort=deadline|waiting|newest|priority`
 	 * order, finished work too with `?done=1`. With `?format=csv` the items download as
 	 * a file (the page's Downloaden).
@@ -167,7 +170,7 @@ class WorklistController extends Controller {
 		}
 
 		$bucket = (string)$this->request->getParam('bucket', '');
-		if (in_array($bucket, ['', 'answer-today', 'waiting-on-me', 'waiting-on-customer'], true) === false) {
+		if (in_array($bucket, ['', 'answer-today', 'waiting-on-me', 'waiting-on-customer', WorkBuckets::GROUPED], true) === false) {
 			return new JSONResponse(['message' => 'Invalid bucket'], Http::STATUS_BAD_REQUEST);
 		}
 

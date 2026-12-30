@@ -179,6 +179,8 @@ answers with. Until a later change removes them, the line SHALL keep its own `ho
 - **WHEN** the booking step runs
 - **THEN** no booking is asked for and every line keeps its own hours.
 
+@e2e exclude covered by tests/Unit/Service/Time/BillingLineBookingBackfillTest.php::testWithoutHumaniqOrOpenRegisterNothingHappens (phpunit: with humaniq unavailable the step answers `no-humaniq`, reads nothing and never asks for a booking)
+
 ### Requirement: Existing billing lines are moved onto bookings (REQ-TEC-033)
 
 A repair step SHALL ask humaniq to book every existing billing line that names no `timeEntry`,
@@ -194,14 +196,20 @@ again on the next run.
 - **THEN** humaniq is asked to book 4 hours for that line, and the line's `timeEntry` names the entry
   humaniq answers with.
 
+@e2e exclude covered by tests/Unit/Service/Time/BillingLineBookingBackfillTest.php::testALineWithoutABookingGetsOne (phpunit: a line without a booking is asked about once, saved with the entry id humaniq answers and keeps its 4 hours; a line that already names a booking is skipped); the humaniq event itself is built by HumaniqBookingRequest and is not driven here
+
 #### Scenario: A second run changes nothing
 
 - **GIVEN** the repair step ran once
 - **WHEN** it runs again
 - **THEN** no booking is asked for and no line changes.
 
+@e2e exclude covered by tests/Unit/Service/Time/BillingLineBookingBackfillTest.php::testASecondRunChangesNothing (phpunit: the second run books 0, skips both lines and saves nothing more)
+
 #### Scenario: A refused line keeps its hours
 
 - **GIVEN** a billing line whose user has no humaniq employee
 - **WHEN** the repair step runs
 - **THEN** humaniq refuses the booking, the line keeps its hours and names no `timeEntry`.
+
+@e2e exclude covered by tests/Unit/Service/Time/BillingLineBookingBackfillTest.php::testARefusedLineKeepsItsHours (phpunit: a refused line is counted as refused, nothing is saved and the line has no `timeEntry`); asking again on the next run follows from the line still naming no booking

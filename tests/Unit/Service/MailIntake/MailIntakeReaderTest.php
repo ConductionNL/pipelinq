@@ -21,12 +21,12 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for {@see MailIntakeReader}.
- *
- * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeReader
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeReader::class)]
 final class MailIntakeReaderTest extends TestCase {
 
 	/** @var list<array{0: string, 1: string, 2: mixed}> */

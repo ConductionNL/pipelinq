@@ -152,17 +152,7 @@ class DemoDataSetup {
 			return new DataResponse(['success' => false, 'message' => 'Pick a dataset first.']);
 		}
 
-		if ($picked === DemoSeedServiceInterface::NONE_DATASET) {
-			$this->record(dataset: DemoSeedServiceInterface::NONE_DATASET, decision: 'skipped');
-
-			return new DataResponse(['success' => true, 'message' => 'No example data was seeded.']);
-		}
-
-		if ($this->exampleSets?->isKnown(set: $picked) === true) {
-			return $this->loadExampleSet(set: $picked);
-		}
-
-		return $this->seed();
+		return $this->loadPicked(picked: $picked);
 	}//end load()
 
 	/**
@@ -175,23 +165,49 @@ class DemoDataSetup {
 	public function seed(): DataResponse {
 		try {
 			$result = $this->demoSeedService->seed();
-
 			if ($result['success'] === false) {
-				return new DataResponse(
-					['success' => false, 'message' => (string)($result['message'] ?? 'Demo seed failed.')],
-					Http::STATUS_PRECONDITION_FAILED,
-				);
+				return $this->failed(message: (string)($result['message'] ?? 'Demo seed failed.'), status: Http::STATUS_PRECONDITION_FAILED);
 			}
 
 			return new DataResponse(['success' => true, 'message' => $this->recordSeed(result: $result)]);
 		} catch (\Throwable $e) {
 			$this->logger->error('Pipelinq demo seed failed', ['exception' => $e->getMessage()]);
-			return new DataResponse(
-				['success' => false, 'message' => 'Demo seed failed: ' . $e->getMessage()],
-				Http::STATUS_INTERNAL_SERVER_ERROR,
-			);
-		}//end try
+			return $this->failed(message: 'Demo seed failed: ' . $e->getMessage(), status: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
 	}//end seed()
+
+	/**
+	 * Load a picked dataset: none, an OpenRegister example set, or the app's own demo data.
+	 *
+	 * @param string $picked The picked dataset.
+	 *
+	 * @return DataResponse The wizard's answer.
+	 */
+	private function loadPicked(string $picked): DataResponse {
+		if ($picked === DemoSeedServiceInterface::NONE_DATASET) {
+			$this->record(dataset: DemoSeedServiceInterface::NONE_DATASET, decision: 'skipped');
+
+			return new DataResponse(['success' => true, 'message' => 'No example data was seeded.']);
+		}
+
+		if ($this->exampleSets?->isKnown(set: $picked) === true) {
+			return $this->loadExampleSet(set: $picked);
+		}
+
+		return $this->seed();
+	}//end loadPicked()
+
+	/**
+	 * A failed seed's answer.
+	 *
+	 * @param string $message Why the seed failed.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return DataResponse The answer.
+	 */
+	private function failed(string $message, int $status): DataResponse {
+		return new DataResponse(['success' => false, 'message' => $message], $status);
+	}//end failed()
 
 	/**
 	 * The datasets the operator can pick: the ones this app builds and the example sets.

@@ -23,16 +23,17 @@ use OCA\Pipelinq\Command\EnquiryDrainCommand;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * A delivered row that could not be removed says so; a refused row names its
  * status and codes.
- *
- * @covers \OCA\Pipelinq\Command\EnquiryDrainCommand
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Command\EnquiryDrainCommand::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class EnquiryDrainCommandReportLinesTest extends TestCase {
 
 	/**

@@ -210,6 +210,13 @@ class FakeWebhookService extends WebhookService {
 	public array $events = [];
 
 	/**
+	 * When set, every dispatch throws it (a consumer or OpenRegister that is down).
+	 *
+	 * @var \Throwable|null
+	 */
+	public ?\Throwable $failWith = null;
+
+	/**
 	 * Deliberately does NOT call parent::__construct().
 	 *
 	 * In CI the real openregister is checked out, so this subclass binds to the
@@ -239,6 +246,10 @@ class FakeWebhookService extends WebhookService {
 		if ($eventName instanceof Event) {
 			$eventName = $payload;
 			$payload   = $positionalPayload;
+		}
+
+		if ($this->failWith !== null) {
+			throw $this->failWith;
 		}
 
 		$this->events[] = ['eventName' => $eventName, 'payload' => $payload];
@@ -353,6 +364,8 @@ class PosRefundServiceTest extends TestCase {
 
 	private FakeWebhookService $webhooks;
 
+	private LoggerInterface $logger;
+
 	/**
 	 * The uid the fake engine attributes the transition to (the caller).
 	 *
@@ -387,6 +400,7 @@ class PosRefundServiceTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $logger;
 
 		$policy = new PosAccessPolicy(
 			appConfig: $this->appConfig,
@@ -790,6 +804,38 @@ class PosRefundServiceTest extends TestCase {
 		$this->assertSame(2.0, $data['quantity']);
 		$this->assertSame('piece', $data['unit']);
 	}//end testConfirmEmitsStockMovementOnlyForRestockedLines()
+
+	/**
+	 * A refund stays completed when its CloudEvents cannot be delivered: both
+	 * failures are logged for investigation and nothing is thrown at the cashier.
+	 *
+	 * @return void
+	 */
+	public function testAFailingEventDeliveryLeavesTheRefundCompletedAndIsLogged(): void {
+		$this->seed([], ['returnedQuantity' => 2, 'restock' => true]);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->webhooks->failWith = new \RuntimeException('consumer down');
+
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			function (string $message, array $context = []) use (&$warnings): void {
+				$warnings[] = [$message, $context];
+			}
+		);
+
+		$refund = $this->service->confirmRefund('ref-1', 'boss');
+
+		$this->assertSame('completed', $refund['status']);
+		$this->assertSame('completed', $this->objects->store['posRefund_schema']['ref-1']['status']);
+		$this->assertEmpty($this->objects->store['posRefund_schema']['ref-1']['cloudEventId'] ?? '', 'no event id is stored for an event that was not delivered');
+		$this->assertSame([], $this->webhooks->events);
+
+		$this->assertCount(2, $warnings, 'one warning for the reversal event and one for the stock movement');
+		$this->assertStringContainsString('refund CloudEvent not dispatched', $warnings[0][0]);
+		$this->assertStringContainsString('stock movement CloudEvent not dispatched', $warnings[1][0]);
+		$this->assertSame('consumer down', $warnings[0][1]['exception']);
+		$this->assertSame('ref-1', $warnings[1][1]['refundId']);
+	}//end testAFailingEventDeliveryLeavesTheRefundCompletedAndIsLogged()
 
 	/**
 	 * Reject is manager-gated, requires a reason, and sets the rejected state

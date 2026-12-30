@@ -28,15 +28,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What a save stamps, when a write failure stops the compile, and how the
  * service reads a flow engine that answers with an array, nothing or a
  * failing publish.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\JourneyService
- * @uses   \OCA\Pipelinq\Service\Marketing\JourneyCompileRun
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\JourneyService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\JourneyCompileRun::class)]
 class JourneyServiceEdgesTest extends TestCase {
 
 	private const NOW = 1788609600;

@@ -34,12 +34,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * `relationship.provenance` in the shipped register.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RelationshipProvenanceTest extends TestCase {
 
 	/**

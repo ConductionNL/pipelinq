@@ -34,16 +34,17 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Exercises the workspace aggregation and availability toggle of
  * KccWerkplekService over OpenRegister and container doubles.
- *
- * @covers \OCA\Pipelinq\Service\KccWerkplekService
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\KccWerkplekService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class KccWerkplekServiceCoverageTest extends TestCase {
 	/**
 	 * App-config values the double answers, keyed by config key.

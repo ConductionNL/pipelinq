@@ -33,9 +33,11 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 use Psr\Log\LoggerInterface;
+use ReflectionProperty;
 use RuntimeException;
 use Throwable;
 
@@ -46,13 +48,14 @@ use Throwable;
  * in order. The controller is built by autowiring from the leaf doubles only.
  * Compared with ForecastControllerGolden.json; set GOLDEN_RECORD=1 to rewrite
  * it, then run once more without it.
- *
- * @covers \OCA\Pipelinq\Controller\ForecastController
- * @covers \OCA\Pipelinq\Lifecycle\ForecastAccess
- * @covers \OCA\Pipelinq\Service\ForecastOverrideDesk
- * @covers \OCA\Pipelinq\Service\ForecastSnapshotQuery
- * @covers \OCA\Pipelinq\Util\ReadsTypedRequestParameters
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ForecastController::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\ForecastAccess::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ForecastOverrideDesk::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ForecastSnapshotQuery::class)]
+#[CoversClass(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ForecastControllerGoldenTest extends TestCase {
 	use ComparesGolden;
 
