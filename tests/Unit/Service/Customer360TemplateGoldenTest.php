@@ -347,6 +347,9 @@ class Customer360TemplateGoldenTest extends TestCase {
 			$this->assertArrayNotHasKey('dateField', $section);
 		}
 
+		$weights = self::section(key: 'openLeadWeights');
+		$this->assertSame(['rows', 'lead', ['status' => 'open'], ['value', 'qualificationScore', 'pipeline', 'stage'], 50000], [$weights['type'], $weights['schema'], $weights['filters'], $weights['columns'], $weights['limit']]);
+
 		$open = array_filter($leads, static fn(array $lead): bool => $lead['status'] === 'open');
 		$this->assertSame(round(array_sum(array_column($open, 'value')), 2), round(array_sum(self::sumGrouped(section: self::section(key: 'openLeadValue'), rows: $leads)), 2));
 		$this->assertSame(count($open), (int)array_sum(self::sumGrouped(section: self::section(key: 'openLeadCount'), rows: $leads)));

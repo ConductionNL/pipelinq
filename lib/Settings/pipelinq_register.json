@@ -4342,6 +4342,23 @@
             "filters": {
               "status": "open"
             }
+          },
+          {
+            "key": "openLeadWeights",
+            "title": "Open leads with their win chance",
+            "type": "rows",
+            "register": "pipelinq",
+            "schema": "lead",
+            "filters": {
+              "status": "open"
+            },
+            "columns": [
+              "value",
+              "qualificationScore",
+              "pipeline",
+              "stage"
+            ],
+            "limit": 50000
           }
         ],
         "formats": [

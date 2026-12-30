@@ -33,12 +33,9 @@ use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\ForecastServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
 use Override;
 use RuntimeException;
 use Throwable;
@@ -50,6 +47,7 @@ use Throwable;
  */
 class Customer360ReportService implements Customer360ReportServiceInterface {
 	use CastingPayloadToArray;
+	use TemplateSectionGroups;
 
 	/**
 	 * The slug of the template pipelinq ships.
@@ -142,13 +140,13 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param ObjectServiceInterface  $objectService Reads the installed template.
 	 * @param ReportTemplateGenerator $generator     The report engine.
 	 * @param ITimeFactory            $clock         Gives today.
-	 * @param IAppConfig              $appConfig     Holds the pipeline target.
+	 * @param Customer360CommercialFigures $commercialFigures The commercial overview's figures.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ReportTemplateGenerator $generator,
 		private readonly ITimeFactory $clock,
-		private readonly IAppConfig $appConfig,
+		private readonly Customer360CommercialFigures $commercialFigures,
 	) {
 	}//end __construct()
 
@@ -240,6 +238,57 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return ['metric' => $metric, 'period' => $period, 'series' => $series];
 	}//end trend()
+
+	/**
+	 * The realised commercial figures for a period and the period before it.
+	 *
+	 * @param string $period week, month, quarter or year.
+	 *
+	 * @return array<string, mixed> The six figures and previousPeriod with the same six.
+	 *
+	 * @throws InvalidArgumentException When the period is not recognised.
+	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function realisedCommercial(string $period): array {
+		return $this->commercialFigures->realisedCommercial(template: $this->template(), period: $period);
+	}//end realisedCommercial()
+
+	/**
+	 * The open pipeline's figures over all time, narrowed by the list's filter.
+	 *
+	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
+	 *
+	 * @return array{weightedForecast: float, openPipelineValue: float, openCount: int, scoredOpenCount: int}
+	 *
+	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function openPipeline(array $leadFilter): array {
+		return $this->commercialFigures->openPipeline(template: $this->template(), leadFilter: $leadFilter);
+	}//end openPipeline()
+
+	/**
+	 * The commercial overview's engine figures for a period, the open pipeline narrowed by the list's filter.
+	 *
+	 * @param string               $period     week, month, quarter or year.
+	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the period is not recognised.
+	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function commercial(string $period, array $leadFilter): array {
+		return $this->commercialFigures->commercial(template: $this->template(), period: $period, leadFilter: $leadFilter);
+	}//end commercial()
 
 	/**
 	 * The lead and request funnels: counts per status over all time, with the won and completed shares.
@@ -446,230 +495,6 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return $series;
 	}//end categorySeries()
-
-	/**
-	 * The commercial overview's engine figures: the realised figures for a period and the one before,
-	 * the open pipeline narrowed by the list's filter, the won share of the open value and the cover
-	 * of the remaining pipeline target.
-	 *
-	 * @param string               $period     week, month, quarter or year.
-	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When the period is not recognised.
-	 * @throws RuntimeException When the template is not installed or lacks a section.
-	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
-	 */
-	#[Override]
-	public function commercial(string $period, array $leadFilter): array {
-		$realised = $this->realisedCommercial(period: $period);
-		$open = $this->openPipeline(leadFilter: $leadFilter);
-
-		$wonShare = null;
-		if ($open['openPipelineValue'] > 0.0) {
-			$wonShare = (int)round(($realised['wonValue'] * 100.0) / $open['openPipelineValue']);
-		}
-
-		$cover = $this->pipelineCover(openValue: $open['openPipelineValue'], wonValue: $realised['wonValue']);
-
-		return $realised + $open + ['wonShareOfOpen' => $wonShare] + $cover;
-	}//end commercial()
-
-	/**
-	 * How much of the pipeline target is left after the won value, and how often the open value covers it.
-	 *
-	 * @param float $openValue The open pipeline value.
-	 * @param float $wonValue  The won value of the period.
-	 *
-	 * @return array{targetRemaining: float|null, pipelineCover: float|null} Both null without a target.
-	 */
-	private function pipelineCover(float $openValue, float $wonValue): array {
-		$target = $this->appConfig->getValueInt(AppIdentity::APP_ID, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0);
-		if ($target <= 0) {
-			return ['targetRemaining' => null, 'pipelineCover' => null];
-		}
-
-		$remaining = max(0.0, ((float)$target - $wonValue));
-		if ($remaining <= 0.0) {
-			return ['targetRemaining' => 0.0, 'pipelineCover' => null];
-		}
-
-		return ['targetRemaining' => round($remaining, 2), 'pipelineCover' => round(($openValue / $remaining), 1)];
-	}//end pipelineCover()
-
-	/**
-	 * The realised commercial figures for a period and the period before it.
-	 *
-	 * Revenue adds the settled and confirmed POS sales to the won lead value as it is
-	 * shown (rounded to cents), as the old overview did.
-	 *
-	 * @param string $period week, month, quarter or year.
-	 *
-	 * @return array<string, mixed> The six figures and previousPeriod with the same six.
-	 *
-	 * @throws InvalidArgumentException When the period is not recognised.
-	 * @throws RuntimeException When the template is not installed or lacks a section.
-	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
-	 */
-	#[Override]
-	public function realisedCommercial(string $period): array {
-		$days = self::PERIOD_DAYS[$period] ?? throw new InvalidArgumentException('Invalid period');
-		$template = $this->template();
-
-		$today = new DateTimeImmutable($this->clock->getDateTime('today')->format('Y-m-d'));
-		$from = $today->modify(sprintf('-%d days', ($days - 1)));
-		$previousTo = $from->modify('-1 day');
-		$previousFrom = $previousTo->modify(sprintf('-%d days', ($days - 1)));
-
-		$current = $this->realised(template: $template, period: new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d')));
-		$previous = $this->realised(template: $template, period: new ReportPeriod(from: $previousFrom->format('Y-m-d'), to: $previousTo->format('Y-m-d')));
-
-		return $current + ['previousPeriod' => $previous];
-	}//end realisedCommercial()
-
-	/**
-	 * The six realised figures of one window, from the engine's json render.
-	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param ReportPeriod         $period   The window.
-	 *
-	 * @return array{revenue: float, wonValue: float, winRate: float|null, avgDealSize: float|null, wonCount: int, lostCount: int}
-	 *
-	 * @throws RuntimeException When the template lacks a section.
-	 */
-	private function realised(array $template, ReportPeriod $period): array {
-		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
-
-		$counts = self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'closedLeadsByStatus'));
-		$values = self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'closedLeadValueByStatus'));
-		$sales = 0.0;
-		foreach (['settledSalesTotal', 'confirmedSalesTotal'] as $key) {
-			$sales += array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: $key)));
-		}
-
-		$wonCount = (int)($counts['won'] ?? 0);
-		$lostCount = (int)($counts['lost'] ?? 0);
-		$wonValue = round((float)($values['won'] ?? 0), 2);
-
-		$winRate = null;
-		if (($wonCount + $lostCount) > 0) {
-			$winRate = round(((float)$wonCount * 100.0) / (float)($wonCount + $lostCount), 1);
-		}
-
-		$avgDealSize = null;
-		if ($wonCount > 0) {
-			$avgDealSize = round($wonValue / (float)$wonCount, 2);
-		}
-
-		return [
-			'revenue' => round(($sales + $wonValue), 2),
-			'wonValue' => $wonValue,
-			'winRate' => $winRate,
-			'avgDealSize' => $avgDealSize,
-			'wonCount' => $wonCount,
-			'lostCount' => $lostCount,
-		];
-	}//end realised()
-
-	/**
-	 * The open pipeline's value and lead count over all time, narrowed by the list's filter.
-	 *
-	 * A filter key that is not a plain field name is ignored, and the filter cannot widen the
-	 * sections beyond the open leads, as in the old overview.
-	 *
-	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
-	 *
-	 * @return array{openPipelineValue: float, openCount: int}
-	 *
-	 * @throws RuntimeException When the template is not installed or lacks a section.
-	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
-	 */
-	#[Override]
-	public function openPipeline(array $leadFilter): array {
-		$template = $this->withLeadFilter(template: $this->template(), sections: ['openLeadValue', 'openLeadCount'], filter: $leadFilter);
-
-		$today = $this->clock->getDateTime('today')->format('Y-m-d');
-		$rendered = $this->generator->generate(template: $template, period: new ReportPeriod(from: self::ALL_TIME_FROM, to: $today), format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
-
-		$value = array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'openLeadValue')));
-		$count = array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'openLeadCount')));
-
-		return ['openPipelineValue' => round($value, 2), 'openCount' => (int)$count];
-	}//end openPipeline()
-
-	/**
-	 * The template with the list's filter added to the named sections, their own status kept.
-	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<int, string>   $sections The section keys to narrow.
-	 * @param array<string, mixed> $filter   Field => value or values.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withLeadFilter(array $template, array $sections, array $filter): array {
-		$fields = [];
-		foreach ($filter as $key => $expected) {
-			if (is_string($key) === true && preg_match('/^[A-Za-z0-9_]+$/', $key) === 1) {
-				$values = array_values(array_map('strval', (array)$expected));
-				$fields[$key] = $values;
-				if (count($values) === 1) {
-					$fields[$key] = $values[0];
-				}
-			}
-		}
-
-		foreach ((array)($template['sections'] ?? []) as $position => $section) {
-			if (in_array(($section['key'] ?? null), $sections, true) === true) {
-				$own = (array)($section['filters'] ?? []);
-				$template['sections'][$position]['filters'] = array_merge($fields, $own);
-			}
-		}
-
-		return $template;
-	}//end withLeadFilter()
-
-	/**
-	 * A section's groups as key => value.
-	 *
-	 * @param array<int, array<string, mixed>> $groups The rendered groups.
-	 *
-	 * @return array<string, float>
-	 */
-	private static function groupValues(array $groups): array {
-		$values = [];
-		foreach ($groups as $group) {
-			$values[(string)($group['key'] ?? '')] = (float)($group['value'] ?? 0);
-		}
-
-		return $values;
-	}//end groupValues()
-
-	/**
-	 * The groups of one rendered section, found by its key in the template.
-	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $document The json render.
-	 * @param string               $key      The section key.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @throws RuntimeException When the template lacks the section.
-	 */
-	private function sectionGroups(array $template, array $document, string $key): array {
-		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
-			if (($section['key'] ?? null) === $key) {
-				return array_values((array)($document['sections'][$position]['groups'] ?? []));
-			}
-		}
-
-		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the sections ' . $key);
-	}//end sectionGroups()
 
 	/**
 	 * The template as OpenRegister holds it.

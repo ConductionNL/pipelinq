@@ -96,11 +96,11 @@ interface Customer360ReportServiceInterface {
 	 */
 	public function realisedCommercial(string $period): array;
 	/**
-	 * The open pipeline's value and lead count over all time, narrowed by the list's filter, read from the engine.
+	 * The open pipeline's value, lead count, scored count and weighted forecast over all time, narrowed by the list's filter, read from the engine.
 	 *
 	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match; other keys are ignored.
 	 *
-	 * @return array{openPipelineValue: float, openCount: int}
+	 * @return array{weightedForecast: float, openPipelineValue: float, openCount: int, scoredOpenCount: int}
 	 *
 	 * @throws \RuntimeException When the template is not installed or lacks a section.
 	 *

@@ -19,9 +19,11 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\Pipelinq\Service\Customer360CommercialFigures;
 use OCA\Pipelinq\Service\Customer360ReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -50,6 +52,13 @@ class Customer360ReportServiceTest extends TestCase {
 	 * The app configuration the service reads the pipeline target from, when a test sets one.
 	 */
 	private ?IAppConfig $appConfig = null;
+
+	/**
+	 * The objects find() answers, by id.
+	 *
+	 * @var array<string, ObjectEntityInterface>
+	 */
+	private array $found = [];
 
 	/**
 	 * A month reads the 30 days up to today and the 30 days before them, and maps the sections.
@@ -331,22 +340,34 @@ class Customer360ReportServiceTest extends TestCase {
 	public function testOpenPipelineAddsTheListFilterAndKeepsTheStatus(): void {
 		$template = self::template();
 		$document = self::document(conversion: null, hours: null, contactMoments: 0);
-		foreach (['openLeadValue' => 'sum', 'openLeadCount' => 'count'] as $key => $metric) {
+		foreach (['openLeadValue' => 'sum', 'openLeadCount' => 'count', 'openLeadWeights' => 'rows'] as $key => $metric) {
 			$template['sections'][] = ['key' => $key, 'type' => 'grouped', 'metric' => $metric, 'filters' => ['status' => 'open']];
 		}
 
 		$document['sections'][] = ['key' => 'openLeadValue', 'groups' => [['key' => 'open', 'value' => 10000.004]]];
 		$document['sections'][] = ['key' => 'openLeadCount', 'groups' => [['key' => 'open', 'value' => 4]]];
+		$document['sections'][] = ['key' => 'openLeadWeights', 'table' => ['columns' => ['value', 'qualificationScore', 'pipeline', 'stage'], 'rows' => [
+			[4000, 50, 'p1', 'offer'],
+			[1000, 150, 'p1', 'offer'],
+			[3000, null, 'p1', 'offer'],
+			[2000, null, 'p2', 'intake'],
+			['Showing the first 4 of 5 leads (limit 4).'],
+		]]];
+		$pipeline = $this->createMock(ObjectEntityInterface::class);
+		$pipeline->method('getObject')->willReturn(['stages' => [['name' => 'offer', 'probability' => 25], ['name' => 'deal', 'probability' => 80]]]);
+		$this->found = ['p1' => $pipeline];
 
 		$figures = $this->service(template: $template, documents: [$document])->openPipeline(
 			leadFilter: ['source' => 'web', 'stage' => ['offer', 'deal'], 'status' => 'won', 'bad key' => 'x']
 		);
 
-		$this->assertSame(['openPipelineValue' => 10000.0, 'openCount' => 4], $figures);
+		// 4000 at its score of 50, 1000 at its score clamped to 100, 3000 at the offer stage's 25, 2000 in an unreadable pipeline at 0.
+		$this->assertSame(['weightedForecast' => 3750.0, 'openPipelineValue' => 10000.0, 'openCount' => 4, 'scoredOpenCount' => 2], $figures);
 		$this->assertSame([['1970-01-01', '2026-12-30']], $this->periods);
 		$expected = ['source' => 'web', 'stage' => ['offer', 'deal'], 'status' => 'open'];
 		$this->assertSame($expected, $this->templates[0]['sections'][3]['filters']);
 		$this->assertSame($expected, $this->templates[0]['sections'][4]['filters']);
+		$this->assertSame($expected, $this->templates[0]['sections'][5]['filters']);
 		$this->assertArrayNotHasKey('filters', $this->templates[0]['sections'][0]);
 	}//end testOpenPipelineAddsTheListFilterAndKeepsTheStatus()
 
@@ -365,6 +386,7 @@ class Customer360ReportServiceTest extends TestCase {
 			'confirmedSalesTotal' => [],
 			'openLeadValue' => [['key' => 'open', 'value' => 10000]],
 			'openLeadCount' => [['key' => 'open', 'value' => 4]],
+			'openLeadWeights' => [],
 		];
 		foreach (array_keys($sections) as $key) {
 			$template['sections'][] = ['key' => $key, 'type' => 'grouped'];
@@ -373,7 +395,7 @@ class Customer360ReportServiceTest extends TestCase {
 		for ($render = 0; $render < 3; $render++) {
 			$document = self::document(conversion: null, hours: null, contactMoments: 0);
 			foreach ($sections as $key => $groups) {
-				$document['sections'][] = ['key' => $key, 'groups' => $groups];
+				$document['sections'][] = ['key' => $key, 'groups' => $groups, 'table' => ['rows' => []]];
 			}
 
 			$documents[] = $document;
@@ -395,12 +417,12 @@ class Customer360ReportServiceTest extends TestCase {
 	 */
 	public function testCommercialWithoutTargetOrWithTheTargetReached(): void {
 		$template = self::template();
-		foreach (['closedLeadsByStatus', 'closedLeadValueByStatus', 'settledSalesTotal', 'confirmedSalesTotal', 'openLeadValue', 'openLeadCount'] as $key) {
+		foreach (['closedLeadsByStatus', 'closedLeadValueByStatus', 'settledSalesTotal', 'confirmedSalesTotal', 'openLeadValue', 'openLeadCount', 'openLeadWeights'] as $key) {
 			$template['sections'][] = ['key' => $key, 'type' => 'grouped'];
 		}
 
 		$document = self::document(conversion: null, hours: null, contactMoments: 0);
-		foreach (['closedLeadsByStatus' => [], 'closedLeadValueByStatus' => [['key' => 'won', 'value' => 500]], 'settledSalesTotal' => [], 'confirmedSalesTotal' => [], 'openLeadValue' => [], 'openLeadCount' => []] as $key => $groups) {
+		foreach (['closedLeadsByStatus' => [], 'closedLeadValueByStatus' => [['key' => 'won', 'value' => 500]], 'settledSalesTotal' => [], 'confirmedSalesTotal' => [], 'openLeadValue' => [], 'openLeadCount' => [], 'openLeadWeights' => []] as $key => $groups) {
 			$document['sections'][] = ['key' => $key, 'groups' => $groups];
 		}
 
@@ -488,6 +510,7 @@ class Customer360ReportServiceTest extends TestCase {
 	private function service(?array $template, array $documents): Customer360ReportService {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('searchObjectsBySlug')->willReturn($template === null ? [] : [$template]);
+		$objects->method('find')->willReturnCallback(fn(int|string $id): ?ObjectEntityInterface => ($this->found[$id] ?? null));
 
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturnCallback(static fn(): DateTime => new DateTime('2026-12-30 00:00:00'));
@@ -523,7 +546,10 @@ class Customer360ReportServiceTest extends TestCase {
 			}
 		};
 
-		return new Customer360ReportService(objectService: $objects, generator: $engine, clock: $clock, appConfig: $this->appConfig ?? $this->createMock(IAppConfig::class));
+		$appConfig = ($this->appConfig ?? $this->createMock(IAppConfig::class));
+		$figures = new Customer360CommercialFigures(objectService: $objects, generator: $engine, clock: $clock, appConfig: $appConfig);
+
+		return new Customer360ReportService(objectService: $objects, generator: $engine, clock: $clock, commercialFigures: $figures);
 	}//end service()
 
 	/**
