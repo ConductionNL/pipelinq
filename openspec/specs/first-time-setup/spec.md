@@ -19,6 +19,7 @@ pipelinq SHALL expose a `provision-register` setup action (`POST /apps/pipelinq/
 
 
 #### Scenario: Provision blocked without OpenRegister
+@e2e exclude covered by SetupControllerProvisionTest::testProvisioningWithoutOpenRegisterIsAPreconditionFailure (phpunit): the action answers 412 with the install-OpenRegister message and provisions nothing.
 
 
 - GIVEN OpenRegister is not installed
