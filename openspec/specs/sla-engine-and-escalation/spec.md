@@ -407,6 +407,8 @@ Every change to an `sla_policy` (create, update, deactivate, target-edit) MUST b
 
 #### Scenario: In-flight requests retain original deadlines
 
+`@e2e exclude` covered by tests/Unit/Service/SlaEngineInFlightDeadlinesTest.php::testAnEditedPolicyDoesNotRecomputeCapturedDeadlines (phpunit): a target captured from a P3W resolution, evaluated against the policy as edited to P1W, keeps its `dueAt`, duration and start; only its consumed share and status are brought up to date, and no deadline is computed again.
+
 - **GIVEN** an in-flight request bound to a policy with `resolution: P3W`, and the policy is edited to `resolution: P1W`
 - **WHEN** the policy is saved with justification
 - **THEN** the in-flight request MUST keep its originally captured deadlines (computed from old `P3W` target)
