@@ -264,4 +264,22 @@ class DeliveryCostRecorderTest extends TestCase {
 		$this->assertSame(['costRecorded' => false], $result);
 		$this->assertSame(1.0, $this->objectService->store['bud-1']['currentPeriodCostEur']);
 	}//end testAnUnknownMessageRecordsNothing()
+
+	/**
+	 * A delivery on another provider does not cost a message sent through this one.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryOnAnotherProviderRecordsNothing(): void {
+		$webhook = new DeliveryWebhook(
+			rawBody: 'MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD',
+			providerId: 'prov-2',
+			route: new MessageRoute(vendor: 'twilio', channel: 'sms')
+		);
+		$result  = $this->recorder->recordFromWebhook(webhook: $webhook);
+
+		$this->assertSame(expected: ['costRecorded' => false], actual: $result);
+		$this->assertArrayNotHasKey(key: 'costEur', array: $this->objectService->store['msg-1']);
+		$this->assertSame(expected: 1.0, actual: $this->objectService->store['bud-1']['currentPeriodCostEur']);
+	}//end testADeliveryOnAnotherProviderRecordsNothing()
 }//end class

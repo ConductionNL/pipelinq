@@ -110,7 +110,7 @@ class DeliveryCostRecorder {
 	 * @return bool True when a cost was recorded now.
 	 */
 	private function recordEvent(array $event, DeliveryWebhook $webhook): bool {
-		$message = $this->uncostedMessage(externalMessageId: $event['id']);
+		$message = $this->uncostedMessage(externalMessageId: $event['id'], providerId: $webhook->providerId);
 		if ($message === null) {
 			return false;
 		}
@@ -179,14 +179,15 @@ class DeliveryCostRecorder {
 	}//end deliveredEvent()
 
 	/**
-	 * The outbound message the provider id names, when no cost was captured for it yet.
+	 * The outbound message the provider id names on this provider, when no cost was captured for it yet.
 	 *
 	 * @param string $externalMessageId The provider's message id.
+	 * @param string $providerId        The channelProvider the webhook arrived on.
 	 *
 	 * @return array<string, mixed>|null The message row.
 	 */
-	private function uncostedMessage(string $externalMessageId): array|null {
-		foreach ($this->messageRows(externalMessageId: $externalMessageId) as $row) {
+	private function uncostedMessage(string $externalMessageId, string $providerId): array|null {
+		foreach ($this->messageRows(externalMessageId: $externalMessageId, providerId: $providerId) as $row) {
 			$message = $this->toArray(value: $row);
 			if (isset($message['metadata']['costSource']) === true) {
 				return null;
@@ -199,20 +200,25 @@ class DeliveryCostRecorder {
 	}//end uncostedMessage()
 
 	/**
-	 * The outbound messages carrying the provider's message id.
+	 * The outbound messages carrying the provider's message id, sent through this provider.
+	 *
+	 * The lookup runs without RBAC and multitenancy, so the provider filter is what keeps
+	 * one provider's verified webhook from costing another provider's message.
 	 *
 	 * @param string $externalMessageId The provider's message id.
+	 * @param string $providerId        The channelProvider the webhook arrived on.
 	 *
 	 * @return iterable<mixed> The rows, none when OpenRegister is unavailable or the lookup fails.
 	 */
-	private function messageRows(string $externalMessageId): iterable {
+	private function messageRows(string $externalMessageId, string $providerId): iterable {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return [];
 		}
 
 		try {
-			return $objectService->findAll(config: $this->messageFilter(externalMessageId: $externalMessageId), _rbac: false, _multitenancy: false);
+			$filter = $this->messageFilter(externalMessageId: $externalMessageId, providerId: $providerId);
+			return $objectService->findAll(config: $filter, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning('DeliveryCostRecorder.messageRows: findAll failed', ['exception' => $e->getMessage()]);
 			return [];
@@ -223,13 +229,15 @@ class DeliveryCostRecorder {
 	 * The lookup config for an outbound message.
 	 *
 	 * @param string $externalMessageId The provider's message id.
+	 * @param string $providerId        The channelProvider the message was sent through.
 	 *
 	 * @return array{filters: array<string, string>} The config.
 	 */
-	private function messageFilter(string $externalMessageId): array {
+	private function messageFilter(string $externalMessageId, string $providerId): array {
 		return [
 			'filters' => [
 				'externalMessageId' => $externalMessageId,
+				'providerId' => $providerId,
 				'direction' => 'outbound',
 				'register' => $this->getRegisterSlug(),
 				'schema' => $this->messageSchema(),
