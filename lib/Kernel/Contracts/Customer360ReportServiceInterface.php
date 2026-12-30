@@ -36,6 +36,13 @@ namespace OCA\Pipelinq\Kernel\Contracts;
 interface Customer360ReportServiceInterface {
 
 	/**
+	 * The trends the engine answers; the other trends still come from AnalyticsService.
+	 *
+	 * @var array<int, string>
+	 */
+	public const TREND_METRICS = ['leads', 'pipeline-value'];
+
+	/**
 	 * The customer 360 overview for a period and the period before it, read from the engine.
 	 *
 	 * @param string $period week, month, quarter or year.
@@ -48,4 +55,19 @@ interface Customer360ReportServiceInterface {
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function overview(string $period): array;
+
+	/**
+	 * A lead trend (leads or pipeline-value) for a period, read from the engine.
+	 *
+	 * @param string $metric leads or pipeline-value.
+	 * @param string $period week, month, quarter or year.
+	 *
+	 * @return array{metric: string, period: string, series: array<int, array{date: string, value: int|float}>}
+	 *
+	 * @throws \InvalidArgumentException When the metric or the period is not recognised.
+	 * @throws \RuntimeException When the template is not installed or lacks the section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	public function trend(string $metric, string $period): array;
 }//end interface

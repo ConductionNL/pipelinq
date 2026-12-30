@@ -83,6 +83,59 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testWeekIsSevenDaysIncludingToday()
 
 	/**
+	 * A quarter's leads trend reads the weekly series over 90 days, counts as integers.
+	 *
+	 * @return void
+	 */
+	public function testQuarterLeadsTrendReadsTheWeeklySeries(): void {
+		$template = self::template();
+		$template['sections'][] = ['key' => 'leadsPerDay', 'type' => 'series'];
+		$template['sections'][] = ['key' => 'leadsPerWeek', 'type' => 'series'];
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$document['sections'][] = ['key' => 'leadsPerDay', 'groups' => [['key' => '2026-12-29', 'value' => 9]]];
+		$document['sections'][] = ['key' => 'leadsPerWeek', 'groups' => [['key' => '2026-W52', 'value' => 4.0], ['key' => '2026-W53', 'value' => 2]]];
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'leads', period: 'quarter');
+
+		$this->assertSame([['2026-10-02', '2026-12-30']], $this->periods);
+		$this->assertSame(['metric' => 'leads', 'period' => 'quarter', 'series' => [['date' => '2026-W52', 'value' => 4], ['date' => '2026-W53', 'value' => 2]]], $trend);
+	}//end testQuarterLeadsTrendReadsTheWeeklySeries()
+
+	/**
+	 * A month's pipeline-value trend reads the daily sums, rounded to cents.
+	 *
+	 * @return void
+	 */
+	public function testMonthPipelineValueTrendReadsTheDailySums(): void {
+		$template = self::template();
+		$template['sections'][] = ['key' => 'pipelineValuePerDay', 'type' => 'series'];
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$document['sections'][] = ['key' => 'pipelineValuePerDay', 'groups' => [['key' => '2026-12-02', 'value' => 150.255]]];
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'pipeline-value', period: 'month');
+
+		$this->assertSame([['date' => '2026-12-02', 'value' => 150.26]], $trend['series']);
+	}//end testMonthPipelineValueTrendReadsTheDailySums()
+
+	/**
+	 * A trend the template does not carry is refused, and a missing series section too.
+	 *
+	 * @return void
+	 */
+	public function testUnknownTrendAndMissingSeriesAreRefused(): void {
+		try {
+			$this->service(template: self::template(), documents: [])->trend(metric: 'revenue', period: 'month');
+			$this->fail('revenue was answered');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('Unsupported metric', $e->getMessage());
+		}
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('lacks the sections leadsPerMonth');
+		$this->service(template: self::template(), documents: [self::document(conversion: null, hours: null, contactMoments: 0)])->trend(metric: 'leads', period: 'year');
+	}//end testUnknownTrendAndMissingSeriesAreRefused()
+
+	/**
 	 * An unknown period is refused before the engine is asked.
 	 *
 	 * @return void

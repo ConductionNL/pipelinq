@@ -151,6 +151,10 @@ class AnalyticsController extends Controller {
 		$period = (string)$this->request->getParam('period', AnalyticsServiceInterface::DEFAULT_PERIOD);
 
 		try {
+			if (in_array($metric, Customer360ReportServiceInterface::TREND_METRICS, true) === true) {
+				return new JSONResponse($this->customer360->trend(metric: $metric, period: $period));
+			}
+
 			return new JSONResponse($this->analyticsService->getTrends(metric: $metric, period: $period));
 		} catch (InvalidArgumentException $e) {
 			// Map the (static) service exception text onto a controller-owned

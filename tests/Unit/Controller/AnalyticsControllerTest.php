@@ -194,7 +194,7 @@ class AnalyticsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('leads');
 
-		$this->service->method('getTrends')->willReturn([
+		$this->customer360->method('trend')->willReturn([
 			'metric' => 'leads',
 			'period' => 'month',
 			'series' => [['date' => '2026-04-01', 'value' => 2]],
@@ -698,7 +698,7 @@ class AnalyticsControllerTest extends TestCase {
 	 */
 	public function testTrendsAndFunnelsFailuresAreStaticServerErrors(): void {
 		$this->signIn();
-		$this->request->method('getParam')->willReturn('leads');
+		$this->request->method('getParam')->willReturn('revenue');
 		$this->service->method('getTrends')->willThrowException(new \RuntimeException('secret-trends'));
 		$this->service->method('getFunnels')->willThrowException(new \RuntimeException('secret-funnels'));
 		$logged = [];

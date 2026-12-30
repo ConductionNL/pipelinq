@@ -32,7 +32,9 @@
                 ]
             },
             {
-                "AnalyticsServiceInterface::getOverview": []
+                "Customer360ReportServiceInterface::overview": [
+                    "month"
+                ]
             }
         ]
     },

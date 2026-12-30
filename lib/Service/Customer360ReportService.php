@@ -71,6 +71,21 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	public const SECTION_KEYS = ['leadConversionRate', 'avgRequestResolutionTime', 'contactMomentVolume'];
 
 	/**
+	 * The trends this template answers, by the series section each period reads.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	public const TREND_SECTIONS = [
+		'leads' => ['week' => 'leadsPerDay', 'month' => 'leadsPerDay', 'quarter' => 'leadsPerWeek', 'year' => 'leadsPerMonth'],
+		'pipeline-value' => [
+			'week' => 'pipelineValuePerDay',
+			'month' => 'pipelineValuePerDay',
+			'quarter' => 'pipelineValuePerWeek',
+			'year' => 'pipelineValuePerMonth',
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface  $objectService Reads the installed template.
@@ -111,6 +126,65 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return $current + ['period' => $period, 'previousPeriod' => $previous];
 	}//end overview()
+
+	/**
+	 * A lead trend for a period: the series section the period reads, bucket by bucket.
+	 *
+	 * @param string $metric leads or pipeline-value.
+	 * @param string $period week, month, quarter or year.
+	 *
+	 * @return array{metric: string, period: string, series: array<int, array{date: string, value: int|float}>}
+	 *
+	 * @throws InvalidArgumentException When the metric or the period is not recognised.
+	 * @throws RuntimeException When the template is not installed or lacks the section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	#[Override]
+	public function trend(string $metric, string $period): array {
+		$sections = self::TREND_SECTIONS[$metric] ?? throw new InvalidArgumentException('Unsupported metric');
+		$days = self::PERIOD_DAYS[$period] ?? throw new InvalidArgumentException('Invalid period');
+		$template = $this->template();
+
+		$today = new DateTimeImmutable($this->clock->getDateTime('today')->format('Y-m-d'));
+		$from = $today->modify(sprintf('-%d days', ($days - 1)));
+		$window = new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d'));
+		$rendered = $this->generator->generate(template: $template, period: $window, format: 'json');
+		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		$series = [];
+		foreach ($this->sectionGroups(template: $template, document: $document, key: $sections[$period]) as $group) {
+			$value = round((float)($group['value'] ?? 0), 2);
+			if ($metric === 'leads') {
+				$value = (int)($group['value'] ?? 0);
+			}
+
+			$series[] = ['date' => (string)($group['key'] ?? ''), 'value' => $value];
+		}
+
+		return ['metric' => $metric, 'period' => $period, 'series' => $series];
+	}//end trend()
+
+	/**
+	 * The groups of one rendered section, found by its key in the template.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $document The json render.
+	 * @param string               $key      The section key.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws RuntimeException When the template lacks the section.
+	 */
+	private function sectionGroups(array $template, array $document, string $key): array {
+		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
+			if (($section['key'] ?? null) === $key) {
+				return array_values((array)($document['sections'][$position]['groups'] ?? []));
+			}
+		}
+
+		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the sections ' . $key);
+	}//end sectionGroups()
 
 	/**
 	 * The template as OpenRegister holds it.
