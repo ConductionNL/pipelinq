@@ -130,17 +130,30 @@ class SystemTagCrudServiceLifecycleTest extends TestCase {
 	}//end testUnassignKeepsATagAnotherTypeStillUses()
 
 	/**
-	 * The mapper returns string ids, so a string id of another type keeps the tag.
+	 * The mapper lists tag ids as strings, and a string id still counts as used.
 	 *
 	 * @return void
 	 */
-	public function testUnassignKeepsATagWhoseOtherTypeIdIsAString(): void {
+	public function testUnassignKeepsATagAnotherTypeListsAsAString(): void {
 		$this->tagMapper->method('getTagIdsForObjects')
 			->willReturn(['pipelinq_request_channel' => ['7']]);
 		$this->tagManager->expects($this->never())->method('deleteTags');
 
 		$this->service->unassignAndCleanup('pipelinq_lead_source', 7);
-	}//end testUnassignKeepsATagWhoseOtherTypeIdIsAString()
+	}//end testUnassignKeepsATagAnotherTypeListsAsAString()
+
+	/**
+	 * A tag whose id only resembles another's (17 against 7) is still deleted.
+	 *
+	 * @return void
+	 */
+	public function testUnassignDeletesATagWhenOnlyASimilarIdIsUsed(): void {
+		$this->tagMapper->method('getTagIdsForObjects')
+			->willReturn(['pipelinq_request_channel' => ['17', '70']]);
+		$this->tagManager->expects($this->once())->method('deleteTags')->with(['7']);
+
+		$this->service->unassignAndCleanup('pipelinq_lead_source', 7);
+	}//end testUnassignDeletesATagWhenOnlyASimilarIdIsUsed()
 
 	/**
 	 * Unassigning from a type outside the known list checks both known types.
