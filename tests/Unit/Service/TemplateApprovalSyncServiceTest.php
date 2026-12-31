@@ -436,7 +436,7 @@ class TemplateApprovalSyncServiceTest extends TestCase {
 	/**
 	 * An approved template that the provider disables is stored as disabled in place, and the admin is notified once.
 	 *
-	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md#scenario-template-approval-lifecycle-sync-case-2
 	 *
 	 * @return void
 	 */
