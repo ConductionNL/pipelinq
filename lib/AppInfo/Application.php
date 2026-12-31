@@ -318,9 +318,14 @@ class Application extends App implements IBootstrap {
 			'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener',
 			$deepLinkFactory
 		);
+		// The listener is a service alias with no class of its own, so its name is
+		// typed as the class-string the registration context expects.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- phpstan reads the @var.
+		/** @var class-string<\OCP\EventDispatcher\IEventListener<\OCP\EventDispatcher\Event>> $deepLinkListener */
+		$deepLinkListener = 'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener';
 		$context->registerEventListener(
 			'OCA\\OpenRegister\\Event\\DeepLinkRegistrationEvent',
-			'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener'
+			$deepLinkListener
 		);
 	}//end registerAppHost()
 

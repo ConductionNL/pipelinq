@@ -23,11 +23,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\DefaultPipelineService;
 use OCA\Pipelinq\Service\DefaultSkillService;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCA\Pipelinq\Service\SettingsLoadService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\SettingsValueGuard;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/admin-settings/spec.md
  */
 #[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(QuoteSettings::class)]
+#[UsesClass(SettingsValueGuard::class)]
 class SettingsServiceSchemaKeysPersistTest extends TestCase {
 
 	/**
