@@ -117,6 +117,29 @@ class WebFormBindingCheckTest extends TestCase {
 	}//end testValidFormHasNoFindings()
 
 	/**
+	 * The shipped demo-access form is checked as publishing would check it: a lead form with no findings.
+	 *
+	 * @spec openspec/changes/demo-access-website-form/specs/website-enquiry-intake/spec.md#requirement-a-demo-access-request-becomes-a-lead
+	 *
+	 * @return void
+	 */
+	public function testTheShippedDemoAccessFormPassesThePublishCheck(): void {
+		$fragment = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/register.d/26-web-form.json'), true);
+		$form     = null;
+		foreach ($fragment['components']['objects'] as $object) {
+			if ($object['key'] === 'demo-access') {
+				$form = $object;
+			}
+		}
+
+		$this->assertNotNull($form, 'the register ships a demo-access form');
+		$this->assertSame('published', $form['status']);
+		$this->assertSame([], $this->check()->findings(form: $form + ['id' => 'f-demo']));
+		$this->assertSame('lead', $this->validator->calls[0]['schema']);
+		$this->assertSame('demo-access', $this->validator->calls[0]['mapping']['fixed']['source']);
+	}//end testTheShippedDemoAccessFormPassesThePublishCheck()
+
+	/**
 	 * A form into a lead without a title is refused with required-unmapped on title.
 	 *
 	 * @return void
