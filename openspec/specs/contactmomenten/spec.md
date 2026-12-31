@@ -306,6 +306,7 @@ The contact linkage, contactmoment service and email sync implemented in this ap
 **Feature tier**: V1
 
 #### Scenario: Documented operations are available for contact communications and sync
+@e2e exclude covered by EmailSyncServiceScenarioTest::testTheDocumentedOperationsRunForAUser (phpunit): extractDomain, getSyncAccounts, getLastSyncTime and buildEmailLinkData run against an in-memory user config and give the domain, the stored accounts, the last sync time and the link record.
 
 
 - GIVEN the backend service/controller is loaded
@@ -321,6 +322,7 @@ Operations for contact linkage, contactmoment service and email sync MUST read t
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state for contact communications and sync
+@e2e exclude covered by EmailSyncServiceScenarioTest::testTheReadsFollowTheStoredValues (phpunit): the sync flag, accounts and last sync time follow what is stored for the user as it changes, and another user reads nothing.
 
 
 - GIVEN CRM data backing contact linkage, contactmoment service and email sync
@@ -337,6 +339,7 @@ Operations for contact linkage, contactmoment service and email sync MUST tolera
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for contact communications and sync
+@e2e exclude covered by EmailSyncServiceScenarioTest::testAbsentOrMalformedInputGivesEmptyResults (phpunit): an empty or malformed address gives no domain, unset or unreadable accounts give an empty list, a missing last sync gives null, a link without thread or source has nulls, and a stray flag value does not enable sync.
 
 
 - GIVEN an operation for contact linkage, contactmoment service and email sync is called with absent or invalid input
