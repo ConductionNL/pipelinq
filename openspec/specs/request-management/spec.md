@@ -479,6 +479,7 @@ The system MUST support adding notes to requests via the Nextcloud ICommentsMana
 - **THEN** notes authored by other users MUST NOT show a delete button
 
 #### Scenario: Activity timeline shows status changes
+@e2e exclude covered in part by tests/Unit/Service/ObjectEventDispatcherStatusChangeTest.php::testAStatusChangeWithoutAnAssigneeStillReachesTheTimeline (phpunit): a status change is published to the activity stream with the request's title, new status and object id, whether or not it has an assignee. Not asserted: the rendered sentence in the Activity app, and that a user viewing the stream sees it
 - **GIVEN** a request that was changed from `new` to `in_progress` by user "admin"
 - **WHEN** user views the request's activity stream (via Nextcloud Activity app)
 - **THEN** the timeline MUST show an entry: "admin changed status of request 'Title' to In progress"
@@ -739,6 +740,7 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **THEN** an activity event MUST be published via `ActivityService::publishAssignmentChanged()`
 
 #### Scenario: Notification on status change to terminal
+@e2e exclude covered in part by tests/Unit/Service/ObjectEventDispatcherStatusChangeTest.php::testACompletedRequestIsPublishedAndItsAssigneeIsNotified (phpunit): a request moved to completed is published as a status change and its assignee is notified with the title, the status, the request id and the author. Not asserted: the notice text, which the notifier renders as "Ticket <title>: <status>" and not as "Request '<title>' has been completed" (a wording gap for the spec or the notifier)
 - **GIVEN** request "Storing waterleiding" is assigned to "Jan" with status `in_progress`
 - **WHEN** user "admin" changes the status to `completed`
 - **THEN** Jan MUST receive a notification: "Request 'Storing waterleiding' has been completed"
