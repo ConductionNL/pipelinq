@@ -211,6 +211,7 @@ The adapter MUST periodically sync template approval state from Meta (and equiva
 - THEN the local `status` MUST update to `approved`, `lastSyncedAt` MUST update, and the template MUST become available in send-pickers.
 
 #### Scenario: Template approval lifecycle sync, case 2
+@e2e exclude covered by TemplateApprovalSyncServiceTest::testAnApprovedTemplateDisabledByTheProviderIsDisabledAndNotified and MessagingServiceCoverageTest::testPreflightAsksForApprovedTemplatesOfTheRegister (phpunit): an approved template the provider disables is saved in place as disabled and the admin gets one messaging_template_status_changed notification, and the send picker's preflight offers only approved templates. Not asserted: the provider's reason in the Templates table on board PqAdminConnections, and that a send already in flight completes
 
 - GIVEN a previously approved template is `disabled` by Meta (e.g. for category violation)
 - WHEN the sync detects the change
