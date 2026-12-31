@@ -52,7 +52,6 @@ use Psr\Log\NullLogger;
  * is erased (row retained) unless its uuid is held, in which case it is reported
  * back in the `held` bucket and never mutated.
  */
-#[CoversClass(\OCA\Pipelinq\Service\DataDeletionService::class)]
 class FakeBookingErase {
 
 	/**
@@ -116,6 +115,7 @@ class FakeBookingErase {
 /**
  * Tests for DataDeletionService.
  */
+#[CoversClass(\OCA\Pipelinq\Service\DataDeletionService::class)]
 class DataDeletionServiceTest extends TestCase {
 
 	/**
