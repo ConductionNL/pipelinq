@@ -916,6 +916,7 @@ The new request dialog MUST let the handler search the clients by name and pick 
 - AND picking her puts her on the request
 
 #### Scenario: a resident not yet a client
+<!-- @e2e exclude covered in part by tests/Unit/Controller/BrpControllerTest.php::testLookupPersistsMetaIntoAuditRecord (phpunit): a lookup that finds the person persists the brpLookupVerzoek audit record with the purpose binding and a hashed BSN, never the raw BSN; removing the persist call fails it. Creating the resident client from the found person and putting it on the request happens in the new-request dialog (RequestForm.vue), so that half needs a browser and stays with ConductionNL/pipelinq#5604. -->
 
 
 - GIVEN the handler may look up in the BRP
