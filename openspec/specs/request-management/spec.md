@@ -479,6 +479,7 @@ The system MUST support adding notes to requests via the Nextcloud ICommentsMana
 - **THEN** notes authored by other users MUST NOT show a delete button
 
 #### Scenario: Activity timeline shows status changes
+@e2e exclude covered in part by tests/Unit/Service/ObjectEventDispatcherStatusChangeTest.php::testAStatusChangeWithoutAnAssigneeStillReachesTheTimeline (phpunit): a status change is published to the activity stream with the request's title, new status and object id, whether or not it has an assignee. Not asserted: the rendered sentence in the Activity app, and that a user viewing the stream sees it
 - **GIVEN** a request that was changed from `new` to `in_progress` by user "admin"
 - **WHEN** user views the request's activity stream (via Nextcloud Activity app)
 - **THEN** the timeline MUST show an entry: "admin changed status of request 'Title' to In progress"
@@ -737,8 +738,10 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **THEN** Maria MUST receive a notification: "You have been assigned request 'Storing waterleiding'"
 - **THEN** Jan MUST receive a notification: "Request 'Storing waterleiding' has been reassigned to Maria"
 - **THEN** an activity event MUST be published via `ActivityService::publishAssignmentChanged()`
+- @e2e exclude covered in part by tests/Unit/Service/RequestReassignmentScenarioTest.php::testTheNewHandlerIsNotifiedOfTheRequest and ::testTheReassignmentIsPublishedAsAnActivity (phpunit): a request moved from jan to maria by admin sends one ticket_assigned notification to maria with the title and admin as author, and publishes the assignment activity with maria as the new assignee (the method is ActivityService::publishAssigned). The notification to the previous handler is not built: jan is told nothing.
 
 #### Scenario: Notification on status change to terminal
+@e2e exclude covered in part by tests/Unit/Service/ObjectEventDispatcherStatusChangeTest.php::testACompletedRequestIsPublishedAndItsAssigneeIsNotified (phpunit): a request moved to completed is published as a status change and its assignee is notified with the title, the status, the request id and the author. Not asserted: the notice text, which the notifier renders as "Ticket <title>: <status>" and not as "Request '<title>' has been completed" (a wording gap for the spec or the notifier)
 - **GIVEN** request "Storing waterleiding" is assigned to "Jan" with status `in_progress`
 - **WHEN** user "admin" changes the status to `completed`
 - **THEN** Jan MUST receive a notification: "Request 'Storing waterleiding' has been completed"
@@ -916,6 +919,7 @@ The new request dialog MUST let the handler search the clients by name and pick 
 - AND picking her puts her on the request
 
 #### Scenario: a resident not yet a client
+<!-- @e2e exclude covered in part by tests/Unit/Controller/BrpControllerTest.php::testLookupPersistsMetaIntoAuditRecord (phpunit): a lookup that finds the person persists the brpLookupVerzoek audit record with the purpose binding and a hashed BSN, never the raw BSN; removing the persist call fails it. Creating the resident client from the found person and putting it on the request happens in the new-request dialog (RequestForm.vue), so that half needs a browser and stays with ConductionNL/pipelinq#5604. -->
 
 
 - GIVEN the handler may look up in the BRP

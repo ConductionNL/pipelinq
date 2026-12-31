@@ -233,6 +233,8 @@ The system SHALL store the resident's BSN encrypted at rest and use only a keyed
 4. For index lookups (e.g., "find all messages for BSN X"), a separate `bsnHash` column (HMAC-SHA256 of BSN with a per-tenant key) is used; queries never use plaintext BSN in WHERE clauses
 5. The encryption key rotation is handled via openregister key-vault; old encrypted values remain valid until manual re-encryption or expiration per retention policy
 
+@e2e exclude covered by EncryptionAtRestScenarioTest::testTheStoredValueIsIvCiphertextAndTagWithoutThePlainBsn (phpunit): the stored BSN is a 12-byte IV, ciphertext and 16-byte tag with no plain BSN, a tampered value is refused without the BSN in the log, and the lookup hash is a keyed 64-character HMAC-SHA256.
+
 ### Requirement: Append-Only Audit Log Retained per Archiefwet (REQ-AUDIT-009)
 
 The system SHALL keep an append-only delivery audit log retained for the Archiefwet period.
