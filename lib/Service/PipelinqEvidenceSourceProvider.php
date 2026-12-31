@@ -131,6 +131,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
 	 */
+	#[\Override]
 	public function getSourceId(): string {
 		return self::SOURCE_ID;
 	}//end getSourceId()
@@ -143,6 +144,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->resolveContext() !== null;
 	}//end isEnabled()
@@ -157,6 +159,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
 	 */
+	#[\Override]
 	public function harvest(string $caseUuid, array $case): array {
 		$subjectId = (string)($case['subjectId'] ?? '');
 		if ($subjectId === '') {
@@ -263,23 +266,36 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	private function matchesSubject(array $data, EvidenceHarvest $run): bool {
 		$subjectId = $run->subjectId;
 		foreach (self::SUBJECT_LINKS[$run->sourceKey] as $field) {
-			if ($field === '@self') {
-				$ownId = (string)($data['id'] ?? ($data['uuid'] ?? ''));
-				$contactsUid = (string)($data['contactsUid'] ?? '');
-				if ($ownId === $subjectId || ($contactsUid !== '' && $contactsUid === $subjectId)) {
-					return true;
-				}
-
-				continue;
-			}
-
-			if ((string)($data[$field] ?? '') === $subjectId) {
+			if (in_array($subjectId, self::linkedIds(data: $data, field: $field), true) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end matchesSubject()
+
+	/**
+	 * The ids one link field of the object points at; `@self` is the object's own id and, when
+	 * set, its contacts UID.
+	 *
+	 * @param array<string, mixed> $data  The object.
+	 * @param string               $field The link field, or `@self`.
+	 *
+	 * @return array<int, string> The ids the field names.
+	 */
+	private static function linkedIds(array $data, string $field): array {
+		if ($field !== '@self') {
+			return [(string)($data[$field] ?? '')];
+		}
+
+		$ids         = [(string)($data['id'] ?? ($data['uuid'] ?? ''))];
+		$contactsUid = (string)($data['contactsUid'] ?? '');
+		if ($contactsUid !== '') {
+			$ids[] = $contactsUid;
+		}
+
+		return $ids;
+	}//end linkedIds()
 
 	/**
 	 * Stable content hash for idempotent dedupe (source key + object id).

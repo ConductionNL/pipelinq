@@ -21,21 +21,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An agent gets their own open call, its number and its times, and nothing else.
- *
- * @covers \OCA\Pipelinq\Service\Calls\MirroredCallReader
- * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccountUnavailableException
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Calls\MirroredCallReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccountUnavailableException::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class MirroredCallReaderTest extends TestCase {
 	private const NOW = 1791813600;
 

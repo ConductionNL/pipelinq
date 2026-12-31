@@ -118,6 +118,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function listStaff(): array {
 		[$register, $schema] = $this->config(schemaKey: 'posStaff_schema');
 
@@ -150,6 +151,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function getStaff(string $id): array {
 		$staff = $this->fetchStaff(id: $id);
 		return $this->stripSensitive(staff: $staff);
@@ -172,6 +174,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function saveStaff(array $data, string $id = ''): array {
 		$displayName = trim((string)($data['displayName'] ?? ''));
 		if ($displayName === '') {
@@ -313,6 +316,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function deleteStaff(string $id): void {
 		// Ensure the staff exists first (throws OCSNotFoundException).
 		$this->fetchStaff(id: $id);
@@ -347,6 +351,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.1
 	 */
+	#[\Override]
 	public function validatePin(string $staffId, string $pin): array {
 		if ($this->isValidPinFormat(pin: $pin) === false) {
 			throw new OCSForbiddenException('PIN onjuist.');
@@ -460,6 +465,7 @@ class PosStaffService implements PosStaffServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#3.3
 	 */
+	#[\Override]
 	public function authorizeStaff(string $staffId, string $userId): array {
 		$staff = $this->fetchStaff(id: $staffId);
 		unset($userId);
@@ -626,6 +632,41 @@ class PosStaffService implements PosStaffServiceInterface {
 			return;
 		}
 
+		try {
+			$this->writeStaff(id: $id, payload: $this->staffPayload(staff: $staff, fields: $fields));
+		} catch (\Throwable $e) {
+			$this->logger->warning('Pipelinq: failed to update posStaff', ['exception' => $e->getMessage()]);
+		}
+	}//end updateStaffFields()
+
+	/**
+	 * Save a staff record under its id.
+	 *
+	 * @param string               $id      The staff record id.
+	 * @param array<string, mixed> $payload The record to save.
+	 *
+	 * @return void
+	 */
+	private function writeStaff(string $id, array $payload): void {
+		[$register, $schema] = $this->config(schemaKey: 'posStaff_schema');
+		$this->getObjectService()->saveObject(
+			object: $payload,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: $schema),
+				uuid: $id
+			)
+		);
+	}//end writeStaff()
+
+	/**
+	 * The record to save: the current staff record with the given fields written over it.
+	 *
+	 * @param array<string, mixed> $staff  The current staff record.
+	 * @param array<string, mixed> $fields The fields to overwrite.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function staffPayload(array $staff, array $fields): array {
 		$payload = [
 			'displayName' => (string)($staff['displayName'] ?? ''),
 			'userId' => (string)($staff['userId'] ?? ''),
@@ -637,21 +678,6 @@ class PosStaffService implements PosStaffServiceInterface {
 			'lastLoginAt' => (string)($staff['lastLoginAt'] ?? ''),
 		];
 
-		foreach ($fields as $key => $value) {
-			$payload[$key] = $value;
-		}
-
-		try {
-			[$register, $schema] = $this->config(schemaKey: 'posStaff_schema');
-			$this->getObjectService()->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Pipelinq: failed to update posStaff', ['exception' => $e->getMessage()]);
-		}
-	}//end updateStaffFields()
+		return array_merge($payload, $fields);
+	}//end staffPayload()
 }//end class

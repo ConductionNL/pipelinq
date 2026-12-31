@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Util;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\RegisterResolverService;
 
 /**
@@ -38,5 +39,24 @@ trait ResolvesRegister {
 	private function resolvedRegisterId(): string {
 		return (new RegisterResolverService(appConfig: $this->appConfig))->resolve();
 	}//end resolvedRegisterId()
+
+	/**
+	 * The configured register id and the schema slug stored under an app-config key.
+	 *
+	 * @param string $schemaKey The app-config key that holds the schema slug.
+	 *
+	 * @return array{0: string, 1: string} Register and schema; both are '' when either is not configured.
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+	 */
+	private function resolvedLocation(string $schemaKey): array {
+		$register = $this->resolvedRegisterId();
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+		if ($register === '' || $schema === '') {
+			return ['', ''];
+		}
+
+		return [$register, $schema];
+	}//end resolvedLocation()
 
 }//end trait

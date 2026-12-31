@@ -24,15 +24,16 @@ namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The action's result is the JSON body; a crash logs under the host's name.
- *
- * @covers \OCA\Pipelinq\Controller\Support\PosJsonAction
- * @uses \OCA\Pipelinq\Controller\PosResponses
- * @uses \OCA\Pipelinq\Controller\Support\OcsErrorResponse
- * @uses \OCA\Pipelinq\Controller\Support\PosControllerResponses
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\PosJsonAction::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\OcsErrorResponse::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\PosControllerResponses::class)]
 class PosJsonActionTest extends TestCase {
 
 	/**

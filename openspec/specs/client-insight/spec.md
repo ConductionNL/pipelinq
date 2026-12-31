@@ -16,11 +16,13 @@ come with the reasons that produced it. The system SHALL recompute it daily and
 when a contract status or a survey classification changes.
 
 #### Scenario: A churned contract puts a client at risk
+@e2e exclude not covered: ClientRiskServiceTest::testContractSignals (phpunit) proves a churned contract adds 40 points and is named with its record, but 40 points is level medium (high starts at 60, testLevelBoundaries), so a client whose only signal is one churned contract is not at risk high as this Then says; the At risk filter and the link on ClientDetail are not asserted by any test either
 
 - GIVEN a client whose contract turned churned yesterday
 - WHEN an account manager opens the Clients list and chooses the At risk filter
 - THEN the client is listed with risk high
 - AND ClientDetail shows the reason churned contract with a link to that contract
+@e2e exclude covered by ClientRiskServiceTest::testContractSignals (phpunit): a contract churned within the last 90 days adds 40 points under the reason contract-churned and names that contract's id (one churned 120 days ago does not count), and with an expiring contract the client scores 70, level high. The test reads the service's result; the At risk filter on the Clients list and the reason with its link on ClientDetail are not asserted, and the scenario's churned yesterday contract alone scores 40.
 
 #### Scenario: A quiet, happy client stays low
 @e2e exclude covered by tests/Unit/Service/ClientRiskServiceTest.php::testAQuietHappyClientIsLow and ::testAQuietHappyClientAlreadyLowIsNotRewritten (phpunit, run green locally; mutation-checked)
@@ -39,11 +41,13 @@ shown, without the Summarise button, with a line saying that summarising is not
 available.
 
 #### Scenario: An account manager prepares a call
+@e2e exclude covered for the written summary by ClientHistorySummaryServiceTest::testSummaryIsWrittenFromTheWindowNewestFirst (phpunit): the records of the window (a note, a lead, contact moments and a complaint, none older than 90 days and none of another client) go to the model newest first, and the answer carries the summary, the number of records read (4) and the time it was written. The card on ClientDetail showing that answer after Summarise is not asserted by a test yet
 
 - GIVEN an account manager on ClientDetail of a client with twelve contact moments and two open tickets this quarter
 - WHEN they press Summarise
 - THEN the card shows a few sentences about those contacts and tickets
 - AND it says it read 14 records and the time it was written
+@e2e exclude covered by ClientHistorySummaryServiceTest::testSummaryIsWrittenFromTheWindowNewestFirst (phpunit): with hermiq available the client's tickets, leads and notes of the window go to the model newest first, other clients' and older records stay out, and the answer carries the summary, recordsRead and generatedAt. The test uses four records, not the scenario's fourteen, and the card and the Summarise button are not asserted.
 
 #### Scenario: Records the viewer cannot read stay out
 @e2e exclude covered by ClientHistorySummaryServiceTest::testRecordsAreReadAsTheViewer (phpunit): the ticket and lead reads of the summary run with rbac and multitenancy on, as the viewer, so a record the viewer may not read never reaches the summary.

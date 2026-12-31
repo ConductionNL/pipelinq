@@ -44,8 +44,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Repair\Support\IndexesDsarSatellites;
 use OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity;
+use OCA\Pipelinq\Repair\Support\WritesDsarSourceMarker;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -61,8 +64,11 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
+	use ResolvesRegister;
 	use \OCA\Pipelinq\Service\Support\AvgRequestMapping;
+	use IndexesDsarSatellites;
 	use RunsUnderSystemIdentity;
+	use WritesDsarSourceMarker;
 	use JsonSerializableToArray;
 
 	/**
@@ -198,9 +204,26 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 */
 	private function alreadyMigrated(object $objectService): array {
 		$migrated = [];
+		foreach ($this->existingCases(objectService: $objectService) as $case) {
+			$sourceId = $this->migratedFromId(case: $case);
+			if ($sourceId !== '') {
+				$migrated[$sourceId] = true;
+			}
+		}
 
+		return $migrated;
+	}//end alreadyMigrated()
+
+	/**
+	 * The dataSubjectRequest cases already in OpenRegister; none when they cannot be read.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 *
+	 * @return array<mixed>
+	 */
+	private function existingCases(object $objectService): array {
 		try {
-			$cases = $objectService->findAll(
+			return (array)$objectService->findAll(
 				['filters' => ['register' => self::OR_REGISTER, 'schema' => self::OR_SCHEMA], 'limit' => 5000],
 				_rbac: false,
 				_multitenancy: false
@@ -211,31 +234,32 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 			);
 			return [];
 		}
+	}//end existingCases()
 
-		foreach ((array)$cases as $case) {
-			$row = $this->toArray(row: $case);
-			$notes = ($row['notes'] ?? null);
+	/**
+	 * The source verzoek uuid a migrated case records in its notes; empty when it records none.
+	 *
+	 * @param mixed $case An existing case.
+	 *
+	 * @return string
+	 */
+	private function migratedFromId(mixed $case): string {
+		$notes = ($this->toArray(row: $case)['notes'] ?? null);
 
-			// OpenRegister may hand `notes` back as the raw JSON string OR as an
-			// already-decoded array (it hydrates JSON-shaped values), so accept
-			// both. Casting an array to string and json_decode()-ing it yields
-			// null, which silently emptied this map and duplicated every case.
-			if (is_string($notes) === true) {
-				$notes = json_decode($notes, true);
-			}
+		// OpenRegister may hand `notes` back as the raw JSON string OR as an
+		// already-decoded array (it hydrates JSON-shaped values), so accept
+		// both. Casting an array to string and json_decode()-ing it yields
+		// null, which silently emptied this map and duplicated every case.
+		if (is_string($notes) === true) {
+			$notes = json_decode($notes, true);
+		}
 
-			if (is_array($notes) === false) {
-				continue;
-			}
+		if (is_array($notes) === false) {
+			return '';
+		}
 
-			$sourceId = (string)($notes['migratedFromId'] ?? '');
-			if ($sourceId !== '') {
-				$migrated[$sourceId] = true;
-			}
-		}//end foreach
-
-		return $migrated;
-	}//end alreadyMigrated()
+		return (string)($notes['migratedFromId'] ?? '');
+	}//end migratedFromId()
 
 	/**
 	 * Resolve the user OpenRegister should act as when touching an object's folder.
@@ -267,6 +291,7 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-017--migration-of-existing-avgverzoek-data-to-or
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Migrate pipelinq avgVerzoek objects to OpenRegister dataSubjectRequest cases (consume-or-dsar)';
 	}//end getName()
@@ -280,8 +305,9 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-017-migration-of-existing-avgverzoek-data-to-or
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
-		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerId = $this->resolvedRegisterId();
 		$requestSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'avgVerzoek_schema', '');
 		if ($registerId === '' || $requestSchema === '') {
 			$output->info('Pipelinq AVG→DSAR migration: no avgVerzoek schema provisioned, nothing to migrate.');
@@ -484,23 +510,7 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 * @return string|null `skipped`, `unmappable`, or null.
 	 */
 	private function outcomeWithoutWrite(DsarMigrationRun $run, array $request): ?string {
-		$requestId = (string)($request['id'] ?? ($request['uuid'] ?? ''));
-
-		// Already has a dataSubjectRequest: the authoritative idempotency check,
-		// since the marker on the source may never have been writable.
-		if ($requestId !== '' && isset($run->migrated[$requestId]) === true) {
-			return 'skipped';
-		}
-
-		if (($request['migratedTo'] ?? '') !== '') {
-			return 'skipped';
-		}
-
-		// A trashed verzoek has no business being resurrected into the compliance
-		// register. Test emptiness rather than `!== null`: a live object carries
-		// an EMPTY `deleted` block, not a null one, so a null-check skips every
-		// object — including the ones we are here to migrate.
-		if (empty($request['deleted']) === false || empty($request['@self']['deleted']) === false) {
+		if (self::isSkipped(run: $run, request: $request) === true) {
 			return 'skipped';
 		}
 
@@ -518,6 +528,34 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 
 		return null;
 	}//end outcomeWithoutWrite()
+
+	/**
+	 * Whether a verzoek is skipped: it was migrated already, or it is in the trash.
+	 *
+	 * @param DsarMigrationRun     $run     The migration run, with the requests migrated so far.
+	 * @param array<string, mixed> $request The verzoek.
+	 *
+	 * @return bool True when the verzoek is left alone.
+	 */
+	private static function isSkipped(DsarMigrationRun $run, array $request): bool {
+		$requestId = (string)($request['id'] ?? ($request['uuid'] ?? ''));
+
+		// Already has a dataSubjectRequest: the authoritative idempotency check,
+		// since the marker on the source may never have been writable.
+		if ($requestId !== '' && isset($run->migrated[$requestId]) === true) {
+			return true;
+		}
+
+		if (($request['migratedTo'] ?? '') !== '') {
+			return true;
+		}
+
+		// A trashed verzoek has no business being resurrected into the compliance
+		// register. Test emptiness rather than `!== null`: a live object carries
+		// an EMPTY `deleted` block, not a null one, so a null-check skips every
+		// object — including the ones we are here to migrate.
+		return empty($request['deleted']) === false || empty($request['@self']['deleted']) === false;
+	}//end isSkipped()
 
 	/**
 	 * Create the dataSubjectRequest case for a source object.
@@ -555,176 +593,4 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 		return $saved;
 	}//end saveCase()
 
-	/**
-	 * Write the case uuid back onto the source object, best-effort.
-	 *
-	 * @param DsarMigrationSource  $source  Where the avgVerzoek objects live.
-	 * @param array<string, mixed> $request The source object, carrying `migratedTo`.
-	 *
-	 * @return void
-	 */
-	private function writeMarker(DsarMigrationSource $source, array $request): void {
-		// The case now EXISTS, and it records the source uuid in its notes — so a
-		// re-run will skip this verzoek via alreadyMigrated() whether or not the
-		// marker below ever lands. Writing the marker back is a nicety (it makes
-		// the link visible from the source side too) and is therefore best-effort:
-		// an avgVerzoek is owned by `__system__` and carries a folder no acting
-		// user can reach, and OpenRegister's folder guard is a documented
-		// default-deny, so this write CANNOT succeed from a repair step today.
-		try {
-			// Drop nulls before writing the source back. An object read out of
-			// OpenRegister carries its unset properties as null, and the schema
-			// types them (`uitkomst` is a string) — so saving the row back
-			// unchanged fails validation on a field we never touched, leaving the
-			// marker unwritten and the case duplicated on every re-run.
-			$payload = array_filter($request, static fn ($value): bool => $value !== null);
-
-			$source->objectService->saveObject(
-				$payload,
-				new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $source->registerId, schema: $source->requestSchema),
-					uuid: (string)($request['id'] ?? ($request['uuid'] ?? '')),
-					actor: new SaveActor(currentUser: $this->resolveActingUser())
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			// Not a failure: the case exists and carries the source uuid, so the
-			// migration is complete and a re-run will not duplicate it. Only the
-			// back-reference on the source is missing.
-			$this->logger->info(
-				'Pipelinq AVG→DSAR migration: case created; back-reference on the source could not be written'
-				. ' (the verzoek is system-owned and its folder is unreachable from a repair step). The case'
-				. ' records the source uuid, so this is not a failure and will not duplicate on a re-run.',
-				[
-					'verzoek' => (string)($request['id'] ?? ''),
-					'case' => $request['migratedTo'],
-					'exception' => $e->getMessage(),
-				]
-			);
-		}//end try
-	}//end writeMarker()
-
-	/**
-	 * Load bewijsItem / weigering / redactieActie satellites indexed by verzoekId.
-	 *
-	 * @param DsarMigrationSource $source Where the satellites are read from.
-	 *
-	 * @return array<string, array<int|string, mixed>> Indexed satellite store.
-	 */
-	private function loadSatellites(DsarMigrationSource $source): array {
-		return [
-			'bewijs' => $this->indexByRequest(source: $source, satellite: new DsarSatelliteSchema(schemaKey: 'bewijsItem_schema', parentField: 'requestId')),
-			// A redactieActie hangs off a bewijsItem, NOT off the verzoek: its
-			// required parent is `bewijsItemId` and it has no `verzoekId` at all.
-			// Indexing it by `verzoekId` matched nothing, so `redactions[]` came
-			// out empty for every migrated request — a silent, total loss of the
-			// redaction record. Index by the real parent and resolve through the
-			// verzoek's bewijsItems (see mapVerzoek).
-			'redactie' => $this->indexByRequest(
-				source: $source,
-				satellite: new DsarSatelliteSchema(schemaKey: 'redactieActie_schema', parentField: 'bewijsItemId')
-			),
-			'weigering' => $this->indexFirstByRequest(
-				source: $source,
-				satellite: new DsarSatelliteSchema(schemaKey: 'weigering_schema', parentField: 'requestId')
-			),
-		];
-	}//end loadSatellites()
-
-	/**
-	 * Group a satellite schema's objects into lists keyed by their parent verzoekId.
-	 *
-	 * @param DsarMigrationSource $source    Where the satellite is read from.
-	 * @param DsarSatelliteSchema $satellite The satellite schema and its parent field.
-	 *
-	 * @return array<string, array<int, array<string, mixed>>> The grouped store.
-	 */
-	private function indexByRequest(DsarMigrationSource $source, DsarSatelliteSchema $satellite): array {
-		$index = [];
-		foreach ($this->readSchema(source: $source, schemaKey: $satellite->schemaKey) as $row) {
-			$data = $this->toArray(row: $row);
-			if ($data === null) {
-				continue;
-			}
-
-			$parent = (string)($data[$satellite->parentField] ?? '');
-			if ($parent === '') {
-				continue;
-			}
-
-			$index[$parent][] = $data;
-		}
-
-		return $index;
-	}//end indexByRequest()
-
-	/**
-	 * Group a satellite schema keeping the first object per parent verzoekId.
-	 *
-	 * @param DsarMigrationSource $source    Where the satellite is read from.
-	 * @param DsarSatelliteSchema $satellite The satellite schema and its parent field.
-	 *
-	 * @return array<string, array<string, mixed>> The first-per-parent store.
-	 */
-	private function indexFirstByRequest(DsarMigrationSource $source, DsarSatelliteSchema $satellite): array {
-		$index = [];
-		foreach ($this->readSchema(source: $source, schemaKey: $satellite->schemaKey) as $row) {
-			$data = $this->toArray(row: $row);
-			if ($data === null) {
-				continue;
-			}
-
-			$parent = (string)($data[$satellite->parentField] ?? '');
-			if ($parent === '' || isset($index[$parent]) === true) {
-				continue;
-			}
-
-			$index[$parent] = $data;
-		}
-
-		return $index;
-	}//end indexFirstByRequest()
-
-	/**
-	 * Read a schema's objects by config key, tolerating an absent schema.
-	 *
-	 * @param DsarMigrationSource $source    Where the schema is read from.
-	 * @param string              $schemaKey The schema config key.
-	 *
-	 * @return array<int, mixed> The rows (empty when the schema is unprovisioned/unreadable).
-	 */
-	private function readSchema(DsarMigrationSource $source, string $schemaKey): array {
-		$schemaId = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
-		if ($schemaId === '') {
-			return [];
-		}
-
-		return $this->findSchemaRows(source: $source, schemaId: $schemaId);
-	}//end readSchema()
-
-	/**
-	 * Query one schema's objects; a failed or non-list answer gives none.
-	 *
-	 * @param DsarMigrationSource $source   Where the schema is read from.
-	 * @param string              $schemaId The schema id.
-	 *
-	 * @return array<int, mixed> The rows.
-	 */
-	private function findSchemaRows(DsarMigrationSource $source, string $schemaId): array {
-		try {
-			$rows = $source->objectService->findAll(
-				['filters' => ['register' => $source->registerId, 'schema' => $schemaId], 'limit' => 10000]
-			);
-		} catch (\Throwable $e) {
-			return [];
-		}
-
-		if (is_array($rows) === true) {
-			return $rows;
-		}
-
-		return [];
-	}//end findSchemaRows()
 }//end class

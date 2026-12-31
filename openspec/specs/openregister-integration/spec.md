@@ -415,6 +415,8 @@ After importing the register configuration, the system MUST map imported schema 
 - AND it MUST return them as a key-value map
 - AND missing keys MUST default to empty string
 
+@e2e exclude covered by SettingsServiceReadsAllKeysTest::testEveryStoredKeyIsReturnedWithItsValue (phpunit): each of the keys comes back under its own name with its stored value, and a key nobody stored comes back as an empty string (the spec's `request_schema` is `ticket_schema` since the unified ticket supertype).
+
 ---
 
 ### Requirement: Store Registration

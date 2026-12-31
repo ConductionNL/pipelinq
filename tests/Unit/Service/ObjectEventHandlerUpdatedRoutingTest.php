@@ -100,7 +100,7 @@ class ObjectEventHandlerUpdatedRoutingTest extends TestCase {
 	}//end oldEntity()
 
 	/**
-	 * A lead update checks assignee and stage, never request status.
+	 * A lead update checks assignee and stage, never ticket status.
 	 *
 	 * @return void
 	 */
@@ -117,19 +117,19 @@ class ObjectEventHandlerUpdatedRoutingTest extends TestCase {
 	}//end testLeadUpdateChecksAssigneeAndStage()
 
 	/**
-	 * A request update checks assignee and status, never lead stage.
+	 * A ticket update checks assignee and status, never lead stage.
 	 *
 	 * @return void
 	 */
-	public function testRequestUpdateChecksAssigneeAndStatus(): void {
+	public function testTicketUpdateChecksAssigneeAndStatus(): void {
 		$diff = $this->createMock(originalClassName: ObjectUpdateDiffService::class);
 		$diff->expects($this->once())->method('dispatchAssigneeChangeIfNeeded');
 		$diff->expects($this->never())->method('dispatchStageChangeIfNeeded');
 		$diff->expects($this->once())->method('dispatchStatusChangeIfNeeded');
 
-		$this->buildService(entityType: 'request', diffService: $diff)->handleUpdated(
+		$this->buildService(entityType: 'ticket', diffService: $diff)->handleUpdated(
 			newObject: $this->newEntity(),
 			oldObject: $this->oldEntity()
 		);
-	}//end testRequestUpdateChecksAssigneeAndStatus()
+	}//end testTicketUpdateChecksAssigneeAndStatus()
 }//end class

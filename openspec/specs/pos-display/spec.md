@@ -18,6 +18,7 @@ POS amounts SHALL be formatted in the setup currency and the user's own locale. 
 
 
 #### Scenario: Amounts in the setup currency and locale
+@e2e exclude covered by tests/vitest/posTotals.spec.js 'follows the setup currency and the user locale (pipelinq-audit-admin-forms-pos)' (vitest): formatEur(1234.5, 'USD', 'en-US') reads "$1,234.50" and the same amount in GBP and en-GB reads "£1,234.50"; the test fails when the formatter stops using the currency style
 
 - GIVEN the setup currency is USD and the user's locale is en-US
 - WHEN the POS formats 1234.5
@@ -33,6 +34,7 @@ POS amounts SHALL be formatted in the setup currency and the user's own locale. 
 
 
 #### Scenario: Product price and deal lines
+@e2e exclude covered by tests/vitest/posDisplay.spec.js 'shows prices in a currency' and 'names the lead on the Used on deals table' (vitest): the product page formats unitPrice and cost with objectCurrency, and the Used on deals table resolves its lead column to the lead's title through fkResolve.
 
 - GIVEN a product with a unit price that is used on a deal line
 - WHEN a user opens the product

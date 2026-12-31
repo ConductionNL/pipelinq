@@ -34,12 +34,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\SlaPolicyController
- * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyChange
- * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
- */
+#[CoversClass(\OCA\Pipelinq\Controller\SlaPolicyController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyChange::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyHistory::class)]
 class SlaPolicyControllerHistoryTest extends TestCase {
 
 	/**

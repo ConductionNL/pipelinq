@@ -98,6 +98,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getKpis(string $from, string $to): array {
 		try {
 			return $this->kpisOf(contactmomenten: $this->fetchContactmomenten(from: $from, to: $to));
@@ -149,7 +150,7 @@ class ReportingService implements ReportingServiceInterface {
 			$totalWithin += $this->countWithinSla(channel: $channel, moments: $items);
 		}
 
-		return round(($totalWithin / $total) * 100, 1);
+		return round(((float)$totalWithin / (float)$total) * 100.0, 1);
 	}//end overallSlaCompliance()
 
 	/**
@@ -195,6 +196,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getChannelDistribution(string $from, string $to): array {
 		try {
 			$contactmomenten = $this->fetchContactmomenten(from: $from, to: $to);
@@ -330,6 +332,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getChannelTrend(string $from, string $to, string $granularity = 'daily'): array {
 		try {
 			$contactmomenten = $this->fetchContactmomenten(from: $from, to: $to);
@@ -406,6 +409,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getAgentPerformance(string $from, string $to): array {
 		try {
 			$result = array_map(
@@ -483,7 +487,7 @@ class ReportingService implements ReportingServiceInterface {
 		}
 
 		$within = $this->countWithinSla(channel: $channel, moments: $channelItems);
-		return round(($within / $total) * 100, 1);
+		return round(((float)$within / (float)$total) * 100.0, 1);
 	}//end complianceOf()
 
 	/**
@@ -512,7 +516,7 @@ class ReportingService implements ReportingServiceInterface {
 			)
 		);
 
-		return round(($resolved / $total) * 100, 1);
+		return round(((float)$resolved / (float)$total) * 100.0, 1);
 	}//end calculateFcr()
 
 	/**
@@ -579,6 +583,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-sla-configuration
 	 */
+	#[\Override]
 	public function getAllSlaTargets(): array {
 		$targets = [];
 
@@ -612,6 +617,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-sla-configuration
 	 */
+	#[\Override]
 	public function setSlaTarget(string $channel, string $metric, string $value): bool {
 		if (self::isKnownTarget(channel: $channel, metric: $metric) === false) {
 			return false;
@@ -634,6 +640,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-export-and-bi-integration
 	 */
+	#[\Override]
 	public function generateCsv(array $headers, array $rows): string {
 		$bom = "\xEF\xBB\xBF";
 		$output = $bom . implode(';', array_map($this->neutralizeCsvCell(...), $headers)) . "\n";

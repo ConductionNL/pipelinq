@@ -22,14 +22,15 @@ use OCA\Pipelinq\Service\Mail\ConnectedMailContactmoment;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A mail connected to a request or complaint is recorded once as its inbound e-mail contactmoment.
  *
- * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailContactmoment
  *
  * @spec openspec/specs/mail-to-ticket-or-lead/spec.md#requirement-a-connected-mail-is-a-contactmoment-on-the-ticket-req-mtl-005
  */
+#[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailContactmoment::class)]
 class ConnectedMailContactmomentTest extends TestCase {
 
 	/**
@@ -109,6 +110,22 @@ class ConnectedMailContactmomentTest extends TestCase {
 		$this->assertSame('2026-12-22T10:18:49+00:00', $saved[0]['occurredAt']);
 		$this->assertArrayNotHasKey('client', $saved[0]);
 	}//end testAnUnreadMailTakesTheTicketTitleAndNow()
+
+	/**
+	 * A mail without a subject on a ticket without a title is called 'E-mail'.
+	 *
+	 * @return void
+	 */
+	public function testAMailWithoutAnyTitleIsCalledEmail(): void {
+		$saved = [];
+		$this->service(existing: [], saved: $saved)->record(
+			ticket: ['id' => 't-1', 'data' => ['ticketType' => 'complaint']],
+			link: '7/193654',
+			mail: ['subject' => '  ']
+		);
+
+		$this->assertSame('E-mail', $saved[0]['title']);
+	}//end testAMailWithoutAnyTitleIsCalledEmail()
 
 	/**
 	 * The same mail connected twice, a lead, a contactmoment and a ticket without id record nothing.

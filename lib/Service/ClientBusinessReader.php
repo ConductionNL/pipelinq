@@ -88,6 +88,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 *
 	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
 	 */
+	#[\Override]
 	public function businessOf(string $clientId): array {
 		$client = $this->client(clientId: $clientId);
 		if (isset($client['status']) === true) {

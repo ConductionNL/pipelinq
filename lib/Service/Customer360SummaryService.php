@@ -136,6 +136,7 @@ class Customer360SummaryService implements Customer360SummaryServiceInterface {
 	 *
 	 * @spec openspec/specs/customer-360/spec.md#requirement-consolidated-customer-360-summary
 	 */
+	#[\Override]
 	public function getSummary(string $clientId): array {
 		$now = new DateTimeImmutable('now');
 

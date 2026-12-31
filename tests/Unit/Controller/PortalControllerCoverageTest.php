@@ -30,13 +30,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Scriptable ObjectService fake for the portal controller.
@@ -104,19 +105,20 @@ class PortalCoverageObjectService {
  * Coverage tests for PortalController's error branches, customer upsert and
  * signed-link verification on the public booking read.
  *
- * @covers \OCA\Pipelinq\Controller\PortalController
- * @uses   \OCA\Pipelinq\Util\EntityIdOf
- * @uses   \OCA\Pipelinq\Util\RowIdentity
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ConfiguredRegisterId
- * @uses   \OCA\Pipelinq\Util\Base64UrlDecode
- * @uses   \OCA\Pipelinq\Util\AppointmentServiceLookup
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PortalController::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityIdOf::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[UsesClass(\OCA\Pipelinq\Util\Base64UrlDecode::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AppointmentServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ManageLinkSigner::class)]
 class PortalControllerCoverageTest extends TestCase {
 
 	private const VALID_BOOK = [
@@ -217,8 +219,7 @@ class PortalControllerCoverageTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$time,
-			$this->createMock(ISecureRandom::class),
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $time),
 			$this->logger,
 			new RegisterResolverService($appConfig),);
 	}//end controller()
@@ -281,6 +282,27 @@ class PortalControllerCoverageTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(0, $this->objects->saveCalls);
 	}//end testBookUsesEmailTokenWhenNoContactSchema()
+
+	public function testTheDepositSessionFallsBackToEuroAndAGenericServiceName(): void {
+		$this->params = self::VALID_BOOK;
+		$this->objects->find['svc-schema'] = self::SERVICE + ['requiresDeposit' => true, 'depositAmount' => 5];
+		$this->booking->method('createBooking')->willReturn('bk-1');
+		$seen = [];
+		$this->deposit->method('createDepositSession')->willReturnCallback(
+			function (...$args) use (&$seen): array {
+				$seen = $args;
+
+				return ['sessionUrl' => 'https://pay.example.test/s'];
+			}
+		);
+
+		$response = $this->controller()->book();
+
+		$this->assertSame('https://pay.example.test/s', $response->getData()['paymentRedirect']);
+		$this->assertSame(500, $seen[1]);
+		$this->assertSame('EUR', $seen[2]);
+		$this->assertStringContainsString('appointment', (string)$seen[3]);
+	}//end testTheDepositSessionFallsBackToEuroAndAGenericServiceName()
 
 	public function testBookReusesExistingCustomer(): void {
 		$this->params = self::VALID_BOOK;

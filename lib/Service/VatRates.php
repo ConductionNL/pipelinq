@@ -103,6 +103,7 @@ class VatRates implements VatRatesInterface {
 	 *
 	 * @spec openspec/specs/product-catalog/spec.md
 	 */
+	#[\Override]
 	public function rates(): array {
 		return self::parse(stored: $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''));
 	}//end rates()

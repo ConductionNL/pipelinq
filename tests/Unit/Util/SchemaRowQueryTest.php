@@ -25,13 +25,13 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Service\Support\SchemaRowArrays;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Filters go ahead of the register and schema; failures log and are null.
- *
- * @covers \OCA\Pipelinq\Util\SchemaRowQuery
- * @covers \OCA\Pipelinq\Service\Support\SchemaRowArrays
  */
+#[CoversClass(\OCA\Pipelinq\Util\SchemaRowQuery::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Support\SchemaRowArrays::class)]
 class SchemaRowQueryTest extends TestCase {
 
 	/**

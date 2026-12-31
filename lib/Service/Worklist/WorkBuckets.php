@@ -62,6 +62,41 @@ class WorkBuckets {
 	private const WAITING_ON_CUSTOMER = 'awaiting_customer';
 
 	/**
+	 * My work's three lists, in the order the page shows them.
+	 */
+	public const LISTS = ['answer-today', 'waiting-on-me', 'waiting-on-customer'];
+
+	/**
+	 * The `bucket` value that asks for every item with the three lists split
+	 * out under `buckets`, so the page reads its lists in one request.
+	 */
+	public const GROUPED = 'grouped';
+
+	/**
+	 * Listed items split into My work's three lists, each in the order it had.
+	 *
+	 * The page reads its three lists from one answer this way, so the work is
+	 * read once instead of once per list.
+	 *
+	 * @param array<int, array<string, mixed>> $items Items as {@see listed()} returns them for every bucket.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> The items per list, every list present.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	public function grouped(array $items): array {
+		$lists = array_fill_keys(self::LISTS, []);
+		foreach ($items as $item) {
+			$bucket = (string)($item['bucket'] ?? '');
+			if (array_key_exists($bucket, $lists) === true) {
+				$lists[$bucket][] = $item;
+			}
+		}
+
+		return $lists;
+	}//end grouped()
+
+	/**
 	 * The work rows decorated with their bucket, kept to one list, lens,
 	 * priority and pipeline, and sorted.
 	 *
