@@ -354,6 +354,7 @@ BSN wordt beschermd door masking in logs en nooit in URLs/parameters zichtbaar.
 - AND raw (unmasked) BSN mag alleen in `BsnAuditRecord.bsn` staan (encrypted/hashed)
 
 #### Scenario: URL-parameters bevatten geen BSN (REQ-BSN-009-02)
+@e2e exclude covered in part by tests/Unit/AppInfo/UrlsCarryNoBsnTest.php::testNoBackendRouteCarriesABsn and ::testNoPageRouteCarriesABsn (phpunit): no backend route and no page route has a bsn in its path or as a placeholder, so the URL carries only internal ids; Referer headers, analytics pixels and cookies are not asserted
 
 - GIVEN een medewerker opent het Persoon-detailscherm
 - WHEN de URL wordt gegenereerd
