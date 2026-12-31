@@ -217,6 +217,7 @@ The system SHALL include Berichtenbox messages and their audit records in AVG re
 The system SHALL store the resident's BSN encrypted at rest and use only a keyed hash for lookups.
 
 #### Scenario: BSN Encryption at Rest
+@e2e exclude covered in part by EncryptionServiceAtRestTest::testTheStoredBsnHidesTheNumberAndDiffersPerMessage, EncryptionServiceTest::testEncryptDecryptRoundTrip, EncryptionServiceTest::testHashIsDeterministic and EncryptionServiceTest::testHashTenantIsolation (phpunit): a stored BSN is AES-256-GCM output that does not contain the number and differs for every message, the keyed HMAC-SHA256 hash is the same for the same tenant and differs per tenant. Not covered: that the vault is openregister's key-vault service, that logs never carry the plain BSN, and the decrypt-only moments (dispatch, audit export, erasure)
 
 **GIVEN** any BerichtenboxMessage, BerichtenboxReply, or MailboxResolution row containing a BSN
 
@@ -373,6 +374,7 @@ The system SHALL include a deep link to the resident's case in the burgerportaal
 The system SHALL keep the encryption keys outside the database and support key rotation.
 
 #### Scenario: Encryption Key Management
+@e2e exclude covered in part by EncryptionServiceAtRestTest::testAValueSealedWithTheOldKeyOpensAfterARotation, EncryptionServiceAtRestTest::testAValueNoKeyOpensIsLoggedAsAnErrorAndRefused, EncryptionServiceTest::testVaultProviderPrecedence and EncryptionServiceTest::testTenantIsolation (phpunit): the key comes from the vault per tenant, a value sealed with the old key still opens after a rotation and not once the old key is gone, every message has its own IV, and a failed decryption is logged as an error and refused. Not covered: crypto-shredding on erasure and flagging the message for manual review
 
 **GIVEN** a tenant needs to encrypt/decrypt BSNs
 
