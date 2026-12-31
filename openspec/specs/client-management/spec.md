@@ -728,6 +728,7 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the system MUST NOT allow two clients with the same KVK number unless the user explicitly overrides
 
 #### Scenario: KVK API unavailable
+@e2e exclude covered in part by tests/Unit/Service/KvkCompanyLookupTest.php::testAnUnreachableRegisterIsUnavailableAndStoresNoData (phpunit): a register that cannot be reached reads as unavailable and attaches no company data; the user-friendly message and creating the client by hand are screen behaviour and are not asserted here
 
 - GIVEN the KVK API key is not configured or the API returns an error
 - WHEN the user attempts to search KVK
