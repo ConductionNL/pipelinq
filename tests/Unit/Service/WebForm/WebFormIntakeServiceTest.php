@@ -243,6 +243,57 @@ class WebFormIntakeServiceTest extends TestCase {
 	}//end testLeadFormCreatesALead()
 
 	/**
+	 * A demo access request is one lead: the person, the organisation and the reason ride on it, the source and
+	 * the demo are fixed, and the Idempotency-Key of a server-side submit reaches OpenRegister.
+	 *
+	 * @spec openspec/changes/demo-access-website-form/specs/website-enquiry-intake/spec.md#requirement-a-demo-access-request-becomes-a-lead
+	 *
+	 * @return void
+	 */
+	public function testADemoAccessRequestCreatesALead(): void {
+		$answer = $this->service()->submitByKey(
+			key: 'demo-access',
+			payload: [
+				'contactName' => 'Sanne de Wit',
+				'contactEmail' => 'sanne@zuiddrecht.example',
+				'organisation' => 'Gemeente Zuiddrecht',
+				'role' => 'Teamleider KCC',
+				'message' => 'We willen de demo met onze eigen collega\'s bekijken.',
+			],
+			idempotencyKey: 'demo-key-1'
+		);
+
+		$this->assertSame('LEAD-1', $answer['reference']);
+		$this->assertCount(1, $this->submitter->calls);
+		$call = $this->submitter->calls[0];
+		$this->assertSame(['lead'], array_column($call['writes'], 'schema'));
+		$this->assertSame('demo-key-1', $call['idempotencyKey']);
+		$mapping = $call['writes'][0]['mapping'];
+		$this->assertSame(['status' => 'open', 'source' => 'demo-access', 'category' => 'Zuiddrecht demo'], $mapping['fixed']);
+		$properties = array_column($mapping['fields'], 'property', 'field');
+		$this->assertSame('submitterEmail', $properties['contactEmail']);
+		$this->assertSame('submitterOrganisation', $properties['organisation']);
+		$this->assertSame('description', $properties['message']);
+		$this->assertSame('notes', $properties['role']);
+	}//end testADemoAccessRequestCreatesALead()
+
+	/**
+	 * A demo access request without an email address gives nobody anyone to give access to, so it is refused.
+	 *
+	 * @return void
+	 */
+	public function testADemoAccessRequestWithoutAnEmailAddressIsRefused(): void {
+		try {
+			$this->service()->submitByKey(key: 'demo-access', payload: ['contactName' => 'Sanne de Wit', 'message' => 'Hallo']);
+			$this->fail('A request without an email address must be refused');
+		} catch (WebFormSubmitException $e) {
+			$this->assertSame(400, $e->getStatus());
+		}
+
+		$this->assertSame([], $this->submitter->calls);
+	}//end testADemoAccessRequestWithoutAnEmailAddressIsRefused()
+
+	/**
 	 * A filled honeypot stores nothing and the answer carries no reference.
 	 *
 	 * @return void

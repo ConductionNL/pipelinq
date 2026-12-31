@@ -163,6 +163,8 @@ Outbound message cost MUST be captured from the provider's delivery webhook (whe
 - WHEN the webhook arrives
 - THEN the `message.costEur` MUST be set from that value converted to EUR using the daily ECB rate, and `currentPeriodCostEur` MUST be incremented.
 
+@e2e exclude covered by DeliveryCostRecorderTest::testTwilioPriceIsConvertedSavedAndBudgeted (phpunit): a delivered Twilio callback with Price -0.5 USD saves costEur 0.45 on the message and raises currentPeriodCostEur by the same amount, leaving currentPeriodMessages as it was; SmsAdapterTest::testADeliveryWebhookRecordsItsCostInsteadOfIngesting shows the SMS webhook hands the body to the recorder
+
 #### Scenario: Cost capture from provider webhooks, case 2
 @e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testEstimatesFromThePriceTable (phpunit): without a usable cost in the webhook the cost comes from the price table for the given category and country, with `costEstimated` true in the metadata; testEstimatesAUtilityMessageInTheNetherlandsByDefault covers the defaults
 
@@ -170,12 +172,16 @@ Outbound message cost MUST be captured from the provider's delivery webhook (whe
 - WHEN the delivery webhook arrives
 - THEN the cost MUST be estimated from the provider's static price table (per-conversation pricing tier by category and country), and the `costEur` MUST be flagged `estimated: true` in the message metadata.
 
+@e2e exclude covered by DeliveryCostRecorderTest::testMetaDeliveryIsEstimatedFromThePriceTable (phpunit): a Meta delivered status for a marketing message saves the price-table estimate with costEstimated true and adds it to the budget; WhatsAppAdapterTest::testADeliveryWebhookRecordsItsCostInsteadOfIngesting shows the WhatsApp webhook hands the body to the recorder
+
 #### Scenario: Cost capture from provider webhooks, case 3
 @e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testMarksThePriceAsPendingWithoutARate (phpunit): with no rate the source currency and amount are kept and `costCurrencyPending` is true, and tests/Unit/Service/CostReconciliationServiceTest.php::testReconcileConvertsAndSavesUnderTheRowId (phpunit) converts the pending row to EUR once the rate is there
 
 - GIVEN the daily ECB rate fetch fails
 - WHEN a non-EUR-priced provider sends a webhook
 - THEN the cost MUST be persisted in source currency with a follow-up reconciliation job to apply EUR once the rate becomes available.
+
+@e2e exclude covered by DeliveryCostRecorderTest::testAMissingRateKeepsTheCostPendingAndTheBudgetUntouched (phpunit): with no rate the message keeps costSourceAmount 0.5 and costCurrency USD with costCurrencyPending true, and the budget is unchanged; DeliveryCostRecorderTest::testAMessageIsCountedOnce shows a repeated callback adds nothing
 
 ### Requirement: Media attachment support (REQ-WSA-008)
 
