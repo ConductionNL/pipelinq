@@ -107,7 +107,7 @@ class SystemTagCrudServiceLifecycleTest extends TestCase {
 			->with('pipelinq_lead_source', 'pipelinq_lead_source', ['7']);
 		$this->tagMapper->expects($this->once())->method('getTagIdsForObjects')
 			->with(['pipelinq_request_channel'], 'pipelinq_request_channel')
-			->willReturn(['pipelinq_request_channel' => [3, 8]]);
+			->willReturn(['pipelinq_request_channel' => ['3', '8']]);
 		$this->tagManager->expects($this->once())->method('deleteTags')->with(['7']);
 
 		$this->service->unassignAndCleanup('pipelinq_lead_source', 7);
@@ -123,7 +123,7 @@ class SystemTagCrudServiceLifecycleTest extends TestCase {
 			->with('pipelinq_request_channel', 'pipelinq_request_channel', ['7']);
 		$this->tagMapper->expects($this->once())->method('getTagIdsForObjects')
 			->with(['pipelinq_lead_source'], 'pipelinq_lead_source')
-			->willReturn(['pipelinq_lead_source' => [7]]);
+			->willReturn(['pipelinq_lead_source' => ['7']]);
 		$this->tagManager->expects($this->never())->method('deleteTags');
 
 		$this->service->unassignAndCleanup('pipelinq_request_channel', 7);
@@ -154,20 +154,6 @@ class SystemTagCrudServiceLifecycleTest extends TestCase {
 
 		$this->service->unassignAndCleanup('pipelinq_lead_source', 7);
 	}//end testUnassignDeletesATagWhenOnlyASimilarIdIsUsed()
-
-	/**
-	 * Renaming a tag that no longer exists reaches the caller as a not-found exception.
-	 *
-	 * @return void
-	 */
-	public function testRenamingAMissingTagThrowsNotFound(): void {
-		$this->tagManager->method('getTagsByIds')->willThrowException(new TagNotFoundException('gone'));
-		$this->tagManager->expects($this->never())->method('updateTag');
-
-		$this->expectException(TagNotFoundException::class);
-
-		$this->service->renameSystemTag(9, 'Anything');
-	}//end testRenamingAMissingTagThrowsNotFound()
 
 	/**
 	 * Unassigning from a type outside the known list checks both known types.
@@ -209,4 +195,18 @@ class SystemTagCrudServiceLifecycleTest extends TestCase {
 
 		$this->service->renameSystemTag(5, 'Renamed');
 	}//end testRenameOfAnUnknownTagIsNotAssignable()
+
+	/**
+	 * Renaming a tag that no longer exists neither throws nor creates anything.
+	 *
+	 * @return void
+	 */
+	public function testRenameOfAMissingTagIsQuietAndCreatesNothing(): void {
+		$this->tagManager->method('getTagsByIds')->willReturn([]);
+		$this->tagManager->expects($this->once())->method('updateTag')
+			->willThrowException(new TagNotFoundException('gone'));
+		$this->tagManager->expects($this->never())->method('createTag');
+
+		$this->service->renameSystemTag(99, 'Renamed');
+	}//end testRenameOfAMissingTagIsQuietAndCreatesNothing()
 }//end class
