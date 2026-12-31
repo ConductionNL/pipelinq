@@ -181,7 +181,9 @@ describe('the POS customer lookup', () => {
 
 		pending[0].resolve([{ id: 'old', name: 'Maria' }])
 		await flushPromises()
-		expect(wrapper.findAll('[data-testid="customer-lookup-row"]')).toHaveLength(0)
+		expect(wrapper.findAll('[data-testid="customer-lookup-row"]')).toHaveLength(
+			0,
+		)
 
 		pending[1].resolve([{ id: 'new', name: 'Marco' }])
 		await flushPromises()
