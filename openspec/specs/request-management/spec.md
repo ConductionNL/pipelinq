@@ -617,6 +617,7 @@ The system MUST provide reporting capabilities for request management performanc
 - **WHEN** the `/metrics` endpoint is called
 - **THEN** the system MUST expose `pipelinq_requests_total` gauge with status and pipeline labels
 - **THEN** the system MUST expose `pipelinq_requests_handling_time_seconds` histogram
+- @e2e exclude covered in part by tests/Unit/Controller/ObservabilityManifestCrmGaugesTest.php::testServiceRequestsAreCountedByStatus (phpunit): the manifest declares one request gauge, `service_requests_total`, counting tickets of type request grouped by status. Not built: a pipeline label on that gauge and the handling-time histogram, so the scenario's second and third lines stay open
 
 ---
 
