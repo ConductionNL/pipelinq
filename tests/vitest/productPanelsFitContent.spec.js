@@ -44,16 +44,16 @@ describe('ProductDetail grid heights', () => {
 			(item) => item.widgetId === 'product-panels',
 		)
 		expect(figures).toHaveLength(3)
-		expect(Math.max(...figures.map((item) => item.gridY + item.gridHeight))).toBe(
-			panels.gridY,
-		)
+		expect(
+			Math.max(...figures.map((item) => item.gridY + item.gridHeight)),
+		).toBe(panels.gridY)
 		const overview = config.widgets.find((w) => w.id === 'product-panels')
 			.content.tabs[0].widgetIds
 		expect(overview.indexOf('product-files')).toBeGreaterThan(
 			overview.indexOf('product-lines'),
 		)
-		expect(
-			config.widgets.find((w) => w.id === 'product-files').title,
-		).toBe('Images & spec sheets')
+		expect(config.widgets.find((w) => w.id === 'product-files').title).toBe(
+			'Images & spec sheets',
+		)
 	})
 })

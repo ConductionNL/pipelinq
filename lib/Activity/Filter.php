@@ -103,7 +103,7 @@ class Filter implements IFilter {
 	 */
 	#[Override]
 	public function filterTypes(array $types): array {
-		return ['pipelinq_assignment', 'pipelinq_stage_status', 'pipelinq_notes'];
+		return ['pipelinq_assignment', 'pipelinq_stage_status', 'pipelinq_notes', 'pipelinq_deals', 'pipelinq_quotes'];
 	}//end filterTypes()
 
 	/**

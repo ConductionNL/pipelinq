@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\BackgroundJob;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
@@ -98,7 +97,7 @@ class BrpRetentionJob extends TimedJob {
 				register: $register,
 				personSchema: $personSchema,
 				contactSchema: $contactSchema,
-				now: new DateTimeImmutable('now', new DateTimeZone('UTC'))
+				now: new DateTimeImmutable('now UTC')
 			);
 
 			$records = $objects->findAll(config: ['filters' => ['register' => $register, 'schema' => $personSchema]]);

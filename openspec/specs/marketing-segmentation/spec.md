@@ -193,6 +193,7 @@ come from the session, never from the request.
 - **GIVEN** a segment created by user A in `sales`
 - **WHEN** user B in `sales` saves a changed tree
 - **THEN** the change is stored and `createdBy` stays A
+- @e2e exclude covered by SegmentServiceCoverageTest::testAnotherUsersEditStoresTheChangeAndKeepsTheCreator (phpunit): an edit that names another user as createdBy stores the new tree and keeps the creator
 
 ### Requirement: Segment counts run in OpenRegister when it can answer them
 

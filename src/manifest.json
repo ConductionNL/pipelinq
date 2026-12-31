@@ -2389,6 +2389,14 @@
 						"target": "/organisations/{objectId}"
 					},
 					{
+						"id": "open-portal",
+						"label": "Open the portal as the client",
+						"icon": "OpenInNew",
+						"type": "navigate",
+						"target": "/index.php/apps/portaliq/site",
+						"visibleWhen": { "field": "portal", "op": "notEmpty" }
+					},
+					{
 						"id": "make-letter",
 						"label": "Make a letter",
 						"type": "open-modal",
@@ -10886,11 +10894,23 @@
 		},
 		{
 			"id": "PosCustomerSettings",
-			"_note": "PosCustomerSettings.vue is an in-app settings surface (NcSettingsSection with the POS customer-lookup configuration form); it edits app configuration rather than register objects, so no object-oriented page type applies.",
+			"_note": "The till's customer lookup settings (pos-customer-link, REQ-PCL-006): a settings page whose sections are the shared fields section PosCustomerSettingsSection (read with GET and saved with POST on /api/admin/pos-customer-settings) and the note with the till link. The pos-lookup admin tab mounts the same section.",
 			"route": "/admin/pos-customer-link",
-			"type": "custom",
+			"type": "settings",
 			"title": "POS customer lookup",
-			"component": "PosCustomerSettingsView"
+			"config": {
+				"saveMode": "section",
+				"sections": [
+					{
+						"id": "pos-customer-lookup",
+						"component": "PosCustomerSettingsSection"
+					},
+					{
+						"id": "pos-till-note",
+						"component": "PosTillNoteSection"
+					}
+				]
+			}
 		},
 		{
 			"id": "KassakoppelingAuditList",

@@ -60,6 +60,13 @@ reason and the moment.
 - **WHEN** portaliq reads `signContract` and `refuseContract`
 - **THEN** both declare `clientRole: administrator`, `scopeClaim: clientId` and are offered only on an awaiting contract
 
+#### Scenario: Two answers at once
+@e2e exclude Concurrency at the server seam; pinned by PortalContractSignatureTest
+
+- **GIVEN** a contract that awaits the client's signature
+- **WHEN** a sign and a refuse arrive at the same moment
+- **THEN** exactly one is recorded and the other is answered 409, because the status check and the save run under one lock on the contract
+
 ### Requirement: A contract's named signer is bound to a portal subject
 
 An employee offers a contract for signing from its detail page. Each named signer who has a portal account of the contract's client carries that account's `subjectRef`, so only that person signs for the name.

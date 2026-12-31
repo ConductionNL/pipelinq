@@ -184,12 +184,16 @@ The system MUST support flexible pricing on product line items (LeadProduct), in
 - AND the user MUST be able to override this price for the specific lead
 
 #### Scenario: Per-line discount application
+@e2e exclude covered in part by tests/Unit/Service/LineTotals/ProductCatalogLineMathTest.php::testAFifteenPercentDiscountOnTenAtOneHundredTotalsEightHundredFifty (phpunit): ten at 100.00 with 15 percent off total 850.00, seen red with the discount added instead of taken off; how the discount is shown as a percentage in the line table is a screen outcome and is not asserted here
+
 - GIVEN a LeadProduct line item with quantity 10, unitPrice 100.00, and discount 15 (percent)
 - WHEN the total is calculated
 - THEN the total MUST be (10 * 100.00) * (1 - 15/100) = 850.00
 - AND the discount MUST be displayed as a percentage in the line item table
 
 #### Scenario: Grand total calculation with multiple line items
+@e2e exclude covered in part by tests/Unit/Service/LineTotals/ProductCatalogLineMathTest.php::testThreeLinesGiveALeadValueOfFifteenHundredFifty and ::testAManualValueThatDiffersStaysBesideTheCalculatedTotal (phpunit): lines of 500.00, 850.00 and 200.00 give a lead value of 1550.00, and a manual value that differs stays beside the calculated total; the grand total row and the sync hint are screen outcomes and are not asserted here
+
 - GIVEN a lead with three product line items totaling 500.00, 850.00, and 200.00
 - WHEN the user views the LeadProducts component
 - THEN the grand total row MUST show 1,550.00 EUR

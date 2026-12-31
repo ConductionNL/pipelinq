@@ -168,6 +168,8 @@ class PortalRequestTypesTest extends TestCase {
 	 * The app follows the chosen environment's apps, then anders and nvt.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-app-follows-the-chosen-environment
 	 */
 	public function testTheAppFollowsTheChosenEnvironment(): void {
 		$from = PortalRequestTypes::fieldConfigs()['affectedApp']['optionsFrom'];

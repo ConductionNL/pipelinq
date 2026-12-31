@@ -84,7 +84,7 @@ class WorkBuckets {
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
-	public static function grouped(array $items): array {
+	public function grouped(array $items): array {
 		$lists = array_fill_keys(self::LISTS, []);
 		foreach ($items as $item) {
 			$bucket = (string)($item['bucket'] ?? '');

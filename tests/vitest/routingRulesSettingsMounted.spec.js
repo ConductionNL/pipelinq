@@ -22,13 +22,14 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match)),
 }))
 vi.mock('@nextcloud/vue', () => {
-	const box = (name, tag) => defineComponent({
-		name,
-		inheritAttrs: true,
-		render() {
-			return h(tag, { 'data-stub': name }, this.$slots.default?.())
-		},
-	})
+	const box = (name, tag) =>
+		defineComponent({
+			name,
+			inheritAttrs: true,
+			render() {
+				return h(tag, { 'data-stub': name }, this.$slots.default?.())
+			},
+		})
 	return {
 		NcSettingsSection: box('NcSettingsSection', 'section'),
 		NcLoadingIcon: box('NcLoadingIcon', 'span'),
@@ -51,7 +52,11 @@ vi.mock('@nextcloud/vue', () => {
 			props: ['disabled'],
 			emits: ['click'],
 			render() {
-				return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.())
+				return h(
+					'button',
+					{ disabled: this.disabled, onClick: () => this.$emit('click') },
+					this.$slots.default?.(),
+				)
 			},
 		}),
 	}
@@ -74,18 +79,24 @@ function flow(rules = [], enabled = false) {
 		name: 'Route incoming tickets',
 		app: 'pipelinq',
 		enabled,
-		nodes: [{
-			id: 'routing-rules',
-			type: 'openregister.decision-table',
-			config: {
-				table: {
-					rules: [
-						...rules,
-						{ id: 'everything-else', inputEntries: ['-', '-', '-', '-', '-'], outputEntries: ['', 'normal'] },
-					],
+		nodes: [
+			{
+				id: 'routing-rules',
+				type: 'openregister.decision-table',
+				config: {
+					table: {
+						rules: [
+							...rules,
+							{
+								id: 'everything-else',
+								inputEntries: ['-', '-', '-', '-', '-'],
+								outputEntries: ['', 'normal'],
+							},
+						],
+					},
 				},
 			},
-		}],
+		],
 	}
 }
 
@@ -98,7 +109,11 @@ function flow(rules = [], enabled = false) {
  * @return {object} The decision-table row.
  */
 function rule(id, domain, category) {
-	return { id, inputEntries: ['-', '-', `"${domain}"`, '-', '-'], outputEntries: [category, 'high'] }
+	return {
+		id,
+		inputEntries: ['-', '-', `"${domain}"`, '-', '-'],
+		outputEntries: [category, 'high'],
+	}
 }
 
 /**
@@ -135,35 +150,64 @@ describe('RoutingRulesSettings mounted', () => {
 		expect(failed.text()).toContain('Could not load the routing rules.')
 
 		const missing = await mounted([])
-		expect(missing.find('[data-testid="routing-rules-missing"]').exists()).toBe(true)
-		expect(missing.find('[data-testid="routing-rules-save"]').exists()).toBe(false)
+		expect(missing.find('[data-testid="routing-rules-missing"]').exists()).toBe(
+			true,
+		)
+		expect(missing.find('[data-testid="routing-rules-save"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('draws one fieldset per rule and the switch-on label while routing is off', async () => {
-		const wrapper = await mounted([flow([rule('a', 'gemeente.nl', 'Billing'), rule('b', 'bank.nl', 'Fraud')])])
+		const wrapper = await mounted([
+			flow([
+				rule('a', 'gemeente.nl', 'Billing'),
+				rule('b', 'bank.nl', 'Fraud'),
+			]),
+		])
 
 		expect(wrapper.find('[data-testid="routing-rules-off"]').exists()).toBe(true)
 		const fieldsets = wrapper.findAll('[data-testid="routing-rule"]')
 		expect(fieldsets).toHaveLength(2)
 		expect(fieldsets[0].find('legend').text()).toBe('Rule 1')
 		expect(fieldsets[1].find('legend').text()).toBe('Rule 2')
-		expect(fieldsets[0].find('input[aria-label="Sender domain"]').element.value).toBe('gemeente.nl')
-		expect(fieldsets[1].find('input[aria-label="Sets category"]').element.value).toBe('Fraud')
-		expect(wrapper.find('[data-testid="routing-rules-save"]').text()).toBe('Save rules and switch routing on')
+		expect(
+			fieldsets[0].find('input[aria-label="Sender domain"]').element.value,
+		).toBe('gemeente.nl')
+		expect(
+			fieldsets[1].find('input[aria-label="Sets category"]').element.value,
+		).toBe('Fraud')
+		expect(wrapper.find('[data-testid="routing-rules-save"]').text()).toBe(
+			'Save rules and switch routing on',
+		)
 	})
 
 	it('names the plain save and hides the off notice once routing is on', async () => {
-		const wrapper = await mounted([flow([rule('a', 'gemeente.nl', 'Billing')], true)])
+		const wrapper = await mounted([
+			flow([rule('a', 'gemeente.nl', 'Billing')], true),
+		])
 
-		expect(wrapper.find('[data-testid="routing-rules-off"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="routing-rules-save"]').text()).toBe('Save routing rules')
+		expect(wrapper.find('[data-testid="routing-rules-off"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="routing-rules-save"]').text()).toBe(
+			'Save routing rules',
+		)
 	})
 
 	it('moves and removes rules with the buttons, and disables the ends', async () => {
-		const wrapper = await mounted([flow([rule('a', 'one.nl', 'One'), rule('b', 'two.nl', 'Two')])])
-		const categories = () => wrapper.findAll('input[aria-label="Sets category"]').map((input) => input.element.value)
-		const buttons = (index, label) => wrapper.findAll('[data-testid="routing-rule"]')[index]
-			.findAll('button').find((button) => button.text() === label)
+		const wrapper = await mounted([
+			flow([rule('a', 'one.nl', 'One'), rule('b', 'two.nl', 'Two')]),
+		])
+		const categories = () =>
+			wrapper
+				.findAll('input[aria-label="Sets category"]')
+				.map((input) => input.element.value)
+		const buttons = (index, label) =>
+			wrapper
+				.findAll('[data-testid="routing-rule"]')
+				[index].findAll('button')
+				.find((button) => button.text() === label)
 
 		expect(buttons(0, 'Move up').element.disabled).toBe(true)
 		expect(buttons(1, 'Move down').element.disabled).toBe(true)
@@ -178,16 +222,22 @@ describe('RoutingRulesSettings mounted', () => {
 	it('adds an empty rule that blocks the save until it has a condition and a category', async () => {
 		const wrapper = await mounted([flow([], true)])
 		const saveButton = () => wrapper.find('[data-testid="routing-rules-save"]')
-		const addButton = wrapper.findAll('button').find((button) => button.text() === 'Add rule')
+		const addButton = wrapper
+			.findAll('button')
+			.find((button) => button.text() === 'Add rule')
 
 		expect(wrapper.text()).toContain('There are no rules yet.')
 		await addButton.trigger('click')
 
 		expect(wrapper.findAll('[data-testid="routing-rule"]')).toHaveLength(1)
-		expect(wrapper.text()).toContain('Rule 1 has no condition, so it would match every ticket. Fill in at least one field.')
+		expect(wrapper.text()).toContain(
+			'Rule 1 has no condition, so it would match every ticket. Fill in at least one field.',
+		)
 		expect(saveButton().element.disabled).toBe(true)
 
-		await wrapper.find('input[aria-label="Sender domain"]').setValue('gemeente.nl')
+		await wrapper
+			.find('input[aria-label="Sender domain"]')
+			.setValue('gemeente.nl')
 		expect(wrapper.text()).toContain('Rule 1 sets no category.')
 		expect(saveButton().element.disabled).toBe(true)
 
@@ -197,13 +247,17 @@ describe('RoutingRulesSettings mounted', () => {
 	})
 
 	it('shows the refusal OpenRegister gives when saving fails', async () => {
-		const wrapper = await mounted([flow([rule('a', 'gemeente.nl', 'Billing')], true)])
+		const wrapper = await mounted([
+			flow([rule('a', 'gemeente.nl', 'Billing')], true),
+		])
 		axios.post.mockResolvedValue({ data: {} })
 		axios.put.mockRejectedValue({ response: { data: { error: 'Not allowed' } } })
 
 		await wrapper.find('[data-testid="routing-rules-save"]').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="routing-rules-refused"]').text()).toBe('Not allowed')
+		expect(wrapper.find('[data-testid="routing-rules-refused"]').text()).toBe(
+			'Not allowed',
+		)
 	})
 })

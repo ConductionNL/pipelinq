@@ -39,6 +39,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\PointsRuleEngine::class)]
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastOverrideService::class)]
 class BlastObjectStoreTest extends TestCase {
 
 	private LoggerInterface $logger;

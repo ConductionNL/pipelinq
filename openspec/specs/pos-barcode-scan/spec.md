@@ -102,6 +102,7 @@ The till MUST NOT offer a camera scan mode: the `BarcodeDetector` camera overlay
 - AND the till MUST show the "No product found for barcode {barcode}" feedback
 
 #### Scenario: Ambiguous match returns ambiguous
+@e2e exclude spec drift, no test can hold: `ProductCatalogService::matchProductByBarcode` returns the first match and `lookupByBarcode` answers 200, 404 or 422 only, so two products sharing a barcode never give `ambiguous`; the composable this names was removed (posBookingsDeadCode.spec.js). The scenario needs rewriting, or ambiguity detection added to the lookup, as for 'Ambiguous match shows Dutch error' below
 
 - GIVEN two `product` objects share the same barcode value (data integrity error in catalogue)
 - WHEN `lookupByBarcode(thatBarcode)` is called
