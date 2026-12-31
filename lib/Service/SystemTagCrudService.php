@@ -201,13 +201,13 @@ class SystemTagCrudService {
 	 */
 	private function updateKeepingAssignable(string $tagId, string $newName): void {
 		$existingTags = $this->tagManager->getTagsByIds([$tagId]);
-		$existingTag = empty($existingTags) === false ? reset($existingTags) : null;
+		$existingTag = reset($existingTags);
 
 		$this->tagManager->updateTag(
 			tagId: $tagId,
 			newName: $newName,
 			userVisible: true,
-			userAssignable: $existingTag?->isUserAssignable() ?? false,
+			userAssignable: ($existingTag !== false && $existingTag->isUserAssignable()),
 			color: null
 		);
 	}//end updateKeepingAssignable()
