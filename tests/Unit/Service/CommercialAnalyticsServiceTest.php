@@ -362,6 +362,32 @@ class CommercialAnalyticsServiceTest extends TestCase {
 	}
 
 	/**
+	 * Scenario: An open tender is not revenue.
+	 *
+	 * An open lead of 120000 for Gemeente Rotterdam does not put that client
+	 * in the top customers; only its won lead counts.
+	 *
+	 * @spec openspec/specs/commercial-dashboard/spec.md#scenario-an-open-tender-is-not-revenue
+	 *
+	 * @return void
+	 */
+	public function testAnOpenTenderIsNotRevenue(): void {
+		$fixture = $this->fixture();
+		$fixture['lead_schema'][] = ['id' => 'T', 'status' => 'open', 'value' => 120000, 'client' => 'c3', 'stageEnteredAt' => $this->daysAgo(days: 2)];
+		$fixture['client_schema'][] = ['id' => 'c3', 'name' => 'Gemeente Rotterdam'];
+
+		$series = $this->buildService(byCollection: $fixture)->getTrends(metric: 'top-customers', period: 'month')['series'];
+		$names = array_column(array: $series, column_key: 'date');
+
+		$this->assertNotContains(needle: 'Gemeente Rotterdam', haystack: $names);
+		$this->assertSame(expected: ['Globex', 'Acme'], actual: $names);
+
+		$fixture['lead_schema'][array_key_last(array: $fixture['lead_schema'])]['status'] = 'won';
+		$series = $this->buildService(byCollection: $fixture)->getTrends(metric: 'top-customers', period: 'month')['series'];
+		$this->assertSame(expected: 'Gemeente Rotterdam', actual: $series[0]['date']);
+	}//end testAnOpenTenderIsNotRevenue()
+
+	/**
 	 * revenue trend buckets settled POS + won-deal value; totals reconcile.
 	 *
 	 * @return void
