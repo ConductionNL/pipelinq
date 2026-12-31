@@ -73,6 +73,7 @@ class ClientIdentifierFormatGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->refuseWhenMalformed(event: $event, object: $event->getObject());

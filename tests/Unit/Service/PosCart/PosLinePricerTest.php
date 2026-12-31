@@ -22,15 +22,16 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A line is priced by the server in its sale's price mode, and only the
  * figures come back: the rest of the line is the caller's to keep.
- *
- * @covers \OCA\Pipelinq\Service\PosCart\PosLinePricer
- * @uses   \OCA\Pipelinq\Service\PosTransactionService
- * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosCart\PosLinePricer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PosTransactionService::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
 class PosLinePricerTest extends TestCase {
 	/**
 	 * The mocked sale store.

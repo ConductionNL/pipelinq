@@ -22,32 +22,34 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Creating and updating always leave a job disabled; enabling needs a valid
  * destination; a test run reports per schema.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportJobService
- * @covers \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportJobService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ExportJobServiceBehaviourTest extends TestCase {
 
 	/**
@@ -155,10 +157,10 @@ class ExportJobServiceBehaviourTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$appConfig,
 			$objects,
+			new RegisterResolverService(appConfig: $appConfig),
 			$this->destinations,
 			$this->data,
 			$this->cron,
-			$this->createMock(LoggerInterface::class),
 			$this->summary,
 		);
 	}//end service()
@@ -251,6 +253,21 @@ class ExportJobServiceBehaviourTest extends TestCase {
 		$this->assertSame(['Weekly', false, null, 'ann', 'norm:0 2 * * *'], [$saved[4]['name'], $saved[4]['enabled'], $saved[4]['nextRunAt'], $saved[4]['createdBy'], $saved[4]['scheduleCron']]);
 		$this->assertSame('j-1', $saved[4]['id']);
 	}//end testAnUpdateMergesAndDisables()
+
+	/**
+	 * A request cannot change who owns a job, on update or on create, because a run reads as that owner.
+	 *
+	 * @return void
+	 */
+	public function testARequestCannotNameAnotherOwner(): void {
+		$this->jobs['j-1'] = (self::valid() + ['createdBy' => 'ann', 'createdAt' => '2026-01-01T00:00:00+00:00']);
+
+		$this->service()->updateJob(id: 'j-1', data: ['createdBy' => 'admin', 'createdAt' => '1970-01-01T00:00:00+00:00']);
+		$this->service()->createJob(data: ['createdBy' => 'admin'] + self::valid(), userId: 'bob');
+
+		$this->assertSame(['ann', '2026-01-01T00:00:00+00:00'], [$this->writes[0][4]['createdBy'], $this->writes[0][4]['createdAt']]);
+		$this->assertSame('bob', $this->writes[1][4]['createdBy']);
+	}//end testARequestCannotNameAnotherOwner()
 
 	/**
 	 * Unknown jobs are not found for update, delete, enable, disable or record.

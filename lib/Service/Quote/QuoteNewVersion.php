@@ -29,6 +29,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\StoredObjectData;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -75,10 +76,12 @@ class QuoteNewVersion {
 	 *
 	 * @param ObjectServiceInterface $objects   OpenRegister's object service.
 	 * @param IAppConfig             $appConfig App config, source of the register and schema ids.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objects,
 		private readonly IAppConfig $appConfig,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -113,15 +116,26 @@ class QuoteNewVersion {
 			}
 		}
 
-		$version = $quote['version'] ?? 1;
-		if (is_numeric($version) === false || (int) $version < 1) {
-			$version = 1;
-		}
-
-		$next['version'] = ((int) $version + 1);
+		$next['version'] = (self::versionOf(quote: $quote) + 1);
 		$next['status']  = 'draft';
 		return $next;
 	}//end versionFrom()
+
+	/**
+	 * The quote's version number; 1 when it has none or one below 1.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return int
+	 */
+	private static function versionOf(array $quote): int {
+		$version = $quote['version'] ?? 1;
+		if (is_numeric($version) === false || (int) $version < 1) {
+			return 1;
+		}
+
+		return (int) $version;
+	}//end versionOf()
 
 	/**
 	 * A line's copy for the new version.
@@ -181,7 +195,7 @@ class QuoteNewVersion {
 	 */
 	private function registerConfig(): array {
 		$config = [
-			'register' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+			'register' => $this->registerResolver->resolve(),
 			'quote'    => $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', ''),
 			'line'     => $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', ''),
 		];

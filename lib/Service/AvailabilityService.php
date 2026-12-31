@@ -456,7 +456,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 		}
 
 		// Round the first boundary UP to the next alignment, then step.
-		$first = (int)(ceil($start / $intervalMinutes) * $intervalMinutes);
+		$first = (int)(ceil((float)$start / (float)$intervalMinutes) * (float)$intervalMinutes);
 		$slots = [];
 		for ($cursor = $first; $cursor < $end; $cursor += $intervalMinutes) {
 			$slots[] = $cursor;
@@ -477,6 +477,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	public function invalidateCache(string $resourceId, string $date): void {
 		$uuid = $this->cacheEntryId(resourceId: $resourceId, date: $date);
 		if ($uuid === '') {
@@ -529,6 +530,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md#requirement-the-server-expires-cached-availability-when-a-resource-or-service-changes
 	 */
+	#[\Override]
 	public function invalidateResource(string $resourceId): int {
 		$register = $this->registerId();
 		$schema = $this->schemaId(key: self::AVAILABILITY_CACHE_SCHEMA_KEY);
@@ -599,6 +601,7 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md#requirement-the-server-expires-cached-availability-when-a-resource-or-service-changes
 	 */
+	#[\Override]
 	public function invalidateForResourceTypes(array $resourceTypes): int {
 		$schema = $this->schemaId(key: self::RESOURCE_SCHEMA_KEY);
 		if ($schema === '') {

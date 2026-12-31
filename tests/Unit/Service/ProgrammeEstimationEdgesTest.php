@@ -19,11 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
-use DateTimeImmutable;
 use OCA\Pipelinq\Service\ProgrammeEstimationService;
 use OCA\Pipelinq\Service\ProgrammePortfolioService;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -51,12 +48,7 @@ class ProgrammeEstimationEdgesTest extends TestCase {
 				return (array_shift($answers) ?? true);
 			}
 		);
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('maria');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-
-		return new ProgrammeEstimationService($portfolio, $session, ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new ProgrammeEstimationService($portfolio, ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end service()
 
 	/**
@@ -118,29 +110,14 @@ class ProgrammeEstimationEdgesTest extends TestCase {
 	}//end testEveryEstimateRule()
 
 	/**
-	 * Every cycle rule: snapshots that are not a list start over; a close
-	 * appends a numbered snapshot, marks the cycle closed and writes it
-	 * under its id or uuid; a failed write is a 500; the chart is live until
-	 * the cycle is closed with a snapshot, then the last snapshot.
+	 * Every chart rule: the chart is live until the cycle (a planninq
+	 * iteration) is closed with a list of snapshots, then its last snapshot.
 	 *
 	 * @return void
 	 */
 	public function testEveryCycleRule(): void {
 		$tasks = [['status' => 'closed'], ['status' => 'open'], []];
-		$service = $this->service(answers: [true, false]);
-
-		$snapshot = $service->snapshotFor(cycle: ['snapshots' => 'junk'], done: 1, total: 3, now: new DateTimeImmutable('2026-05-01T10:00:00+00:00'));
-		$this->assertSame(['version' => 1, 'closedAt' => '2026-05-01T10:00:00+00:00', 'closedBy' => 'maria', 'done' => 1, 'total' => 3], $snapshot);
-
-		$closed = $service->closeCycle(cycle: ['uuid' => 'c-1', 'snapshots' => [['version' => 1]]], tasks: $tasks);
-		$this->assertSame(200, $closed['status']);
-		$this->assertSame('closed', $closed['cycle']['status']);
-		$this->assertCount(2, $closed['cycle']['snapshots']);
-		$this->assertSame([2, 1, 3], [$closed['cycle']['snapshots'][1]['version'], $closed['cycle']['snapshots'][1]['done'], $closed['cycle']['snapshots'][1]['total']]);
-		$this->assertSame(['programmeCycle_schema', $closed['cycle'], 'c-1'], $this->writes[0]);
-
-		$this->assertSame(['status' => 500, 'error' => 'The cycle could not be closed.'], $service->closeCycle(cycle: ['id' => 'c-2', 'snapshots' => 'junk'], tasks: []));
-		$this->assertSame([['version' => 1, 'closedAt' => $this->writes[1][1]['snapshots'][0]['closedAt'], 'closedBy' => 'maria', 'done' => 0, 'total' => 0]], $this->writes[1][1]['snapshots']);
+		$service = $this->service();
 
 		$live = ['done' => 1, 'total' => 3];
 		$this->assertSame(['chart' => $live, 'live' => $live, 'source' => 'live'], $service->chartFor(cycle: ['status' => 'open', 'snapshots' => [['done' => 9]]], tasks: $tasks));

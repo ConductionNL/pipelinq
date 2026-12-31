@@ -28,13 +28,14 @@ use OCA\Pipelinq\Util\ContainerObjectSave;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reads and saves by register, schema and uuid; failures log the host's line.
- *
- * @covers \OCA\Pipelinq\Util\ContainerObjectFind
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
 class ContainerObjectFindTest extends TestCase {
 
 	/**

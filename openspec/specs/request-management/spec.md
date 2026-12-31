@@ -169,6 +169,7 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** the system MUST match against both `title` and `description` fields case-insensitively
 
 #### Scenario: Sort by column
+@e2e exclude no test asserts this yet: no test clicks a column header of the Tickets list; the default sort (`occurredAt`, descending) is asserted only for the simple list in tests/vitest/simpleTicketListNewestFirst.spec.js, and a priority sort order of urgent over low is not
 - **WHEN** user clicks the "Priority" column header
 - **THEN** the list MUST sort by priority (urgent > high > normal > low)
 - **THEN** clicking again MUST reverse the sort order
@@ -188,6 +189,7 @@ The system MUST provide a detail view with proper layout including core info, cl
 - **THEN** the system MUST display: title, description, status (badge), priority (badge), channel, category, requestedAt, and assignee
 
 #### Scenario: View request with linked client
+@e2e exclude no test asserts this yet: no test checks the client name as a link, or the client contact information, on the ticket detail page
 - **WHEN** user views a request linked to client "Gemeente Utrecht"
 - **THEN** the system MUST display the client name as a clickable link to the client detail view
 - **THEN** the system MUST display available client contact information
@@ -597,6 +599,7 @@ The system MUST provide reporting capabilities for request management performanc
 - **THEN** the chart MUST support toggling between daily, weekly, and monthly intervals
 
 #### Scenario: Average handling time KPI
+@e2e exclude covered in part by tests/Unit/Service/ReportingServiceScenariosTest.php::testAverageHandlingTimeIsShownAsMinutesAndSeconds (phpunit): handling times of 4:00 and 4:46 average to 4:23. The trend against the previous period is not asserted
 - **GIVEN** 20 completed requests exist with varying durations from `new` to `completed`
 - **WHEN** user views the request KPI cards on the dashboard
 - **THEN** the system MUST display the average handling time across all completed requests

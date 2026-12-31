@@ -39,16 +39,20 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Queueing SLA initialisation for a new request or complaint ticket, and the
  * deferred pass that resolves the policy and stores the SLA envelope.
  *
- * @covers \OCA\Pipelinq\Listener\SlaObjectCreatedListener
- * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SlaObjectCreatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaObjectCreatedListenerTest extends TestCase {
 	/**
 	 * The container the listener resolves its services from.

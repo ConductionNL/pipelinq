@@ -60,6 +60,7 @@ class IntegrationDetector implements IntegrationDetectorInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[\Override]
 	public function shillinq(): array {
 		$installed = $this->appManager->isInstalled('shillinq');
 		$url = '';
@@ -104,6 +105,7 @@ class IntegrationDetector implements IntegrationDetectorInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
+	#[\Override]
 	public function all(): array {
 		return ['shillinq' => $this->shillinq(), 'xwiki' => $this->xwiki()];
 	}//end all()

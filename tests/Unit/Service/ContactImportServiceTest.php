@@ -30,14 +30,15 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A re-import updates the object already carrying the addressbook UID; a
  * failed lookup or a lookup without a usable uuid creates.
- *
- * @covers \OCA\Pipelinq\Service\ContactImportService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactImportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ContactImportServiceTest extends TestCase {
 	/**
 	 * Build the service over a configured register and contact schema.

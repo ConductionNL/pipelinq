@@ -91,6 +91,7 @@ class Application extends App implements IBootstrap {
 	 *  its own register() had run — the load-order hazard the prelude exists to
 	 *  avoid.
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		$this->registerContractsAndBindings(context: $context);
 		$this->registerOpenRegisterHost(context: $context);
@@ -317,9 +318,14 @@ class Application extends App implements IBootstrap {
 			'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener',
 			$deepLinkFactory
 		);
+		// The listener is a service alias with no class of its own, so its name is
+		// typed as the class-string the registration context expects.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- phpstan reads the @var.
+		/** @var class-string<\OCP\EventDispatcher\IEventListener<\OCP\EventDispatcher\Event>> $deepLinkListener */
+		$deepLinkListener = 'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener';
 		$context->registerEventListener(
 			'OCA\\OpenRegister\\Event\\DeepLinkRegistrationEvent',
-			'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener'
+			$deepLinkListener
 		);
 	}//end registerAppHost()
 
@@ -332,6 +338,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		$server = $context->getServerContainer();
 
@@ -523,7 +530,10 @@ class Application extends App implements IBootstrap {
 		$server = $context->getServerContainer();
 		$appStoreLookup = [];
 		try {
-			$appFetcher = $server->get(\OC\App\AppStore\Fetcher\AppFetcher::class);
+			// A server-internal class that the nextcloud/ocp stubs do not ship, so it is
+			// named by string instead of ::class.
+			$fetcherClass = 'OC\\App\\AppStore\\Fetcher\\AppFetcher';
+			$appFetcher   = $server->get($fetcherClass);
 			foreach ($appFetcher->get() as $storeApp) {
 				if (empty($storeApp['id']) === false && empty($storeApp['categories']) === false) {
 					$appStoreLookup[$storeApp['id']] = (array)$storeApp['categories'];

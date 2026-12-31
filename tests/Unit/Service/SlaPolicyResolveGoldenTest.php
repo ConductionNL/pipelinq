@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The chosen policy and every log line, for object types, customer metadata
@@ -42,12 +44,12 @@ use RuntimeException;
  * SLA_POLICY_RESOLVE_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\SlaEngineService
- * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyQuery
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaEngineService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaPolicyQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaPolicyResolveGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/SlaPolicyResolveGolden.json';
 

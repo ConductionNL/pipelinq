@@ -15,14 +15,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Product;
 
 use OCA\Pipelinq\Service\Product\VariantCombinations;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Two variants of one product share no combination of values and no code.
  *
- * @covers \OCA\Pipelinq\Service\Product\VariantCombinations
  *
  * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
+#[CoversClass(\OCA\Pipelinq\Service\Product\VariantCombinations::class)]
 class VariantCombinationsTest extends TestCase {
 	/**
 	 * A shirt in S and M is two combinations; a second S is the first one again.

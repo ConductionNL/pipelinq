@@ -34,20 +34,23 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The BRP person cache: lookup of the newest unexpired entry by BSN hash,
  * storing with a retention stamp, invalidation, and the configured TTL.
  *
- * @covers \OCA\Pipelinq\Service\BrpCacheService
- * @uses   \OCA\Pipelinq\Service\BsnValidationService
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004
  */
+#[CoversClass(\OCA\Pipelinq\Service\BrpCacheService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\BrpCacheTimes::class)]
 class BrpCacheServiceTest extends TestCase {
 	private const BSN = '123456782';
 
@@ -127,6 +130,7 @@ class BrpCacheServiceTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'brpPersoon',
 				],
+				'limit' => 500,
 			]
 		)->willReturn([]);
 
@@ -369,7 +373,7 @@ class BrpCacheServiceTest extends TestCase {
 	}//end testConfiguredTtlFallsBackToADay()
 
 	/**
-	 * Erase deletes each identified row of the BSN and skips rows without an id.
+	 * Erase permanently deletes each identified row of the BSN and skips rows without an id.
 	 *
 	 * @return void
 	 */
@@ -381,6 +385,7 @@ class BrpCacheServiceTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'brpPersoon',
 				],
+				'limit' => 500,
 			]
 		)->willReturn(
 			[
@@ -392,14 +397,27 @@ class BrpCacheServiceTest extends TestCase {
 		$deleted = [];
 		$this->objectService->expects(self::exactly(2))->method('deleteObject')->willReturnCallback(
 			function (ObjectDeletion $deletion) use (&$deleted) {
-				$deleted[] = [$deletion->uuid, $deletion->target->register, $deletion->target->schema];
+				$deleted[] = [$deletion->uuid, $deletion->target->register, $deletion->target->schema, $deletion->permanent];
 				return true;
 			}
 		);
 
 		self::assertSame(2, $this->service()->erase(self::BSN));
-		self::assertSame([['self-id', 'pipelinq', 'brpPersoon'], ['plain-id', 'pipelinq', 'brpPersoon']], $deleted);
+		self::assertSame([['self-id', 'pipelinq', 'brpPersoon', true], ['plain-id', 'pipelinq', 'brpPersoon', true]], $deleted);
 	}//end testEraseDeletesEveryIdentifiedRowOfTheBsn()
+
+	/**
+	 * A full page is followed by another read, so a citizen with more rows than a page is erased completely.
+	 *
+	 * @return void
+	 */
+	public function testEraseReadsAgainWhenAPageWasFull(): void {
+		$page = array_fill(0, 500, ['id' => 'row']);
+		$this->objectService->expects(self::exactly(2))->method('findAll')->willReturnOnConsecutiveCalls($page, [['id' => 'last']]);
+		$this->objectService->expects(self::exactly(501))->method('deleteObject')->willReturn(true);
+
+		self::assertSame(501, $this->service()->erase(self::BSN));
+	}//end testEraseReadsAgainWhenAPageWasFull()
 
 	/**
 	 * A failing delete reaches the caller, so a failed erasure is never read as "nothing stored".

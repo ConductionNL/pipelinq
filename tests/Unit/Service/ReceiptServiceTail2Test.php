@@ -24,15 +24,16 @@ use OCA\Pipelinq\Service\ReceiptService;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The branches the default company configuration never reaches.
- *
- * @covers \OCA\Pipelinq\Service\ReceiptService
- * @uses   \OCA\Pipelinq\Service\ReceiptLayout
- * @uses   \OCA\Pipelinq\Service\ReceiptLines
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteDocumentData
  */
+#[CoversClass(\OCA\Pipelinq\Service\ReceiptService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptLayout::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptLines::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteDocumentData::class)]
 final class ReceiptServiceTail2Test extends TestCase {
 
 	/**

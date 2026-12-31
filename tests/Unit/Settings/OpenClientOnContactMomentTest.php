@@ -28,11 +28,12 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class OpenClientOnContactMomentTest extends TestCase {
 
 	/**
@@ -84,10 +85,9 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider inboundRules
-	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
+	#[DataProvider('inboundRules')]
 	public function testTheRuleFiresOnACreatedTicketOfItsChannel(string $ruleId, string $channel, string $subjectNl, string $subjectEn): void {
 		$rule = $this->rules[$ruleId];
 
@@ -106,10 +106,9 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider inboundRules
-	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
+	#[DataProvider('inboundRules')]
 	public function testTheRuleNotifiesTheHandlerAndTheSalesGroup(string $ruleId): void {
 		$this->assertSame(
 			[['kind' => 'field', 'field' => 'assignee'], ['kind' => 'groups', 'groups' => ['sales']]],
@@ -125,10 +124,9 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider inboundRules
-	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
+	#[DataProvider('inboundRules')]
 	public function testTheRuleOpensTheRelatedClient(string $ruleId): void {
 		$this->assertSame(
 			[

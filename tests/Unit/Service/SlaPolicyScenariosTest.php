@@ -33,16 +33,18 @@ use OCP\Notification\IManager as INotificationManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Policy resolution as the spec words it: tier, scope, priority and validFrom.
  *
- * @covers \OCA\Pipelinq\Service\SlaEngineService
- * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyQuery
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaEngineService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaPolicyQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaPolicyScenariosTest extends TestCase {
 
 	/**

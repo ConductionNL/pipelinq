@@ -154,6 +154,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *
 	 * @spec openspec/specs/resident-view-preview/spec.md#requirement-a-request-ticket-previews-the-residents-view-req-rvp-001
 	 */
+	#[\Override]
 	public function previewDetail(array $ticket, bool $exposeAssigneeName): ?array {
 		if ($this->isRequest(ticket: $ticket) === false) {
 			return null;
@@ -176,6 +177,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getForAccount(array $account, int $page = 1, int $perPage = 10): array {
 		$page = max(1, $page);
 		$perPage = min(100, max(1, $perPage));
@@ -230,6 +232,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getDetailForAccount(array $account, string $requestId, bool $exposeAssigneeName): ?array {
 		$request = $this->reader->find(self::SCHEMA, $requestId);
 		if ($request === null || $this->isRequest(ticket: $request) === false) {
@@ -262,6 +265,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function submit(
 		array $account,
 		string $tenantId,
@@ -446,6 +450,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function addReply(array $account, string $tenantId, string $requestId, string $message): array {
 		$message = trim($message);
 		if ($message === '') {
@@ -612,7 +617,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 					'fileTooLarge',
 					sprintf(
 						'Bestand mag maximaal 25 MB zijn. Dit bestand is %d MB.',
-						(int)ceil($size / 1024 / 1024)
+						(int)ceil((float)$size / 1024.0 / 1024.0)
 					)
 				);
 			}
@@ -710,7 +715,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 * @return array<int, array<string, mixed>> The customer-visible notes.
 	 */
 	private function customerNotes(array $request): array {
-		$kept = array_merge($this->handlerNotes(request: $request), $this->customerReplies(request: $request));
+		$kept = array_merge((new HandlerNotes())->fromRequest(request: $request), $this->customerReplies(request: $request));
 
 		usort(
 			$kept,
@@ -719,48 +724,6 @@ class PortalRequestService implements PortalRequestServiceInterface {
 
 		return $kept;
 	}//end customerNotes()
-
-	/**
-	 * Every answer the handler sent the customer, oldest first, as notes:
-	 * the dated `portalAnswers` the ticket's answer section appends, and the
-	 * latest answer (`customerMessage`) when no dated entry holds it yet (a
-	 * ticket answered before answers were kept, or one answered elsewhere).
-	 *
-	 * @param array<string, mixed> $request The request ticket.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
-	 */
-	private function handlerNotes(array $request): array {
-		$kept = [];
-		$answers = ($request['portalAnswers'] ?? null);
-		if (is_array($answers) === false) {
-			$answers = [];
-		}
-
-		foreach ($answers as $answer) {
-			$message = '';
-			if (is_array($answer) === true) {
-				$message = trim((string)($answer['message'] ?? ''));
-			}
-
-			if ($message !== '') {
-				$kept[] = ['author' => 'handler', 'message' => $message, 'createdAt' => ($answer['createdAt'] ?? null)];
-			}
-		}
-
-		$latest = trim((string)($request['customerMessage'] ?? ''));
-		if ($latest !== '' && in_array($latest, array_column($kept, 'message'), true) === false) {
-			$kept[] = [
-				'author' => 'handler',
-				'message' => $latest,
-				'createdAt' => ($request['@self']['updated'] ?? null),
-			];
-		}
-
-		return $kept;
-	}//end handlerNotes()
 
 	/**
 	 * The customer's non-empty portal replies as notes.

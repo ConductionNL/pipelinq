@@ -13,14 +13,15 @@ use OCA\Pipelinq\Service\Mail\ConnectedMailFiler;
 use OCA\Pipelinq\Service\Mail\ConnectedMailReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A mail connected to a ticket or lead is filed on it: the message as .eml and every attachment.
- *
- * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailFiler
- * @covers \OCA\Pipelinq\Service\Mail\ConnectedMailReader
- * @uses   \OCA\Pipelinq\Service\Portal\PortalRequestAttachments
  */
+#[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailFiler::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Mail\ConnectedMailReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalRequestAttachments::class)]
 class ConnectedMailFilerTest extends TestCase {
 
 	/**

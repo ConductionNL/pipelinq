@@ -221,7 +221,7 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 **Feature tier**: V1
 
 #### Scenario: Curated writes validate, then authorize, then act
-
+@e2e exclude covered by TicketServiceTest (phpunit): testAnInvalidCuratedWriteIsRefusedBeforeAuthorizationIsAsked shows an invalid call answers invalid_arguments before authorization is asked and a valid but denied one answers forbidden, testCreateTicketRefusesAContactmoment limits createTicket to request and complaint, testUpdateTicketNotFoundAndNoFields answers not_found without writing, and no write happens in any refused case; and TicketWriteOrderTest (phpunit), over a register that refuses every write: testAnInvalidCreateIsInvalidArgumentsNotForbidden and testAnInvalidUpdateIsInvalidArgumentsNotForbidden still answer invalid_arguments, and testAValidCreateTheRegisterRefusesIsForbidden answers forbidden with nothing saved.
 
 - **WHEN** a curated write tool is invoked
 - **THEN** cheap argument validation (`McpArgumentValidator`-style) runs before authorization, and authorization before the write
@@ -345,6 +345,7 @@ surface. A disallowed `from`-state SHALL return `conflict`, an authorization fai
 - **AND** each is scope `update`, reach `instance`, `idempotentHint: true`, and `destructiveHint: true` where the target state is in the lifecycle's `final` set
 
 #### Scenario: Close the deal as won from chat
+@e2e exclude covered in part by tests/Unit/Service/LeadServiceTest.php::testWinAndLoseLeadRunTheDeclaredTransitions (phpunit), which drives `pipelinq.winLead` through the lead's declared `win` transition to `won`, and tests/Unit/Mcp/McpTransitionTest.php::testWrongFromStateIsConflict (phpunit), which answers `conflict` for a lead that is already won; who may close a lead (assignee or `sales`), the agent write grant and the approval gate belong to the register and hermiq and are not asserted here
 
 
 - **GIVEN** an open lead and a caller who is the assignee or in the `sales` group, with an agent write grant covering `pipelinq.winLead`
@@ -353,6 +354,7 @@ surface. A disallowed `from`-state SHALL return `conflict`, an authorization fai
 - **AND** invoking `pipelinq.winLead` on the now-won lead returns `conflict`, not a second transition
 
 #### Scenario: Ticket transition authorization comes from the register
+@e2e exclude covered in part by tests/Unit/Mcp/McpTransitionTest.php::testNotAuthorizedIsForbidden (phpunit), which answers `forbidden` when the engine refuses a ticket `reject`, and tests/Unit/Service/TicketServiceTest.php::testEachTransitionToolRunsItsDeclaredTransition (phpunit), which runs `complete` and answers the ticket; the assignee and `sales` rule itself is the register's lifecycle and is not asserted here
 
 
 - **WHEN** a caller who is neither the ticket's assignee nor in `sales` invokes `pipelinq.rejectTicket`
@@ -379,6 +381,7 @@ per performed action.
 **Feature tier**: V1
 
 #### Scenario: Which of my leads went stale this month
+@e2e exclude covered by tests/Unit/Mcp/LeadStaleReadSurfaceTest.php::testLeadSearchNeedsOnlyAReadGrantAndFiltersOnStatus (phpunit) and ::testLeadSchemaDeclaresTheCalculationsAndStalenessIsNotMaterialised (phpunit), which read the merged register: the lead search tool is read scope, user reach and read-only with a status filter, and the lead schema declares the five calculated fields with staleness computed on read; the grant check and the approval gate belong to hermiq and are not asserted here
 
 
 - **GIVEN** an agent holding only `read`-scope grants for pipelinq
@@ -396,7 +399,7 @@ per performed action.
 - **AND** an agent without those write grants can complete no part of the flow beyond the read
 
 #### Scenario: Build a quote line from chat
-
+@e2e exclude covered by LeadProductQuoteLineSurfaceTest::testTheCreateToolBuildsALineFromTheResolvedFieldsAndWarnsAgainstATotal and testTheTotalIsCalculatedByOpenRegisterAndNotWritable (phpunit): the lead line schema declares a create tool at instance reach for the lead, product, quantity and unit price, and its `total` is a materialised, read-only calculation over quantity and unit price, so a supplied total is not kept; the agent's search-then-create sequence runs in hermiq; seen red with the total no longer materialised
 
 - **WHEN** the user says "put 10 seats of Product X on the Acme deal" and the agent invokes `pipelinq.product.search`, then `pipelinq.leadProduct.create` with the resolved `lead`, `product`, `quantity`, and the product's `unitPrice`
 - **THEN** the line is created with `total` calculated by OpenRegister, and a supplied `total` would be overwritten per the existing block's description

@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\LeadStagePlacer;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -46,6 +47,7 @@ use Throwable;
  * @spec openspec/specs/lead-management/spec.md
  */
 class LeadStageCreatingListener implements IEventListener {
+	use ResolvesRegister;
 
 	/**
 	 * Upper bound on pipelines read per lead.
@@ -82,12 +84,13 @@ class LeadStageCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		$entity = $event->getObject();
 		if ($leadSchema === '' || (string)$entity->getSchema() !== $leadSchema) {

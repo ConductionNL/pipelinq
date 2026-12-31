@@ -192,6 +192,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[\Override]
 	public function generateZReport(string $reportDate, ?string $terminalId = null): array {
 		if ($this->isValidDate(value: $reportDate) === false) {
 			throw new OCSBadRequestException('reportDate moet in YYYY-MM-DD formaat zijn.');
@@ -222,20 +223,63 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 * @return array<string, mixed> The Z-report object.
 	 */
 	private function buildZReport(ZReportScope $scope, array $aggregate): array {
+		return array_merge(
+			[
+				'reference' => $this->zReportReference(scope: $scope),
+				'reportDate' => $scope->reportDate,
+				'terminalId' => $scope->terminalId,
+			],
+			$this->zReportTotals(aggregate: $aggregate),
+			$this->zReportState(aggregate: $aggregate)
+		);
+	}//end buildZReport()
+
+	/**
+	 * The state a Z-report starts in: draft without transactions, ready with, and pending in the bookkeeping.
+	 *
+	 * @param array<string, mixed> $aggregate The aggregated totals.
+	 *
+	 * @return array<string, mixed> The creation and settlement moments and the statuses.
+	 */
+	private function zReportState(array $aggregate): array {
 		$status = 'draft';
 		if ($aggregate['transactionCount'] > 0) {
 			$status = 'ready';
 		}
 
+		return [
+			'createdAt' => $this->now(),
+			'settledAt' => $aggregate['settledAt'],
+			'status' => $status,
+			'bookkeepingStatus' => 'pending',
+		];
+	}//end zReportState()
+
+	/**
+	 * The reference of a Z-report: the date, plus the terminal when the report is for one.
+	 *
+	 * @param ZReportScope $scope The report date and terminal filter.
+	 *
+	 * @return string The reference.
+	 */
+	private function zReportReference(ZReportScope $scope): string {
 		$reference = 'Z-' . $scope->reportDate;
 		if ($scope->hasTerminal() === true) {
 			$reference .= '-' . strtoupper((string) $scope->terminalId);
 		}
 
+		return $reference;
+	}//end zReportReference()
+
+	/**
+	 * The totals a Z-report carries over from the day's aggregate.
+	 *
+	 * @param array<string, mixed> $aggregate The aggregated totals.
+	 *
+	 * @return array<string, mixed> The transactions, amounts and breakdowns.
+	 */
+	private function zReportTotals(array $aggregate): array {
 		return [
-			'reference' => $reference,
-			'reportDate' => $scope->reportDate,
-			'terminalId' => $scope->terminalId,
 			'transactionIds' => $aggregate['transactionIds'],
 			'transactionCount' => $aggregate['transactionCount'],
 			'subtotal' => $aggregate['subtotal'],
@@ -244,12 +288,8 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 			'totalTax' => $aggregate['totalTax'],
 			'total' => $aggregate['total'],
 			'paymentMethodBreakdown' => $aggregate['paymentMethodBreakdown'],
-			'createdAt' => $this->now(),
-			'settledAt' => $aggregate['settledAt'],
-			'status' => $status,
-			'bookkeepingStatus' => 'pending',
 		];
-	}//end buildZReport()
+	}//end zReportTotals()
 
 	/**
 	 * Log that a Z-report was generated.
@@ -439,6 +479,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-shillinq-hand-offs-follow-the-detected-app
 	 */
+	#[\Override]
 	public function shouldDispatch(): bool {
 		return $this->integrations->shillinq()['installed'] === true;
 	}//end shouldDispatch()
@@ -472,6 +513,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[\Override]
 	public function raiseJournalEntry(string $zReportId, string $userId): array {
 		$this->requireManager(userId: $userId);
 
@@ -499,6 +541,7 @@ class PosBookkeepingService implements PosBookkeepingServiceInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
+	#[\Override]
 	public function dispatchRaise(array $zReport, ?string $idempotencyKey = null): array {
 		if ($idempotencyKey === null || $idempotencyKey === '') {
 			$idempotencyKey = $this->computeIdempotencyKey(zReport: $zReport);

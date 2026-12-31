@@ -15,13 +15,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Which failures read as forbidden, what the generic failure says and logs,
  * and the store shapes the existing tests leave out.
- *
- * @covers \OCA\Pipelinq\Mcp\McpAnswer
  */
+#[CoversClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
 class McpAnswerEdgeCasesTest extends TestCase {
 	/**
 	 * @return array<string, array{0: string}>
@@ -33,9 +34,7 @@ class McpAnswerEdgeCasesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testARefusalInAnyCaseIsForbiddenAndNotLogged(string $message): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');

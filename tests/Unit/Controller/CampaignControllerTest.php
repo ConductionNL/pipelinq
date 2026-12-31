@@ -43,6 +43,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for CampaignController.
@@ -186,9 +187,8 @@ class CampaignControllerTest extends TestCase {
 	 * @param int $status The status the controller pairs it with.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider portaliqErrors
 	 */
+	#[DataProvider('portaliqErrors')]
 	public function testPortaliqErrorsReachTheCallerVerbatim(string $error, int $status): void {
 		$response = $this->build(
 			landingPage: ['error' => $error, 'portal' => '', 'route' => '', 'pageId' => '', 'publicUrl' => '', 'formId' => '']
@@ -196,6 +196,7 @@ class CampaignControllerTest extends TestCase {
 
 		$this->assertSame($status, $response->getStatus());
 		$this->assertSame($error, $response->getData()['error']);
+		$this->assertNull($this->savedPayload, 'the campaign is not modified');
 	}//end testPortaliqErrorsReachTheCallerVerbatim()
 
 	/**

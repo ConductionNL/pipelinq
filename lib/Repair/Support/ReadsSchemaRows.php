@@ -38,6 +38,43 @@ trait ReadsSchemaRows {
 	use SerialisedPayload;
 
 	/**
+	 * The findAll config that reads one schema's rows, up to the batch limit.
+	 *
+	 * @param SchemaWriteTarget $target The schema to read.
+	 *
+	 * @return array<string,mixed> The config.
+	 */
+	private function findConfig(SchemaWriteTarget $target): array {
+		return [
+			'filters' => [
+				'register' => $target->register,
+				'schema' => $target->schema,
+			],
+			'limit' => self::BATCH_LIMIT,
+		];
+	}//end findConfig()
+
+	/**
+	 * Read the schema's rows as the system; an unreadable schema yields none.
+	 *
+	 * @param SchemaWriteTarget $target The schema to read.
+	 *
+	 * @return iterable<mixed> The raw rows.
+	 */
+	private function fetchRows(SchemaWriteTarget $target): iterable {
+		try {
+			return $target->objectService->findAll(config: $this->findConfig(target: $target), _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				substr(strrchr(self::class, '\\'), 1).': findAll failed',
+				['schema' => $target->schema, 'error' => $e->getMessage()]
+			);
+
+			return [];
+		}//end try
+	}//end fetchRows()
+
+	/**
 	 * Read every row of one schema.
 	 *
 	 * RBAC is off for the same reason the writes turn it off: on the CLI
@@ -52,27 +89,7 @@ trait ReadsSchemaRows {
 	 * @spec exclude shared plumbing of the repair steps that use it, no spec surface of its own.
 	 */
 	private function readAll(SchemaWriteTarget $target): array {
-		try {
-			$rows = $target->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => $target->register,
-						'schema' => $target->schema,
-					],
-					'limit' => self::BATCH_LIMIT,
-				],
-				_rbac: false,
-				_multitenancy: false,
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				substr(strrchr(self::class, '\\'), 1).': findAll failed',
-				['schema' => $target->schema, 'error' => $e->getMessage()]
-			);
-
-			return [];
-		}//end try
-
+		$rows = $this->fetchRows(target: $target);
 		$out = [];
 		foreach ($rows as $row) {
 			$data = $this->serialisedPayload(value: $row);

@@ -32,6 +32,7 @@ The app MUST have a page at /advanced that shows link cards grouped as Reports a
 The connection audit MUST be an index over the stored `socialConnection` rows with four counts (checked, we do not follow, they do not follow, cannot be checked), the matching quick filters, and the columns client, handle, network, we follow them, they follow us and reason. A follow answer that is not yes or no MUST print as Cannot be checked, never as No. Check again MUST re-run the audit.
 
 #### Scenario: A network that will not say
+@e2e exclude covered by tests/vitest/advancedAndConnectionAudit.spec.js 'prints an answer the network will not give as cannot be checked' and 'is a board index over the stored rows' (vitest): an unknown or empty weFollowThem formats as 'Cannot be checked', and the audit index carries the reason column next to it
 - **GIVEN** a row whose weFollowThem is unknown
 - **WHEN** the list shows it
 - **THEN** the cell MUST read Cannot be checked and the reason column MUST show why

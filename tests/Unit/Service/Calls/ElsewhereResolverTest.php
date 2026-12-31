@@ -17,16 +17,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/../../../Stubs/Contract/IdentifierMatchInterface.php';
 
 /**
  * The "Elsewhere" matches: which numbers are asked for, and what of an answer is kept.
  *
- * @covers \OCA\Pipelinq\Service\Calls\ElsewhereResolver
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
+#[CoversClass(\OCA\Pipelinq\Service\Calls\ElsewhereResolver::class)]
 class ElsewhereResolverTest extends TestCase {
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';

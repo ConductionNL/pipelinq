@@ -24,14 +24,15 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Admins always, members of the configured analyst group too, no one else.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
 class ExportAccessPolicyTest extends TestCase {
 
 	/**

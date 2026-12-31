@@ -31,11 +31,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- */
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ScheduledTaskStoreTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;
@@ -170,9 +171,8 @@ class ScheduledTaskStoreTest extends TestCase {
 	 * @param string $expected The language set.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider headers
 	 */
+	#[DataProvider('headers')]
 	public function testTheFirstTagBecomesThePreferredLanguage(string $header, string $expected): void {
 		$this->language->expects($this->once())->method('setPreferredLanguage')->with($expected);
 
