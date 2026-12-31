@@ -6,7 +6,7 @@
 - [x] 1.2 How municipal desk appointment systems work and what they integrate with (design.md).
 - [x] 1.3 Decision note: owner app and contributors (design.md).
 - [x] 1.4 This change, opened as a PR.
-- [ ] 1.5 Build stories drafted under epic ConductionNL/.github#1298.
+- [x] 1.5 Build stories drafted under epic ConductionNL/.github#1298: pipelinq#6762 to #6767, portaliq#6059, dossiq#11157.
 
 ## 2. Register
 
