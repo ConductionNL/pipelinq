@@ -41,6 +41,7 @@ use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Service\BsnErasure;
 use OCA\Pipelinq\Service\DataDeletionService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -116,6 +117,7 @@ class FakeBookingErase {
  * Tests for DataDeletionService.
  */
 #[CoversClass(\OCA\Pipelinq\Service\DataDeletionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnErasure::class)]
 class DataDeletionServiceTest extends TestCase {
 
 	/**
