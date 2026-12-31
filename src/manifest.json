@@ -6841,6 +6841,12 @@
 						"secondary": "{client.name} · {source}"
 					},
 					{
+						"key": "category",
+						"sortable": true,
+						"label": "Category",
+						"width": "140px"
+					},
+					{
 						"key": "stage",
 						"sortable": true,
 						"label": "Stage",
