@@ -184,25 +184,33 @@ class SystemTagCrudService {
 	public function renameSystemTag(int $tagId, string $newName): void {
 		// A tag that is already gone is not an error: nothing is renamed or created.
 		try {
-			// Read existing flags so we do not clobber userAssignable on rename.
-			$existingTags = $this->tagManager->getTagsByIds([(string)$tagId]);
-			$userAssignable = false;
-			if (empty($existingTags) === false) {
-				$existingTag = reset($existingTags);
-				$userAssignable = $existingTag->isUserAssignable();
-			}
-
-			$this->tagManager->updateTag(
-				tagId: (string)$tagId,
-				newName: $newName,
-				userVisible: true,
-				userAssignable: $userAssignable,
-				color: null
-			);
+			$this->updateKeepingAssignable(tagId: (string)$tagId, newName: $newName);
 		} catch (TagNotFoundException) {
 			return;
 		}
 	}//end renameSystemTag()
+
+	/**
+	 * Update a tag's name, keeping its userAssignable flag.
+	 *
+	 * @param string $tagId The tag ID.
+	 * @param string $newName The new name.
+	 *
+	 * @return void
+	 * @throws TagNotFoundException When the tag does not exist.
+	 */
+	private function updateKeepingAssignable(string $tagId, string $newName): void {
+		$existingTags = $this->tagManager->getTagsByIds([$tagId]);
+		$existingTag = empty($existingTags) === false ? reset($existingTags) : null;
+
+		$this->tagManager->updateTag(
+			tagId: $tagId,
+			newName: $newName,
+			userVisible: true,
+			userAssignable: $existingTag?->isUserAssignable() ?? false,
+			color: null
+		);
+	}//end updateKeepingAssignable()
 
 	/**
 	 * Check if a tag is still used by other pipelinq object types.
