@@ -1234,6 +1234,7 @@ The system MUST support adding custom fields to the client schema to accommodate
 - AND imported values MUST be validated against the custom field's constraints
 
 #### Scenario: Delete a custom field
+@e2e exclude covered by ClientCustomFieldServiceTest::testUsageCountsTheClientsWithAValue, testDeletingRemovesAndQueuesTheClearing and testThePurgeEmptiesTheField (phpunit): the usage count names the 30 clients, deleting takes the property off the schema and queues the clearing, and the job empties the field on every client that had it.
 
 - GIVEN a custom field "Legacy ID" exists on 30 clients
 - WHEN the administrator deletes the custom field
