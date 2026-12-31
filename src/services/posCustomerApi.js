@@ -15,6 +15,7 @@ const base = (path) => generateUrl('/apps/pipelinq' + path)
 /**
  * Search pipelinq contacts as POS customers.
  *
+ * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
  * @param {string} query The search query (>= 2 chars).
  * @param {{limit?: number, signal?: AbortSignal}} options Max results (defaults to 20, capped at 100); a signal aborts the request.
  * @return {Promise<Array<object>>} Decorated customer rows.
