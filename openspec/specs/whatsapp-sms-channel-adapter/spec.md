@@ -218,6 +218,7 @@ The adapter MUST periodically sync template approval state from Meta (and equiva
 - AND the alert is a Nextcloud notification; the Templates table on board `PqAdminConnections` shows the status with the provider's reason.
 
 #### Scenario: Template approval lifecycle sync, case 3
+@e2e exclude covered by TemplateApprovalSyncServiceTest::testTheSyncAfterAnOutageReconcilesEveryChangeAndAlertsOnRejectedAndDisabled (phpunit): a sync that fails because the provider is unreachable changes nothing, and the next successful sync stores every changed status and notifies the admin once per template that became rejected or disabled
 
 - GIVEN the sync job cannot reach Meta for 24 hours
 - WHEN the next sync attempt succeeds
