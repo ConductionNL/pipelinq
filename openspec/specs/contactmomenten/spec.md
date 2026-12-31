@@ -306,6 +306,8 @@ The contact linkage, contactmoment service and email sync implemented in this ap
 **Feature tier**: V1
 
 #### Scenario: Documented operations are available for contact communications and sync
+@e2e exclude covered by tests/Unit/Service/EmailSyncServiceTest.php::testExtractDomainReturnsLowercaseDomain, ::testGetSyncAccountsReturnsStoredIds, ::testGetLastSyncTimeReturnsStoredValue and ::testBuildEmailLinkDataReturnsCorrectShape (phpunit): extractDomain, getSyncAccounts, getLastSyncTime and buildEmailLinkData each run and return the documented result; seen red with getLastSyncTime's stored-value branch broken
+
 
 
 - GIVEN the backend service/controller is loaded
@@ -321,6 +323,8 @@ Operations for contact linkage, contactmoment service and email sync MUST read t
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state for contact communications and sync
+@e2e exclude covered by tests/Unit/Service/EmailSyncServiceTest.php::testGetSyncAccountsReturnsStoredIds and ::testGetLastSyncTimeReturnsStoredValue (phpunit): the results are read from the user's stored config values at call time, and testBuildEmailLinkDataReturnsCorrectShape shows the link data follows the mail and target it is given
+
 
 
 - GIVEN CRM data backing contact linkage, contactmoment service and email sync
@@ -337,6 +341,8 @@ Operations for contact linkage, contactmoment service and email sync MUST tolera
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for contact communications and sync
+@e2e exclude covered by tests/Unit/Service/EmailSyncServiceTest.php::testExtractDomainReturnsNullForInvalidEmail, ::testGetSyncAccountsReturnsEmptyForAnUnreadableValue, ::testGetSyncAccountsReturnsEmptyWhenNotSet, ::testGetLastSyncTimeReturnsNullWhenEmpty and ::testBuildEmailLinkDataHandlesNullOptionals (phpunit): an invalid address, an unreadable or absent stored value and null optionals give null, an empty list or a complete record, never an exception
+
 
 
 - GIVEN an operation for contact linkage, contactmoment service and email sync is called with absent or invalid input
