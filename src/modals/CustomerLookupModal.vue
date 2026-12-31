@@ -124,6 +124,7 @@ export default {
 			error: '',
 			hasSearched: false,
 			debounceHandle: null,
+			searchController: null,
 		}
 	},
 
@@ -143,17 +144,34 @@ export default {
 		if (this.debounceHandle) {
 			clearTimeout(this.debounceHandle)
 		}
+		this.abortRunningSearch()
 	},
 
 	methods: {
 		/**
+		 * Abort the search request that is still running, if any.
+		 *
+		 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
+		 */
+		abortRunningSearch() {
+			if (this.searchController) {
+				this.searchController.abort()
+				this.searchController = null
+			}
+		},
+
+		/**
 		 * Debounce the search call to avoid hammering the API while typing.
+		 *
+		 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
 		 */
 		onSearchInput() {
 			if (this.debounceHandle) {
 				clearTimeout(this.debounceHandle)
 			}
 			if (!this.query || this.query.trim().length < MIN_QUERY) {
+				this.abortRunningSearch()
+				this.loading = false
 				this.results = []
 				this.hasSearched = false
 				this.error = ''
@@ -165,25 +183,78 @@ export default {
 		/**
 		 * Fire the search request.
 		 *
-		 * @spec exclude the pos-customer-link change that specified the lookup modal is
-		 *   archived; no current spec mentions attaching a customer to a till
-		 *   transaction
+		 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
 		 */
 		async runSearch() {
 			const needle = (this.query || '').trim()
 			if (needle.length < MIN_QUERY) {
 				return
 			}
+			const controller = this.startSearch()
+			try {
+				const options = { limit: 20, signal: controller.signal }
+				this.showResults(controller, await searchCustomers(needle, options))
+			} catch {
+				this.showError(controller)
+			} finally {
+				this.finishSearch(controller)
+			}
+		},
+
+		/**
+		 * Abort the earlier search and mark a new one as running.
+		 *
+		 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
+		 * @return {AbortController} The controller of the new search.
+		 */
+		startSearch() {
+			this.abortRunningSearch()
+			const controller = new AbortController()
+			this.searchController = controller
 			this.loading = true
 			this.error = ''
-			try {
-				this.results = await searchCustomers(needle, 20)
-				this.hasSearched = true
-			} catch {
-				this.error = t('pipelinq', 'Error searching. Try again later.')
-				this.results = []
-				this.hasSearched = true
-			} finally {
+			return controller
+		},
+
+		/**
+		 * List the rows of a search, unless it was aborted meanwhile.
+		 *
+		 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
+		 * @param {AbortController} controller The controller of the search.
+		 * @param {Array<object>} rows The answer.
+		 */
+		showResults(controller, rows) {
+			if (controller.signal.aborted) {
+				return
+			}
+			this.results = rows
+			this.hasSearched = true
+		},
+
+		/**
+		 * Show the error of a search, unless it was aborted meanwhile.
+		 *
+		 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
+		 * @param {AbortController} controller The controller of the search.
+		 */
+		showError(controller) {
+			if (controller.signal.aborted) {
+				return
+			}
+			this.error = t('pipelinq', 'Error searching. Try again later.')
+			this.results = []
+			this.hasSearched = true
+		},
+
+		/**
+		 * End the running state when no newer search took over.
+		 *
+		 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
+		 * @param {AbortController} controller The controller of the search.
+		 */
+		finishSearch(controller) {
+			if (this.searchController === controller) {
+				this.searchController = null
 				this.loading = false
 			}
 		},

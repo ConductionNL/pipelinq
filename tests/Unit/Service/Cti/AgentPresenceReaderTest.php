@@ -27,6 +27,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\Service\Cti\AgentPresenceReader;
+use OCA\Pipelinq\Util\SerialisedPayload;
+use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,6 +42,8 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Pipelinq\Service\Cti\AgentPresenceReader::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientFieldValues::class)]
+#[UsesClass(SerialisedToArray::class)]
+#[UsesClass(SerialisedPayload::class)]
 class AgentPresenceReaderTest extends TestCase {
 
 	/**

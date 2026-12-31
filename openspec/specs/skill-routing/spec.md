@@ -42,6 +42,7 @@ Skill-based routing enables intelligent work distribution by matching requests t
 The system SHALL support defining skills as OpenRegister objects. Skills represent areas of expertise that can be assigned to agents and matched to request categories for routing. Each skill SHALL be stored with `@type` set to `schema:DefinedTerm`.
 
 #### Scenario: Create a skill
+@e2e exclude covered by tests/vitest/skillRoutingCreateSkill.spec.js 'saves the skill as an OpenRegister object of the skill schema and lists it as assignable' (vitest), with 'the skill schema is a schema:DefinedTerm with a required title and category list' and 'an agent profile is assigned skills by their object reference': the skills store saves the skill through the object store under the skill schema, which the register maps to schema:DefinedTerm, and lists it among the active skills an agent profile references; and by tests/Unit/Settings/SkillRegisterShapeTest.php::testASkillIsADefinedTermWithATitleAndCategories and ::testAnAgentProfileHoldsTheSkillsAssignedToAUser (phpunit), which read the register file itself: the skill schema declares schema:DefinedTerm with a required title and string categories, and an agent profile holds skills as a list of skill UUIDs.
 - **WHEN** an admin creates a skill with title "Vergunningen" and categories ["vergunningen", "omgevingsrecht"]
 - **THEN** the system SHALL create an OpenRegister object with `@type` set to `schema:DefinedTerm`
 - **THEN** the skill SHALL be available for assignment to users

@@ -2389,6 +2389,14 @@
 						"target": "/organisations/{objectId}"
 					},
 					{
+						"id": "open-portal",
+						"label": "Open the portal as the client",
+						"icon": "OpenInNew",
+						"type": "navigate",
+						"target": "/index.php/apps/portaliq/site",
+						"visibleWhen": { "field": "portal", "op": "notEmpty" }
+					},
+					{
 						"id": "make-letter",
 						"label": "Make a letter",
 						"type": "open-modal",

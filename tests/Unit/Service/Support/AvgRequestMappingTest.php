@@ -82,6 +82,8 @@ class AvgRequestMappingTest extends TestCase {
 		$this->assertSame('fulfilled', $host->call('mapStatus', ['status' => 'completed', 'outcome' => 'toegekend']));
 		$this->assertSame('closed', $host->call('mapStatus', ['status' => 'completed', 'outcome' => 'other']));
 		$this->assertSame('closed', $host->call('mapStatus', ['status' => 'ingediend', 'artikel' => 'geen-avg']));
+		$this->assertSame('refused', $host->call('mapStatus', ['status' => 'completed', 'outcome' => 'geweigerd']));
+		$this->assertSame('closed', $host->call('mapStatus', ['status' => 'gearchiveerd']));
 	}
 
 	/**
@@ -130,6 +132,10 @@ class AvgRequestMappingTest extends TestCase {
 
 		$bad = $host->callOnCase('applyExtension', [], ['wettelijkeTermijnVerloopt' => 'not a date', 'verlengdMet' => 5]);
 		$this->assertArrayNotHasKey('extendedUntil', $bad);
+
+		$reasonOnly = $host->callOnCase('applyExtension', [], ['wettelijkeTermijnVerloopt' => 'not a date', 'verlengdMet' => 5, 'verlengingsgrond' => 'x']);
+		$this->assertSame('x', ($reasonOnly['extensionReason'] ?? null));
+		$this->assertArrayNotHasKey('extendedUntil', $reasonOnly);
 	}
 
 	/**
@@ -200,7 +206,7 @@ class AvgRequestMappingTest extends TestCase {
 		];
 		$sat     = [
 			'bewijs' => ['R1' => [['id' => 'e1']]],
-			'weigering' => ['R1' => ['grond' => 'art-23-lid-1-sub-f', 'weigering' => 'No']],
+			'weigering' => ['R1' => ['grond' => 'art-23-lid-1-sub-f', 'weigering' => 'No', 'toelichtingAvg23' => 'Because']],
 			'redactie' => ['e1' => [['veldpad' => 'p']]],
 		];
 
@@ -219,6 +225,41 @@ class AvgRequestMappingTest extends TestCase {
 		$this->assertSame('R1', $notes['migratedFromId']);
 		$this->assertSame('K-1', $notes['kenmerk']);
 		$this->assertSame('No', $notes['weigeringTekst']);
+		$this->assertSame('Because', $notes['weigeringToelichting']);
+		$this->assertSame('pipelinq/avgVerzoek', $notes['migratedFrom']);
 		$this->assertArrayNotHasKey('scope', $notes);
+
+		$bare = $host->call('mapRequest', ['id' => 'R2', 'artikel' => 'art-17-wissing', 'status' => 'ingediend'], []);
+		$this->assertSame('erasure', $bare['type']);
+		$this->assertSame('received', $bare['status']);
+		foreach (['closedAt', 'denialGround', 'evidence', 'redactions', 'extendedUntil'] as $key) {
+			$this->assertArrayNotHasKey($key, $bare);
+		}
+		$this->assertArrayNotHasKey('kenmerk', json_decode($bare['notes'], true));
+	}
+
+	/**
+	 * The article decides the type, the intake fields are copied, and the notes name the source and the refusal's explanation.
+	 *
+	 * @return void
+	 */
+	public function testMapRequestTypeIntakeAndSourceNotes(): void {
+		$host    = $this->host();
+		$intake  = ['id' => 'r1', 'artikel' => 'art-17-wissing', 'dpiaFlag' => true, 'behandelaar' => 'h1', 'ingediendOp' => '2026-01-02'];
+		$erasure = $host->call('mapRequest', $intake, []);
+
+		$this->assertSame(expected: 'erasure', actual: $erasure['type']);
+		$this->assertSame(expected: 'h1', actual: $erasure['handler']);
+		$this->assertSame(expected: '2026-01-02', actual: $erasure['receivedAt']);
+		$this->assertFalse(condition: $host->call('mapRequest', ['id' => 'r2', 'artikel' => 'art-15-inzage'], [])['dpiaRequired']);
+
+		$plain = json_decode(json: $erasure['notes'], associative: true);
+		$this->assertSame(expected: 'pipelinq/avgVerzoek', actual: $plain['migratedFrom']);
+		$this->assertSame(expected: 'art-17-wissing', actual: $plain['oorspronkelijkArtikel']);
+		$this->assertArrayNotHasKey(key: 'weigeringTekst', array: $plain);
+
+		$refusal = ['weigering' => ['r1' => ['grond' => 'x', 'weigering' => 'Nee', 'toelichtingAvg23' => 'Art 23']]];
+		$refused = $host->call('mapRequest', ['id' => 'r1', 'artikel' => 'art-15-inzage'], $refusal);
+		$this->assertSame(expected: 'Art 23', actual: json_decode(json: $refused['notes'], associative: true)['weigeringToelichting']);
 	}
 }

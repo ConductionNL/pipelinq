@@ -33,7 +33,8 @@ vi.mock('@nextcloud/vue', () => ({
 	}),
 }))
 
-const { default: OptionListField } = await import('../../src/components/fields/OptionListField.vue')
+const { default: OptionListField } =
+	await import('../../src/components/fields/OptionListField.vue')
 
 const choices = [
 	{ value: 'billing', label: 'Billing' },
@@ -74,7 +75,10 @@ describe('OptionListField', () => {
 		const select = wrapper.findComponent({ name: 'NcSelect' })
 
 		expect(select.props('options')).toEqual(choices)
-		expect(select.props('modelValue')).toEqual({ value: 'support', label: 'Support' })
+		expect(select.props('modelValue')).toEqual({
+			value: 'support',
+			label: 'Support',
+		})
 		expect(select.props('inputLabel')).toBe('Category')
 		expect(select.props('clearable')).toBe(true)
 	})
@@ -83,12 +87,20 @@ describe('OptionListField', () => {
 		const wrapper = field({ choices, modelValue: 'legacy' })
 		const select = wrapper.findComponent({ name: 'NcSelect' })
 
-		expect(select.props('options')).toEqual([...choices, { value: 'legacy', label: 'legacy' }])
-		expect(select.props('modelValue')).toEqual({ value: 'legacy', label: 'legacy' })
+		expect(select.props('options')).toEqual([
+			...choices,
+			{ value: 'legacy', label: 'legacy' },
+		])
+		expect(select.props('modelValue')).toEqual({
+			value: 'legacy',
+			label: 'legacy',
+		})
 	})
 
 	it('selects nothing when no value is stored, and adds no extra option', () => {
-		const select = field({ choices, modelValue: '' }).findComponent({ name: 'NcSelect' })
+		const select = field({ choices, modelValue: '' }).findComponent({
+			name: 'NcSelect',
+		})
 
 		expect(select.props('options')).toEqual(choices)
 		expect(select.props('modelValue')).toBeNull()
@@ -105,7 +117,15 @@ describe('OptionListField', () => {
 	})
 
 	it('passes the read-only state on to the control', () => {
-		expect(field({ choices, disabled: true }).findComponent({ name: 'NcSelect' }).props('disabled')).toBe(true)
-		expect(field({ disabled: true }).findComponent({ name: 'NcTextField' }).props('disabled')).toBe(true)
+		expect(
+			field({ choices, disabled: true })
+				.findComponent({ name: 'NcSelect' })
+				.props('disabled'),
+		).toBe(true)
+		expect(
+			field({ disabled: true })
+				.findComponent({ name: 'NcTextField' })
+				.props('disabled'),
+		).toBe(true)
 	})
 })

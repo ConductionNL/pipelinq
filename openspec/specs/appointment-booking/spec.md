@@ -871,6 +871,7 @@ SHALL sit side by side on a wide screen.
 - THEN the composition shows the three products with "8 hours", "1 months" and "1 years"
 
 #### Scenario: Cancel leaves the composition as it was
+@e2e exclude covered by tests/vitest/serviceStepsCancel.spec.js::ServiceDetail cancelling the steps editor leaves the service with its two steps and saves nothing (vitest): the editor works on a copy of the steps, changing or adding a step and choosing Cancel leaves the service's steps as they were and sends no save
 
 - GIVEN a service with two steps
 - WHEN the administrator edits the steps and chooses Cancel

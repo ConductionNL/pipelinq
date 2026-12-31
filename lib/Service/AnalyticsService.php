@@ -405,7 +405,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$hours[] = max(0, ((float)($completedTs - $requestedTs)) / 3600.0);
+			$hours[] = max(0, (float)($completedTs - $requestedTs) / 3600.0);
 		}
 
 		return $this->roundedMean(values: $hours, precision: 2);
@@ -567,7 +567,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 				continue;
 			}
 
-			$buckets[$key] = (float)($buckets[$key] ?? 0) + self::leadAmount(lead: $lead, metric: $series['metric']);
+			$buckets[$key] = (($buckets[$key] ?? 0.0) + self::leadAmount(lead: $lead, metric: $series['metric']));
 		}
 
 		return $buckets;
@@ -579,7 +579,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @param array<string, mixed> $lead   The lead row.
 	 * @param string               $metric `leads` counts, any other metric sums the lead value.
 	 *
-	 * @return float The amount.
+	 * @return float The amount; bucketSeries turns a lead count back into a whole number.
 	 */
 	private static function leadAmount(array $lead, string $metric): float {
 		if ($metric === 'leads') {
@@ -975,7 +975,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			return null;
 		}
 
-		return round($closed['wonValue'] / (float)$closed['wonCount'], 2);
+		return round((float)$closed['wonValue'] / (float)$closed['wonCount'], 2);
 	}//end avgDealSize()
 
 	/**
