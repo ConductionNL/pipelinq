@@ -108,8 +108,20 @@ final class WritesDsarSourceMarkerTest extends TestCase {
 	public function testMarkerIsSavedWithoutNullsUnderTheRequestId(): void {
 		$service = new class {
 
+			/**
+			 * Every saveObject call, as its argument list.
+			 *
+			 * @var array<int, array<int, mixed>>
+			 */
 			public array $calls = [];
 
+			/**
+			 * Keep the call.
+			 *
+			 * @param mixed ...$args The arguments.
+			 *
+			 * @return void
+			 */
 			public function saveObject(...$args): void {
 				$this->calls[] = $args;
 			}
@@ -120,13 +132,13 @@ final class WritesDsarSourceMarkerTest extends TestCase {
 			['id' => 'abc', 'migratedTo' => 'case-1', 'uitkomst' => null]
 		);
 
-		$this->assertCount(1, $service->calls);
+		$this->assertCount(expectedCount: 1, haystack: $service->calls);
 		$saved = $service->calls[0];
-		$this->assertSame(['id' => 'abc', 'migratedTo' => 'case-1'], $saved[0]);
-		$this->assertSame('abc', $saved[1]->uuid);
-		$this->assertSame('7', (string)$saved[1]->target->register);
-		$this->assertSame('9', (string)$saved[1]->target->schema);
-		$this->assertSame([], $logger->lines);
+		$this->assertSame(expected: ['id' => 'abc', 'migratedTo' => 'case-1'], actual: $saved[0]);
+		$this->assertSame(expected: 'abc', actual: $saved[1]->uuid);
+		$this->assertSame(expected: '7', actual: (string)$saved[1]->target->register);
+		$this->assertSame(expected: '9', actual: (string)$saved[1]->target->schema);
+		$this->assertSame(expected: [], actual: $logger->lines);
 	}
 
 	/**
@@ -137,6 +149,13 @@ final class WritesDsarSourceMarkerTest extends TestCase {
 	public function testAFailingSaveIsLoggedAndSwallowed(): void {
 		$service = new class {
 
+			/**
+			 * Fail as an unreachable folder does.
+			 *
+			 * @param mixed ...$args The arguments.
+			 *
+			 * @return void
+			 */
 			public function saveObject(...$args): void {
 				throw new \RuntimeException('folder is unreachable');
 			}
@@ -147,10 +166,10 @@ final class WritesDsarSourceMarkerTest extends TestCase {
 			['id' => 'abc', 'migratedTo' => 'case-1']
 		);
 
-		$this->assertCount(1, $logger->lines);
-		$this->assertSame('info', $logger->lines[0][0]);
-		$this->assertSame('abc', $logger->lines[0][2]['verzoek']);
-		$this->assertSame('case-1', $logger->lines[0][2]['case']);
-		$this->assertSame('folder is unreachable', $logger->lines[0][2]['exception']);
+		$this->assertCount(expectedCount: 1, haystack: $logger->lines);
+		$this->assertSame(expected: 'info', actual: $logger->lines[0][0]);
+		$this->assertSame(expected: 'abc', actual: $logger->lines[0][2]['verzoek']);
+		$this->assertSame(expected: 'case-1', actual: $logger->lines[0][2]['case']);
+		$this->assertSame(expected: 'folder is unreachable', actual: $logger->lines[0][2]['exception']);
 	}
 }
