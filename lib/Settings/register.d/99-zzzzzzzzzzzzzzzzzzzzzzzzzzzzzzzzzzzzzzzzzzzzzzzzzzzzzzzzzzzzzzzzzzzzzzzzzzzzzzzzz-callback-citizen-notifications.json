@@ -8,6 +8,7 @@
     "schemas": {
       "crmTask": {
         "slug": "crmTask",
+        "version": "1.2.0",
         "properties": {
           "lastAttemptAt": {
             "type": "string",
@@ -45,8 +46,8 @@
               "en": "We will call you back"
             },
             "message": {
-              "nl": "We hebben je terugbelverzoek ontvangen. We bellen je terug in het tijdvak dat je hebt gekozen: {{preferredTimeSlot}}.",
-              "en": "We received your callback request. We will call you back in the time slot you chose: {{preferredTimeSlot}}."
+              "nl": "We hebben je terugbelverzoek ontvangen. We bellen je terug in het tijdvak dat je hebt gekozen: {{preferredTimeSlot}}. Je referentienummer is {{_reference}}.",
+              "en": "We received your callback request. We will call you back in the time slot you chose: {{preferredTimeSlot}}. Your reference number is {{_reference}}."
             }
           },
           "callbackAttemptedCitizen": {
@@ -82,8 +83,8 @@
               "en": "We tried to call you"
             },
             "message": {
-              "nl": "We hebben je gebeld over je terugbelverzoek, maar kregen je niet te pakken. We proberen het opnieuw. Wil je zelf bellen? Ons telefoonnummer en onze openingstijden staan op onze website.",
-              "en": "We called you about your callback request but could not reach you. We will try again. Want to call us yourself? Our phone number and opening hours are on our website."
+              "nl": "We hebben je gebeld over je terugbelverzoek, maar kregen je niet te pakken. We proberen het opnieuw. Wil je zelf bellen? Ons telefoonnummer en onze openingstijden staan op onze website. Je referentienummer is {{_reference}}.",
+              "en": "We called you about your callback request but could not reach you. We will try again. Want to call us yourself? Our phone number and opening hours are on our website. Your reference number is {{_reference}}."
             }
           },
           "callbackCompletedCitizen": {
@@ -114,8 +115,8 @@
               "en": "Your callback request is done"
             },
             "message": {
-              "nl": "We hebben je teruggebeld en je terugbelverzoek is afgehandeld. Heb je nog een vraag? Neem gerust contact met ons op.",
-              "en": "We called you back and your callback request is done. Still have a question? Feel free to contact us."
+              "nl": "We hebben je teruggebeld en je terugbelverzoek is afgehandeld. Heb je nog een vraag? Neem gerust contact met ons op. Je referentienummer is {{_reference}}.",
+              "en": "We called you back and your callback request is done. Still have a question? Feel free to contact us. Your reference number is {{_reference}}."
             }
           }
         }

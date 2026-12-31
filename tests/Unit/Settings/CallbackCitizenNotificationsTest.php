@@ -111,4 +111,20 @@ class CallbackCitizenNotificationsTest extends TestCase {
 
 		$this->assertStringContainsString('{{preferredTimeSlot}}', $rules['callbackScheduledCitizen']['message']['nl']);
 	}//end testNoMessageCarriesInternalDetails()
+
+	/**
+	 * Every message names the request's reference, in Dutch and English, so the citizen sees one number throughout.
+	 *
+	 * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#requirement-citizen-status-notification
+	 *
+	 * @return void
+	 */
+	public function testEveryMessageCarriesTheReferenceNumber(): void {
+		$rules = $this->rules();
+		foreach (self::RULES as $name) {
+			foreach (['nl', 'en'] as $language) {
+				$this->assertStringContainsString('{{_reference}}', $rules[$name]['message'][$language], $name . ' ' . $language);
+			}
+		}
+	}//end testEveryMessageCarriesTheReferenceNumber()
 }//end class
