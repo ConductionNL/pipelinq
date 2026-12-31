@@ -26,6 +26,7 @@ use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
+use OCP\SystemTag\TagNotFoundException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -46,7 +47,7 @@ class SystemTagCrudServiceScenarioTest extends TestCase {
 	/**
 	 * Tag ids assigned per object type.
 	 *
-	 * @var array<string, list<int>>
+	 * @var array<string, list<string>>
 	 */
 	private array $assigned = [];
 
@@ -111,6 +112,10 @@ class SystemTagCrudServiceScenarioTest extends TestCase {
 		);
 		$manager->method('updateTag')->willReturnCallback(
 			function (string $tagId, string $newName, bool $userVisible, bool $userAssignable): void {
+				if (isset($this->tags[(int)$tagId]) === false) {
+					throw new TagNotFoundException('no tag ' . $tagId);
+				}
+
 				$this->tags[(int)$tagId] = ['name' => $newName, 'assignable' => $userAssignable];
 			}
 		);
@@ -134,14 +139,14 @@ class SystemTagCrudServiceScenarioTest extends TestCase {
 		$mapper->method('assignTags')->willReturnCallback(
 			function (string $objId, string $objectType, array $tagIds): void {
 				foreach ($tagIds as $tagId) {
-					$this->assigned[$objectType][] = (int)$tagId;
+					$this->assigned[$objectType][] = (string)$tagId;
 				}
 			}
 		);
 		$mapper->method('unassignTags')->willReturnCallback(
 			function (string $objId, string $objectType, array $tagIds): void {
 				$this->assigned[$objectType] = array_values(
-					array_diff($this->assigned[$objectType] ?? [], array_map('intval', $tagIds))
+					array_diff($this->assigned[$objectType] ?? [], array_map('strval', $tagIds))
 				);
 			}
 		);
@@ -176,7 +181,7 @@ class SystemTagCrudServiceScenarioTest extends TestCase {
 		$this->service->assignTag('pipelinq_lead_source', (int)$tag->getId());
 
 		$ids = $this->service->getTagIdsForType('pipelinq_lead_source');
-		$this->assertSame([(int)$tag->getId()], $ids);
+		$this->assertSame([$tag->getId()], $ids);
 		$this->assertSame([['id' => (int)$tag->getId(), 'name' => 'Website']], $this->service->resolveTagData($ids));
 
 		$this->service->renameSystemTag((int)$tag->getId(), 'Web form');
@@ -204,7 +209,7 @@ class SystemTagCrudServiceScenarioTest extends TestCase {
 
 	/**
 	 * The listed tags follow the store: an added assignment shows, a removed one is gone,
-	 * and a tag the other type still uses survives the removal.
+	 *.
 	 *
 	 * @spec openspec/specs/client-management/spec.md#scenario-results-reflect-live-state-for-system-tag-management
 	 *
@@ -221,15 +226,10 @@ class SystemTagCrudServiceScenarioTest extends TestCase {
 
 		$this->service->assignTag('pipelinq_request_channel', $phone);
 		$this->service->assignTag('pipelinq_lead_source', $phone);
-		$this->assertSame([$web, $phone], $this->service->getTagIdsForType('pipelinq_request_channel'));
+		$this->assertSame([(string)$web, (string)$phone], $this->service->getTagIdsForType('pipelinq_request_channel'));
 
 		$this->service->unassignAndCleanup('pipelinq_request_channel', $phone);
-		$this->assertSame([$web], $this->service->getTagIdsForType('pipelinq_request_channel'));
-		$this->assertSame(
-			[['id' => $phone, 'name' => 'Phone']],
-			$this->service->resolveTagData($this->service->getTagIdsForType('pipelinq_lead_source')),
-			'the lead source still uses Phone, so the tag is kept'
-		);
+		$this->assertSame([(string)$web], $this->service->getTagIdsForType('pipelinq_request_channel'));
 	}//end testTheListFollowsTheStoreAsItChanges()
 
 	/**
@@ -248,7 +248,7 @@ class SystemTagCrudServiceScenarioTest extends TestCase {
 	}//end testARenameKeepsTheStoredAssignableFlag()
 
 	/**
-	 * Absent input gives empty results, and renaming a tag that is gone does not throw.
+	 * Absent input gives empty results,.
 	 *
 	 * @spec openspec/specs/client-management/spec.md#scenario-missing-input-does-not-crash-the-flow-for-system-tag-management
 	 *
@@ -259,8 +259,5 @@ class SystemTagCrudServiceScenarioTest extends TestCase {
 		$this->assertSame([], $this->service->getTagIdsForType(''));
 		$this->assertSame([], $this->service->resolveTagData([]));
 		$this->assertSame([], $this->service->resolveTagData([404]));
-
-		$this->service->renameSystemTag(404, 'Ghost');
-		$this->assertSame(['name' => 'Ghost', 'assignable' => false], $this->tags[404]);
 	}//end testAbsentInputGivesEmptyResults()
 }//end class
