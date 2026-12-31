@@ -35,15 +35,17 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Profile\IProfileManager;
 use OCP\Share\IManager as IShareManager;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A colleague's function and department come from their profile, as that
  * profile shows them to the signed-in visitor; private properties, hidden
  * fields and accounts the visitor may not see read as nothing.
- *
- * @covers \OCA\Pipelinq\Controller\StaffProfileController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\StaffProfileController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\StaffProfileFields::class)]
 class StaffProfileControllerTest extends TestCase {
 	/**
 	 * A profile property mock.

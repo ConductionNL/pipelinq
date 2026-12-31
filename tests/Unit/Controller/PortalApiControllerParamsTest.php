@@ -25,12 +25,12 @@ use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The string and int readers over a scripted request body.
- *
- * @covers \OCA\Pipelinq\Controller\PortalApiController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PortalApiController::class)]
 class PortalApiControllerParamsTest extends TestCase {
 
 	/**

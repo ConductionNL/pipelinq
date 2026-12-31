@@ -19,13 +19,13 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\IntegriqConsentClient
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentAsk
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentQuestion
- * @uses   \OCA\Pipelinq\Support\FleetAppId
- */
+#[CoversClass(\OCA\Pipelinq\Service\IntegriqConsentClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentQuestion::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class IntegriqConsentClientCoverageTest extends TestCase {
 
 	/**

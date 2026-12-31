@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,7 @@ use Throwable;
  * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
  */
 class LeadStageEntry {
+	use ResolvesRegister;
 
 	/**
 	 * Constructor.
@@ -138,7 +140,7 @@ class LeadStageEntry {
 	 * @spec openspec/specs/lead-management/spec.md#requirement-lead-lifecycle-via-pipeline-stages-mvp
 	 */
 	private function stage(string $pipelineId, string $stageName): ?array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 		if ($register === '' || $schema === '') {
 			return null;

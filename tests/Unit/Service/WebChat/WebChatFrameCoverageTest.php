@@ -26,12 +26,12 @@ use OCP\AppFramework\Http\ContentSecurityPolicy;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the web chat frame helper.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatFrame
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatFrame::class)]
 class WebChatFrameCoverageTest extends TestCase {
 
 	/** @var WebChatStore&MockObject */

@@ -26,14 +26,17 @@ use OCA\Pipelinq\Service\LeadPipelineDefault;
 use OCA\Pipelinq\Service\Marketing\CampaignFormDestination;
 use OCA\Pipelinq\Service\Marketing\CampaignLandingForm;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The form carries name, email and organisation, and a lead destination in the default pipeline.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\CampaignLandingForm
- * @uses   \OCA\Pipelinq\Service\Marketing\CampaignFormDestination
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\CampaignLandingForm::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\CampaignFormDestination::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CampaignLandingFormTest extends TestCase {
 
 	/**

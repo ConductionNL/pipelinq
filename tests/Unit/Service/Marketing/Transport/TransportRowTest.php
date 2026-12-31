@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing\Transport;
 
 use OCA\Pipelinq\Service\Marketing\Transport\TransportRow;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The synthesised legacy provider row, and when a row is still under its daily limit.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\TransportRow
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportRow::class)]
 class TransportRowTest extends TestCase {
 
 	/**

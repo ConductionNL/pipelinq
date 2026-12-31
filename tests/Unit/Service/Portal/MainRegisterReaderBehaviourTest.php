@@ -22,26 +22,27 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * An unconfigured register or schema answers empty on reads and refuses on
  * writes without asking OpenRegister; a failing OpenRegister call answers
  * empty on reads and refuses generically on writes.
- *
- * @covers \OCA\Pipelinq\Service\Portal\MainRegisterReader
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\MainRegisterReader::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class MainRegisterReaderBehaviourTest extends TestCase {
 
 	/**

@@ -20,14 +20,16 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SetupController;
-use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCA\Pipelinq\Kernel\Contracts\DemoRegisterImporterInterface;
 use OCA\Pipelinq\Kernel\Contracts\DemoSeedServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +37,9 @@ use RuntimeException;
 
 /**
  * The `provision-register` action, a seed that throws, and the optional till step.
- *
- * @covers \OCA\Pipelinq\Controller\SetupController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerProvisionTest extends TestCase {
 
 	/**
@@ -127,6 +129,8 @@ class SetupControllerProvisionTest extends TestCase {
 
 	/**
 	 * Without OpenRegister nothing is provisioned and the step says why.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 *
 	 * @return void
 	 */

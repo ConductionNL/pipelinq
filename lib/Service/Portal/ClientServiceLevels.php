@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use DateTimeImmutable;
  * on the newest measured ticket, else on the organisation's newest ticket that
  * carries one, so a month with nothing measured still shows its target.
  *
- * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
  */
 class ClientServiceLevels {
 
@@ -90,7 +90,7 @@ class ClientServiceLevels {
 	 *
 	 * @return array<int, array<string, mixed>> The rows: kind, label, month, target, average, measured, margin.
 	 *
-	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
 	 */
 	public function forClient(string $clientId, ?DateTimeImmutable $now = null): array {
 		if ($clientId === '') {

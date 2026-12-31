@@ -21,6 +21,7 @@ be split deterministically so the same contact always receives the same
 variant.
 
 #### Scenario: Segment split deterministically per contact
+@e2e exclude covered by BlastServiceTest (phpunit): testCreateAbVariantClonesParent (the child blast carries abVariantOf), testSliceMembersForAbRoutesByVariant (each member is queued on the blast of its variant), testVariantForApproximatesRequestedSplit (about half of 4,000 contacts get B at 50%), testVariantForIsDeterministicPerContact and testVariantForFollowsTheBucketAgainstTheSplit (the same contact always gets the same variant, B exactly when its crc32 bucket is below the split); flipping the comparison or making the bucket random fails them.
 
 - **GIVEN** a Blast with `abSplitPercent: 50` and a Segment of 4,000 Contacts
 - **WHEN** `BlastService.sendBlast()` runs
@@ -52,6 +53,7 @@ source — and SHALL NOT embed provider credentials in Pipelinq code.
   or construct provider API requests directly
 - **AND** all provider-kind sends SHALL delegate to OpenConnector's
   `CallService::call()` against the resolved source
+- @e2e exclude covered by ProviderCredentialsStayOutOfCodeTest::testNoCodeImportsAProviderSdkOrNamesAProviderHost, ProviderCredentialsStayOutOfCodeTest::testTheTransportsReadNoKeyAndOpenNoConnection and ConnectorSourceTransportTest::testSendResolvesTheCallServiceUnderEitherFleetNamespace (phpunit): no file imports a provider SDK or names a provider host, the transports handle no credential and open no connection, and the send reaches the connector call service
 
 #### Scenario: Instance mailer needs no OpenConnector source
 
@@ -104,6 +106,7 @@ A Blast SHALL name either a Segment or a mailing list as its audience, and SHALL
 - **WHEN** the Blast is sent
 - **THEN** two BlastDeliveries SHALL be queued, one per confirmed subscriber
 - **AND** each delivery SHALL carry the address stored on the subscription
+- @e2e exclude covered by BlastServiceCoverageTest::testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber (phpunit): a sent blast on a list with two confirmed subscribers saves two blastDelivery rows, each with its subscriber's address
 
 #### Scenario: A blast with no audience is refused
 

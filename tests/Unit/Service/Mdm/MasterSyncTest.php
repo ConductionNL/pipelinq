@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Mdm;
 
 use OCA\Pipelinq\Service\Mdm\MasterSync;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins the entity type, the golden record and the master markers.
- *
- * @covers \OCA\Pipelinq\Service\Mdm\MasterSync
  */
+#[CoversClass(\OCA\Pipelinq\Service\Mdm\MasterSync::class)]
 class MasterSyncTest extends TestCase {
 
 	/**

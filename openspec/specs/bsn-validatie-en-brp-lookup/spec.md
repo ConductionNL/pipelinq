@@ -99,6 +99,7 @@ De client communiceert secure met HaalCentraal via OAuth2 client-credentials en 
 **Files**: `lib/Service/HaalCentraalClient.php`, admin settings
 
 #### Scenario: Succesvolle authenticatie en lookup (REQ-BSN-003-01)
+@e2e exclude covered by HaalCentraalClientTest::testLookupUsesOpenRegisterLeafWithMeta and testLookupReadsTheDutchNameShape (phpunit): pipelinq asks the integriq HaalCentraal leaf through OpenRegister and parses the answer into the person it asked for; the OAuth2 token cache and the mTLS connection belong to that leaf and are proven in integriq (tests/Unit/Service/Mtls/MtlsConfigResolverTest.php), not in pipelinq
 
 - GIVEN Pipelinq is geconfigureerd met OAuth2 client credentials en mTLS certificaat
 - WHEN een geldig BRP-lookup-verzoek wordt verstuurd
@@ -108,6 +109,7 @@ De client communiceert secure met HaalCentraal via OAuth2 client-credentials en 
 - AND response wordt geparser naar BrpPersoon object
 
 #### Scenario: Certificaat verloopt binnenkort (REQ-BSN-003-02)
+@e2e exclude the client certificate is held by integriq's HaalCentraal source, not by pipelinq: its expiry reading and warning are proven in integriq (tests/Unit/Service/ConnectionCertificateReaderTest.php and tests/e2e/connection-monitor.spec.ts); pipelinq holds no certificate to check
 
 - GIVEN het clientcertificaat verloopt over < 30 dagen
 - WHEN de daily health-check loopt (eenmalig per dag)
@@ -270,6 +272,7 @@ Voor VOG-aanvragen wordt een extra audit-vlag gezet voor Justis-controle.
 **Files**: frontend modal, `lib/Service/BsnAuditService.php`
 
 #### Scenario: VOG-verwerking gemarkeerd (REQ-BSN-007-01)
+@e2e exclude covered in part by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal fills the statutory purpose and the Justis flag when the reason is VOG screening (vitest) and tests/Unit/Service/BsnAuditServiceCoverageTest.php::testRecordLookupUsesSuppliedSubjectHash and ::testRecordLookupPersistsRecordAndReturnsUuid (phpunit): choosing VOG screening fills the purpose "VOG-screening — Wet Justitiele Gegevens art. 9" and sends `vogScreening: true`, and the audit record keeps `vogScreening` as sent. The audit export to Justis is not asserted
 
 - GIVEN een verzoek is van type "VOG-aanvraag" en gebruikt het BSN
 - WHEN de medewerker de BRP-lookup uitvoert
@@ -306,6 +309,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - AND BsnAuditRecord blijft behouden, maar BSN wordt gepseudonimiseerd (hash)
 
 #### Scenario: AVG art. 17 verwijderverzoek (Right-to-be-forgotten) (REQ-BSN-008-02)
+<!-- @e2e exclude covered by tests/Unit/Service/BsnErasureTest.php::testErasureDeletesPersonAndOptOutThenPseudonymisesTheAudit (phpunit) and tests/Unit/Service/DataDeletionServiceTest.php::testEraseBsnDataRunsEveryBsnStep (phpunit) and tests/Unit/Listener/BsnErasureRequestListenerTest.php::testAnErasedBsnRunsTheBsnErasure (phpunit, a carried-out OpenRegister erasure of a BSN reaches the erasure) - the erasure deletes the BrpPersoon and OptOutVlag rows and pseudonymises the audit records of the BSN; each step goes red when it is skipped, and the BrpCacheService and OptOutService erase tests assert the deletes -->
 
 - GIVEN een burger doet een art. 17-verzoek en dit wordt toegekend
 - WHEN de behandelaar het verwijderverzoek uitvoert via AVG-workflow

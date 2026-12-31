@@ -664,10 +664,6 @@ const LeadListView = lazyComponent(
 	() => import('./views/leads/LeadList.vue'),
 	'LeadListView',
 )
-const LoyaltyAccountCreationView = lazyComponent(
-	() => import('./views/loyalty/LoyaltyAccountCreation.vue'),
-	'LoyaltyAccountCreationView',
-)
 const CampaignReportView = lazyComponent(
 	() => import('./views/marketing/CampaignReport.vue'),
 	'CampaignReportView',
@@ -926,11 +922,6 @@ const registry = {
 		_note: 'Win/loss pie chart + KPI stats block with a date-range selector (REQ-LM-008).',
 	},
 	// --- Loyalty program (loyalty-program). ---
-	LoyaltyAccountCreationView: {
-		kind: 'page',
-		component: LoyaltyAccountCreationView,
-		_note: 'GDPR-compliant loyalty account enrollment form: mandatory opt-in checkbox, terms version capture, customerId+programmeId input (REQ-LOY-010-01).',
-	},
 
 	// --- POS transactions. The PosTransactions list + detail are now declarative
 	//     pages (pipelinq-declarative-pages-round1 / pipelinq-pos-mdm-detail-
@@ -1620,7 +1611,7 @@ const registry = {
 	SocialAccountsView: {
 		kind: 'page',
 		component: SocialAccountsView,
-		_note: "Connected social accounts, and the only place a connection is started, restarted or ended (social-publishing). Custom rather than type:index because Connect is a three-step conversation the grammar has no verb for: Pipelinq answers WHAT to connect, the BROWSER posts that to OpenRegister's own connect endpoint with the user's session, and the consent screen returns to this page's own path. The authorization code and the token never pass through Pipelinq (rule 2 of the marketing architecture, ADR-064). One component serves both SocialAccounts and SocialAccountDetail: the account has to be in the PATH because OpenRegister's safeReturnUrl() drops a query string.",
+		_note: "Connected social accounts, and the only place a connection is started, restarted or ended (social-publishing). Custom rather than type:index because Connect is a three-step conversation the grammar has no verb for: Pipelinq answers WHAT to connect, the BROWSER posts that to OpenRegister's own connect endpoint with the user's session, and the consent screen returns to this page's own path. The authorization code and the token never pass through Pipelinq (rule 2 of the marketing architecture, ADR-064). One page serves /social-accounts and /social-accounts/:id: the account has to be in the PATH because OpenRegister's safeReturnUrl() drops a query string.",
 	},
 	SocialPostFormView: {
 		kind: 'page',

@@ -35,17 +35,17 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Each platform's webhook gate refuses when no secret is configured or no
  * signature is sent; the registry builds each adapter once and refuses a
  * class that is not an adapter.
- *
- * @covers \OCA\Pipelinq\Service\Cti\Adapter\RingCentralAdapter
- * @covers \OCA\Pipelinq\Service\Cti\Adapter\CallVoipAdapter
- * @covers \OCA\Pipelinq\Service\Cti\Adapter\AsteriskAdapter
- * @covers \OCA\Pipelinq\Service\Cti\AdapterRegistry
  */
+#[CoversClass(\OCA\Pipelinq\Service\Cti\Adapter\RingCentralAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Cti\Adapter\CallVoipAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Cti\Adapter\AsteriskAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Cti\AdapterRegistry::class)]
 final class CtiWebhookGateAndRegistryTest extends TestCase {
 
 	/**

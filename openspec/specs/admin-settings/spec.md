@@ -461,7 +461,7 @@ The admin settings MUST allow customizing the list of available lead source valu
 #### Scenario: Default lead sources
 - GIVEN a fresh Pipelinq installation
 - WHEN the repair step (`InitializeSettings`) runs
-- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `other`
+- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `tender`, `other`
 
 #### Scenario: List lead sources
 - GIVEN the admin views the Lead Sources section
@@ -641,9 +641,10 @@ Each user MUST be able to configure their notification preferences via a per-use
 All admin settings MUST be persisted via `OCP\IAppConfig` and survive app updates and server restarts.
 
 #### Scenario: Config keys persisted via IAppConfig
+@e2e exclude covered by SettingsServiceConfigKeysTest::testEverySpecKeyIsPersistedUnderThePipelinqAppId (phpunit): saving the settings writes each listed key through IAppConfig::setValueString under the pipelinq app id.
 - GIVEN the admin saves settings
 - THEN the following config keys MUST be persisted via `IAppConfig::setValueString()` under app ID `pipelinq`:
-  `register`, `client_schema`, `contact_schema`, `lead_schema`, `request_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
+  `register`, `client_schema`, `contact_schema`, `lead_schema`, `ticket_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
 
 #### Scenario: Pipeline settings persist as OpenRegister objects
 - GIVEN the admin has created a custom pipeline "Enterprise Sales" with 5 stages

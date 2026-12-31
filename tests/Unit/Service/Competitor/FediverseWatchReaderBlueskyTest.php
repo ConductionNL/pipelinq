@@ -25,15 +25,16 @@ use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use OCA\Pipelinq\Service\Egress\EgressResult;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Author-feed answers, the request behind them, and the items they become.
- *
- * @covers \OCA\Pipelinq\Service\Competitor\FediverseWatchReader
- * @uses \OCA\Pipelinq\Service\Competitor\WatchOutcome
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
- * @uses \OCA\Pipelinq\Service\Competitor\MastodonAccount
  */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\FediverseWatchReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\MastodonAccount::class)]
 class FediverseWatchReaderBlueskyTest extends TestCase {
 
 	/**

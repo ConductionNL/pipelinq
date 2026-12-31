@@ -42,13 +42,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for PosStaffController.
- *
- * @covers \OCA\Pipelinq\Controller\PosStaffController
- * @uses   \OCA\Pipelinq\Controller\PosResponses
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PosStaffController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
 class PosStaffControllerTest extends TestCase {
 
 	/**

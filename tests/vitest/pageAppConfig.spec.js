@@ -112,8 +112,17 @@ describe('resolveCurrencyTokens', () => {
 				type: 'index',
 				config: {
 					columns: [
-						{ key: 'amount', format: { style: 'currency', currency: '@config.currency' } },
-						{ key: 'fee', format: { style: 'currency', currency: 'GBP' } },
+						{
+							key: 'amount',
+							format: {
+								style: 'currency',
+								currency: '@config.currency',
+							},
+						},
+						{
+							key: 'fee',
+							format: { style: 'currency', currency: 'GBP' },
+						},
 					],
 				},
 			},
@@ -122,7 +131,13 @@ describe('resolveCurrencyTokens', () => {
 				type: 'detail',
 				config: {
 					widgets: [
-						{ content: { entries: [{ metric: 'sum', currency: '@config.currency' }] } },
+						{
+							content: {
+								entries: [
+									{ metric: 'sum', currency: '@config.currency' },
+								],
+							},
+						},
 					],
 				},
 			},
@@ -143,7 +158,9 @@ describe('resolveCurrencyTokens', () => {
 	it('keeps the token when no valid currency is configured', () => {
 		for (const config of [{}, { currency: 'dollars' }, { currency: 12 }, null]) {
 			const m = resolveCurrencyTokens(pages(), config)
-			expect(m.pages[0].config.columns[0].format.currency).toBe('@config.currency')
+			expect(m.pages[0].config.columns[0].format.currency).toBe(
+				'@config.currency',
+			)
 		}
 	})
 

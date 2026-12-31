@@ -26,10 +26,10 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\BackgroundJob;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\Support\BrpCacheTimes;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -97,7 +97,7 @@ class BrpRetentionJob extends TimedJob {
 				register: $register,
 				personSchema: $personSchema,
 				contactSchema: $contactSchema,
-				now: new DateTimeImmutable('now', new DateTimeZone('UTC'))
+				now: new DateTimeImmutable('now UTC')
 			);
 
 			$records = $objects->findAll(config: ['filters' => ['register' => $register, 'schema' => $personSchema]]);
@@ -201,18 +201,9 @@ class BrpRetentionJob extends TimedJob {
 	 * @return bool True when the record may be deleted.
 	 */
 	private function isRetentionExpired(array $record, DateTimeImmutable $now): bool {
-		$retentionTo = (string)($record['retentionTo'] ?? '');
-		if ($retentionTo === '') {
-			return false;
-		}
+		$retentionDt = (new BrpCacheTimes())->retentionMoment(row: $record);
 
-		try {
-			$retentionDt = new DateTimeImmutable($retentionTo, new DateTimeZone('UTC'));
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		return ($retentionDt > $now) === false;
+		return ($retentionDt !== null && $retentionDt <= $now);
 	}//end isRetentionExpired()
 
 	/**

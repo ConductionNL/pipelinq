@@ -26,13 +26,14 @@ use OCA\Pipelinq\Service\LinkedEmails;
 use OCA\Pipelinq\Service\MailMessageKey;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for LinkedEmails: finding the link id of a mail message already linked to an object.
- *
- * @covers \OCA\Pipelinq\Service\LinkedEmails
- * @uses \OCA\Pipelinq\Service\MailMessageKey
  */
+#[CoversClass(\OCA\Pipelinq\Service\LinkedEmails::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
 class LinkedEmailsTest extends TestCase {
 
 	/**

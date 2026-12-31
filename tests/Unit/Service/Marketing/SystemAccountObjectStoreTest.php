@@ -28,6 +28,8 @@ use OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,14 +40,13 @@ use ReflectionParameter;
 /**
  * Every OpenRegister call runs inside SystemServiceAccount::runAsSystem and
  * passes `_rbac: true`, so the register's grants to the system account decide.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore
- * @covers \OCA\Pipelinq\Service\Marketing\ListObjectStore
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SystemAccountObjectStoreTest extends TestCase {
 
 	/**
