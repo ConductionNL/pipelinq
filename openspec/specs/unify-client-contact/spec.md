@@ -82,6 +82,8 @@ The system SHALL keep the Nextcloud Contact authoritative for `name`/`email`/`ph
 - THEN it MUST resolve that existing contact through the `contacts-actions` integration provider and reuse its `contactsUid`
 - AND it MUST NOT create a duplicate contact and MUST NOT issue a hard-coded HTTP call
 
+@e2e exclude covered by IdentityResolverTest::testAnExistingContactIsMatchedAndNeverDuplicated (phpunit): a client whose email matches an addressbook contact takes that contact's UID from the Contacts manager, stores it on the client with its email kept, and the vCard sync that would make a contact is never called; skipping the match makes it fail. The 'no hard-coded HTTP call' clause is not asserted.
+
 ### Requirement: REQ-PUCC-005 — The system SHALL migrate existing `client`/`contact` objects to Nextcloud Contacts idempotently and non-destructively
 
 The system SHALL provide an idempotent repair `lib/Repair/UnifyClientContactIdentity.php` that, for each existing `client`/`contact` object, resolves an existing Nextcloud Contact (matching `email` first, then KvK/ORG for `type==organization`) or creates one from the object's existing identity fields, then stores the resulting `contactsUid` on the object. It MUST keep the existing identity fields in place as the initial mirror value (never delete them), MUST NOT overwrite a non-empty `contactsUid`, MUST write one MDM `sourceRecord` (`sourceSystem: pipelinq-identity-unify`) per resolved object, and MUST be safe to re-run and to resume after a partial run.
