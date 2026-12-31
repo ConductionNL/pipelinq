@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  * and linking the customer. Each runs against a plain context so the requests
  * and the state left are read directly.
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))

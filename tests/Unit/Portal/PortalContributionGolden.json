@@ -23,6 +23,7 @@
                     "reference",
                     "title",
                     "category",
+                    "requestType",
                     "status",
                     "description",
                     "occurredAt",
@@ -30,6 +31,7 @@
                     "priority",
                     "handlerName",
                     "reporterName",
+                    "reporterKind",
                     "agreement",
                     "firstResponseAt",
                     "resolvedAt",
@@ -275,10 +277,68 @@
                 "id": "clientContracts",
                 "register": "pipelinq",
                 "schema": "salesContract",
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "contractDocuments"
+                },
                 "scopeField": "clientRef",
                 "scopeClaim": "clientId",
                 "label": "Contracten",
-                "listable": true
+                "listable": true,
+                "fields": [
+                    "contractNumber",
+                    "title",
+                    "status",
+                    "lineItems",
+                    "billingInterval",
+                    "valuePerInterval",
+                    "value",
+                    "currency",
+                    "startDate",
+                    "endDate",
+                    "autoRenew",
+                    "noticePeriodDays",
+                    "purchaseOrderNumber",
+                    "processingAgreementSignedOn",
+                    "responseTimeHours",
+                    "availability",
+                    "paymentTermDays",
+                    "pageCount",
+                    "signers",
+                    "preparedByName",
+                    "preparedAt",
+                    "clientName",
+                    "signatureStatus",
+                    "signedName",
+                    "signedAt",
+                    "refusedAt"
+                ],
+                "rowActions": [
+                    "signContract",
+                    "refuseContract"
+                ],
+                "detailAction": {
+                    "action": "signContract",
+                    "label": "Ondertekenen",
+                    "textTemplate": "Je tekent namens {clientName}, daartoe gemachtigd als beheerder van het portaal.",
+                    "buttonTemplate": "Onderteken",
+                    "secondary": {
+                        "action": "refuseContract",
+                        "label": "Liever niet tekenen?",
+                        "button": "Weiger met deze reden"
+                    },
+                    "labels": {
+                        "en": {
+                            "label": "Sign",
+                            "textTemplate": "You sign for {clientName}, as an administrator of the portal.",
+                            "buttonTemplate": "Sign",
+                            "secondary": {
+                                "label": "Rather not sign?",
+                                "button": "Refuse with this reason"
+                            }
+                        }
+                    }
+                }
             },
             {
                 "id": "clientOrganisation",
@@ -293,8 +353,13 @@
                     "address",
                     "email",
                     "website",
+                    "customerNumber",
                     "portalTeam"
-                ]
+                ],
+                "serviceLevels": {
+                    "label": "De maand tegen de afspraken",
+                    "provider": "clientServiceLevels"
+                }
             },
             {
                 "id": "clientContactmoments",
@@ -539,6 +604,7 @@
                 "aboutLinkField": "portalAboutLink",
                 "tabField": "portalTab",
                 "threadField": "parentTicket",
+                "directionField": "direction",
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"
@@ -742,7 +808,11 @@
                     "environment",
                     "affectedApp",
                     "topic",
-                    "appToInstall"
+                    "appToInstall",
+                    "noticedAt",
+                    "impactScope",
+                    "desiredStart",
+                    "attachmentIds"
                 ],
                 "fieldConfigs": {
                     "title": {
@@ -753,6 +823,19 @@
                     },
                     "description": {
                         "label": "Omschrijving",
+                        "labelWhen": [
+                            {
+                                "when": {
+                                    "field": "requestType",
+                                    "op": "in",
+                                    "value": [
+                                        "bug",
+                                        "storing"
+                                    ]
+                                },
+                                "label": "Wat ging er mis?"
+                            }
+                        ],
                         "required": true,
                         "size": "full",
                         "placeholder": "Beschrijf je verzoek zo volledig mogelijk"
@@ -761,23 +844,128 @@
                         "label": "Categorie"
                     },
                     "requestType": {
-                        "label": "Soort verzoek"
+                        "label": "Soort ticket",
+                        "widget": "choices"
                     },
                     "environment": {
-                        "label": "Omgeving",
-                        "help": "Bij een bug, storing, vraag of aanvraag: de omgeving waar het om gaat."
+                        "label": "Waar gebeurde het?",
+                        "help": "De omgeving waar het om gaat, of Anders of N.v.t.",
+                        "widget": "pills",
+                        "optionsFrom": {
+                            "app": "stackiq",
+                            "collection": "clientEnvironments",
+                            "value": "id",
+                            "label": "host",
+                            "extra": [
+                                {
+                                    "value": "anders",
+                                    "label": "Anders"
+                                },
+                                {
+                                    "value": "nvt",
+                                    "label": "N.v.t."
+                                }
+                            ]
+                        }
                     },
                     "affectedApp": {
-                        "label": "App",
-                        "help": "Bij een bug of storing: de app die het niet goed doet."
+                        "label": "In welke app?",
+                        "help": "De app die het niet goed doet.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        },
+                        "optionsFrom": {
+                            "app": "stackiq",
+                            "collection": "clientEnvironments",
+                            "value": "name",
+                            "label": "name",
+                            "list": "apps",
+                            "dependsOn": "environment",
+                            "extra": [
+                                {
+                                    "value": "anders",
+                                    "label": "Anders"
+                                },
+                                {
+                                    "value": "nvt",
+                                    "label": "N.v.t."
+                                }
+                            ]
+                        }
                     },
                     "topic": {
                         "label": "Onderwerp van je vraag",
-                        "help": "Bij een vraag."
+                        "help": "Bij een vraag.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "vraag"
+                            ]
+                        }
                     },
                     "appToInstall": {
                         "label": "App die je wilt laten installeren",
-                        "help": "Bij een aanvraag."
+                        "help": "Bij een aanvraag.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "noticedAt": {
+                        "label": "Wanneer zag je het?",
+                        "input": "datetime",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
+                    },
+                    "impactScope": {
+                        "label": "Hoeveel mensen last?",
+                        "help": "Alleen ik, een paar collega's, iedereen, of N.v.t.",
+                        "widget": "pills",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "bug",
+                                "storing"
+                            ]
+                        }
+                    },
+                    "desiredStart": {
+                        "label": "Gewenste start",
+                        "help": "Bij een aanvraag: vanaf wanneer je het nodig hebt.",
+                        "input": "date",
+                        "visibleWhen": {
+                            "field": "requestType",
+                            "op": "in",
+                            "value": [
+                                "aanvraag"
+                            ]
+                        }
+                    },
+                    "attachmentIds": {
+                        "label": "Bijlagen",
+                        "help": "Een schermafbeelding of logbestand helpt ons het snelst. Niet verplicht.",
+                        "type": "file",
+                        "multiple": true,
+                        "maxSizeMb": 20
                     }
                 },
                 "optionsProviders": {
@@ -786,19 +974,23 @@
                         "options": [
                             {
                                 "value": "bug",
-                                "label": "Bug"
+                                "label": "Bug melden",
+                                "description": "Iets werkt anders dan het hoort."
                             },
                             {
                                 "value": "storing",
-                                "label": "Storing"
+                                "label": "Storing melden",
+                                "description": "Iets werkt niet of is niet bereikbaar."
                             },
                             {
                                 "value": "vraag",
-                                "label": "Vraag"
+                                "label": "Vraag stellen",
+                                "description": "Over gebruik, je contract of een factuur."
                             },
                             {
                                 "value": "aanvraag",
-                                "label": "App of omgeving aanvragen"
+                                "label": "App of omgeving aanvragen",
+                                "description": "Een app erbij, een omgeving of meer ruimte."
                             }
                         ]
                     },
@@ -973,6 +1165,27 @@
                             }
                         ]
                     },
+                    "impactScope": {
+                        "type": "static",
+                        "options": [
+                            {
+                                "value": "alleenIk",
+                                "label": "Alleen ik"
+                            },
+                            {
+                                "value": "enkelen",
+                                "label": "Een paar collega's"
+                            },
+                            {
+                                "value": "iedereen",
+                                "label": "Iedereen"
+                            },
+                            {
+                                "value": "nvt",
+                                "label": "N.v.t."
+                            }
+                        ]
+                    },
                     "category": {
                         "type": "static",
                         "options": [
@@ -1004,7 +1217,43 @@
                     }
                 },
                 "submitLabel": "Verzoek indienen",
-                "successMessage": "Je verzoek is ingediend"
+                "successMessage": "Je verzoek is ingediend",
+                "steps": [
+                    {
+                        "id": "details",
+                        "title": "Soort en details",
+                        "nextLabel": "Verder naar bijlagen",
+                        "fields": [
+                            "requestType",
+                            "environment",
+                            "affectedApp",
+                            "topic",
+                            "appToInstall",
+                            "title",
+                            "description",
+                            "noticedAt",
+                            "impactScope",
+                            "desiredStart",
+                            "category"
+                        ]
+                    },
+                    {
+                        "id": "attachments",
+                        "title": "Bijlagen",
+                        "fields": [
+                            "attachmentIds"
+                        ]
+                    },
+                    {
+                        "id": "send",
+                        "title": "Verstuur",
+                        "review": true
+                    }
+                ],
+                "draft": {
+                    "retentionDays": 30
+                },
+                "draftLabel": "Bewaar als concept"
             },
             {
                 "id": "replyToRequest",
@@ -1024,7 +1273,8 @@
                 "recordField": "parentTicket",
                 "fields": [
                     "parentTicket",
-                    "description"
+                    "description",
+                    "attachmentIds"
                 ],
                 "requiredFields": [
                     "parentTicket",
@@ -1039,6 +1289,13 @@
                         "label": "Je antwoord",
                         "required": true,
                         "size": "full"
+                    },
+                    "attachmentIds": {
+                        "label": "Bijlage",
+                        "help": "Een schermafbeelding of document helpt ons het snelst. Niet verplicht.",
+                        "type": "file",
+                        "multiple": false,
+                        "maxSizeMb": 50
                     }
                 },
                 "submitLabel": "Verstuur antwoord",
@@ -1077,6 +1334,86 @@
                 },
                 "submitLabel": "Zet op opgelost",
                 "successMessage": "Je ticket staat op opgelost. Komt het terug? Reageer dan op het ticket."
+            },
+            {
+                "id": "approveRequest",
+                "label": "Akkoord geven",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/approve",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request"
+                ],
+                "requiredFields": [
+                    "request"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    }
+                },
+                "submitLabel": "Akkoord geven",
+                "successMessage": "Je akkoord staat in het ticket. We gaan verder."
+            },
+            {
+                "id": "answerRequest",
+                "label": "Reageren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/requests/reply",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "clientRequests"
+                },
+                "rowField": "request",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "new",
+                        "in_progress",
+                        "awaiting_customer"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "fields": [
+                    "request",
+                    "description"
+                ],
+                "requiredFields": [
+                    "request",
+                    "description"
+                ],
+                "fieldConfigs": {
+                    "request": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "description": {
+                        "label": "Je antwoord",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Bestand toevoegen"
+                },
+                "submitLabel": "Verstuur antwoord",
+                "successMessage": "Je antwoord is verstuurd."
             },
             {
                 "id": "createComplaint",
@@ -1281,9 +1618,40 @@
                 "successMessage": "Je reactie is verstuurd."
             },
             {
-                "id": "acceptQuote",
-                "label": "Akkoord geven",
-                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/accept",
+                "id": "sendMessage",
+                "label": "Nieuw bericht",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/messages",
+                "method": "POST",
+                "scopeClaim": "clientId",
+                "fields": [
+                    "subject",
+                    "text"
+                ],
+                "requiredFields": [
+                    "subject",
+                    "text"
+                ],
+                "fieldConfigs": {
+                    "subject": {
+                        "label": "Onderwerp",
+                        "required": true,
+                        "size": "large"
+                    },
+                    "text": {
+                        "label": "Je bericht",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Foto of bestand toevoegen"
+                },
+                "submitLabel": "Bericht versturen",
+                "successMessage": "Je bericht is verstuurd."
+            },
+            {
                 "method": "POST",
                 "attachTo": {
                     "app": "pipelinq",
@@ -1291,55 +1659,143 @@
                     "collection": "myQuotes"
                 },
                 "rowField": "quote",
+                "scopeClaim": "clientId",
                 "rowWhen": {
                     "field": "status",
                     "in": [
                         "sent"
                     ]
                 },
-                "scopeClaim": "clientId",
+                "id": "sign",
+                "label": "Ondertekenen",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/sign",
                 "fields": [
                     "quote",
-                    "statementRead",
-                    "statementTerms",
-                    "statementPayment",
-                    "acceptedName"
+                    "consent"
                 ],
                 "requiredFields": [
-                    "statementRead",
-                    "statementTerms",
-                    "statementPayment",
-                    "acceptedName"
+                    "consent"
+                ]
+            },
+            {
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "salesQuote",
+                    "collection": "myQuotes"
+                },
+                "rowField": "quote",
+                "scopeClaim": "clientId",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "sent"
+                    ]
+                },
+                "id": "decline",
+                "label": "Weigeren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/decline",
+                "fields": [
+                    "quote",
+                    "reason"
+                ],
+                "requiredFields": [
+                    "reason"
+                ]
+            },
+            {
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "salesQuote",
+                    "collection": "myQuotes"
+                },
+                "rowField": "quote",
+                "scopeClaim": "clientId",
+                "id": "viewDocument",
+                "label": "Document bekijken",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/document",
+                "fields": [
+                    "quote"
+                ]
+            },
+            {
+                "id": "signContract",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/contracts/sign",
+                "method": "POST",
+                "rowField": "contract",
+                "rowWhen": {
+                    "field": "signatureStatus",
+                    "in": [
+                        "awaiting"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "clientRole": "administrator",
+                "label": "Onderteken",
+                "fields": [
+                    "contract",
+                    "confirmed",
+                    "signedName"
+                ],
+                "requiredFields": [
+                    "confirmed",
+                    "signedName"
                 ],
                 "fieldConfigs": {
-                    "quote": {
+                    "contract": {
                         "visible": false,
                         "required": true
                     },
-                    "statementRead": {
-                        "label": "Ik heb de offerte gelezen en de prijs is me duidelijk.",
+                    "confirmed": {
+                        "label": "Ik heb dit document gelezen en ik onderteken het",
                         "widget": "tick",
                         "required": true
                     },
-                    "statementTerms": {
-                        "label": "Ik ga akkoord met de algemene voorwaarden.",
-                        "widget": "tick",
-                        "required": true
-                    },
-                    "statementPayment": {
-                        "label": "Ik ga akkoord met de betaaltermijnen in de offerte.",
-                        "widget": "tick",
-                        "required": true
-                    },
-                    "acceptedName": {
-                        "label": "Je naam, als handtekening",
+                    "signedName": {
+                        "label": "Je naam",
                         "required": true,
                         "size": "medium",
-                        "help": "Wij slaan je akkoord op met datum en tijd."
+                        "help": "Zoals hij onder het contract komt te staan, met de datum van vandaag."
                     }
                 },
-                "submitLabel": "Akkoord geven op deze offerte",
-                "successMessage": "Bedankt voor je akkoord. We bellen je voor een montagedatum."
+                "submitLabel": "Onderteken",
+                "successMessage": "Bedankt. Je hebt het contract ondertekend."
+            },
+            {
+                "id": "refuseContract",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/contracts/refuse",
+                "method": "POST",
+                "rowField": "contract",
+                "rowWhen": {
+                    "field": "signatureStatus",
+                    "in": [
+                        "awaiting"
+                    ]
+                },
+                "scopeClaim": "clientId",
+                "clientRole": "administrator",
+                "label": "Weiger met deze reden",
+                "fields": [
+                    "contract",
+                    "refusalReason"
+                ],
+                "requiredFields": [
+                    "refusalReason"
+                ],
+                "fieldConfigs": {
+                    "contract": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "refusalReason": {
+                        "label": "Waarom weiger je?",
+                        "widget": "textarea",
+                        "required": true
+                    }
+                },
+                "submitLabel": "Weiger met deze reden",
+                "successMessage": "Je hebt het contract geweigerd. We nemen contact met je op."
             }
         ],
         "pages": [
@@ -1409,6 +1865,11 @@
                         "collection": "clientRequests"
                     },
                     {
+                        "type": "serviceLevels",
+                        "collection": "clientOrganisation",
+                        "eachRecord": true
+                    },
+                    {
                         "type": "detail",
                         "collection": "clientRequests",
                         "timeline": false
@@ -1443,6 +1904,13 @@
             },
             {
                 "id": "contracts",
+                "record": {
+                    "collection": "clientContracts",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
                 "label": "Contracten",
                 "group": "Namens je organisatie",
                 "icon": "FileDocument",
@@ -1450,6 +1918,19 @@
                     {
                         "type": "collection",
                         "collection": "clientContracts"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "clientContracts",
+                        "timeline": false
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "clientContracts",
+                        "label": "Documenten",
+                        "eachRecord": true,
+                        "together": true,
+                        "groupBy": "group"
                     }
                 ]
             },
@@ -1838,6 +2319,7 @@
                 "aboutLinkField": "portalAboutLink",
                 "tabField": "portalTab",
                 "threadField": "parentTicket",
+                "directionField": "direction",
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"

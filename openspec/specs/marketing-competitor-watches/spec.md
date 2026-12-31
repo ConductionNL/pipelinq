@@ -99,6 +99,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 `WatchEventStore` MUST upsert a `watchEvent` per (watch, url), so a re-run over the same window changes nothing and a schedule that fires twice cannot duplicate a headline. Each event MUST carry its competitor, its watch, the kind, a title, a URL, a summary of what changed and when it was seen.
 
 #### Scenario: A second run over the same window writes nothing new
+@e2e exclude covered by WatchEventStoreTest::testASecondRunOverTheSameItemsWritesNothingNew (phpunit): the run writes each item through the event store, which finds an event by watch and URL, so a second pass over the same items updates the two stored events in place and the count stays two; no longer finding the stored event makes it write duplicates and fails the test.
 - **WHEN** the same watch is run twice through `POST /api/marketing/competitor-watches/{id}/run` with nothing changed upstream
 - **THEN** the number of `watchEvent` objects for that watch is the same after the second run as after the first
 
@@ -116,6 +117,7 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 
 - **WHEN** hermiq answers "very relevant" or "180"
 - **THEN** the event is stored unscored
+- @e2e exclude covered by RelevanceScorerTest::testNeverWritesZeroAsADegradedScore and RelevanceScorerTest::testAnAnswerOutsideTheRangeIsUnscored (phpunit): "very relevant" leaves the event fields empty, and 180 parses to no score
 
 #### Scenario: Scoring is off until an admin turns it on
 
@@ -127,6 +129,8 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 `ConnectorEgress` MUST be the only outbound path in this change. Every reader (crawl, Matomo, feed, sitemap, page, fediverse) MUST call through it, and no class in this change may construct an `IClientService`. It MUST resolve the `Source` object from register `openconnector`, schema `source`, and hand the request to `CallService::call()`. Its result MUST distinguish `not_configured`, `unavailable`, `refused` and `unparsable`, so a caller can never present a failure as an empty result.
 
 #### Scenario: No HTTP client is constructed anywhere in this change
+
+@e2e exclude covered by tests/Unit/Service/Competitor/ConnectorEgressTest.php::testNoServiceInThisChangeInjectsAnHttpClient (phpunit)
 
 - **WHEN** the services this change adds are enumerated
 - **THEN** none of them declares `IClientService` as a dependency

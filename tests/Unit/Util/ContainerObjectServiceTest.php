@@ -27,13 +27,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The container's ObjectService is returned; a failure logs and yields null.
- *
- * @covers \OCA\Pipelinq\Util\ContainerObjectService
- * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
  */
+#[CoversClass(\OCA\Pipelinq\Util\ContainerObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 class ContainerObjectServiceTest extends TestCase {
 
 	/**

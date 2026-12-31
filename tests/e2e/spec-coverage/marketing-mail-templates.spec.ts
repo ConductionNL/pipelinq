@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  * @e2e marketing-mail-templates::a-template-in-use
  * @e2e marketing-mail-templates::the-template-changes-after-a-send
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

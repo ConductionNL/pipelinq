@@ -79,11 +79,12 @@ The system MUST allow adding, editing, and removing line items on a draft or par
 - AND the totals panel MUST reflect the updated grand total
 
 #### Scenario: Apply a line-level discount
+@e2e exclude covered by PosTransactionServiceTest::testRecalculateLineAppliesDiscount (phpunit): 1 x 54.98 at 21% with a 10% discount gives taxAmount 10.39 and lineTotal 59.87.
 
 - GIVEN a line item with unitPrice 54.98, quantity 1, taxRate 21
 - WHEN the cashier sets discount to 10
 - THEN `taxAmount` MUST be `(54.98 × 0.90) × 0.21 = 10.39`
-- AND `lineTotal` MUST be `(54.98 × 0.90) + 10.39 = 59.82`
+- AND `lineTotal` MUST be `(54.98 × 0.90) + 10.39 = 59.87` (49.482 + 10.39, rounded to cents)
 
 #### Scenario: Remove a line item
 
@@ -104,6 +105,7 @@ The totals panel MUST update in real time as line items are added, edited, or re
 - WHEN the totals panel is displayed
 - THEN `subtotal` MUST equal 67.27
 - AND `total` MUST equal `subtotal + totalTax`
+@e2e exclude covered by tests/Unit/Service/PosTransactionSubtotalTest.php::testSubtotalSumsEveryLine and ::testTotalIsSubtotalPlusTax (phpunit: computeTotals sums three lines to a subtotal of 67.27, and the total is the subtotal plus the total tax); the totals panel rendering is not driven here
 
 #### Scenario: Tax breakdown groups by rate
 @e2e exclude covered by PosTransactionServiceTest::testComputeTotalsGroupsTaxByRate (phpunit): lines at 9% (base 22.00) and 21% (base 45.00) give two breakdown rows 1.98 and 9.45 and totalTax 11.43.
@@ -140,6 +142,7 @@ emits a CloudEvent.
 - AND a `pipelinq.PosTransaction.confirmed` CloudEvent MUST be emitted
 
 #### Scenario: Confirmation blocked on empty cart
+@e2e exclude covered by PosTransactionConfirmGuardTest::testNoLinesIsAnEmptyCart (phpunit): confirming a transaction with no line items is refused with 'Voeg minimaal één artikel toe.'; the disabled button is the form's
 
 - GIVEN a draft transaction with no line items
 - WHEN the cashier attempts to click "Bevestigen"
@@ -200,11 +203,12 @@ manager-level permission.
 - AND if called via API directly, a 403 Forbidden MUST be returned
 
 #### Scenario: Refund reason is required
+@e2e exclude covered by PosTransactionServiceCoverageTest::testRefundRequiresReason (phpunit): a refund with a blank reason is refused with 'Enter a reason for the refund.' before the transaction is read.
 
-- GIVEN the refund dialog is open
-- WHEN the user submits without entering a reason
-- THEN validation error "Vul een reden in voor de terugboeking" MUST appear
-- AND the refund MUST NOT proceed
+- GIVEN a settled transaction
+- WHEN a refund is submitted without a reason (empty or only spaces)
+- THEN the refund MUST be refused with "Enter a reason for the refund." (nl: the l10n translation)
+- AND the refund MUST NOT proceed: the transaction is not read or changed
 
 ---
 
@@ -213,12 +217,13 @@ manager-level permission.
 The system MUST allow parking a draft transaction to be resumed later.
 
 #### Scenario: Park a draft transaction
+@e2e exclude covered by PosTransactionServiceCoverageTest::testParkStampsParkedAt (phpunit) and posTransactionFormActions.spec.js::PosTransactionForm park stores the sale unconfirmed, parks it and returns to the list (vitest): parking stamps parkedAt and runs the park transition (draft to parked); the sale page stores the sale unconfirmed, posts /pos-transactions/{id}/park, says 'Transaction parked.' and returns to the PosTransactions list.
 
 - GIVEN a draft transaction with one or more line items
-- WHEN the cashier clicks "Parkeren"
-- THEN `status` MUST change to `parked`
+- WHEN the cashier parks it
+- THEN `status` MUST change to `parked` (the `park` transition, from `draft` only)
 - AND `parkedAt` MUST be set to the current ISO 8601 timestamp
-- AND the cashier MUST be redirected to create a new draft transaction
+- AND the cashier MUST be returned to the transactions list with the message "Transaction parked."
 
 #### Scenario: Parked transaction appears in the list
 
@@ -228,12 +233,12 @@ The system MUST allow parking a draft transaction to be resumed later.
 - AND a "Hervatten" action MUST be available on the row
 
 #### Scenario: Resume a parked transaction
+@e2e exclude covered by PosTransactionServiceCoverageTest::testResumeClearsParkedAt (phpunit): resuming runs the resume transition (parked to draft) and saves the transaction without parkedAt.
 
 - GIVEN a parked transaction
-- WHEN the cashier clicks "Hervatten"
+- WHEN it is resumed (`POST /api/pos-transactions/{id}/resume`)
 - THEN `status` MUST change back to `draft`
 - AND `parkedAt` MUST be cleared
-- AND the cashier MUST be navigated to the transaction form
 
 ---
 

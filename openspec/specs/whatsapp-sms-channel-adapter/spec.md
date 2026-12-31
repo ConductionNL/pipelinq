@@ -88,10 +88,11 @@ The SMS adapter MUST accept a single `send(to, body, providerHint?)` interface a
 - THEN the adapter MUST retry on Twilio within the same call and surface success to the caller without exposing the failover.
 
 #### Scenario: SMS provider abstraction, case 2
+@e2e exclude covered by SmsAdapterSendGoldenTest::testGolden (phpunit), case 'all transient': after both providers answer transient errors the send answers failed with 'all SMS providers returned transient errors', saves an outbound channelMessage with deliveryStatus failed and that error in its metadata in the contact's SMS conversation, and sends the admin the messaging_sms_send_failed notification; SmsAdapterTest::testSendAllProvidersTransientPersistsFailedAndAlerts asserts the failed status and the one notification.
 
 - GIVEN both providers return 5xx
 - WHEN the adapter exhausts retries
-- THEN the `message` row MUST be persisted with `deliveryStatus: failed`, the conversation MUST get a system note "SMS-verzending mislukt op alle providers", and a notification MUST go to the tenant administrator.
+- THEN the `message` row MUST be persisted with `deliveryStatus: failed` in the contact's SMS conversation, carrying the error "all SMS providers returned transient errors" in its metadata, and a `messaging_sms_send_failed` notification MUST go to the tenant administrator.
 
 #### Scenario: SMS provider abstraction, case 3
 @e2e exclude covered by SmsAdapterTest::testSendProviderHintIsPinned (phpunit): a cm-com provider hint creates a client for that provider only and sends through it
@@ -105,10 +106,12 @@ The SMS adapter MUST accept a single `send(to, body, providerHint?)` interface a
 The adapter MUST refuse to send WhatsApp or SMS to a contact whose `consent_record` for that channel is `opted-out` and MUST automatically record opt-out on the recognised keywords (`STOP`, `STOPALL`, `UITSCHRIJVEN`).
 
 #### Scenario: Opt-in and opt-out compliance, case 1
+@e2e exclude covered by SmsAdapterSendGoldenTest::testGolden (phpunit), case 'consent refused', and SmsAdapterTest::testSendRefusedWhenConsentMissing: a refused ConsentService::canSend answers consentMissing and is the only call made, so no provider client is created; MessagingControllerTest::testSendConsentMissingMaps422 answers 422 with status consent-missing.
 
 - GIVEN a contact has `consent_record.state: opted-out` for SMS
 - WHEN any caller attempts to send SMS to them
-- THEN the API MUST return a 403 with `consentMissing` and no provider call MUST be made.
+- THEN the adapter MUST answer `consentMissing` and no provider call MUST be made
+- AND the send API MUST answer HTTP 422 with status `consent-missing`.
 
 #### Scenario: Opt-in and opt-out compliance, case 2
 @e2e exclude covered by WhatsAppAdapterTest::testAStopFromAKnownContactIsRecordedOnTheContact and WhatsAppAdapterTest::testTheOptOutAcknowledgementGoesToTheSender (phpunit): an inbound STOP records an opt-out with source keyword-stop and sends the acknowledgement to the sender
@@ -129,6 +132,7 @@ The adapter MUST refuse to send WhatsApp or SMS to a contact whose `consent_reco
 Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that would breach a `hardStop: true` budget MUST be refused; sends past the `alertThresholdPct` MUST trigger a notification but proceed.
 
 #### Scenario: Send-budget enforcement per month, case 1
+@e2e exclude covered in part by tests/Unit/Service/BudgetServiceTest.php::testTheLastMessageOfAHardStopBudgetPassesAndTheNextIsRefused (phpunit): with 4.999 of 5.000 sent under a hard stop the 5.000th send is allowed and, once recorded, the next attempt is refused; the adapters answer a refused send as `budgetExceeded` (SmsAdapterTest). The admin notification is fired by the threshold alert, not by the refusal, and is not asserted here
 
 - GIVEN a monthly budget of 5.000 messages with `hardStop: true` and 4.999 already sent
 - WHEN a 6th attempt is made
@@ -153,22 +157,31 @@ Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that w
 Outbound message cost MUST be captured from the provider's delivery webhook (where exposed) or estimated from the provider's published price-list when not exposed, and written to `message.costEur` for budget and reporting purposes.
 
 #### Scenario: Cost capture from provider webhooks, case 1
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testConvertsTheVendorPriceToEur (phpunit): a webhook with `Price` and `PriceUnit` sets `costEur` from the price converted to EUR, rounded to six decimals, with `costEstimated` false; tests/Unit/Service/BudgetServiceTest.php::testRecordSendAdvancesCounters (phpunit) shows `currentPeriodCostEur` rises by the recorded cost
 
 - GIVEN Twilio's delivery webhook includes a `Price` field
 - WHEN the webhook arrives
 - THEN the `message.costEur` MUST be set from that value converted to EUR using the daily ECB rate, and `currentPeriodCostEur` MUST be incremented.
 
+@e2e exclude covered by DeliveryCostRecorderTest::testTwilioPriceIsConvertedSavedAndBudgeted (phpunit): a delivered Twilio callback with Price -0.5 USD saves costEur 0.45 on the message and raises currentPeriodCostEur by the same amount, leaving currentPeriodMessages as it was; SmsAdapterTest::testADeliveryWebhookRecordsItsCostInsteadOfIngesting shows the SMS webhook hands the body to the recorder
+
 #### Scenario: Cost capture from provider webhooks, case 2
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testEstimatesFromThePriceTable (phpunit): without a usable cost in the webhook the cost comes from the price table for the given category and country, with `costEstimated` true in the metadata; testEstimatesAUtilityMessageInTheNetherlandsByDefault covers the defaults
 
 - GIVEN Meta Cloud API does not return per-message cost in the webhook
 - WHEN the delivery webhook arrives
 - THEN the cost MUST be estimated from the provider's static price table (per-conversation pricing tier by category and country), and the `costEur` MUST be flagged `estimated: true` in the message metadata.
 
+@e2e exclude covered by DeliveryCostRecorderTest::testMetaDeliveryIsEstimatedFromThePriceTable (phpunit): a Meta delivered status for a marketing message saves the price-table estimate with costEstimated true and adds it to the budget; WhatsAppAdapterTest::testADeliveryWebhookRecordsItsCostInsteadOfIngesting shows the WhatsApp webhook hands the body to the recorder
+
 #### Scenario: Cost capture from provider webhooks, case 3
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testMarksThePriceAsPendingWithoutARate (phpunit): with no rate the source currency and amount are kept and `costCurrencyPending` is true, and tests/Unit/Service/CostReconciliationServiceTest.php::testReconcileConvertsAndSavesUnderTheRowId (phpunit) converts the pending row to EUR once the rate is there
 
 - GIVEN the daily ECB rate fetch fails
 - WHEN a non-EUR-priced provider sends a webhook
 - THEN the cost MUST be persisted in source currency with a follow-up reconciliation job to apply EUR once the rate becomes available.
+
+@e2e exclude covered by DeliveryCostRecorderTest::testAMissingRateKeepsTheCostPendingAndTheBudgetUntouched (phpunit): with no rate the message keeps costSourceAmount 0.5 and costCurrency USD with costCurrencyPending true, and the budget is unchanged; DeliveryCostRecorderTest::testAMessageIsCountedOnce shows a repeated callback adds nothing
 
 ### Requirement: Media attachment support (REQ-WSA-008)
 
@@ -197,6 +210,7 @@ Inbound and outbound messages MUST support image, document, audio, and video att
 The adapter MUST periodically sync template approval state from Meta (and equivalent for BSPs) and reflect status changes in `message_template.status`, alerting on rejections.
 
 #### Scenario: Template approval lifecycle sync, case 1
+@e2e exclude covered by TemplateApprovalSyncServiceTest::testAPendingTemplateApprovedByTheProviderBecomesApproved and MessagingServiceCoverageTest::testPreflightAsksForApprovedTemplatesOfTheRegister (phpunit): a pending template the provider reports approved is saved in place as approved with a new lastSyncedAt, and the send picker's preflight offers only approved templates
 
 - GIVEN a template was submitted as `pending`
 - WHEN the sync job runs and Meta reports it as `approved`

@@ -34,6 +34,7 @@ use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCA\Pipelinq\Util\RegisterOptions;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -45,6 +46,8 @@ use Throwable;
  * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
  */
 class TicketMunicipalityBackfillService {
+
+	use ResolvesRegister;
 
 	use FirstAdminUser;
 	use JsonSerializableToArray;
@@ -83,7 +86,7 @@ class TicketMunicipalityBackfillService {
 	 */
 	public function backfill(): array {
 		$counts   = ['status' => 'done', 'filled' => 0, 'skipped' => 0, 'failed' => 0];
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$clients  = $this->appConfig->getValueString(Application::APP_ID, 'client_schema', '');
 		$tickets  = $this->appConfig->getValueString(Application::APP_ID, 'ticket_schema', '');
 		if ($register === '' || $clients === '' || $tickets === '') {

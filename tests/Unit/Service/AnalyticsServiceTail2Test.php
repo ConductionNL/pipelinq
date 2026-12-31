@@ -27,25 +27,28 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tail tests for AnalyticsService.
- *
- * @covers \OCA\Pipelinq\Service\AnalyticsService
- * @uses   \OCA\Pipelinq\Service\ProductCategoryNames
- * @uses   \OCA\Pipelinq\Service\ReportingWindow
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\AnalyticsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ProductCategoryNames::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReportingWindow::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AnalyticsServiceTail2Test extends TestCase {
 	/**
 	 * @var LoggerInterface&MockObject
@@ -82,6 +85,7 @@ class AnalyticsServiceTail2Test extends TestCase {
 			logger: $this->logger,
 			ticketService: $ticketService,
 			objectService: $this->objectService(bySchema: $bySchema, throw: $throw),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}
 

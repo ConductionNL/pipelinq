@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,8 +9,8 @@
  *   @e2e served-municipality::a-kcc-employee-sees-whose-resident-is-calling
  *   @e2e served-municipality::a-team-lead-looks-at-one-municipalitys-queue
  *   @e2e served-municipality::a-handler-corrects-the-municipality
- *   @e2e requests-municipality-per-contact::a-ticket-follows-its-client
- *   @e2e requests-municipality-per-contact::a-resident-submits-a-request-on-the-goes-portal
+ *   @e2e served-municipality::a-ticket-follows-its-client
+ *   @e2e served-municipality::a-resident-submits-a-request-on-the-goes-portal
  *
  * Seeding: three `servedMunicipality` objects named after the spec's desk
  * (Goes, Borsele, Reimerswaal) with the run stamp in the name, so a match is
@@ -29,6 +29,7 @@
  *
  * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md#requirement-clients-contacts-and-tickets-name-their-municipality-req-rmc-001
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

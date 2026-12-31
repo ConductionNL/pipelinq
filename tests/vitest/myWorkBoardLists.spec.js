@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -55,10 +55,12 @@ describe('Mijn werk lists as the board draws them', () => {
 			const bucket = id.replace(/^my-/, '')
 			expect(widget(id).visibleWhen).toEqual({
 				endpoint: widget(id).content.endpointSource.url,
-				field: 'items',
+				field: `buckets.${bucket}`,
 				op: 'notEmpty',
 			})
-			expect(widget(id).visibleWhen.endpoint).toContain(`bucket=${bucket}&`)
+			expect(widget(id).content.endpointSource.responsePath).toBe(
+				`buckets.${bucket}`,
+			)
 		})
 	})
 

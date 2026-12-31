@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,17 +34,19 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Queued delivery transition on consent withdrawal.
- *
- * @covers \OCA\Pipelinq\Service\ComplianceService
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses \OCA\Pipelinq\Service\BlastDeliveryCollection
  */
+#[CoversClass(\OCA\Pipelinq\Service\ComplianceService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BlastDeliveryCollection::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class ComplianceQueuedDeliveryTransitionTest extends TestCase {
 
 	/**
@@ -167,7 +170,7 @@ final class ComplianceQueuedDeliveryTransitionTest extends TestCase {
 			$this->logger,
 			$this->createMock(SegmentSignalService::class),
 			$this->createMock(IntegriqMarketingConsent::class),
-		);
+			new RegisterResolverService($appConfig),);
 
 	}//end service()
 

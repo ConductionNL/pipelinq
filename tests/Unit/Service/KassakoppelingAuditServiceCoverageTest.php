@@ -33,6 +33,9 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,15 +43,16 @@ use RuntimeException;
 
 /**
  * Coverage tests for KassakoppelingAuditService.
- *
- * @covers \OCA\Pipelinq\Service\KassakoppelingAuditService
- * @uses \OCA\Pipelinq\Service\KassakoppelingSignatureService
- * @uses \OCA\Pipelinq\Service\BelastingdienstExportService
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\KassakoppelingAuditFilter
  */
+#[CoversClass(\OCA\Pipelinq\Service\KassakoppelingAuditService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\KassakoppelingSignatureService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BelastingdienstExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\KassakoppelingAuditFilter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class KassakoppelingAuditServiceCoverageTest extends TestCase {
 
 	/**
@@ -248,9 +252,8 @@ class KassakoppelingAuditServiceCoverageTest extends TestCase {
 	 * @param string $to The to date.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badRangeProvider
 	 */
+	#[DataProvider('badRangeProvider')]
 	public function testExportRejectsBadRange(string $from, string $to): void {
 		$service = $this->service();
 		$this->objects->expects($this->never())->method('findAll');

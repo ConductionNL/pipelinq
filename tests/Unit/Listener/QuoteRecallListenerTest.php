@@ -15,14 +15,15 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Listener\QuoteRecallListener;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A sent quote taken back to draft loses its sent and expiry dates
  * (product-catalog-quoting, Recall quote for editing).
- *
- * @covers \OCA\Pipelinq\Listener\QuoteRecallListener
- * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteRecallListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ObjectSave::class)]
 class QuoteRecallListenerTest extends TestCase {
 
 	/**

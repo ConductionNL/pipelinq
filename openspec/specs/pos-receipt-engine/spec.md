@@ -35,6 +35,8 @@ When a user triggers "Print Receipt" on a transaction detail view and selects a 
 
 #### Scenario: Print fails when printer offline
 
+@e2e exclude spec drift, no test can hold: the server opens no connection to the printer. `ReceiptDeliveryService::printReceipt()` returns the ESC/POS bytes (base64) and the configured `host:port` for the browser or a print agent to send, and logs the print (testPrintEmitsEscPosAndLogsThePrinter); there is no 5-second timeout, no offline error and no failed print log row. The scenario needs rewriting to the hand-off, or a print agent that reports back
+
 - GIVEN the same transaction and template, but the printer at 192.168.1.100:9100 is offline
 - WHEN the user clicks "Print Receipt" → selects the offline printer
 - THEN the system MUST:
@@ -214,6 +216,8 @@ Every print and email action MUST be logged to receiptPrintLog for compliance au
 
 #### Scenario: Failed log entry preserves error message
 
+@e2e exclude covered for sending by tests/Unit/Service/ReceiptDeliveryServiceCoverageTest.php::testFailedRecipientsAreAFailedSend and ::testATransportErrorIsAFailedSend (phpunit): a failed mail leaves a log row with status failed, a null rendered content and a fixed error message ('Mail delivery failed (no SMTP relay configured).'); the transport's own error goes only to the server log, so the row does not carry the specific cause. Spec drift for the printer wording: a print never fails on the server (see Print fails when printer offline), so the 'Connection timeout after 5s' example cannot occur
+
 - GIVEN a print that fails (printer offline)
 - WHEN the print attempt completes with error
 - THEN the receiptPrintLog entry MUST:
@@ -240,6 +244,8 @@ The system MUST support standard ESC/POS thermal printers (Star, Epson, AURA) vi
 
 #### Scenario: Generate ESC/POS commands for text formatting
 
+@e2e exclude covered by tests/Unit/Service/ReceiptServiceTest.php::testRenderEscPosFramingAndCut (phpunit): the stream starts with ESC @ (reset), carries ESC E 1 (bold on) and ESC a 1 (centre), and ends with GS V 0 (full cut); the line-feed count command is not asserted
+
 - GIVEN receipt text with formatting requirements (bold, font size, alignment)
 - WHEN the system generates ESC/POS commands
 - THEN the system MUST:
@@ -251,12 +257,16 @@ The system MUST support standard ESC/POS thermal printers (Star, Epson, AURA) vi
 
 #### Scenario: Print respects layout width setting
 
+@e2e exclude covered in part by tests/Unit/Service/ReceiptLayoutWidthTest.php::testANarrowerTemplateGivesANarrowerRow (phpunit): a line item row is exactly the template's layoutWidth wide, 42 for 42 and 32 for 32, and the test fails when the width is capped lower. The wrapping half is not built: a row too long for the width keeps one space between label and value and runs wider (tests/Unit/Service/ReceiptLayoutTest.php::testOverlongRowKeepsOneSpace), so a long description is not wrapped to the width (story ConductionNL/pipelinq#6095)
+
 - GIVEN a template with layoutWidth=42
 - WHEN the system renders the template and streams to printer
 - THEN the system MUST:
   - Wrap text to 42 characters per line
   - Not emit line breaks that exceed the layout width
   - Center or right-align content per Twig template directives
+
+@e2e exclude covered by ReceiptScenarioTest::testALongDescriptionWrapsWithinTheLayoutWidth and ReceiptLayoutTest::testNoWrappedLineExceedsTheWidth (phpunit): at widths 32, 42 and 80 no rendered line, in the text or the ESC/POS stream, is wider than the layout, a long description continues on the next line and the amount stays right-aligned on the first
 
 ---
 
@@ -265,6 +275,8 @@ The system MUST support standard ESC/POS thermal printers (Star, Epson, AURA) vi
 Administrators MUST be able to configure default printer, email sender, and default template via admin settings.
 
 #### Scenario: Configure printer IP and port
+
+@e2e exclude covered in part by tests/Unit/Service/ReceiptDeliveryServiceCoverageTest.php::testPrintUsesTheConfiguredPort and ::testPrintEmitsEscPosAndLogsThePrinter (phpunit): a print targets the configured host and port, with 9100 as the default port. The saving half (the admin form writing the two settings) is not asserted by a test
 
 - GIVEN the admin is in Settings → POS Receipts
 - WHEN the admin sets "Printer IP" = "192.168.1.100" and "Port" = "9100"
@@ -350,6 +362,8 @@ Receipt templates MUST support Twig template syntax with access to transaction, 
 
 #### Scenario: Template syntax error is caught
 
+@e2e exclude spec drift, no test can hold: receipts render through a safe placeholder engine, not Twig (the implementation note at the top of this spec), so there is no Twig exception to catch and no invalid-filter message. The scenario needs rewriting to the placeholder engine
+
 - GIVEN a template with invalid Twig syntax: {{ transaction.nonexistent|undefined_filter }}
 - WHEN the template is rendered
 - THEN the system MUST:
@@ -427,12 +441,15 @@ Email receipts MUST support both plain-text and HTML/PDF formats per template co
 
 #### Scenario: Email plain-text receipt
 
+@e2e exclude covered by tests/Unit/Service/ReceiptDeliveryServiceCoverageTest.php::testEmailReceiptSendsToTheCustomerAndLogsIt (phpunit): the mail goes to the customer's address with the rendered text as the plain body and the HTML as the HTML body, and the log row records action email, status success and the recipient; the test fails when either body or the log field changes
+
 - GIVEN a template configured for plain-text email
 - WHEN a receipt is emailed
 - THEN the email body MUST be formatted as plain text
 - AND the email MUST not have attachments
 
 #### Scenario: Email HTML receipt
+@e2e exclude covered by ReceiptServiceTest::testRenderHtmlCarriesItsStylesInline and ReceiptDeliveryServiceCoverageTest::testEmailReceiptSendsToTheCustomerAndLogsIt (phpunit): the emailed receipt always carries an HTML body whose styles are inline (no style block or stylesheet) beside the plain text body
 
 - GIVEN a template configured for HTML email with CSS styling
 - WHEN a receipt is emailed
@@ -440,6 +457,8 @@ Email receipts MUST support both plain-text and HTML/PDF formats per template co
 - AND the email MUST render correctly in common email clients
 
 #### Scenario: Email receipt as PDF attachment
+
+@e2e exclude spec drift, no test can hold: `ReceiptDeliveryService::emailReceipt()` sends the rendered text and HTML bodies and attaches nothing; no PDF is generated (no dompdf in the app). The scenario needs removing or the attachment building
 
 - GIVEN a template configured for PDF attachment
 - WHEN a receipt is emailed
@@ -455,6 +474,8 @@ Email receipts MUST support both plain-text and HTML/PDF formats per template co
 Administrators MUST be able to reprint receipts from historical print logs for compliance or customer requests.
 
 #### Scenario: Reprint from log entry
+
+@e2e exclude covered in part by tests/Unit/Service/ReceiptScenarioTest.php::testEveryReprintIsLoggedSeparatelyAndLeavesTheTransactionAlone (phpunit): printing the same transaction and template again gives the same bytes, writes a new log row each time and leaves the transaction unchanged. The Reprint button in the log and the 'reprint' mark with the original timestamp are not asserted by a test
 
 - GIVEN a receiptPrintLog entry from 2026-05-20 for transaction ABC123
 - WHEN the admin navigates to Receipts → Print Log → clicks "Reprint" on the entry

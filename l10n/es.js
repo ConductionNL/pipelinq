@@ -1,6 +1,18 @@
 OC.L10N.register(
     "pipelinq",
     {
+        "Date field for the period": "Campo de fecha para el período",
+        "None: the widget does not follow the period": "Ninguno: el widget no sigue el período",
+        "Report a bug": "Informar de un error",
+        "The administrator has not set a start date field.": "El administrador no ha definido un campo de fecha de incorporación.",
+        "Starts {weekday}": "Empieza el {weekday}",
+        "Selection": "Selección",
+        "People by filter": "Personas por filtro",
+        "New colleagues": "Nuevos compañeros",
+        "Started in the last (days, 1–90)": "Incorporados en los últimos (días, 1–90)",
+        "Starts within (days, 0–30)": "Se incorporan en los próximos (días, 0–30)",
+        "Must be between {min} and {max}": "Debe estar entre {min} y {max}",
+        "__nextcloud-vue-l10n__": "1",
         "(no title)": "(sin título)",
         "Accounts": "Cuentas",
         "Active accounts": "Cuentas activas",
@@ -936,7 +948,6 @@ OC.L10N.register(
         "JavaScript": "JavaScript",
         "Job disabled": "Tarea desactivada",
         "Job enabled": "Tarea activada",
-        "Just now": "Ahora mismo",
         "Justification": "Justificación",
         "Justification is required to modify SLA policies": "Se requiere una justificación para modificar las políticas de SLA",
         "Justification required for large commitment": "Se requiere justificación para un compromiso grande",
@@ -2179,7 +2190,6 @@ OC.L10N.register(
         "{linked} new links created across {scanned} messages.": "{linked} nuevos vínculos creados en {scanned} mensajes.",
         "{minutes}m ago": "hace {minutes}m",
         "{value} of {quota} on track ({percent}%)": "{value} de {quota} en buen camino ({percent}%)",
-        "Add a note…": "Añadir una nota…",
         "Creating…": "Creando…",
         "Enter channel name…": "Introduzca el nombre del canal…",
         "Enter name…": "Introduzca el nombre…",
@@ -2603,7 +2613,9 @@ OC.L10N.register(
         "Note": "Nota",
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "La fecha en que esta organización se convirtió en cliente. Un portal de clientes lo muestra como \"klant sinds 2024\".",
         "Client since": "Cliente desde",
-        "New customer ticket": "Nuevo ticket de cliente"
+        "New customer ticket": "Nuevo ticket de cliente",
+        "VOG screening: Wet justitiële gegevens art. 9": "Verificación VOG: Wet justitiële gegevens art. 9",
+        "Move the leads and requests to another pipeline first, then you can delete this one.": "Mueva primero los leads y solicitudes a otro embudo; después podrá eliminar este."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * @e2e messaging-saved-replies::a-closed-whatsapp-window-asks-for-a-template
  * @e2e messaging-saved-replies::a-message-cannot-be-sent-again-twice
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @spec openspec/specs/customer-360/spec.md#requirement-consolidated-customer-360-summary
  * @spec openspec/specs/customer-360/spec.md#requirement-customer-360-renders-from-the-declarative-client-360-page
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @e2e admin-settings::an-old-tab-link-still-opens-its-tab-and-section
  */
+
 import { expect, test } from '@playwright/test'
 
 const ADMIN = '/index.php/settings/admin/pipelinq'

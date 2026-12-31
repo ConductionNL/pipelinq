@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Reads appinfo/routes.php, lib/ and src/ as files, the way Nextcloud's router
  * and the bundler see them.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AvgLocalSurfaceRetirementTest extends TestCase {
 
 	/**

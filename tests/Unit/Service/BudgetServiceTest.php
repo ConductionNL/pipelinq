@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -136,7 +137,7 @@ class BudgetServiceTest extends TestCase {
 			$this->appConfig,
 			$this->notificationService,
 			$this->logger,
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**
@@ -165,6 +166,32 @@ class BudgetServiceTest extends TestCase {
 
 		$this->assertFalse($this->service->canSend('tenant-1', 'provider-1'));
 	}//end testCanSendBlocksOnHardStopMessageCap()
+
+	/**
+	 * With 4.999 of 5.000 sent under a hard stop the 5.000th send is allowed and the next one is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md#scenario-send-budget-enforcement-per-month-case-1
+	 */
+	public function testTheLastMessageOfAHardStopBudgetPassesAndTheNextIsRefused(): void {
+		$this->objectService->saveObject([
+			'uuid' => 'bud-1',
+			'tenantId' => 'tenant-1',
+			'providerId' => 'provider-1',
+			'period' => 'monthly',
+			'maxMessages' => 5000,
+			'hardStop' => true,
+			'currentPeriodMessages' => 4999,
+		]);
+
+		$this->assertTrue($this->service->canSend('tenant-1', 'provider-1'), 'the 5.000th message passes');
+
+		$this->service->recordSend('tenant-1', 'provider-1', 0.0);
+
+		$this->assertSame(5000, $this->objectService->store['bud-1']['currentPeriodMessages']);
+		$this->assertFalse($this->service->canSend('tenant-1', 'provider-1'), 'the next attempt is refused');
+	}//end testTheLastMessageOfAHardStopBudgetPassesAndTheNextIsRefused()
 
 	/**
 	 * canSend allows when hardStop is false even at the cap (alert-only).

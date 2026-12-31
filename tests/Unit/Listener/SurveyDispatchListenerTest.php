@@ -36,6 +36,8 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SurveyDispatchListener;
+use OCA\Pipelinq\Listener\Support\SurveyTicketReader;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -176,6 +178,27 @@ class SurveyDispatchListenerTest extends TestCase {
 		$this->assertSame('ticket-1', $invitation['linkedEntityId']);
 		$this->assertSame('request', $invitation['linkedEntityType']);
 	}//end testACompletedTicketWritesAScheduledInvitation()
+
+	/**
+	 * A ticket a resync re-imports as completed queues no invitation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quiet-crm-resync/specs/crm-notifications/spec.md
+	 */
+	public function testAQuietlyCompletedTicketQueuesNoInvitation(): void {
+		$this->rulesJson = json_encode([$this->rule(entityType: 'request', status: 'completed')]);
+		$this->stored['ticket-1'] = $this->ticket(status: 'completed');
+
+		$quiet = new class($this->entity(uuid: 'ticket-1', data: $this->stored['ticket-1']), $this->entity(uuid: 'ticket-1', data: $this->ticket(status: 'in_progress'))) extends ObjectUpdatedEvent {
+			public function isQuiet(): bool {
+				return true;
+			}
+		};
+		$this->listener()->handle($quiet);
+
+		$this->assertCount(0, $this->deferral->entries);
+	}//end testAQuietlyCompletedTicketQueuesNoInvitation()
 
 	/**
 	 * A contact moment is matched by the rule vocabulary's `contactmoment`.
@@ -474,10 +497,9 @@ class SurveyDispatchListenerTest extends TestCase {
 		$this->deferral = new RecordingDeferralService();
 
 		return new SurveyDispatchListener(
-			dispatchService: new SurveyDispatchService($appConfig, $objectService, $random, $logger),
+			dispatchService: new SurveyDispatchService($appConfig, $objectService, $random, $logger, new RegisterResolverService($appConfig)),
 			schemaMapService: $schemaMap,
-			objectService: $objectService,
-			appConfig: $appConfig,
+			tickets: new SurveyTicketReader(objectService: $objectService, appConfig: $appConfig, logger: $logger),
 			deferral: $this->deferral,
 			logger: $logger,
 		);

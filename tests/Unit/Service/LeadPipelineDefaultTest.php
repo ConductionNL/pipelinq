@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\LeadPipelineDefault;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,10 +33,11 @@ use RuntimeException;
 
 /**
  * The default lead pipeline, read from the stored pipelines.
- *
- * @covers \OCA\Pipelinq\Service\LeadPipelineDefault
- * @uses   \OCA\Pipelinq\Service\LeadStagePlacer
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadPipelineDefault::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class LeadPipelineDefaultTest extends TestCase {
 
 	/**

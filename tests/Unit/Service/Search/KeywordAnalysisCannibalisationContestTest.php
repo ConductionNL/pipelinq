@@ -25,11 +25,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Search;
 
 use OCA\Pipelinq\Service\Search\KeywordAnalysisService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Search\KeywordAnalysisService
- * @covers \OCA\Pipelinq\Service\Search\QueryContest
- */
+#[CoversClass(\OCA\Pipelinq\Service\Search\KeywordAnalysisService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Search\QueryContest::class)]
 class KeywordAnalysisCannibalisationContestTest extends TestCase {
 
 	/**

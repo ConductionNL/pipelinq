@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -7,6 +7,7 @@
  * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#scenario-bookkeeping-nav-entries-are-gone-but-the-z-report-list-deep-link-works
  * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#scenario-the-gl-mapping-admin-page-is-removed
  */
+
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

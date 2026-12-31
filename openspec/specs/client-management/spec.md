@@ -753,6 +753,7 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 - AND an explicit "BSN tonen" (Show BSN) action MUST be required to reveal the full number
 
 #### Scenario: BSN validation (elfproef)
+@e2e exclude covered by BsnValidationServiceTest::testValidBsnPassesElfproef, testInvalidBsnFailsElfproef and testAllZeroBsnIsRefused (phpunit): 123456782 passes, 123456789 and 000000000 fail with the checksum error code.
 
 - GIVEN a user entering a BSN on a person client
 - WHEN they enter "123456789"
@@ -789,6 +790,7 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 Merging two clients SHALL happen in OpenRegister (REQ-MDM-013), with its field-by-field preview and its reversal. Pipelinq SHALL NOT offer a merge screen of its own; the client page SHALL show one line that the record was merged into another, with a link to that record, and SHALL be read-only from then on. Board: pipelinq/PqCustomer (decision 288).
 
 #### Scenario: A merged client is read on its page
+@e2e exclude covered by mergedAwayRecordLine.spec.js (vitest): the ClientDetail manifest shows a banner only while mergedInto is set, naming the surviving record and the merge date with a link that opens the merged record, and ClientDetail is read-only while mergedInto is set.
 - GIVEN client K-2019-01184 was merged into Sanne J. de Vries in OpenRegister
 - WHEN a user opens the merged client
 - THEN the page shows "Samengevoegd met Sanne J. de Vries (K-2019-01184) op 2 oktober 2026" with Open het samengevoegde record
@@ -836,11 +838,12 @@ The system MUST support hierarchical organization structures where a client orga
 - AND the consolidated values MUST be clearly labeled as "Including subsidiaries"
 
 #### Scenario: Prevent circular parent references
+@e2e exclude covered by PartyOrganisationTreeServiceTest::testACycleIsRefusedOnTheWrite and testAnOrganisationCannotBeItsOwnParent (phpunit): with the chain root > child, setting the parent of root to child answers 409 'That parent already sits under this organisation, so the move would close a cycle.' and writes nothing; an organisation as its own parent is refused with 409 too.
 
 - GIVEN "Acme Netherlands B.V." has parent "Acme Corporation"
 - WHEN the user tries to set the parent of "Acme Corporation" to "Acme Netherlands B.V."
 - THEN the system MUST reject the change with a validation error
-- AND the error message MUST indicate that circular parent references are not allowed
+- AND the error message MUST indicate that the move would close a cycle
 
 #### Scenario: Person client cannot have parent organization
 

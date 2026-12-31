@@ -15,6 +15,7 @@ concept to actief MUST trigger validation of rules and redemption options for co
 **Files**: `pipelinq/app/Service/LoyaltyProgrammeService.php`
 
 #### Scenario: Valid programme activates (REQ-LOY-001-01)
+@e2e exclude covered by LoyaltyProgrammeActivationRefusalTest::testAValidProgrammeIsSavedAsActive (phpunit): a programme with a rule, an option and a consistent date range passes validation and is saved as active; the audit record of the save is written by OpenRegister's audit trail, not by this service
 
 - GIVEN a programme "Premium Rewards" with status "concept"
 - AND at least one PointsRule (purchase, 1 point per EUR)
@@ -92,12 +93,13 @@ highest-priority match wins (non-cumulative). Credits MUST be immutable ledger e
 - AND a log entry MUST record "max reached for this customer this period"
 
 #### Scenario: Disabled account blocks points (REQ-LOY-002-05)
+@e2e exclude covered by LoyaltyEngineCreditGoldenTest::testGolden (phpunit), case 'account inactive': for an account with status frozen the purchase credits nothing (no ledger write in the trace), answers status blocked with reason 'account frozen' and logs 'Pipelinq: account disabled, points credit skipped' with the account and customer id.
 
-- GIVEN a customer's loyalty account with status "geblokkerd"
+- GIVEN a customer's loyalty account whose status is not `active` (blocked, frozen)
 - AND a purchase transaction completes
 - THEN NO PointsLedgerEntry MUST be created
-- AND transaction MUST succeed (POS flow unaffected)
-- AND account status reason MUST be recorded in error log
+- AND transaction MUST succeed (POS flow unaffected): the engine answers `blocked` with reason "account <status>" instead of failing
+- AND the skipped credit MUST be logged ("Pipelinq: account disabled, points credit skipped", with the account and customer id)
 
 ### Requirement: Tier Reclassification (REQ-LOY-003)
 
@@ -120,6 +122,7 @@ and downstream integrations.
 - AND a tier-changed event MUST be emitted (for email/notification triggers)
 
 #### Scenario: End-of-period downgrade (REQ-LOY-003-02)
+@e2e exclude covered by TierUpdateCharacterisationTest::testScenario and TierDowngradeJobTest::testOnlyExpiredTiersAreReEvaluated (phpunit): the case 'downgrade end of year' keeps currentTierId and sets tierValidTo to the end of the year, and the daily job re-evaluates only the accounts whose tierValidTo has passed
 
 - GIVEN a customer "Lisa" in tier "Goud" with policy downgradeBeleid "end_of_year"
 - AND lifetimePoints drops to 400 (below "Goud" threshold 500) due to expiry deduction
@@ -280,15 +283,14 @@ issuance). PCI-DSS compliance MUST be ensured (no clear card numbers stored, onl
 - AND NO GiftCardTransaction MUST be created
 
 #### Scenario: Gift card activation on successful transaction (REQ-LOY-006-03)
+@e2e exclude covered by GiftCardServiceRedeemGoldenTest::testActivationOutcomes and GiftCardServiceRedeemGoldenTest::testActivationWritesNoLedgerEntry (phpunit): activating an issued card saves it as active and writes no ledger entry, an already active card is returned untouched with nothing saved, and a blocked card is refused
 
 - GIVEN a gift card with status "issued"
 - AND a POS transaction completes successfully with the gift card payment
 - WHEN the transaction is finalized
 - THEN the gift card MUST transition to status "active"
-- AND a GiftCardTransaction of type "issue" MUST be recorded with:
-  - bedrag: 50.00
-  - balansNa: 50.00
-  - posTransactionId: linked to the POS transaction
+- AND NO new GiftCardTransaction MUST be recorded, because the "issue" entry written when the card was issued already holds the card's balance (recording a second one would count the issued value twice)
+- AND the activation MUST be logged with the card and the POS transaction it came from
 
 #### Scenario: PIN hashing prevents plaintext storage (REQ-LOY-006-04)
 @e2e exclude covered by GiftCardLedgerEntryTest::testThePinIsStoredAsABcryptHashOnly and GiftCardServiceRedeemGoldenTest::testWrongPinIsRefused (phpunit): the stored PIN is a $2y$10$ bcrypt hash with no plaintext in the card, and redemption verifies the PIN against it
@@ -318,7 +320,6 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND a GiftCardTransaction of type "redeem" MUST be recorded with bedrag 50, balansNa 0
 - AND status MUST change to "depleted"
 
-@e2e exclude covered by tests/Unit/Service/GiftCardLedgerEntryTest.php::testAFullRedemptionDepletesTheCardAndLedgersARedeem (phpunit): EUR 50 from a EUR 50 card applies 50, currentBalance 0, status depleted, one redeem transaction with amount 50 and balanceAfter 0
 
 #### Scenario: Partial balance consumption with remainder (REQ-LOY-007-02)
 
@@ -330,7 +331,6 @@ covers the difference. Balance tracking MUST be immutable (ledger entries only).
 - AND a GiftCardTransaction of type "partial_redeem" MUST be recorded with bedrag 30, balansNa 20
 - AND status MUST remain "active"
 
-@e2e exclude covered by tests/Unit/Service/GiftCardServiceRedeemGoldenTest.php::testPartialRedemption (phpunit): a partial spend lowers currentBalance, keeps status active and records a partial_redeem transaction with the amount and balanceAfter (EUR 20 of 50 leaving 30 in the test, 30 of 50 leaving 20 in the spec)
 
 #### Scenario: Full balance not enough — split payment (REQ-LOY-007-03)
 @e2e exclude covered by GiftCardServiceRedeemGoldenTest::testSplitPaymentLeavesTheRestOutstanding (phpunit): a EUR 20 card redeemed for EUR 50 applies 20, saves the card at balance 0 with status depleted, records a partial_redeem transaction and answers changeAmount 30 for the POS to collect otherwise
@@ -387,12 +387,14 @@ query performance caching (which is refreshed daily).
 
 #### Scenario: Programme cost estimation (REQ-LOY-008-03)
 
+@e2e exclude covered by LoyaltyReportingServiceTest::testAFiveEuroOptionRedeemedHundredTimesAgainstFiveThousandOfSalesCostsTenPercent (phpunit): 100 redemptions of a 5 EUR option against 5,000 of sales give programmeCostPercent 10.0; testProgrammeCostIsCostOverAssociatedSales covers a sale shared by two redemptions counting once.
+
 - GIVEN a programme with:
   - Redemption option "€5 Discount" (cost 5 EUR to business)
   - 100 redemptions in the period
   - Associated sales value EUR 5000
 - WHEN cost % is calculated
-- THEN cost % MUST be (100 * 5 / 5000) * 100 = 10%
+- THEN cost % MUST be (100 * 5 / 5000) * 100 = 10%, that is the programme cost of EUR 500 over the EUR 5000 of associated sales
 - AND a tooltip MUST explain the calculation
 - AND the metric MUST be configurable per redemption option (cost basis)
 

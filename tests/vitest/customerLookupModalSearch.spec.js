@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -105,7 +106,10 @@ describe('the POS customer lookup', () => {
 		await flushPromises()
 
 		expect(searchCustomers).toHaveBeenCalledTimes(1)
-		expect(searchCustomers).toHaveBeenCalledWith('ann', 20)
+		expect(searchCustomers).toHaveBeenCalledWith('ann', {
+			limit: 20,
+			signal: expect.any(AbortSignal),
+		})
 		const rows = wrapper.findAll('[data-testid="customer-lookup-row"]')
 		expect(rows).toHaveLength(2)
 		expect(rows[0].find('.customer-lookup__badge').text()).toBe('🔒 No contact')
@@ -158,6 +162,56 @@ describe('the POS customer lookup', () => {
 		await wrapper.find('button').trigger('click')
 		await wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		expect(wrapper.emitted('cancel')).toHaveLength(2)
+	})
+
+	it('aborts the running search when a newer one starts and never shows its answer', async () => {
+		const pending = []
+		searchCustomers.mockImplementation(
+			(needle, { signal }) =>
+				new Promise((resolve) => pending.push({ needle, signal, resolve })),
+		)
+		const wrapper = mount(CustomerLookupModal, { global: { mocks: { t } } })
+		await type(wrapper, 'ma')
+		await vi.advanceTimersByTimeAsync(300)
+		await type(wrapper, 'mar')
+		await vi.advanceTimersByTimeAsync(300)
+
+		expect(pending.map((p) => p.needle)).toEqual(['ma', 'mar'])
+		expect(pending[0].signal.aborted).toBe(true)
+		expect(pending[1].signal.aborted).toBe(false)
+
+		pending[0].resolve([{ id: 'old', name: 'Maria' }])
+		await flushPromises()
+		expect(wrapper.findAll('[data-testid="customer-lookup-row"]')).toHaveLength(
+			0,
+		)
+
+		pending[1].resolve([{ id: 'new', name: 'Marco' }])
+		await flushPromises()
+		const rows = wrapper.findAll('[data-testid="customer-lookup-row"]')
+		expect(rows).toHaveLength(1)
+		expect(rows[0].text()).toContain('Marco')
+	})
+
+	it('shows only the newer answer when the older one arrives last', async () => {
+		const pending = []
+		searchCustomers.mockImplementation(
+			() => new Promise((resolve) => pending.push(resolve)),
+		)
+		const wrapper = mount(CustomerLookupModal, { global: { mocks: { t } } })
+		await type(wrapper, 'ma')
+		await vi.advanceTimersByTimeAsync(300)
+		await type(wrapper, 'mar')
+		await vi.advanceTimersByTimeAsync(300)
+
+		pending[1]([{ id: 'new', name: 'Marco' }])
+		await flushPromises()
+		pending[0]([{ id: 'old', name: 'Maria' }])
+		await flushPromises()
+
+		const rows = wrapper.findAll('[data-testid="customer-lookup-row"]')
+		expect(rows).toHaveLength(1)
+		expect(rows[0].text()).toContain('Marco')
 	})
 
 	it('drops a pending search when it closes', async () => {

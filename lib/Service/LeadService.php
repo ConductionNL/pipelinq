@@ -52,6 +52,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpRecordUpdate;
 use OCA\Pipelinq\Mcp\McpTransition;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use DateTimeImmutable;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -70,6 +71,7 @@ use Throwable;
  *   through OpenRegister's value objects; each is one MCP tool the scanner reflects on this class.
  */
 class LeadService {
+	use ResolvesRegister;
 
 	/**
 	 * The OpenRegister ObjectService class name (resolved lazily via the container).
@@ -337,9 +339,7 @@ class LeadService {
 			return $lead;
 		}
 
-		if (isset($changes['stage']) === true && (string)($lead['stage'] ?? '') !== (string)$changes['stage']) {
-			$changes['stageEnteredAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-		}
+		$changes = $this->withStageStamp(lead: $lead, changes: $changes);
 
 		$saved = $this->records()->saved(
 			save: static fn (): mixed => $objectService->saveObject(
@@ -357,6 +357,24 @@ class LeadService {
 
 		return ['lead' => $saved];
 	}//end applyLeadUpdate()
+
+	/**
+	 * Stamp `stageEnteredAt` when the update moves the lead to another stage.
+	 *
+	 * @param array<string, mixed> $lead    The stored lead.
+	 * @param array<string, mixed> $changes The fields to change.
+	 *
+	 * @return array<string, mixed> The changes, with the stamp when the stage differs.
+	 *
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 */
+	private function withStageStamp(array $lead, array $changes): array {
+		if (isset($changes['stage']) === true && (string)($lead['stage'] ?? '') !== (string)$changes['stage']) {
+			$changes['stageEnteredAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		}
+
+		return $changes;
+	}//end withStageStamp()
 
 	/**
 	 * The steps the update tool shares with the other curated update tools.
@@ -608,7 +626,7 @@ class LeadService {
 	 * @return array<string, mixed> Either ['register' => ..., 'schema' => ...] or an error envelope.
 	 */
 	private function resolveLeadContext(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 
 		if ($register === '' || $schema === '') {

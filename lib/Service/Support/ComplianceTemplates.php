@@ -39,6 +39,12 @@ use Throwable;
  */
 trait ComplianceTemplates {
 	/**
+	 * The token every compliant email body must embed (the renderer
+	 * substitutes the unsubscribe URL on send).
+	 */
+	private const UNSUBSCRIBE_TOKEN = '{{'.'unsubscribe_link}}';
+
+	/**
 	 * Validate a CampaignTemplate payload against the channel's rules.
 	 *
 	 * For email templates the body MUST embed `{{unsubscribe_link}}`

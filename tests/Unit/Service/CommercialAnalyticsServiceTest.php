@@ -35,6 +35,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -92,6 +93,7 @@ class CommercialAnalyticsServiceTest extends TestCase {
 			logger: $logger,
 			ticketService: $ticketService,
 			objectService: $objectService,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}
 
@@ -202,6 +204,14 @@ class CommercialAnalyticsServiceTest extends TestCase {
 		$this->assertSame(2750.0, $overview['weightedForecast']);
 		$this->assertArrayHasKey('previousPeriod', $overview);
 		$this->assertSame('month', $overview['period']);
+		$this->assertSame(
+			[
+				'revenue', 'wonValue', 'winRate', 'avgDealSize', 'wonCount', 'lostCount',
+				'weightedForecast', 'openPipelineValue', 'openCount', 'scoredOpenCount', 'wonShareOfOpen',
+				'targetRemaining', 'pipelineCover', 'period', 'previousPeriod',
+			],
+			array_keys($overview)
+		);
 	}
 
 	/**

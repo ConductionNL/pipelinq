@@ -31,17 +31,19 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A malformed `send` is refused as `authority-unavailable`, without a link and with a warning.
  *
- * @covers \OCA\Pipelinq\Service\IntegriqConsentClient
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentAsk
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentQuestion
- * @uses   \OCA\Pipelinq\Support\FleetAppId
  *
  * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\IntegriqConsentClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentQuestion::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class IntegriqConsentMalformedAnswerTest extends TestCase {
 	/**
 	 * Values of `send` that are not a boolean.

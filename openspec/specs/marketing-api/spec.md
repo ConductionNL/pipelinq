@@ -60,7 +60,6 @@ SHALL be derived from `IUserSession`, never trusted from the frontend.
 - **WHEN** PATCH `/api/templates/{id}` carries only some of its fields
 - **THEN** only those fields SHALL change, the others SHALL keep their stored values, and the result SHALL be re-validated before it is saved
 
-@e2e exclude covered by tests/Unit/Controller/TemplateControllerTest.php::testPartialUpdateKeepsTheFieldsItLeavesOut (phpunit): a PATCH with only the name keeps bodyHtml, footerOverride and replyTo; tests/Unit/Service/ComplianceTemplatesTest.php::testPatchTemplateRevalidates asserts the merged template is re-validated and an invalid result is not saved
 
 #### Scenario: A stored template can be validated without saving
 
@@ -69,7 +68,6 @@ SHALL be derived from `IUserSession`, never trusted from the frontend.
 - **THEN** the response SHALL be HTTP 200 with `{valid, error}` from `ComplianceService.validateTemplate()` on the requested channel, or the template's own when none is given, and nothing SHALL be saved
 - **AND** an unknown id SHALL answer HTTP 404
 
-@e2e exclude covered by tests/Unit/Controller/TemplateControllerTest.php::testValidateUsesTheRequestedChannelOverTheTemplatesOwn (phpunit): HTTP 200 {valid, error} on the requested channel, else the template's own, nothing saved; testValidateReturnsNotFoundForAnUnknownTemplate asserts the 404
 
 ### Requirement: Segment Update and Unsaved-Tree Preview
 

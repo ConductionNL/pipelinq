@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -174,6 +174,27 @@ describe('EmailCalendarSettingsSection', () => {
 		const w = mount(Section, { global })
 		await flushPromises()
 		expect(w.find('[data-testid="email-sync-no-accounts"]').exists()).toBe(true)
+	})
+
+	it('shows the stored error of a failed run as the last error', async () => {
+		const base = http.get.getMockImplementation()
+		http.get.mockImplementation((url) =>
+			url.endsWith('/status')
+				? Promise.resolve({
+					data: {
+						lastRunAt: '2026-12-01T14:30:00Z',
+						linked: 0,
+						scanned: 0,
+						error: 'Match run failed',
+					},
+				})
+				: base(url),
+		)
+		const w = mount(Section, { global })
+		await flushPromises()
+		const labels = w.findAll('dt').map((dt) => dt.text())
+		const values = w.findAll('dd').map((dd) => dd.text())
+		expect(values[labels.indexOf('Last error')]).toBe('Match run failed')
 	})
 
 	it('is placed in the user settings dialog between Notifications and Credentials', () => {

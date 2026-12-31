@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-event-is-written-once-per-watch-and-url
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const axios = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))

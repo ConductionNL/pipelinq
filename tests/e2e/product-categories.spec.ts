@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  * @e2e product-catalog::create-a-product-category
  * @e2e product-catalog::product-categories-management
  */
+
 import { expect, test } from '@playwright/test'
 import { gotoAppRoute } from './helpers/pipelinq.ts'
 

@@ -1,0 +1,125 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "description": "callback-citizen-notifications (callback-management, Requirement: Citizen Status Notification). Three e-mail rules on crmTask tell the citizen about their callback request: scheduled, attempted without reaching them, completed. The citizen's address is read through the task's client reference (clientId.email, OpenRegister REQ-ERO-007), so the mail carries integriq's unsubscribe link and leaves a history row. The messages name no agent, department or priority. The rules ship switched off: a municipality turns them on in OpenRegister's notification settings once its texts and office hours are right. The updated and transition rules filter on the task kind, which needs openregister#16930. lastAttemptAt and lastAttemptResult are written by CallbackService::addAttempt so the attempted rule has a scalar field to watch. Canonical x-openregister-notifications dialect (ADR-031, gate-18)."
+  },
+  "components": {
+    "schemas": {
+      "crmTask": {
+        "slug": "crmTask",
+        "properties": {
+          "lastAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last attempt at",
+            "description": "When the most recent callback attempt was logged."
+          },
+          "lastAttemptResult": {
+            "type": "string",
+            "title": "Last attempt result",
+            "description": "The result of the most recent callback attempt, such as niet_bereikbaar."
+          }
+        },
+        "x-openregister-notifications": {
+          "callbackScheduledCitizen": {
+            "trigger": {
+              "type": "created",
+              "filter": {
+                "field": "type",
+                "value": "callbackRequest"
+              }
+            },
+            "enabled": false,
+            "channels": [
+              "email"
+            ],
+            "recipients": [
+              {
+                "kind": "email",
+                "field": "clientId.email"
+              }
+            ],
+            "subject": {
+              "nl": "We bellen je terug",
+              "en": "We will call you back"
+            },
+            "message": {
+              "nl": "We hebben je terugbelverzoek ontvangen. We bellen je terug in het tijdvak dat je hebt gekozen: {{preferredTimeSlot}}.",
+              "en": "We received your callback request. We will call you back in the time slot you chose: {{preferredTimeSlot}}."
+            }
+          },
+          "callbackAttemptedCitizen": {
+            "trigger": {
+              "type": "updated",
+              "condition": {
+                "field": "lastAttemptAt",
+                "operator": "changed"
+              },
+              "filter": {
+                "field": "lastAttemptResult",
+                "operator": "in",
+                "values": [
+                  "niet_bereikbaar",
+                  "niet_bereikt",
+                  "geen_gehoor",
+                  "voicemail"
+                ]
+              }
+            },
+            "enabled": false,
+            "channels": [
+              "email"
+            ],
+            "recipients": [
+              {
+                "kind": "email",
+                "field": "clientId.email"
+              }
+            ],
+            "subject": {
+              "nl": "We hebben je geprobeerd te bellen",
+              "en": "We tried to call you"
+            },
+            "message": {
+              "nl": "We hebben je gebeld over je terugbelverzoek, maar kregen je niet te pakken. We proberen het opnieuw. Wil je zelf bellen? Ons telefoonnummer en onze openingstijden staan op onze website.",
+              "en": "We called you about your callback request but could not reach you. We will try again. Want to call us yourself? Our phone number and opening hours are on our website."
+            }
+          },
+          "callbackCompletedCitizen": {
+            "trigger": {
+              "type": "updated",
+              "condition": {
+                "field": "status",
+                "operator": "equals",
+                "value": "completed"
+              },
+              "filter": {
+                "field": "type",
+                "value": "callbackRequest"
+              }
+            },
+            "enabled": false,
+            "channels": [
+              "email"
+            ],
+            "recipients": [
+              {
+                "kind": "email",
+                "field": "clientId.email"
+              }
+            ],
+            "subject": {
+              "nl": "Je terugbelverzoek is afgehandeld",
+              "en": "Your callback request is done"
+            },
+            "message": {
+              "nl": "We hebben je teruggebeld en je terugbelverzoek is afgehandeld. Heb je nog een vraag? Neem gerust contact met ons op.",
+              "en": "We called you back and your callback request is done. Still have a question? Feel free to contact us."
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,6 +39,7 @@
  * view. It is also the same navigation a manifest `handler: "navigate"`
  * performs, so it does not smuggle in an assumption about the sidebar IA.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

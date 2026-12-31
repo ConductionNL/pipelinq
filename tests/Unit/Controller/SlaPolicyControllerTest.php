@@ -32,15 +32,16 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A change without a justification is refused before anything is read; a
  * saved change is audited with actor, justification, before and after.
- *
- * @covers \OCA\Pipelinq\Controller\SlaPolicyController
- * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyChange
- * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SlaPolicyController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyChange::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyHistory::class)]
 class SlaPolicyControllerTest extends TestCase {
 
 	/**

@@ -26,6 +26,8 @@ that permits a send.
 
 #### Scenario: Send blocked with missing consent list
 
+@e2e exclude covered by ComplianceServiceTest::testCheckSegmentComplianceMissingContacts and BlastServiceTest::testSendBlastFailsClosedWhenComplianceUnavailable (phpunit): members without an email ConsentRecord are listed in missingConsent with compliant false, and a send with a recipient lacking consent is skipped, queues nothing and leaves the Blast in draft; the two are separate tests, not one chain.
+
 - **GIVEN** a Segment matching 1,000 Contacts of which 12 have no ConsentRecord for the email channel
 - **WHEN** compliance is checked for a send
 - **THEN** `ComplianceService.checkSegmentCompliance()` SHALL report the 12 missing contact IDs and `compliant: false`
@@ -69,7 +71,6 @@ shows what sends.
 - **WHEN** `ComplianceService.validateTemplate()` runs
 - **THEN** it SHALL return an error requiring the `{{unsubscribe_link}}` token and the template SHALL NOT be persisted
 
-@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testValidateTemplateRejectsEmailWithoutUnsubscribeToken (phpunit): validateTemplate() names the {{unsubscribe_link}} token; tests/Unit/Service/ComplianceTemplatesTest.php::testCreateTemplateRefusesInvalidInput asserts the create is refused with that error and nothing is saved
 
 #### Scenario: Save rejected if physical address missing
 
@@ -77,7 +78,6 @@ shows what sends.
 - **WHEN** `validateTemplate()` runs
 - **THEN** it SHALL return a CAN-SPAM physical-address error
 
-@e2e exclude covered by tests/Unit/Service/ComplianceServiceTest.php::testValidateTemplateRejectsEmailWithoutAddress (phpunit): unsubscribe token present, empty footerOverride, no address token gives the physical-address error; testValidateTemplateRejectsAddressTokenWithoutFooter covers the address-token-in-body case
 
 #### Scenario: The physical address renders where the template marks it
 

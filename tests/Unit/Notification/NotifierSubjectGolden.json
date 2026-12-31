@@ -367,6 +367,64 @@
             ]
         }
     ],
+    "ticket_assigned / full": [
+        {
+            "setParsedSubject": [
+                "T[Ticket assigned: %s][\"Acme\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket assigned: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "obj-9",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        },
+        {
+            "setIcon": [
+                "https://cloud/img/pipelinq/app-dark.svg"
+            ]
+        },
+        {
+            "setLink": [
+                "https://cloud/apps/pipelinq/#/leads/obj-9"
+            ]
+        }
+    ],
+    "ticket_assigned / empty": [
+        {
+            "setParsedSubject": [
+                "T[Ticket assigned: %s][\"\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[Ticket assigned: {title}][]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "obj-9",
+                        "name": ""
+                    }
+                }
+            ]
+        },
+        {
+            "setIcon": [
+                "https://cloud/img/pipelinq/app-dark.svg"
+            ]
+        },
+        {
+            "setLink": [
+                "https://cloud/apps/pipelinq/#/leads/obj-9"
+            ]
+        }
+    ],
     "lead_stage_changed / full": [
         {
             "setParsedSubject": [
@@ -458,6 +516,64 @@
         {
             "setParsedSubject": [
                 "T[Request %1$s: %2$s][\"\",\"\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[{title}: %1$s][\"\"]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "obj-9",
+                        "name": ""
+                    }
+                }
+            ]
+        },
+        {
+            "setIcon": [
+                "https://cloud/img/pipelinq/app-dark.svg"
+            ]
+        },
+        {
+            "setLink": [
+                "https://cloud/apps/pipelinq/#/leads/obj-9"
+            ]
+        }
+    ],
+    "ticket_status_changed / full": [
+        {
+            "setParsedSubject": [
+                "T[Ticket %1$s: %2$s][\"Acme\",\"Closed\"]"
+            ]
+        },
+        {
+            "setRichSubject": [
+                "T[{title}: %1$s][\"Closed\"]",
+                {
+                    "title": {
+                        "type": "highlight",
+                        "id": "obj-9",
+                        "name": "Acme"
+                    }
+                }
+            ]
+        },
+        {
+            "setIcon": [
+                "https://cloud/img/pipelinq/app-dark.svg"
+            ]
+        },
+        {
+            "setLink": [
+                "https://cloud/apps/pipelinq/#/leads/obj-9"
+            ]
+        }
+    ],
+    "ticket_status_changed / empty": [
+        {
+            "setParsedSubject": [
+                "T[Ticket %1$s: %2$s][\"\",\"\"]"
             ]
         },
         {

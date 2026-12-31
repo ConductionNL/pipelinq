@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Pipelinq",
-        "version": "0.6.0-beta.14",
+        "version": "0.6.0-beta.24",
         "description": "The JSON API of Pipelinq, the customer relations app for Nextcloud: contacts and organisations, contact moments, tickets and callbacks, campaigns and mailings, the point of sale, loyalty, social publishing and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Pipelinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -350,6 +350,10 @@
         {
             "name": "portal-ticket-resolve",
             "description": "The organisation resolves its own open request in the client portal."
+        },
+        {
+            "name": "portal-ticket-approve",
+            "description": "The organisation approves its own request that waits for it in the client portal."
         },
         {
             "name": "pos-bookkeeping",
@@ -4326,6 +4330,57 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/contracts/{id}/offer-signature": {
+            "post": {
+                "operationId": "contract-offer-signature",
+                "summary": "Offer a contract to its client for signing in the portal, binding each named signer to their portal account",
+                "description": "Offer a contract to its client for signing in the portal, binding each named signer who has a portal account of the client to that account. Needs a signed-in Nextcloud user who may act on the contract.",
+                "tags": [
+                    "contract"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contract UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The contract waits for the client's signature.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
                     }
                 }
             }
@@ -10804,6 +10859,41 @@
                 }
             }
         },
+        "/portal/messages": {
+            "post": {
+                "operationId": "portal-message-send",
+                "summary": "`sendMessage`: the client starts a conversation, with files",
+                "description": "`sendMessage`: the client starts a conversation with their team, with a subject, a text and up to five files sent multipart under `files`. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-message"
+                ],
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "The message was written.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/portal/messages/reply": {
             "post": {
                 "operationId": "portal-message-reply",
@@ -10816,6 +10906,41 @@
                 "responses": {
                     "201": {
                         "description": "The reply was written.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/portal/requests/reply": {
+            "post": {
+                "operationId": "portal-message-reply-to-request",
+                "summary": "`answerRequest`: the organisation answers its own request, with files",
+                "description": "`answerRequest`: a contact answers one of the organisation's own requests, with up to five files sent multipart under `files`; the request goes in `request`, the answer in `description`. The answer joins the request's conversation as an inbound portal message. Public: it needs no login; the organisation comes from the portal assertion.",
+                "tags": [
+                    "portal-message"
+                ],
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "The answer was written.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"
@@ -10947,6 +11072,190 @@
                 }
             }
         },
+        "/portal/quotes/sign": {
+            "post": {
+                "operationId": "portal-quote-sign",
+                "summary": "`sign`: the client signs their own sent quote",
+                "description": "`sign`: the client signs their own sent quote in the portal's sign dialog, with the consent ticked; the signed quote is the contract. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/quotes/decline": {
+            "post": {
+                "operationId": "portal-quote-decline",
+                "summary": "`decline`: the client declines their own sent quote",
+                "description": "`decline`: the client declines to sign their own sent quote, with a reason. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/quotes/document": {
+            "post": {
+                "operationId": "portal-quote-document",
+                "summary": "`viewDocument`: the client reads their own quote",
+                "description": "`viewDocument`: the client's own quote as its PDF (documentName, mimeType, contentBase64), to read in the sign dialog. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/portal/contracts/refuse": {
+            "post": {
+                "operationId": "portal-contract-refuse",
+                "summary": "`refuseContract`: the client refuses their own contract",
+                "description": "`refuseContract`: a client administrator refuses their own contract that waits for signature, with a reason. Public: it needs no login; the client comes from the portal assertion, and portaliq has checked the administrator role.",
+                "tags": [
+                    "portal-contract"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/contracts/sign": {
+            "post": {
+                "operationId": "portal-contract-sign",
+                "summary": "`signContract`: the client signs their own contract",
+                "description": "`signContract`: a client administrator signs their own contract that waits for signature, with the confirmation ticked and their name. Public: it needs no login; the client comes from the portal assertion, and portaliq has checked the administrator role.",
+                "tags": [
+                    "portal-contract"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
         "/portal/requests/resolve": {
             "post": {
                 "operationId": "portal-ticket-resolve-resolve",
@@ -10954,6 +11263,41 @@
                 "description": "`resolveRequest`: a contact marks one of the organisation's own requests that is being handled as resolved, through the ticket lifecycle. Public: it needs no login; the organisation comes from the portal assertion.",
                 "tags": [
                     "portal-ticket-resolve"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
+                }
+            }
+        },
+        "/portal/requests/approve": {
+            "post": {
+                "operationId": "portal-ticket-approve-approve",
+                "summary": "`approveRequest`: the organisation approves its own request that waits for it",
+                "description": "`approveRequest`: a contact approves one of the organisation's own requests that waits for the customer. The approval lands in the ticket's conversation and the ticket goes back to its handler, through the ticket lifecycle. Public: it needs no login; the organisation comes from the portal assertion.",
+                "tags": [
+                    "portal-ticket-approve"
                 ],
                 "security": [],
                 "responses": {
@@ -13415,49 +13759,7 @@
             "get": {
                 "operationId": "programme-cycle-chart",
                 "summary": "What a cycle's chart reads, and the live figures beside it",
-                "description": "What a cycle's chart reads, and the live figures beside it. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "programme"
-                ],
-                "parameters": [
-                    {
-                        "name": "cycleId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The cycle's uuid.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/programme-cycles/{cycleId}/close": {
-            "post": {
-                "operationId": "programme-close-cycle",
-                "summary": "Close a cycle, writing its versioned snapshot",
-                "description": "Close a cycle, writing its versioned snapshot. Needs a signed-in Nextcloud user.",
+                "description": "What a cycle's chart reads, and the live figures beside it. A cycle is a planninq iteration; without planninq, or without access to it, the answer is 403. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "programme"
                 ],
@@ -18887,7 +19189,7 @@
             "get": {
                 "operationId": "worklist-items",
                 "summary": "GET /api/worklist/items: every open item of the session user's work (tickets, leads, follow-up tasks) for one of My work's lists...",
-                "description": "GET /api/worklist/items: every open item of the session user's work (tickets, leads, follow-up tasks) for one of My work's lists (`?bucket=answer-today|waiting-on-me|waiting-on-customer`) and lens (`?lens=tickets|leads|tasks`), in `?sort=deadline|waiting|newest|priority` order, finished work too with `?done=1`. With `?format=csv` the items download as a file (the page's Downloaden). Needs a signed-in Nextcloud user.",
+                "description": "GET /api/worklist/items: every open item of the session user's work (tickets, leads, follow-up tasks) for one of My work's lists (`?bucket=answer-today|waiting-on-me|waiting-on-customer`, or `?bucket=grouped` for every item plus the three lists under `buckets`, the week figures under `week` and the header sentence under `text`, one read for the page) and lens (`?lens=tickets|leads|tasks`), in `?sort=deadline|waiting|newest|priority` order, finished work too with `?done=1`. With `?format=csv` the items download as a file (the page's Downloaden). Needs a signed-in Nextcloud user.",
                 "tags": [
                     "worklist"
                 ],

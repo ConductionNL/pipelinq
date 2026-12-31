@@ -30,15 +30,16 @@ use OCP\IUserSession;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The portal service group exists after the step, and the configured account is put in it.
- *
- * @covers \OCA\Pipelinq\Repair\CreatePortalServiceGroup
- * @covers \OCA\Pipelinq\Repair\CreateServiceGroup
- * @uses \OCA\Pipelinq\Service\Portal\PortalServiceAccount
- * @uses \OCA\Pipelinq\Service\ServiceAccount
  */
+#[CoversClass(\OCA\Pipelinq\Repair\CreatePortalServiceGroup::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\CreateServiceGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
 class CreatePortalServiceGroupTest extends TestCase {
 
 	/**

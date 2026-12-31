@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@
  * Every settings call rides the real admin session through
  * `page.evaluate(fetch ...)`, as marketing-email-tracking.spec.ts does.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

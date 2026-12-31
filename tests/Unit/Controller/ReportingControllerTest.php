@@ -33,10 +33,13 @@ use OCA\Pipelinq\Kernel\Contracts\ContactReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -128,6 +131,7 @@ class ReportingControllerTest extends TestCase {
 				logger: $logger,
 				objectService: $this->objects,
 				mcp: new McpAnswer(new NullLogger()),
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
 		);
 	}//end setUp()
@@ -636,6 +640,7 @@ class ReportingControllerTest extends TestCase {
 	 * without leaking the failure.
 	 *
 	 * @covers \OCA\Pipelinq\Controller\ReportingController
+	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
 	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 * @uses   \OCA\Pipelinq\Service\ContactReport\ContactReportFilter
@@ -679,4 +684,16 @@ class ReportingControllerTest extends TestCase {
 			$this->assertSame(['message' => 'Operation failed'], $response->getData());
 		}
 	}//end testFailingReportsAnswerTheGeneric500()
+
+	/**
+	 * The SLA update names the delegated settings class, so an admin can
+	 * delegate it like the app's other admin endpoints.
+	 *
+	 * @return void
+	 */
+	public function testUpdateSlaNamesTheDelegatedSettingsClass(): void {
+		$attributes = (new \ReflectionMethod(ReportingController::class, 'updateSla'))->getAttributes(AuthorizedAdminSetting::class);
+		$this->assertCount(expectedCount: 1, haystack: $attributes);
+		$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $attributes[0]->getArguments());
+	}//end testUpdateSlaNamesTheDelegatedSettingsClass()
 }//end class

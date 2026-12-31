@@ -1,0 +1,187 @@
+{
+	"set": "vng",
+	"$comment": "pipelinq's part of the VNG example set: the four municipalities of boards vng/DqCase and vng/LpToday (design-system screens-src/vng) as organisations, with the contact persons who ask the Informatiecentrum their questions. Installed with `occ openregister:example-set:install vng --adopt sanne.willems`. The municipalities carry masterEntityRef 76e60000-0000-4000-8000-00000000000 1 to 4, the refs Dossiq's vng set gives the same requesters, so each app reads the other's cases by master entity. The contacts' e-mail addresses are the participants of the Vraagsteller roles in Dossiq's vng set. appConfig marks the setup wizard answered and keeps the getting-started tour from covering the page, as in the other sets. All names are invented; no real municipality is meant.",
+	"appConfig": [
+		{
+			"key": "walkthrough_autostart",
+			"value": "false"
+		},
+		{
+			"key": "currency",
+			"value": "EUR"
+		},
+		{
+			"key": "setup_dismissed_version",
+			"value": "1"
+		}
+	],
+	"objects": [
+		{
+			"key": "vng-gemeente-berkelrode",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Gemeente Berkelrode",
+				"statutoryName": "Gemeente Berkelrode",
+				"type": "organization",
+				"legalForm": "overheid",
+				"masterEntityRef": "76e60000-0000-4000-8000-000000000001",
+				"email": "info@berkelrode.example",
+				"website": "https://berkelrode.example",
+				"place": "Berkelrode",
+				"country": "NL",
+				"accountOwner": "sanne.willems",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente van 31.400 inwoners. Werkt aan de legesverordening 2027 onder de Omgevingswet. Lid van de VNG; verzonnen gemeente in de VNG-demo."
+			}
+		},
+		{
+			"key": "vng-contact-noor",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "Noor van Dijk",
+				"email": "noor.vandijk@berkelrode.example",
+				"role": "Beleidsadviseur Omgevingswet",
+				"client": "{{object:vng-gemeente-berkelrode.id}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "vng-contact-joost",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "Joost Kramer",
+				"email": "joost.kramer@berkelrode.example",
+				"role": "Financieel adviseur",
+				"client": "{{object:vng-gemeente-berkelrode.id}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "vng-gemeente-lindenmark",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Gemeente Lindenmark",
+				"statutoryName": "Gemeente Lindenmark",
+				"type": "organization",
+				"legalForm": "overheid",
+				"masterEntityRef": "76e60000-0000-4000-8000-000000000002",
+				"email": "info@lindenmark.example",
+				"website": "https://lindenmark.example",
+				"place": "Lindenmark",
+				"country": "NL",
+				"accountOwner": "sanne.willems",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente in het cluster fysiek domein. Vraagt het Informatiecentrum over planschade en nadeelcompensatie. Lid van de VNG; verzonnen gemeente in de VNG-demo."
+			}
+		},
+		{
+			"key": "vng-contact-ruud",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "Ruud Hendriks",
+				"email": "ruud.hendriks@lindenmark.example",
+				"role": "Jurist ruimtelijke ordening",
+				"client": "{{object:vng-gemeente-lindenmark.id}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "vng-gemeente-oosterwolde-zuid",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Gemeente Oosterwolde-Zuid",
+				"statutoryName": "Gemeente Oosterwolde-Zuid",
+				"type": "organization",
+				"legalForm": "overheid",
+				"masterEntityRef": "76e60000-0000-4000-8000-000000000003",
+				"email": "info@oosterwolde-zuid.example",
+				"website": "https://oosterwolde-zuid.example",
+				"place": "Oosterwolde-Zuid",
+				"country": "NL",
+				"accountOwner": "tom.jansen",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente in het cluster fysiek domein. Vraagt het Informatiecentrum over leges bij meldingen. Lid van de VNG; verzonnen gemeente in de VNG-demo."
+			}
+		},
+		{
+			"key": "vng-contact-esther",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "Esther Bakker",
+				"email": "esther.bakker@oosterwolde-zuid.example",
+				"role": "Beleidsmedewerker financiën",
+				"client": "{{object:vng-gemeente-oosterwolde-zuid.id}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "vng-gemeente-waterland-oost",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Gemeente Waterland-Oost",
+				"statutoryName": "Gemeente Waterland-Oost",
+				"type": "organization",
+				"legalForm": "overheid",
+				"masterEntityRef": "76e60000-0000-4000-8000-000000000004",
+				"email": "info@waterland-oost.example",
+				"website": "https://waterland-oost.example",
+				"place": "Waterland-Oost",
+				"country": "NL",
+				"accountOwner": "marijke.deboer",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente in het cluster fysiek domein. Werkt met een omgevingstafel voor vooroverleg. Lid van de VNG; verzonnen gemeente in de VNG-demo."
+			}
+		},
+		{
+			"key": "vng-contact-femke",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "Femke Visser",
+				"email": "femke.visser@waterland-oost.example",
+				"role": "Coördinator omgevingstafel",
+				"client": "{{object:vng-gemeente-waterland-oost.id}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		}
+	]
+}

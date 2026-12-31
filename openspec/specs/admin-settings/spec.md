@@ -286,11 +286,11 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the pipeline list MUST refresh to show the new title
 
 #### Scenario: Delete a pipeline
-- GIVEN a pipeline "Old Pipeline" that is NOT the default pipeline
+@e2e exclude covered by deletePipelineDialog.spec.js (vitest) and pipelineManagerRules.spec.js 'counts the leads and requests on the pipeline before asking, then deletes it' (vitest): the dialog names the pipeline and warns with the stage count, and confirm deletes through objectStore.deleteObject('pipeline', id); a pipeline that holds items never reaches the dialog (see "Deleting a pipeline that holds items is refused").
+- GIVEN a pipeline "Old Pipeline" that is NOT the default pipeline and holds no leads or requests
 - WHEN the admin clicks the Delete button
 - THEN the system MUST count affected items by querying OpenRegister for leads and requests with `pipeline=<id>`
 - AND a confirmation dialog (NcDialog) MUST appear with "Are you sure you want to delete "{title}"?"
-- AND if affected items > 0, a red warning MUST show: "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted."
 - AND if the pipeline has stages, an additional warning MUST show: "This pipeline has {count} stages. All stage configuration will be lost."
 - AND upon confirmation, the pipeline MUST be deleted via `objectStore.deleteObject('pipeline', id)` and the list MUST refresh
 
@@ -304,13 +304,15 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 ---
 
 #### Scenario: Deleting a pipeline that holds items is refused
+@e2e exclude covered by pipelineManagerRules.spec.js 'refuses to delete a pipeline that still holds leads or requests' (vitest): the delete shows the refusal toast, opens no dialog and deletes nothing.
 - GIVEN pipeline Verkoop holds 18 leads
 - WHEN the admin deletes it
 - THEN the deletion is refused with "Verplaats ze eerst naar een andere pijplijn, daarna kun je deze verwijderen" (board pipelinq/PqPipelines)
 
 #### Scenario: Deleting the default pipeline is refused
+@e2e exclude covered by pipelineManagerRules.spec.js 'refuses to delete the default pipeline' (vitest): the refusal toast is shown and no delete dialog opens.
 - WHEN the admin deletes the default pipeline
-- THEN the deletion is refused with "Stel eerst een andere pijplijn als standaard in"
+- THEN the deletion is refused with "Kan de standaard pipeline niet verwijderen. Stel eerst een andere pipeline als standaard in."
 
 ### Requirement: REQ-AS-030: Stage Management within Pipelines [MVP]
 
@@ -322,6 +324,7 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND each stage row MUST show: drag handle, up/down reorder buttons, order number, name field, probability field (number input), color picker, isClosed switch, isWon switch (disabled unless isClosed is true), and a delete button
 
 #### Scenario: Add a new stage
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'appends a blank stage after the highest order' (vitest, run green locally; mutation-checked)
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add stage"
 - THEN a new stage MUST be appended with `order` set to `maxOrder + 1`, empty name, null probability, `isClosed: false`, `isWon: false`, and no color
@@ -341,12 +344,14 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND the `order` field of all stages MUST be recalculated to sequential integers (0, 1, 2, ...)
 
 #### Scenario: Reorder stages via up/down buttons
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'moves Qualified above Contacted and renumbers 0, 1, 2' (vitest, run green locally; mutation-checked)
 - GIVEN stages in order: New (0), Contacted (1), Qualified (2)
 - WHEN the admin clicks the "up" button on "Qualified"
 - THEN the `moveStage(stage, -1)` method MUST swap the `order` values of "Qualified" and "Contacted"
 - AND the stage list MUST re-sort to: New (0), Qualified (1), Contacted (2)
 
 #### Scenario: Delete a stage
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'deletes Contacted from the form and renumbers the stages left' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with stages: New (0), Contacted (1), Qualified (2)
 - WHEN the admin deletes "Contacted"
 - THEN the stage MUST be removed from the `form.stages` array
@@ -378,17 +383,20 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 The PipelineForm MUST allow administrators to configure property mappings that define which schemas participate in the pipeline and how objects are placed into columns.
 
 #### Scenario: Add a property mapping
+@e2e exclude covered by pipelineFormDialogFields.spec.js 'adds a row with a schema slug, a column property defaulting to stage and an optional totals property' (vitest): Add mapping appends a row with the three fields, the column property starts as stage and the totals property is empty and optional.
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add mapping"
-- THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value")
+- THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value (optional)")
 
 #### Scenario: Configure multiple schema mappings
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'saves a lead mapping with its totals property and a request mapping without one' and tests/vitest/pipelineManagerRules.spec.js 'names the schemas, counts the stages and previews them in order' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with mappings for "lead" (column: "stage", totals: "value") and "request" (column: "stage", totals: null)
 - WHEN the pipeline is saved
 - THEN the `propertyMappings` array MUST be serialized as part of the pipeline object
 - AND the pipeline card in the list view MUST display schema slugs from the mappings as the entity type badge
 
 #### Scenario: Remove a property mapping
+@e2e exclude covered by tests/vitest/pipelineAndCampaignForms.spec.js 'removes one of two property mappings and keeps the other' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with 2 property mappings
 - WHEN the admin clicks the delete button on one mapping
 - THEN the mapping MUST be removed from the `propertyMappings` array
@@ -407,6 +415,7 @@ The admin settings MUST allow selecting one pipeline as the default. The default
 - AND only one pipeline MUST have `isDefault = true` at any time
 
 #### Scenario: Default pipeline indicator
+@e2e exclude covered by settingsSectionsRendered.spec.js 'lists each pipeline with its scope, stages and a star on the default' (vitest): the default pipeline card renders the Star icon and the other cards do not.
 - GIVEN "Sales Pipeline" is the default
 - WHEN the admin views the pipeline list
 - THEN "Sales Pipeline" MUST display a yellow star icon (`<Star>` with class `default-star`, color `var(--color-warning)`)
@@ -452,7 +461,7 @@ The admin settings MUST allow customizing the list of available lead source valu
 #### Scenario: Default lead sources
 - GIVEN a fresh Pipelinq installation
 - WHEN the repair step (`InitializeSettings`) runs
-- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `other`
+- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `tender`, `other`
 
 #### Scenario: List lead sources
 - GIVEN the admin views the Lead Sources section
@@ -632,9 +641,10 @@ Each user MUST be able to configure their notification preferences via a per-use
 All admin settings MUST be persisted via `OCP\IAppConfig` and survive app updates and server restarts.
 
 #### Scenario: Config keys persisted via IAppConfig
+@e2e exclude covered by SettingsServiceConfigKeysTest::testEverySpecKeyIsPersistedUnderThePipelinqAppId (phpunit): saving the settings writes each listed key through IAppConfig::setValueString under the pipelinq app id.
 - GIVEN the admin saves settings
 - THEN the following config keys MUST be persisted via `IAppConfig::setValueString()` under app ID `pipelinq`:
-  `register`, `client_schema`, `contact_schema`, `lead_schema`, `request_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
+  `register`, `client_schema`, `contact_schema`, `lead_schema`, `ticket_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
 
 #### Scenario: Pipeline settings persist as OpenRegister objects
 - GIVEN the admin has created a custom pipeline "Enterprise Sales" with 5 stages
@@ -666,6 +676,7 @@ All admin settings UI text MUST support Dutch (nl) and English (en) translations
 - AND the backend MUST use `IL10N::t()` for translatable response messages (e.g., "Configuration re-imported successfully")
 
 #### Scenario: Pluralization for stage count
+@e2e exclude covered by tests/vitest/pipelineManagerRules.spec.js 'counts one stage in the singular and five in the plural' (vitest, run green locally; mutation-checked)
 - GIVEN a pipeline with 1 stage
 - THEN the display MUST show "1 stage" (singular)
 - AND for 5 stages it MUST show "5 stages" (plural)

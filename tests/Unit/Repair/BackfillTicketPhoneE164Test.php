@@ -23,6 +23,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Repair\BackfillTicketPhoneE164;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketPhoneNumber;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -34,19 +35,22 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tickets stored before phoneE164 existed get it once; a second run writes nothing.
  *
- * @covers \OCA\Pipelinq\Repair\BackfillTicketPhoneE164
- * @uses   \OCA\Pipelinq\Service\TicketPhoneNumber
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- * @uses   \OCA\Pipelinq\Service\TicketService
- * @uses   \OCA\Pipelinq\Mcp\McpAnswer
- * @uses   \OCA\Pipelinq\Util\IsoDateTimes
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
  */
+#[CoversClass(\OCA\Pipelinq\Repair\BackfillTicketPhoneE164::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketPhoneNumber::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Util\IsoDateTimes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BackfillTicketPhoneE164Test extends TestCase {
 
 	/**
@@ -118,7 +122,7 @@ class BackfillTicketPhoneE164Test extends TestCase {
 		);
 
 		$logger  = $this->createMock(LoggerInterface::class);
-		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger));
+		$tickets = new TicketService(appConfig: $appConfig, logger: $logger, objectService: $objects, mcp: new McpAnswer(logger: $logger), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn($admin === null ? [] : [$admin]);

@@ -8,11 +8,12 @@ pipelinq keeps no AVG/DSAR case engine of its own. OpenRegister's DSAR case engi
 
 ### Requirement: pipelinq removes its local AVG case controllers and routes (BREAKING)
 pipelinq SHALL delete its local AVG case-management controllers and their `appinfo/routes.php` entries, because the AVG case workflow is now owned by OpenRegister (ADR-047). **BREAKING**.
-The deleted controllers MUST be `AvgBundleController`, `AvgDenialController`, `AvgEvidenceController`, `AvgRedactionController`, `AvgVerzoekController`, `MdmAvgWorkflowController`, `BrpController`, and `LoyaltyGdprController`, and every one of their route entries in `appinfo/routes.php` MUST be removed. No pipelinq controller MUST persist an `avgVerzoek`/data-subject-request case entity or expose an AVG case API after this change (ADR-047 anti-pattern gate-23).
+The deleted controllers MUST be `AvgBundleController`, `AvgDenialController`, `AvgEvidenceController`, `AvgRedactionController`, `AvgVerzoekController`, `MdmAvgWorkflowController` and `LoyaltyGdprController`, and every one of their route entries in `appinfo/routes.php` MUST be removed. `BrpController` is NOT deleted: the BRP surface has non-AVG consumers and stays. No pipelinq controller MUST persist an `avgVerzoek`/data-subject-request case entity or expose an AVG case API after this change (ADR-047 anti-pattern gate-23).
 
 #### Scenario: The AVG controllers and their routes are gone
+@e2e exclude covered by AvgLocalSurfaceRetirementTest::testNoRouteTargetsARetiredAvgCaseController (phpunit): none of the seven retired controller files exists and no route name targets one; mutation: creating AvgVerzoekController.php fails it.
 - **WHEN** pipelinq's `lib/Controller/` and `appinfo/routes.php` are inspected after this change
-- **THEN** none of the eight named AVG/BRP/LoyaltyGdpr controllers MUST exist
+- **THEN** none of the seven named AVG/LoyaltyGdpr controllers MUST exist
 - **AND** no route entry MUST target a removed AVG controller (no router 404 / no reflection 500)
 
 #### Scenario: No local AVG case API remains

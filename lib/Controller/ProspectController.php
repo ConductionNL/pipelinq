@@ -77,8 +77,20 @@ class ProspectController extends Controller {
 			return new JSONResponse(['error' => 'invalid_limit'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->discover(refresh: $refresh, limit: (int)$limit);
+	}//end index()
+
+	/**
+	 * Run the discovery and answer with its results, a 400 for its own error or a 503 when it is down.
+	 *
+	 * @param bool $refresh Whether to bypass the cache.
+	 * @param int  $limit   How many prospects to return, 0 for every one.
+	 *
+	 * @return JSONResponse The prospect results.
+	 */
+	private function discover(bool $refresh, int $limit): JSONResponse {
 		try {
-			$result = $this->discoveryService->discover(refresh: $refresh, limit: (int)$limit);
+			$result = $this->discoveryService->discover(refresh: $refresh, limit: $limit);
 
 			if (isset($result['error']) === true) {
 				return new JSONResponse(data: $result, statusCode: 400);
@@ -86,13 +98,22 @@ class ProspectController extends Controller {
 
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: [
-					'error' => 'api_unavailable',
-					'message' => $this->l10n->t('Prospect discovery service is currently unavailable.'),
-				],
-				statusCode: 503
-			);
+			return $this->unavailable();
 		}//end try
-	}//end index()
+	}//end discover()
+
+	/**
+	 * The 503 answer for a discovery service that is down.
+	 *
+	 * @return JSONResponse The error and its translated message.
+	 */
+	private function unavailable(): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'api_unavailable',
+				'message' => $this->l10n->t('Prospect discovery service is currently unavailable.'),
+			],
+			statusCode: 503
+		);
+	}//end unavailable()
 }//end class

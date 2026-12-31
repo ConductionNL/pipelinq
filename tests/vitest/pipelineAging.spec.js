@@ -98,6 +98,17 @@ describe('getAgingClass and formatAge', () => {
 		expect(utils.formatAge(1)).toBe('1d')
 		expect(utils.formatAge(12)).toBe('12d')
 	})
+
+	it('writes the day count as text beside every colour class', () => {
+		for (const days of [0, 1, 7, 13, 14, 30]) {
+			expect(['', 'aging-warning', 'aging-alert']).toContain(
+				utils.getAgingClass(days),
+			)
+			expect(utils.formatAge(days)).toMatch(/^(tr:Today|\d+d)$/)
+		}
+		expect(utils.formatAge(14)).toBe('14d')
+		expect(utils.getAgingClass(14)).toBe('aging-alert')
+	})
 })
 
 describe('getDaysInStage', () => {

@@ -45,6 +45,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -68,11 +69,13 @@ class SurveyOptOutService {
 	 * @param IAppConfig $appConfig The app config, holding the register and schema ids.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -87,7 +90,7 @@ class SurveyOptOutService {
 	 */
 	public function record(string $contactRef): void {
 		$contactRef = trim($contactRef);
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 		if ($contactRef === '' || $register === '' || $schema === '') {
 			return;
@@ -125,6 +128,17 @@ class SurveyOptOutService {
 			return [];
 		}
 
+		return self::arraysOf(found: $found);
+	}//end contactRows()
+
+	/**
+	 * The rows that serialise to an array, as arrays.
+	 *
+	 * @param iterable<mixed> $found The rows OpenRegister returned.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function arraysOf(iterable $found): array {
 		$rows = [];
 		foreach ($found as $row) {
 			$data = $row;
@@ -138,7 +152,7 @@ class SurveyOptOutService {
 		}
 
 		return $rows;
-	}//end contactRows()
+	}//end arraysOf()
 
 	/**
 	 * Save one contact row, logging rather than throwing on failure.

@@ -28,6 +28,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Scenario 'Schema registration' of unify-ticket-supertype: the merged register
@@ -36,11 +38,10 @@ use ReflectionClass;
  * `ticket_schema`, and SchemaMapService resolves that id to `ticket`.
  *
  * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @covers \OCA\Pipelinq\Service\SchemaMapService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\SchemaMapService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class TicketSchemaRegistrationTest extends TestCase {
 
 	/**

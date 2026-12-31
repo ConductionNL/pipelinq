@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/changes/pl-abstract-admin-sections/specs/admin-settings/spec.md#requirement-the-setup-wizard-opens-from-the-admin-shell
  */
+
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'

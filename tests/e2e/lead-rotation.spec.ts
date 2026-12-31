@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,9 +6,9 @@
  * 1.4): the admin switch, the cap and pause on the agent profile form, and
  * three leads for one skill ending up two and one.
  *
- *   @e2e pipeline-lead-rotation::three-website-leads-are-shared-by-two-colleagues
- *   @e2e pipeline-lead-rotation::a-lead-made-with-an-assignee-is-left-alone
- *   @e2e pipeline-lead-rotation::everyone-with-the-skill-is-on-leave
+ *   @e2e lead-rotation::three-website-leads-are-shared-by-two-colleagues
+ *   @e2e lead-rotation::a-lead-made-with-an-assignee-is-left-alone
+ *   @e2e lead-rotation::everyone-with-the-skill-is-on-leave
  *
  * Two colleagues are made for the run, each with an agent profile carrying a
  * run-unique skill whose category is the leads' category. The switch
@@ -28,6 +28,7 @@
  * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
  * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-a-colleague-can-pause-their-share-req-lrt-002
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

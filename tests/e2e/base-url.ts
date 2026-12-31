@@ -1,4 +1,4 @@
-/**
+/*!
  * Single source of truth for the Nextcloud instance the e2e suite targets.
  *
  * WHY THIS EXISTS

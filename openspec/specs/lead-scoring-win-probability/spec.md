@@ -69,14 +69,18 @@ introduced.
 The win probability SHALL be visible to a salesperson on the `Leads` index, on the lead page's Deal data and on the pipeline board's lead cards, as boards PqLeads, PqLead and PqPipeline draw it. The index column SHALL be labelled "Win chance" and SHALL show `winProbability` with the shared colour-banded `lead-probability` cell widget; the lead score (`qualificationScore`) SHALL keep a label of its own and SHALL NOT be shown as "Win chance". Because `winProbability` is a calculation with `materialise: false`, each of these pages SHALL request it from OpenRegister with `_extend[]=calculations` through a declared `extend` option on the page, not through page-specific code.
 
 #### Scenario: Deal page shows win probability
+@e2e exclude covered by tests/vitest/leadWinProbabilitySurfaces.spec.js::shows winProbability as the win chance in the Deal data and the side card (vitest): the Deal widget includes winProbability, labelled Win chance and read-only, and the side card reads it
+
 - **WHEN** a user opens a lead's detail page
-- **THEN** the Deal widget renders `winProbability` alongside `value`, `probability`, and `status`
+- **THEN** the Deal widget renders `winProbability` as the read-only "Win chance" alongside `value` (the stored `probability` is left out; the stage chance feeds the decay)
 
 #### Scenario: Pipeline list shows a colour-banded win probability column
+@e2e exclude covered in part by tests/e2e/spec-coverage/lead-scoring-win-probability.spec.ts ("the Leads index shows the served win chance in the Win chance column", playwright): the Leads index has a Win chance column that shows the lead's served figure. That the cell is drawn with the shared colour-banded widget, so cold deals read distinct from hot ones, is not asserted by this test
 - **WHEN** a user views the `Leads` index
 - **THEN** a "Win chance" column renders each lead's decayed probability with the shared colour-banded cell widget, so cold deals read visually distinct from hot ones
 
 #### Scenario: A cold lead on the pipeline board
+@e2e exclude covered by tests/vitest/leadWinProbabilitySurfaces.spec.js ("shows the decayed win chance of a lead untouched for 45 days, not its stage chance", vitest): the pipeline board card of a lead at 60% shows the served win chance of 30, not the stage's 60. The decay itself is OpenRegister's calculation; the spec's examples (60% after 45 days is 30) are asserted over the served figure by tests/vitest/leadWinProbabilityBands.spec.js
 - **GIVEN** a lead with `probability: 60` untouched for 45 days
 - **WHEN** a user opens the pipeline board
 - **THEN** its card shows a win chance of 30%

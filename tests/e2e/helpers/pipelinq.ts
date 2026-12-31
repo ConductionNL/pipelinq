@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  * `cn-walkthrough` product tour. Both are dismissed before interacting; see
  * dismissSupportDialog() and dismissWalkthrough().
  */
+
 import type { ConsoleMessage, Locator, Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'

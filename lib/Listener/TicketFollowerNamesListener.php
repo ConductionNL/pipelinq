@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
@@ -43,7 +44,8 @@ use Throwable;
  * `client` is the ticket's own `client` counts, so a ticket never names
  * someone of another organisation. A ticket without a client names nobody.
  * A ticket without a reporting contact keeps the `reporterName` it was given
- * (a team or a submitter not on file).
+ * (a team or a submitter not on file), and says so in `reporterKind` ("team"),
+ * so a portal can word its line as "vraag van Team Communicatie".
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-follows-its-request
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
@@ -64,6 +66,23 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	 * @var string
 	 */
 	public const REPORTER_FIELD = 'reporterName';
+
+	/**
+	 * The ticket property that says the reporter is not a contact on file:
+	 * "team" when the ticket has no reporting contact but was given a
+	 * `reporterName`, else empty (board commonground/PtStart 'vraag van
+	 * Team Communicatie').
+	 *
+	 * @var string
+	 */
+	public const REPORTER_KIND_FIELD = 'reporterKind';
+
+	/**
+	 * The `reporterKind` of a reporter that is not a contact on file.
+	 *
+	 * @var string
+	 */
+	public const REPORTER_KIND_TEAM = 'team';
 
 	/**
 	 * At most this many contacts are read for one ticket.
@@ -121,8 +140,35 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 			$changes[self::FIELD] = $names;
 		}
 
-		return array_merge($changes, $this->reporterChange(ticket: $ticket));
+		$changes = array_merge($changes, $this->reporterChange(ticket: $ticket));
+
+		return array_merge($changes, $this->reporterKindChange(ticket: array_merge($ticket, $changes)));
 	}//end changes()
+
+	/**
+	 * The `reporterKind` to write, empty when it holds: "team" for a ticket
+	 * without a reporting contact that was given a `reporterName`, else ''.
+	 * An empty kind on a ticket that holds none (or null) writes nothing.
+	 *
+	 * @param array<string, mixed> $ticket The ticket as it will be saved, with its new names.
+	 *
+	 * @return array<string, string> The field to write, or nothing.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
+	 */
+	private function reporterKindChange(array $ticket): array {
+		$kind     = '';
+		$reporter = $ticket[self::REPORTER_FIELD] ?? '';
+		if ($this->hasContact(ticket: $ticket) === false && is_string($reporter) === true && trim($reporter) !== '') {
+			$kind = self::REPORTER_KIND_TEAM;
+		}
+
+		if (($ticket[self::REPORTER_KIND_FIELD] ?? '') === $kind) {
+			return [];
+		}
+
+		return [self::REPORTER_KIND_FIELD => $kind];
+	}//end reporterKindChange()
 
 	/**
 	 * The `reporterName` to write, empty when it holds. A ticket without a
@@ -237,40 +283,71 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	 * @return string The name.
 	 */
 	private function nameOf(string $id, string $client): string {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
-		if ($register === '' || $schema === '') {
-			return '';
-		}
-
-		try {
-			// Server-side derivation of names only, bounded to the ticket's own
-			// client below; the saver (a portal reply, a sweep) need not read contacts.
-			$contact = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TicketFollowerNamesListener: a followed contact could not be read; it is left out',
-				['exception' => $e->getMessage()]
-			);
-			return '';
-		}
-
-		if ($contact === null) {
-			return '';
-		}
-
-		$data = (array)$contact->getObject();
+		$data = $this->contactData(id: $id);
 		if (($data['client'] ?? null) !== $client || is_string($data['name'] ?? null) === false) {
 			return '';
 		}
 
 		return trim($data['name']);
 	}//end nameOf()
+
+	/**
+	 * A contact's stored data, read without the saver's rights.
+	 *
+	 * @param string $id The contact UUID.
+	 *
+	 * @return array<string, mixed> The data, or [] when the register is not set up or the contact cannot be read.
+	 */
+	private function contactData(string $id): array {
+		$options = $this->contactOptions();
+		if ($options === null) {
+			return [];
+		}
+
+		$contact = $this->readContact(id: $id, options: $options);
+		if ($contact === null) {
+			return [];
+		}
+
+		return (array)$contact->getObject();
+	}//end contactData()
+
+	/**
+	 * Where contacts are stored, or null when the register is not set up.
+	 *
+	 * @return ObjectFindOptions|null The register and contact schema.
+	 */
+	private function contactOptions(): ?ObjectFindOptions {
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		return new ObjectFindOptions(register: $register, schema: $schema);
+	}//end contactOptions()
+
+	/**
+	 * One contact, read without the saver's rights, or null when it cannot be read.
+	 *
+	 * @param string            $id      The contact UUID.
+	 * @param ObjectFindOptions $options The register and contact schema.
+	 *
+	 * @return ObjectEntityInterface|null The contact entity.
+	 */
+	private function readContact(string $id, ObjectFindOptions $options): ?ObjectEntityInterface {
+		try {
+			// Server-side derivation of names only, bounded to the ticket's own
+			// client by the caller; the saver (a portal reply, a sweep) need not read contacts.
+			return $this->objectService->find(id: $id, options: $options, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'TicketFollowerNamesListener: a followed contact could not be read; it is left out',
+				['exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end readContact()
 
 	/**
 	 * The app configuration that names the ticket schema.

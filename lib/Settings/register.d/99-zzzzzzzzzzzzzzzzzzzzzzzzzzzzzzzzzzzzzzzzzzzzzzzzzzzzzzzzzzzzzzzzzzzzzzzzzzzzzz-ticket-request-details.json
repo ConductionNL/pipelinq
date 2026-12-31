@@ -1,0 +1,31 @@
+{
+  "$comment": "portal-request-types task 2.4 (board conduction/PtTicketNew): a bug or an outage records when the client saw it and how many people it hinders; an application for an app or environment records the wanted start. Plain strings (date-time / date) and a short key list ending with nvt, filled from the portal only. Additive. Named to merge after the ticket-reporter-kind fragment (ticket 1.33.0) so its version wins: ticket 1.34.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.34.0",
+        "properties": {
+          "noticedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Noticed at",
+            "description": "For a bug or an outage: when the client first saw it, as they entered it in the portal."
+          },
+          "impactScope": {
+            "type": "string",
+            "title": "Impact scope",
+            "description": "For a bug or an outage: how many people it hinders: alleenIk, enkelen, iedereen or nvt.",
+            "maxLength": 32
+          },
+          "desiredStart": {
+            "type": "string",
+            "format": "date",
+            "title": "Desired start",
+            "description": "For a request for an app or an environment: the date from which the client needs it."
+          }
+        }
+      }
+    }
+  }
+}

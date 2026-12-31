@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -96,7 +97,8 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 			appConfig: $config,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			objectService: $objects,
-			lifecycleGraph: new SchemaLifecycleGraph(settingsDir: __DIR__.'/../../../lib/Settings')
+			lifecycleGraph: new SchemaLifecycleGraph(settingsDir: __DIR__.'/../../../lib/Settings'),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end service()
 
@@ -149,4 +151,25 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 		$this->assertSame(expected: 'Cannot activate: einddatum must be after startdatum', actual: $message);
 		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testAnEndDateBeforeTheStartDateIsRefused()
+
+	/**
+	 * A programme with a points rule, a redemption option and a consistent date
+	 * range activates: it is saved as active and the activation is logged with
+	 * the programme and who triggered it.
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#req-loy-001-01
+	 *
+	 * @return void
+	 */
+	public function testAValidProgrammeIsSavedAsActive(): void {
+		$programme = ['status' => 'draft', 'startDate' => '2026-01-01', 'endDate' => '2026-12-31'];
+		$service   = $this->service(programme: $programme, rules: 1, options: 1);
+
+		$this->assertSame(expected: [], actual: $service->validateForActivation(programmeId: 'prog-1'));
+
+		$service->activate(programmeId: 'prog-1', activatedBy: 'admin');
+
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'active', actual: $this->saved[0]['status'] ?? ($this->saved[0]['object']['status'] ?? null));
+	}//end testAValidProgrammeIsSavedAsActive()
 }//end class

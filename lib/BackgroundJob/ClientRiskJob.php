@@ -69,6 +69,7 @@ class ClientRiskJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		unset($argument);
 

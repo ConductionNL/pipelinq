@@ -62,6 +62,7 @@ Audit log entries MUST be immutable, append-only records. Once created, an entry
   - All data immutable after creation
 
 #### Scenario: No PUT/PATCH allowed on audit entries (REQ-AUDIT-001-03)
+@e2e exclude covered by KassakoppelingAuditAppendOnlyTest::testNoRouteChangesOrRemovesAnAuditEntry and KassakoppelingAuditRoutesTest::testAnAuditEntryCannotBeChangedOrRemoved (phpunit): no PUT, PATCH or DELETE route reaches /api/kassakoppeling/audit or an entry of it, so the router answers 405 and adding such a route fails both; KassakoppelingAuditAppendOnlyTest::testTheControllerHasNoMethodThatChangesAnEntry shows the controller has no such method. Not covered: the error log line and the stored entry staying unchanged, which follow from there being no write route.
 
 - GIVEN an existing audit log entry
 - WHEN an operator attempts `PUT /api/kassakoppeling/audit/{id}` to modify the entry
@@ -359,11 +360,12 @@ Audit log entries MAY include a reference to transactions in the `pos-transactio
 **Dependencies**: `pos-transaction-core` app
 
 #### Scenario: Audit entry created with transaction link (REQ-AUDIT-006-01)
+@e2e exclude covered by KassakoppelingAuditServiceTest::testARefundEntryStoresItsTransactionUuid (phpunit) and tests/vitest/cashRegisterAudit.spec.js "links an entry to the sale it records, by the entry's transactionUuid" (vitest): an entry created with a transactionUuid stores it and reads it back, and the entry's detail page carries the link 'Open the linked transaction' to PosTransactionDetail with that UUID
 
 - GIVEN a transaction in `pos-transaction-core` with UUID "uuid-txn-20260520-001"
 - WHEN an operator creates an audit entry with `transactionUuid: "uuid-txn-20260520-001"`
 - THEN the audit entry MUST store the UUID
-- AND the detail view MUST fetch and display the linked transaction
+- AND the detail view MUST link "Open the linked transaction" to that transaction's detail page
 
 #### Scenario: Transaction link optional (REQ-AUDIT-006-02)
 

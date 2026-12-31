@@ -72,6 +72,7 @@ class TicketReferenceCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/ticket-leaf/spec.md#requirement-a-ticket-carries-a-reference-number
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;

@@ -1,0 +1,25 @@
+{
+  "$comment": "contract-flow (Ruben, 23 Dec 2026): a client signs or declines a quote in the portal's sign dialog (board conduction/PtContractSign). Signing fills signingStatus, signedAt and signedBy and moves the quote to accepted; declining keeps when and why. salesQuote 1.14.0 -> 1.15.0.",
+  "components": {
+    "schemas": {
+      "salesQuote": {
+        "slug": "salesQuote",
+        "version": "1.15.0",
+        "properties": {
+          "declinedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Declined at",
+            "description": "When the client declined to sign the quote in the portal."
+          },
+          "declineReason": {
+            "type": "string",
+            "title": "Reason for declining",
+            "description": "Why the client declined to sign the quote, in their own words.",
+            "maxLength": 2000
+          }
+        }
+      }
+    }
+  }
+}

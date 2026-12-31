@@ -20,6 +20,8 @@ read, newest first, each linking to its record.
 - WHEN that number calls a KCC agent and no contact matches
 - THEN the intake screen lists the two earlier contact moments with their dates and subjects
 
+@e2e exclude covered by tests/vitest/newContactIntakeHistory.spec.js 'lists both earlier contact moments of a caller who never left a name, with date and subject' (vitest): for +31612345678 the intake dialog lists two unlinked contact moments from November, each with its subject and its date; dropping the date from the history line fails it.
+
 #### Scenario: A first-time caller
 
 @e2e exclude covered by tests/vitest/newContactIntakeHistory.spec.js 'says there are no earlier contacts for a first-time caller' (vitest): with no earlier tickets or moments the intake screen reads 'There are no earlier contacts from this number.'
@@ -35,6 +37,7 @@ stored number matches in E.164 or by its last nine digits. The page SHALL say it
 searched by phone number.
 
 #### Scenario: A KCC agent types the number with a leading zero and spaces
+@e2e exclude covered by tests/e2e/phone-history.spec.ts ("the Tickets list searches a typed number as a phone number (REQ-CHP-002)", playwright, which types a number the way an agent does and sees the note and the matching contact moments) and by tests/vitest/ticketPhoneSearch.spec.js ("searches a typed number as the normalised phoneE164 with the note", vitest): a typed number is normalised on the server and searched as phoneE164 with the line "Searching by phone number". Dropping the note fails the vitest test
 
 - GIVEN a contact moment stored with number +31612345678
 - WHEN a KCC agent types 06 1234 5678 in the Tickets search box

@@ -1,4 +1,4 @@
-/**
+/*!
  * Shared Nextcloud-Dashboard widget bootstrap (Vue 3).
  *
  * Every `pipelinq-*Widget.js` entry point registers one widget with

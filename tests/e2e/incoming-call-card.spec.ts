@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * Covers, from openspec/changes/archive/2026-11-28-screen-pop-incoming-call:
  *   REQ-CTI-012 "An install without telephony shows no card"
  */
+
 import { expect, test } from '@playwright/test'
 import { APP_LOAD_BUDGET_MS, openApp } from './helpers/pipelinq.ts'
 

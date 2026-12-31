@@ -114,6 +114,7 @@ class SubmittedLeadIntakeTest extends TestCase {
 		$this->assertSame('client-1', $patch['client']);
 		$this->assertSame(1, $this->store->countOf(schemaSlug: 'contact'));
 		$this->assertSame(1, $this->store->countOf(schemaSlug: 'client'));
+		$this->assertSame('Jane', $this->store->find(schemaSlug: 'contact', id: 'contact-1')['name'], 'The known contact keeps its own details.');
 	}//end testAKnownContactAndClientAreReused()
 
 	/**

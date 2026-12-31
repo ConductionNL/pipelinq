@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  *
  * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

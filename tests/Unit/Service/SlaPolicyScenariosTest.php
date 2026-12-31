@@ -26,21 +26,25 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SlaEngineService;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Policy resolution as the spec words it: tier, scope, priority and validFrom.
  *
- * @covers \OCA\Pipelinq\Service\SlaEngineService
- * @covers \OCA\Pipelinq\Service\Sla\SlaPolicyQuery
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaEngineService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaPolicyQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaPolicyScenariosTest extends TestCase {
 
 	/**
@@ -181,7 +185,8 @@ class SlaPolicyScenariosTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			notifications: $this->createMock(originalClassName: INotificationManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end engine()
 }//end class

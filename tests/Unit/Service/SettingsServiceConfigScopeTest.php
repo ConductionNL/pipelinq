@@ -27,15 +27,15 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every read and write lands under the pipelinq app id; user settings are kept per user.
  *
  * The app config and the user config are in-memory stores keyed by app id, so
  * a write under the wrong app id is not found again by the read.
- *
- * @covers \OCA\Pipelinq\Service\SettingsService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
 class SettingsServiceConfigScopeTest extends TestCase {
 	/**
 	 * The app config store, app id => key => value.

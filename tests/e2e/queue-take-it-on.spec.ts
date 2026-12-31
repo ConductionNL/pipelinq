@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @spec openspec/specs/my-work/spec.md#requirement-my-work-holds-what-is-mine-the-queue-holds-what-is-nobodys
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

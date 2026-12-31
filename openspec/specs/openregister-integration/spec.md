@@ -191,10 +191,11 @@ The system MUST define its register and schemas in a JSON configuration file fol
 - AND the `productCategory` schema's `parent` property MUST self-reference `productCategory`
 
 #### Scenario: Facetable properties are annotated
+@e2e exclude covered by FacetableAnnotationsTest (phpunit): the merged register marks the listed categorical properties of client, contact, lead, ticket and product facetable, and the name, email, notes, title and description properties are not.
 
 - GIVEN the configuration file `lib/Settings/pipelinq_register.json`
 - THEN all enum and categorical properties MUST include `"facetable": true`
-- AND specifically: `client.type`, `client.industry`, `contact.role`, `lead.source`, `lead.assignee`, `lead.priority`, `lead.stage`, `lead.status`, `request.status`, `request.priority`, `request.assignee`, `request.category`, `request.stage`, `request.channel`, `product.category`, `product.type`, `product.status` MUST be facetable
+- AND specifically: `client.type`, `client.industry`, `contact.role`, `lead.source`, `lead.assignee`, `lead.priority`, `lead.stage`, `lead.status`, `ticket.status`, `ticket.priority`, `ticket.assignee`, `ticket.category`, `ticket.channel` (a request is a ticket), `product.category`, `product.type`, `product.status` MUST be facetable
 - AND non-categorical properties (name, email, notes, etc.) MUST NOT be facetable
 
 ---
@@ -413,6 +414,8 @@ After importing the register configuration, the system MUST map imported schema 
 - THEN it MUST read all 9 config keys from IAppConfig: `register`, `client_schema`, `contact_schema`, `lead_schema`, `request_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
 - AND it MUST return them as a key-value map
 - AND missing keys MUST default to empty string
+
+@e2e exclude covered by SettingsServiceReadsAllKeysTest::testEveryStoredKeyIsReturnedWithItsValue (phpunit): each of the keys comes back under its own name with its stored value, and a key nobody stored comes back as an empty string (the spec's `request_schema` is `ticket_schema` since the unified ticket supertype).
 
 ---
 

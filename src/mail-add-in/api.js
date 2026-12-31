@@ -1,4 +1,4 @@
-/**
+/*!
  * The pane's three calls (contact-moments-mail-add-in, D3).
  *
  * Every call carries the app password in an `Authorization` header: the

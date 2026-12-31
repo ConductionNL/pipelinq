@@ -3,10 +3,10 @@
 /**
  * Pipelinq PosStaffReportService.
  *
- * Server-side aggregator for the per-staff sales report
- * (pos-staff-pin-permissions REQ-PSP-008). Groups fiscally-final
- * posTransaction objects (status in confirmed / settled / refunded) by
- * staffMemberId and sums the persisted server-authoritative totals.
+ * The per-staff sales report (pos-staff-pin-permissions REQ-PSP-008), read from
+ * OpenRegister's report engine: the template `pos-staff-sales` that pipelinq ships
+ * in its register configuration groups the fiscally final posTransaction objects
+ * by staffMemberId, and this service only nets the refunds and names the staff.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service
@@ -19,101 +19,264 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#10.2
+ * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\Pipelinq\Kernel\Contracts\PosStaffReportServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
-use OCA\Pipelinq\Util\InjectedObjectService;
-use OCA\Pipelinq\Service\Support\PosRegisterSchemaIds;
-use OCP\IAppConfig;
-use Psr\Log\LoggerInterface;
+use Override;
 use RuntimeException;
 
 /**
- * Service that aggregates posTransaction objects per staff member.
+ * Renders the template `pos-staff-sales` as json and turns its one grouped
+ * section into one row per staff member.
  *
- * Reads the persisted server-authoritative `total` / `totalTax` fields on
- * each posTransaction (these were written by PosTransactionService on
- * confirm), so the report is always consistent with the receipts and the
- * BTW report. Refunded transactions are netted out (negative contribution
- * via the persisted refund flag).
+ * The template nets the refunds itself, per staff member, with the engine's
+ * conditional SUM in calculated columns, so this service only names the staff:
  *
- * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#10.2
+ *   total    = SUM(total, status!='refunded')    - SUM(total, status='refunded')
+ *   totalTax = SUM(totalTax, status!='refunded') - SUM(totalTax, status='refunded')
+ *
+ * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
  */
 class PosStaffReportService implements PosStaffReportServiceInterface {
 	use CastingPayloadToArray;
-	use PosRegisterSchemaIds;
-	use InjectedObjectService;
 
 	/**
-	 * The fiscally-final statuses that count toward the report.
+	 * The slug of the template, in OpenRegister's report-templates register.
+	 *
+	 * @var string
+	 */
+	public const TEMPLATE_SLUG = 'pos-staff-sales';
+
+	/**
+	 * The register and schema slug of OpenRegister's report templates.
+	 *
+	 * @var string
+	 */
+	private const TEMPLATES = 'report-templates';
+
+	/**
+	 * The first day of the period the report counts: every transaction ever made.
+	 *
+	 * @var string
+	 */
+	private const ALL_TIME_FROM = '1970-01-01';
+
+	/**
+	 * The key of the template's one grouped section.
+	 *
+	 * @var string
+	 */
+	public const SECTION_KEY = 'staffSales';
+
+	/**
+	 * The calculated columns the section must list, by their `as` key.
 	 *
 	 * @var array<int, string>
 	 */
-	private const FINAL_STATUSES = ['confirmed', 'settled', 'refunded'];
-
-	/**
-	 * The five grouped aggregations, in the order they run: each a sum field (null for a
-	 * count) and a status filter. A single grouped SUM cannot apply the per-row refund
-	 * sign, so the netting is reconstructed from the positive and the refunded sums.
-	 *
-	 * @var array<string, array{0: string|null, 1: array<string, mixed>}>
-	 */
-	private const STAFF_METRICS = [
-		'transactionCount' => [null, ['status' => ['in' => ['confirmed', 'settled', 'refunded']]]],
-		'positiveTotal' => ['total', ['status' => ['in' => ['confirmed', 'settled']]]],
-		'refundedTotal' => ['total', ['status' => 'refunded']],
-		'positiveTax' => ['totalTax', ['status' => ['in' => ['confirmed', 'settled']]]],
-		'refundedTax' => ['totalTax', ['status' => 'refunded']],
-	];
+	public const COLUMNS = ['transactionCount', 'total', 'totalTax'];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig The app config.
 	 * @param PosStaffService $posStaffService The POS staff service (for name lookup).
-	 * @param LoggerInterface $logger The logger.
-	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
-	 * @param AggregationRunner $aggregationRunner Runs the staff-report aggregations.
+	 * @param ObjectServiceInterface $objectService OpenRegister's published object service, to load the template.
+	 * @param ReportTemplateGenerator $generator OpenRegister's report engine.
 	 */
 	public function __construct(
-		private IAppConfig $appConfig,
 		private PosStaffService $posStaffService,
-		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly AggregationRunner $aggregationRunner,
+		private readonly ReportTemplateGenerator $generator,
 	) {
 	}//end __construct()
 
 	/**
-	 * Build the per-staff sales aggregation report.
+	 * Build the per-staff sales report from the engine's render of the template.
 	 *
 	 * @return array<int, array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}> Per-staff rows.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#10.2
+	 * @throws RuntimeException When the template is not installed or the engine refuses the render.
+	 *
+	 * @spec openspec/specs/pos-staff-sales-report/spec.md#requirement-the-pos-staff-sales-report-is-a-report-template-on-openregisters-engine
 	 */
+	#[Override]
 	public function staffSalesReport(): array {
-		try {
-			$byStaff = $this->aggregateStaffTotals();
-		} catch (\Throwable $e) {
-			// OpenRegister aggregation unavailable — fall back to the original
-			// hydrate-and-reduce path so the report still renders.
-			$this->logger->debug(
-				'Pipelinq: staff-sales aggregation failed; using PHP fallback',
-				['exception' => $e->getMessage()]
-			);
-			$byStaff = $this->aggregateStaffTotalsPhp(rows: $this->fetchFinalTransactions());
+		$template = $this->template();
+		$period = new ReportPeriod(from: self::ALL_TIME_FROM, to: (new DateTimeImmutable('now'))->format('Y-m-d'));
+		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
+		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+
+		$groups = $this->sectionGroups(template: $template, sections: (array)($document['sections'] ?? []));
+		return array_values($this->roundedToCents(byStaff: $this->withDisplayNames(byStaff: $this->staffRows(groups: $groups))));
+	}//end staffSalesReport()
+
+	/**
+	 * The template object's data, read with the caller's rights.
+	 *
+	 * @return array<string, mixed> The template.
+	 *
+	 * @throws RuntimeException When the template is not installed.
+	 */
+	private function template(): array {
+		$found = $this->objectService->searchObjectsBySlug(
+			target: new RegisterSchemaSlugs(register: self::TEMPLATES, schema: self::TEMPLATES),
+			filters: ['slug' => self::TEMPLATE_SLUG]
+		);
+
+		foreach ((array)$found as $object) {
+			$template = $this->toArray(object: $object);
+			if (($template['slug'] ?? null) === self::TEMPLATE_SLUG) {
+				return $template;
+			}
 		}
 
-		return array_values($this->roundedToCents(byStaff: $this->withDisplayNames(byStaff: $byStaff)));
-	}//end staffSalesReport()
+		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' is not installed');
+	}//end template()
+
+	/**
+	 * The groups the rendered staff section holds, each with its `values` by column.
+	 *
+	 * The engine writes the sections in the template's order, so the n-th rendered
+	 * section belongs to the template's n-th section. A section with several columns
+	 * reaches the json as `table.rows`: the group key first, then one cell per column.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param array<int, array<string, mixed>> $sections The rendered sections.
+	 *
+	 * @return array<int, array{key: string, values: array<string, mixed>}> The section's groups.
+	 *
+	 * @throws RuntimeException When the template lacks the section or a column, or the render does not hold the section.
+	 */
+	private function sectionGroups(array $template, array $sections): array {
+		$position = $this->sectionPosition(template: $template);
+		$section = (array)(array_values((array)$template['sections'])[$position]);
+
+		$this->assertColumns(section: $section);
+		if (isset($sections[$position]) === false) {
+			throw new RuntimeException('The report render of ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
+		}
+
+		return $this->groupsFromTable(columns: $this->columnKeys(section: $section), rows: (array)($sections[$position]['table']['rows'] ?? []));
+	}//end sectionGroups()
+
+	/**
+	 * Where the staff section sits in the template.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return int The section's position.
+	 *
+	 * @throws RuntimeException When the template lacks the section.
+	 */
+	private function sectionPosition(array $template): int {
+		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
+			if ((string)($section['key'] ?? '') === self::SECTION_KEY) {
+				return $position;
+			}
+		}
+
+		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the section ' . self::SECTION_KEY);
+	}//end sectionPosition()
+
+	/**
+	 * The `as` keys of a section's columns, in the template's order.
+	 *
+	 * @param array<string, mixed> $section The template's section.
+	 *
+	 * @return array<int, string> The keys.
+	 */
+	private function columnKeys(array $section): array {
+		$keys = [];
+		foreach ((array)($section['metrics'] ?? []) as $metric) {
+			$keys[] = (string)($metric['as'] ?? '');
+		}
+
+		return $keys;
+	}//end columnKeys()
+
+	/**
+	 * Refuse a section that does not list the columns the report reads.
+	 *
+	 * @param array<string, mixed> $section The template's section.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When a column is missing.
+	 */
+	private function assertColumns(array $section): void {
+		$missing = array_diff(self::COLUMNS, $this->columnKeys(section: $section));
+		if ($missing !== []) {
+			throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the columns ' . implode(', ', $missing));
+		}
+	}//end assertColumns()
+
+	/**
+	 * The table's rows as groups: the key and a `column => cell` map.
+	 *
+	 * @param array<int, string> $columns The column keys, in order.
+	 * @param array<int, mixed> $rows The table rows.
+	 *
+	 * @return array<int, array{key: string, values: array<string, mixed>}> The groups.
+	 */
+	private function groupsFromTable(array $columns, array $rows): array {
+		$groups = [];
+		foreach ($rows as $row) {
+			$cells = array_values((array)$row);
+			$cells = array_pad($cells, (count($columns) + 1), null);
+			$groups[] = ['key' => (string)$cells[0], 'values' => array_combine($columns, array_slice($cells, 1, count($columns)))];
+		}
+
+		return $groups;
+	}//end groupsFromTable()
+
+	/**
+	 * One row per staff member, from the section's groups.
+	 *
+	 * A group without a key, or with an empty one, is left out.
+	 *
+	 * @param array<int, mixed> $groups The section's groups: `key` and a `values` map by column.
+	 *
+	 * @return array<string, array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}>
+	 */
+	private function staffRows(array $groups): array {
+		$byStaff = [];
+		foreach ($groups as $group) {
+			$staffId = (string)($group['key'] ?? '');
+			if ($staffId !== '') {
+				$byStaff[$staffId] = $this->staffRow(staffId: $staffId, values: (array)($group['values'] ?? []));
+			}
+		}
+
+		return $byStaff;
+	}//end staffRows()
+
+	/**
+	 * One staff member's row from the group's column values.
+	 *
+	 * @param string $staffId The staff member id.
+	 * @param array<string, mixed> $values The group's cells by column.
+	 *
+	 * @return array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}
+	 */
+	private function staffRow(string $staffId, array $values): array {
+		return [
+			'staffMemberId' => $staffId,
+			'displayName' => '',
+			'transactionCount' => (int)($values['transactionCount'] ?? 0),
+			'total' => (float)($values['total'] ?? 0.0),
+			'totalTax' => (float)($values['totalTax'] ?? 0.0),
+		];
+	}//end staffRow()
 
 	/**
 	 * Resolve display names from posStaff. Failures fall back to the UUID.
@@ -125,10 +288,10 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 	private function withDisplayNames(array $byStaff): array {
 		foreach (array_keys($byStaff) as $staffId) {
 			try {
-				$staff = $this->posStaffService->getStaff(id: $staffId);
+				$staff = $this->posStaffService->getStaff(id: (string)$staffId);
 				$byStaff[$staffId]['displayName'] = (string)($staff['displayName'] ?? $staffId);
 			} catch (\Throwable $e) {
-				$byStaff[$staffId]['displayName'] = $staffId;
+				$byStaff[$staffId]['displayName'] = (string)$staffId;
 			}
 		}
 
@@ -150,213 +313,4 @@ class PosStaffReportService implements PosStaffReportServiceInterface {
 
 		return $byStaff;
 	}//end roundedToCents()
-
-	/**
-	 * Compute the per-staff totals by pushing five grouped aggregations down
-	 * into OpenRegister, then combining them in PHP.
-	 *
-	 * The original PHP reduce applied a per-row sign (+1 for confirmed/settled,
-	 * -1 for refunded) before summing `total` / `totalTax` grouped by
-	 * `staffMemberId`. A single grouped SUM cannot express that per-row sign, so
-	 * the refund-netting is reconstructed from two grouped SUMs:
-	 *
-	 *   total(staff)    = SUM(total | confirmed,settled)   - SUM(total | refunded)
-	 *   totalTax(staff) = SUM(totalTax | confirmed,settled) - SUM(totalTax | refunded)
-	 *
-	 * The `transactionCount` is a grouped COUNT over all three final statuses
-	 * (refunds count toward the transaction count, exactly as before). Rows with
-	 * an empty `staffMemberId` are excluded server-side via the COUNT grouping
-	 * (an empty key is folded out below) to match the prior `if ($staffId === '')
-	 * continue;` guard. Verified live to match the PHP reduce, refund netting
-	 * included.
-	 *
-	 * @return array<string, array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}>
-	 *         Keyed by staffMemberId.
-	 *
-	 * @throws \RuntimeException When OpenRegister is unavailable.
-	 */
-	private function aggregateStaffTotals(): array {
-		[$register, $schema] = $this->config(schemaKey: 'posTransaction_schema');
-		$groups = new StaffGroupTotals(
-			runner: $this->getAggregationRunner(),
-			table: new PosTransactionTable(register: $register, schema: $schema)
-		);
-
-		$maps = [];
-		foreach (self::STAFF_METRICS as $name => [$sumField, $filter]) {
-			$maps[$name] = $groups->valuesFor(sumField: $sumField, filter: $filter);
-		}
-
-		return $this->staffRows(maps: $maps);
-	}//end aggregateStaffTotals()
-
-	/**
-	 * Combine the grouped aggregations into one row per staff member.
-	 *
-	 * @param array<string, array<string, float|int>> $maps Each metric's staffMemberId => value map, keyed as STAFF_METRICS.
-	 *
-	 * @return array<string, array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}>
-	 */
-	private function staffRows(array $maps): array {
-		$all = [];
-		foreach ($maps as $map) {
-			$all += $map;
-		}
-
-		$byStaff = [];
-		foreach (array_keys($all) as $staffId) {
-			// Drop the empty-staffMemberId bucket — the prior PHP path skipped
-			// rows with an empty staff id.
-			if ((string)$staffId === '') {
-				continue;
-			}
-
-			$byStaff[(string)$staffId] = $this->staffRow(staffId: (string)$staffId, maps: $maps);
-		}
-
-		return $byStaff;
-	}//end staffRows()
-
-	/**
-	 * One staff member's row: the transaction count and the refund-netted totals.
-	 *
-	 * @param string                                  $staffId The staff member id.
-	 * @param array<string, array<string, float|int>> $maps    Each metric's staffMemberId => value map.
-	 *
-	 * @return array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}
-	 */
-	private function staffRow(string $staffId, array $maps): array {
-		return [
-			'staffMemberId' => $staffId,
-			'displayName' => '',
-			'transactionCount' => (int)($maps['transactionCount'][$staffId] ?? 0),
-			'total' => ((float)($maps['positiveTotal'][$staffId] ?? 0.0) - (float)($maps['refundedTotal'][$staffId] ?? 0.0)),
-			'totalTax' => ((float)($maps['positiveTax'][$staffId] ?? 0.0) - (float)($maps['refundedTax'][$staffId] ?? 0.0)),
-		];
-	}//end staffRow()
-
-	/**
-	 * PHP fallback reduce — the original hydrate-and-sum implementation, applied
-	 * to an already-fetched transaction set. Retained as the degradation path
-	 * when the OpenRegister aggregation runner is unavailable.
-	 *
-	 * @param array<int, array<string, mixed>> $rows The final-status transactions.
-	 *
-	 * @return array<string, array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}>
-	 *         Keyed by staffMemberId.
-	 */
-	private function aggregateStaffTotalsPhp(array $rows): array {
-		$byStaff = [];
-		foreach ($rows as $tx) {
-			$staffId = (string)($tx['staffMemberId'] ?? '');
-			if ($staffId === '') {
-				continue;
-			}
-
-			$byStaff[$staffId] = ($byStaff[$staffId] ?? $this->emptyStaffRow(staffId: $staffId));
-			$sign = $this->signOf(transaction: $tx);
-			$byStaff[$staffId]['transactionCount']++;
-			$byStaff[$staffId]['total'] += ($sign * (float)($tx['total'] ?? 0));
-			$byStaff[$staffId]['totalTax'] += ($sign * (float)($tx['totalTax'] ?? 0));
-		}
-
-		return $byStaff;
-	}//end aggregateStaffTotalsPhp()
-
-	/**
-	 * A staff member's row before any transaction is counted.
-	 *
-	 * @param string $staffId The staff member id.
-	 *
-	 * @return array{staffMemberId: string, displayName: string, transactionCount: int, total: float, totalTax: float}
-	 */
-	private function emptyStaffRow(string $staffId): array {
-		return [
-			'staffMemberId' => $staffId,
-			'displayName' => '',
-			'transactionCount' => 0,
-			'total' => 0.0,
-			'totalTax' => 0.0,
-		];
-	}//end emptyStaffRow()
-
-	/**
-	 * The sign a transaction counts with: -1 for a refund, +1 otherwise.
-	 *
-	 * @param array<string, mixed> $transaction The transaction.
-	 *
-	 * @return float The sign.
-	 */
-	private function signOf(array $transaction): float {
-		if (($transaction['status'] ?? '') === 'refunded') {
-			return -1.0;
-		}
-
-		return 1.0;
-	}//end signOf()
-
-	/**
-	 * Read posTransaction objects that count toward the report (final statuses).
-	 *
-	 * @return array<int, array<string, mixed>> The transactions as flat arrays.
-	 */
-	private function fetchFinalTransactions(): array {
-		[$register, $schema] = $this->config(schemaKey: 'posTransaction_schema');
-
-		try {
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'register' => $register,
-						'schema' => $schema,
-					],
-					'limit' => 5000,
-				]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Pipelinq: staff-sales report failed to load transactions',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return $this->finalOnly(results: $results);
-	}//end fetchFinalTransactions()
-
-	/**
-	 * The results with a final status, as flat arrays.
-	 *
-	 * @param iterable<mixed> $results The fetched objects.
-	 *
-	 * @return array<int, array<string, mixed>> The final-status transactions.
-	 */
-	private function finalOnly(iterable $results): array {
-		$out = [];
-		foreach ($results as $result) {
-			$transaction = $this->toArray(object: $result);
-			if (in_array((string)($transaction['status'] ?? ''), self::FINAL_STATUSES, true) === false) {
-				continue;
-			}
-
-			$out[] = $transaction;
-		}
-
-		return $out;
-	}//end finalOnly()
-
-	/**
-	 * Get the OpenRegister ad-hoc AggregationRunner.
-	 *
-	 * Constructor-injected the same way ObjectService is, so the per-staff COUNT
-	 * and signed SUMs are computed by OpenRegister (ADR-022) instead of hydrating
-	 * every transaction and reducing in PHP. It was formerly resolved from the DI
-	 * container inside a try/catch; since the migration to injection that catch
-	 * was unreachable — phpstan reports it as a dead catch.
-	 *
-	 * @return object The aggregation runner.
-	 */
-	private function getAggregationRunner(): object {
-		return $this->aggregationRunner;
-	}//end getAggregationRunner()
 }//end class

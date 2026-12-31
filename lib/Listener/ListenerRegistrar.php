@@ -51,8 +51,13 @@ class ListenerRegistrar {
 		(new LinePricingListenerRegistrar())->register(context: $context);
 		(new IntakeListenerRegistrar())->register(context: $context);
 		(new QuoteLifecycleListenerRegistrar())->register(context: $context);
+		(new QuoteContractListenerRegistrar())->register(context: $context);
 		(new FollowUpListenerRegistrar())->register(context: $context);
 		(new IntegrationListenerRegistrar())->register(context: $context);
 		(new ErasureAndMergeListenerRegistrar())->register(context: $context);
+		// Portaliq owns the portal account link and raises these events (contact-keeps-portal-subject);
+		// named by string, so with portaliq absent they are never dispatched.
+		$context->registerEventListener(event: PortalSubjectLinkListener::LINKED_EVENT, listener: PortalSubjectLinkListener::class);
+		$context->registerEventListener(event: PortalSubjectLinkListener::UNLINKED_EVENT, listener: PortalSubjectLinkListener::class);
 	}//end register()
 }//end class

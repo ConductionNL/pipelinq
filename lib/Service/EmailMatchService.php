@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\LinkTarget;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\EmailMatchServiceInterface;
 use OCA\Pipelinq\Util\AnyPayloadToArray;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -61,6 +62,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.TooManyMethods) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class EmailMatchService implements EmailMatchServiceInterface {
+	use ResolvesRegister;
 	use AnyPayloadToArray;
 	use RowIdOf;
 
@@ -471,6 +473,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function runForUser(string $userId): array {
 		$settings = $this->getSettings(userId: $userId);
 		if ($this->mayRun(userId: $userId, settings: $settings) === false) {
@@ -555,31 +558,9 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function getSettings(string $userId): array {
-		$json = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			$this->settingsKeyFor(userId: $userId),
-			''
-		);
-
-		if ($json === '') {
-			return [
-				'account' => 0,
-				'enabled' => false,
-				'excludedAddresses' => [],
-				'cursor' => 0,
-			];
-		}
-
-		$decoded = json_decode($json, true);
-		if (is_array($decoded) === false) {
-			return [
-				'account' => 0,
-				'enabled' => false,
-				'excludedAddresses' => [],
-				'cursor' => 0,
-			];
-		}
+		$decoded = $this->storedJson(key: $this->settingsKeyFor(userId: $userId));
 
 		return [
 			'account' => (int)($decoded['account'] ?? 0),
@@ -601,6 +582,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function listAccounts(string $userId): array {
 		try {
 			$qb = $this->db->getQueryBuilder();
@@ -638,6 +620,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function ownsAccount(string $userId, int $accountId): bool {
 		foreach ($this->listAccounts(userId: $userId) as $account) {
 			if ($account['id'] === $accountId) {
@@ -659,6 +642,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function writeSettings(string $userId, array $settings): void {
 		$payload = [
 			'account' => (int)$settings['account'],
@@ -684,21 +668,9 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function getStatus(string $userId): array {
-		$json = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			$this->statusKeyFor(userId: $userId),
-			''
-		);
-
-		if ($json === '') {
-			return ['lastRunAt' => null, 'linked' => 0, 'scanned' => 0, 'error' => null];
-		}
-
-		$decoded = json_decode($json, true);
-		if (is_array($decoded) === false) {
-			return ['lastRunAt' => null, 'linked' => 0, 'scanned' => 0, 'error' => null];
-		}
+		$decoded = $this->storedJson(key: $this->statusKeyFor(userId: $userId));
 
 		$lastRunAt = null;
 		if (isset($decoded['lastRunAt']) === true) {
@@ -720,6 +692,22 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	}//end getStatus()
 
 	/**
+	 * The JSON object stored under an app config key, or [] when it is unset or not an object.
+	 *
+	 * @param string $key The app config key.
+	 *
+	 * @return array<string, mixed> The decoded value.
+	 */
+	private function storedJson(string $key): array {
+		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, $key, ''), true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
+	}//end storedJson()
+
+	/**
 	 * Persist the last-run status for a user.
 	 *
 	 * @param string $userId The user id.
@@ -731,6 +719,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
+	#[\Override]
 	public function writeStatus(string $userId, int $linked, int $scanned, ?string $error = null): void {
 		$payload = ['lastRunAt' => gmdate('c'), 'linked' => $linked, 'scanned' => $scanned, 'error' => $error];
 
@@ -768,17 +757,34 @@ class EmailMatchService implements EmailMatchServiceInterface {
 			$addresses[] = strtolower(trim($message['sender']));
 		}
 
-		if (isset($message['recipients']) === true && is_array($message['recipients']) === true) {
-			foreach ($message['recipients'] as $address) {
-				if (is_string($address) === true && trim($address) !== '') {
-					$addresses[] = strtolower(trim($address));
-				}
-			}
-		}
+		$addresses = array_merge($addresses, self::recipientsOf(message: $message));
 
 		$addresses = array_values(array_unique(array_filter($addresses)));
 		return $addresses;
 	}//end extractAddresses()
+
+	/**
+	 * The message's recipient addresses, trimmed and lower-cased; empty entries are left out.
+	 *
+	 * @param array<string, mixed> $message The mail message.
+	 *
+	 * @return array<int, string> The recipient addresses.
+	 */
+	private static function recipientsOf(array $message): array {
+		$recipients = ($message['recipients'] ?? null);
+		if (is_array($recipients) === false) {
+			return [];
+		}
+
+		$addresses = [];
+		foreach ($recipients as $address) {
+			if (is_string($address) === true && trim($address) !== '') {
+				$addresses[] = strtolower(trim($address));
+			}
+		}
+
+		return $addresses;
+	}//end recipientsOf()
 
 	/**
 	 * Extract the domain part from an email address.
@@ -957,7 +963,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 * @return string The configured register slug, or '' when unconfigured.
 	 */
 	private function registerSlug(): string {
-		$registerSlug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$registerSlug = $this->resolvedRegisterId();
 		if ($registerSlug === '') {
 			$this->logger->warning(
 				'Pipelinq: app-config "register" is not configured; OpenRegister calls are refused, not run unscoped'

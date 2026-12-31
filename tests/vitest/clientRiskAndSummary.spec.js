@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The client's risk panel and history summary card
  * (clients-history-summary-and-risk, tasks 1.4 and 2.3).
  */
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const http = vi.hoisted(() => ({ get: vi.fn() }))

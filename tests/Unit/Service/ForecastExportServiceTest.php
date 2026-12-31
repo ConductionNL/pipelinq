@@ -189,6 +189,40 @@ class ForecastExportServiceTest extends TestCase {
 	}//end testExportSnapshotsSortsAscAndPagesWithServerTotal()
 
 	/**
+	 * Asking for one owner returns that owner's snapshots only, and the total counts only them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-04
+	 */
+	public function testAnOwnerFilterReturnsThatOwnersSnapshotsOnly(): void {
+		$rows = [
+			['owner_id' => 'john.doe', 'level' => 'rep', 'period_id' => 'Q2-2026', 'as_of_date' => '2026-04-06'],
+			['owner_id' => 'jane.smith', 'level' => 'rep', 'period_id' => 'Q2-2026', 'as_of_date' => '2026-04-06'],
+			['owner_id' => 'john.doe', 'level' => 'rep', 'period_id' => 'Q2-2026', 'as_of_date' => '2026-04-13'],
+			['owner_id' => 'jane.smith', 'level' => 'rep', 'period_id' => 'Q2-2026', 'as_of_date' => '2026-04-13'],
+		];
+
+		$service = new ForecastExportService(
+			appConfig: $this->appConfig,
+			forecastService: $this->passThroughForecast(),
+			reportingService: $this->createMock(originalClassName: ReportingService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			objectService: $this->fakeObjectService(rows: $rows),
+		);
+
+		$result = $service->exportSnapshots(periodId: 'Q2-2026', level: 'rep', ownerId: 'john.doe', limit: 50, offset: 0);
+
+		$this->assertSame(expected: 2, actual: $result['total']);
+		$this->assertSame(expected: ['john.doe', 'john.doe'], actual: array_column(array: $result['snapshots'], column_key: 'owner_id'));
+		$this->assertSame(expected: ['2026-04-06', '2026-04-13'], actual: array_column(array: $result['snapshots'], column_key: 'as_of_date'));
+
+		$all = $service->exportSnapshots(periodId: 'Q2-2026', level: 'rep', ownerId: null, limit: 50, offset: 0);
+		$this->assertSame(expected: 4, actual: $all['total']);
+
+	}//end testAnOwnerFilterReturnsThatOwnersSnapshotsOnly()
+
+	/**
 	 * A snapshot's stored rates reach the forecast view; one without rates gives an empty map.
 	 *
 	 * @return void

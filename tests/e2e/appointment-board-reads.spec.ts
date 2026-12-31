@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  * @e2e openspec/specs/appointment-booking/spec.md#a-staff-resource
  * @e2e openspec/specs/appointment-booking/spec.md#the-list-shows-what-an-appointment-is-about
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

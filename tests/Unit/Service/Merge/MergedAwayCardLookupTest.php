@@ -28,13 +28,13 @@ use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The exact UID lookup, the first book holding the card winning, hits that are
  * not cards, notes answered as lists or non-text, and a card without a note.
- *
- * @covers \OCA\Pipelinq\Service\Merge\MergedAwayCard
  */
+#[CoversClass(\OCA\Pipelinq\Service\Merge\MergedAwayCard::class)]
 class MergedAwayCardLookupTest extends TestCase {
 
 	/**

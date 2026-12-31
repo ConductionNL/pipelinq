@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Service\Sla\SlaBreachEvent;
 use OCA\Pipelinq\Service\Sla\SlaEscalation;
@@ -91,6 +92,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 * @param IAppConfig $appConfig App config.
 	 * @param INotificationManager $notifications Notification manager.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private HolidayCalendarService $holidays,
@@ -99,6 +101,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 		private IAppConfig $appConfig,
 		private INotificationManager $notifications,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -139,6 +142,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function resolvePolicyForObject(string $objectType, string $objectId, array $metadata): ?array {
 		unset($objectId);
 		$policies = $this->activePoliciesOrNull();
@@ -298,6 +302,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function evaluateTargets(array $currentTargets, array $policy, DateTimeInterface $now): array {
 		return $this->evaluateTargetsAt(targets: $currentTargets, at: $this->slaInstant(policy: $policy, now: $now));
 	}//end evaluateTargets()
@@ -424,6 +429,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $priorTargets is part of the public signature (positional callers exist outside this class)
 	 */
+	#[\Override]
 	public function executeEscalations(
 		array $policy,
 		string $objectType,
@@ -528,6 +534,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function pauseTimer(array $slaStatus, DateTimeInterface $now): array {
 		// `isset()` is already false for null — the `!== null` conjunct this
 		// replaces was unreachable.
@@ -552,6 +559,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function resumeTimer(array $slaStatus, array $policy, DateTimeInterface $now): array {
 		return $this->resumeTimerAt(slaStatus: $slaStatus, at: $this->slaInstant(policy: $policy, now: $now));
 	}//end resumeTimer()
@@ -676,6 +684,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function initialiseStatus(array $policy, DateTimeInterface $startTime): array {
 		return [
 			'policyId' => $this->policyIdentity(policy: $policy),
@@ -699,6 +708,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function markTargetMet(array $slaStatus, string $kind, DateTimeInterface $when): array {
 		$targets = $slaStatus['targets'] ?? [];
 		foreach ($targets as $idx => $target) {
@@ -729,6 +739,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function loadActivePolicies(): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_policy_schema', '');
@@ -1187,7 +1198,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 * @return array{service: object, register: string}|null
 	 */
 	private function pipelinqStore(): array|null {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		if ($register === '') {
 			return null;
 		}
@@ -1390,6 +1401,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	public function policyIdentity(array $policy): string {
 		if (isset($policy['id']) === true && $policy['id'] !== '') {
 			return (string)$policy['id'];

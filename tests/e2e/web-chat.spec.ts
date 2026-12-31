@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,8 +6,8 @@
  * takes the chat over through a ticket in the Queue (requests-web-chat-and-bot
  * tasks 2.2 and 3.2).
  *
- *   @e2e requests-web-chat-and-bot::a-web-editor-adds-the-chat-to-the-municipality-site
- *   @e2e requests-web-chat-and-bot::another-site-cannot-frame-the-chat
+ *   @e2e web-chat-and-handover::a-web-editor-adds-the-chat-to-the-municipality-site
+ *   @e2e web-chat-and-handover::another-site-cannot-frame-the-chat
  *   @e2e web-chat-and-handover::a-visitor-asks-a-question
  *   @e2e web-chat-and-handover::a-colleague-answers-in-the-visitors-window
  *
@@ -33,6 +33,7 @@
  * @spec openspec/specs/web-chat-and-handover/spec.md#requirement-a-visitor-chats-without-an-account-req-wch-002
  * @spec openspec/specs/web-chat-and-handover/spec.md#requirement-the-chat-goes-to-a-colleague-through-the-queue-req-wch-004
  */
+
 import type {
 	APIRequestContext,
 	Browser,

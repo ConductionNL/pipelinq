@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * @spec openspec/specs/my-work/spec.md#requirement-upcoming-follow-ups-read-at-a-glance-req-mw-120
  * @spec openspec/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

@@ -460,7 +460,6 @@ Every successful outbound WhatsApp or SMS send (agent composer or SLA escalation
 - **THEN** the `sms` channel MUST appear as its own bucket alongside the existing channels
 
 #### Scenario: Additive enum migration is safe
-@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an instance with existing contactmomenten
 - **WHEN** the register fragment with the extended enum is re-imported via the Repair step

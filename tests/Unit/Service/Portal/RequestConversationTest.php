@@ -15,7 +15,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\RequestConversation;
+use OCA\Pipelinq\Service\Portal\TicketFileNames;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Board conduction/PtTicket: the messages on one request, both ways, from the
@@ -28,10 +31,11 @@ class RequestConversationTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null       $request The request ticket.
 	 * @param array<int, array<string, mixed>> $rows    What the filtered read returns.
+	 * @param array<string, list<mixed>>      $stored  The files OpenRegister lists per ticket id.
 	 *
 	 * @return RequestConversation
 	 */
-	private function conversation(?array $request, array $rows): RequestConversation {
+	private function conversation(?array $request, array $rows, array $stored = []): RequestConversation {
 		$reader = $this->createMock(originalClassName: MainRegisterReader::class);
 		$reader->method('find')->willReturnCallback(
 			static fn (string $schemaKey, string $id): ?array => ($schemaKey === 'ticket' && $id === 'req-1') ? $request : null
@@ -43,7 +47,7 @@ class RequestConversationTest extends TestCase {
 				return $rows;
 			}
 		);
-		return new RequestConversation(tickets: $reader);
+		return new RequestConversation(tickets: $reader, files: $this->fileNames(stored: $stored));
 	}//end conversation()
 
 	/**
@@ -143,6 +147,36 @@ class RequestConversationTest extends TestCase {
 	}//end testTheConversationNamesTheReporterOrganisationAndTheHandler()
 
 	/**
+	 * Answers carry the handler's full name from the latest assignment, and
+	 * fall back to the first name when that assignment is someone else.
+	 *
+	 * @return void
+	 */
+	public function testTheConversationNamesTheHandlerInFull(): void {
+		$request = [
+			'ticketType'    => 'request',
+			'client'        => 'org-1',
+			'handlerName'   => 'Jules',
+			'assignments'   => [
+				['name' => 'Noor de Vries', 'at' => '2026-12-09T10:00:00+00:00'],
+				['name' => 'Jules Bakker', 'at' => '2026-12-09T11:00:00+00:00'],
+			],
+			'portalAnswers' => [['message' => 'Ik zie het ook.', 'createdAt' => '2026-12-09T12:05:00+00:00']],
+		];
+
+		$messages = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
+		$this->assertSame(expected: 'Jules Bakker', actual: $messages[0]['senderName']);
+
+		$request['assignments'][] = ['name' => 'Noor de Vries', 'at' => '2026-12-09T13:00:00+00:00'];
+		$stale = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
+		$this->assertSame(expected: 'Jules', actual: $stale[0]['senderName'], message: 'an assignment that is not the current handler is not used');
+
+		$request['portalSender'] = 'Conduction support';
+		$chosen = $this->conversation(request: $request, rows: [])->messages(requestId: 'req-1');
+		$this->assertSame(expected: 'Conduction support', actual: $chosen[0]['senderName'], message: 'a chosen portal sender still wins');
+	}//end testTheConversationNamesTheHandlerInFull()
+
+	/**
 	 * The latest answer is not repeated when a dated answer already holds it.
 	 *
 	 * @return void
@@ -211,7 +245,7 @@ class RequestConversationTest extends TestCase {
 				],
 			],
 			rows: []
-		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+		)->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']]);
 
 		$this->assertSame(
 			[
@@ -257,7 +291,7 @@ class RequestConversationTest extends TestCase {
 				],
 			],
 			rows: []
-		)->timeline(requestId: 'req-1', labels: ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']);
+		)->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling']]);
 
 		$this->assertSame(
 			[
@@ -268,4 +302,168 @@ class RequestConversationTest extends TestCase {
 			$timeline
 		);
 	}//end testTheTimelineNamesEachHandlerBetweenTheStatuses()
+
+	/**
+	 * Asked for English, each entry carries its English words beside the Dutch:
+	 * the status from the English labels, the handler as 'Assigned to <name>'.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ticket-timeline-english/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testTheTimelineCarriesItsEnglishWords(): void {
+		$timeline = $this->conversation(
+			request: [
+				'ticketType' => 'request',
+				'client' => 'org-1',
+				'statusChanges' => [
+					['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00'],
+					['status' => 'in_progress', 'at' => '2026-12-09T12:05:00+00:00'],
+					['status' => 'onbekend', 'at' => '2026-12-09T13:00:00+00:00'],
+				],
+				'assignments' => [
+					['name' => 'Sam Pieters', 'at' => '2026-12-09T11:34:00+00:00'],
+				],
+			],
+			rows: []
+		)->timeline(
+			requestId: 'req-1',
+			labels: [
+				'nl' => ['new' => 'Ontvangen', 'in_progress' => 'In behandeling'],
+				'en' => ['new' => 'Received', 'in_progress' => 'In progress'],
+			]
+		);
+
+		$assigned = ['en' => 'Assigned to Sam Pieters'];
+		$this->assertSame(
+			expected: [
+				['id' => 'status-0', 'occurredAt' => '2026-12-09T11:20:00+00:00', 'message' => 'Ontvangen', 'messages' => ['en' => 'Received']],
+				['id' => 'assigned-0', 'occurredAt' => '2026-12-09T11:34:00+00:00', 'message' => 'Toegewezen aan Sam Pieters', 'messages' => $assigned],
+				['id' => 'status-1', 'occurredAt' => '2026-12-09T12:05:00+00:00', 'message' => 'In behandeling', 'messages' => ['en' => 'In progress']],
+				['id' => 'status-2', 'occurredAt' => '2026-12-09T13:00:00+00:00', 'message' => 'onbekend', 'messages' => ['en' => 'onbekend']],
+			],
+			actual: $timeline
+		);
+	}//end testTheTimelineCarriesItsEnglishWords()
+
+	/**
+	 * A language without assignment words gives the handler entry no words in
+	 * it, and without languages the entries read Dutch only, as before.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAskedLanguagesAreWorded(): void {
+		$request = [
+			'ticketType' => 'request',
+			'client' => 'org-1',
+			'statusChanges' => [['status' => 'new', 'at' => '2026-12-09T11:20:00+00:00']],
+			'assignments' => [['name' => 'Sam Pieters', 'at' => '2026-12-09T11:34:00+00:00']],
+		];
+
+		$timeline = $this->conversation(request: $request, rows: [])->timeline(
+			requestId: 'req-1',
+			labels: ['nl' => ['new' => 'Ontvangen'], 'de' => ['new' => 'Eingegangen']]
+		);
+		$this->assertSame(expected: ['de' => 'Eingegangen'], actual: $timeline[0]['messages']);
+		$this->assertArrayNotHasKey(key: 'messages', array: $timeline[1]);
+
+		$dutch = $this->conversation(request: $request, rows: [])->timeline(requestId: 'req-1', labels: ['nl' => ['new' => 'Ontvangen']]);
+		$this->assertSame(expected: ['Ontvangen', 'Toegewezen aan Sam Pieters'], actual: array_column($dutch, 'message'));
+		$this->assertArrayNotHasKey(key: 'messages', array: $dutch[0]);
+		$this->assertArrayNotHasKey(key: 'messages', array: $dutch[1]);
+	}//end testOnlyAskedLanguagesAreWorded()
+
+	/**
+	 * The file names reader over a stub of OpenRegister's file service.
+	 *
+	 * @param array<string, list<mixed>> $stored The files OpenRegister lists per ticket id.
+	 *
+	 * @return TicketFileNames
+	 */
+	private function fileNames(array $stored): TicketFileNames {
+		$service = new class ($stored) {
+			/**
+			 * @param array<string, list<mixed>> $stored The files per ticket id.
+			 */
+			public function __construct(private array $stored) {
+			}
+
+			/**
+			 * @param string $objectId The ticket id.
+			 *
+			 * @return list<mixed>
+			 */
+			public function getFiles(string $objectId): array {
+				if ($objectId === 'broken') {
+					throw new \RuntimeException('listing failed');
+				}
+
+				return ($this->stored[$objectId] ?? []);
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($service);
+
+		return new TicketFileNames(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+	}//end fileNames()
+
+	/**
+	 * The opening post and a reply each name the files they came with, from their own ticket only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	public function testAPostNamesTheFilesItCameWith(): void {
+		$node = new class {
+			/**
+			 * @return int
+			 */
+			public function getId(): int {
+				return 41;
+			}
+
+			/**
+			 * @return string
+			 */
+			public function getName(): string {
+				return 'schermafbeelding-indexeren.png';
+			}
+		};
+		$messages = $this->conversation(
+			request: ['ticketType' => 'request', 'client' => 'org-1', 'description' => 'De index hangt.', 'attachmentIds' => ['41', 42, '99', '', '41']],
+			rows: [
+				['id' => 'm-1', 'client' => 'org-1', 'parentTicket' => 'req-1', 'direction' => 'inbound', 'description' => 'Hier de log.', 'attachmentIds' => ['7']],
+				['id' => 'm-2', 'client' => 'org-1', 'parentTicket' => 'req-1', 'direction' => 'outbound', 'description' => 'Dank.', 'attachmentIds' => ['41']],
+			],
+			stored: [
+				'req-1' => [
+					$node,
+					['id' => 42, 'title' => 'log.zip'],
+					['id' => 7, 'name' => 'niet van dit ticket.txt'],
+					// Entries the listing may hold that name nothing: not a file, a name that is no text.
+					'los',
+					['id' => 99, 'title' => ['geneste naam']],
+				],
+				'm-1'   => [['id' => '7', 'name' => 'indexer.log']],
+			]
+		)->messages(requestId: 'req-1');
+
+		$this->assertSame(['schermafbeelding-indexeren.png', 'log.zip'], $messages[0]['files']);
+		$this->assertSame(['indexer.log'], $messages[1]['files']);
+		// File 41 belongs to the request, not to reply m-2, so m-2 names nothing.
+		$this->assertArrayNotHasKey('files', $messages[2]);
+	}//end testAPostNamesTheFilesItCameWith()
+
+	/**
+	 * A ticket whose files cannot be listed names none, and its post still reads.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	public function testAFailedFileListingNamesNoFiles(): void {
+		$this->assertSame([], $this->fileNames(stored: [])->names(ticketId: 'broken', ids: ['1']));
+		$this->assertSame([], $this->fileNames(stored: ['t' => [['id' => 1, 'name' => 'a.txt']]])->names(ticketId: 't', ids: 'not-a-list'));
+	}//end testAFailedFileListingNamesNoFiles()
 }//end class

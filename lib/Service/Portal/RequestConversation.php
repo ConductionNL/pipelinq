@@ -68,6 +68,13 @@ class RequestConversation {
 	public const ASSIGNED = 'Toegewezen aan %s';
 
 	/**
+	 * The assignment words in each other language the portal can read, keyed by language.
+	 *
+	 * @var array<string, string>
+	 */
+	public const ASSIGNED_IN = ['en' => 'Assigned to %s'];
+
+	/**
 	 * The timeline entry id prefix per history field: a status or an assignment.
 	 *
 	 * @var array<string, string>
@@ -78,9 +85,11 @@ class RequestConversation {
 	 * Constructor.
 	 *
 	 * @param MainRegisterReader $tickets Reads the request and its messages.
+	 * @param TicketFileNames    $files   Names the files a post came with.
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $tickets,
+		private readonly TicketFileNames $files,
 	) {
 	}//end __construct()
 
@@ -94,15 +103,12 @@ class RequestConversation {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
 	 */
 	public function messages(string $requestId): array {
-		$request = $this->tickets->find(schemaKey: self::SCHEMA, id: $requestId);
-		if ($request === null || ($request['ticketType'] ?? null) !== 'request') {
+		$request = $this->requestWithClient(requestId: $requestId);
+		if ($request === null) {
 			return [];
 		}
 
-		$client = $this->text(value: ($request['client'] ?? null));
-		if ($client === '') {
-			return [];
-		}
+		$client = $this->text(value: $request['client']);
 
 		$rows = $this->tickets->findAll(
 			schemaKey: self::SCHEMA,
@@ -118,11 +124,31 @@ class RequestConversation {
 				continue;
 			}
 
-			$entries[] = $this->entry(row: $row);
+			$entries[] = $this->post(row: $row);
 		}
 
 		return $entries;
 	}//end messages()
+
+	/**
+	 * The request ticket, when it is a request and names a client.
+	 *
+	 * @param string $requestId The request ticket id.
+	 *
+	 * @return array<string, mixed>|null The ticket, or null.
+	 */
+	private function requestWithClient(string $requestId): ?array {
+		$request = $this->tickets->find(schemaKey: self::SCHEMA, id: $requestId);
+		if ($request === null || ($request['ticketType'] ?? null) !== 'request') {
+			return null;
+		}
+
+		if ($this->text(value: ($request['client'] ?? null)) === '') {
+			return null;
+		}
+
+		return $request;
+	}//end requestWithClient()
 
 	/**
 	 * The status timeline of one request ticket, oldest first (board
@@ -131,13 +157,19 @@ class RequestConversation {
 	 * Read from the ticket's own `statusChanges` (TicketStatusChangesListener),
 	 * which holds a status and a moment only, so nothing about who changed it
 	 * reaches the client, merged with its `assignments`
-	 * (TicketAssignmentsListener), each read as 'Toegewezen aan <name>'. The entries are portaliq's timeline shape, like the
+	 * (TicketAssignmentsListener), each read as 'Toegewezen aan <name>'. The
+	 * entries are portaliq's timeline shape, like the
 	 * question timeline: id, occurredAt, message.
 	 *
-	 * @param string                $requestId The request ticket id, already proven to be the subject's.
-	 * @param array<string, string> $labels    Status value to the words the client reads.
+	 * Each entry also carries `messages`, its words per other language (the
+	 * portal picks the page language's, as it does a block's `labels`), for
+	 * every language in $labels besides Dutch: the status words from that
+	 * language's labels, the assignment from ASSIGNED_IN.
 	 *
-	 * @return array<int, array{id: string, occurredAt: string, message: string}>
+	 * @param string                               $requestId The request ticket id, already proven to be the subject's.
+	 * @param array<string, array<string, string>> $labels    Per language (`nl` is `message`), status value to its words.
+	 *
+	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
 	 */
@@ -150,14 +182,8 @@ class RequestConversation {
 		}
 
 		$entries = array_merge(
-			array_map(
-				static fn (array $entry): array => array_merge($entry, ['message' => ($labels[$entry['message']] ?? $entry['message'])]),
-				$this->moments(history: $request['statusChanges'], key: 'status')
-			),
-			array_map(
-				static fn (array $entry): array => array_merge($entry, ['message' => sprintf(self::ASSIGNED, $entry['message'])]),
-				$this->moments(history: ($request['assignments'] ?? null), key: 'name')
-			)
+			$this->statusEntries(history: $request['statusChanges'], labels: $labels),
+			$this->assignmentEntries(history: ($request['assignments'] ?? null), languages: array_keys($labels))
 		);
 
 		// Oldest first; entries of one moment keep their order (status before assignment).
@@ -166,6 +192,65 @@ class RequestConversation {
 
 		return $entries;
 	}//end timeline()
+
+	/**
+	 * The status entries, each worded in every language of $labels; a status
+	 * a language has no words for reads as its value.
+	 *
+	 * @param mixed                                $history The stored `statusChanges`.
+	 * @param array<string, array<string, string>> $labels  Per language, status value to its words.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function statusEntries(mixed $history, array $labels): array {
+		return array_map(
+			static fn (array $entry): array => self::worded(
+				entry: $entry,
+				words: array_map(static fn (array $words): string => ($words[$entry['message']] ?? $entry['message']), $labels)
+			),
+			$this->moments(history: $history, key: 'status')
+		);
+	}//end statusEntries()
+
+	/**
+	 * The assignment entries, 'Toegewezen aan <name>' and the same in each
+	 * asked language that has assignment words (ASSIGNED_IN).
+	 *
+	 * @param mixed              $history   The stored `assignments`.
+	 * @param array<int, string> $languages The languages asked.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function assignmentEntries(mixed $history, array $languages): array {
+		$templates = ['nl' => self::ASSIGNED] + array_intersect_key(self::ASSIGNED_IN, array_flip($languages));
+
+		return array_map(
+			static fn (array $entry): array => self::worded(
+				entry: $entry,
+				words: array_map(static fn (string $template): string => sprintf($template, $entry['message']), $templates)
+			),
+			$this->moments(history: $history, key: 'name')
+		);
+	}//end assignmentEntries()
+
+	/**
+	 * One timeline entry with its Dutch words as `message` and the words of
+	 * any other language in `messages`.
+	 *
+	 * @param array{id: string, occurredAt: string, message: string} $entry The entry with what happened as its message.
+	 * @param array<string, string>                                  $words The entry's words per language.
+	 *
+	 * @return array<string, mixed> The worded entry.
+	 */
+	private static function worded(array $entry, array $words): array {
+		$worded = array_merge($entry, ['message' => ($words['nl'] ?? $entry['message'])]);
+		$others = array_diff_key($words, ['nl' => true]);
+		if ($others !== []) {
+			$worded['messages'] = $others;
+		}
+
+		return $worded;
+	}//end worded()
 
 	/**
 	 * Timeline entries from one `{<key>, at}` history on the ticket, with what
@@ -237,7 +322,7 @@ class RequestConversation {
 				'senderName' => $this->text(value: ($request['reporterName'] ?? null)),
 				'senderOrganisation' => $this->text(value: ($request['reporterOrganisation'] ?? null)),
 				'read'       => true,
-			];
+			] + $this->filesOf(ticketId: $requestId, ids: ($request['attachmentIds'] ?? null));
 		}
 
 		return array_merge($entries, $this->answerEntries(request: $request, requestId: $requestId));
@@ -298,14 +383,57 @@ class RequestConversation {
 	 */
 	private function senderOf(array $request): array {
 		// Who answered: the portal sender the handler chose, else the
-		// handler's first name (TicketHandlerNameListener), never a user id.
+		// handler's full display name, else the first name; never a user id.
 		$sender = $this->text(value: ($request['portalSender'] ?? null));
 		if ($sender === '') {
-			$sender = $this->text(value: ($request['handlerName'] ?? null));
+			$sender = $this->handlerFullName(request: $request);
 		}
 
 		return ['sender' => $sender];
 	}//end senderOf()
+
+	/**
+	 * The current handler's full display name: the latest assignment
+	 * (TicketAssignmentsListener) when its first word is the ticket's
+	 * `handlerName`, else `handlerName` itself.
+	 *
+	 * @param array<string, mixed> $request The request ticket.
+	 *
+	 * @return string The handler's name ('' when the ticket has none).
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
+	 */
+	private function handlerFullName(array $request): string {
+		$first = $this->text(value: ($request['handlerName'] ?? null));
+		$name  = $this->latestAssignmentName(assignments: ($request['assignments'] ?? null));
+		if ($first === '' || strtok(string: $name, token: " \t\n") !== $first) {
+			return $first;
+		}
+
+		return $name;
+	}//end handlerFullName()
+
+	/**
+	 * The display name of the latest assignment (TicketAssignmentsListener), or ''.
+	 *
+	 * @param mixed $assignments The ticket's `assignments`.
+	 *
+	 * @return string The name ('' when there is none).
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-conversation-names-the-handler-in-full
+	 */
+	private function latestAssignmentName(mixed $assignments): string {
+		if (is_array($assignments) === false || $assignments === []) {
+			return '';
+		}
+
+		$last = end($assignments);
+		if (is_array($last) === false) {
+			return '';
+		}
+
+		return $this->text(value: ($last['name'] ?? null));
+	}//end latestAssignmentName()
 
 	/**
 	 * One handler answer kept on the request, as a case message entry.
@@ -326,6 +454,21 @@ class RequestConversation {
 			'read'       => true,
 		];
 	}//end answer()
+
+	/**
+	 * One message with the names of the files it came with.
+	 *
+	 * @param array<string, mixed> $row The interaction ticket.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	private function post(array $row): array {
+		$entry = $this->entry(row: $row);
+
+		return ($entry + $this->filesOf(ticketId: $entry['id'], ids: ($row['attachmentIds'] ?? null)));
+	}//end post()
 
 	/**
 	 * One message as portaliq's case message entry.
@@ -355,6 +498,29 @@ class RequestConversation {
 			'read'       => $read,
 		];
 	}//end entry()
+
+	/**
+	 * The names of the files a post came with, as the entry's `files`; [] without any.
+	 *
+	 * The files are stored on the ticket that holds the post (the request for
+	 * its opening, the interaction for a reply), so only that ticket's own
+	 * files can be named.
+	 *
+	 * @param string $ticketId The ticket the post is.
+	 * @param mixed  $ids      Its `attachmentIds`.
+	 *
+	 * @return array{files?: list<string>} The field, or [] when the post has no files.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-and-answers-the-conversation-on-one-organisation-ticket
+	 */
+	private function filesOf(string $ticketId, mixed $ids): array {
+		$names = $this->files->names(ticketId: $ticketId, ids: $ids);
+		if ($names === []) {
+			return [];
+		}
+
+		return ['files' => $names];
+	}//end filesOf()
 
 	/**
 	 * A trimmed string, '' for anything that is not a scalar.

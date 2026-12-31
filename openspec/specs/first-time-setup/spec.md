@@ -19,6 +19,7 @@ pipelinq SHALL expose a `provision-register` setup action (`POST /apps/pipelinq/
 
 
 #### Scenario: Provision blocked without OpenRegister
+@e2e exclude covered by SetupControllerProvisionTest::testProvisioningWithoutOpenRegisterIsAPreconditionFailure (phpunit): the action answers 412 with the install-OpenRegister message and provisions nothing.
 
 
 - GIVEN OpenRegister is not installed
@@ -106,6 +107,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 
 
 #### Scenario: Declining example data means no example data
+@e2e exclude covered by RegisterCarriesNoExampleDataTest::testTheRegisterSeedsReferenceDataOnly and testTheExampleDescriptorIsOnDemand (phpunit): every record the register imports belongs to a reference schema, and the example descriptor is a mock OpenRegister never imports by itself.
 
 - GIVEN a clean install
 - WHEN the administrator picks "None" at the example data step and completes setup
@@ -156,6 +158,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 pipelinq SHALL NOT ask for a Shillinq or XWiki base URL. It SHALL detect Shillinq as an installed app and SHALL link to it on this server. It SHALL detect XWiki through the XWiki Nextcloud app, or through OpenRegister's `xwiki` integration when OpenRegister and integriq are installed. The admin settings page SHALL show both detections read only. The billing deep link SHALL use the detected Shillinq URL and SHALL be empty when Shillinq is not installed.
 
 #### Scenario: Shillinq is detected
+@e2e exclude covered by IntegrationDetectorTest::testAnInstalledShillinqLinksToThisServer and BillingHandoffControllerTest::testAvailabilityDescribesTheCaller (phpunit): an installed Shillinq links to https://<this server>/index.php/apps/shillinq/, and the billing availability answers that link as deepLinkUrl.
 
 - GIVEN Shillinq is installed
 - WHEN the billing availability is requested
@@ -244,6 +247,7 @@ pipelinq SHALL declare a `setup` block whose `currency` step is `required: true`
 pipelinq SHALL source the dashboard/report currency from the `currency` app-config value (exposed via initial-state) instead of a hard-coded literal, so commercial `stat`/`chart` widgets format amounts in the chosen currency.
 
 #### Scenario: Dashboard formats amounts in the chosen currency
+@e2e exclude covered by tests/vitest/dashboardCurrencyFromConfig.spec.js (vitest, over the manifest the dashboards render from) and tests/vitest/reportingCurrency.spec.js: the setup step stores the `currency` app config, every amount on the commercial and operational dashboards is formatted with `@config.currency` and none with a literal code, and the formatters follow that setting; a literal currency on a dashboard, or another config key in setup, fails the first.
 
 - **GIVEN** an admin set `currency` to a non-EUR value
 - **WHEN** the commercial dashboard renders revenue/forecast widgets
@@ -269,3 +273,27 @@ The system SHALL open the setup wizard when an administrator opens pipelinq whil
 - GIVEN a fresh install where setup was never completed or dismissed
 - WHEN an administrator opens pipelinq
 - THEN the setup wizard opens at its first step without being asked for
+
+### Requirement: The wizard offers the example sets the app ships
+
+The setup status SHALL list every OpenRegister example set the app ships in
+`lib/Settings/example-sets` as a dataset choice, after "None" and the app's own
+seed. Loading one SHALL install it through OpenRegister's example-set
+service (`ExampleSetAdminServiceInterface`, the code path of its admin HTTP path
+and its occ command), one install at a time. The pick SHALL be recorded only after the set
+loaded. A refused set SHALL write nothing and the response SHALL say why.
+Passwords of accounts the set made SHALL be returned once and stored nowhere.
+A fresh install SHALL load nothing.
+
+#### Scenario: An admin loads the kvk example set
+
+- **GIVEN** OpenRegister with example-set support is installed
+- **WHEN** the admin clicks Load on the card "Example set: Kvk"
+- **THEN** the set is installed through OpenRegister
+- **AND** the step reports done with `kvk` as the dataset
+
+#### Scenario: A set with an invalid value
+
+- **GIVEN** a set OpenRegister refuses
+- **WHEN** the admin loads it
+- **THEN** nothing is written, the pick is not recorded and the message names the refusal

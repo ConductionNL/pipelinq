@@ -37,6 +37,9 @@ use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Fake OR ObjectService for the coverage tests: answers find() from a queue
@@ -207,16 +210,16 @@ class TxCovTransitionEngine {
 /**
  * Coverage tests for PosTransactionService: transition wrappers, error
  * mapping, tax report, settle side effects and config fallbacks.
- *
- * @covers \OCA\Pipelinq\Service\PosTransactionService
- * @uses \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @uses \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses \OCA\Pipelinq\Event\PosStockMovedEvent
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosTransactionService::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesClass(\OCA\Pipelinq\Event\PosStockMovedEvent::class)]
+#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosTransactionServiceCoverageTest extends TestCase {
 
 	/**
@@ -656,6 +659,32 @@ class PosTransactionServiceCoverageTest extends TestCase {
 	}//end testConfirmOnAccountRequiresCustomer()
 
 	/**
+	 * A cash or card sale needs no customer: confirming one without a customer
+	 * saves it without setting one and hands it to the confirm transition.
+	 *
+	 * @spec openspec/specs/pos-customer-link/spec.md
+	 *
+	 * @return void
+	 */
+	public function testConfirmACardSaleWithoutACustomer(): void {
+		foreach (['card', 'cash'] as $tender) {
+			$this->objects->saveCalls = [];
+			$this->engine->calls = [];
+			$this->objects->defaultFind = ['id' => 'txn-1', 'tenderType' => $tender, 'customer' => null, 'shift' => 'shift-1'];
+			$this->engine->answer = ['id' => 'txn-1', 'status' => 'confirmed'];
+
+			$result = $this->service()->confirmTransaction('txn-1', 'kassa');
+
+			$this->assertSame(['id' => 'txn-1', 'status' => 'confirmed'], $result);
+			$persisted = $this->objects->saveCalls[0]['object'];
+			// Null fields are left out of the save, so the customer stays unset.
+			$this->assertArrayNotHasKey('customer', $persisted);
+			$this->assertSame($tender, $persisted['tenderType']);
+			$this->assertSame([['txn-1', 'confirm']], $this->engine->calls);
+		}
+	}//end testConfirmACardSaleWithoutACustomer()
+
+	/**
 	 * Confirm survives failing line and shift reads and an absent webhook consumer.
 	 *
 	 * @return void
@@ -703,9 +732,8 @@ class PosTransactionServiceCoverageTest extends TestCase {
 	 * @param string $message The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider transitionErrorProvider
 	 */
+	#[DataProvider('transitionErrorProvider')]
 	public function testTransitionErrorsAreMapped(Throwable $thrown, string $expected, string $message): void {
 		$this->engine->answer = $thrown;
 

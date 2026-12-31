@@ -67,12 +67,16 @@ mark reasons as active/inactive to control which appear in refund forms.
   - OTHER (Overig)
 - AND all MUST have `isActive: true`
 
+@e2e exclude half covered by tests/Unit/Settings/RefundSeedDataTest.php::testTheStandardReasonsAreSeeded (phpunit: the six reason codes DAMAGED, ERROR, EXPIRED, OTHER, UNWANTED and WRONG are seeded in the pipelinq register, all with isActive true); the Dutch labels are not asserted, and the import running on a fresh install is not driven here
+
 #### Scenario 2: Refund form shows only active reasons
 
 - GIVEN a refund reason with `isActive: false`
 - WHEN the user opens a refund form
 - THEN the inactive reason MUST NOT appear in the reason picker dropdown
 - AND only 5 active reasons MUST be shown
+
+@e2e exclude covered by tests/vitest/posRefundActiveReasons.spec.js 'leaves a reason with isActive false out of the dropdown' and 'hands the picker the active reasons only' (vitest: the form's reason list drops a reason with isActive false and keeps one with no flag)
 
 ---
 
@@ -124,13 +128,13 @@ are being refunded, and how much of each (supporting partial refunds).
   - Refund line total: €6.43 (incl. tax)
 
 #### Scenario 7: Refund partial quantity
+@e2e exclude covered by PosRefundServiceTest::testReturningOneOfThreeRefundsAThirdOfTheLine (phpunit): returning 1 of a stored line of quantity 3 with tax 1.15 and total 13.90 gives ratio 1/3, taxAmount 0.38 and lineTotal 4.63.
 
-- GIVEN a refund form with item "Broodje kaas" (original qty 3, unit price €4.25, tax rate 9%)
+- GIVEN a refund form with item "Broodje kaas" (original qty 3, unit price €4.25, tax rate 9%, so the stored line has tax €1.15 and total €13.90)
 - WHEN the user selects this item and enters returned qty 1
-- THEN the system MUST compute the refund line total proportionally:
-  - Refund amount = €4.25 × (1 / 3) = €1.42 (rounded)
-  - AND the tax MUST be: €1.42 × 9% = €0.13
-  - AND line total MUST be: €1.55
+- THEN the system MUST compute the refund line proportionally from the stored original line (ratio returned / original = 1/3):
+  - the tax MUST be: €1.15 × 1/3 = €0.38 (rounded to cents)
+  - AND line total MUST be: €13.90 × 1/3 = €4.63 (rounded to cents)
 
 #### Scenario 8: Select multiple items for refund
 
@@ -143,6 +147,7 @@ are being refunded, and how much of each (supporting partial refunds).
 - AND the refund total MUST aggregate the three line totals
 
 #### Scenario 9: Reject refund with no items selected
+@e2e exclude the server refusal has no screen of its own: covered by PosRefundServiceCoverageTest::testConfirmRefundRejectsARefundWithoutLines (phpunit): confirming a refund that has no lines throws OCSBadRequestException "Selecteer ten minste één artikel om terug te geven." and applies no transition. The form-side check on save is not asserted here.
 
 - GIVEN a refund form with original transaction
 - WHEN the user tries to save without selecting any items
@@ -196,6 +201,7 @@ and the refund is completed, a stock movement event is emitted to Shillinq to re
   - NO stock movement event for "USB hub"
 
 #### Scenario 14: Non-returnable items (restock=false)
+@e2e exclude stock movement is a backend event with no screen: covered by PosRefundServiceTest::testConfirmEmitsStockMovementOnlyForRestockedLines (phpunit): of two lines only the restock=true line emits a stock movement, so a restock=false line leaves stock unchanged.
 
 - GIVEN a refund for food/beverage items (non-returnable)
 - WHEN the user unchecks "Teruggeven aan voorraad" for these items
@@ -224,6 +230,7 @@ movement events for restocked items.
   - Return the updated refund object
 
 #### Scenario 16: Refund event received by Shillinq
+@e2e exclude the event is emitted by pipelinq and read by another app, so no pipelinq screen shows it: the emitted side is covered by PosRefundServiceTest::testConfirmEmitsReversalEvent (phpunit): the completed-refund CloudEvent carries the refund id, the original transaction id, the reference and the negative reversal amounts. What Shillinq does with it is asserted in Shillinq.
 
 - GIVEN a completed refund event `pipelinq.TransactionRefund.completed`
 - WHEN Shillinq receives it
@@ -266,12 +273,16 @@ immutable and MUST NOT trigger any events or stock changes.
   - NOT emit any events
   - NOT change stock
 
+@e2e exclude covered by PosRefundLifecycleTest::testRejectingTakesAPendingRefundToRejectedForManagersOnly (phpunit): the reject transition goes from pending to rejected, for pos_managers only and through PosRefundManagerGuard; PosRefundServiceTest::testRejectSetsStateAndEmitsNoEvents asserts the stored reason and that no event is emitted.
+
 #### Scenario 19: Rejected refund is immutable
 
 - GIVEN a refund with status=rejected
 - WHEN the user tries to edit or delete it
 - THEN the system MUST prevent any modifications
 - AND the detail view MUST display the rejection reason
+
+@e2e exclude partly covered by PosRefundLifecycleTest::testNoTransitionLeavesARejectedOrCompletedRefund (phpunit): both completed and rejected are final statuses and every transition starts from pending only, so no lifecycle transition leaves a rejected refund. Not covered yet: that an edit or delete of a rejected refund is refused, and that the detail view shows the rejection reason; both need a running stack and stay with the story.
 
 ---
 
@@ -384,6 +395,7 @@ The system MUST support refunding an entire transaction at once (all line items,
 The system MUST support refunding a subset of items or quantities from a transaction.
 
 #### Scenario 29: Partial refund scenario
+@e2e exclude covered by PosRefundServiceTest::testAPartialRefundCountsOnlyTheReturnedShareOfTheChosenLines (phpunit): with lines A (2 x 10), B (1 x 100) and C (3 x 5) and refund lines for 1 A and 1 C, the refund lines total 10.00 and 5.00 and refundAmount is 15.00; B adds nothing.
 
 - GIVEN a transaction with:
   - Item A: qty 2, €10 each
@@ -394,7 +406,7 @@ The system MUST support refunding a subset of items or quantities from a transac
   - Item C: qty 1 (one-third)
 - THEN refund totals MUST reflect:
   - Item A refund: €10 (1/2 of €20)
-  - Item C refund: €1.67 (1/3 of €5)
+  - Item C refund: €5 (1/3 of €15)
   - Item B: NOT included
 
 ---
@@ -476,6 +488,8 @@ The system MUST handle error conditions gracefully.
 - AND the refund status MUST remain "completed" (event emission is async)
 - AND the failure MUST be logged for manual investigation
 
+@e2e exclude partly covered by PosRefundServiceTest::testAFailingEventDeliveryLeavesTheRefundCompletedAndIsLogged (phpunit): when every dispatch throws, confirming a refund still returns it completed and stored completed with no cloud event id, nothing is thrown, and one warning is logged for the reversal event and one for the stock movement. Not covered: the retry after 5 minutes, which OpenRegister's WebhookService owns and which needs a running stack with a failing consumer.
+
 ---
 
 ### Requirement: REQ-REF-015: Refund Statistics and Reporting [V1]
@@ -533,6 +547,7 @@ method the money went back to, and SHALL NOT recompute them in the browser.
 The refund page SHALL list the refundable sales, the refund reasons and the original sale's lines from the object store's collections, which the store keeps as plain arrays.
 
 #### Scenario: A refund from a sale
+@e2e exclude covered by vitest:tests/vitest/posRefundBoardLook.spec.js "lists the original sale and its lines from the store's plain arrays": the form reads the sale and its lines from the object store's plain-array collections; the browser walk from a sale is refund-form.spec.ts "a refund started from a sale has that sale locked in and its lines listed".
 - GIVEN the settled sale POS-2026-1043 with three lines
 - WHEN the cashier opens a new refund from it
 - THEN "Original transaction" shows POS-2026-1043 and the three lines are listed to take back
@@ -541,5 +556,6 @@ The refund page SHALL list the refundable sales, the refund reasons and the orig
 The refund page header SHALL hold only Save, with no More menu.
 
 #### Scenario: Header buttons
+@e2e exclude covered by vitest:tests/vitest/posRefundBoardLook.spec.js "has no More menu in its header, only Save": the page's actions menu has refresh and help links switched off.
 - WHEN the cashier opens a new refund
 - THEN the header shows Save and no More menu

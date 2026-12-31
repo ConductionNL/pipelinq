@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -40,6 +40,7 @@
  * asserting it would have produced exactly the kind of finding that gets a
  * suite disabled again.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

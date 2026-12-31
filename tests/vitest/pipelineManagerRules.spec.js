@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -120,6 +120,17 @@ describe('describing pipelines', () => {
 		expect(w.vm.stagePreview(many)).toBe('A → B → ... → E → F')
 	})
 
+	it('counts one stage in the singular and five in the plural', async () => {
+		const w = await mountManager([])
+		const stages = (count) => ({
+			stages: Array.from({ length: count }, () => ({})),
+		})
+		expect([w.vm.stageCount(stages(1)), w.vm.stageCount(stages(5))]).toEqual([
+			'1 stage',
+			'5 stages',
+		])
+	})
+
 	it('opens the form for a new or an existing pipeline, and closes it', async () => {
 		const w = await mountManager([])
 		w.vm.onEdit({ id: 'p1' })
@@ -175,10 +186,10 @@ describe('the default pipeline', () => {
 })
 
 describe('deleting', () => {
-	it('counts the leads and requests on the pipeline before asking, then deletes it', async () => {
+	it('counts the leads and requests on the pipeline before asking, then deletes an empty one', async () => {
 		const fetchSpy = vi.fn(async () => ({
 			ok: true,
-			json: async () => ({ total: 3 }),
+			json: async () => ({ total: 0 }),
 		}))
 		vi.stubGlobal('fetch', fetchSpy)
 		const w = await mountManager([{ id: 'p2' }])
@@ -190,12 +201,29 @@ describe('deleting', () => {
 			),
 		])
 		expect([w.vm.deleteAffectedCount, w.vm.deletingPipeline]).toEqual([
-			6,
+			0,
 			{ id: 'p2' },
 		])
 		await w.vm.onDeleteConfirm()
 		expect(store.deleteObject).toHaveBeenCalledWith('pipeline', 'p2')
 		expect([w.vm.deletingPipeline, w.vm.deleteAffectedCount]).toEqual([null, 0])
+	})
+
+	it('refuses to delete a pipeline that still holds leads or requests', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => ({ ok: true, json: async () => ({ total: 2 }) })),
+		)
+		const w = await mountManager([{ id: 'p4' }])
+		await w.vm.onDeleteClick({ id: 'p4' })
+		expect([toasts, w.vm.deletingPipeline, store.deleteObject]).toEqual([
+			[
+				'Move the leads and requests to another pipeline first, then you can delete this one.',
+			],
+			null,
+			expect.anything(),
+		])
+		expect(store.deleteObject).not.toHaveBeenCalledWith('pipeline', 'p4')
 	})
 
 	it('counts only the mapped schemas it knows, and zero when a count fails', async () => {

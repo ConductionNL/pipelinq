@@ -1,0 +1,93 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "_note": "A contract carries the terms and signers that the portal's contract page shows (board PtContractSign): response time, availability, payment term, page count, who signs and in what state, and who prepared it. Named to merge after every earlier salesContract fragment so its version wins: salesContract 1.8.0 -> 1.9.0.",
+  "components": {
+    "schemas": {
+      "salesContract": {
+        "slug": "salesContract",
+        "version": "1.9.0",
+        "properties": {
+          "responseTimeHours": {
+            "type": "number",
+            "minimum": 0,
+            "title": "Response time (hours)",
+            "description": "The hours within which the supplier first responds to a request under this contract."
+          },
+          "availability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "title": "Availability (%)",
+            "description": "The share of time, in percent, the service is promised to be available."
+          },
+          "paymentTermDays": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Payment term (days)",
+            "description": "The days within which an invoice is paid."
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Pages",
+            "description": "The number of pages of the contract document."
+          },
+          "signers": {
+            "type": "array",
+            "title": "Signers",
+            "description": "Everyone who signs the contract, with the state of each signature. The portal lists them under who signs.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Name",
+                  "description": "The signer's name.",
+                  "maxLength": 255
+                },
+                "state": {
+                  "type": "string",
+                  "title": "State",
+                  "description": "Signed, or still waiting for the signature.",
+                  "enum": ["waiting", "signed"],
+                  "default": "waiting",
+                  "x-enum-labels": {
+                    "waiting": "Waiting",
+                    "signed": "Signed"
+                  }
+                },
+                "signedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "Signed at",
+                  "description": "When the signer signed. Empty while the state is waiting."
+                }
+              }
+            }
+          },
+          "preparedBy": {
+            "type": "string",
+            "format": "user",
+            "title": "Prepared by",
+            "description": "The employee who made the contract ready for signing."
+          },
+          "preparedByName": {
+            "type": "string",
+            "title": "Prepared by (name)",
+            "description": "The display name of the employee who prepared the contract, kept on the contract so the portal can show it without looking up a user.",
+            "maxLength": 255
+          },
+          "preparedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Prepared at",
+            "description": "When the contract was made ready for signing."
+          }
+        }
+      }
+    }
+  }
+}

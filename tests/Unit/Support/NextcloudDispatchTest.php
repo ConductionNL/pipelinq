@@ -19,12 +19,12 @@ namespace OCA\Pipelinq\Tests\Unit\Support;
 
 use OCP\AppFramework\Http\DataResponse;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Pins the range Nextcloud 34 and 35 apply to a typed `limit` argument.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class NextcloudDispatchTest extends TestCase {
 	/**
 	 * A target with a typed limit, a limit whose default lies outside the range and a differently named int.

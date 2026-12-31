@@ -51,6 +51,7 @@ The system MUST provide a "My Work" view showing all leads and requests assigned
 Within each temporal group, items MUST be sorted by priority first, then by due date ascending.
 
 #### Scenario: Default sort order within groups
+@e2e exclude covered by tests/Unit/Service/Worklist/WorkBucketsTest.php::testPriorityComesFirstThenTheDueDateAscending (phpunit): urgent, high, normal and low rows come out in that order, and within one priority by due date ascending with the dateless row last; a comparator that ignores priority fails it
 - WHEN the user views My Work
 - THEN within each group, items MUST be sorted by priority (urgent > high > normal > low), then by due date ascending
 
@@ -291,6 +292,7 @@ My work's three lists MUST read this endpoint. On a phone the page MUST draw one
 My work SHALL show a row of four tiles headed "Your week so far", taken from board `PqMyWork`: "Answered", "Within the deadline", "Average answer time" and "Converted to a case". Each tile MUST count only the current user's own tickets over the current calendar week, and MUST carry a one-line note under the value (answered today, the team's figure, the agreed answer time, where converted cases went). The tiles MUST NOT show team or organisation totals unless the user switched scope (REQ-MW-180).
 
 #### Scenario: The tiles show the user's own week
+@e2e exclude covered by tests/Unit/Service/Worklist/WeekStatsTest.php::testTheUsersOwnWeek (phpunit): fourteen answered, four today and thirteen within the deadline compute to 14, 4 and 93; the tile wording and the team's percentage note are the board's
 - **GIVEN** the agent answered 14 tickets this week, 4 of them today, and 13 of the 14 within their deadline
 - **WHEN** the agent opens My work
 - **THEN** "Your week so far" shows "Answered" 14 with the note "4 today"
@@ -392,7 +394,6 @@ My work SHOULD show an "Upcoming meetings" section with the current user's calen
 - **GIVEN** a colleague has a linked event in their own calendar
 - **WHEN** the agent opens My work
 - **THEN** that event is not listed
-@e2e exclude covered by MyWorkCalendarServiceTest::testAnotherUsersCalendarStaysOut (phpunit): only the user's own calendars are searched; an event found only in a calendar shared by a colleague is not listed
 
 #### Scenario: No Calendar app
 - **GIVEN** the Nextcloud Calendar app is not installed

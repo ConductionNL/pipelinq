@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
 use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
 use OCA\Pipelinq\Util\FirstAdminUser;
@@ -86,6 +87,7 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 	 * @param ObjectEventSilence     $silence       Whether a write now reaches no listener.
 	 * @param IGroupManager          $groupManager  Resolves an admin for the folder check.
 	 * @param LoggerInterface        $logger        The logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -93,6 +95,7 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 		private readonly ObjectEventSilence $silence,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -107,10 +110,11 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 	 *
 	 * @spec openspec/specs/repair-steps/spec.md#requirement-existing-tasks-are-named-after-their-subject-without-telling-anyone
 	 */
+	#[\Override]
 	public function backfill(): array {
 		$counts = ['status' => 'done', 'named' => 0, 'skipped' => 0, 'failed' => 0];
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
 		if ($register === '' || $schema === '') {
 			$counts['status'] = 'not-configured';
@@ -197,7 +201,7 @@ class TaskNameBackfillService implements TaskNameBackfillServiceInterface {
 	 * @param mixed                                                         $row    The task row.
 	 * @param array{register: string, schema: string, actingAdmin: IUser|null} $target The register, crmTask schema and the admin to authorise.
 	 *
-	 * @return string 'named', 'skipped', 'failed' or 'scope-inactive'.
+	 * @return 'named'|'skipped'|'failed'|'scope-inactive' The outcome for this row.
 	 */
 	private function nameTask(mixed $row, array $target): string {
 		$task = ($this->toArray(row: $row) ?? []);

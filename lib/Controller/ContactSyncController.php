@@ -134,31 +134,33 @@ class ContactSyncController extends Controller {
 		}
 
 		$uid = $this->request->getParam('uid', '');
-		$addressBookKey = $this->request->getParam('addressBookKey', '');
-		$type = $this->request->getParam('type', 'client');
-		$clientId = $this->request->getParam('clientId');
-
 		if ($uid === '') {
 			return new JSONResponse(['error' => $this->l10n->t('Missing uid parameter')], 400);
 		}
 
+		return $this->importContact(uid: $uid);
+	}//end import()
+
+	/**
+	 * Import the contact with this uid from the requested address book, as the requested type.
+	 *
+	 * @param string $uid The contact uid.
+	 *
+	 * @return JSONResponse The imported object, or 500.
+	 */
+	private function importContact(string $uid): JSONResponse {
 		try {
 			$created = $this->contactSyncService->importContact(
 				uid: $uid,
-				addressBookKey: $addressBookKey,
-				type: $type,
-				clientId: $clientId
+				addressBookKey: $this->request->getParam('addressBookKey', ''),
+				type: $this->request->getParam('type', 'client'),
+				clientId: $this->request->getParam('clientId')
 			);
-			return new JSONResponse(
-				[
-					'success' => true,
-					'object' => $created,
-				]
-			);
+			return new JSONResponse(['success' => true, 'object' => $created]);
 		} catch (\Exception $e) {
 			return $this->unexpectedError(action: 'import', failure: $e);
 		}
-	}//end import()
+	}//end importContact()
 
 	/**
 	 * Contact-FIRST create of a client/contact: provision the authoritative
@@ -191,18 +193,27 @@ class ContactSyncController extends Controller {
 			return $refusal;
 		}
 
+		return $this->createWithContact(objectType: $objectType, form: $object);
+	}//end create()
+
+	/**
+	 * Create the object with its Nextcloud contact; a refused form answers 400.
+	 *
+	 * @param string               $objectType `client` or `contact`.
+	 * @param array<string, mixed> $form       The form fields.
+	 *
+	 * @return JSONResponse The created object (201), 400 or 500.
+	 */
+	private function createWithContact(string $objectType, array $form): JSONResponse {
 		try {
-			$created = $this->contactSyncService->createWithContact(
-				objectType: $objectType,
-				form: $object
-			);
+			$created = $this->contactSyncService->createWithContact(objectType: $objectType, form: $form);
 			return new JSONResponse(['success' => true, 'object' => $created], Http::STATUS_CREATED);
 		} catch (\RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 400);
 		} catch (\Exception $e) {
 			return $this->unexpectedError(action: 'create', failure: $e);
 		}
-	}//end create()
+	}//end createWithContact()
 
 	/**
 	 * Sync a Pipelinq object to Nextcloud Contacts (write-back).
@@ -228,6 +239,15 @@ class ContactSyncController extends Controller {
 			return new JSONResponse(['success' => true, 'skipped' => true]);
 		}
 
+		return $this->writeBackObject();
+	}//end writeBack()
+
+	/**
+	 * Write the requested object back to Nextcloud Contacts.
+	 *
+	 * @return JSONResponse The sync result, a 400 for a bad object reference, or 500.
+	 */
+	private function writeBackObject(): JSONResponse {
 		$objectType = $this->request->getParam('objectType', '');
 		$objectId = $this->request->getParam('objectId', '');
 		$refusal = $this->objectRefRefusal(objectType: $objectType, objectId: $objectId);
@@ -236,16 +256,12 @@ class ContactSyncController extends Controller {
 		}
 
 		try {
-			return $this->writeBackAnswer(
-				contactsUid: $this->contactSyncService->syncToContacts(
-					objectType: $objectType,
-					objectId: $objectId
-				)
-			);
+			$contactsUid = $this->contactSyncService->syncToContacts(objectType: $objectType, objectId: $objectId);
+			return $this->writeBackAnswer(contactsUid: $contactsUid);
 		} catch (\Exception $e) {
 			return $this->unexpectedError(action: 'writeBack', failure: $e);
 		}
-	}//end writeBack()
+	}//end writeBackObject()
 
 	/**
 	 * The 400 for a create request that is not a named client or contact, or null.

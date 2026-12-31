@@ -9,6 +9,7 @@ The client page side column: appointments, what the client does business on, and
 The client page's side column SHALL show, after Relations, a resident's coming appointments (subject and time linking to the booking, status and handler under it), the business card (Projects and invoicing for a resident, Sales, contracts and invoicing for an organisation), Record history, and a Knowledge base search.
 
 #### Scenario: A resident's appointment
+@e2e exclude partly covered by tests/vitest/clientSideCards.spec.js "lists a resident's coming appointments as a linked line with status and handler" (vitest): the client page's Appointments card reads the client's bookings in time order and draws each as "{subject}, {startAt|datetime}" linking to the booking, with the status and "with {assignee|user}" under it, for residents only. The rendered line for Sanne's visit is not driven.
 - GIVEN Sanne de Vries has a confirmed site visit "Locatiebezoek Parkstraat" handled by Pieter Jansen
 - WHEN her client page opens
 - THEN the Appointments card reads "Locatiebezoek Parkstraat, <day>, 14:00" with "Confirmed · with Pieter Jansen" under it
@@ -23,6 +24,7 @@ GET /api/clients/{id}/business SHALL read the client with the caller's rights an
 - THEN it reads "1 project: <title>, planned. No invoices for this resident." with a link Further in Shillinq
 
 #### Scenario: A reader without the right to read invoices
+@e2e exclude covered by tests/Unit/Service/ClientBusinessInvoiceRightsTest.php::testAReaderWithoutInvoiceRightsGetsNoInvoiceSentence (phpunit): the business card of a reader who may not read invoices has an empty invoice line and no invoice read is made; run green locally.
 - GIVEN a resident with two invoices in shillinq, and a reader who may not read shillinq's invoices
 - WHEN the business card loads for that reader
 - THEN it has no invoice sentence
@@ -31,6 +33,7 @@ GET /api/clients/{id}/business SHALL read the client with the caller's rights an
 The Knowledge base card SHALL show, under the empty search, the two best knowledge base articles for the subject of the client's most recent open ticket or contact moment, and nothing when there is no such subject or no match.
 
 #### Scenario: Sanne's open question
+@e2e exclude partly covered by tests/vitest/clientSideCards.spec.js 'searches the knowledge base in a side card' (vitest): the Knowledge base card suggests from the client's newest open ticket by title, limited to two articles, and calls the xwiki search endpoint. Which two articles come back is the search's answer and is not driven here.
 - GIVEN Sanne de Vries's most recent open ticket is "Vraag over vergunning straatfeest Parkstraat"
 - WHEN her client page opens
 - THEN the Knowledge base card lists the two best matching articles under the search
@@ -124,6 +127,7 @@ The header SHALL offer Log contact and New request; New request SHALL open the r
 The side column of an organisation SHALL show, under KvK and address, the contact person flagged as main contact (else the first contact person) with initials, name, role and e-mail, and a link to the Contact persons tab with the number of contact persons.
 
 #### Scenario: Buurtvereniging Oost main contact
+@e2e exclude covered by clientMainContact.spec.js (vitest), all four tests of 'ClientDetail main contact': the Hoofdcontact side card (organisations only, under KvK and address) shows the mainContact-first contact as initials, name, role and e-mail, its footer link 'Alle {total} contactpersonen' points at the Contact persons tab id, and the Zuiddrecht example set gives Buurtvereniging Oost a Secretaris and a Voorzitter with Sanne de Vries as main contact.
 
 - **GIVEN** Buurtvereniging Oost with Sanne de Vries (Secretaris, main contact) and Marja Verbeek (Voorzitter)
 - **THEN** the Hoofdcontact card shows SV, Sanne de Vries, Secretaris, bestuur@buurtoost.nl and "Alle 2 contactpersonen"
@@ -141,3 +145,41 @@ The client page SHALL list the client's cases, which live in dossiq, read by the
 - **AND** Open zaken shows the open case
 - **WHEN** the user opens a case row
 - **THEN** the case opens in dossiq
+
+### Requirement: A client records the portal its people sign in to (REQ-CPA-001)
+
+The client SHALL carry `portal`, the slug of a portaliq portal. Its choices SHALL be the portals
+portaliq publishes, read at run time; with portaliq disabled the field SHALL be hidden.
+
+#### Scenario: Pick the client's portal
+- **GIVEN** portaliq publishes `mijn-conduction` and `mijn-commonground`
+- **WHEN** a clerk edits client "Gemeente Zuiddrecht" and picks `mijn-commonground`
+- **THEN** the client's `portal` is `mijn-commonground`
+
+### Requirement: A clerk gives a contact a portal account from the client page (REQ-CPA-002)
+
+On the client page each contact with an e-mail address SHALL offer "Portaalaccount aanmaken" when
+the client names a portal and portaliq answers that portal available. It SHALL ask portaliq to
+create the account for the contact on the client's portal with claim fields that link the contact
+to its client, and SHALL say an invitation went to the address. Staff SHALL never see a password.
+
+#### Scenario: Create the account
+- **GIVEN** client "Gemeente Zuiddrecht" with portal `mijn-commonground` and contact Jan Bos `j.bos@zuiddrecht.example`
+- **WHEN** the clerk presses "Portaalaccount aanmaken" on Jan's row and confirms
+- **THEN** portaliq gets the contact, `mijn-commonground` and `j.bos@zuiddrecht.example`
+- **AND** the row says "Uitgenodigd" and a toast says the invitation was sent to that address
+
+#### Scenario: No portal on the client
+- **GIVEN** a client without a portal
+- **WHEN** the clerk opens its page
+- **THEN** no contact row shows "Portaalaccount aanmaken"
+
+### Requirement: Staff see the account's state and send the invitation again (REQ-CPA-003)
+
+A contact row SHALL show the account's state from portaliq ("Uitgenodigd", "Actief"), and while it
+is invited SHALL offer "Uitnodiging opnieuw sturen".
+
+#### Scenario: Send it again
+- **GIVEN** Jan's account is invited and he lost the mail
+- **WHEN** the clerk presses "Uitnodiging opnieuw sturen"
+- **THEN** portaliq mails a new link and a toast says so

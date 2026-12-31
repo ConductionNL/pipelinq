@@ -51,6 +51,8 @@ use Throwable;
  *                                                   the admin's validity (quote-settings-admin) is a one-line read of QuoteSettings.
  */
 class QuoteSender {
+	use QuoteValueReaders;
+
 
 	/**
 	 * The channel of a quote's contact moment; quote numbers are counted per year on it.
@@ -154,23 +156,50 @@ class QuoteSender {
 		);
 
 		$this->deliver(quote: $quote, recipient: $recipient);
+
+		$logged = $this->logSent(quote: $quote, sent: ['target' => $parties + ['leadId' => $leadId], 'recipient' => $recipient]);
+
+		return self::summary(quote: $quote, sent: ['totals' => $totals, 'recipient' => $recipient, 'contactMomentId' => $logged]);
+	}//end send()
+
+	/**
+	 * Log the sent quote as a contact moment.
+	 *
+	 * @param SentQuote            $quote The quote that went out.
+	 * @param array<string, mixed> $sent  `target` (the lead's parties and the lead id) and `recipient`.
+	 *
+	 * @return string|null The id the contact moment was logged under.
+	 */
+	private function logSent(SentQuote $quote, array $sent): ?string {
 		$payload = $this->contactMomentPayload(
-			target: $parties + ['leadId' => $leadId],
+			target: $sent['target'],
 			quote: $quote,
-			recipient: $recipient,
+			recipient: $sent['recipient'],
 			occurredAt: new DateTimeImmutable()
 		);
 
+		return $this->log(payload: $payload, number: $quote->number);
+	}//end logSent()
+
+	/**
+	 * What send() answers: the quote's number, totals, recipient, stored copy and the contact moment.
+	 *
+	 * @param SentQuote            $quote The quote that went out.
+	 * @param array<string, mixed> $sent  The `totals`, the `recipient` and the `contactMomentId` it was logged under.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function summary(SentQuote $quote, array $sent): array {
 		return [
 			'number'          => $quote->number,
 			'validUntil'      => $quote->validUntil,
-			'totals'          => $totals,
-			'recipient'       => $recipient,
+			'totals'          => $sent['totals'],
+			'recipient'       => $sent['recipient'],
 			'fileId'          => $quote->fileId,
 			'path'            => $quote->path,
-			'contactMomentId' => $this->log(payload: $payload, number: $quote->number),
+			'contactMomentId' => $sent['contactMomentId'],
 		];
-	}//end send()
+	}//end summary()
 
 	/**
 	 * The address a quote goes to, or a refusal that tells the user what to add.
@@ -254,7 +283,7 @@ class QuoteSender {
 	/**
 	 * Who a reminder goes to: the lead's contact, else its client.
 	 *
-	 * @param array{contactId: string|null, clientId: string|null} $parties The lead's readable contact and client ids.
+	 * @param array<string, mixed> $parties The lead's readable contact and client (see parties()).
 	 *
 	 * @return array{email: string, name: string, source: string} The recipient.
 	 *
@@ -271,22 +300,6 @@ class QuoteSender {
 
 		return $recipient;
 	}//end reminderRecipient()
-
-	/**
-	 * The number a reminder names: the quote number, else its title.
-	 *
-	 * @param array<string, mixed> $quote The quote.
-	 *
-	 * @return string The number.
-	 */
-	private static function reminderNumber(array $quote): string {
-		$number = trim((string) ($quote['number'] ?? ''));
-		if ($number === '') {
-			$number = trim((string) ($quote['title'] ?? ''));
-		}
-
-		return $number;
-	}//end reminderNumber()
 
 	/**
 	 * Mail the reminder.
@@ -347,21 +360,6 @@ class QuoteSender {
 
 		return $payload;
 	}//end reminderPayload()
-
-	/**
-	 * The Y-m-d day of a stored date or date-time, or '' when there is none.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return string The day.
-	 */
-	private static function day(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return substr(trim($value), 0, 10);
-	}//end day()
 
 	/**
 	 * The outbound contact moment of a sent quote: on the lead, its client and
@@ -430,29 +428,14 @@ class QuoteSender {
 		array $recipient,
 		array $document=[]
 	): array {
-		$number     = $quote['number'];
-		$validUntil = $quote['validUntil'];
-		$totals     = $priced['totals'];
-		$lines      = $priced['lines'];
 		$term = trim((string) ($document['paymentTerm'] ?? ''));
-		$data = new QuoteDocumentData();
+		$data = new QuoteTemplateData();
 
 		return [
-			'quote'           => [
-				'number'     => $number,
-				'title'      => (string) ($document['title'] ?? ''),
-				'version'    => (int) ($document['version'] ?? 1),
-				'adviser'    => (string) ($document['adviser'] ?? ''),
-				'date'       => (new DateTimeImmutable())->format('Y-m-d'),
-				'validUntil' => $validUntil,
-				'recipient'  => $recipient + [
-					'salutationName' => (string) ($document['salutationName'] ?? ''),
-					'address'        => (array) ($document['address'] ?? []),
-				],
+			'quote' => $data->quoteHeader(quote: $quote, document: $document) + [
+				'recipient' => $data->recipientOf(recipient: $recipient, document: $document),
 			],
-			'totals'          => $data->labelledTotals(totals: $totals),
-			'lines'           => $data->describedLines(lines: $lines),
-			'instalments'     => (new PaymentInstalments())->parse(term: $term, total: (float) ($totals['totalInclVat'] ?? 0)),
+		] + $data->pricedData(priced: $priced, term: $term) + [
 			'paymentTermText' => $term,
 			'sender'          => (array) ($document['sender'] ?? []),
 		];
@@ -569,12 +552,7 @@ class QuoteSender {
 				]
 			);
 		} catch (RuntimeException $e) {
-			throw new QuoteRefusedException(
-				message: $this->l10n->t('filinq could not make the quote.'),
-				status: Http::STATUS_BAD_GATEWAY,
-				details: ['reason' => $e->getMessage()],
-				previous: $e
-			);
+			throw $this->renderRefused(error: $e);
 		}
 
 		return new SentQuote(
@@ -587,6 +565,22 @@ class QuoteSender {
 			path: $letter['path']
 		);
 	}//end render()
+
+	/**
+	 * The refusal for a quote filinq could not render.
+	 *
+	 * @param RuntimeException $error What filinq threw.
+	 *
+	 * @return QuoteRefusedException The refusal, carrying the reason.
+	 */
+	private function renderRefused(RuntimeException $error): QuoteRefusedException {
+		return new QuoteRefusedException(
+			message: $this->l10n->t('filinq could not make the quote.'),
+			status: Http::STATUS_BAD_GATEWAY,
+			details: ['reason' => $error->getMessage()],
+			previous: $error
+		);
+	}//end renderRefused()
 
 	/**
 	 * The lead's contact and client, each read as the caller; one that cannot be read is null.
@@ -723,41 +717,4 @@ class QuoteSender {
 		return $id;
 	}//end log()
 
-	/**
-	 * An id from a reference that is a uuid string or an object with an id.
-	 *
-	 * @param mixed $value The reference.
-	 *
-	 * @return string|null The id, or null when there is none.
-	 */
-	private static function idOf(mixed $value): ?string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? null);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return trim($value);
-	}//end idOf()
-
-	/**
-	 * The data of an OpenRegister object, whether it came back as an array or an entity.
-	 *
-	 * @param mixed $row The object.
-	 *
-	 * @return array<string, mixed> Its data.
-	 */
-	private static function rowData(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-			return (array) $row->getObject();
-		}
-
-		return [];
-	}//end rowData()
 }//end class

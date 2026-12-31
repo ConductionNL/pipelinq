@@ -153,6 +153,26 @@ class ProductCatalogServiceTest extends TestCase {
 	}//end testResolveTierSelectsCorrectTier()
 
 	/**
+	 * Removing the middle tier leaves two tiers, and the quantity it covered falls to the lower one.
+	 *
+	 * @covers \OCA\Pipelinq\Service\ProductCatalogService
+	 *
+	 * @return void
+	 */
+	public function testRemovingTheMiddleTierLeavesTwoTiersThatStillPrice(): void {
+		$tiers = [
+			['minQuantity' => 1, 'unitPrice' => 5.49, 'label' => 'A'],
+			['minQuantity' => 10, 'unitPrice' => 4.25, 'label' => 'C'],
+		];
+
+		$remaining = $this->service->sortPriceTiers($tiers);
+
+		$this->assertSame(['A', 'C'], array_column($remaining, 'label'));
+		$this->assertSame('A', $this->service->resolveTier($remaining, 6.0)['label']);
+		$this->assertSame('C', $this->service->resolveTier($remaining, 10.0)['label']);
+	}//end testRemovingTheMiddleTierLeavesTwoTiersThatStillPrice()
+
+	/**
 	 * resolveTier returns null below the lowest tier threshold.
 	 *
 	 * @return void
@@ -228,6 +248,10 @@ class ProductCatalogServiceTest extends TestCase {
 
 		$this->assertSame(21.95, $result['unitPrice']);
 		$this->assertSame('variant', $result['source']);
+
+		// The other variant keeps its own price: only the overridden one changes.
+		$other = $this->service->resolveEffectivePrice($product, 1.0, 'TSH-L-WIT');
+		$this->assertSame(19.95, $other['unitPrice']);
 	}//end testResolveEffectivePriceUsesVariantOverride()
 
 	/**

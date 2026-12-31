@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\Contracts\PosTransactionServiceInterface;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\PosObjectFetch;
 use OCA\Pipelinq\Service\Support\RandomUuid;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -46,7 +47,6 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use RuntimeException;
 
 /**
@@ -90,6 +90,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
  */
 class PosTransactionService implements PosTransactionServiceInterface {
+	use ResolvesRegister;
 	use CastingPayloadToArray;
 	use RandomUuid;
 	use PosObjectFetch;
@@ -280,15 +281,15 @@ class PosTransactionService implements PosTransactionServiceInterface {
 
 		$mode = $this->normalizePriceMode(mode: ($priceMode ?? ($lineData['priceMode'] ?? null)));
 
-		$amount = ($quantity * $unitPrice * (1 - ($discount / 100)));
+		$amount = ($quantity * $unitPrice * (1.0 - ($discount / 100.0)));
 
 		// Default ('excl'): entered amount is the net base, BTW added on top.
 		$net = $amount;
-		$taxAmount = ($net * ($taxRate / 100));
+		$taxAmount = ($net * ($taxRate / 100.0));
 
 		if ($mode === 'incl') {
 			// Entered amount is BTW-inclusive: extract the net base out of it.
-			$net = ($amount / (1 + ($taxRate / 100)));
+			$net = ($amount / (1.0 + ($taxRate / 100.0)));
 			$taxAmount = ($amount - $net);
 		}
 
@@ -459,7 +460,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 		$gross = ($quantity * $unitPrice);
 
 		if ($mode === 'incl') {
-			return ($gross / (1 + ($taxRate / 100)));
+			return ($gross / (1.0 + ($taxRate / 100.0)));
 		}
 
 		return $gross;
@@ -608,6 +609,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/specs/pos-nl-btw-engine/spec.md
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#4.3
 	 */
+	#[\Override]
 	public function taxReport(?string $status = null, string $userId = ''): array {
 		if ($this->policy->isManager(userId: $userId) === false) {
 			throw new OCSForbiddenException($this->l10n()->t('Only a manager may request the VAT report.'));
@@ -657,6 +659,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 */
+	#[\Override]
 	public function confirmTransaction(string $id, string $userId): array {
 		// Pre-stage server-authoritative side-effect fields BEFORE the engine
 		// applies the status transition. Money is recomputed here (the guard
@@ -668,26 +671,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 		// requires a linked customer. Enforced server-side here (the UI
 		// disables the Afrekenen button but the contract is the server's).
 		$this->assertOnAccountHasCustomer(transaction: $transaction);
-
-		$mode = $this->normalizePriceMode(mode: ($transaction['priceMode'] ?? null));
-		$lines = $this->fetchLines(transactionId: $id);
-		$totals = $this->computeTotals(lines: $lines, priceMode: $mode);
-
-		$shiftId = ($transaction['shift'] ?? null);
-		if (is_string($shiftId) === false || $shiftId === '') {
-			$shiftId = $this->findOpenShiftId(transaction: $transaction, userId: $userId);
-		}
-
-		$transaction = array_merge(
-			$transaction,
-			$totals,
-			[
-				'confirmedAt' => $this->now(),
-				'parkedAt' => null,
-				'shift' => $shiftId,
-			]
-		);
-		$this->saveTransaction(id: $id, transaction: $transaction);
+		$this->saveTransaction(id: $id, transaction: $this->stagedForConfirm(transaction: $transaction, actor: ['id' => $id, 'userId' => $userId]));
 
 		// Apply the transition through OpenRegister: it enforces the lifecycle
 		// table, runs PosTransactionConfirmGuard (access + non-empty cart), sets
@@ -708,6 +692,47 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	}//end confirmTransaction()
 
 	/**
+	 * The transaction with server totals, confirmedAt, no parkedAt and its shift.
+	 *
+	 * @param array<string, mixed>              $transaction The transaction to confirm.
+	 * @param array{id: string, userId: string} $actor       The transaction UUID and the acting user UID (finds the
+	 *                                                       open shift when none is set).
+	 *
+	 * @return array<string, mixed> The staged transaction.
+	 */
+	private function stagedForConfirm(array $transaction, array $actor): array {
+		$mode   = $this->normalizePriceMode(mode: ($transaction['priceMode'] ?? null));
+		$totals = $this->computeTotals(lines: $this->fetchLines(transactionId: $actor['id']), priceMode: $mode);
+
+		return array_merge(
+			$transaction,
+			$totals,
+			[
+				'confirmedAt' => $this->now(),
+				'parkedAt' => null,
+				'shift' => $this->shiftFor(transaction: $transaction, userId: $actor['userId']),
+			]
+		);
+	}//end stagedForConfirm()
+
+	/**
+	 * The transaction's shift, or the acting user's open shift when it has none.
+	 *
+	 * @param array<string, mixed> $transaction The transaction.
+	 * @param string               $userId      The acting user UID.
+	 *
+	 * @return mixed The shift id.
+	 */
+	private function shiftFor(array $transaction, string $userId): mixed {
+		$shiftId = ($transaction['shift'] ?? null);
+		if (is_string($shiftId) === false || $shiftId === '') {
+			$shiftId = $this->findOpenShiftId(transaction: $transaction, userId: $userId);
+		}
+
+		return $shiftId;
+	}//end shiftFor()
+
+	/**
 	 * Settle a confirmed transaction (payment received).
 	 *
 	 * @param string $id The transaction UUID.
@@ -722,6 +747,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
 	 */
+	#[\Override]
 	public function settleTransaction(string $id, string $userId): array {
 		$transaction = $this->fetchTransaction(id: $id);
 
@@ -740,25 +766,61 @@ class PosTransactionService implements PosTransactionServiceInterface {
 
 		$saved = $this->transitionObject(id: $id, action: 'settle');
 
-		// Emit a TenderPostedEvent per tender so Shillinq posts each leg to
-		// its configured GL account (pos-split-tender REQ-PST-006). The
-		// emitter is fire-and-forget — failure NEVER aborts the settle path
-		// (a tender that did not post is picked up by TenderPostedRetryJob).
-		if ($tenderService !== null) {
-			try {
-				$tenderService->emitTendersPosted(transactionId: $id);
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'Pipelinq: tender CloudEvent emission failed; retry job will pick up',
-					['id' => $id, 'exception' => $e->getMessage()]
-				);
-			}
+		$this->emitSettleEvents(tenderService: $tenderService, id: $id);
+
+		$this->logger->info('Pipelinq: POS transaction settled', ['id' => $id, 'userId' => $userId]);
+
+		return $saved;
+	}//end settleTransaction()
+
+	/**
+	 * Emit the tender-posted and stock-moved events of a settled sale; failures are logged, never thrown.
+	 *
+	 * @param PosTenderService|null $tenderService The tender service, or null when tenders are not configured.
+	 * @param string                $id            The transaction UUID.
+	 *
+	 * @return void
+	 */
+	private function emitSettleEvents(?PosTenderService $tenderService, string $id): void {
+		$this->emitTendersPostedSafely(tenderService: $tenderService, id: $id);
+		$this->emitStockMovedSafely(id: $id);
+	}//end emitSettleEvents()
+
+	/**
+	 * Emit a TenderPostedEvent per tender so Shillinq posts each leg to its configured GL account
+	 * (pos-split-tender REQ-PST-006). Fire-and-forget: a failure NEVER aborts the settle path, and a
+	 * tender that did not post is picked up by TenderPostedRetryJob.
+	 *
+	 * @param PosTenderService|null $tenderService The tender service, or null when tenders are not configured.
+	 * @param string                $id            The transaction UUID.
+	 *
+	 * @return void
+	 */
+	private function emitTendersPostedSafely(?PosTenderService $tenderService, string $id): void {
+		if ($tenderService === null) {
+			return;
 		}
 
-		// Emit the stock-moved CloudEvent from the SAME commit path as the
-		// tender-posted event(s) above, so a POS sale posts payment AND stock
-		// atomically (pos-stock-moved-event). Fire-and-forget: a downstream
-		// failure (e.g. shillinq offline) NEVER aborts a completed settle.
+		try {
+			$tenderService->emitTendersPosted(transactionId: $id);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Pipelinq: tender CloudEvent emission failed; retry job will pick up',
+				['id' => $id, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end emitTendersPostedSafely()
+
+	/**
+	 * Emit the stock-moved CloudEvent from the same commit path as the tender-posted events, so a POS
+	 * sale posts payment and stock together (pos-stock-moved-event). Fire-and-forget: a downstream
+	 * failure (e.g. shillinq offline) NEVER aborts a completed settle.
+	 *
+	 * @param string $id The transaction UUID.
+	 *
+	 * @return void
+	 */
+	private function emitStockMovedSafely(string $id): void {
 		try {
 			$this->emitStockMovedEvent(transactionId: $id);
 		} catch (\Throwable $e) {
@@ -767,11 +829,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 				['id' => $id, 'exception' => $e->getMessage()]
 			);
 		}
-
-		$this->logger->info('Pipelinq: POS transaction settled', ['id' => $id, 'userId' => $userId]);
-
-		return $saved;
-	}//end settleTransaction()
+	}//end emitStockMovedSafely()
 
 	/**
 	 * Lazy resolver for the tender-domain service. Returns null when OR /
@@ -953,7 +1011,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 			return ['', ''];
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'product_schema', '');
 		if ($register === '' || $schema === '') {
 			return ['', ''];
@@ -1022,6 +1080,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
 	 */
+	#[\Override]
 	public function refundTransaction(string $id, string $reason, string $userId): array {
 		if (trim($reason) === '') {
 			throw new OCSBadRequestException($this->l10n()->t('Enter a reason for the refund.'));
@@ -1057,6 +1116,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
 	 */
+	#[\Override]
 	public function parkTransaction(string $id, string $userId): array {
 		$transaction = $this->fetchTransaction(id: $id);
 		$transaction['parkedAt'] = $this->now();
@@ -1084,6 +1144,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
 	 */
+	#[\Override]
 	public function resumeTransaction(string $id, string $userId): array {
 		$transaction = $this->fetchTransaction(id: $id);
 		$transaction['parkedAt'] = null;
@@ -1227,7 +1288,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.3
 	 */
 	private function mapTransitionError(\Throwable $e): \Throwable {
-		$short = (new ReflectionClass($e))->getShortName();
+		$short = substr((string) strrchr('\\' . $e::class, '\\'), 1);
 		$message = $e->getMessage();
 
 		// Per-object RBAC denial from the engine → 403.
@@ -1368,28 +1429,63 @@ class PosTransactionService implements PosTransactionServiceInterface {
 			'id' => $eventId,
 			'time' => $time,
 			'datacontenttype' => 'application/json',
-			'data' => [
-				'transactionId' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
-				'reference' => (string)($transaction['reference'] ?? ''),
-				'cashier' => (string)($transaction['cashier'] ?? ''),
-				'customer' => (string)($transaction['customer'] ?? ''),
-				'tenderType' => (string)($transaction['tenderType'] ?? 'cash'),
-				'marketingConsent' => (bool)($transaction['marketingConsent'] ?? false),
-				// Pos-staff-pin-permissions REQ-PSP-009: include the active
-				// POS staff member id in the shillinq commission feed so the
-				// accounting integration can attribute the sale to the staff
-				// who actually rang it up (which may differ from the NC cashier
-				// user). Empty when no staff session was opened.
-				'staffMemberId' => (string)($transaction['staffMemberId'] ?? ''),
-				'total' => (float)($transaction['total'] ?? 0),
-				'totalTax' => (float)($transaction['totalTax'] ?? 0),
-				'priceMode' => $this->normalizePriceMode(mode: ($transaction['priceMode'] ?? null)),
-				'taxBreakdown' => ($transaction['taxBreakdown'] ?? []),
-				'invoiceBreakdown' => ($transaction['invoiceBreakdown'] ?? []),
-				'confirmedAt' => $confirmedAt,
-			],
+			'data' => $this->confirmedEventData(transaction: $transaction, confirmedAt: $confirmedAt),
 		];
 	}//end buildConfirmedPayload()
+
+	/**
+	 * The `data` of the transaction-confirmed CloudEvent.
+	 *
+	 * @param array<string, mixed> $transaction The confirmed transaction.
+	 * @param string               $confirmedAt The transaction's confirmedAt, or ''.
+	 *
+	 * @return array<string, mixed> The event data.
+	 */
+	private function confirmedEventData(array $transaction, string $confirmedAt): array {
+		return self::confirmedParties(transaction: $transaction) + $this->confirmedAmounts(transaction: $transaction)
+			+ ['confirmedAt' => $confirmedAt];
+	}//end confirmedEventData()
+
+	/**
+	 * Who and what the transaction-confirmed CloudEvent is about.
+	 *
+	 * @param array<string, mixed> $transaction The confirmed transaction.
+	 *
+	 * @return array<string, mixed> The identity part of the event data.
+	 */
+	private static function confirmedParties(array $transaction): array {
+		return [
+			'transactionId' => (string)($transaction['id'] ?? $transaction['uuid'] ?? ''),
+			'reference' => (string)($transaction['reference'] ?? ''),
+			'cashier' => (string)($transaction['cashier'] ?? ''),
+			'customer' => (string)($transaction['customer'] ?? ''),
+			'tenderType' => (string)($transaction['tenderType'] ?? 'cash'),
+			'marketingConsent' => (bool)($transaction['marketingConsent'] ?? false),
+			// Pos-staff-pin-permissions REQ-PSP-009: include the active
+			// POS staff member id in the shillinq commission feed so the
+			// accounting integration can attribute the sale to the staff
+			// who actually rang it up (which may differ from the NC cashier
+			// user). Empty when no staff session was opened.
+			'staffMemberId' => (string)($transaction['staffMemberId'] ?? ''),
+		];
+	}//end confirmedParties()
+
+	/**
+	 * The money part of the transaction-confirmed CloudEvent.
+	 *
+	 * @param array<string, mixed> $transaction The confirmed transaction.
+	 *
+	 * @return array<string, mixed> The totals, price mode and breakdowns.
+	 */
+	private function confirmedAmounts(array $transaction): array {
+		return [
+			'total' => (float)($transaction['total'] ?? 0),
+			'totalTax' => (float)($transaction['totalTax'] ?? 0),
+			'priceMode' => $this->normalizePriceMode(mode: ($transaction['priceMode'] ?? null)),
+			'taxBreakdown' => ($transaction['taxBreakdown'] ?? []),
+			'invoiceBreakdown' => ($transaction['invoiceBreakdown'] ?? []),
+		];
+	}//end confirmedAmounts()
 
 	/**
 	 * Fetch a transaction from this app's register, as an array.
@@ -1627,7 +1723,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 */
 	private function config(string $schemaKey): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		// A deployed app-config frequently leaves the numeric POS schema ids

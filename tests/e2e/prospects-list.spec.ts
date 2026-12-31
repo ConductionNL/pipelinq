@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  * @e2e prospect-discovery::keywords
  * @e2e prospect-discovery::adding-a-prospect-as-a-client
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

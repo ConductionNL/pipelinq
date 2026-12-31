@@ -416,7 +416,6 @@ When a lead is moved to a stage that has a probability value set, the system MUS
 - AND the audit trail MUST record: "Probability changed from 20% to 40% (auto-set from stage Qualified)"
 
 #### Scenario 44: Stage without probability does not override
-@e2e exclude covered by LeadStageProbabilityListenerTest::testAStageWithoutProbabilityLeavesTheLead (phpunit): moving to a stage without (or with an invalid) probability leaves the lead probability of 60 unmodified.
 
 - GIVEN a stage "Custom Review" with probability: null
 - WHEN a lead with probability 60 is moved to this stage

@@ -34,7 +34,6 @@ use OCA\Pipelinq\Util\SerialisedPayload;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -54,7 +53,7 @@ class TierDowngradeJob extends TimedJob {
 	 *
 	 * @param ITimeFactory $time The time factory.
 	 * @param IAppConfig $appConfig The app configuration.
-	 * @param ContainerInterface $container The DI container.
+	 * @param ActiveLoyaltyProgrammes $programmes The active loyalty programmes.
 	 * @param LoyaltyAccountServiceInterface $loyaltyService The account service.
 	 * @param TierServiceInterface $tierService The tier service.
 	 * @param LoggerInterface $logger The logger.
@@ -62,7 +61,7 @@ class TierDowngradeJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private IAppConfig $appConfig,
-		private ContainerInterface $container,
+		private readonly ActiveLoyaltyProgrammes $programmes,
 		private LoyaltyAccountServiceInterface $loyaltyService,
 		private TierServiceInterface $tierService,
 		private LoggerInterface $logger,
@@ -87,6 +86,7 @@ class TierDowngradeJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-003
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$programmes = $this->getActiveProgrammes();
 		$now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('c');
@@ -151,7 +151,7 @@ class TierDowngradeJob extends TimedJob {
 	 */
 	private function getActiveProgrammes(): array {
 		$result = [];
-		foreach ((new ActiveLoyaltyProgrammes(appConfig: $this->appConfig, container: $this->container))->rows() as $row) {
+		foreach ($this->programmes->rows() as $row) {
 			$arr = $this->serialisedPayload(value: $row);
 			if ($arr !== null) {
 				$result[] = $arr;

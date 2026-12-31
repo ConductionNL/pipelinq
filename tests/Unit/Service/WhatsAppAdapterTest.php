@@ -25,8 +25,11 @@ use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
+use OCA\Pipelinq\Service\DeliveryCostRecorder;
+use OCA\Pipelinq\Service\DeliveryWebhook;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeMessagingAccount;
 use OCA\Pipelinq\Service\WhatsAppAdapter;
 use OCA\Pipelinq\Service\Provider\PermanentSmsProviderException;
@@ -267,7 +270,7 @@ class WhatsAppAdapterTest extends TestCase {
 			$this->notificationService,
 			$this->logger,
 			new PhoneNormaliser($this->appConfig, $this->logger),
-		);
+			new RegisterResolverService($this->appConfig),);
 	}//end setUp()
 
 	/**
@@ -1363,4 +1366,43 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->assertSame('sent', $result['status']);
 		$this->assertSame('wamid.9', $result['externalMessageId']);
 	}//end testASendWhoseConversationLookupLosesOpenRegisterStillSends()
+
+	/**
+	 * A delivery webhook is handed to the cost recorder and answered as received, without ingesting a message.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryWebhookRecordsItsCostInsteadOfIngesting(): void {
+		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'vendor' => 'meta']);
+		$this->providerClient->method('verifySignature')->willReturn(true);
+		$recorder = $this->createMock(DeliveryCostRecorder::class);
+		$body = (string)json_encode(['entry' => [['changes' => [['value' => ['statuses' => [['id' => 'wamid.9', 'status' => 'delivered']]]]]]]]);
+		$recorder->expects($this->once())->method('recordFromWebhook')
+			->with($this->callback(static fn (DeliveryWebhook $webhook): bool => $webhook->rawBody === $body
+				&& $webhook->providerId === 'prov-1'
+				&& $webhook->route->vendor === 'meta'
+				&& $webhook->route->channel === 'whatsapp'))->willReturn(['costRecorded' => true]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($recorder) {
+				if ($id === DeliveryCostRecorder::class) {
+					return $recorder;
+				}
+
+				return $this->container->get($id);
+			}
+		);
+		$adapter = new WhatsAppAdapter($container,
+			$this->appConfig,
+			$this->providerRepo,
+			$this->providerClient,
+			$this->consentService,
+			$this->budgetService,
+			$this->notificationService,
+			$this->logger,
+			new PhoneNormaliser($this->appConfig, $this->logger),
+			new RegisterResolverService($this->appConfig),);
+
+		$this->assertSame(['status' => 'received', 'costRecorded' => true], $adapter->handleInboundWebhook($body, 'sha256=ok', 'prov-1'));
+	}//end testADeliveryWebhookRecordsItsCostInsteadOfIngesting()
 }

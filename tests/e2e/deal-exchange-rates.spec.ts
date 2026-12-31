@@ -1,11 +1,11 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A deal in a foreign currency shows the rate it was converted at, where the
  * rate came from and its date (pipeline-live-exchange-rates task 1.6).
  *
- *   @e2e pipeline-live-exchange-rates::no-rate-store-is-available
+ *   @e2e deal-exchange-rates::no-rate-store-is-available
  *
  * The run types a rate for GBP in Forecast settings (PUT /api/settings/forecast
  * `exchange_rates`, the table ForecastSettings.vue saves) and puts the old
@@ -33,6 +33,7 @@
  *
  * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-rates-come-from-the-fleets-rate-store-before-the-hand-kept-table-req-dxr-001
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

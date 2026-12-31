@@ -39,6 +39,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SatisfactionAggregationServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCP\IAppConfig;
@@ -94,11 +95,13 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 	 * @param IAppConfig $appConfig The app config, holding the schema ids.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
 
@@ -129,7 +132,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 			return null;
 		}
 
-		return round((($net / $answered) * 100), 1);
+		return round((((float)$net / (float)$answered) * 100.0), 1);
 	}//end npsOf()
 
 	/**
@@ -162,6 +165,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 	 *
 	 * @spec openspec/specs/customer-360/spec.md#requirement-per-client-satisfaction-panel
 	 */
+	#[\Override]
 	public function forClient(string $clientId, ?DateTimeImmutable $now = null): array {
 		$responses = $this->responsesFor(clientId: $clientId);
 
@@ -263,7 +267,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 			return null;
 		}
 
-		return round((array_sum($ratings) / count($ratings)), 2);
+		return round(((float)array_sum($ratings) / (float)count($ratings)), 2);
 	}//end averageRating()
 
 	/**
@@ -401,7 +405,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 	 * @return array<string, string>
 	 */
 	private function clientFilters(string $clientId): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'surveyResponse_schema', '');
 		if ($clientId === '' || $register === '' || $schema === '') {
 			return [];

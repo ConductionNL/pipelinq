@@ -152,7 +152,8 @@ final class PortalContributionProviderTest extends TestCase {
 	/**
 	 * A client organisation accepts its own quotes in the portal (lane
 	 * contract-flow: the signed quote is the contract): the quotes and their
-	 * lines on the client's clientId claim, acceptQuote, and both pages off
+	 * lines on the client's clientId claim, the sign/decline/viewDocument
+	 * signing contract (board conduction/PtContractSign), and both pages off
 	 * the menu so a portal names them where it wants them.
 	 *
 	 * @return void
@@ -168,7 +169,12 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame('client', $collections['myQuotes']['scopeField']);
 		$this->assertSame('clientId', $collections['myQuotes']['scopeClaim']);
-		$this->assertArrayHasKey('acceptQuote', $this->indexById($manifest['actions']));
+		$actions = $this->indexById($manifest['actions']);
+		foreach (['sign', 'decline', 'viewDocument'] as $id) {
+			$this->assertArrayHasKey($id, $actions);
+		}
+
+		$this->assertArrayNotHasKey('acceptQuote', $actions, 'a client signs in the sign dialog (PtContractSign)');
 		$pages = $this->indexById($manifest['pages']);
 		$this->assertFalse($pages['quotes']['menu']);
 		$this->assertFalse($pages['quote']['menu']);
@@ -268,7 +274,7 @@ final class PortalContributionProviderTest extends TestCase {
 		// complaint's classification is `complaintCategory` (an enum), NOT the
 		// supertype's free-text `category`, which belongs to the request.
 		$expected = [
-			'createRequest' => ['request', ['title', 'description', 'category', 'requestType', 'environment', 'affectedApp', 'topic', 'appToInstall']],
+			'createRequest' => ['request', ['title', 'description', 'category', 'requestType', 'environment', 'affectedApp', 'topic', 'appToInstall', 'noticedAt', 'impactScope', 'desiredStart', 'attachmentIds']],
 			'createComplaint' => ['complaint', ['title', 'description', 'complaintCategory']],
 		];
 		foreach (['createRequest', 'createComplaint'] as $id) {
@@ -363,6 +369,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('clientId', $inboxes[0]['scopeClaim']);
 		$this->assertSame(['ticketType' => 'interaction', 'channel' => 'portal'], $inboxes[0]['filter']);
 		$this->assertContains('replyToMessage', array_column($manifest['actions'], 'id'));
+		$this->assertContains('sendMessage', array_column($manifest['actions'], 'id'));
 	}//end testClientReadsAndAnswersItsPortalMessages()
 
 	/**
@@ -434,6 +441,29 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testCustomerHasNoActionsAfterDsarMovedToOr()
 
 	/**
+	 * The organisation record declares the service-levels block, whose provider hands the organisation id to the service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 */
+	public function testClientServiceLevelsDelegatesToTheService(): void {
+		$service = $this->createMock(originalClassName: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
+		$service->expects($this->once())->method('forClient')->with('client-7')->willReturn([['kind' => 'firstResponse']]);
+		$provider = new PortalContributionProvider(serviceLevels: $service);
+
+		$this->assertSame([['kind' => 'firstResponse']], $provider->clientServiceLevels(clientId: 'client-7'));
+		$this->assertSame([], (new PortalContributionProvider())->clientServiceLevels(clientId: 'client-7'));
+
+		// Declared on the organisation's own record, whose id is the caller's clientId.
+		$organisation = $this->indexById($provider->getContribution(self::CLIENT_SUBJECT)['collections'])['clientOrganisation'];
+		$this->assertSame('id', $organisation['scopeField']);
+		$this->assertSame('clientId', $organisation['scopeClaim']);
+		$this->assertSame('clientServiceLevels', $organisation['serviceLevels']['provider']);
+		$this->assertTrue(method_exists($provider, $organisation['serviceLevels']['provider']));
+	}//end testClientServiceLevelsDelegatesToTheService()
+
+	/**
 	 * Scenario: Unknown audience yields null (fail-closed).
 	 *
 	 * @return void
@@ -471,7 +501,7 @@ final class PortalContributionProviderTest extends TestCase {
 				}
 
 				$this->assertMatchesRegularExpression(
-					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply|requests/resolve)#',
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/(accept|sign|decline|document)|contracts/sign|contracts/refuse|messages/reply|messages$|requests/resolve|requests/approve|requests/reply)#',
 					string: $action['endpoint']
 				);
 				$this->assertSame('POST', $action['method']);
@@ -606,11 +636,32 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertIsArray($manifest);
 
 		$organisation = $this->indexById($manifest['collections'])['clientOrganisation'];
-		$this->assertSame(['name', 'address', 'email', 'website', 'portalTeam'], $organisation['fields']);
+		$this->assertSame(['name', 'address', 'email', 'website', 'customerNumber', 'portalTeam'], $organisation['fields']);
 		foreach (['accountOwner', 'lifecycleStage', 'segment', 'notes', 'churnRisk'] as $field) {
 			$this->assertNotContains($field, $organisation['fields'], "Projection must never expose '{$field}'");
 		}
 	}//end testClientOrganisationCarriesThePortalTeam()
+
+	/**
+	 * The clientContracts collection carries what the client's contract pages
+	 * read and keeps the back-office contract fields behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	public function testClientContractsKeepBackOfficeFieldsBehind(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$contracts = $this->indexById($manifest['collections'])['clientContracts'];
+		foreach (['contractNumber', 'title', 'status', 'startDate', 'lineItems'] as $field) {
+			$this->assertContains($field, $contracts['fields']);
+		}
+		foreach (['ownerId', 'renewalLeadRef', 'predecessorContractRef', 'invoiceReference', 'cancelReason'] as $field) {
+			$this->assertNotContains($field, $contracts['fields'], "Projection must never expose '{$field}'");
+		}
+	}//end testClientContractsKeepBackOfficeFieldsBehind()
 
 	/**
 	 * Scenario: the resident reads the handler's message on a request or complaint.
@@ -916,11 +967,28 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks']);
 		$this->assertContains(['type' => 'detail', 'collection' => 'clientRequests', 'timeline' => false], $pages['organisationRequests']['blocks'], 'a ticket opens from the table');
 		$this->assertContains(['type' => 'timeline', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks'], 'the opened ticket shows its lifecycle as its own block (board conduction/PtTicket)');
+		$this->assertContains(
+			needle: ['type' => 'serviceLevels', 'collection' => 'clientOrganisation', 'eachRecord' => true],
+			haystack: $pages['organisationRequests']['blocks'],
+			message: 'the tickets page shows the month against the service levels (board conduction/PtTickets)'
+		);
+		$collections = $this->indexById(entries: $client['collections']);
+		$this->assertSame(
+			expected: ['label' => 'De maand tegen de afspraken', 'provider' => 'clientServiceLevels'],
+			actual: ($collections['clientOrganisation']['serviceLevels'] ?? null),
+			message: 'the block reads a collection that declares its service-levels provider'
+		);
 		$this->assertSame(
 			expected: ['collection' => 'clientRequests', 'titleFields' => ['title'], 'heading' => 'record'],
 			actual: $pages['organisationRequests']['record'],
 			message: 'a ticket opens as its own page (board conduction/PtTicket)'
 		);
+		$this->assertSame(
+			expected: ['collection' => 'clientContracts', 'titleFields' => ['title'], 'heading' => 'record'],
+			actual: $pages['contracts']['record'],
+			message: 'a contract opens as its own page under the portal head (board commonground/PtContractSign)'
+		);
+		$this->assertContains(['type' => 'detail', 'collection' => 'clientContracts', 'timeline' => false], $pages['contracts']['blocks'], 'the opened contract shows its terms as the detail block');
 		$this->assertContains(['type' => 'action', 'action' => 'createComplaint'], $pages['organisationComplaints']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientComplaints'], $pages['organisationComplaints']['blocks']);
 	}//end testAResidentWithoutAnOrganisationFilesAndReadsTheirOwn()
@@ -1397,6 +1465,28 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testAnOrganisationMayResolveItsOpenRequests()
 
 	/**
+	 * The organisation may approve its own requests that wait for it; the action writes no ticket field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
+	 */
+	public function testAnOrganisationMayApproveARequestThatWaitsForIt(): void {
+		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
+		$this->assertIsArray($manifest);
+
+		$action = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === 'approveRequest'))[0];
+		$this->assertSame('/index.php/apps/pipelinq/api/portal/requests/approve', $action['endpoint']);
+		$this->assertSame('POST', $action['method']);
+		$this->assertSame('clientRequests', $action['attachTo']['collection']);
+		$this->assertSame('request', $action['rowField']);
+		$this->assertSame(['field' => 'status', 'in' => ['awaiting_customer']], $action['rowWhen']);
+		$this->assertSame('clientId', $action['scopeClaim']);
+		$this->assertSame(['request'], $action['fields']);
+		$this->assertSame('Akkoord geven', $action['label']);
+	}//end testAnOrganisationMayApproveARequestThatWaitsForIt()
+
+	/**
 	 * An organisation reads the priority of its own requests, in its own words;
 	 * every other collection and every client action keeps priority back.
 	 *
@@ -1496,7 +1586,10 @@ final class PortalContributionProviderTest extends TestCase {
 		$reply = array_values(array_filter($manifest['actions'], static fn (array $a): bool => $a['id'] === PortalTicketReply::ID))[0];
 		$this->assertSame('create', $reply['type']);
 		$this->assertSame('parentTicket', $reply['recordField']);
-		$this->assertSame(['parentTicket', 'description'], $reply['fields']);
+		$this->assertSame(['parentTicket', 'description', 'attachmentIds'], $reply['fields']);
+		$this->assertSame(['parentTicket', 'description'], $reply['requiredFields'], 'The file is optional');
+		$this->assertSame('file', $reply['fieldConfigs']['attachmentIds']['type']);
+		$this->assertArrayNotHasKey('required', $reply['fieldConfigs']['attachmentIds']);
 		$this->assertSame(['client', 'clientId'], [$reply['scopeField'], $reply['scopeClaim']]);
 		$this->assertSame('interaction', $reply['defaults']['ticketType']);
 		$this->assertSame('portal', $reply['defaults']['channel']);
@@ -1509,4 +1602,21 @@ final class PortalContributionProviderTest extends TestCase {
 			$last
 		);
 	}//end testAnOrganisationTicketCarriesItsConversation()
+
+	/**
+	 * Every ticket status the client can read in Dutch has its English words.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/ticket-timeline-english/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
+	 */
+	public function testEveryTicketStatusHasEnglishWords(): void {
+		$english = PortalContributionProvider::STATUS_LABELS_IN['en'];
+		$this->assertSame(expected: array_keys(PortalContributionProvider::STATUS_LABELS), actual: array_keys($english));
+		$this->assertSame(expected: 'In progress', actual: $english['in_progress']);
+		$this->assertSame(expected: 'Waiting for you', actual: $english['awaiting_customer']);
+		foreach ($english as $status => $words) {
+			$this->assertNotSame(expected: PortalContributionProvider::STATUS_LABELS[$status], actual: $words, message: $status.' reads Dutch in English');
+		}
+	}//end testEveryTicketStatusHasEnglishWords()
 }//end class

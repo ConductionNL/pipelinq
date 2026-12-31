@@ -1,8 +1,8 @@
 # BSN-validatie + BRP-lookup (HaalCentraal Personen)
 
 Pipelinq integreert met **HaalCentraal Personen v2.0** (RvIG) zodat behandelaars
-het Burgerservicenummer (BSN) van een contact kunnen valideren én — onder een
-expliciet vastgelegde **doelbinding** — persoonsgegevens kunnen ophalen uit het
+het Burgerservicenummer (BSN) van een contact kunnen valideren én, onder een
+expliciet vastgelegde **doelbinding**, persoonsgegevens kunnen ophalen uit het
 BRP. Elke bevraging wordt vastgelegd in een onveranderlijke audit-trail die 5
 jaar bewaard blijft (RvIG-richtlijn).
 
@@ -16,20 +16,20 @@ voldoet aan de 11-proef.
 
 ### BRP-lookup
 Klik op "Ophalen uit BRP". Het systeem opent een verplichte modal:
-- **Verzoekreden** — bijv. "Behandeling AVG-inzageverzoek art. 15", "VOG-screening".
-- **Doelbinding / wettelijke grondslag** — bijv. "Publieke taak — Wet BRP art. 3.3".
-- **Aanvullende toelichting** — optioneel, minstens 20 tekens aanbevolen.
-- **VOG-screening** — vink dit aan om een extra Justis-vlag in het audit-record te zetten.
+- **Verzoekreden**: bijv. "Behandeling AVG-inzageverzoek art. 15", "VOG-screening".
+- **Doelbinding / wettelijke grondslag**: bijv. "Publieke taak, Wet BRP art. 3.3".
+- **Aanvullende toelichting**: optioneel, minstens 20 tekens aanbevolen.
+- **VOG-screening**: vink dit aan om een extra Justis-vlag in het audit-record te zetten.
 
 Na bevestiging krijgt de medewerker de persoonsgegevens van het BRP. Een
 "⚡ van cache"-badge verschijnt wanneer de response uit de 24-uurs response-cache
 komt. Het BSN zelf staat **nooit** in de URL, het scherm, de logs of het
-audit-record — alleen de SHA-256 hash en de gemaskeerde variant `***45678*`.
+audit-record: alleen de SHA-256 hash en de gemaskeerde variant `***45678*`.
 
 ### Geheimhouding
 Als BRP een geheimhouding-vlag teruggeeft (`indicatieGeheim=1`), verschijnt
 een rood slot-icoon en wordt het adres standaard verborgen. Met "Toon adres
-onder verantwoording" wordt het adres alsnog getoond — dit schrijft een extra
+onder verantwoording" wordt het adres alsnog getoond. Dit schrijft een extra
 audit-record (`actie: brp-adres-onthuld`).
 
 ## Voor admins
@@ -54,7 +54,7 @@ monitor meer bij; `bsnAuditRecord` blijft het wettelijke audit-spoor.
 ### Webhook voor BRP-mutaties
 HaalCentraal kan via `POST /api/brp/mutations` cache-invalidaties pushen. De
 webhook-handler verifieert een HMAC-SHA256-signature (header `X-Signature`).
-Het webhook-secret rouleer je via `POST /api/brp/settings/webhook-secret` —
+Het webhook-secret rouleer je via `POST /api/brp/settings/webhook-secret`:
 het secret wordt **éénmalig** in de response getoond en daarna alleen als
 `webhookSecretSet: true` weergegeven.
 
@@ -98,10 +98,10 @@ Cron:
 
 Volledige specs en acceptance criteria staan in
 `openspec/changes/bsn-validatie-en-brp-lookup/`:
-- `proposal.md` — probleemstelling + scope + success criteria.
-- `design.md` — schema-definities, service-API's, frontend-layout, seed data.
-- `specs.md` — 10 REQ-BSN-* requirements met scenarios.
-- `tasks.md` — implementatie-checklist (66 sub-tasks, alle ✓).
+- `proposal.md`: probleemstelling + scope + success criteria.
+- `design.md`: schema-definities, service-API's, frontend-layout, seed data.
+- `specs.md`: 10 REQ-BSN-* requirements met scenarios.
+- `tasks.md`: implementatie-checklist (66 sub-tasks, alle ✓).
 
 ## Security review highlights
 

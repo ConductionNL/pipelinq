@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 
 use OCA\Pipelinq\Service\Social\SocialAdapterCall;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The body an adapter call hands the broker.
- *
- * @covers \OCA\Pipelinq\Service\Social\SocialAdapterCall
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
 class SocialAdapterCallTest extends TestCase {
 
 	/**

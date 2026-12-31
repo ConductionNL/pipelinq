@@ -31,6 +31,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The answer and every write of a move, for moves under another node, to the
@@ -39,11 +41,12 @@ use RuntimeException;
  * PARTY_TREE_MOVE_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\PartyOrganisationTreeService
- * @uses \OCA\Pipelinq\Util\SerialisedEntity
  *
  * @spec openspec/changes/typed-fields-and-indicators-on-a-party/specs/party-fields-and-indicators/spec.md#requirement-organisations-shall-nest-as-a-guarded-tree-carrying-their-own-fields-req-pfi-005
  */
+#[CoversClass(\OCA\Pipelinq\Service\PartyOrganisationTreeService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyTreeMoveGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/PartyTreeMoveGolden.json';
 

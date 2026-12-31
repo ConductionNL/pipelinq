@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,7 +7,7 @@
  * clients with their linked tickets and leads, Approve asks for confirmation,
  * and the approval goes to OpenRegister's archival route.
  *
- *   @e2e platform-client-retention::a-records-officer-approves-a-list
+ *   @e2e client-retention::a-records-officer-approves-a-list
  *
  * Seeding: three inactive clients whose relationship ended in 2020, so their
  * two-year term has passed, and a destruction list drawn up for them through
@@ -24,6 +24,7 @@
  *
  * @spec openspec/changes/platform-client-retention/specs/client-retention/spec.md#requirement-a-records-officer-approves-each-destruction-req-pcr-003
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

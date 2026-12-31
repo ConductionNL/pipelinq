@@ -144,6 +144,7 @@ class FormsQuestionReader implements FormsQuestionReaderInterface {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
 	 */
+	#[\Override]
 	public function questions(int $formId): array {
 		$questions = [];
 		foreach ((array)$this->container->get(self::QUESTION_MAPPER)->findByForm($formId) as $question) {
@@ -180,6 +181,7 @@ class FormsQuestionReader implements FormsQuestionReaderInterface {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
 	 */
+	#[\Override]
 	public function answers(int $submissionId, array $questions): array {
 		$answers = [];
 		foreach ((array)$this->container->get(self::ANSWER_MAPPER)->findBySubmission($submissionId) as $answer) {
@@ -285,7 +287,11 @@ class FormsQuestionReader implements FormsQuestionReaderInterface {
 			return null;
 		}
 
-		return ($type === 'integer') ? (int)$text : (float)$text;
+		if ($type === 'integer') {
+			return (int)$text;
+		}
+
+		return (float)$text;
 	}//end numberOf()
 
 	/**

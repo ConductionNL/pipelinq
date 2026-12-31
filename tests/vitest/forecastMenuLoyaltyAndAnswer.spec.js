@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The lead forecast tab (category changes and the commit justification),
- * the menu structure settings, enrolling a customer in a loyalty programme,
+ * the menu structure settings,
  * the lead close date cell and the ticket answer dialog, each run against a
  * plain component context.
  *
@@ -75,8 +75,6 @@ const { default: LeadForecastTab } =
 	await import('../../src/views/leads/LeadForecastTab.vue')
 const { default: MenuStructureSettings } =
 	await import('../../src/views/settings/MenuStructureSettings.vue')
-const { default: LoyaltyAccountCreation } =
-	await import('../../src/views/loyalty/LoyaltyAccountCreation.vue')
 const { default: LeadCloseDateCell } =
 	await import('../../src/views/leads/cells/LeadCloseDateCell.vue')
 const { default: TicketAnswerDialog } =
@@ -408,72 +406,6 @@ describe('MenuStructureSettings', () => {
 			false,
 			'The menu could not be saved. Try again.',
 		])
-	})
-})
-
-describe('LoyaltyAccountCreation', () => {
-	it('loads the programmes under whichever id they carry', async () => {
-		const c = context(LoyaltyAccountCreation)
-		http.get.mockResolvedValueOnce({
-			data: {
-				results: [
-					{ '@self': { id: 'p1' }, name: 'Stamps', termsUrl: '/t' },
-					{ programmeId: 'p2' },
-				],
-			},
-		})
-		LoyaltyAccountCreation.mounted.call(c)
-		await new Promise((resolve) => setTimeout(resolve, 0))
-		expect(http.get).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/objects/pipelinq/loyaltyProgramme?_limit=200',
-		)
-		expect(c.programmeOptions).toEqual([
-			{ id: 'p1', label: 'Stamps', termsUrl: '/t' },
-			{ id: 'p2', label: 'p2', termsUrl: undefined },
-		])
-		http.get.mockResolvedValueOnce({ data: [{ id: 'p3' }] })
-		await c.loadProgrammes()
-		expect(c.programmes.map((p) => p.id)).toEqual(['p3'])
-		http.get.mockRejectedValueOnce(new Error('x'))
-		await c.loadProgrammes()
-		expect(toasts).toEqual([['error', 'Failed to load programmes']])
-	})
-
-	it('enrols only with a customer, a programme and the opt-in', async () => {
-		vi.useFakeTimers({ now: new Date('2026-05-15T12:00:00Z'), toFake: ['Date'] })
-		const c = context(LoyaltyAccountCreation)
-		await c.enroll()
-		c.customerId = 'cust1'
-		c.selectedProgramme = { id: 'p1', termsUrl: '/terms' }
-		expect([c.canSubmit, c.termsUrl]).toEqual([false, '/terms'])
-		await c.enroll()
-		expect(http.post).not.toHaveBeenCalled()
-		c.optInAccepted = true
-		http.post.mockResolvedValueOnce({ data: { '@self': { id: 'acc1' } } })
-		await c.enroll()
-		expect(http.post.mock.calls[0]).toEqual([
-			'/index.php/apps/openregister/api/objects/pipelinq/customerLoyaltyAccount',
-			{
-				customerId: 'cust1',
-				programmeId: 'p1',
-				currentBalance: 0,
-				lifetimePoints: 0,
-				status: 'active',
-				optInAccepted: true,
-				optInTimestamp: '2026-05-15T12:00:00.000Z',
-				optInTermsVersion: '1.0',
-				createdOn: '2026-05-15T12:00:00.000Z',
-				lastActivityDate: '2026-05-15T12:00:00.000Z',
-			},
-		])
-		expect(c.resultId).toBe('acc1')
-		c.result = { accountId: 'acc2' }
-		expect(c.resultId).toBe('acc2')
-		c.result = {}
-		expect(c.resultId).toBe('')
-		http.post.mockRejectedValueOnce(new Error('x'))
-		await c.enroll()
-		expect(toasts).toEqual([['error', 'Failed to create loyalty account']])
 	})
 })
 

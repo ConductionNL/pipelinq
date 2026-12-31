@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *   REQ-PFI-004 "Publication is answered separately from sending"
  *   REQ-PFI-007 "A case page shows the party's flags"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

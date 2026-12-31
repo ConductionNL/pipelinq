@@ -179,6 +179,58 @@ class ConductionExampleSetTest extends TestCase {
 	}//end testNoorderwaardsContractRecordsTheProcessingAgreement()
 
 	/**
+	 * Noorderwaard's contract carries its purchase-order number (board commonground/PtInvoices, Inkoopnummer).
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractCarriesItsPurchaseOrderNumber(): void {
+		$contracts = array_column($this->rows(schema: 'salesContract'), 'purchaseOrderNumber', 'contractNumber');
+		$this->assertSame(expected: 'NW-2026-0133', actual: ($contracts['CON-2026-063'] ?? null));
+	}//end testNoorderwaardsContractCarriesItsPurchaseOrderNumber()
+
+	/**
+	 * Noorderwaard's contract carries the five papers of board commonground/PtInvoices 'Documenten', each a real pdf in
+	 * the set's folder, released (shared) so the portal lists it, and titled by its file name as ContractDocuments reads it.
+	 * No other contract gains papers.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-opens-the-papers-of-its-contract-on-the-portal
+	 *
+	 * @return void
+	 */
+	public function testNoorderwaardsContractCarriesTheBoardsPapers(): void {
+		$dir       = __DIR__.'/../../../lib/Settings/example-sets';
+		$contracts = array_values(array_filter($this->objects(), static fn (array $o): bool => ($o['schema'] ?? '') === 'salesContract'));
+		$byKey     = array_column($contracts, null, 'key');
+		$files     = ($byKey['cd-contract-noorderwaard']['files'] ?? []);
+
+		$titles = array_map(static fn (array $f): string => pathinfo($f['path'], PATHINFO_FILENAME), $files);
+		$this->assertSame(
+			expected: [
+				'Overeenkomst commonground.nu',
+				'Verwerkersovereenkomst (VNG-model)',
+				'Dienstenniveau en reactietijden',
+				'BIO-verantwoording en certificaten',
+				'Exportafspraak',
+			],
+			actual: $titles
+		);
+
+		foreach ($files as $file) {
+			$this->assertTrue(condition: (($file['share'] ?? false) === true), message: $file['path'].' is released');
+			$this->assertStringEndsWith(suffix: '.pdf', string: $file['path']);
+			$path = $dir.'/'.$file['path'];
+			$this->assertFileIsReadable(file: $path);
+			$this->assertStringStartsWith(prefix: '%PDF-', string: (string) file_get_contents($path, false, null, 0, 5), message: $file['path']);
+		}
+
+		foreach ($contracts as $contract) {
+			if ($contract['key'] !== 'cd-contract-noorderwaard') {
+				$this->assertArrayNotHasKey(key: 'files', array: $contract, message: $contract['key']);
+			}
+		}
+	}//end testNoorderwaardsContractCarriesTheBoardsPapers()
+
+	/**
 	 * PtTickets and PqCustomer: 44 tickets, three open, one waiting on the client, 41 resolved, 42 contact moments, six contacts.
 	 *
 	 * @return void
@@ -255,6 +307,7 @@ class ConductionExampleSetTest extends TestCase {
 
 	/**
 	 * The contracts and service levels: CON-2024-031 under SLA Plus, eight hours of Support light, pakket Gemeente for 1.340 euro.
+	 * The package is titled "Gemeente", as boards commonground/PtStart and PtInvoices draw it under "Pakket".
 	 *
 	 * @return void
 	 */
@@ -268,6 +321,7 @@ class ConductionExampleSetTest extends TestCase {
 		$total = array_sum(array_map(static fn (array $line): float => $line['quantity'] * $line['unitValue'], $lines));
 		$this->assertSame(expected: 1340.0, actual: (float) $total);
 		$this->assertSame(expected: 1340, actual: $contracts['CON-2026-063']['valuePerInterval']);
+		$this->assertSame(expected: 'Gemeente', actual: $contracts['CON-2026-063']['title']);
 
 		$policies = array_column($this->rows(schema: 'slaPolicy'), null, 'name');
 		$this->assertSame(expected: ['{{object:cd-contract-zuiddrecht.id}}'], actual: $policies['SLA Plus']['customerScope']['contractIds']);

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,6 +33,7 @@
  * Those three are excluded in the spec with exactly that reason. What IS true
  * of the shipped IA is asserted below in full.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

@@ -22,24 +22,29 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NotesServiceInterface;
 use OCA\Pipelinq\Service\ClientHistorySummaryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A client's history can be summarised on request (REQ-CIN-002).
  *
- * @covers \OCA\Pipelinq\Service\ClientHistorySummaryService
- * @uses \OCA\Pipelinq\Repair\UnifyClientContactIdentity
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-2.1
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientHistorySummaryService::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\UnifyClientContactIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ClientHistorySummaryServiceTest extends TestCase {
 
 	/**
@@ -150,7 +155,7 @@ class ClientHistorySummaryServiceTest extends TestCase {
 			});
 		}
 
-		return new ClientHistorySummaryService($objects, $notes, $appConfig, $container, $this->createMock(LoggerInterface::class));
+		return new ClientHistorySummaryService($objects, $notes, $appConfig, $container, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**
@@ -341,7 +346,7 @@ class ClientHistorySummaryServiceTest extends TestCase {
 		$logger->expects($this->once())->method('warning')
 			->with('ClientHistorySummaryService: notes could not be read', ['exception' => 'notes down']);
 
-		$service = new ClientHistorySummaryService($objects, $notes, $appConfig, $this->createMock(ContainerInterface::class), $logger);
+		$service = new ClientHistorySummaryService($objects, $notes, $appConfig, $this->createMock(ContainerInterface::class), $logger, new RegisterResolverService($appConfig));
 
 		$this->assertSame([], $service->records('client-1', new DateTimeImmutable(self::NOW)));
 	}//end testUnconfiguredSchemasAndUnreadableNotesCountAsNothing()
@@ -360,7 +365,8 @@ class ClientHistorySummaryServiceTest extends TestCase {
 			$this->createMock(NotesServiceInterface::class),
 			$this->createMock(IAppConfig::class),
 			$container,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($this->createMock(IAppConfig::class)),
 		);
 
 		$this->assertFalse($service->available());

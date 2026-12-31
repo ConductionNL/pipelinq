@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * @param {string} source The file's text.
  * @return {string} The folded text.
  */
+
 export function fold(source) {
 	return source
 		.replace(/\s+/g, ' ')

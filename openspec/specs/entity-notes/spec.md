@@ -30,9 +30,9 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 
 #### Scenario: View notes on an entity
 - **GIVEN** an entity has one or more notes
-- **WHEN** the user views the entity detail page
-- **THEN** all notes MUST be displayed in reverse chronological order (newest first)
-- **AND** each note MUST show: author display name (resolved via `IUserManager`), relative timestamp (e.g., "Just now", "5 minutes ago", "2 hours ago"), and message text
+- **WHEN** the notes of the entity are requested
+- **THEN** all notes MUST be returned in reverse chronological order (newest first)
+- **AND** each note MUST carry: author display name (resolved via `IUserManager`), creation timestamp, and message text
 - **AND** each note MUST include an `isOwn` flag indicating whether the current user authored it
 
 #### Scenario: Delete own note
@@ -73,24 +73,28 @@ Notes MUST support categorization by type to distinguish between different inter
 - **AND** the note MUST display with a comment icon in the timeline
 
 #### Scenario: Create a call log note
+@e2e exclude not built: the notes card has no note type, every note is saved with the verb comment
 - **GIVEN** the user had a phone conversation with a client
 - **WHEN** the user selects "Call log" as the note type and enters details (duration, outcome, summary)
 - **THEN** the comment MUST be created with `verb: "call_log"`
 - **AND** the note MUST display with a phone icon and show call metadata (duration, outcome) in a structured format above the note body
 
 #### Scenario: Create an email log note
+@e2e exclude not built: the notes card has no note type, every note is saved with the verb comment
 - **GIVEN** the user wants to log an email interaction
 - **WHEN** the user selects "Email log" as the note type and enters the subject and summary
 - **THEN** the comment MUST be created with `verb: "email_log"`
 - **AND** the note MUST display with an email icon and show the email subject as a header
 
 #### Scenario: Create a meeting note
+@e2e exclude not built: the notes card has no note type, every note is saved with the verb comment
 - **GIVEN** the user attended a meeting regarding a client or lead
 - **WHEN** the user selects "Meeting note" and enters attendees and discussion points
 - **THEN** the comment MUST be created with `verb: "meeting_note"`
 - **AND** the note MUST display with a calendar icon and list attendees
 
 #### Scenario: Filter notes by type
+@e2e exclude not built: the notes card has no note type to filter on
 - **GIVEN** an entity has notes of multiple types (comment, call_log, email_log, meeting_note)
 - **WHEN** the user selects a type filter from a dropdown above the notes list
 - **THEN** only notes matching the selected type MUST be shown
@@ -107,17 +111,20 @@ The note input MUST provide an inline editing experience that supports structure
 - **AND** the textarea MUST support at least 3 visible rows with vertical resize
 
 #### Scenario: Call log inline form
+@e2e exclude not built: the notes card has one textarea and no structured call log form
 - **GIVEN** the user selects "Call log" as the note type
 - **WHEN** the input area updates
 - **THEN** additional fields MUST appear: "Duration" (minutes, numeric input), "Outcome" (dropdown: connected, voicemail, no answer, busy), and "Summary" (textarea)
 - **AND** the summary field MUST be required
 
 #### Scenario: Meeting note inline form
+@e2e exclude not built: the notes card has one textarea and no structured meeting form
 - **GIVEN** the user selects "Meeting note" as the note type
 - **WHEN** the input area updates
 - **THEN** additional fields MUST appear: "Attendees" (comma-separated text input) and "Discussion points" (textarea)
 
 #### Scenario: Keyboard shortcut for submission
+@e2e exclude not built: the notes textarea has no key handler, only the Add note button submits
 - **GIVEN** the user is typing in the notes textarea
 - **WHEN** the user presses Ctrl+Enter (or Cmd+Enter on macOS)
 - **THEN** the note MUST be submitted (equivalent to clicking "Add note")
@@ -128,22 +135,26 @@ The note input MUST provide an inline editing experience that supports structure
 Notes MUST support basic rich text formatting using Markdown syntax, rendered in the note display but stored as plain Markdown in ICommentsManager.
 
 #### Scenario: Markdown rendering in note display
+@e2e exclude not built: a note is shown as plain text, no Markdown is rendered
 - **GIVEN** a note contains Markdown syntax (e.g., `**bold**`, `_italic_`, `- list item`, `[link](url)`)
 - **WHEN** the note is displayed in the timeline
 - **THEN** the Markdown MUST be rendered as formatted HTML (bold, italic, lists, links)
 - **AND** the raw Markdown MUST be stored in `ICommentsManager` as the comment message
 
 #### Scenario: Code and preformatted text
+@e2e exclude not built: a note is shown as plain text, no Markdown is rendered
 - **GIVEN** a note contains backtick-enclosed text or triple-backtick code blocks
 - **WHEN** the note is displayed
 - **THEN** the text MUST be rendered in a monospace font with a subtle background color
 
 #### Scenario: Link auto-detection
+@e2e exclude not built: a note is shown as plain text, links are not detected
 - **GIVEN** a note contains a bare URL (e.g., `https://example.com`)
 - **WHEN** the note is displayed
 - **THEN** the URL MUST be rendered as a clickable link that opens in a new tab
 
 #### Scenario: XSS prevention in rendered notes
+@e2e exclude not built: a note is shown as plain text through the template, no HTML is rendered, so there is no sanitiser to test
 - **GIVEN** a note contains HTML tags (e.g., `<script>`, `<img onerror>`)
 - **WHEN** the Markdown is rendered
 - **THEN** all HTML MUST be sanitized to prevent cross-site scripting attacks
@@ -154,6 +165,7 @@ Notes MUST support basic rich text formatting using Markdown syntax, rendered in
 Notes MUST be displayed in a timeline format that provides clear chronological context and visual differentiation between note authors.
 
 #### Scenario: Relative timestamp display
+@e2e exclude covered by tests/vitest/entityNotes.spec.js 'tells a time as just now, minutes, hours, then a date' (vitest): under a minute reads 'Just now', 1 and 45 minutes read '1 minute ago' and '45 minutes ago', 3 hours reads '3 hours ago', and an older time reads as a full date with the year
 - **GIVEN** a note was created at various times in the past
 - **WHEN** the note is displayed
 - **THEN** the timestamp MUST use relative formatting:
@@ -180,6 +192,7 @@ Notes MUST be displayed in a timeline format that provides clear chronological c
 Users MUST be able to mention other Nextcloud users in notes using `@username` syntax, triggering notifications to the mentioned users.
 
 #### Scenario: Mention autocomplete
+@e2e exclude not built: the notes card has no mention support
 - **GIVEN** the user is typing a note and enters `@` followed by characters
 - **WHEN** at least 2 characters have been typed after `@`
 - **THEN** an autocomplete dropdown MUST appear showing matching Nextcloud users (by display name or user ID)
@@ -187,18 +200,21 @@ Users MUST be able to mention other Nextcloud users in notes using `@username` s
 - **AND** selecting a user from the dropdown MUST insert their display name as `@DisplayName`
 
 #### Scenario: Mention notification
+@e2e exclude not built: notes carry no mentions, so nothing is sent for one
 - **GIVEN** a note containing `@DisplayName` is submitted
 - **WHEN** the note is saved
 - **THEN** the backend MUST parse the message for @mentions
 - **AND** each mentioned user MUST receive a Nextcloud notification via `NotificationService` with the note content preview and a link to the entity
 
 #### Scenario: Mention rendered as distinct element
+@e2e exclude not built: the notes card has no mention support
 - **GIVEN** a saved note contains `@DisplayName`
 - **WHEN** the note is displayed
 - **THEN** the mention MUST be rendered as a styled chip or badge (with distinct background color)
 - **AND** clicking the mention SHOULD navigate to the mentioned user's profile (if accessible)
 
 #### Scenario: Self-mention does not notify
+@e2e exclude not built: notes carry no mentions, so nothing is sent for one
 - **GIVEN** the user mentions themselves in a note (`@OwnName`)
 - **WHEN** the note is saved
 - **THEN** no notification MUST be sent to the authoring user for the self-mention
@@ -208,18 +224,21 @@ Users MUST be able to mention other Nextcloud users in notes using `@username` s
 Users MUST be able to search through notes across all entities within Pipelinq to find specific information quickly.
 
 #### Scenario: Search notes by text content
+@e2e exclude not built: no notes search exists in the app or the global search
 - **GIVEN** the user navigates to a notes search interface or uses the global search
 - **WHEN** the user enters a search query (e.g., "budget approval")
 - **THEN** all notes containing the query text MUST be returned
 - **AND** each result MUST show: the note snippet with the query highlighted, the entity type and name the note belongs to, the author, and the timestamp
 
 #### Scenario: Search notes within a single entity
+@e2e exclude not built: the notes card has no search field
 - **GIVEN** the user is viewing an entity's notes list with many notes
 - **WHEN** the user types in a search/filter field above the notes list
 - **THEN** the notes list MUST be filtered client-side to show only notes containing the search text
 - **AND** clearing the search MUST restore the full notes list
 
 #### Scenario: No results found
+@e2e exclude not built: no notes search exists in the app or the global search
 - **GIVEN** a search query that matches no notes
 - **WHEN** the search is executed
 - **THEN** a "No notes matching your search" message MUST be displayed
@@ -229,6 +248,7 @@ Users MUST be able to search through notes across all entities within Pipelinq t
 Users MUST be able to attach files to individual notes, storing them via Nextcloud's filesystem and linking them to both the note and the parent entity.
 
 #### Scenario: Attach a file to a note
+@e2e exclude not built: the notes card and NotesService take a message only, no attachment
 - **GIVEN** the user is composing a new note
 - **WHEN** the user clicks an attachment button (paperclip icon) and selects a file from their device or Nextcloud Files
 - **THEN** the file MUST be uploaded to Nextcloud's filesystem in a folder structure: `Pipelinq/{entityType}/{entityId}/notes/`
@@ -236,12 +256,14 @@ Users MUST be able to attach files to individual notes, storing them via Nextclo
 - **AND** the file MUST be displayed as a clickable attachment below the note text
 
 #### Scenario: View note attachment
+@e2e exclude not built: notes have no attachments
 - **GIVEN** a note has one or more file attachments
 - **WHEN** the user views the note in the timeline
 - **THEN** each attachment MUST show: filename, file size, and a file type icon
 - **AND** clicking the attachment MUST open the file in Nextcloud's file viewer or trigger a download
 
 #### Scenario: Delete note with attachments
+@e2e exclude not built: notes have no attachments
 - **GIVEN** a note has attached files
 - **WHEN** the user deletes the note
 - **THEN** the note MUST be removed from ICommentsManager
@@ -252,6 +274,7 @@ Users MUST be able to attach files to individual notes, storing them via Nextclo
 Users MUST be able to pin important notes to the top of the notes list so that critical information is always visible regardless of chronological order.
 
 #### Scenario: Pin a note
+@e2e exclude not built: notes cannot be pinned, the API has no pin action
 - **GIVEN** the user is viewing a note on an entity
 - **WHEN** the user clicks the pin icon on the note
 - **THEN** the note MUST be marked as pinned (stored as a custom property or metadata on the comment)
@@ -259,11 +282,13 @@ Users MUST be able to pin important notes to the top of the notes list so that c
 - **AND** the pinned note MUST display a pin indicator icon
 
 #### Scenario: Unpin a note
+@e2e exclude not built: notes cannot be pinned, the API has no pin action
 - **GIVEN** a note is currently pinned
 - **WHEN** the user clicks the pin icon again
 - **THEN** the note MUST be unpinned and returned to its chronological position in the timeline
 
 #### Scenario: Multiple pinned notes
+@e2e exclude not built: notes cannot be pinned, the API has no pin action
 - **GIVEN** an entity has 3 pinned notes
 - **WHEN** the notes list is displayed
 - **THEN** all 3 pinned notes MUST appear in the "Pinned" section, ordered by pin timestamp (most recently pinned first)
@@ -274,6 +299,7 @@ Users MUST be able to pin important notes to the top of the notes list so that c
 The system MUST provide predefined note templates for common CRM interaction patterns, reducing data entry time and ensuring consistent note quality. The templates SHALL be stored as one app-config value `note_templates` (a JSON list; each template has `id`, `name`, `for` = `all`, `client` or `lead`, `kind` = `note`, `call`, `email` or `meeting`, and `body`). An empty value SHALL mean the shipped templates; an empty JSON list SHALL mean no templates. A list that is not a JSON list of complete templates with unique ids SHALL be refused on save, leaving the stored list unchanged. `GET /api/note-templates?for=<kind>` SHALL answer a CRM user the templates whose `for` is `all` or that kind, and refuse anyone else with 403.
 
 #### Scenario: Select a note template
+@e2e exclude not built: the notes card has no template picker, only the admin list and GET /api/note-templates exist
 - **GIVEN** the user is composing a new note on a lead or a client
 - **WHEN** the user opens "Start from a template" above the note box
 - **THEN** the templates for that record and the generic ones MUST be listed by name
@@ -294,6 +320,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 @e2e exclude covered by tests/vitest/noteTemplates.spec.js 'gives the shipped templates while nothing is configured' (vitest): the five names with their audience and kind
 
 #### Scenario: Custom templates managed by admin
+@e2e exclude covered by noteTemplateSettings.spec.js (vitest): the section draws Name, For and Kind of note per template, adds, edits (id kept) and deletes after confirmation, and refuses a template without a text or with a name in use; noteTemplates.spec.js covers the same rules on the list.
 - **GIVEN** an admin user opens the Algemeen tab of the Pipelinq admin page
 - **THEN** the "Note templates" section MUST list every template with its name, for which record (All, Client, Lead) and kind of note
 - **AND** the admin MUST be able to add a template (name, for, kind of note, text), edit one (its id stays) and delete one after confirming
@@ -304,6 +331,7 @@ The system MUST provide predefined note templates for common CRM interaction pat
 Users MUST be able to mark notes as private (visible only to the author) or shared (visible to all users with access to the entity).
 
 #### Scenario: Create a private note
+@e2e exclude not built: notes have no visibility setting, every note is shared
 - **GIVEN** the user is composing a note
 - **WHEN** the user toggles the "Private" checkbox before submitting
 - **THEN** the note MUST be stored with a visibility indicator (e.g., via the comment verb `private_comment` or a metadata field)
@@ -311,12 +339,14 @@ Users MUST be able to mark notes as private (visible only to the author) or shar
 - **AND** the note MUST display a lock icon to indicate its private status
 
 #### Scenario: Other users cannot see private notes
+@e2e exclude not built: notes have no visibility setting, every note is shared
 - **GIVEN** user A created a private note on a client entity
 - **WHEN** user B views the same client's notes list
 - **THEN** user A's private note MUST NOT appear in user B's list
 - **AND** the API MUST filter private notes by checking `actorId` against the current user
 
 #### Scenario: Default visibility is shared
+@e2e exclude not built: notes have no visibility setting to default
 - **GIVEN** the user is composing a note without toggling visibility
 - **WHEN** the note is submitted
 - **THEN** the note MUST be visible to all users with access to the entity (shared by default)
@@ -381,6 +411,7 @@ The notes system MUST use Nextcloud's `ICommentsManager` as its storage backend,
 Users MUST be able to export notes for an entity in standard formats for reporting, compliance, or handoff purposes.
 
 #### Scenario: Export notes as PDF
+@e2e exclude not built: no notes export exists
 - **GIVEN** an entity has multiple notes
 - **WHEN** the user clicks "Export notes" and selects "PDF"
 - **THEN** a PDF document MUST be generated containing all notes in chronological order
@@ -388,12 +419,14 @@ Users MUST be able to export notes for an entity in standard formats for reporti
 - **AND** the document MUST include a header with the entity name and type
 
 #### Scenario: Export notes as CSV
+@e2e exclude not built: no notes export exists
 - **GIVEN** an entity has multiple notes
 - **WHEN** the user clicks "Export notes" and selects "CSV"
 - **THEN** a CSV file MUST be generated with columns: Date, Author, Type, Message
 - **AND** the CSV MUST use UTF-8 encoding with BOM for Excel compatibility
 
 #### Scenario: Export respects visibility
+@e2e exclude not built: no notes export exists
 - **GIVEN** an entity has both shared and private notes
 - **WHEN** the user exports notes
 - **THEN** only notes visible to the current user MUST be included in the export
@@ -404,12 +437,14 @@ Users MUST be able to export notes for an entity in standard formats for reporti
 Users MUST be able to edit their own previously submitted notes without having to delete and recreate them.
 
 #### Scenario: Edit own note
+@e2e exclude not built: notes can be added and deleted but not edited, the API has no update route
 - **GIVEN** the user is viewing a note they authored
 - **WHEN** the user clicks an "Edit" button on the note
 - **THEN** the note message MUST become an editable textarea pre-filled with the current message
 - **AND** "Save" and "Cancel" buttons MUST replace the "Edit" button
 
 #### Scenario: Save edited note
+@e2e exclude not built: notes can be added and deleted but not edited, the API has no update route
 - **GIVEN** the user has modified a note's text in the inline editor
 - **WHEN** the user clicks "Save"
 - **THEN** the note MUST be updated via the backend (using `ICommentsManager` to update the comment message)
@@ -417,12 +452,14 @@ Users MUST be able to edit their own previously submitted notes without having t
 - **AND** the note SHOULD show an "edited" indicator with the edit timestamp
 
 #### Scenario: Cancel editing
+@e2e exclude not built: notes can be added and deleted but not edited, the API has no update route
 - **GIVEN** the user is editing a note
 - **WHEN** the user clicks "Cancel"
 - **THEN** the note MUST revert to display mode with the original (unmodified) text
 - **AND** no API call MUST be made
 
 #### Scenario: Cannot edit other users' notes
+@e2e exclude not built: notes can be added and deleted but not edited, the API has no update route
 - **GIVEN** the user is viewing a note authored by another user
 - **WHEN** the user views the note actions
 - **THEN** no "Edit" button MUST be shown (same ownership check as delete: `isOwn` flag)

@@ -75,6 +75,7 @@ class PortalCleanupService implements PortalCleanupServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function run(): int {
 		$pseudonymised = 0;
 		foreach ($this->repository->findAll(self::ACCOUNT_SCHEMA, ['status' => 'closed']) as $account) {

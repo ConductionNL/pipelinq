@@ -26,6 +26,7 @@ both ways with the Nextcloud contact as the vCard NICKNAME property.
 - THEN the header shows Hanna de Wit and no preferred name
 
 #### Scenario: A nickname set in Nextcloud Contacts arrives in pipelinq
+@e2e exclude covered by ContactDataBuilderTest::testImportReadsTheNicknameAsThePreferredName (phpunit): on sync the vCard NICKNAME of a contact or a person client becomes its preferred name, trimmed, and an organisation gets none; reading another property or ignoring the nickname fails it. Seeing it on ContactDetail stays a browser concern.
 
 - GIVEN a contact whose Nextcloud contact gets the nickname Hanneke in the Contacts app
 - WHEN the contact syncs
@@ -64,6 +65,7 @@ fallback, from the `fullName` or `name` its caller supplies.
 - THEN the subject and both bodies of the mail read Jan
 
 #### Scenario: A subscriber known only by an address gets no name
+@e2e exclude covered by MailTransportServiceTest::testSendOneDeliveryGreetsTheRecipientByTheirPreferredName (phpunit): a delivery to a signup known only by its email address renders {{preferredName}} empty ('<p>Beste ,</p>'), while a client with a preferred name gets it
 
 - GIVEN a mailing list member who signed up with only an email address
 - WHEN a template with {{preferredName}} is sent to them

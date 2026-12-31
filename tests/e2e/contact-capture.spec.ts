@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,8 +7,8 @@
  * fields opens the page's own create dialog prefilled, and nothing is saved
  * before Save.
  *
- *   @e2e clients-contact-capture::a-sales-rep-pastes-an-email-signature
- *   @e2e clients-contact-capture::no-recognition-provider
+ *   @e2e client-contact-capture::a-sales-rep-pastes-an-email-signature
+ *   @e2e client-contact-capture::no-recognition-provider
  *
  * The signature carries a run stamp in the name, so "nothing was saved" is a
  * positive read: a search of the register for the stamp finds no contact and
@@ -23,6 +23,7 @@
  *
  * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#requirement-pasted-text-becomes-proposed-contact-fields-req-ccc-001
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

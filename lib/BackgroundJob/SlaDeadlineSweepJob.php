@@ -78,6 +78,7 @@ class SlaDeadlineSweepJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		unset($argument);
 

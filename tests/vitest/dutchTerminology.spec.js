@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,6 +39,35 @@ describe('Dutch terminology', () => {
 		}
 		for (const [english, dutchVerb] of Object.entries(verbs)) {
 			expect(nl[english], english).toBe(dutchVerb)
+		}
+	})
+
+	it('keeps the twenty core CRM terms', () => {
+		const terms = {
+			Client: 'Klant',
+			Clients: 'Klanten',
+			Contact: 'Contactpersoon',
+			Contacts: 'Contacten',
+			Lead: 'Lead',
+			Leads: 'Leads',
+			Request: 'Verzoek',
+			Requests: 'Verzoeken',
+			Pipeline: 'Pijplijn',
+			Stage: 'Fase',
+			Stages: 'Fasen',
+			Product: 'Product',
+			Products: 'Producten',
+			Deal: 'Deal',
+			Assignee: 'Toegewezen aan',
+			Category: 'Categorie',
+			Channel: 'Kanaal',
+			Source: 'Bron',
+			Priority: 'Prioriteit',
+			Probability: 'Waarschijnlijkheid',
+		}
+		expect(Object.keys(terms)).toHaveLength(20)
+		for (const [english, dutchTerm] of Object.entries(terms)) {
+			expect(nl[english], english).toBe(dutchTerm)
 		}
 	})
 

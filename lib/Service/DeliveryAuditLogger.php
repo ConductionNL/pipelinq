@@ -36,6 +36,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,6 +48,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/specs/berichtenbox/spec.md#REQ-AUDIT-009
  */
 class DeliveryAuditLogger {
+	use ResolvesRegister;
 	/**
 	 * Default retention years when no selectielijst entry is provided.
 	 *
@@ -308,18 +310,18 @@ class DeliveryAuditLogger {
 	}//end hashPayload()
 
 	/**
-	 * Insert an audit row.
+	 * Build the stored row for one audited event.
 	 *
 	 * @param DeliveryAuditEntry $entry  The audited event.
 	 * @param array              $extras Optional reason/extra fields.
 	 *
-	 * @return void
+	 * @return array<string,mixed> The row.
 	 */
-	private function writeEvent(DeliveryAuditEntry $entry, array $extras = []): void {
+	private function auditRow(DeliveryAuditEntry $entry, array $extras): array {
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		$retention = ($entry->retentionUntil ?? $this->calculateRetentionUntil(caseType: ''));
 
-		$row = array_merge(
+		return array_merge(
 			$extras,
 			[
 				'messageId' => $entry->messageId,
@@ -330,11 +332,21 @@ class DeliveryAuditLogger {
 				'retentionUntil' => $retention->format(DATE_ATOM),
 			]
 		);
+	}//end auditRow()
 
+	/**
+	 * Insert an audit row.
+	 *
+	 * @param DeliveryAuditEntry $entry  The audited event.
+	 * @param array              $extras Optional reason/extra fields.
+	 *
+	 * @return void
+	 */
+	private function writeEvent(DeliveryAuditEntry $entry, array $extras = []): void {
 		try {
 			[$register, $schema] = $this->config();
 			$this->getObjectService()->saveObject(
-				object: $row,
+				object: $this->auditRow(entry: $entry, extras: $extras),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
 		} catch (\Throwable $e) {
@@ -364,7 +376,7 @@ class DeliveryAuditLogger {
 	 * @return array{0: string, 1: string}
 	 */
 	private function config(): array {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
 			'deliveryAuditLog_schema',

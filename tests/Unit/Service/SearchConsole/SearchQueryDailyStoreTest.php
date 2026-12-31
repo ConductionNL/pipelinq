@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\SearchConsole;
 
 use JsonSerializable;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyStore;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -31,12 +32,14 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Upserting one Search Console row.
- *
- * @covers \OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SearchQueryDailyStoreTest extends TestCase {
 
 	/**
@@ -139,7 +142,7 @@ class SearchQueryDailyStoreTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'register') ? 'crm' : $default
 		);
 
-		return new SearchQueryDailyStore($container, $appConfig, ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new SearchQueryDailyStore($container, $appConfig, ($logger ?? $this->createMock(LoggerInterface::class)), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end store()
 
 	/**

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -185,6 +185,28 @@ describe('stages and items', () => {
 			{ value: 'p1', label: 'Sales (Leads, Requests)' },
 		])
 		expect(board().sortedStages).toEqual([])
+	})
+
+	it('sums only items whose mapping has a totalsProperty, so a request adds nothing to the stage value', () => {
+		const mixed = [
+			{ id: 'l1', _schemaSlug: 'lead', stage: 'New', value: '40' },
+			{ id: 'r1', _schemaSlug: 'request', status: 'New', value: '999' },
+		]
+		const b = board({ selectedPipelineId: 'p1', items: mixed })
+		expect(
+			b
+				.getStageItems('New')
+				.map((i) => i.id)
+				.sort(),
+		).toEqual(['l1', 'r1'])
+		expect(b.getStageTotalValue('New')).toBe(40)
+		expect(b.getItemTotalsValue(mixed[1])).toBeNull()
+		expect(
+			board({
+				selectedPipelineId: 'p1',
+				items: [mixed[1]],
+			}).getStageTotalValue('New'),
+		).toBe(0)
 	})
 
 	it('puts each item in the stage its own column names, and unstaged ones in the first open stage', () => {

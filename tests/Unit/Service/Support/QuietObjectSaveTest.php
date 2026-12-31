@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\Support\QuietObjectSave;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Saves by id into the given schema; no service skips, a failure logs.
- *
- * @covers \OCA\Pipelinq\Service\Support\QuietObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Service\Support\QuietObjectSave::class)]
 class QuietObjectSaveTest extends TestCase {
 
 	/**

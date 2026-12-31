@@ -24,6 +24,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\ObjectEventSilence;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TaskNameBackfillService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -31,13 +32,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each early status and each per-row branch of the backfill.
- *
- * @covers \OCA\Pipelinq\Service\TaskNameBackfillService
- * @uses \OCA\Pipelinq\Util\RegisterOptions
  */
+#[CoversClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class TaskNameBackfillServiceTail2Test extends TestCase {
 
 	/**
@@ -218,6 +221,7 @@ class TaskNameBackfillServiceTail2Test extends TestCase {
 			silence: $this->silence,
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->logger,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end service()
 }//end class

@@ -38,22 +38,24 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The Service component's register-time bindings and boot-time seams, and
  * that one unavailable collaborator never stops the others being wired.
  *
- * @covers \OCA\Pipelinq\Service\ServiceRegistrar
- * @covers \OCA\Pipelinq\Service\GdprSeamProviders
- * @uses   \OCA\Pipelinq\Service\ContractBindings
- * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider
- * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider
- * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
- * @uses   \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
- * @uses   \OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider
  *
  * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\ServiceRegistrar::class)]
+#[CoversClass(\OCA\Pipelinq\Service\GdprSeamProviders::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContractBindings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentServiceFactories::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider::class)]
 class ServiceRegistrarCoverageTest extends TestCase {
 
 	private const IDENTITY_REGISTRY = 'OCA\\OpenRegister\\Service\\Gdpr\\Identity\\IdentityVerifyRegistry';

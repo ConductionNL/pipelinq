@@ -37,6 +37,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 | `strength` | string | no | Relationship strength: "strong", "medium", "weak". Default: "medium" |
 
 #### Scenario: Create a symmetric relationship
+@e2e exclude covered by contactRelationshipsSave.spec.js::writes a partner relationship as its own inverse in both directions (vitest): saving 'partner' writes the pair me to c2 and c2 to me, both typed partner with inverseType partner.
 - GIVEN contacts "Jan Bakker" and "Maria Bakker"
 - WHEN the user creates a relationship of type "partner" between them
 - THEN a relationship record MUST be created from Jan to Maria with type "partner" and inverseType "partner"
@@ -44,6 +45,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 - AND both contacts' detail views MUST show the relationship
 
 #### Scenario: Create an asymmetric relationship with inverse
+@e2e exclude covered by contactRelationshipsSave.spec.js::writes a new relationship and its inverse, with the inverse type and category (vitest): 'ouder' writes the row and its 'kind' inverse in the other direction.
 - GIVEN contacts "Pieter de Vries" (parent) and "Sophie de Vries" (child)
 - WHEN the user creates a relationship of type "ouder" from Pieter to Sophie
 - THEN the inverse relationship "kind" MUST be automatically created from Sophie to Pieter
@@ -65,6 +67,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 - AND ended relationships MUST be visually distinct from active ones
 
 #### Scenario: Prevent duplicate relationships
+@e2e exclude covered by contactRelationshipsSave.spec.js::refuses a new relationship that already exists (vitest): the error 'This relationship already exists' shows and nothing is saved.
 - GIVEN a relationship already exists from Jan to Maria of type "partner"
 - WHEN the user attempts to create another "partner" relationship from Jan to Maria
 - THEN the system MUST reject the creation with error: "This relationship already exists"
@@ -76,6 +79,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 The system MUST provide configurable relationship types with defined inverse labels, organized by category. The types SHALL be stored as one app-config value `relationship_types` (a JSON list; each type has `value`, `label`, `inverse`, `category`, `symmetric` and the party kind it accepts at each end, `from` and `to`, `naturalPerson` or `organization`). An empty value SHALL mean the shipped defaults. The contact and client relationship picker and the server's end-kind check SHALL read the same list.
 
 #### Scenario: Default relationship types
+@e2e exclude covered by relationshipTypes.spec.js::ships the same types, inverses and end kinds as the server (vitest): the shipped list holds the same type values, inverses and end kinds, in the same order, as the server's RelationshipTypes; the category and symmetric columns are not asserted.
 - GIVEN the system is freshly installed
 - THEN the following relationship types MUST be available by default:
 
@@ -97,18 +101,21 @@ The system MUST provide configurable relationship types with defined inverse lab
 | mentor | mentee | Professioneel | no |
 
 #### Scenario: Custom relationship types
+@e2e exclude covered by relationshipTypeSettings.spec.js::adds a pair and saves the whole list (vitest): 'Adviseur van' with inverse 'Klant van' saves the type and its inverse as two rows; that the picker offers them and that the end-kind check refuses an organisation-to-person relationship of that type are not asserted here.
 - GIVEN a Pipelinq admin on the Algemeen tab, section Relatietypen
 - WHEN they enter a type "adviseur van", an inverse "klant van" and Tussen "Persoon en organisatie" and press Toevoegen
 - THEN both the type and its inverse MUST appear in the relationship picker
 - AND a relationship of that type from an organisation to a person MUST be refused by the end-kind check
 
 #### Scenario: Edit relationship type
+@e2e exclude covered by relationshipTypeSettings.spec.js::relabels a pair and keeps its identifiers (vitest) and relationshipTypes.spec.js::relabels both sides and keeps the identifiers (vitest): mentor and mentee take the labels Coach and Coachee and keep their values; how existing relationships display the new labels is not asserted.
 - GIVEN an existing relationship type "mentor/mentee"
 - WHEN the admin edits the labels to "coach/coachee"
 - THEN all existing relationships of this type MUST display the updated labels
 - AND the type identifier in the data MUST remain unchanged (label is display-only)
 
 #### Scenario: Delete relationship type
+@e2e exclude covered by relationshipTypeSettings.spec.js::removes an unused pair after confirmation and ::refuses to remove a pair while relationships use it (vitest): an unused pair is removed with its inverse, and a pair in use is refused with the count of relationships that use it and nothing is saved.
 - GIVEN a relationship type with 0 existing relationships
 - WHEN the admin deletes the type
 - THEN the type and its inverse MUST be removed from the available types
@@ -160,6 +167,7 @@ The system MUST support CRM-specific contact roles that indicate a contact's fun
 - AND Jan's contact detail view MUST show his role on this lead
 
 #### Scenario: Multiple contacts with different roles
+@e2e exclude covered by leadContactRoles.spec.js::lists a lead's three contacts with the decision maker first, each with a role badge (vitest): Jan, Pieter and Maria sort decision maker, gatekeeper, influencer and the lead view renders each row with its role label.
 - GIVEN a lead with contacts:
   - Jan Bakker: Beslisser (Decision Maker)
   - Maria Jansen: Beinvloeder (Influencer)
@@ -175,6 +183,7 @@ The system MUST support CRM-specific contact roles that indicate a contact's fun
 - AND the primary contact (existing `contact` field) MUST be preserved for backward compatibility
 
 #### Scenario: Default CRM roles
+@e2e exclude covered by leadContactRoles.spec.js::offers the six default CRM roles with the board labels (vitest): the six stored role values and their labels, from the shared role list.
 - GIVEN the system defaults
 - THEN the following CRM roles MUST be available:
   - Beslisser (Decision Maker) -- has final authority
@@ -190,6 +199,7 @@ The system MUST support CRM-specific contact roles that indicate a contact's fun
 The contact and client detail views MUST display and manage relationships.
 
 #### Scenario: View relationships on contact detail
+@e2e exclude covered by contactRelationshipsMounted.spec.js::groups relationships, marks ended ones and navigates to the related entity (vitest): the card groups rows under Familie and Professioneel, marks an ended relationship as Ended, and a click opens the related contact or client; the 'Relaties' heading text is not asserted.
 - GIVEN contact "Jan Bakker" with relationships: partner (Maria), werkgever (Gemeente Utrecht), collega (Pieter)
 - WHEN the user views Jan's detail page
 - THEN a "Relaties" section MUST display all relationships grouped by category (Familie, Professioneel, Organisatie)
@@ -197,6 +207,7 @@ The contact and client detail views MUST display and manage relationships.
 - AND ended relationships (with endDate in the past) MUST be shown separately or collapsed
 
 #### Scenario: Add relationship from detail view
+@e2e exclude covered by contactRelationshipsMounted.spec.js::adds a relationship: search, pick, type and save (vitest): the dialog searches entities, takes a type and strength and saves the pair.
 - GIVEN the contact detail view for "Jan Bakker"
 - WHEN the user clicks "Relatie toevoegen"
 - THEN a dialog MUST appear with:
@@ -207,6 +218,7 @@ The contact and client detail views MUST display and manage relationships.
 - AND selecting an entity and type MUST create both the relationship and its inverse
 
 #### Scenario: Remove relationship
+@e2e exclude covered by contactRelationshipsMounted.spec.js::removes a relationship and its inverse after confirmation (vitest): Remove opens the confirm dialog, confirm deletes the relationship and its inverse.
 - GIVEN a relationship between Jan and Maria
 - WHEN the user removes the relationship from Jan's detail view
 - THEN a confirmation dialog MUST appear: "Remove the relationship between Jan Bakker and Maria Bakker?"
@@ -214,6 +226,7 @@ The contact and client detail views MUST display and manage relationships.
 - AND Maria's detail view MUST no longer show the relationship to Jan
 
 #### Scenario: Edit relationship
+@e2e exclude covered by contactRelationshipsMounted.spec.js::edits a relationship with its inverse and closes through the header and cancel (vitest): Edit opens the dialog filled with the type, notes, dates and strength and holds the inverse's id; saving the change to both rows is not asserted here.
 - GIVEN an existing relationship from Jan to Gemeente Utrecht of type "werknemer"
 - WHEN the user clicks edit on the relationship
 - THEN the user MUST be able to:

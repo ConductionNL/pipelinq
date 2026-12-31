@@ -22,18 +22,21 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ContactLinkedUidsService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for collecting the Contacts-app UIDs linked to clients and contacts.
- *
- * @covers \OCA\Pipelinq\Service\ContactLinkedUidsService
- * @covers \OCA\Pipelinq\Util\ResultToArray
- * @covers \OCA\Pipelinq\Util\InjectedObjectService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactLinkedUidsService::class)]
+#[CoversClass(\OCA\Pipelinq\Util\ResultToArray::class)]
+#[CoversClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ContactLinkedUidsServiceCoverageTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */
@@ -57,7 +60,7 @@ class ContactLinkedUidsServiceCoverageTest extends TestCase {
 		$this->logger        = $this->createMock(LoggerInterface::class);
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 
-		return new ContactLinkedUidsService($appConfig, $this->logger, $this->objectService);
+		return new ContactLinkedUidsService($appConfig, $this->logger, $this->objectService, new RegisterResolverService($appConfig));
 	}
 
 	public function testAnUnconfiguredRegisterReturnsNothingAndWarns(): void {

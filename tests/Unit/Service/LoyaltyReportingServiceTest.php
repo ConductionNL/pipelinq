@@ -27,14 +27,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
+use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
@@ -84,12 +85,13 @@ class LoyaltyReportingServiceTest extends TestCase {
 	/**
 	 * The service over doubles.
 	 *
-	 * @param AggregationRunner|null $runner     The aggregation runner.
-	 * @param bool                   $configured Whether the register is configured.
+	 * @param AggregationRunner|null $runner            The aggregation runner.
+	 * @param bool                   $configured        Whether the register is configured.
+	 * @param bool                   $templateInstalled Whether the `loyalty` report template is installed.
 	 *
 	 * @return LoyaltyReportingService
 	 */
-	private function service(?AggregationRunner $runner=null, bool $configured=true): LoyaltyReportingService {
+	private function service(?AggregationRunner $runner=null, bool $configured=true, bool $templateInstalled=true): LoyaltyReportingService {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key): string => ($configured === true ? $key . '-id' : ''));
 
@@ -134,11 +136,29 @@ class LoyaltyReportingServiceTest extends TestCase {
 			programmeService: $programmes,
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
-			aggregationRunner: ($runner ?? $this->nullAggregationRunner()),
 			tierService: $tiers,
-			reportingService: $reporting
+			reportingService: $reporting,
+			kpiReader: $this->kpiReader(templateInstalled: $templateInstalled)
 		);
 	}//end service()
+
+	/**
+	 * The engine-backed figures over this test's accounts and ledger entries.
+	 *
+	 * @param bool $templateInstalled Whether the `loyalty` report template is installed; without it the reader throws.
+	 *
+	 * @return LoyaltyKpiReader
+	 */
+	private function kpiReader(bool $templateInstalled=true): LoyaltyKpiReader {
+		$templates = $this->createMock(ObjectServiceInterface::class);
+		$templates->method('searchObjectsBySlug')->willReturn(($templateInstalled === true) ? [LoyaltyTemplateEngineFake::shippedTemplate()] : []);
+
+		return new LoyaltyKpiReader(
+			objectService: $templates,
+			generator: LoyaltyTemplateEngineFake::forProgramme(programmeId: 'prog-1', accounts: $this->accounts, entriesByType: $this->entries),
+			parameters: new ReportParameters()
+		);
+	}//end kpiReader()
 
 	/**
 	 * An aggregation runner that answers no value, as OpenRegister's stub does.
@@ -211,6 +231,25 @@ class LoyaltyReportingServiceTest extends TestCase {
 		// Cost 2.5 + 2.5 + 7.5 + 7.5 = 20; sales pos-1 (40, once) + pos-2 (60) = 100.
 		self::assertSame(20.0, $this->service()->getKpis(programmeId: 'prog-1')['programmeCostPercent']);
 	}//end testProgrammeCostIsCostOverAssociatedSales()
+
+	/**
+	 * The spec's example: a 5 EUR option redeemed 100 times against 5,000 of sales costs 10 percent.
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#scenario-programme-cost-estimation-req-loy-008-03
+	 *
+	 * @return void
+	 */
+	public function testAFiveEuroOptionRedeemedHundredTimesAgainstFiveThousandOfSalesCostsTenPercent(): void {
+		$this->objects['redemptionOption_schema-id']['opt-five'] = ['costBasisEur' => 5.0];
+		$this->objects['posTransaction_schema-id'] = ['pos-big' => ['total' => 5000.0]];
+		$this->entries['debit'] = [];
+		for ($i = 1; $i <= 100; $i++) {
+			$this->objects['redemption_schema-id']['red-' . $i] = ['posTransactionId' => 'pos-big'];
+			$this->entries['debit'][] = ['count' => -100, 'sourceDocument' => ['optionId' => 'opt-five', 'redemptionId' => 'red-' . $i]];
+		}
+
+		self::assertSame(10.0, $this->service()->getKpis(programmeId: 'prog-1')['programmeCostPercent']);
+	}//end testAFiveEuroOptionRedeemedHundredTimesAgainstFiveThousandOfSalesCostsTenPercent()
 
 	/**
 	 * A sale that cannot be read counts as no sale rather than failing the KPIs.
@@ -328,8 +367,12 @@ class LoyaltyReportingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAggregatedTierReport(): void {
-		$runner = $this->createMock(AggregationRunner::class);
-		$runner->method('runAdhocByRef')->willReturn(['groups' => [['key' => 'gold', 'value' => 4], ['key' => null, 'value' => 2], ['key' => '', 'value' => 1], ['key' => 'legacy', 'value' => 3]]]);
+		$this->accounts = array_merge(
+			array_fill(0, 4, ['currentTierId' => 'gold']),
+			array_fill(0, 2, []),
+			[['currentTierId' => '']],
+			array_fill(0, 3, ['currentTierId' => 'legacy'])
+		);
 
 		self::assertSame(
 			[
@@ -338,21 +381,19 @@ class LoyaltyReportingServiceTest extends TestCase {
 				['tierId' => 'unassigned', 'accountCount' => 3],
 				['tierId' => 'legacy', 'accountCount' => 3],
 			],
-			$this->service(runner: $runner)->getTierReport(programmeId: 'prog-1')
+			$this->service()->getTierReport(programmeId: 'prog-1')
 		);
 	}//end testTheAggregatedTierReport()
 
 	/**
-	 * Without aggregation the tier report counts the accounts in PHP.
+	 * Without the loyalty template the tier report counts the accounts in PHP.
 	 *
 	 * @return void
 	 */
 	public function testTheTierReportFallsBackToCounting(): void {
 		$this->accounts = [['currentTierId' => 'silver'], ['currentTierId' => 'silver'], []];
-		$runner = $this->createMock(AggregationRunner::class);
-		$runner->method('runAdhocByRef')->willThrowException(new RuntimeException('no aggregation'));
 
-		$report = $this->service(runner: $runner)->getTierReport(programmeId: 'prog-1');
+		$report = $this->service(templateInstalled: false)->getTierReport(programmeId: 'prog-1');
 
 		self::assertSame([0, 2, 1], array_column($report, 'accountCount'));
 		self::assertSame('unassigned', $report[2]['tierId']);

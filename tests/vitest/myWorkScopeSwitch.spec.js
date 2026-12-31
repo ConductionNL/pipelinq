@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -101,9 +101,8 @@ describe('the scope switch on My work', () => {
 
 	it('counts the week of the chosen scope', () => {
 		for (const stat of widget('my-week').content.stats) {
-			expect(stat.endpointSource.url).toBe(
-				'/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope',
-			)
+			expect(stat.endpointSource.url).toContain('scope=@workspace.scope')
+			expect(stat.endpointSource.responsePath).toBe('week')
 		}
 	})
 

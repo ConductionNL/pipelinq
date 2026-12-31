@@ -16,6 +16,7 @@ status, linked to one campaign. The campaign page SHALL let a marketer create
 the event or open it.
 
 #### Scenario: A marketer adds an event to the webinar campaign
+@e2e exclude partly covered by tests/Unit/Service/Event/CampaignEventCreatorTest.php::testTheWebinarIsWrittenAsTheCampaignsOnlineEvent (phpunit): 12 November 14:00 to 15:00, online, 100 seats is written as an open online event of the campaign in the caller's zone, with capacity 100; changing a field fails the exact-object assertion. The campaign page showing '0 of 100 seats taken' is not driven here.
 
 - GIVEN the campaign "Webinar AI voor gemeenten"
 - WHEN a marketer opens it, chooses Create event and enters 12 November 14:00 to 15:00, online, 100 seats
@@ -31,6 +32,7 @@ take a second seat. After the closing date, or when the event is not open, no
 registration SHALL be written.
 
 #### Scenario: A visitor signs up and gets a seat
+@e2e exclude partly covered by tests/Unit/Service/Marketing/SubmittedLeadEventSignupTest.php::testASignUpRegistersForTheEvent (phpunit): a landing page sign-up registers the person for the campaign's event as confirmed, linked to the lead and the contact, and the confirmation mail is sent. The event page listing the person, and the lead existing as before (the sign-up's own flow), are not asserted here.
 
 - GIVEN an open event with 100 seats and 20 registered
 - WHEN a visitor signs up on the campaign's landing page with name and email
@@ -38,12 +40,14 @@ registration SHALL be written.
 - AND a lead for the campaign exists as before
 
 #### Scenario: A sign-up after the last seat goes on the waiting list
+@e2e exclude covered by tests/Unit/Service/Marketing/SubmittedLeadEventSignupTest.php::testASignUpAfterTheLastSeatIsWaitlisted (phpunit) and tests/Unit/Service/Marketing/EventRegistrationServiceTest.php::testAFullEventWaitlists: with one seat taken the second sign-up is registered as waitlisted. The event page listing is not driven.
 
 - GIVEN an open event with 2 seats and 2 registered
 - WHEN a third visitor signs up
 - THEN the event lists that person as waitlisted
 
 #### Scenario: Two sign-ups for the last seat
+@e2e exclude partly covered by tests/Unit/Service/Marketing/EventRegistrationServiceTest.php::testTwoWritesForTheLastPlaceLeaveOneRegistered (phpunit): when a competing write takes the last seat during the save, the later sign-up is waitlisted at position 1 and the first stays confirmed. That only the registered one receives a calendar file is not asserted, and the race is simulated in the store, not run with two real requests.
 
 - GIVEN an open event with one free seat
 - WHEN two visitors sign up in the same second
@@ -60,6 +64,7 @@ attendee presses a button. A cancellation SHALL free the seat for the first
 waitlisted attendee, who SHALL receive a mail.
 
 #### Scenario: An attendee cancels and the waiting list moves up
+@e2e exclude covered by tests/Unit/Controller/EventCancelControllerTest.php::testPressingTheButtonCancels and tests/Unit/Service/Marketing/EventRegistrationServiceTest.php::testACancellationMovesTheFirstWaitingPersonUp (phpunit): pressing the button cancels the registration, the first waiting person becomes confirmed and is mailed, and the rest of the list is renumbered. That the mail carries a calendar file is not asserted.
 
 - GIVEN a full event with one person on the waiting list
 - WHEN a registered attendee opens the cancel link and presses Cancel my registration
@@ -67,6 +72,7 @@ waitlisted attendee, who SHALL receive a mail.
 - AND the waitlisted person is registered and receives a mail with a calendar file
 
 #### Scenario: Opening the cancel link does not cancel
+@e2e exclude covered by tests/Unit/Controller/EventCancelControllerTest.php::testOpeningTheLinkChangesNothing (phpunit): opening the link shows the confirm page, writes nothing and mails nobody, and the registration stays confirmed.
 
 - GIVEN a registered attendee
 - WHEN a mail scanner opens the cancel link

@@ -48,7 +48,6 @@ but records nothing.
 - **THEN** `openedAt` (first-open timestamp) is unchanged and `totals.opened` still counts the delivery once
 
 #### Scenario: Bad token returns a pixel but records nothing
-@e2e exclude covered by BlastTrackingControllerTest::testOpenWithInvalidTokenRecordsNothingButReturnsPixel (phpunit): a token that fails verification answers 200 image/gif, TrackingLinkService::recordOpen is never called, and no exception reaches the caller (mutation-checked)
 
 - **WHEN** the pixel is requested with a missing, tampered, or expired token
 - **THEN** the endpoint returns the 1×1 GIF and writes no open (fail closed), never raising a 500
@@ -69,7 +68,6 @@ attacker-supplied location — it SHALL return a 4xx.
 - **AND** `totals.clicked` is refreshed and `utm_campaign` attribution is preserved via the existing `AttributionService::recordClick()` path
 
 #### Scenario: Tampered click token is rejected
-@e2e exclude covered by BlastTrackingControllerTest::testClickWithInvalidTokenReturns410AndDoesNotRedirect (phpunit): a token that fails verification answers 410 as a JSON response (no redirect) and TrackingLinkService::recordClick is never called (mutation-checked)
 
 - **WHEN** the click token's signature does not verify (or it is expired)
 - **THEN** the endpoint returns a 4xx and performs no redirect and no record — the target URL bound in the token is trusted only after the signature verifies
@@ -158,6 +156,7 @@ It MUST NOT carry a client id, an email address, an IP address or a user agent.
 
 - **WHEN** `ingest()` throws or the service cannot be resolved
 - **THEN** the delivery is still recorded, the totals are still refreshed, the failure is logged at warning, and the pixel or redirect still answers
+- @e2e exclude covered by TrackingLinkServiceTest::testRecordOpenSurvivesAThrowingEmitter and TrafficEventEmitterTest::testSwallowsAThrowingIngest (phpunit): with an emitter that throws the delivery is saved as opened, the totals are refreshed, one warning is logged and recordOpen returns; an ingest that throws or cannot be resolved is logged at warning and never escapes
 
 ## Follow-ups
 

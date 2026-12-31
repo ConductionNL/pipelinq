@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\Contracts\HaalCentraalClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\OptOutServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IL10N;
@@ -39,13 +40,15 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * What the controller makes of an object-service answer that is an array, a
  * serialisable entity or neither, and of a BRP-persoon save that throws.
- *
- * @covers \OCA\Pipelinq\Controller\BrpController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BrpController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BrpControllerShapesTest extends TestCase {
 
 	/**
@@ -81,6 +84,7 @@ class BrpControllerShapesTest extends TestCase {
 			webhookListener: $this->createMock(BrpMutationWebhookListenerInterface::class),
 			logger: $logger,
 			objectService: $objects,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end controller()
 

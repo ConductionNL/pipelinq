@@ -27,20 +27,24 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every client carries a risk level with its reasons (REQ-CIN-001).
  *
- * @covers \OCA\Pipelinq\Service\ClientRiskService
- * @uses \OCA\Pipelinq\Util\LockedRecord
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterSchema
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.2
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientRiskService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\LockedRecord::class)]
+#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ClientRiskServiceTest extends TestCase {
 
 	/**
@@ -150,7 +154,7 @@ class ClientRiskServiceTest extends TestCase {
 			}
 		);
 
-		return new ClientRiskService($appConfig, $objects, $this->createMock(LoggerInterface::class));
+		return new ClientRiskService($appConfig, $objects, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end service()
 
 	/**
@@ -202,7 +206,7 @@ class ClientRiskServiceTest extends TestCase {
 	}//end testAQuietHappyClientIsLow()
 
 	/**
-	 * An expiring contract adds 30 and a contract churned in the last 90 days adds 40, naming them.
+	 * An expiring contract adds 30 and a contract churned in the last 90 days adds 60, naming them.
 	 *
 	 * @return void
 	 */
@@ -222,13 +226,37 @@ class ClientRiskServiceTest extends TestCase {
 		$this->assertSame(
 			[
 				['signal' => 'contract-expiring', 'points' => 30, 'schema' => 'contract', 'records' => ['k-1']],
-				['signal' => 'contract-churned', 'points' => 40, 'schema' => 'contract', 'records' => ['k-2']],
+				['signal' => 'contract-churned', 'points' => 60, 'schema' => 'contract', 'records' => ['k-2']],
 			],
 			$risk['reasons']
 		);
-		$this->assertSame(70, $risk['score']);
+		$this->assertSame(90, $risk['score']);
 		$this->assertSame('high', $risk['level']);
 	}//end testContractSignals()
+
+	/**
+	 * A client whose only signal is one contract churned yesterday is high risk,
+	 * as the spec's "A churned contract puts a client at risk" scenario says.
+	 *
+	 * @return void
+	 */
+	public function testAChurnedContractAloneIsHighRisk(): void {
+		$this->rows = [
+			'ticket' => [$this->recentContact()],
+			'contract' => [
+				['id' => 'k-1', 'clientRef' => 'c-1', 'status' => 'churned', 'endDate' => $this->at('-1 day')],
+			],
+		];
+
+		$risk = $this->assess();
+
+		$this->assertSame(
+			[['signal' => 'contract-churned', 'points' => 60, 'schema' => 'contract', 'records' => ['k-1']]],
+			$risk['reasons']
+		);
+		$this->assertSame(60, $risk['score']);
+		$this->assertSame('high', $risk['level']);
+	}//end testAChurnedContractAloneIsHighRisk()
 
 	/**
 	 * Detractor answers of the last 180 days count 25 each, capped at 50.
@@ -413,6 +441,22 @@ class ClientRiskServiceTest extends TestCase {
 		$this->assertFalse($this->service(['client_schema' => ''])->recompute('c-1'));
 		$this->assertFalse($this->service(fails: true)->recompute('c-1'));
 	}//end testRecomputeStoresOnceThenLeavesItAlone()
+
+	/**
+	 * A quiet, happy client already stored as low stays low and its record is not rewritten.
+	 *
+	 * @return void
+	 */
+	public function testAQuietHappyClientAlreadyLowIsNotRewritten(): void {
+		$this->rows = [
+			'client' => [['id' => 'c-1', 'name' => 'Bakkerij Jansen', 'churnRisk' => ['level' => 'low', 'score' => 0, 'reasons' => [], 'computedAt' => '2026-11-01T00:00:00+00:00']]],
+			'ticket' => [$this->recentContact()],
+			'contract' => [['id' => 'k-1', 'clientRef' => 'c-1', 'status' => 'active']],
+		];
+
+		$this->assertFalse($this->service()->recompute('c-1', new DateTimeImmutable(self::NOW)));
+		$this->assertSame([], $this->saved);
+	}//end testAQuietHappyClientAlreadyLowIsNotRewritten()
 
 	/**
 	 * A locked client is left alone: no write is tried, and the daily run

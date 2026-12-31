@@ -1,13 +1,13 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A caller's history is found by phone number, however the number was typed
  * (contact-moments-phone-lookup tasks 1.5 and 1.6).
  *
- *   @e2e contact-moments-phone-lookup::a-caller-who-never-left-a-name-calls-again
- *   @e2e contact-moments-phone-lookup::a-first-time-caller
- *   @e2e contact-moments-phone-lookup::a-kcc-agent-types-the-number-with-a-leading-zero-and-spaces
+ *   @e2e contact-history-by-phone::a-caller-who-never-left-a-name-calls-again
+ *   @e2e contact-history-by-phone::a-first-time-caller
+ *   @e2e contact-history-by-phone::a-kcc-agent-types-the-number-with-a-leading-zero-and-spaces
  *
  * Two earlier contact moments are seeded on one run-unique mobile number,
  * stored the way the CTI and contact-moment writers store it (`phoneE164`
@@ -22,6 +22,7 @@
  * @spec openspec/changes/contact-moments-phone-lookup/specs/contact-history-by-phone/spec.md#requirement-an-unknown-callers-earlier-contacts-are-shown-req-chp-001
  * @spec openspec/changes/contact-moments-phone-lookup/specs/contact-history-by-phone/spec.md#requirement-a-ticket-is-found-by-phone-number-however-it-was-typed-req-chp-002
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

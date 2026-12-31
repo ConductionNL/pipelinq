@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service\SearchConsole;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -64,6 +65,7 @@ class SearchQueryDailyStore {
 	 * @param ContainerInterface $container DI container for the lazy object service.
 	 * @param IAppConfig $appConfig Pipelinq app config.
 	 * @param LoggerInterface $logger Logger.
+	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
@@ -71,8 +73,23 @@ class SearchQueryDailyStore {
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
+
+	/**
+	 * The configured register, or the default register when none is set.
+	 *
+	 * @return string
+	 */
+	private function register(): string {
+		$register = $this->registerResolver->resolve();
+		if ($register === '') {
+			return self::DEFAULT_REGISTER_SLUG;
+		}
+
+		return $register;
+	}//end register()
 
 	/**
 	 * Create or update the object for (property, date, query, page).
@@ -91,19 +108,32 @@ class SearchQueryDailyStore {
 			return false;
 		}
 
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', self::DEFAULT_REGISTER_SLUG);
+		$register = $this->register();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, (self::SCHEMA . '_schema'), self::SCHEMA);
 		$identity = ['property' => $property, 'date' => $row['date'], 'query' => $row['query'], 'page' => $row['page']];
 		$existingId = $this->findExistingId(objectService: $objectService, filters: (['register' => $register, 'schema' => $schema] + $identity));
 		$payload = ($identity + $row + ['source' => 'gsc', 'importedAt' => $importedAt]);
 
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $existingId);
+
+		return $this->saveRow(objectService: $objectService, save: ['payload' => $payload, 'options' => $options]);
+	}//end upsert()
+
+	/**
+	 * Save one imported row, as the system; a failure is logged, never thrown.
+	 *
+	 * @param object                                                         $objectService The OpenRegister object service.
+	 * @param array{payload: array<string, mixed>, options: ObjectSaveOptions} $save          The row to save, and where: its
+	 *                                                                                      register, schema and the id of
+	 *                                                                                      the row it replaces, if any.
+	 *
+	 * @return bool True when it was saved.
+	 */
+	private function saveRow(object $objectService, array $save): bool {
 		try {
 			$objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $existingId
-				),
+				object: $save['payload'],
+				options: $save['options'],
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -113,7 +143,7 @@ class SearchQueryDailyStore {
 		}
 
 		return true;
-	}//end upsert()
+	}//end saveRow()
 
 	/**
 	 * The id of the object already holding this identity, or null.
@@ -181,7 +211,11 @@ class SearchQueryDailyStore {
 			$value = $value->jsonSerialize();
 		}
 
-		return is_array($value) === true ? $value : null;
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return $value;
 	}//end rowOf()
 
 	/**

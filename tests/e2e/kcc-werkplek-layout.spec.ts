@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *   "Standard chrome carries the availability toggle"
  *   "Selecting a client reveals their overview"
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

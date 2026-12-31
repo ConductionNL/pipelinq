@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -368,23 +368,70 @@ describe('AgentPerformanceSection', () => {
 		const wrapper = mount(AgentPerformanceSection, mountOptions())
 		await flushPromises()
 		const header = (label) =>
-			wrapper.findAll('th').find((th) => th.text() === label)
+			wrapper
+				.findAll('th')
+				.find(
+					(th) =>
+						th.find('button').text().replace(/[▲▼]/g, '').trim()
+						=== label,
+				)
+		const click = (label) => header(label).find('button').trigger('click')
 
-		await header('Agent').trigger('click')
+		await click('Agent')
 		expect(order(wrapper)).toEqual(['erin', 'bob', 'alice'])
 		expect(header('Agent').classes()).toContain('sort-active')
 
-		await header('Agent').trigger('click')
+		await click('Agent')
 		expect(order(wrapper)).toEqual(['alice', 'bob', 'erin'])
 
-		await header('FCR Rate').trigger('click')
+		await click('FCR Rate')
 		expect(order(wrapper)).toEqual(['alice', 'bob', 'erin'])
-		await header('FCR Rate').trigger('click')
+		await click('FCR Rate')
 		expect(order(wrapper)).toEqual(['erin', 'bob', 'alice'])
 
-		await header('Avg Time').trigger('click')
+		await click('Avg Time')
 		expect(order(wrapper)).toEqual(['alice', 'erin', 'bob'])
 		expect(header('Contacts').classes()).not.toContain('sort-active')
+	})
+
+	it('lets the keyboard sort the table and announces the sort', async () => {
+		serve({ [AGENTS]: { agents } })
+		const wrapper = mount(AgentPerformanceSection, mountOptions())
+		await flushPromises()
+		const sortState = () =>
+			wrapper.findAll('th').map((th) => th.attributes('aria-sort') ?? null)
+
+		// Each header holds a real button, so Tab reaches it and Enter or Space activates it.
+		const buttons = wrapper.findAll('th button')
+		expect(buttons).toHaveLength(4)
+		for (const button of buttons) {
+			expect(button.attributes('type')).toBe('button')
+		}
+
+		// Sorted by contacts, busiest first: only that header carries a state.
+		expect(sortState()).toEqual([null, 'descending', null, null])
+
+		await buttons[0].trigger('click')
+		expect(sortState()).toEqual(['descending', null, null, null])
+		await buttons[0].trigger('click')
+		expect(sortState()).toEqual(['ascending', null, null, null])
+	})
+
+	it('shows the active column with an arrow, and none on the others', async () => {
+		serve({ [AGENTS]: { agents } })
+		const wrapper = mount(AgentPerformanceSection, mountOptions())
+		await flushPromises()
+
+		const arrows = wrapper.findAll('.agent-performance__arrow')
+		expect(arrows).toHaveLength(1)
+		expect(arrows[0].text()).toBe('▼')
+		expect(arrows[0].attributes('aria-hidden')).toBe('true')
+		expect(
+			wrapper.findAll('th')[1].find('.agent-performance__arrow').exists(),
+		).toBe(true)
+
+		await wrapper.findAll('th button')[1].trigger('click')
+		expect(wrapper.find('.agent-performance__arrow').text()).toBe('▲')
 	})
 
 	it.each([

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Pipelinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -38,6 +38,7 @@
  * set, the connectivity probe actually producing a verdict, the log's declared
  * columns, its filters being applied, and its retention statement.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

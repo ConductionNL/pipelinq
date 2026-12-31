@@ -23,10 +23,9 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy::class)]
 class ObjectOwnerAccessPolicyTest extends TestCase {
 
 	/**
@@ -77,6 +76,22 @@ class ObjectOwnerAccessPolicyTest extends TestCase {
 		$this->assertFalse($policy->mayAccess('bob', ['ownerId' => 'alice']));
 		$this->assertFalse($policy->mayAccess('bob', []));
 	}//end testOwnerMayAccess()
+
+	/**
+	 * A contract with an empty or blank owner is open to privileged users only; a colleague who
+	 * is not the owner is refused, and the privileged one is let in.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerlessObjectIsOpenToPrivilegedUsersOnly(): void {
+		$policy = $this->policy(['sam' => ['sales'], 'joe' => ['users']]);
+
+		$this->assertFalse($policy->mayAccess('joe', ['ownerId' => '']));
+		$this->assertFalse($policy->mayAccess('joe', ['ownerId' => '   ']));
+		$this->assertFalse($policy->mayAccess('joe', ['ownerId' => 'alice']));
+		$this->assertTrue($policy->mayAccess('sam', ['ownerId' => '']));
+		$this->assertTrue($policy->mayAccess('sam', ['ownerId' => 'alice']));
+	}//end testAnOwnerlessObjectIsOpenToPrivilegedUsersOnly()
 
 	/**
 	 * A custom owner field is honoured instead of ownerId.

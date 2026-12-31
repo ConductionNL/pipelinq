@@ -90,6 +90,8 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 - THEN the system MUST produce E.164 format: `+31612345678`
 - AND the original raw number is preserved in the contactmoment
 
+@e2e exclude covered by PhoneNormaliserTest::testNationalNumberWithSpacesKeepsTheRawInput (phpunit): with the default country NL, 06 1234 5678 gives +31612345678 and the raw input comes back as given; making the national branch drop the country code fails it.
+
 #### Scenario: International format number normalised correctly
 
 - GIVEN a phone number arrives in international format with country code: `+33 1 42 68 53 00` (France)
@@ -97,12 +99,16 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 - THEN the system MUST produce E.164 format: `+33142685300`
 - AND the country code is preserved in the normalised number (not forced to org's default)
 
+@e2e exclude covered by PhoneNormaliserTest::testInternationalNumberKeepsItsOwnCountryCode (phpunit): +33 1 42 68 53 00 gives +33142685300 under the NL default, so the French code is kept; forcing the default code fails it.
+
 #### Scenario: E.164 number passes through unchanged
 
 - GIVEN a phone number already in E.164 format: `+31612345678`
 - WHEN the lookup service normalises the number
 - THEN the system returns the same E.164 number unchanged
 - AND the original is still preserved for forensics
+
+@e2e exclude covered by PhoneNormaliserTest::testE164PassesThrough (phpunit): +31612345678 gives the same number as `e164` and as `raw`; reading the leading + as a national number fails it.
 
 #### Scenario: Invalid or unparseable numbers are logged
 
@@ -561,6 +567,7 @@ The configured escalation queues (app config `cti_escalation_queues`, each `{ id
 @e2e exclude covered by CtiDispositionServiceCoverageTest::testAnUnknownEscalationQueueIsRefused and CtiControllerTest::testDispositionMapsInvalidArgumentTo400 (phpunit): an escalation to queue nope throws 'Unknown escalation queue: nope' before the ticket service or any save is touched, and the controller answers that exception with 400 and its message (each mutation-checked); the two are separate tests, not one chain
 
 #### Scenario: The dialog lists the queues
+@e2e exclude covered by EscalationQueuesTest::testListsTheConfiguredQueues (phpunit), incomingCallCard.spec.js 'hands the wrap-up the escalation queues to choose from' and ctiDispositionModalForm.spec.js 'offers the queue only for an escalated call with queues to pick' (vitest): the configured queues are listed with their labels, the card hands them to the wrap-up dialog, and the dialog offers them in the 'Escalation queue (optional)' select (Dutch 'Escalatiewachtrij (optioneel)') once Escalated is picked; these are three separate tests, not one chain.
 - GIVEN the queues above
 - WHEN the wrap-up dialog opens and the agent picks Escalated
 - THEN "Escalatiewachtrij (optioneel)" lists both queues by label

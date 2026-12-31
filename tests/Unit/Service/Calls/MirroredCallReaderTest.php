@@ -19,21 +19,24 @@ use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An agent gets their own open call, its number and its times, and nothing else.
- *
- * @covers \OCA\Pipelinq\Service\Calls\MirroredCallReader
- * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccountUnavailableException
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Service\Calls\MirroredCallReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccountUnavailableException::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class MirroredCallReaderTest extends TestCase {
 	private const NOW = 1791813600;
 
@@ -282,4 +285,28 @@ class MirroredCallReaderTest extends TestCase {
 		$this->assertSame([], $calls[1]['openCases']);
 		$this->assertSame([], $calls[1]['elsewhere']);
 	}//end testUnreadableCaseReferencesAndMatchesAreLeftOut()
+
+	/**
+	 * Without OpenRegister the agent has no open calls, and the missing store is logged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterThereAreNoOpenCalls(): void {
+		$this->event(id: 'r1', callId: '42', kind: 'ringing', agentId: 'noor', ago: 9);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('OpenRegister is not installed'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'MirroredCallReader: OpenRegister is unavailable',
+			['exception' => 'OpenRegister is not installed']
+		);
+
+		$reader = new MirroredCallReader($appConfig, $container, $this->world->account, $logger);
+
+		$this->assertSame([], $reader->openCallsFor(agentId: 'noor', now: self::NOW));
+	}//end testWithoutOpenRegisterThereAreNoOpenCalls()
 }//end class
