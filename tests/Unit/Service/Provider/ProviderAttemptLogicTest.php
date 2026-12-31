@@ -38,21 +38,22 @@ use OCA\Pipelinq\Service\Provider\WhatsAppTemplateRequest;
 use OCA\Pipelinq\Service\Provider\WhatsAppTemplateSend;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Failover log lines, outbound bodies and template detection.
- *
- * @covers \OCA\Pipelinq\Service\Provider\SmsProviderAttempt
- * @covers \OCA\Pipelinq\Service\Provider\WhatsAppProviderAttempt
- * @covers \OCA\Pipelinq\Service\Provider\WhatsAppSendRun
- * @covers \OCA\Pipelinq\Service\Provider\WhatsAppTemplateRequest
- * @uses   \OCA\Pipelinq\Service\Provider\SmsMessage
- * @uses   \OCA\Pipelinq\Service\Provider\SmsSendRun
- * @uses   \OCA\Pipelinq\Service\Provider\WhatsAppMessage
- * @uses   \OCA\Pipelinq\Service\Provider\WhatsAppTemplateSend
- * @uses   \OCA\Pipelinq\Service\Provider\PermanentSmsProviderException
- * @uses   \OCA\Pipelinq\Service\Provider\TransientSmsProviderException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Provider\SmsProviderAttempt::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\WhatsAppProviderAttempt::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\WhatsAppSendRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\WhatsAppTemplateRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\SmsMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\SmsSendRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\WhatsAppMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\WhatsAppTemplateSend::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\PermanentSmsProviderException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\TransientSmsProviderException::class)]
 class ProviderAttemptLogicTest extends TestCase {
 
 	/**

@@ -64,6 +64,7 @@ class QuoteNumberCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false || $this->needsNumber(event: $event) === false) {
 			return;

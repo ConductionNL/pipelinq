@@ -77,6 +77,7 @@ class OrphanedLeadRepairService implements OrphanedLeadRepairServiceInterface {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-a-repair-step-moves-leads-off-a-deleted-pipeline-req-raf-011
 	 */
+	#[\Override]
 	public function repair(): array {
 		return $this->systemAccount->runAsCurrentOrSystem(fn (): array => $this->repairAsCaller());
 	}//end repair()

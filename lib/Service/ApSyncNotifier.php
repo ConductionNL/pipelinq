@@ -63,6 +63,7 @@ class ApSyncNotifier implements ApSyncNotifierInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-expense-to-shillinq-ap/specs.md#REQ-AP-003
 	 */
+	#[\Override]
 	public function notifyFailure(string $expenseTitle, string $uuid): void {
 		$this->notifyAdmins(
 			subject: 'ap_sync_failed',

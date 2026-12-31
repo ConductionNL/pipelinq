@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\SurveyInvitationFigures;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for SurveyInvitationFigures: the response rate, the per-channel split and the scheduled-date window.
- *
- * @covers \OCA\Pipelinq\Service\SurveyInvitationFigures
  */
+#[CoversClass(\OCA\Pipelinq\Service\SurveyInvitationFigures::class)]
 class SurveyInvitationFiguresTest extends TestCase {
 
 	/**

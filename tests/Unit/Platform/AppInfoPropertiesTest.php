@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Platform;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -32,9 +34,10 @@ use RecursiveIteratorIterator;
  * Licence, required apps, the absence of seat checks and the access posture of every route.
  *
  * Reads files only; executes no app code.
- *
- * @coversNothing
  */
+#[CoversNothing]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class AppInfoPropertiesTest extends TestCase {
 
 	/**
@@ -124,6 +127,11 @@ class AppInfoPropertiesTest extends TestCase {
 		'PortalQuestionController::ask' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalQuestionController::reply' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalQuoteController::accept' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalContractController::refuse' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalContractController::sign' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalQuoteSigningController::decline' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalQuoteSigningController::document' => 'the portal assertion header (PortalAssertionVerifier)',
+		'PortalQuoteSigningController::sign' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalOwnTicketController::resolve' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalOwnTicketController::approve' => 'the portal assertion header (PortalAssertionVerifier)',
 		'PortalMessageController::reply' => 'the portal assertion header (PortalAssertionVerifier)',

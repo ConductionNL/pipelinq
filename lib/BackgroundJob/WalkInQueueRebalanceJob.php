@@ -76,6 +76,7 @@ class WalkInQueueRebalanceJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$touched = $this->service->rebalance();

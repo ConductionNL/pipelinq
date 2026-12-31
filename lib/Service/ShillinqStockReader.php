@@ -102,6 +102,7 @@ class ShillinqStockReader implements ShillinqStockReaderInterface {
 	 *
 	 * @spec openspec/specs/product-stock/spec.md#requirement-the-product-page-shows-the-available-stock-req-pst-001
 	 */
+	#[\Override]
 	public function stockFor(string $productId, string $sku = ''): array {
 		$objectService = $this->reachableObjectService();
 		if ($objectService === null) {

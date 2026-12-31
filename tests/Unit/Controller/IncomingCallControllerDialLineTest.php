@@ -21,17 +21,19 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * `GET /api/cti/dial-line`: whose line is read, and who is refused.
  *
- * @covers \OCA\Pipelinq\Controller\IncomingCallController
  *
  * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
- * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Controller\IncomingCallController::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class IncomingCallControllerDialLineTest extends TestCase {
 	/**
 	 * Build the controller.

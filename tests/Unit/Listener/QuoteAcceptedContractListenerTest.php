@@ -23,19 +23,21 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\Listener\QuoteAcceptedContractListener;
+use OCA\Pipelinq\Service\Quote\ContractSlaScope;
 use OCA\Pipelinq\Service\Quote\QuoteContract;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A newly accepted quote becomes its contract once.
- *
- * @covers \OCA\Pipelinq\Listener\QuoteAcceptedContractListener
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteContract
- * @uses   \OCA\Pipelinq\Util\StoredReference
  */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteAcceptedContractListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteContract::class)]
+#[UsesClass(\OCA\Pipelinq\Util\StoredReference::class)]
 final class QuoteAcceptedContractListenerTest extends TestCase {
 
 	/**
@@ -84,9 +86,21 @@ final class QuoteAcceptedContractListenerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($fails === true ? $this->once() : $this->never())->method('warning');
 
-		(new QuoteAcceptedContractListener($config, $contracts, $logger))->handle(
+		$scoped = [];
+		$sla    = $this->createMock(ContractSlaScope::class);
+		$sla->method('activate')->willReturnCallback(
+			static function (array $quote, string $contractId) use (&$scoped): bool {
+				$scoped[] = $contractId;
+				return true;
+			}
+		);
+
+		(new QuoteAcceptedContractListener($config, $contracts, $sla, $logger))->handle(
 			new ObjectUpdatedEvent($this->entity($schema, $new), $this->entity($schema, $old))
 		);
+
+		// The SLA is scoped only to a contract that was made.
+		$this->assertSame(($fails === true || $calls === 0) ? [] : ['c-q-1'], $scoped);
 		return $calls;
 	}//end run()
 

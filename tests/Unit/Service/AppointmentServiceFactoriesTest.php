@@ -35,18 +35,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The appointment services are built with their seams attached, each seam on its own.
  *
- * @covers \OCA\Pipelinq\Service\AppointmentServiceFactories
- * @covers \OCA\Pipelinq\Service\AppointmentSeams
- * @uses   \OCA\Pipelinq\Service\AvailabilityService
- * @uses   \OCA\Pipelinq\Service\BookingService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentServiceFactories::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentSeams::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AvailabilityService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AppointmentServiceFactoriesTest extends TestCase {
 
 	/**

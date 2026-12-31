@@ -166,6 +166,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
+	#[\Override]
 	public function listAccounts(): array {
 		return [
 			'data' => $this->store->findAll(schemaSlug: $this->schema()),
@@ -206,6 +207,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
+	#[\Override]
 	public function getAccount(string $accountId): ?array {
 		return $this->store->find(schemaSlug: $this->schema(), id: $accountId);
 	}//end getAccount()
@@ -224,6 +226,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-personal-account-belongs-to-the-person-who-connected-it
 	 */
+	#[\Override]
 	public function mayActOn(string $uid, array $account): bool {
 		if (trim($uid) === '') {
 			return false;
@@ -250,6 +253,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-personal-account-belongs-to-the-person-who-connected-it
 	 */
+	#[\Override]
 	public function createAccount(array $payload, string $uid): array {
 		$network = trim((string)($payload['network'] ?? ''));
 		if ($this->registry->forNetwork(network: $network) === null) {
@@ -260,13 +264,33 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			return ['error' => 'An account needs the handle its own network shows.'];
 		}
 
+		$saved = $this->store->save(
+			schemaSlug: $this->schema(),
+			payload: $this->newAccount(payload: $payload, owner: ['uid' => $uid, 'network' => $network])
+		);
+		if ($saved === null) {
+			return ['error' => 'The account could not be saved.'];
+		}
+
+		return ['account' => $saved];
+	}//end createAccount()
+
+	/**
+	 * The record of a new account: the client's fields, its owner and the status its network allows.
+	 *
+	 * @param array<string, mixed>                $payload The client's fields.
+	 * @param array{uid: string, network: string} $owner   The connecting user's id and the network's key.
+	 *
+	 * @return array<string, mixed> The record to save.
+	 */
+	private function newAccount(array $payload, array $owner): array {
 		$account = $this->clientFields(payload: $payload);
-		$account['ownerUserId'] = $uid;
+		$account['ownerUserId'] = $owner['uid'];
 		$account['credentialRef'] = '';
 		$account['active'] = true;
 		$account['followerCount'] = 0;
 
-		$readiness = $this->registry->readinessFor(network: $network);
+		$readiness = $this->registry->readinessFor(network: $owner['network']);
 		$account['status'] = self::STATUS_PENDING;
 		$account['statusReason'] = '';
 		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
@@ -274,13 +298,8 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			$account['statusReason'] = $readiness['reason'];
 		}
 
-		$saved = $this->store->save(schemaSlug: $this->schema(), payload: $account);
-		if ($saved === null) {
-			return ['error' => 'The account could not be saved.'];
-		}
-
-		return ['account' => $saved];
-	}//end createAccount()
+		return $account;
+	}//end newAccount()
 
 	/**
 	 * The parameters the browser needs to start, or restart, a connection.
@@ -297,6 +316,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
+	#[\Override]
 	public function connectRequest(string $accountId, string $uid, string $returnUrl): array {
 		$found = $this->connectableAccount(accountId: $accountId, uid: $uid);
 		if (isset($found['error']) === true) {
@@ -320,7 +340,11 @@ class SocialAccountService implements SocialAccountServiceInterface {
 		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
 			// Refuse, and say what is missing. The account is left as it is: a
 			// row sitting in `pending` would read as a connection under way.
-			$this->stampStatus(accountId: $request['accountId'], account: $account, status: self::STATUS_NOT_CONFIGURED, reason: $readiness['reason']);
+			$this->store->save(
+				schemaSlug: $this->schema(),
+				payload: self::withStatus(account: $account, status: self::STATUS_NOT_CONFIGURED, reason: $readiness['reason']),
+				id: $request['accountId']
+			);
 			return ['error' => $readiness['reason']];
 		}
 
@@ -422,6 +446,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
+	#[\Override]
 	public function attachCredential(string $accountId, string $uid, array $payload): array {
 		$found = $this->connectableAccount(accountId: $accountId, uid: $uid);
 		if (isset($found['error']) === true) {
@@ -515,6 +540,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
+	#[\Override]
 	public function revoke(string $accountId, string $uid): array {
 		$account = $this->getAccount(accountId: $accountId);
 		if ($account === null) {
@@ -565,7 +591,11 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			return;
 		}
 
-		$this->stampStatus(accountId: $accountId, account: $account, status: self::STATUS_RELINK_NEEDED, reason: $reason);
+		$this->store->save(
+			schemaSlug: $this->schema(),
+			payload: self::withStatus(account: $account, status: self::STATUS_RELINK_NEEDED, reason: $reason),
+			id: $accountId
+		);
 		$this->notifyRelink(accountId: $accountId, account: $account);
 	}//end markRelinkNeeded()
 
@@ -671,6 +701,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
+	#[\Override]
 	public function syncStatus(string $accountId): ?array {
 		$account = $this->getAccount(accountId: $accountId);
 		if ($account === null) {
@@ -687,7 +718,11 @@ class SocialAccountService implements SocialAccountServiceInterface {
 			return $account;
 		}
 
-		return $this->stampStatus(accountId: $accountId, account: $account, status: $status, reason: '');
+		return $this->store->save(
+			schemaSlug: $this->schema(),
+			payload: self::withStatus(account: $account, status: $status, reason: ''),
+			id: $accountId
+		);
 	}//end syncStatus()
 
 	/**
@@ -764,19 +799,18 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	}//end resolveCredential()
 
 	/**
-	 * Write a status and its reason onto an account.
+	 * An account with a status and its reason set, ready to save.
 	 *
-	 * @param string $accountId The account.
 	 * @param array<string, mixed> $account The account as read.
 	 * @param string $status The status to store.
 	 * @param string $reason The reason to store.
 	 *
-	 * @return array<string, mixed>|null The updated account, or null.
+	 * @return array<string, mixed> The account with the status set.
 	 */
-	private function stampStatus(string $accountId, array $account, string $status, string $reason): ?array {
+	private static function withStatus(array $account, string $status, string $reason): array {
 		$account['status'] = $status;
 		$account['statusReason'] = $reason;
 
-		return $this->store->save(schemaSlug: $this->schema(), payload: $account, id: $accountId);
-	}//end stampStatus()
+		return $account;
+	}//end withStatus()
 }//end class

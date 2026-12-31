@@ -25,15 +25,16 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The lead and ticket schemas, as OpenRegister's import composes them from the
  * monolith and every register.d fragment, carry an optional externalKey and
  * externalSystem, and their versions move so the import updates them.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class ExternalKeySchemaTest extends TestCase {
 
 	/**
@@ -76,8 +77,8 @@ class ExternalKeySchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSchemaVersionsMove(): void {
-		$this->assertSame('1.19.0', $this->schema(slug: 'lead')['version']);
-		// A later ticket fragment may move it further (1.28.0 adds appName); never back.
+		// A later fragment may move either further (1.28.0 adds the ticket's appName); never back.
+		$this->assertTrue(version_compare($this->schema(slug: 'lead')['version'], '1.19.0', '>='));
 		$this->assertTrue(version_compare($this->schema(slug: 'ticket')['version'], '1.27.0', '>='));
 	}//end testTheSchemaVersionsMove()
 

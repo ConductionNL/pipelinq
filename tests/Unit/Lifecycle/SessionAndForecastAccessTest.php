@@ -29,12 +29,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Lifecycle\SessionUser
- * @covers \OCA\Pipelinq\Lifecycle\ForecastAccess
- * @uses   \OCA\Pipelinq\Service\ForecastSnapshotQuery
- */
+#[CoversClass(\OCA\Pipelinq\Lifecycle\SessionUser::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\ForecastAccess::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastSnapshotQuery::class)]
 class SessionAndForecastAccessTest extends TestCase {
 
 	/**

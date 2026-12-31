@@ -204,6 +204,14 @@ class CommercialAnalyticsServiceTest extends TestCase {
 		$this->assertSame(2750.0, $overview['weightedForecast']);
 		$this->assertArrayHasKey('previousPeriod', $overview);
 		$this->assertSame('month', $overview['period']);
+		$this->assertSame(
+			[
+				'revenue', 'wonValue', 'winRate', 'avgDealSize', 'wonCount', 'lostCount',
+				'weightedForecast', 'openPipelineValue', 'openCount', 'scoredOpenCount', 'wonShareOfOpen',
+				'targetRemaining', 'pipelineCover', 'period', 'previousPeriod',
+			],
+			array_keys($overview)
+		);
 	}
 
 	/**
@@ -229,6 +237,34 @@ class CommercialAnalyticsServiceTest extends TestCase {
 		// 250000*0.65 + 0 (no score) + 1000*1.0 (score capped at 100) = 163500.
 		$this->assertSame(163500.0, $overview['weightedForecast']);
 	}
+
+	/**
+	 * An unscored lead weighs by its stage's win chance; a scored one by its score.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-without-a-score-weighs-by-its-stage-s-win-chance
+	 */
+	public function testALeadWeighsByItsScoreElseByItsStagesWinChance(): void {
+		$pipelines = [['id' => 'p1', 'stages' => [['name' => 'Voorstel', 'probability' => 50]]]];
+		$lead = ['id' => 'U', 'status' => 'open', 'value' => 10000, 'client' => 'c1', 'pipeline' => 'p1', 'stage' => 'Voorstel'];
+
+		$unscored = $this->fixture();
+		$unscored['lead_schema'] = [$lead];
+		$unscored['pipeline_schema'] = $pipelines;
+		$this->assertSame(
+			5000.0,
+			$this->buildService($unscored)->getCommercialOverview(period: 'month')['weightedForecast']
+		);
+
+		$scored = $this->fixture();
+		$scored['lead_schema'] = [$lead + ['qualificationScore' => 20]];
+		$scored['pipeline_schema'] = $pipelines;
+		$this->assertSame(
+			2000.0,
+			$this->buildService($scored)->getCommercialOverview(period: 'month')['weightedForecast']
+		);
+	}//end testALeadWeighsByItsScoreElseByItsStagesWinChance()
 
 	/**
 	 * The open-pipeline figures follow a lead filter (the leads list's

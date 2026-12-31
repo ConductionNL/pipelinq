@@ -286,12 +286,11 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the pipeline list MUST refresh to show the new title
 
 #### Scenario: Delete a pipeline
-@e2e exclude covered by deletePipelineDialog.spec.js (vitest) and pipelineManagerRules.spec.js 'counts the leads and requests on the pipeline before asking, then deletes it' (vitest): the dialog names the pipeline, warns with the item count and the stage count, and confirm deletes through objectStore.deleteObject('pipeline', id).
-- GIVEN a pipeline "Old Pipeline" that is NOT the default pipeline
+@e2e exclude covered by deletePipelineDialog.spec.js (vitest) and pipelineManagerRules.spec.js 'counts the leads and requests on the pipeline before asking, then deletes it' (vitest): the dialog names the pipeline and warns with the stage count, and confirm deletes through objectStore.deleteObject('pipeline', id); a pipeline that holds items never reaches the dialog (see "Deleting a pipeline that holds items is refused").
+- GIVEN a pipeline "Old Pipeline" that is NOT the default pipeline and holds no leads or requests
 - WHEN the admin clicks the Delete button
 - THEN the system MUST count affected items by querying OpenRegister for leads and requests with `pipeline=<id>`
 - AND a confirmation dialog (NcDialog) MUST appear with "Are you sure you want to delete "{title}"?"
-- AND if affected items > 0, a red warning MUST show: "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted."
 - AND if the pipeline has stages, an additional warning MUST show: "This pipeline has {count} stages. All stage configuration will be lost."
 - AND upon confirmation, the pipeline MUST be deleted via `objectStore.deleteObject('pipeline', id)` and the list MUST refresh
 
@@ -305,6 +304,7 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 ---
 
 #### Scenario: Deleting a pipeline that holds items is refused
+@e2e exclude covered by pipelineManagerRules.spec.js 'refuses to delete a pipeline that still holds leads or requests' (vitest): the delete shows the refusal toast, opens no dialog and deletes nothing.
 - GIVEN pipeline Verkoop holds 18 leads
 - WHEN the admin deletes it
 - THEN the deletion is refused with "Verplaats ze eerst naar een andere pijplijn, daarna kun je deze verwijderen" (board pipelinq/PqPipelines)
@@ -461,7 +461,7 @@ The admin settings MUST allow customizing the list of available lead source valu
 #### Scenario: Default lead sources
 - GIVEN a fresh Pipelinq installation
 - WHEN the repair step (`InitializeSettings`) runs
-- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `other`
+- THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `tender`, `other`
 
 #### Scenario: List lead sources
 - GIVEN the admin views the Lead Sources section
@@ -641,9 +641,10 @@ Each user MUST be able to configure their notification preferences via a per-use
 All admin settings MUST be persisted via `OCP\IAppConfig` and survive app updates and server restarts.
 
 #### Scenario: Config keys persisted via IAppConfig
+@e2e exclude covered by SettingsServiceConfigKeysTest::testEverySpecKeyIsPersistedUnderThePipelinqAppId (phpunit): saving the settings writes each listed key through IAppConfig::setValueString under the pipelinq app id.
 - GIVEN the admin saves settings
 - THEN the following config keys MUST be persisted via `IAppConfig::setValueString()` under app ID `pipelinq`:
-  `register`, `client_schema`, `contact_schema`, `lead_schema`, `request_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
+  `register`, `client_schema`, `contact_schema`, `lead_schema`, `ticket_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
 
 #### Scenario: Pipeline settings persist as OpenRegister objects
 - GIVEN the admin has created a custom pipeline "Enterprise Sales" with 5 stages
@@ -651,6 +652,7 @@ All admin settings MUST be persisted via `OCP\IAppConfig` and survive app update
 - THEN the pipeline and its stages MUST still exist in OpenRegister and be functional
 
 #### Scenario: Source/channel settings persist as system tags
+@e2e exclude covered by SystemTagServiceWritesTest::testSeedKeepsCustomTagsAndChangesNothing (phpunit): re-running the default seed keeps custom tags and creates, renames or removes nothing when the defaults exist.
 - GIVEN the admin has added custom lead sources and request channels
 - WHEN the app is updated to a new version
 - THEN all custom sources and channels MUST be preserved (stored via `SystemTagService`)

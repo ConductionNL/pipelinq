@@ -124,6 +124,7 @@ class SurveyInvitationDispatchJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now = new DateTimeImmutable();
 		$scheduled = $this->dispatchService->read(filters: ['status' => 'scheduled']);

@@ -266,6 +266,7 @@ class TicketLeafProvider implements TicketLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/ticket-leaf/spec.md#requirement-a-host-app-can-link-to-one-partys-ticket-list
 	 */
+	#[\Override]
 	public function clientIdsOf(string $ref): array {
 		$ref = trim($ref);
 		$register = $this->registerResolver->resolve();

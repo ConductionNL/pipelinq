@@ -60,6 +60,7 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-contract-page-reads-its-figures
 	 */
+	#[\Override]
 	public function figures(array $contract, DateTimeImmutable $today): array {
 		$interval = (string)($contract['billingInterval'] ?? '');
 		$perPeriod = (float)($contract['valuePerInterval'] ?? $contract['value'] ?? 0);
@@ -201,18 +202,33 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 			return (int)((int)$start->format('Y') === $year);
 		}
 
+		return $this->periodStartsIn(span: ['start' => $start, 'end' => $end, 'months' => $months], year: $year);
+	}//end periodsInYear()
+
+	/**
+	 * How many periods of a length, counted from a start and up to an optional end, start within a year.
+	 *
+	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable|null, months: int} $span The first period's start,
+	 *                                                                                        the end (null when open-ended)
+	 *                                                                                        and the months per period.
+	 * @param int                                                                         $year The year.
+	 *
+	 * @return int The periods.
+	 */
+	private function periodStartsIn(array $span, int $year): int {
 		$count = 0;
-		$periodStart = $start;
+		$end = $span['end'];
+		$periodStart = $span['start'];
 		while ((int)$periodStart->format('Y') <= $year && ($end === null || $periodStart <= $end)) {
 			if ((int)$periodStart->format('Y') === $year) {
 				$count++;
 			}
 
-			$periodStart = $periodStart->modify(sprintf('+%d months', $months));
+			$periodStart = $periodStart->modify(sprintf('+%d months', $span['months']));
 		}
 
 		return $count;
-	}//end periodsInYear()
+	}//end periodStartsIn()
 
 	/**
 	 * A date value as a day, or null.

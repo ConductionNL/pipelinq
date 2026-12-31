@@ -25,13 +25,13 @@ use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use OCA\Pipelinq\Service\Egress\EgressResult;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\FeedWatchReader
- * @uses \OCA\Pipelinq\Service\Competitor\WatchOutcome
- * @uses \OCA\Pipelinq\Service\Competitor\QuietXmlParser
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\FeedWatchReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\QuietXmlParser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
 class FeedWatchReaderTest extends TestCase {
 
 	/**

@@ -21,14 +21,15 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\CompanyRegistryLeaf;
+use OCA\Pipelinq\Service\ClientIdentifierChecks;
 use OCA\Pipelinq\Service\KvkCompanyLookup;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The company facts over a mocked registry leaf.
- *
- * @covers \OCA\Pipelinq\Service\KvkCompanyLookup
  */
+#[CoversClass(\OCA\Pipelinq\Service\KvkCompanyLookup::class)]
 class KvkCompanyLookupTest extends TestCase {
 
 	/**
@@ -56,4 +57,38 @@ class KvkCompanyLookupTest extends TestCase {
 
 		$this->assertSame(['industry' => ['Bakkerij']], $facts);
 	}//end testTheLegacyActivitiesKeyIsRead()
+
+	/**
+	 * A register that cannot be reached reads as unavailable, with no company data attached.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/client-management/spec.md#scenario-kvk-api-unavailable
+	 */
+	public function testAnUnreachableRegisterIsUnavailableAndStoresNoData(): void {
+		$leaf = $this->createMock(CompanyRegistryLeaf::class);
+		$leaf->method('kvkCompany')->willReturn(null);
+
+		$outcome = (new KvkCompanyLookup($leaf))->company(number: '12345678');
+
+		$this->assertSame(['checkStatus' => ClientIdentifierChecks::STATUS_UNAVAILABLE, 'company' => null], $outcome);
+	}//end testAnUnreachableRegisterIsUnavailableAndStoresNoData()
+
+	/**
+	 * An answer holding the number is valid with its row; an answer without it is invalid with no row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/client-management/spec.md
+	 */
+	public function testTheNumberInTheAnswerDecidesBetweenValidAndInvalid(): void {
+		$row = ['kvkNummer' => '12345678', 'naam' => 'Acme B.V.'];
+		$leaf = $this->createMock(CompanyRegistryLeaf::class);
+		$leaf->method('kvkCompany')->willReturnOnConsecutiveCalls([['kvkNummer' => '99999999'], $row], [['kvkNummer' => '99999999']], []);
+		$lookup = new KvkCompanyLookup($leaf);
+
+		$this->assertSame(['checkStatus' => ClientIdentifierChecks::STATUS_VALID, 'company' => $row], $lookup->company(number: '12345678'));
+		$this->assertSame(['checkStatus' => ClientIdentifierChecks::STATUS_INVALID, 'company' => null], $lookup->company(number: '12345678'));
+		$this->assertSame(['checkStatus' => ClientIdentifierChecks::STATUS_INVALID, 'company' => null], $lookup->company(number: '12345678'));
+	}//end testTheNumberInTheAnswerDecidesBetweenValidAndInvalid()
 }//end class

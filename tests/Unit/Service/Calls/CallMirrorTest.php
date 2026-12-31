@@ -24,6 +24,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/FakeObjectStore.php';
 
@@ -35,21 +38,21 @@ require_once __DIR__ . '/FakeObjectStore.php';
  * against the `mirroredCall` schema as the import composes it, with a control
  * the schema refuses.
  *
- * @covers \OCA\Pipelinq\Service\Calls\CallMirror
- * @covers \OCA\Pipelinq\Service\Calls\CallerResolver
- * @covers \OCA\Pipelinq\Service\Calls\MirroredCallRow
- * @uses   \OCA\Pipelinq\Service\PhoneNormaliser
- * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccountUnavailableException
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Service\Calls\ElsewhereResolver
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
- * @uses \OCA\Pipelinq\Util\RegisterOptions
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Calls\CallMirror::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Calls\CallerResolver::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Calls\MirroredCallRow::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccountUnavailableException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Calls\ElsewhereResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CallMirrorTest extends TestCase {
 	/**
 	 * A fixed "now".
@@ -511,9 +514,8 @@ class CallMirrorTest extends TestCase {
 	 * @param array<string, mixed> $overrides The hostile fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider hostileEvents
 	 */
+	#[DataProvider('hostileEvents')]
 	public function testAHostileEventStaysInsideTheRealSchema(array $overrides): void {
 		$this->seedParties();
 		$appManager = $this->createMock(IAppManager::class);

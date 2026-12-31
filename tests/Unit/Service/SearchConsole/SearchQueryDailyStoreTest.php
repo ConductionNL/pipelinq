@@ -32,13 +32,14 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Upserting one Search Console row.
- *
- * @covers \OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyStore
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SearchConsole\SearchQueryDailyStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SearchQueryDailyStoreTest extends TestCase {
 
 	/**

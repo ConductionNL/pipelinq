@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DeliverabilityCheckServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -74,7 +75,7 @@ class MailTransportController extends Controller {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $refresh is the documented
 	 *  cache-bypass request from the "Check now" button, not a behaviour switch.
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function checkDeliverability(string $id = '', bool $refresh = false): JSONResponse {
 		$verdict = $this->deliverabilityCheckService->checkTransportById(id: $id, forceRefresh: $refresh);
 		if ($verdict === null) {

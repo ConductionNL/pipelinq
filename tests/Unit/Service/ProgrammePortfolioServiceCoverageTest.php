@@ -33,15 +33,16 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Exercises the mode resolution, link rules, progress modes and the
  * OpenRegister read/write seams of ProgrammePortfolioService.
- *
- * @covers \OCA\Pipelinq\Service\ProgrammePortfolioService
- * @uses   \OCA\Pipelinq\Service\Support\ValidationRefusal
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProgrammePortfolioService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\ValidationRefusal::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	/**
 	 * App-config values the double answers, keyed by config key.
@@ -530,7 +531,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	public function testReadUnconfiguredSchemaReturnsEmpty(): void {
 		$this->objectService->expects($this->never())->method('findAll');
 
-		$this->assertSame(expected: [], actual: $this->service()->read(schemaKey: 'programmeCycle_schema', filters: []));
+		$this->assertSame(expected: [], actual: $this->service()->read(schemaKey: 'unconfigured_schema', filters: []));
 	}//end testReadUnconfiguredSchemaReturnsEmpty()
 
 	/**
@@ -577,7 +578,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	public function testWriteUnconfiguredReturnsFalse(): void {
 		$this->objectService->expects($this->never())->method('saveObject');
 
-		$this->assertFalse(condition: $this->service()->write(schemaKey: 'programmeCycle_schema', object: ['a' => 1]));
+		$this->assertFalse(condition: $this->service()->write(schemaKey: 'unconfigured_schema', object: ['a' => 1]));
 	}//end testWriteUnconfiguredReturnsFalse()
 
 	/**

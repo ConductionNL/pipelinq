@@ -27,13 +27,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\External\Berichtenbox\LogBerichtenboxAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Header handling, BSN flag, references and dormancy.
- *
- * @covers \OCA\Pipelinq\Service\External\Berichtenbox\LogBerichtenboxAdapter
- * @uses   \OCA\Pipelinq\Service\External\Berichtenbox\BerichtenboxResult
  */
+#[CoversClass(\OCA\Pipelinq\Service\External\Berichtenbox\LogBerichtenboxAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\External\Berichtenbox\BerichtenboxResult::class)]
 class LogBerichtenboxAdapterEdgeCasesTest extends TestCase {
 
 	/**

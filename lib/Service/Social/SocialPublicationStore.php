@@ -139,6 +139,7 @@ class SocialPublicationStore implements SocialPublicationStoreInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
+	#[\Override]
 	public function forPost(string $postId): array {
 		return $this->store->findAll(schemaSlug: $this->schema(), filters: ['postId' => $postId]);
 	}//end forPost()

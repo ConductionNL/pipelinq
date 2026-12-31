@@ -46,6 +46,7 @@ class PortalOrderService extends AbstractPosTransactionFacade implements PortalO
 	 *
 	 * @return array<string, mixed> The order row.
 	 */
+	#[\Override]
 	protected function present(array $object, ?string $delegatedFrom): array {
 		return [
 			'id' => $this->objectId(object: $object),
@@ -64,6 +65,7 @@ class PortalOrderService extends AbstractPosTransactionFacade implements PortalO
 	 *
 	 * @return string The sort key.
 	 */
+	#[\Override]
 	protected function sortKey(array $object): string {
 		return (string)($object['confirmedAt'] ?? $object['parkedAt'] ?? '');
 	}//end sortKey()

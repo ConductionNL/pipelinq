@@ -31,13 +31,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Handing a chat over, following up on its ticket and assigning that ticket.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatHandover
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatHandover::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
 class WebChatHandoverCoverageTest extends TestCase {
 
 	/**

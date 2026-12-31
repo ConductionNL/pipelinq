@@ -56,6 +56,7 @@ final class PortalContribution implements PortalContributionInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[\Override]
 	public function getContribution(array $subject): ?array {
 		return $this->provider->getContribution(subject: $subject);
 	}//end getContribution()

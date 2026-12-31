@@ -81,7 +81,7 @@
             }
         ]
     ],
-    "assignment request, by alice": [
+    "assignment ticket, by alice": [
         [
             "getUserValue",
             "bob",
@@ -113,17 +113,17 @@
         [
             "setObject",
             [
-                "request",
+                "ticket",
                 "obj-2"
             ]
         ],
         [
             "setSubject",
             [
-                "request_assigned",
+                "ticket_assigned",
                 {
                     "title": "Help",
-                    "entityType": "request",
+                    "entityType": "ticket",
                     "author": "alice"
                 }
             ]
@@ -132,8 +132,8 @@
             "notify"
         ]
     ],
-    "assignment request, by bob himself": [],
-    "assignment request, opted out": [
+    "assignment ticket, by bob himself": [],
+    "assignment ticket, opted out": [
         [
             "getUserValue",
             "bob",
@@ -142,7 +142,7 @@
             "true"
         ]
     ],
-    "assignment request, manager fails": [
+    "assignment ticket, manager fails": [
         [
             "getUserValue",
             "bob",
@@ -157,7 +157,7 @@
             "error",
             "Failed to send Pipelinq notification",
             {
-                "subject": "request_assigned",
+                "subject": "ticket_assigned",
                 "userId": "bob",
                 "exception": "no notifications app"
             }
@@ -947,14 +947,14 @@
         [
             "setObject",
             [
-                "request",
+                "ticket",
                 "obj-9"
             ]
         ],
         [
             "setSubject",
             [
-                "request_status_changed",
+                "ticket_status_changed",
                 {
                     "title": "Help",
                     "status": "Closed",
@@ -991,7 +991,7 @@
             "error",
             "Failed to send Pipelinq notification",
             {
-                "subject": "request_status_changed",
+                "subject": "ticket_status_changed",
                 "userId": "bob",
                 "exception": "no notifications app"
             }
