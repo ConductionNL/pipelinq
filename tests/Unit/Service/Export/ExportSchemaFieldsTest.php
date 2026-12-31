@@ -52,6 +52,8 @@ use RuntimeException;
 #[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
 #[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ExportSchemaFieldsTest extends TestCase {
 
 	/**

@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class OpenDealsControllerTest extends TestCase {
 
 	/**

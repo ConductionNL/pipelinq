@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ShillinqStockReaderTest extends TestCase {
 
 	/**
