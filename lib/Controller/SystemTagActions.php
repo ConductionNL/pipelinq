@@ -86,9 +86,6 @@ final class SystemTagActions {
 				name: $name
 			);
 			return new JSONResponse(['success' => true, 'tag' => $tag]);
-		} catch (\OCP\SystemTag\TagNotFoundException $e) {
-			// An unknown tag id is the caller's mistake, not a server fault.
-			return new JSONResponse(['success' => false, 'message' => 'Not found'], 404);
 		} catch (\InvalidArgumentException|\RuntimeException $e) {
 			return new JSONResponse(['success' => false, 'message' => $e->getMessage()], 400);
 		}
