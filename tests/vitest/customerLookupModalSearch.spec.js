@@ -106,7 +106,8 @@ describe('the POS customer lookup', () => {
 		await flushPromises()
 
 		expect(searchCustomers).toHaveBeenCalledTimes(1)
-		expect(searchCustomers).toHaveBeenCalledWith('ann', 20, {
+		expect(searchCustomers).toHaveBeenCalledWith('ann', {
+			limit: 20,
 			signal: expect.any(AbortSignal),
 		})
 		const rows = wrapper.findAll('[data-testid="customer-lookup-row"]')
@@ -166,7 +167,7 @@ describe('the POS customer lookup', () => {
 	it('aborts the running search when a newer one starts and never shows its answer', async () => {
 		const pending = []
 		searchCustomers.mockImplementation(
-			(needle, limit, { signal }) =>
+			(needle, { signal }) =>
 				new Promise((resolve) => pending.push({ needle, signal, resolve })),
 		)
 		const wrapper = mount(CustomerLookupModal, { global: { mocks: { t } } })

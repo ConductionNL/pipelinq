@@ -402,7 +402,7 @@ describe('CustomerLookupModal', () => {
 		m.onSearchInput()
 		await vi.advanceTimersByTimeAsync(300)
 		expect(searchCustomers.mock.calls).toEqual([
-			['jan', 20, { signal: expect.any(AbortSignal) }],
+			['jan', { limit: 20, signal: expect.any(AbortSignal) }],
 		])
 		expect([m.results, m.hasSearched, m.loading]).toEqual([
 			[{ id: 'c1' }],
