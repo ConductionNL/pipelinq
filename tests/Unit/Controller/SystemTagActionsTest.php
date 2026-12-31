@@ -135,4 +135,22 @@ class SystemTagActionsTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		self::assertSame(['success' => false, 'message' => 'Not found'], $response->getData());
 	}//end testDeletingAnUnknownTagIsNotFound()
+
+	/**
+	 * Renaming a tag that does not exist answers 404, not a server error.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\SystemTagActions
+	 * @uses   \OCA\Pipelinq\Controller\SystemTagKind
+	 *
+	 * @return void
+	 */
+	public function testRenamingAnUnknownTagIsNotFound(): void {
+		$service = $this->createMock(SystemTagServiceInterface::class);
+		$service->method('renameTag')->willThrowException(new \OCP\SystemTag\TagNotFoundException('no tag 42'));
+
+		$response = self::actions($service)->rename(id: '42', name: 'x');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['success' => false, 'message' => 'Not found'], $response->getData());
+	}//end testRenamingAnUnknownTagIsNotFound()
 }//end class

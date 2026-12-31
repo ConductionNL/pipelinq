@@ -24,6 +24,7 @@ use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
+use OCP\SystemTag\TagNotFoundException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -129,17 +130,44 @@ class SystemTagCrudServiceLifecycleTest extends TestCase {
 	}//end testUnassignKeepsATagAnotherTypeStillUses()
 
 	/**
-	 * The usage check compares ids strictly, so a string id is no match.
+	 * The mapper lists tag ids as strings, and a string id still counts as used.
 	 *
 	 * @return void
 	 */
-	public function testUnassignComparesTagIdsStrictly(): void {
+	public function testUnassignKeepsATagAnotherTypeListsAsAString(): void {
 		$this->tagMapper->method('getTagIdsForObjects')
 			->willReturn(['pipelinq_request_channel' => ['7']]);
+		$this->tagManager->expects($this->never())->method('deleteTags');
+
+		$this->service->unassignAndCleanup('pipelinq_lead_source', 7);
+	}//end testUnassignKeepsATagAnotherTypeListsAsAString()
+
+	/**
+	 * A tag whose id only resembles another's (17 against 7) is still deleted.
+	 *
+	 * @return void
+	 */
+	public function testUnassignDeletesATagWhenOnlyASimilarIdIsUsed(): void {
+		$this->tagMapper->method('getTagIdsForObjects')
+			->willReturn(['pipelinq_request_channel' => ['17', '70']]);
 		$this->tagManager->expects($this->once())->method('deleteTags')->with(['7']);
 
 		$this->service->unassignAndCleanup('pipelinq_lead_source', 7);
-	}//end testUnassignComparesTagIdsStrictly()
+	}//end testUnassignDeletesATagWhenOnlyASimilarIdIsUsed()
+
+	/**
+	 * Renaming a tag that no longer exists reaches the caller as a not-found exception.
+	 *
+	 * @return void
+	 */
+	public function testRenamingAMissingTagThrowsNotFound(): void {
+		$this->tagManager->method('getTagsByIds')->willThrowException(new TagNotFoundException('gone'));
+		$this->tagManager->expects($this->never())->method('updateTag');
+
+		$this->expectException(TagNotFoundException::class);
+
+		$this->service->renameSystemTag(9, 'Anything');
+	}//end testRenamingAMissingTagThrowsNotFound()
 
 	/**
 	 * Unassigning from a type outside the known list checks both known types.

@@ -178,6 +178,8 @@ class SystemTagCrudService {
 	 * @param string $newName The new name.
 	 *
 	 * @return void
+	 *
+	 * @throws \OCP\SystemTag\TagNotFoundException When no tag has that ID.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-tags/tasks.md#task-4
 	 */
 	public function renameSystemTag(int $tagId, string $newName): void {
@@ -217,9 +219,9 @@ class SystemTagCrudService {
 				objectType: $otherType
 			);
 
-			if (empty($otherTagIds[$otherType]) === false
-				&& in_array($tagId, $otherTagIds[$otherType], true) === true
-			) {
+			// The mapper returns tag ids as strings, so compare as strings.
+			$usedIds = array_map('strval', $otherTagIds[$otherType] ?? []);
+			if (in_array((string)$tagId, $usedIds, true) === true) {
 				return true;
 			}
 		}
