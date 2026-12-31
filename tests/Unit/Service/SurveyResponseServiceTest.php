@@ -57,6 +57,13 @@ class SurveyResponseServiceTest extends TestCase {
 	private array $written = [];
 
 	/**
+	 * The contact rows the double holds.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $contacts = [];
+
+	/**
 	 * The arguments every find() was called with.
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -89,7 +96,12 @@ class SurveyResponseServiceTest extends TestCase {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config): array {
-				return (($config['filters']['schema'] ?? '') === 'sch-invitation' ? $this->invitations : []);
+				$schema = ($config['filters']['schema'] ?? '');
+				if ($schema === 'sch-contact') {
+					return $this->contacts;
+				}
+
+				return ($schema === 'sch-invitation' ? $this->invitations : []);
 			}
 		);
 		$objectService->method('find')->willReturnCallback(
@@ -303,6 +315,38 @@ class SurveyResponseServiceTest extends TestCase {
 		$this->assertSame('closed', $second['state']);
 		$this->assertCount($before, $this->written, 'A spent token writes nothing.');
 	}//end testSubmittingCreatesAResponseAndSpendsTheToken()
+
+	/**
+	 * A respondent who ticks the opt-out control has the linked contact's surveyOptOut set to true, and one who does not leaves it alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/customer-satisfaction/spec.md#scenario-respondent-opts-out-from-the-public-form
+	 */
+	public function testTickingTheOptOutControlFlagsTheLinkedContact(): void {
+		$invitation = [
+			'id' => 'inv-1',
+			'token' => 'abc',
+			'status' => 'sent',
+			'surveyRef' => 'survey-1',
+			'clientRef' => 'client-1',
+			'contactRef' => 'c1',
+			'expiresAt' => '2099-01-01T00:00:00+00:00',
+		];
+		$this->contacts = [['id' => 'contact-1', 'contactsUid' => 'c1', 'surveyOptOut' => false]];
+
+		$this->invitations = [$invitation];
+		$this->service()->submit(token: 'abc', answers: ['recommend' => 9], optOut: false);
+		$untouched = array_filter($this->written, static fn (array $object): bool => isset($object['surveyOptOut']));
+		$this->assertCount(0, $untouched, 'Without the tick the contact is not written.');
+
+		$this->invitations = [$invitation];
+		$this->service()->submit(token: 'abc', answers: ['recommend' => 9], optOut: true);
+		$flagged = array_values(array_filter($this->written, static fn (array $object): bool => isset($object['surveyOptOut'])));
+		$this->assertCount(1, $flagged);
+		$this->assertSame('contact-1', $flagged[0]['id']);
+		$this->assertTrue($flagged[0]['surveyOptOut']);
+	}//end testTickingTheOptOutControlFlagsTheLinkedContact()
 
 	/**
 	 * The job sends what is due, expires what is stale and leaves the rest.
