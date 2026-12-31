@@ -24,25 +24,25 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
-use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
-use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
+use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\ExpenseApprovalListener;
 use OCA\Pipelinq\Service\ApSyncNotifier;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\ShillinqApService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A deferral failure is logged and swallowed, an expense without a uuid is
@@ -58,6 +58,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
 #[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
 #[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ExpenseApprovalListenerEdgesTest extends TestCase {
 	/**
 	 * The schema map.

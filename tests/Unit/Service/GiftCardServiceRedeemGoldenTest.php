@@ -464,4 +464,24 @@ class GiftCardServiceRedeemGoldenTest extends TestCase {
 		$this->expectExceptionMessage('Gift card cannot be activated from status "blocked".');
 		$service->activateGiftCard('blocked');
 	}//end testActivationOutcomes()
+
+	/**
+	 * Activation saves only the card (status active, balance kept) and writes no ledger entry (REQ-LOY-006-03).
+	 *
+	 * @return void
+	 */
+	public function testActivationWritesNoLedgerEntry(): void {
+		$issued = $this->card(['status' => 'issued']);
+		$this->objects->method('find')->willReturn($this->entity($issued));
+
+		$result = $this->service()->activateGiftCard('card-1', 'pos-9');
+
+		$this->assertSame('active', $result['status']);
+		$this->assertSame(50.0, $result['currentBalance']);
+		$this->assertCount(1, $this->saved);
+		$this->assertSame('active', $this->saved[0]['status']);
+		$this->assertSame(50.0, $this->saved[0]['currentBalance']);
+		$this->assertArrayNotHasKey('type', $this->saved[0]);
+		$this->assertArrayNotHasKey('posTransactionId', $this->saved[0]);
+	}//end testActivationWritesNoLedgerEntry()
 }//end class

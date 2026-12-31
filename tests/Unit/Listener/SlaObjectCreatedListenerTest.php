@@ -51,6 +51,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Listener\SlaObjectCreatedListener::class)]
 #[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaObjectCreatedListenerTest extends TestCase {
 	/**
 	 * The container the listener resolves its services from.

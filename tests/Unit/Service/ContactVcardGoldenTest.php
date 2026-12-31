@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\ContactVcardWriterService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -54,6 +55,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(\OCA\Pipelinq\Service\ContactVcardService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\ContactObjectReader::class)]
 #[CoversClass(\OCA\Pipelinq\Util\ResultToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ContactVcardGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/ContactVcardGolden.json';

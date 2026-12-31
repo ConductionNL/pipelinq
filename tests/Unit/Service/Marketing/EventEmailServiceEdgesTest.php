@@ -29,11 +29,12 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the EventEmailService paths the main test does not reach.
@@ -42,6 +43,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
  */
 #[CoversClass(\OCA\Pipelinq\Service\Marketing\EventEmailService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\EventCalendarFile::class)]
 class EventEmailServiceEdgesTest extends TestCase {
 
 	/**

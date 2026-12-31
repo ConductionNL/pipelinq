@@ -18,11 +18,11 @@ use OCA\Pipelinq\Repair\BackfillLeadCloseDates;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An in-memory ObjectService: findAll by schema, saveObject records the save.
@@ -96,6 +96,8 @@ class FakeCloseDatesObjectService {
 #[UsesClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BackfillLeadCloseDatesTest extends TestCase {
 
 	/**

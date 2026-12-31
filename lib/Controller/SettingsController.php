@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -85,11 +86,39 @@ class SettingsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
+		$response = $this->answer();
+		$response['screenPopPossible'] = $this->screenPopPossible();
+
+		return new JSONResponse(data: $response);
+	}//end index()
+
+	/**
+	 * The settings answer the app page carries as initial state.
+	 *
+	 * The same answer as index(), without `screenPopPossible`: that one reads
+	 * an OpenRegister object, and the page must not wait on OpenRegister to
+	 * render. Without it the incoming-call card asks the server itself.
+	 *
+	 * @return array<string, mixed> The settings answer.
+	 *
+	 * @spec openspec/changes/page-renders-without-openregister-reads/specs/admin-settings/spec.md#requirement-the-app-page-renders-without-waiting-on-openregister
+	 */
+	public function pageAnswer(): array {
+		return $this->answer();
+	}//end pageAnswer()
+
+	/**
+	 * The settings answer from app config and the current user only.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function answer(): array {
 		$user = $this->userSession->getUser();
 		$isAdmin = $user !== null && $this->groupManager->isAdmin($user->getUID());
 
 		$config = $this->settingsService->getSettings();
-		$response = [
+
+		return [
 			'success' => true,
 			'openRegisters' => in_array(needle: 'openregister', haystack: $this->appManager->getInstalledApps()),
 			'isAdmin' => $isAdmin,
@@ -97,11 +126,8 @@ class SettingsController extends Controller {
 			// Surfaced as a top-level camelCase property so the Vue settings
 			// store can read it without parsing the raw config map (REQ-LM-002).
 			'leadStaleThresholdDays' => (int)($config['lead_stale_threshold_days'] ?? 14),
-			'screenPopPossible' => $this->screenPopPossible(),
 		];
-
-		return new JSONResponse(data: $response);
-	}//end index()
+	}//end answer()
 
 	/**
 	 * Whether the screen pop can be on for any agent of this install.
@@ -157,7 +183,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(): JSONResponse {
 		$data = $this->request->getParams();
 
@@ -196,7 +222,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function create(): JSONResponse {
 		return $this->update();
 	}//end create()
@@ -208,7 +234,7 @@ class SettingsController extends Controller {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function reimport(): JSONResponse {
 		try {
 			$result = $this->settingsService->loadSettings(force: true);

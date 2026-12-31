@@ -30,14 +30,15 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\Listener\SurveyDispatchListener;
+use OCA\Pipelinq\Listener\Support\SurveyTicketReader;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A deleted event is ignored, a failing deferral is logged and swallowed,
@@ -46,6 +47,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Listener\SurveyDispatchListener::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\SurveyTicketReader::class)]
 class SurveyDispatchListenerEdgesTest extends TestCase {
 	/**
 	 * The dispatch service.
@@ -115,8 +120,7 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 		return new SurveyDispatchListener(
 			dispatchService: $this->dispatch,
 			schemaMapService: $this->schemaMap,
-			objectService: $this->objects,
-			appConfig: $config,
+			tickets: new SurveyTicketReader(objectService: $this->objects, appConfig: $config, logger: $this->logger),
 			deferral: $this->deferral,
 			logger: $this->logger,
 		);

@@ -51,6 +51,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Listener\SlaObjectUpdatedListener::class)]
 #[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 
 	private const ENTRY = ['handler' => 'sla-object-updated', 'uuid' => 'ticket-1', 'schema' => 'schema-ticket', 'type' => 'request'];

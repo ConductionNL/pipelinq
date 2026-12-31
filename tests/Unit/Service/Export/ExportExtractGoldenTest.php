@@ -26,12 +26,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Throwable;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every findAll() page request (filters, limit, offset) and the file
@@ -56,6 +57,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\SchemaExtractRun::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\ExportSchemaFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ExportExtractGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ExportExtractGolden.json';
 
@@ -164,6 +166,7 @@ class ExportExtractGoldenTest extends TestCase {
 			container: $this->createMock(originalClassName: ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $store,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 
 		try {

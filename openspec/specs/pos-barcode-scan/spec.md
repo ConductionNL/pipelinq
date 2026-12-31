@@ -102,6 +102,7 @@ The till MUST NOT offer a camera scan mode: the `BarcodeDetector` camera overlay
 - AND the till MUST show the "No product found for barcode {barcode}" feedback
 
 #### Scenario: Ambiguous match returns ambiguous
+@e2e exclude spec drift, no test can hold: `ProductCatalogService::matchProductByBarcode` returns the first match and `lookupByBarcode` answers 200, 404 or 422 only, so two products sharing a barcode never give `ambiguous`; the composable this names was removed (posBookingsDeadCode.spec.js). The scenario needs rewriting, or ambiguity detection added to the lookup, as for 'Ambiguous match shows Dutch error' below
 
 - GIVEN two `product` objects share the same barcode value (data integrity error in catalogue)
 - WHEN `lookupByBarcode(thatBarcode)` is called
@@ -160,13 +161,13 @@ The sale page MUST tell the cashier what a scan did: a found product goes on the
 - AND the scanned code MUST stay in the barcode field and no line MUST be added
 
 #### Scenario: Ambiguous match shows Dutch error
-@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
+@e2e exclude spec drift, no test can hold: the till never reports an ambiguous scan. `lookupByBarcode` answers 200, 404 or 422 only and returns the first match, and `PosTransactionForm.vue` shows only 'No product found for barcode {barcode}'. The string 'Multiple products found for barcode {barcode}' sits in the catalogue and is used nowhere. The scenario needs rewriting, or ambiguity detection added to the lookup
 
 - GIVEN a scan returns `{ status: 'ambiguous' }`
 - THEN the view MUST display `t('pipelinq', 'Multiple products found for barcode {barcode}', { barcode })`
 
 #### Scenario: Loading state shown during lookup
-@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
+@e2e exclude spec drift, no test can hold: `BarcodeScanner.vue` and `useBarcodeProductLookup` were removed (asserted by posBookingsDeadCode.spec.js), and the barcode field is not disabled while a lookup runs. The scenario needs rewriting against the sale page's barcode field
 
 - GIVEN a scan event is received
 - WHEN `useBarcodeProductLookup` is awaiting a server response

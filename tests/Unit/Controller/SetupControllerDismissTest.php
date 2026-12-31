@@ -28,14 +28,15 @@ use OCA\Pipelinq\Controller\SetupController;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * Closing the wizard used to live in one browser's localStorage, so every
@@ -46,6 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Iban::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerDismissTest extends TestCase {
 
 	/**
@@ -108,10 +110,9 @@ class SetupControllerDismissTest extends TestCase {
 			$request,
 			$appConfig,
 			$this->createMock(SettingsService::class),
-			$demoSeed,
+			new DemoDataSetup($appConfig, $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
 			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->createMock(DemoRegisterImporter::class)
+			new NullLogger()
 		);
 	}//end controller()
 

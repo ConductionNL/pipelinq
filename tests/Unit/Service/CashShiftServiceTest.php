@@ -724,6 +724,27 @@ class CashShiftServiceTest extends TestCase {
 	}//end testApproveDiffReconcilesAndEmitsEvent()
 
 	/**
+	 * The event names the approver and moment it was given, not ones the diff already carries.
+	 *
+	 * @return void
+	 */
+	public function testTheDiffEventNamesTheGivenApproverOverAStaleOne(): void {
+		$this->service->emitDiffConfirmedEvent(
+			['id' => 'shift-1'],
+			['diffAmount' => 1, 'approvedBy' => 'earlier', 'approvedAt' => '2026-01-01T00:00:00+00:00'],
+			'boss',
+			'2026-05-21T22:00:00+02:00'
+		);
+
+		$events = array_values(array_filter($this->webhooks->events,
+			fn (array $e): bool => $e['eventName'] === CashShiftService::EVENT_CASH_DIFF_CONFIRMED
+		));
+		$this->assertCount(1, $events);
+		$this->assertSame('boss', $events[0]['payload']['data']['approved_by']);
+		$this->assertSame('2026-05-21T22:00:00+02:00', $events[0]['payload']['data']['approved_at']);
+	}//end testTheDiffEventNamesTheGivenApproverOverAStaleOne()
+
+	/**
 	 * approveDiff fails closed for a non-manager.
 	 *
 	 * @return void
@@ -1239,6 +1260,37 @@ class CashShiftServiceTest extends TestCase {
 		$this->assertSame([], $service->fetchByShift('cashDrop_schema', 'shift-1'));
 		$this->assertSame([], $service->fetchWhere('cashDrop_schema', ['status' => 'x']));
 	}//end testUnreadableStoreGivesNoRows()
+
+	/**
+	 * fetchByShift keeps only the shift's rows when the store ignores the shift filter.
+	 *
+	 * @return void
+	 */
+	public function testFetchByShiftDropsRowsOfOtherShifts(): void {
+		$objects = new class extends CashFakeObjectService {
+			/**
+			 * Answers rows of two shifts, whatever the filter.
+			 *
+			 * @param array<string, mixed> $config        Unused.
+			 * @param bool                 $_rbac         Unused.
+			 * @param bool                 $_multitenancy Unused.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				return [
+					['id' => 'd1', 'shift' => 'shift-1'],
+					['id' => 'd2', 'shift' => 'shift-2'],
+					['id' => 'd3', 'shift' => 'shift-1'],
+				];
+			}
+		};
+		$service = $this->serviceWith(objects: $objects);
+
+		$rows = $service->fetchByShift('cashDrop_schema', 'shift-1');
+
+		$this->assertSame(expected: ['d1', 'd3'], actual: array_column($rows, 'id'));
+	}//end testFetchByShiftDropsRowsOfOtherShifts()
 
 	/**
 	 * Without a configured register the cash store is not found.

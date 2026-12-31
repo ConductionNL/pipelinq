@@ -43,6 +43,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\CtiService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Cti\CallRecording::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CallTranscriptionQueueTest extends TestCase {
 
 	/**

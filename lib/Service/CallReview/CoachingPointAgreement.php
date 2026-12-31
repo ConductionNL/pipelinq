@@ -51,6 +51,7 @@ final class CoachingPointAgreement implements CoachingPointAgreementInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
 	 */
+	#[\Override]
 	public function refusal(array $review, int $index, string $userId): ?string {
 		$agent = (string)($review['agent'] ?? '');
 		if ($userId === '' || $agent !== $userId) {
@@ -105,6 +106,7 @@ final class CoachingPointAgreement implements CoachingPointAgreementInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
 	 */
+	#[\Override]
 	public function agree(array $points, int $index, string $now): array {
 		if (isset($points[$index]) === false || is_array($points[$index]) === false) {
 			return $points;

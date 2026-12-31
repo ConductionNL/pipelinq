@@ -244,7 +244,7 @@ class ForecastService implements ForecastServiceInterface {
 			return null;
 		}
 
-		return round(array_sum($values) / count($values), 4);
+		return round((float)array_sum($values) / (float)count($values), 4);
 	}//end averageAccuracy()
 
 	/**
@@ -266,7 +266,7 @@ class ForecastService implements ForecastServiceInterface {
 		}
 
 		$window = array_slice($values, 0, 4);
-		return round(array_sum($window) / 4, 4);
+		return round((float)array_sum($window) / 4.0, 4);
 	}//end computeTrailingQuartersAccuracy()
 
 	/**

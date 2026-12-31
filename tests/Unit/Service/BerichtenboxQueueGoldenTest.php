@@ -75,6 +75,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BerichtenboxQueueGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BerichtenboxQueueGolden.json';
 

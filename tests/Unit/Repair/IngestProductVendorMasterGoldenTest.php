@@ -49,6 +49,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\SupplierTarget::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\VendorMasterLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class IngestProductVendorMasterGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/IngestProductVendorMasterGolden.json';
 

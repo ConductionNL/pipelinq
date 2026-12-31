@@ -20,6 +20,7 @@ The LeadDetail manifest page SHALL render the deck leaf's integration widget â€”
 - **AND** linking or creating a card from that widget SHALL use the leaf's own flow, with no pipelinq code on the write path
 
 #### Scenario: Deck app absent degrades the widget, not the page
+@e2e exclude covered by tests/e2e/collaboration-leaves.spec.ts 'LeadDetail renders the Deal room, Board and Intake forms tabs' (playwright): the Board tab opens a non-empty panel (the leaf widget or its integration-unavailable state) with no hard error and no pipelinq console error, whether or not Deck is installed; LinkedTypesConformanceTest::testTheLeadPageMountsTalkDeckAndFormsInItsBody (phpunit) pins the deck widget in the lead page body
 
 - **GIVEN** the Nextcloud Deck app is not installed
 - **WHEN** an agent opens a lead detail page
@@ -49,6 +50,7 @@ The system SHALL link per-record Talk conversations to clients and leads through
 - **THEN** the "Client room" widget SHALL render the linked conversation through the talk leaf
 
 #### Scenario: Talk app absent degrades the widgets, not the pages
+@e2e exclude covered by tests/e2e/collaboration-leaves.spec.ts 'LeadDetail renders the Deal room, Board and Intake forms tabs' and 'ClientDetail renders the Client room' (playwright): the Deal room and Client room tabs open a non-empty panel with no hard error and no pipelinq console error, whether or not Talk is installed; LinkedTypesConformanceTest::testTalkIsDeclaredOnClientAndLeadOnly (phpunit) pins where Talk is declared
 
 - **GIVEN** the Nextcloud Talk app is not installed
 - **WHEN** an agent opens a client or lead detail page
@@ -70,6 +72,7 @@ The LeadDetail manifest page SHALL render the forms leaf's integration widget â€
 - **THEN** the "Intake forms" widget SHALL render the linked form and its submissions through the forms leaf
 
 #### Scenario: Forms app absent degrades the widget, not the page
+@e2e exclude covered by tests/e2e/collaboration-leaves.spec.ts 'LeadDetail renders the Deal room, Board and Intake forms tabs' (playwright): the Intake forms tab opens a non-empty panel with no hard error and no pipelinq console error, whether or not Forms is installed; LinkedTypesConformanceTest::testTheLeadPageMountsTalkDeckAndFormsInItsBody (phpunit) pins the forms widget in the lead page body
 
 - **GIVEN** the Nextcloud Forms app is not installed
 - **WHEN** an agent opens a lead detail page

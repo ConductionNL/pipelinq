@@ -22,14 +22,16 @@ use OCA\Pipelinq\Service\ActivityService;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Pipelinq\Listener\QuoteNotificationListener::class)]
 #[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class QuoteNotificationListenerTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string, 2: array<string, mixed>}> */
 	private array $notified = [];

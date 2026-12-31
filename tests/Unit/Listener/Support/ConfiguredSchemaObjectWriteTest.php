@@ -22,16 +22,18 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener\Support;
 
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * Saves by uuid against the configured register and the host's schema key.
  */
 #[CoversClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
 #[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ConfiguredSchemaObjectWriteTest extends TestCase {
 
 	/**

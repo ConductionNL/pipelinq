@@ -234,26 +234,40 @@ class ContactVcardPropertyBuilder {
 				continue;
 			}
 
-			$value = (string)($profile['url'] ?? '');
-			if ($value === '') {
-				$value = (string)($profile['handle'] ?? '');
+			$entry = self::socialProfileEntry(profile: $profile);
+			if ($entry !== null) {
+				$out[] = $entry;
 			}
-
-			if ($value === '') {
-				continue;
-			}
-
-			$entry = ['value' => $value];
-			$network = (string)($profile['network'] ?? '');
-			if ($network !== '') {
-				$entry['type'] = $network;
-			}
-
-			$out[] = $entry;
 		}
 
 		return $out;
 	}//end buildSocialProfileEntries()
+
+	/**
+	 * One social profile as a vCard entry: its url, else its handle, typed by its network.
+	 *
+	 * @param array<string, mixed> $profile The social profile.
+	 *
+	 * @return array{value:string, type?:string}|null The entry, or null when it has neither url nor handle.
+	 */
+	private static function socialProfileEntry(array $profile): ?array {
+		$value = (string)($profile['url'] ?? '');
+		if ($value === '') {
+			$value = (string)($profile['handle'] ?? '');
+		}
+
+		if ($value === '') {
+			return null;
+		}
+
+		$entry = ['value' => $value];
+		$network = (string)($profile['network'] ?? '');
+		if ($network !== '') {
+			$entry['type'] = $network;
+		}
+
+		return $entry;
+	}//end socialProfileEntry()
 
 	/**
 	 * Add client-specific vCard properties.

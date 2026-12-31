@@ -27,10 +27,10 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\FirstTicketService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * The first ticket: most overdue, then highest priority, then oldest; done
@@ -45,6 +45,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class FirstTicketServiceTest extends TestCase {
 	/**
 	 * The service over the given tickets (all of type request).

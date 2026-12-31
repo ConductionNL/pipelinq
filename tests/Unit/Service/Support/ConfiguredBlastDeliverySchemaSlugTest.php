@@ -49,8 +49,6 @@ class ConfiguredBlastDeliverySchemaSlugTest extends TestCase {
 		return new class($appConfig) {
 			use ConfiguredBlastDeliverySchemaSlug;
 
-			private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'default-delivery';
-
 			/**
 			 * @param IAppConfig $appConfig The app config.
 			 */
@@ -77,6 +75,6 @@ class ConfiguredBlastDeliverySchemaSlugTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyValueFallsBackToDefault(): void {
-		$this->assertSame('default-delivery', $this->host(value: '')->read());
+		$this->assertSame('blastDelivery', $this->host(value: '')->read());
 	}//end testEmptyValueFallsBackToDefault()
 }//end class

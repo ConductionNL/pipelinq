@@ -293,7 +293,9 @@ describe('BrpDoelbindingModal', () => {
 		const w = mountIt(BrpDoelbindingModal)
 		await all(w, 'NcSelect')[0].vm.$emit('update:modelValue', 'VOG-screening')
 
-		expect(all(w, 'NcSelect')[1].props('modelValue')).toBe('VOG-screening — Wet Justitiele Gegevens art. 9')
+		expect(all(w, 'NcSelect')[1].props('modelValue')).toBe(
+			'VOG-screening — Wet Justitiele Gegevens art. 9',
+		)
 		expect(all(w, 'NcCheckboxRadioSwitch')[0].props('modelValue')).toBe(true)
 
 		await w.find('form').trigger('submit')

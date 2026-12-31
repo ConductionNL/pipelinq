@@ -62,6 +62,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ContactSyncSettingsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/ContactSyncSettingsGolden.json';

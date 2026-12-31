@@ -24,15 +24,16 @@ namespace OCA\Pipelinq\Tests\Unit\Service\ClientFields;
 
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException;
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A missing schema or ObjectService answers 503; duplicate rows count once; a failed clear is logged.
@@ -47,6 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientFieldValues::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class ClientCustomFieldServiceTail2Test extends TestCase {
 
 	/**
@@ -74,6 +76,7 @@ final class ClientCustomFieldServiceTail2Test extends TestCase {
 
 		return new ClientCustomFieldService(
 			appConfig: $appConfig,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			container: $container,
 			jobList: $this->createMock(originalClassName: IJobList::class),
 			logger: $this->logger

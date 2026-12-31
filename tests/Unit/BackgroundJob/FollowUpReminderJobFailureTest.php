@@ -23,15 +23,16 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\FollowUpReminderJob;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the failure paths of FollowUpReminderJob.
@@ -42,6 +43,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\FollowUpSweep::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class FollowUpReminderJobFailureTest extends TestCase {
 
 	/**
@@ -114,7 +116,7 @@ class FollowUpReminderJobFailureTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
-		$job = new FollowUpReminderJob($time, $config, $notifications, $container, $this->createMock(IGroupManager::class), $logger);
+		$job = new FollowUpReminderJob($time, $config, $notifications, $container, $this->createMock(IGroupManager::class), $logger, new RegisterResolverService($config));
 		$method = new \ReflectionMethod($job, 'run');
 		$method->invoke($job, null);
 	}//end runJob()

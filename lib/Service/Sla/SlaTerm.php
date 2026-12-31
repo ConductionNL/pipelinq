@@ -137,13 +137,30 @@ class SlaTerm {
 	private function answerTarget(array $targets): ?array {
 		$dated = array_values(array_filter($targets, static fn ($target): bool => is_array($target) === true && (string)($target['dueAt'] ?? '') !== ''));
 		foreach (self::ANSWER_KINDS as $kind) {
-			foreach ($dated as $target) {
-				if (($target['kind'] ?? '') === $kind) {
-					return $target;
-				}
+			$found = self::firstOfKind(targets: $dated, kind: $kind);
+			if ($found !== null) {
+				return $found;
 			}
 		}
 
 		return ($dated[0] ?? null);
 	}//end answerTarget()
+
+	/**
+	 * The first target of a kind, or null when there is none.
+	 *
+	 * @param array<int, array<string, mixed>> $targets The targets.
+	 * @param string                           $kind    The kind.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function firstOfKind(array $targets, string $kind): ?array {
+		foreach ($targets as $target) {
+			if (($target['kind'] ?? '') === $kind) {
+				return $target;
+			}
+		}
+
+		return null;
+	}//end firstOfKind()
 }//end class

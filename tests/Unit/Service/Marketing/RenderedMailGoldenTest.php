@@ -31,14 +31,14 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\IAppConfig;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Renders fixed templates for fixed deliveries and compares every field of
@@ -121,8 +121,9 @@ class RenderedMailGoldenTest extends TestCase {
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $logger,
 			addressRenderer: new PhysicalAddressRenderer(),
-			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger()),
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
+			recipientNames: new RecipientNameReader(container: $container, appConfig: $appConfig, logger: new NullLogger(), registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+		);
 	}//end service()
 
 	/**

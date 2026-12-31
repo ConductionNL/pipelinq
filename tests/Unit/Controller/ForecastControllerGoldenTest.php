@@ -33,12 +33,13 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 use Psr\Log\LoggerInterface;
+use ReflectionProperty;
 use RuntimeException;
 use Throwable;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every action of ForecastController over the session, scope, validation and
@@ -53,6 +54,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(\OCA\Pipelinq\Service\ForecastOverrideDesk::class)]
 #[CoversClass(\OCA\Pipelinq\Service\ForecastSnapshotQuery::class)]
 #[CoversClass(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ForecastControllerGoldenTest extends TestCase {
 	use ComparesGolden;
 

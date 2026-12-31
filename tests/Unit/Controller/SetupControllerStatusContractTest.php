@@ -28,12 +28,14 @@ use OCA\Pipelinq\Controller\SetupController;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A manifest step the status omits stays unmet forever and reopens the
@@ -41,6 +43,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * dropped is dead weight that hides the first mistake.
  */
 #[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerStatusContractTest extends TestCase {
 	/**
 	 * The status step ids equal the manifest's setup step ids.
@@ -59,10 +62,9 @@ class SetupControllerStatusContractTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(SettingsService::class),
-			$demoSeed,
+			new DemoDataSetup($this->createMock(IAppConfig::class), $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
 			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->createMock(DemoRegisterImporter::class)
+			new NullLogger()
 		);
 
 		$reported = array_keys($controller->status()->getData()['steps']);

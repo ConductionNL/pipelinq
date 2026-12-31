@@ -148,7 +148,7 @@ The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_sign
 
 ### Requirement: A client accepts their own quote in the portal
 
-Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of the quotes (`salesQuote`) whose `client` is the client the portal account names (`clientRef`), a page `quotes` that lists them with the one opened, and an endpoint action `acceptQuote` on a quote of that collection whose status is `sent`. The action MUST ask three statements as required ticks and the client's name as a signature. The receiver (`POST /api/portal/quotes/accept`) MUST take the subject and the client only from portaliq's verified assertion, MUST answer 404 for a quote whose `client` is not that client, 409 for a quote that is not `sent` and 422 for a missing statement or a blank name, and otherwise MUST store `acceptedName`, `acceptedAt` and `acceptedStatements` (in the words on the form) and move the quote along its lifecycle's `accept` transition, approved by pipelinq.
+Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of the quotes (`salesQuote`) whose `client` is the client the portal account names (`clientId`), a page `quotes` that lists them with the one opened, and an endpoint action `acceptQuote` on a quote of that collection whose status is `sent`. The action MUST ask three statements as required ticks and the client's name as a signature. The receiver (`POST /api/portal/quotes/accept`) MUST take the subject and the client only from portaliq's verified assertion, MUST answer 404 for a quote whose `client` is not that client, 409 for a quote that is not `sent` and 422 for a missing statement or a blank name, and otherwise MUST store `acceptedName`, `acceptedAt` and `acceptedStatements` (in the words on the form) and move the quote along its lifecycle's `accept` transition, approved by pipelinq.
 
 The collection MUST declare `openedAtField: openedAt`, so portaliq writes the first moment the client opens a quote (portaliq's portal-contribution-contract requirement "A collection may record when its owner first opened a record") and the lead and quote pages read when the client opened it.
 
@@ -195,7 +195,7 @@ Pipelinq MUST contribute to the `client` audience the portal's signing contract 
 
 The customer contribution MUST declare a `kind: inbox` collection over the client's portal
 interactions: tickets with `ticketType` interaction and `channel` portal whose `client` is the
-client the portal account names (`clientRef`). It MUST project only the message's own fields
+client the portal account names (`clientId`). It MUST project only the message's own fields
 (title, text, moment, direction and the `portal*` fields), never the assignee, notes or call
 internals. The portal reads the sender from `portalSender`, the about line and its link from
 `portalAbout` and `portalAboutLink`, the filter chip from `portalTab`, and treats a message without
@@ -238,7 +238,7 @@ answered by Joost.
 
 The customer contribution MUST declare an endpoint row action on the `myMessages` inbox that lets
 the client reply to one of their own portal messages, with up to five files. The receiver MUST
-take the client only from the verified portal assertion (`clientRef`), MUST refuse a message that
+take the client only from the verified portal assertion (`clientId`), MUST refuse a message that
 is not a portal interaction on that client (404, nothing written), and MUST write the reply as a
 new inbound portal interaction on the same client: linked to the conversation through
 `parentTicket` (the replied message's own parent, or the message itself when it opens the
@@ -259,7 +259,7 @@ anything is written.
 #### Scenario: another client's message
 @e2e exclude covered by PortalMessageReplyTest::testAnotherClientsMessageIsNotFound (phpunit): a message of another client answers not_found and nothing is saved or checked.
 
-- GIVEN a portal account whose `clientRef` is not the message's client
+- GIVEN a portal account whose `clientId` is not the message's client
 - WHEN it sends a reply to that message
 - THEN the reply is refused as not found and nothing is written
 
@@ -901,6 +901,23 @@ A request's conversation SHALL name the sender of the handler's answers by the f
 - **WHEN** the organisation reads the conversation
 - **THEN** the handler's answer is sent by "Jules"
 
+### Requirement: every pipelinq portal declaration reads the client from the one client claim
+
+Every collection and action pipelinq contributes to a portal that scopes on the client MUST read the
+client from the claim `clientId` in pipelinq's claim namespace (`claims.pipelinq.clientId`): the
+claim portaliq's client link writes when a portal account signs in, and the one the client
+audience's collections already read. No declaration MAY scope on a second name for the same client
+(such as `clientRef`), because an account carries only the claim the link wrote and a collection on
+another name reads nothing. A receiver that takes the client from the verified portal assertion
+MUST read that same claim.
+
+#### Scenario: Berichten on Mijn Conduction shows the seeded messages
+@e2e exclude covered by PortalContributionProviderTest::testEveryClientScopeReadsTheOneClientClaim (phpunit): every scopeClaim of the client and customer contributions is clientId, contactId or customerUid, never clientRef.
+- GIVEN a portal account whose client link wrote `claims.pipelinq.clientId`
+- AND portal messages seeded on that client
+- WHEN the account opens Berichten
+- THEN the `myMessages` inbox reads those messages, because it scopes on `clientId`
+
 ### Requirement: A client request names its type and the fields of that type
 
 The client `createRequest` action SHALL let a client name the request type: `bug`, `storing`, `vraag` or `aanvraag` (App of omgeving aanvragen). It SHALL offer, besides the environment, the fields of those types: the affected app for a bug or an outage, the topic for a question and the app to install for an application. Every choice list of those fields SHALL end with Anders and N.v.t. The ticket SHALL store them as `requestType`, `affectedApp`, `topic` and `appToInstall`.
@@ -987,3 +1004,25 @@ because it references a stackiq object. The static app list SHALL stay declared 
 - **GIVEN** a contract made ready by an employee
 - **WHEN** it is read through the portal
 - **THEN** it shows that employee's display name and the date it was made ready, and not their user id
+
+### Requirement: An organisation reads this month's service levels against its targets
+
+The client audience contribution SHALL declare a `serviceLevels` block on the `clientOrganisation` collection (the organisation's own record, scoped `id` = `clientId`), backed by the provider method `clientServiceLevels`, which portaliq calls with the organisation id it has proven to be the caller's. For the current calendar month it SHALL return, per target kind (`firstResponse`, `resolution`), the agreed duration from the organisation's SLA policy, the average measured duration over the organisation's request tickets whose first answer (for `firstResponse`) or resolution (for `resolution`) fell in that month, the number of tickets measured, and the margin (target minus average). Only tickets whose `client` is the caller's `clientId` SHALL be read or counted. A kind with no measured ticket SHALL carry its target and no average.
+
+#### Scenario: The month against the targets
+@e2e exclude the figures are computed server-side and portaliq does not render the block yet (portaliq#5104 task 4); covered by ClientServiceLevelsTest::testTheMonthAgainstTheTargets (phpunit): three tickets answered this month in 1, 2 and 2 hours against a 4-hour target read PT1H40M average, 3 measured, PT2H20M margin; a ticket answered last month is left out.
+- **GIVEN** Gemeente Zuiddrecht's first-response target is 4 hours, and its request tickets first answered this month took 1 hour, 2 hours and 2 hours on average 1 hour 40
+- **WHEN** Fatima's portal reads the `serviceLevels` block of her organisation
+- **THEN** the firstResponse row reads target PT4H, average PT1H40M, 3 tickets measured, margin PT2H20M
+
+#### Scenario: Another organisation's tickets are not counted
+@e2e exclude the figures are computed server-side and portaliq does not render the block yet (portaliq#5104 task 4); covered by ClientServiceLevelsTest::testAnotherOrganisationsTicketsAreNotCounted (phpunit): another organisation's ticket is not counted, even when the register read returns it.
+- **GIVEN** Gemeente Noorderwaard has request tickets answered this month
+- **WHEN** Fatima's portal reads the `serviceLevels` block of her organisation
+- **THEN** none of Noorderwaard's tickets is measured or counted
+
+#### Scenario: Nothing measured yet this month
+@e2e exclude the figures are computed server-side and portaliq does not render the block yet (portaliq#5104 task 4); covered by ClientServiceLevelsTest::testNothingMeasuredYetThisMonth (phpunit): with no ticket resolved this month the resolution row carries its target, no average, 0 measured and no margin.
+- **GIVEN** no request ticket of Gemeente Zuiddrecht was resolved this month
+- **WHEN** Fatima's portal reads the `serviceLevels` block of her organisation
+- **THEN** the resolution row carries its target, no average and 0 tickets measured

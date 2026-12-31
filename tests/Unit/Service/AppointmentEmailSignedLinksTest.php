@@ -37,11 +37,11 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The confirmation and the reminder carry HMAC-signed links that expire after 30 days.
@@ -54,6 +54,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\AppointmentMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentIcs::class)]
 class AppointmentEmailSignedLinksTest extends TestCase {
 
 	/**

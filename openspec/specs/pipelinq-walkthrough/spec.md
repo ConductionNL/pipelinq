@@ -64,6 +64,7 @@ and the step where billing starts (`open-quick-draft`), so the billing leg
 continues in shillinq instead of landing on a page with nothing to follow.
 
 #### Scenario: Billing hand-off deep-links to shillinq
+@e2e exclude covered by tests/vitest/tourHandoff.spec.js 'hands off to shillinq on the billing step' and 'resumes a tour shillinq ships, at the step where billing starts' (vitest): in the manifest built the way the app builds it, the send-to-shillinq step declares the hand-off to /index.php/apps/shillinq/ for Shillinq, resuming shillinq:getting-started at open-quick-draft. Following the link is the walkthrough engine's own act in nextcloud-vue and is not driven here.
 
 - **GIVEN** the final `send-to-shillinq` step
 - **WHEN** the user activates "Continue in Shillinq"

@@ -52,6 +52,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ChannelPatchSaver::class)]
 class BackfillContactChannelArraysGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/BackfillContactChannelArraysGolden.json';
 

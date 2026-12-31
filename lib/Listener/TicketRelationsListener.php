@@ -30,7 +30,8 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Portal\PortalContributionProvider;
+use OCA\Pipelinq\Portal\TicketAppName;
+use OCA\Pipelinq\Portal\PortalRequestTypes;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -140,7 +141,7 @@ class TicketRelationsListener extends TicketSaveListener {
 		$environment = $this->clientEnvironment(ticket: $ticket);
 		$fields      = $this->changedRelations(ticket: $ticket, environment: $environment);
 
-		$appName = $this->appName(ticket: $ticket, environment: $environment);
+		$appName = (new TicketAppName())->forTicket(ticket: $ticket, environment: $environment);
 		if ($appName !== $this->text(value: ($ticket[self::APP_FIELD] ?? null))) {
 			$fields[self::APP_FIELD] = $appName;
 		}
@@ -187,7 +188,7 @@ class TicketRelationsListener extends TicketSaveListener {
 			return null;
 		}
 
-		$title = $this->appTitle(environment: $environment, category: ($ticket['category'] ?? null));
+		$title = (new TicketAppName())->appTitle(environment: $environment, category: ($ticket['category'] ?? null));
 		if ($title === '') {
 			$title = $this->text(value: ($environment['name'] ?? null));
 		}
@@ -211,6 +212,11 @@ class TicketRelationsListener extends TicketSaveListener {
 		$client = $this->text(value: ($ticket['client'] ?? null));
 		$id     = $this->text(value: ($ticket['environment'] ?? null));
 		if (in_array('', [$client, $id], true) === true) {
+			return null;
+		}
+
+		// Anders and N.v.t. name no environment, so there is nothing to read.
+		if (array_key_exists($id, PortalRequestTypes::ESCAPES) === true) {
 			return null;
 		}
 
@@ -337,79 +343,6 @@ class TicketRelationsListener extends TicketSaveListener {
 
 		return (array)$found->getObject();
 	}//end read()
-
-	/**
-	 * The app the ticket is about, as its card names it: with the installed version when
-	 * the ticket's environment reports that app, else the category in the organisation's words.
-	 *
-	 * @param array<string, mixed>      $ticket      The ticket as it will be saved.
-	 * @param array<string, mixed>|null $environment The ticket's environment, null without one of its client.
-	 *
-	 * @return string The app, or '' without a category.
-	 */
-	private function appName(array $ticket, ?array $environment): string {
-		$category = $this->text(value: ($ticket['category'] ?? null));
-		if ($category === '') {
-			return '';
-		}
-
-		if ($environment !== null) {
-			$title = $this->appTitle(environment: $environment, category: $category);
-			if ($title !== '') {
-				return $title;
-			}
-		}
-
-		return (PortalContributionProvider::CATEGORY_LABELS[mb_strtolower($category)] ?? $category);
-	}//end appName()
-
-	/**
-	 * The ticket's app with its installed version, when the environment reports it.
-	 *
-	 * @param array<string, mixed> $environment The environment.
-	 * @param mixed                $category    The ticket's category (the app).
-	 *
-	 * @return string The title, or '' when the app is not found.
-	 */
-	private function appTitle(array $environment, mixed $category): string {
-		$wanted = mb_strtolower($this->text(value: $category));
-		$apps   = $environment['apps'] ?? [];
-		if ($wanted === '' || is_array($apps) === false) {
-			return '';
-		}
-
-		foreach ($apps as $app) {
-			if (is_array($app) === false) {
-				continue;
-			}
-
-			$name = $this->text(value: ($app['name'] ?? null));
-			if ($this->isApp(app: $app, name: $name, wanted: $wanted) === false) {
-				continue;
-			}
-
-			if ($name === '') {
-				$name = $this->text(value: $category);
-			}
-
-			return trim($name . ' ' . $this->text(value: ($app['installedVersion'] ?? null)));
-		}
-
-		return '';
-	}//end appTitle()
-
-	/**
-	 * Whether an app entry is the wanted one, by its name or its app id.
-	 *
-	 * @param array<mixed> $app    The app entry.
-	 * @param string       $name   The entry's name.
-	 * @param string       $wanted The lower-cased wanted name or id.
-	 *
-	 * @return bool True when the name or the app id matches.
-	 */
-	private function isApp(array $app, string $name, string $wanted): bool {
-		return ($wanted === mb_strtolower($name) || $wanted === mb_strtolower($this->text(value: ($app['appId'] ?? null))));
-	}//end isApp()
 
 	/**
 	 * A trimmed string, or '' for anything else.

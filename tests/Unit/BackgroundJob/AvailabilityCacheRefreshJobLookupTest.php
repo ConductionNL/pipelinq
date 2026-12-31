@@ -21,18 +21,21 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob;
 use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the resource lookup of AvailabilityCacheRefreshJob.
  */
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AvailabilityCacheRefreshJobLookupTest extends TestCase {
 
 	/**
@@ -51,7 +54,7 @@ class AvailabilityCacheRefreshJobLookupTest extends TestCase {
 		$availability = $this->createMock(AvailabilityServiceInterface::class);
 		$availability->expects($this->never())->method('invalidateCache');
 
-		$job = new AvailabilityCacheRefreshJob($this->createMock(ITimeFactory::class), $container, $config, $availability, $logger);
+		$job = new AvailabilityCacheRefreshJob($this->createMock(ITimeFactory::class), $container, $config, $availability, $logger, new RegisterResolverService($config));
 		$method = new \ReflectionMethod($job, 'run');
 		$method->invoke($job, null);
 

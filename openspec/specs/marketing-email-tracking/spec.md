@@ -156,6 +156,7 @@ It MUST NOT carry a client id, an email address, an IP address or a user agent.
 
 - **WHEN** `ingest()` throws or the service cannot be resolved
 - **THEN** the delivery is still recorded, the totals are still refreshed, the failure is logged at warning, and the pixel or redirect still answers
+- @e2e exclude covered by TrackingLinkServiceTest::testRecordOpenSurvivesAThrowingEmitter and TrafficEventEmitterTest::testSwallowsAThrowingIngest (phpunit): with an emitter that throws the delivery is saved as opened, the totals are refreshed, one warning is logged and recordOpen returns; an ingest that throws or cannot be resolved is logged at warning and never escapes
 
 ## Follow-ups
 

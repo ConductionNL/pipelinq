@@ -33,7 +33,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every dispatcher call (by name, arguments by name) that an update of a
- * lead, a request, a contact or another type makes, for assignee, stage and
+ * lead, a ticket, a request, a contact or another type makes, for assignee, stage and
  * status changes, compared with ObjectUpdateEventsGolden.json. Set
  * OBJECT_UPDATE_EVENTS_GOLDEN_RECORD=1 to rewrite the file, then run once
  * more without it.
@@ -61,7 +61,7 @@ class ObjectUpdateEventsGoldenTest extends TestCase {
 	public function testGolden(): void {
 		$base = ['title' => 'Deal', 'assignee' => 'ann', 'stage' => 'new', 'status' => 'open', 'value' => 10];
 		$cases = [];
-		foreach (['lead', 'request', 'contact', 'product'] as $type) {
+		foreach (['lead', 'ticket', 'request', 'contact', 'product'] as $type) {
 			$cases[$type . ' unchanged'] = [$type, $base, $base];
 			$cases[$type . ' reassigned'] = [$type, ['assignee' => 'bob'] + $base, $base];
 			$cases[$type . ' unassigned'] = [$type, ['assignee' => ''] + $base, $base];
@@ -74,7 +74,7 @@ class ObjectUpdateEventsGoldenTest extends TestCase {
 
 		$cases['lead created stage'] = ['lead', $base, null];
 		$cases['lead stage cleared'] = ['lead', ['stage' => ''] + $base, $base];
-		$cases['request status cleared'] = ['request', ['status' => ''] + $base, $base];
+		$cases['ticket status cleared'] = ['ticket', ['status' => ''] + $base, $base];
 		$cases['lead translated title'] = ['lead', ['title' => ['nl' => 'Koop', 'en' => 'Buy'], 'stage' => 'won', 'value' => null] + $base, $base];
 		$cases['lead won without value'] = ['lead', ['stage' => 'won'] + array_diff_key($base, ['value' => true]), $base];
 		$cases['lead assignee not scalar'] = ['lead', ['assignee' => ['x'], 'stage' => 'lost'] + $base, ['assignee' => ''] + $base];

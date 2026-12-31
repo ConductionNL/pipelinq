@@ -1,7 +1,7 @@
 <?php
 
 /**
- * TransportRow: the legacy transport row and a row's daily cap.
+ * TransportRow: the legacy transport row, a row's daily cap and the transport queries.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service\Marketing\Transport
@@ -61,4 +61,31 @@ class TransportRowTest extends TestCase {
 		$this->assertTrue($rows->underDailyLimit(transport: ['dailyLimit' => 10, 'sentToday' => 9]));
 		$this->assertFalse($rows->underDailyLimit(transport: ['dailyLimit' => 10, 'sentToday' => 10]));
 	}//end testARowIsUnderItsDailyLimitUntilTheCountReachesIt()
+
+	/**
+	 * The default query asks for one row flagged default in the given register and schema.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultQuerySelectsOneDefaultRowInTheSchema(): void {
+		$this->assertSame(
+			expected: [
+				'filters' => ['register' => 'pipelinq', 'schema' => 'mailTransport', 'default' => true],
+				'limit' => 1,
+			],
+			actual: (new TransportRow())->defaultQuery(register: 'pipelinq', schema: 'mailTransport')
+		);
+	}//end testTheDefaultQuerySelectsOneDefaultRowInTheSchema()
+
+	/**
+	 * The find options scope a lookup to the given register and schema.
+	 *
+	 * @return void
+	 */
+	public function testTheFindOptionsScopeTheLookupToTheSchema(): void {
+		$options = (new TransportRow())->findOptions(register: 'pipelinq', schema: 'mailTransport');
+
+		$this->assertSame(expected: 'pipelinq', actual: $options->register);
+		$this->assertSame(expected: 'mailTransport', actual: $options->schema);
+	}//end testTheFindOptionsScopeTheLookupToTheSchema()
 }//end class

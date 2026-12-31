@@ -75,6 +75,7 @@ class FullExportJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$userId = trim((string) (((array) $argument)['userId'] ?? ''));
 		if ($userId === '') {

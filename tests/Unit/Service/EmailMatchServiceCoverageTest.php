@@ -30,13 +30,13 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The service with an in-memory app config, a queued Mail database and fake OpenRegister services.
@@ -56,6 +56,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
 #[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class EmailMatchServiceCoverageTest extends TestCase {
 
 	/**
@@ -473,6 +474,8 @@ class EmailMatchServiceCoverageTest extends TestCase {
 
 	/**
 	 * The status reads back as the defaults when absent or not an object, else with its values.
+	 *
+	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 *
 	 * @return void
 	 */

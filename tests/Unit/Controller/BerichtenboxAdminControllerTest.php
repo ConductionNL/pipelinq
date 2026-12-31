@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Controller\BerichtenboxAdminController;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BerichtenboxAdminControllerTest extends TestCase {
 
 	/**
@@ -100,7 +102,8 @@ class BerichtenboxAdminControllerTest extends TestCase {
 		return new BerichtenboxAdminController(
 			$this->createMock(IRequest::class),
 			$appConfig,
-			$this->objectService
+			$this->objectService,
+			new RegisterResolverService($appConfig)
 		);
 	}//end controller()
 

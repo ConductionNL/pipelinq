@@ -86,6 +86,7 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 	 * @spec openspec/changes/archive/2026-10-07-example-data-out-of-the-register/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	public function import(): array {
 		$data = $this->descriptor->forImport();
 		if ($data === null) {
@@ -154,6 +155,7 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-example-data-out-of-the-register/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	public function remove(): array {
 		$summary = ['removed' => $this->softDeleteImports(), 'retained' => 0];
 		$data    = $this->descriptor->load();

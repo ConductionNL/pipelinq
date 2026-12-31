@@ -19,13 +19,14 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use JsonSerializable;
 use OCA\Pipelinq\Tests\Unit\Support\ComparesGolden;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 use stdClass;
 use Throwable;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every class's toArray-like and idOf helper over one input matrix: the rows,
@@ -118,6 +119,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(\OCA\Pipelinq\Util\RowIdentity::class)]
 #[CoversClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[CoversClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class RowHelpersGoldenTest extends TestCase {
 	use ComparesGolden;
 
@@ -141,7 +145,7 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Controller\\PortalController', 'OCA\\Pipelinq\\Controller\\PortalController', 'toArray'],
 		['OCA\\Pipelinq\\Lifecycle\\PosRefundManagerGuard', 'OCA\\Pipelinq\\Lifecycle\\PosRefundManagerGuard', 'toArray'],
 		['OCA\\Pipelinq\\Repair\\MigratePosBookkeepingToShillinq', 'OCA\\Pipelinq\\Repair\\MigratePosBookkeepingToShillinq', 'toArray'],
-		['OCA\\Pipelinq\\Repair\\UnifyClientContactIdentity', 'OCA\\Pipelinq\\Repair\\UnifyClientContactIdentity', 'toArray'],
+		['OCA\\Pipelinq\\Repair\\IdentityObjectStore', 'OCA\\Pipelinq\\Repair\\IdentityObjectStore', 'toArray'],
 		['OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'idOf'],
 		['OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'toArray'],
 		['OCA\\Pipelinq\\Service\\AppointmentDepositService', 'OCA\\Pipelinq\\Service\\AppointmentDepositService', 'toArray'],
