@@ -27,11 +27,10 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ExchangeRateServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\ForecastAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ForecastServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuotaServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\SnapshotGenerationServiceInterface;
+use OCA\Pipelinq\Service\Support\ForecastGroupFields;
 use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -105,16 +104,6 @@ class ForecastSettingsController extends Controller {
 	];
 
 	/**
-	 * The access-group fields update() saves last, in save order.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const GROUP_FIELDS = [
-		'manager_group' => ['type' => 'string', 'key' => ForecastAccessPolicyInterface::MANAGER_GROUP_KEY],
-		'team_groups' => ['type' => 'string', 'key' => SnapshotGenerationServiceInterface::TEAMS_KEY],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -147,8 +136,10 @@ class ForecastSettingsController extends Controller {
 				...$this->scheduleSettings(),
 				...$this->accuracySettings(),
 				...$this->rateSettings(),
-				'manager_group' => $this->appConfig->getValueString($app, ForecastAccessPolicyInterface::MANAGER_GROUP_KEY, ''),
-				'team_groups' => $this->appConfig->getValueString($app, SnapshotGenerationServiceInterface::TEAMS_KEY, ''),
+				...array_map(
+					fn (array $field): string => $this->appConfig->getValueString($app, $field['key'], ''),
+					ForecastGroupFields::FIELDS
+				),
 			]
 		);
 	}//end index()
@@ -248,7 +239,7 @@ class ForecastSettingsController extends Controller {
 			$this->saveExchangeRates(...),
 			$this->saveMaxRateAge(...),
 			$this->saveRateOverrides(...),
-			fn (array $params): ?string => $this->saveFields(params: $params, fields: self::GROUP_FIELDS),
+			fn (array $params): ?string => $this->saveFields(params: $params, fields: ForecastGroupFields::FIELDS),
 		];
 	}//end saveSteps()
 

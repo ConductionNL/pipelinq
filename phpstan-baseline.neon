@@ -1,19 +1,4 @@
-# phpstan baseline for pipelinq lint debt.
-#
-# The 22 entries below are tracked in https://github.com/ConductionNL/pipelinq/issues/496
-# and consist of:
-#   - unread DI properties (feature-flag / future-wire-up stubs injected for
-#     forward-compatibility, e.g. loggers, notificationService, appConfig), and
-#   - AuthorizedAdminSetting attribute calls that pass the app-id string, which the
-#     nextcloud/ocp stub mistypes as class-string<IDelegatedSettings> (false positive;
-#     the runtime signature accepts a plain string).
-#
-# Resynced 2026-05-31 (pipelinq-quality-phpstan-burndown): seven stale entries that no
-# longer fire — three unused named-constants now wired up, the CsrfTokenManager
-# invalid-type, and two logic warnings — were resolved in earlier OR-adoption / quality
-# phases and dropped here.
-#
-# Do NOT regenerate this baseline without first triaging issue #496.
+# phpstan baseline for pipelinq. Empty: every finding it once accepted is fixed (issue #5946).
 #
 # The unread `$container` of classes that use the ContainerObjectService trait is
 # ignored in phpstan.neon (property.onlyWritten, reportUnmatched: false), not here.
@@ -24,22 +9,4 @@
 # them as unused (same cause as above; 2026-12-27).
 
 parameters:
-	ignoreErrors:
-		-
-			message: "#^Parameter \\#2 \\$listener of method OCP\\\\AppFramework\\\\Bootstrap\\\\IRegistrationContext\\:\\:registerEventListener\\(\\) expects class\\-string\\<OCP\\\\EventDispatcher\\\\IEventListener\\<OCP\\\\EventDispatcher\\\\Event\\>\\>,#"
-			count: 1
-			path: lib/AppInfo/Application.php
-
-		# forecast-roll-up-and-categories: AuthorizedAdminSetting app-id-string false positive
-		# (same documented stub mistype as the other settings controllers above).
-
-		# sla-engine-and-escalation: same AuthorizedAdminSetting app-id-string false positive.
-
-		# Pre-existing BI-export debt (feat c9713bf0) surfaced by the pre-merge check:strict
-		# gate; untouched by the forecast change. Tracked under issue #496.
-
-		# New AuthorizedAdminSetting attribute false positives — same stub mistype as existing
-		# entries (runtime accepts plain string; nextcloud/ocp stub requires class-string).
-
-		# AppInfo/Application.php: registerEventListener class-string type issue (runtime works;
-		# stub over-constrains the second parameter to IEventListener class-string).
+	ignoreErrors: []
