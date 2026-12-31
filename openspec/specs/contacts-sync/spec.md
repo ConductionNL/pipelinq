@@ -232,6 +232,7 @@ The system MUST handle conflicts between Pipelinq and Nextcloud Contacts data gr
 The system MUST handle deletion of contacts on either side without causing data loss or orphaned references.
 
 #### Scenario: Deleting a Pipelinq client does not delete the Nextcloud contact
+@e2e exclude covered in part by ContactsSyncDeletionScenarioTest::testNoContactsServiceDeletesACard (phpunit): none of the services that reach Nextcloud Contacts calls an addressbook delete, so no client deletion can remove a card; the client delete itself runs in OpenRegister.
 - GIVEN a Pipelinq client linked to a Nextcloud contact via `contactsUid`
 - WHEN the Pipelinq client is deleted
 - THEN the linked Nextcloud contact MUST NOT be deleted

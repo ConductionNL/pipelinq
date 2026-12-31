@@ -161,6 +161,8 @@ verbs.
 - **AND** the `ticket` search filters include the `ticketType` discriminator so the `request`/`contactmoment`/`complaint` subtypes stay addressable
 
 #### Scenario: derived reads carry the declarative lead calculations
+@e2e exclude covered by LeadDerivedReadCalculationsTest::testQualificationScoreIsMaterialisedAndTheOtherTwoAreEvaluatedOnRead (phpunit) and ::testTheDerivedLeadReadsAreBackedByTheDeclaredCalculations (phpunit): the lead schema carries the get and search tools and declares qualificationScore (materialised on save), weightedValue and winProbability (evaluated on the read); the values themselves are computed by OpenRegister and are not asserted here; seen red with winProbability materialised
+
 - **WHEN** a derived lead read (`pipelinq.lead.get`/`pipelinq.lead.search`) resolves a lead
 - **THEN** the returned object includes the schema's declarative `qualificationScore`, `weightedValue`, and `winProbability` calculated fields as OpenRegister gives them (`qualificationScore` materialised on save, the other two evaluated on the read)
 - **AND** the provider does not recompute or alias any of them
