@@ -652,6 +652,7 @@ All admin settings MUST be persisted via `OCP\IAppConfig` and survive app update
 - THEN the pipeline and its stages MUST still exist in OpenRegister and be functional
 
 #### Scenario: Source/channel settings persist as system tags
+@e2e exclude covered by SystemTagServiceWritesTest::testSeedKeepsCustomTagsAndChangesNothing (phpunit): re-running the default seed keeps custom tags and creates, renames or removes nothing when the defaults exist.
 - GIVEN the admin has added custom lead sources and request channels
 - WHEN the app is updated to a new version
 - THEN all custom sources and channels MUST be preserved (stored via `SystemTagService`)
