@@ -459,7 +459,8 @@ class TemplateApprovalSyncServiceTest extends TestCase {
 	}//end testAnApprovedTemplateDisabledByTheProviderIsDisabledAndNotified()
 
 	/**
-	 * After a failed sync (provider unreachable), the next successful sync brings every changed template up to date and notifies the admin of each rejected or disabled one.
+	 * After a failed sync (provider unreachable), the next successful sync brings every changed
+	 * template up to date and notifies the admin of each rejected or disabled one.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 *
