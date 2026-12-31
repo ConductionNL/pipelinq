@@ -594,6 +594,7 @@ The system tag CRUD and assignment implemented in this app MUST provide the oper
 **Feature tier**: V1
 
 #### Scenario: Documented operations are available for system tag management
+@e2e exclude covered by SystemTagCrudServiceScenarioTest::testTheDocumentedOperationsRunOnALeadSource and SystemTagCrudServiceScenarioTest::testASecondCreateWithTheSameNameReusesTheTag (phpunit): createOrReuseSystemTag, assignTag, getTagIdsForType, resolveTagData, renameSystemTag and unassignAndCleanup run against an in-memory tag store, and a second create with the same name reuses the tag.
 
 
 - GIVEN the backend service/controller is loaded
@@ -609,6 +610,7 @@ Operations for system tag CRUD and assignment MUST read their inputs from the re
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state for system tag management
+@e2e exclude covered by SystemTagCrudServiceScenarioTest::testTheListFollowsTheStoreAsItChanges and SystemTagCrudServiceScenarioTest::testARenameKeepsTheStoredAssignableFlag (phpunit): the listed tags follow each assignment and removal in the store, a tag another type still uses is kept, and a rename keeps the stored assignable flag.
 
 
 - GIVEN CRM data backing system tag CRUD and assignment
@@ -625,6 +627,7 @@ Operations for system tag CRUD and assignment MUST tolerate missing, empty, or m
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for system tag management
+@e2e exclude covered by SystemTagCrudServiceScenarioTest::testAbsentInputGivesEmptyResults (phpunit): an unknown or empty type and an empty or unknown id list give empty results, and renaming a tag that is gone does not throw.
 
 
 - GIVEN an operation for system tag CRUD and assignment is called with absent or invalid input
