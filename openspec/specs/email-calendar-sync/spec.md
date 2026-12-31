@@ -567,6 +567,7 @@ The `task` schema SHALL gain optional `leadId` and `contactId` relation properti
 **Feature tier**: V1 (follow-up reminders)
 
 #### Scenario: Follow-up task created from a lead is linked to it
+@e2e exclude covered in part by tests/Unit/BackgroundJob/FollowUpReminderJobTest.php::testAFollowUpTaskDueSoonIsRemindedOnceLinkedToItsLead (phpunit: a follow-up task due soon reminds its assignee once, and the reminder links to the task's lead when it has one, to the task otherwise). Not asserted: that the task appears in the lead's related tasks
 
 - **GIVEN** an agent creates a `followUpTask` for a lead
 - **WHEN** the task is saved with `leadId` set to that lead

@@ -437,6 +437,8 @@ class FollowUpReminderJobTest extends TestCase {
 	 * A follow-up task due in the window reminds its assignee once, linked to its lead.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/email-calendar-sync/spec.md#scenario-follow-up-task-created-from-a-lead-is-linked-to-it
 	 */
 	public function testAFollowUpTaskDueSoonIsRemindedOnceLinkedToItsLead(): void {
 		$this->rows['task-s'] = [
