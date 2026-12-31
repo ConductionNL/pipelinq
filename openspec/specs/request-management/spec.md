@@ -737,6 +737,7 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **THEN** Maria MUST receive a notification: "You have been assigned request 'Storing waterleiding'"
 - **THEN** Jan MUST receive a notification: "Request 'Storing waterleiding' has been reassigned to Maria"
 - **THEN** an activity event MUST be published via `ActivityService::publishAssignmentChanged()`
+- @e2e exclude covered in part by tests/Unit/Service/RequestReassignmentScenarioTest.php::testTheNewHandlerIsNotifiedOfTheRequest and ::testTheReassignmentIsPublishedAsAnActivity (phpunit): a request moved from jan to maria by admin sends one ticket_assigned notification to maria with the title and admin as author, and publishes the assignment activity with maria as the new assignee (the method is ActivityService::publishAssigned). The notification to the previous handler is not built: jan is told nothing.
 
 #### Scenario: Notification on status change to terminal
 - **GIVEN** request "Storing waterleiding" is assigned to "Jan" with status `in_progress`
