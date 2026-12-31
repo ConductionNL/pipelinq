@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\SendResult::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class MailAccountTransportWithoutLocalMessageTest extends TestCase {
 
 	/**

@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Pipelinq\Service\ForecastDealService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ForecastSlipRule::class)]
+#[UsesClass(\OCA\Pipelinq\Service\FiscalPeriodService::class)]
 class ForecastDealServiceTest extends TestCase {
 	/**
 	 * The app config mock.

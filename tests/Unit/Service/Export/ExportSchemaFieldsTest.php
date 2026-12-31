@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -42,6 +43,15 @@ use RuntimeException;
  * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
  */
 #[CoversClass(\OCA\Pipelinq\Service\Export\ExportSchemaFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingFiguresService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\SchemaEvolutionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\SchemaExtractRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
 class ExportSchemaFieldsTest extends TestCase {
 
 	/**

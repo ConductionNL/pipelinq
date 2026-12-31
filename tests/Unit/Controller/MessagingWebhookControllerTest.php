@@ -51,6 +51,7 @@ use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -63,6 +64,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
 #[CoversClass(\OCA\Pipelinq\Controller\MessagingWebhookController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MessageRoute::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\CmComSmsClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\InboundWebhookDelivery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\LeafSmsClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\TwilioSmsClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SmsAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SmsProviderFactory::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WhatsAppAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WhatsAppProviderClient::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\MessageBirdSmsClient::class)]
 class MessagingWebhookControllerTest extends TestCase {
 	/**
 	 * The provider row's shared webhook secret used across the tests.

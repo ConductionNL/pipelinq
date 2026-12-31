@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Pipelinq\Service\ShillinqStockReader::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
 class ShillinqStockReaderTest extends TestCase {
 
 	/**

@@ -51,6 +51,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\Pipelinq\Mcp\McpRecordUpdate::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpTransition::class)]
 class LeadServiceTest extends TestCase {
 
 	/**

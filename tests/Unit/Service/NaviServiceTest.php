@@ -45,6 +45,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\NaviService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\NaviConversationStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NaviQueryRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NaviRowCounts::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
 class NaviServiceTest extends TestCase {
 	/**
 	 * The clarification a query with no recognisable intent produces. A

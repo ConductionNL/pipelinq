@@ -36,6 +36,10 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Pipelinq\Service\BusinessHoursCalculator::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BusinessCalendar::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DaySpan::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RemainingMinutes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CalendarYear::class)]
+#[UsesClass(\OCA\Pipelinq\Service\HolidayCalendarService::class)]
 class BusinessHoursCalculatorTest extends TestCase {
 	private IAppConfig $appConfig;
 
