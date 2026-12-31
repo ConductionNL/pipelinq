@@ -345,12 +345,14 @@ clear both. The stamps are declared on the lifecycle (`set-fields`, `@now`), so 
 run for every way the status changes.
 
 #### Scenario: a lead is won
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testWinningStampsBothDates (phpunit): the win transition declares a set-fields action that stamps wonAt and closedAt with @now; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** an open lead
 - **WHEN** it is closed as won
 - **THEN** `wonAt` and `closedAt` hold the moment it was won
 
 #### Scenario: a won lead is reopened
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testReopeningClearsTheDatesAndTheReason (phpunit): the reopen transition declares a set-fields action that sets wonAt and closedAt to null; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** a won lead with `wonAt` and `closedAt`
 - **WHEN** it is reopened
@@ -379,12 +381,14 @@ closes. `win` and `reopen` MUST clear both.
 - **THEN** the lead holds `lostReason` `competitor` and that note, and `closedAt` the moment it was lost
 
 #### Scenario: a lost lead is reopened
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testReopeningClearsTheDatesAndTheReason (phpunit): the reopen transition declares a set-fields action that sets lostReason and lostReasonNote to null; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** a lost lead with a lost reason
 - **WHEN** it is reopened
 - **THEN** `lostReason` and `lostReasonNote` are empty
 
 #### Scenario: a lead is lost without a reason
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testLosingStampsTheCloseDateAndRequiresNoReason (phpunit): the lose transition declares closedAt stamped with @now and asks for the reason and note as inputs that are not required; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** an open lead
 - **WHEN** it is marked lost and the reason is left empty
