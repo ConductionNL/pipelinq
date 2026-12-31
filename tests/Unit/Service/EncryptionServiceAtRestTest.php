@@ -41,12 +41,18 @@ class EncryptionServiceAtRestTest extends TestCase {
 	 * @return EncryptionService
 	 */
 	private function service(LoggerInterface $logger): EncryptionService {
-		$config = $this->createStub(IConfig::class);
+		$config = $this->createStub(originalClassName: IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(
-			static fn (string $key, mixed $default=null): string => ($key === 'secret') ? 'at-rest-test-secret-1234567890' : (string)($default ?? '')
+			static function (string $key, mixed $default=null): string {
+				if ($key === 'secret') {
+					return 'at-rest-test-secret-1234567890';
+				}
+
+				return (string)($default ?? '');
+			}
 		);
 
-		return new EncryptionService($config, $logger);
+		return new EncryptionService(config: $config, logger: $logger);
 	}//end service()
 
 	/**
@@ -94,16 +100,16 @@ class EncryptionServiceAtRestTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoredBsnHidesTheNumberAndDiffersPerMessage(): void {
-		$service = $this->service($this->createStub(LoggerInterface::class));
+		$service = $this->service(logger: $this->createStub(originalClassName: LoggerInterface::class));
 
 		$first  = $service->encrypt(plaintext: '111222333', tenantId: 'tenant-a');
 		$second = $service->encrypt(plaintext: '111222333', tenantId: 'tenant-a');
 
-		self::assertStringNotContainsString('111222333', $first);
-		self::assertStringNotContainsString('111222333', (string)base64_decode($first, true));
-		self::assertNotSame($first, $second);
-		self::assertSame('111222333', $service->decrypt(ciphertext: $first, tenantId: 'tenant-a'));
-		self::assertSame('111222333', $service->decrypt(ciphertext: $second, tenantId: 'tenant-a'));
+		self::assertStringNotContainsString(needle: '111222333', haystack: $first);
+		self::assertStringNotContainsString(needle: '111222333', haystack: (string)base64_decode($first, true));
+		self::assertNotSame(expected: $first, actual: $second);
+		self::assertSame(expected: '111222333', actual: $service->decrypt(ciphertext: $first, tenantId: 'tenant-a'));
+		self::assertSame(expected: '111222333', actual: $service->decrypt(ciphertext: $second, tenantId: 'tenant-a'));
 	}//end testTheStoredBsnHidesTheNumberAndDiffersPerMessage()
 
 	/**
@@ -117,20 +123,20 @@ class EncryptionServiceAtRestTest extends TestCase {
 		$oldKey = random_bytes(32);
 		$newKey = random_bytes(32);
 
-		$before = $this->service($this->createStub(LoggerInterface::class));
+		$before = $this->service(logger: $this->createStub(originalClassName: LoggerInterface::class));
 		$before->setVaultProvider($this->vault(encryptionKey: $oldKey, decryptionKeys: [$oldKey]));
 		$sealedBefore = $before->encrypt(plaintext: '444555666', tenantId: 'tenant-a');
 
-		$after = $this->service($this->createStub(LoggerInterface::class));
+		$after = $this->service(logger: $this->createStub(originalClassName: LoggerInterface::class));
 		$after->setVaultProvider($this->vault(encryptionKey: $newKey, decryptionKeys: [$newKey, $oldKey]));
 		$sealedAfter = $after->encrypt(plaintext: '444555666', tenantId: 'tenant-a');
 
-		self::assertSame('444555666', $after->decrypt(ciphertext: $sealedBefore, tenantId: 'tenant-a'));
-		self::assertSame('444555666', $after->decrypt(ciphertext: $sealedAfter, tenantId: 'tenant-a'));
+		self::assertSame(expected: '444555666', actual: $after->decrypt(ciphertext: $sealedBefore, tenantId: 'tenant-a'));
+		self::assertSame(expected: '444555666', actual: $after->decrypt(ciphertext: $sealedAfter, tenantId: 'tenant-a'));
 
-		$withoutOld = $this->service($this->createStub(LoggerInterface::class));
+		$withoutOld = $this->service(logger: $this->createStub(originalClassName: LoggerInterface::class));
 		$withoutOld->setVaultProvider($this->vault(encryptionKey: $newKey, decryptionKeys: [$newKey]));
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 		$withoutOld->decrypt(ciphertext: $sealedBefore, tenantId: 'tenant-a');
 	}//end testAValueSealedWithTheOldKeyOpensAfterARotation()
 
@@ -142,14 +148,14 @@ class EncryptionServiceAtRestTest extends TestCase {
 	 * @return void
 	 */
 	public function testAValueNoKeyOpensIsLoggedAsAnErrorAndRefused(): void {
-		$sealer = $this->service($this->createStub(LoggerInterface::class));
+		$sealer = $this->service(logger: $this->createStub(originalClassName: LoggerInterface::class));
 		$sealed = $sealer->encrypt(plaintext: '777888999', tenantId: 'tenant-a');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects(self::once())->method('error');
-		$reader = $this->service($logger);
+		$reader = $this->service(logger: $logger);
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 		$reader->decrypt(ciphertext: $sealed, tenantId: 'tenant-b');
 	}//end testAValueNoKeyOpensIsLoggedAsAnErrorAndRefused()
 }//end class
