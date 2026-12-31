@@ -355,7 +355,7 @@ class SurveyResponseService implements SurveyResponseServiceInterface {
 		// Null, not 0: nobody rated is not the same as everybody rated zero.
 		$averageRating = null;
 		if ($ratings !== []) {
-			$averageRating = round((array_sum($ratings) / count($ratings)), 2);
+			$averageRating = round(((float)array_sum($ratings) / (float)count($ratings)), 2);
 		}
 
 		return $averageRating;

@@ -57,4 +57,13 @@ class BearerJsonPostTest extends TestCase {
 
 		self::assertSame(expected: $call, actual: json_decode(json: $options['body'], associative: true));
 	}//end testTheBodyIsTheJsonOfTheRequest()
+
+	/**
+	 * An empty request is sent as an empty JSON list.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRequestIsAnEmptyJsonList(): void {
+		self::assertSame(expected: '[]', actual: (new BearerJsonPost(token: 't'))->options(body: [])['body']);
+	}//end testAnEmptyRequestIsAnEmptyJsonList()
 }//end class

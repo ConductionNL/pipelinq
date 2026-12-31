@@ -19,7 +19,10 @@ const http = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/vue', () => ({
-	NcLoadingIcon: defineComponent({ name: 'NcLoadingIcon', render: () => h('span', { class: 'loading' }) }),
+	NcLoadingIcon: defineComponent({
+		name: 'NcLoadingIcon',
+		render: () => h('span', { class: 'loading' }),
+	}),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnChartWidget: defineComponent({
@@ -29,11 +32,14 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	}),
 }))
 
-const interpolate = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
+function interpolate(text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m))
+}
 globalThis.t = (app, text, vars) => interpolate(text, vars)
 const translate = { mixins: [{ methods: { t: globalThis.t } }] }
 
-const { default: ChannelTrendSection } = await import('../../src/components/rapportage/ChannelTrendSection.vue')
+const { default: ChannelTrendSection } =
+	await import('../../src/components/rapportage/ChannelTrendSection.vue')
 
 beforeEach(() => {
 	http.get.mockReset()
@@ -45,7 +51,10 @@ beforeEach(() => {
  */
 async function section({ props = {}, workspace } = {}) {
 	const provide = workspace ? { cnSectionContext: { workspace } } : {}
-	const wrapper = mount(ChannelTrendSection, { props, global: { ...translate, provide } })
+	const wrapper = mount(ChannelTrendSection, {
+		props,
+		global: { ...translate, provide },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -71,7 +80,11 @@ describe('ChannelTrendSection', () => {
 		const chart = wrapper.findComponent({ name: 'CnChartWidget' })
 
 		expect(chart.props('type')).toBe('line')
-		expect(chart.props('categories')).toEqual(['2026-12-01', '2026-12-02', '2026-12-03'])
+		expect(chart.props('categories')).toEqual([
+			'2026-12-01',
+			'2026-12-02',
+			'2026-12-03',
+		])
 		expect(chart.props('series')).toEqual([
 			{ channel: 'telefoon', name: 'Phone', data: [0, 5, 4] },
 			{ channel: 'email', name: 'Email', data: [1, 2, 0] },
@@ -99,14 +112,20 @@ describe('ChannelTrendSection', () => {
 		http.get.mockResolvedValue({ data: { trend } })
 		await section({ props: { period: 'week', granularity: 'weekly' } })
 
-		expect(http.get).toHaveBeenCalledWith('/apps/pipelinq/api/rapportage/channels', {
-			params: { period: 'week', granularity: 'weekly' },
-		})
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/rapportage/channels',
+			{
+				params: { period: 'week', granularity: 'weekly' },
+			},
+		)
 	})
 
 	it('falls back to the workspace settings when the props are empty, and to month and daily after that', async () => {
 		http.get.mockResolvedValue({ data: { trend } })
-		await section({ props: { period: '', granularity: '' }, workspace: { period: 'today', granularity: 'monthly' } })
+		await section({
+			props: { period: '', granularity: '' },
+			workspace: { period: 'today', granularity: 'monthly' },
+		})
 		await section({ props: { period: '', granularity: '' } })
 
 		expect(http.get.mock.calls.map(([, config]) => config.params)).toEqual([
@@ -130,7 +149,9 @@ describe('ChannelTrendSection', () => {
 		http.get.mockResolvedValue({ data: { trend: { fax: { '2026-12-01': 3 } } } })
 		const chart = (await section()).findComponent({ name: 'CnChartWidget' })
 
-		expect(chart.props('series')).toEqual([{ channel: 'fax', name: 'fax', data: [3] }])
+		expect(chart.props('series')).toEqual([
+			{ channel: 'fax', name: 'fax', data: [3] },
+		])
 		expect(chart.props('colors')).toEqual(['#95a5a6'])
 	})
 })

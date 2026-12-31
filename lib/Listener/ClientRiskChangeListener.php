@@ -112,10 +112,6 @@ class ClientRiskChangeListener implements IEventListener {
 			$change = [$event->getObject(), []];
 		}
 
-		if ($change === null) {
-			return null;
-		}
-
 		return $change;
 	}//end changeOf()
 

@@ -123,12 +123,43 @@ export default {
 		/**
 		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 		 */
+		legalBindingOptions() {
+			return [
+				{
+					value: 'Publieke taak — Wet BRP art. 3.3',
+					label: this.t('pipelinq', 'Public task: Wet BRP art. 3.3'),
+				},
+				{
+					value: 'AVG art. 6 lid 1 sub e',
+					label: this.t('pipelinq', 'GDPR art. 6(1)(e) (public task)'),
+				},
+			]
+		},
+
+		/**
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
+		 */
+		vogBindingOption() {
+			return {
+				value: VOG_PURPOSE,
+				label: this.t(
+					'pipelinq',
+					'VOG screening: Wet justitiële gegevens art. 9',
+				),
+			}
+		},
+
+		/**
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
+		 */
 		bindingOptions() {
 			return [
-				{ value: 'Publieke taak — Wet BRP art. 3.3', label: this.t('pipelinq', 'Public task: Wet BRP art. 3.3') },
-				{ value: 'AVG art. 6 lid 1 sub e', label: this.t('pipelinq', 'GDPR art. 6(1)(e) (public task)') },
-				{ value: 'Rechtmatig belang', label: this.t('pipelinq', 'Legitimate interest') },
-				{ value: VOG_PURPOSE, label: this.t('pipelinq', 'VOG screening: Wet justitiële gegevens art. 9') },
+				...this.legalBindingOptions,
+				{
+					value: 'Rechtmatig belang',
+					label: this.t('pipelinq', 'Legitimate interest'),
+				},
+				this.vogBindingOption,
 				{ value: 'Overig', label: this.t('pipelinq', 'Other') },
 			]
 		},
@@ -153,7 +184,7 @@ export default {
 		 * @param {string} previous The reason before.
 		 * @return {void}
 		 */
-		'form.verzoekreden': function(reason, previous) {
+		'form.verzoekreden': function (reason, previous) {
 			if (reason === VOG_REASON) {
 				this.form.purposeBinding = VOG_PURPOSE
 				this.form.vogScreening = true

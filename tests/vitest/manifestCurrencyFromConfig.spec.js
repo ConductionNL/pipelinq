@@ -52,13 +52,14 @@ function currencies(node, page, found = []) {
  * @return {object[]} `{ page, currency }` entries.
  */
 function pageCurrencies(manifest) {
-	return (manifest.pages || []).flatMap((page) =>
-		currencies(page.config, page.id),
-	)
+	return (manifest.pages || []).flatMap((page) => currencies(page.config, page.id))
 }
 
-function merged () {
-  return buildManifest(structuredClone(bundledManifest), fragments.map((f) => structuredClone(f)))
+function merged() {
+	return buildManifest(
+		structuredClone(bundledManifest),
+		fragments.map((f) => structuredClone(f)),
+	)
 }
 
 describe('money in the manifest follows the setup currency', () => {
@@ -81,7 +82,9 @@ describe('money in the manifest follows the setup currency', () => {
 		const page = merged().pages.find((candidate) => candidate.id === id)
 		const found = currencies(page.config, id)
 		expect(found.length).toBeGreaterThan(0)
-		expect(found.every((entry) => entry.currency === '@config.currency')).toBe(true)
+		expect(found.every((entry) => entry.currency === '@config.currency')).toBe(
+			true,
+		)
 	})
 
 	it('renders every page in the configured currency once seeded', () => {

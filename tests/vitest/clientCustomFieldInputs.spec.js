@@ -41,7 +41,8 @@ vi.mock('@nextcloud/vue', () => ({
 	}),
 }))
 
-const { default: ClientCustomFieldInputs } = await import('../../src/components/ClientCustomFieldInputs.vue')
+const { default: ClientCustomFieldInputs } =
+	await import('../../src/components/ClientCustomFieldInputs.vue')
 
 const fields = [
 	{ key: 'vip', kind: 'boolean', label: 'VIP' },
@@ -63,17 +64,25 @@ describe('ClientCustomFieldInputs', () => {
 	it('draws one block per field, a switch for a boolean and a select for a choice', () => {
 		const wrapper = inputs()
 
-		expect(wrapper.findAll('[data-testid^="client-custom-field-"]').map((el) => el.attributes('data-testid'))).toEqual([
+		expect(
+			wrapper
+				.findAll('[data-testid^="client-custom-field-"]')
+				.map((el) => el.attributes('data-testid')),
+		).toEqual([
 			'client-custom-field-vip',
 			'client-custom-field-tier',
 			'client-custom-field-staff',
 			'client-custom-field-since',
 			'client-custom-field-motto',
 		])
-		expect(wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })).toHaveLength(1)
+		expect(
+			wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }),
+		).toHaveLength(1)
 		expect(wrapper.findAllComponents({ name: 'NcSelect' })).toHaveLength(1)
 		expect(wrapper.findAllComponents({ name: 'NcTextField' })).toHaveLength(3)
-		expect(wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).text()).toBe('VIP')
+		expect(wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).text()).toBe(
+			'VIP',
+		)
 	})
 
 	it('labels each input through its own id and gives the select its options', () => {
@@ -88,28 +97,54 @@ describe('ClientCustomFieldInputs', () => {
 	})
 
 	it('types the text inputs by the field kind and shows the description', () => {
-		const texts = inputs({ staff: 12 }).findAllComponents({ name: 'NcTextField' })
+		const texts = inputs({ staff: 12 }).findAllComponents({
+			name: 'NcTextField',
+		})
 
-		expect(texts.map((text) => text.props('type'))).toEqual(['number', 'date', 'text'])
+		expect(texts.map((text) => text.props('type'))).toEqual([
+			'number',
+			'date',
+			'text',
+		])
 		expect(texts[0].props('modelValue')).toBe(12)
 		expect(texts[0].props('helperText')).toBe('Head count')
 		expect(texts[2].props('modelValue')).toBe('')
 	})
 
 	it('reads a switch as on only for true, and an empty choice as none', () => {
-		expect(inputs({ vip: true }).findComponent({ name: 'NcCheckboxRadioSwitch' }).props('modelValue')).toBe(true)
-		expect(inputs({ vip: 'yes' }).findComponent({ name: 'NcCheckboxRadioSwitch' }).props('modelValue')).toBe(false)
-		expect(inputs({ tier: '' }).findComponent({ name: 'NcSelect' }).props('modelValue')).toBeNull()
+		expect(
+			inputs({ vip: true })
+				.findComponent({ name: 'NcCheckboxRadioSwitch' })
+				.props('modelValue'),
+		).toBe(true)
+		expect(
+			inputs({ vip: 'yes' })
+				.findComponent({ name: 'NcCheckboxRadioSwitch' })
+				.props('modelValue'),
+		).toBe(false)
+		expect(
+			inputs({ tier: '' })
+				.findComponent({ name: 'NcSelect' })
+				.props('modelValue'),
+		).toBeNull()
 	})
 
 	it('passes a change up as a new values object that keeps the other values', async () => {
 		const values = { motto: 'Be kind', staff: 3 }
 		const wrapper = inputs(values)
 
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
-		wrapper.findAllComponents({ name: 'NcTextField' })[0].vm.$emit('update:modelValue', '15')
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', 'Silver')
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', null)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
+		wrapper
+			.findAllComponents({ name: 'NcTextField' })[0]
+			.vm.$emit('update:modelValue', '15')
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', 'Silver')
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', null)
 
 		expect(wrapper.emitted('update:values')).toEqual([
 			[{ motto: 'Be kind', staff: 3, vip: true }],

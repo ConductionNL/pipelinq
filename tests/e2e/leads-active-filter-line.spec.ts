@@ -58,7 +58,9 @@ test.describe('Leads: Active line and Filter badge', () => {
 		)
 
 		// The lead's client and source sit under its title, as "Client · source".
-		const row = page.getByRole('row').filter({ hasText: 'Woonportaal voor huurders' })
+		const row = page
+			.getByRole('row')
+			.filter({ hasText: 'Woonportaal voor huurders' })
 		await expect(row.getByTestId('cn-cell-secondary').first()).toHaveText(
 			'Woningcorporatie Drechtwonen · via het webformulier',
 		)

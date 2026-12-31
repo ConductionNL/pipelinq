@@ -14,6 +14,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/contactmomenten/spec.md
  */
 
 declare(strict_types=1);
@@ -202,6 +204,8 @@ class PartyIndicatorServiceCoverageTest extends TestCase {
 	 * A successful acknowledgement records who and when, and saves in scope.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/contactmomenten/spec.md#scenario-an-acknowledgement-is-recorded
 	 */
 	public function testAcknowledgeRecordsUserAndSaves(): void {
 		$user = $this->createMock(IUser::class);

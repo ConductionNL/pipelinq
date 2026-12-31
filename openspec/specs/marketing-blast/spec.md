@@ -53,6 +53,7 @@ source — and SHALL NOT embed provider credentials in Pipelinq code.
   or construct provider API requests directly
 - **AND** all provider-kind sends SHALL delegate to OpenConnector's
   `CallService::call()` against the resolved source
+- @e2e exclude covered by ProviderCredentialsStayOutOfCodeTest::testNoCodeImportsAProviderSdkOrNamesAProviderHost, ProviderCredentialsStayOutOfCodeTest::testTheTransportsReadNoKeyAndOpenNoConnection and ConnectorSourceTransportTest::testSendResolvesTheCallServiceUnderEitherFleetNamespace (phpunit): no file imports a provider SDK or names a provider host, the transports handle no credential and open no connection, and the send reaches the connector call service
 
 #### Scenario: Instance mailer needs no OpenConnector source
 
@@ -105,6 +106,7 @@ A Blast SHALL name either a Segment or a mailing list as its audience, and SHALL
 - **WHEN** the Blast is sent
 - **THEN** two BlastDeliveries SHALL be queued, one per confirmed subscriber
 - **AND** each delivery SHALL carry the address stored on the subscription
+- @e2e exclude covered by BlastServiceCoverageTest::testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber (phpunit): a sent blast on a list with two confirmed subscribers saves two blastDelivery rows, each with its subscriber's address
 
 #### Scenario: A blast with no audience is refused
 

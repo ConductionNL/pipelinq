@@ -10,6 +10,7 @@ Pipelinq's registers are readable only by staff: the CRM group works them, an op
 The `pipelinq`, `pipelinq-portal` and `sla` registers SHALL grant read, create, update, delete and export only to the staff group `sales` and the system account `user:pipelinq-system` (administrators bypass OpenRegister's checks). No schema rule SHALL name `authenticated`, except the read and export of the shared vocabularies partyKind, partyFieldSet, partyIndicator, product and productCategory, and rules that admit a user to an object only through a `match` on that user (a booking's handler, below). The service-account grants (`pipelinq-messaging-service`, `pipelinq-portal-service`) and the `public` create on `lead` SHALL be kept.
 
 #### Scenario: A signed-in account outside the staff reads no tickets or clients
+@e2e exclude covered by RegisterAccessDeclaredTest::testEveryRegisterIsClosedToEverybodyButTheStaff and ::testNoSchemaGrantsEverySignedInAccount (phpunit): every verb of the pipelinq, pipelinq-portal and sla registers is granted only to the staff and the system account, and no ticket or client rule names `authenticated`; that OpenRegister then returns no objects is its own authorization check
 - **GIVEN** a Nextcloud account in no group, or only in the resident group
 - **WHEN** it lists `/apps/openregister/api/objects/pipelinq/ticket` or `client`
 - **THEN** OpenRegister returns no objects
@@ -78,11 +79,13 @@ configured CRM group and the system account). The rule SHALL follow the field: a
 another user SHALL NOT be readable through this rule.
 
 #### Scenario: a case handler outside the CRM group counts their own appointment
+@e2e exclude covered by BookingHandlerAccessTest::testReadAndUpdateAdmitTheHandler and ::testOpenRegisterAdmitsOnlyTheHandler (phpunit): the booking's read admits the staff plus a match on `assignee` = the signed-in user, and OpenRegister's ConditionMatcher admits a booking assigned to sanne for sanne (the second test needs an OpenRegister checkout and skips without one); the count itself is OpenRegister's
 - **GIVEN** a booking today with `assignee` `sanne`, and `sanne` in no staff group
 - **WHEN** `sanne` counts bookings with `assignee = @me` starting today
 - **THEN** the count is 1
 
 #### Scenario: another employee's booking stays closed
+@e2e exclude covered by BookingHandlerAccessTest::testOpenRegisterAdmitsOnlyTheHandler (phpunit): OpenRegister's ConditionMatcher refuses a booking assigned to yusuf, one without an assignee and one without the field, for sanne (needs an OpenRegister checkout, skips without one)
 - **GIVEN** a booking with `assignee` `yusuf`
 - **WHEN** `sanne`, in no staff group, lists bookings
 - **THEN** that booking is not in the list

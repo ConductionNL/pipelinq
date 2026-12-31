@@ -44,6 +44,7 @@ The system MUST provide a real-time dashboard showing key performance indicators
 - AND KPI widgets MUST use `CnStatsBlock` from the shared component library for consistent display
 
 #### Scenario: Display first-call resolution rate
+@e2e exclude covered in part by tests/Unit/Service/ReportingServiceScenariosTest.php::testFirstCallResolutionRateOfTheSpecExample (phpunit): 112 resolved of 150 contacts is 74.7%. The comparison with the target and the orange or red highlight are not asserted, and the calculation does not exclude contacts of type "informatief" (spec drift)
 
 - GIVEN 150 contactmomenten today, of which 112 were resolved without routing to backoffice
 - WHEN the KCC manager views the dashboard
@@ -265,6 +266,7 @@ The system MUST allow administrators to configure SLA targets per channel and co
 **Feature tier**: MVP
 
 #### Scenario: Configure phone SLA target
+@e2e exclude covered in part by tests/Unit/Service/ReportingServiceScenariosTest.php::testSettingATargetStoresItPerChannelUnderTheAppNamespace (phpunit): a phone target is stored through IAppConfig under the pipelinq namespace. The dashboard using the target without a reload is not asserted
 
 - GIVEN an administrator accessing the SLA configuration in Pipelinq settings
 - WHEN they set the phone channel SLA to "90% answered within 30 seconds" and average handling time target to "5 minutes"
@@ -273,6 +275,7 @@ The system MUST allow administrators to configure SLA targets per channel and co
 - AND changes MUST take effect immediately on the dashboard without page reload
 
 #### Scenario: Configure per-channel targets
+@e2e exclude covered in part by tests/Unit/Service/ReportingServiceScenariosTest.php::testSettingATargetStoresItPerChannelUnderTheAppNamespace and ::testAnUnknownTargetIsRefusedAndNothingIsStored (phpunit): a target is stored per channel and metric, and an unknown channel or metric stores nothing. That each channel is evaluated against its own targets and that the form validates positive numbers are not asserted
 
 - GIVEN SLA targets need to differ per channel
 - WHEN the administrator configures: telefoon (30s wait, 5min handle), e-mail (8h response, 24h resolution), balie (5min wait, 10min handle), chat (30s response, 10min handle)

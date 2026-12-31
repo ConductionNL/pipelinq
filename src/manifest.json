@@ -2389,6 +2389,14 @@
 						"target": "/organisations/{objectId}"
 					},
 					{
+						"id": "open-portal",
+						"label": "Open the portal as the client",
+						"icon": "OpenInNew",
+						"type": "navigate",
+						"target": "/index.php/apps/portaliq/site",
+						"visibleWhen": { "field": "portal", "op": "notEmpty" }
+					},
+					{
 						"id": "make-letter",
 						"label": "Make a letter",
 						"type": "open-modal",
@@ -5531,6 +5539,11 @@
 									"label": "Passed to {to} by {actor}",
 									"values": "user",
 									"note": "handoverNote"
+								},
+								{
+									"action": "update",
+									"field": "team",
+									"label": "Moved to team {to} by {actor}"
 								},
 								{
 									"action": "update",
@@ -9446,13 +9459,23 @@
 				"showMassCopy": false,
 				"showMassDelete": false,
 				"selectable": false,
-				"includeColumns": [
+				"columns": [
 					"reference",
-					"originalTransaction",
-					"refundReason",
+					{
+						"key": "originalTransaction",
+						"label": "Original transaction",
+						"widget": "fkResolve",
+						"widgetProps": { "register": "pipelinq", "schema": "posTransaction", "labelField": "reference" }
+					},
+					{
+						"key": "refundReason",
+						"label": "Refund reason",
+						"widget": "fkResolve",
+						"widgetProps": { "register": "pipelinq", "schema": "refundReason", "labelField": "label", "matchField": "slug" }
+					},
 					"refundAmount",
 					"status",
-					"created"
+					{ "key": "created", "label": "Created" }
 				],
 				"headerActions": [
 					{
@@ -9601,6 +9624,31 @@
 						}
 					},
 					{
+						"id": "pos-refund-context",
+						"type": "object-list",
+						"title": "Original sale and reason",
+						"icon": "Receipt",
+						"content": {
+							"register": "pipelinq",
+							"schema": "posRefund",
+							"filter": { "id": "@objectId" },
+							"columns": [
+								{
+									"key": "originalTransaction",
+									"label": "Original transaction",
+									"widget": "fkResolve",
+									"widgetProps": { "register": "pipelinq", "schema": "posTransaction", "labelField": "reference" }
+								},
+								{
+									"key": "refundReason",
+									"label": "Refund reason",
+									"widget": "fkResolve",
+									"widgetProps": { "register": "pipelinq", "schema": "refundReason", "labelField": "label", "matchField": "slug" }
+								}
+							]
+						}
+					},
+					{
 						"id": "pos-refund-items",
 						"type": "PosRefundItemsWidget",
 						"title": "Returned items",
@@ -9668,10 +9716,18 @@
 						"gridHeight": 3
 					},
 					{
+						"id": "2-4",
+						"widgetId": "pos-refund-context",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
 						"id": "3",
 						"widgetId": "pos-refund-items",
 						"gridX": 0,
-						"gridY": 7,
+						"gridY": 9,
 						"gridWidth": 8,
 						"gridHeight": 5
 					},
@@ -9679,7 +9735,7 @@
 						"id": "4",
 						"widgetId": "pos-refund-related",
 						"gridX": 8,
-						"gridY": 7,
+						"gridY": 9,
 						"gridWidth": 4,
 						"gridHeight": 5
 					},
@@ -9687,7 +9743,7 @@
 						"id": "5",
 						"widgetId": "pos-refund-lines",
 						"gridX": 0,
-						"gridY": 12,
+						"gridY": 14,
 						"gridWidth": 12,
 						"gridHeight": 4
 					}

@@ -41,40 +41,54 @@ class UplRowSaver {
 	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface $logger The logger.
+	 * @param LoggerInterface                        $logger The logger.
+	 * @param array{0: object, 1: string, 2: string} $target The ObjectService, register and schema.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
-	public function __construct(private readonly LoggerInterface $logger) {
+	public function __construct(
+		private readonly LoggerInterface $logger,
+		private readonly array $target,
+	) {
 	}//end __construct()
 
 	/**
 	 * Save one row, logging a failed save.
 	 *
-	 * @param array{0: object, 1: string, 2: string} $target   The ObjectService, register and schema.
-	 * @param array<string, mixed>                   $row      The parsed row.
-	 * @param array<string, mixed>|null              $existing The stored entry with the same URI, or null.
+	 * @param array<string, mixed>      $row      The parsed row.
+	 * @param array<string, mixed>|null $existing The stored entry with the same URI, or null.
 	 *
 	 * @return bool Whether the save landed.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
-	public function save(array $target, array $row, array|null $existing): bool {
-		[$objectService, $register, $schema] = $target;
+	public function save(array $row, array|null $existing): bool {
 		try {
-			$objectService->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $existing['id'] ?? null
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->write(row: $row, uuid: $existing['id'] ?? null);
 			return true;
 		} catch (Throwable $e) {
 			$this->logger->warning('UplListImporter: could not save ' . $row['uri'], ['exception' => $e->getMessage()]);
 			return false;
 		}
 	}//end save()
+
+	/**
+	 * Save one row through the ObjectService, as the stored entry with this UUID or as a new one.
+	 *
+	 * @param array<string, mixed> $row  The parsed row.
+	 * @param string|null          $uuid The UUID of the stored entry, or null for a new one.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the ObjectService refuses the save.
+	 */
+	private function write(array $row, string|null $uuid): void {
+		[$objectService, $register, $schema] = $this->target;
+		$objectService->saveObject(
+			object: $row,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end write()
 }//end class

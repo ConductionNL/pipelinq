@@ -130,6 +130,8 @@ class SetupControllerProvisionTest extends TestCase {
 	/**
 	 * Without OpenRegister nothing is provisioned and the step says why.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 *
 	 * @return void
 	 */
 	public function testProvisioningWithoutOpenRegisterIsAPreconditionFailure(): void {

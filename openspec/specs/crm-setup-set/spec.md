@@ -32,6 +32,7 @@ Pipelinq SHALL ship the example set `crm-sales-and-service`: a Sales lead pipeli
 - **GIVEN** the setup wizard's example-data step
 - **WHEN** the administrator loads `crm-sales-and-service`
 - **THEN** the two pipelines exist with their stages, and the lead and ticket lists are still empty
+- @e2e exclude covered in part by tests/Unit/Settings/CrmSalesAndServiceSetTest.php::testTheSalesPipeline, ::testTheServicePipeline and ::testTheSetHoldsConfigurationOnly (phpunit): the shipped set holds the Sales and Service pipelines with their stages and no lead, ticket, client or contact; the wizard step that loads it is not exercised here
 
 #### Scenario: The set holds configuration only
 @e2e exclude covered by tests/Unit/Settings/CrmSalesAndServiceSetTest.php::testTheSetHoldsConfigurationOnly (phpunit)

@@ -10,7 +10,12 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { boardLeadIds, groupLeadProducts, productNames, productTotals } from '../../src/views/pipeline/leadProductBreakdown.js'
+import {
+	boardLeadIds,
+	groupLeadProducts,
+	productNames,
+	productTotals,
+} from '../../src/views/pipeline/leadProductBreakdown.js'
 
 describe('boardLeadIds', () => {
 	it('keeps the ids of the leads only, and skips items without an id', () => {
@@ -36,7 +41,10 @@ describe('groupLeadProducts', () => {
 	]
 
 	it('groups the items per board lead, in order, and names only their products', () => {
-		const { byLead, productIds } = groupLeadProducts(items, new Set(['l1', 'l2']))
+		const { byLead, productIds } = groupLeadProducts(
+			items,
+			new Set(['l1', 'l2']),
+		)
 
 		expect(byLead.l1.map((lp) => lp.product)).toEqual(['p1', 'p2'])
 		expect(byLead.l2).toHaveLength(2)
@@ -45,15 +53,25 @@ describe('groupLeadProducts', () => {
 	})
 
 	it('answers nothing for no collection or no leads', () => {
-		expect(groupLeadProducts(null, new Set(['l1']))).toEqual({ byLead: {}, productIds: new Set() })
-		expect(groupLeadProducts(items, new Set())).toEqual({ byLead: {}, productIds: new Set() })
+		expect(groupLeadProducts(null, new Set(['l1']))).toEqual({
+			byLead: {},
+			productIds: new Set(),
+		})
+		expect(groupLeadProducts(items, new Set())).toEqual({
+			byLead: {},
+			productIds: new Set(),
+		})
 	})
 })
 
 describe('productNames', () => {
 	it('names the wanted products, a nameless one by its id, and leaves the others out', () => {
 		const names = productNames(
-			[{ id: 'p1', name: 'Widget' }, { id: 'p2' }, { id: 'p3', name: 'Unwanted' }],
+			[
+				{ id: 'p1', name: 'Widget' },
+				{ id: 'p2' },
+				{ id: 'p3', name: 'Unwanted' },
+			],
 			new Set(['p1', 'p2']),
 		)
 

@@ -166,15 +166,15 @@ class TimeEntryRecords {
 	}//end findClientEntity()
 
 	/**
-	 * Resolve the OpenRegister ObjectService loosely.
+	 * The OpenRegister ObjectService, or null when OpenRegister is not installed.
 	 *
 	 * @return object|null The service, or null when unavailable.
 	 */
 	private function objectService(): ?object {
 		try {
 			$service = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (Throwable $e) {
-			return null;
+		} catch (Throwable) {
+			$service = null;
 		}
 
 		if (is_object($service) === false) {

@@ -54,7 +54,9 @@ describe('no internal AVG surface', () => {
 	it('matches the former pages it guards against', () => {
 		const former = ['AvgRequests', 'AvgIntake', 'AvgRequestDetail']
 		expect(former.every((name) => FORMER_AVG_PAGE.test(name))).toBe(true)
-		expect(['/avg', '/avg/requests/7'].every((path) => FORMER_AVG_PATH.test(path))).toBe(true)
+		expect(
+			['/avg', '/avg/requests/7'].every((path) => FORMER_AVG_PATH.test(path)),
+		).toBe(true)
 		expect(FORMER_AVG_PATH.test('/average')).toBe(false)
 	})
 })

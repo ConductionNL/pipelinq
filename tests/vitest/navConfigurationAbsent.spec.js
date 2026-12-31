@@ -28,12 +28,13 @@ function menuEntries(node, out = []) {
 	} else if (node && typeof node === 'object') {
 		for (const [key, value] of Object.entries(node)) {
 			if (key === 'menu' && Array.isArray(value)) {
-				const walk = (items) => items.forEach((item) => {
-					if (item && typeof item === 'object') {
-						out.push(item)
-						walk(Array.isArray(item.children) ? item.children : [])
-					}
-				})
+				const walk = (items) =>
+					items.forEach((item) => {
+						if (item && typeof item === 'object') {
+							out.push(item)
+							walk(Array.isArray(item.children) ? item.children : [])
+						}
+					})
 				walk(value)
 			} else {
 				menuEntries(value, out)
@@ -78,14 +79,24 @@ describe('Configuration is absent from the app navigation', () => {
 
 	it('has no entry that opens a moved list', () => {
 		const targets = entries.map((entry) => String(entry.route || entry.id || ''))
-		for (const page of ['PosStaff', 'PosStaffDetail', 'PosRoles', 'PosRoleDetail', 'PosTenderTypes', 'PaymentProviders', 'Messaging', 'Cti']) {
+		for (const page of [
+			'PosStaff',
+			'PosStaffDetail',
+			'PosRoles',
+			'PosRoleDetail',
+			'PosTenderTypes',
+			'PaymentProviders',
+			'Messaging',
+			'Cti',
+		]) {
 			expect(targets, page).not.toContain(page)
 		}
 	})
 })
 
 describe('Configuration is present on the admin page', () => {
-	const view = (path) => readFileSync(new URL(`views/settings/${path}`, root), 'utf8')
+	const view = (path) =>
+		readFileSync(new URL(`views/settings/${path}`, root), 'utf8')
 
 	it('mounts the connections and POS tabs on the admin page', () => {
 		const settings = view('Settings.vue')
@@ -102,8 +113,15 @@ describe('Configuration is present on the admin page', () => {
 
 	it('draws payment providers, tender types, roles and staff on the POS tab', () => {
 		const tab = view('tabs/PosTab.vue')
-		for (const section of ['PaymentSettingsForm', 'PosTenderTypeManager', 'PosRoleManager', 'PosStaffManager']) {
-			expect(tab, section).toMatch(new RegExp(`<${section} v-if="isAdmin && isConfigured"`))
+		for (const section of [
+			'PaymentSettingsForm',
+			'PosTenderTypeManager',
+			'PosRoleManager',
+			'PosStaffManager',
+		]) {
+			expect(tab, section).toMatch(
+				new RegExp(`<${section} v-if="isAdmin && isConfigured"`),
+			)
 		}
 	})
 })
@@ -115,10 +133,16 @@ describe('Navigation carries no empty groups or duplicate surfaces', () => {
 		expect(labels).not.toContain('Reports & Compliance')
 		expect(labels).not.toContain('Billing categories')
 		const schema = readFileSync(
-			new URL('../../lib/Settings/register.d/25-billing-categories.json', import.meta.url),
+			new URL(
+				'../../lib/Settings/register.d/25-billing-categories.json',
+				import.meta.url,
+			),
 			'utf8',
 		)
-		expect(schema, 'the billingCategory schema stays for ShillinqWipService').toMatch(/"billingCategory"/)
+		expect(
+			schema,
+			'the billingCategory schema stays for ShillinqWipService',
+		).toMatch(/"billingCategory"/)
 	})
 
 	it('shows Products as a top-level entry, with no Product catalog group around it', () => {
@@ -140,7 +164,9 @@ describe('Marketing holds the operator-facing messaging surfaces', () => {
 			.flatMap((entry) => (entry.children || []).map((child) => child.label))
 		expect(marketing).toContain('Blasts')
 		expect(marketing).toContain('Blast performance')
-		expect(top.map((entry) => entry.label)).not.toContain('Messaging (WhatsApp/SMS)')
+		expect(top.map((entry) => entry.label)).not.toContain(
+			'Messaging (WhatsApp/SMS)',
+		)
 		expect(top.map((entry) => entry.label)).not.toContain('Messaging')
 	})
 })

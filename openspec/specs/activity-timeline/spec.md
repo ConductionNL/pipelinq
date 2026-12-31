@@ -217,7 +217,7 @@ The existing Nextcloud Activity integration via `OCP\Activity\IManager` must con
 - GIVEN user "admin" has Pipelinq activities and OpenRegister activities in their global stream
 - WHEN they click the "Pipelinq" filter in the Activity app sidebar (provided by `Activity\Filter`)
 - THEN only events with app "pipelinq" MUST be shown
-- AND the filter MUST pass the types `pipelinq_assignment`, `pipelinq_stage_status` and `pipelinq_notes`, whatever types the stream asks for
+- AND the filter MUST pass every activity type Pipelinq declares as an Activity setting, `pipelinq_assignment`, `pipelinq_stage_status`, `pipelinq_notes`, `pipelinq_deals` and `pipelinq_quotes`, whatever types the stream asks for
 
 ### Requirement: Email activity type MUST capture inbound and outbound email interactions
 
