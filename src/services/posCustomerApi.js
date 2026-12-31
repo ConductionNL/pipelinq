@@ -17,11 +17,13 @@ const base = (path) => generateUrl('/apps/pipelinq' + path)
  *
  * @param {string} query The search query (>= 2 chars).
  * @param {number} limit Max results (defaults to 20, capped at 100).
+ * @param {{signal?: AbortSignal}} options Pass a signal to abort the request.
  * @return {Promise<Array<object>>} Decorated customer rows.
  */
-export async function searchCustomers(query, limit = 20) {
+export async function searchCustomers(query, limit = 20, options = {}) {
 	const { data } = await axios.get(base('/api/pos-customers/search'), {
 		params: { query, limit },
+		signal: options.signal,
 	})
 	return Array.isArray(data?.customers) ? data.customers : []
 }

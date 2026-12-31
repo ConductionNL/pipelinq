@@ -124,6 +124,7 @@ export default {
 			error: '',
 			hasSearched: false,
 			debounceHandle: null,
+			searchController: null,
 		}
 	},
 
@@ -143,9 +144,21 @@ export default {
 		if (this.debounceHandle) {
 			clearTimeout(this.debounceHandle)
 		}
+		this.abortRunningSearch()
 	},
 
 	methods: {
+		/**
+		 * Abort the search request that is still running, if any.
+		 */
+		abortRunningSearch() {
+			if (this.searchController) {
+				this.searchController.abort()
+				this.searchController = null
+			}
+		},
+
+
 		/**
 		 * Debounce the search call to avoid hammering the API while typing.
 		 */
@@ -154,6 +167,8 @@ export default {
 				clearTimeout(this.debounceHandle)
 			}
 			if (!this.query || this.query.trim().length < MIN_QUERY) {
+				this.abortRunningSearch()
+				this.loading = false
 				this.results = []
 				this.hasSearched = false
 				this.error = ''
@@ -174,17 +189,30 @@ export default {
 			if (needle.length < MIN_QUERY) {
 				return
 			}
+			this.abortRunningSearch()
+			const controller = new AbortController()
+			this.searchController = controller
 			this.loading = true
 			this.error = ''
 			try {
-				this.results = await searchCustomers(needle, 20)
+				const rows = await searchCustomers(needle, 20, { signal: controller.signal })
+				if (controller.signal.aborted) {
+					return
+				}
+				this.results = rows
 				this.hasSearched = true
 			} catch {
+				if (controller.signal.aborted) {
+					return
+				}
 				this.error = t('pipelinq', 'Error searching. Try again later.')
 				this.results = []
 				this.hasSearched = true
 			} finally {
-				this.loading = false
+				if (this.searchController === controller) {
+					this.searchController = null
+					this.loading = false
+				}
 			}
 		},
 
