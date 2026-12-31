@@ -197,4 +197,21 @@ class SystemTagServiceWritesTest extends TestCase {
 
 		self::assertSame(expected: ['Klant'], actual: $created);
 	}//end testSeedsOnlyMissingDefaults()
+
+	/**
+	 * Re-running the seed after an update keeps every custom tag and touches nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	public function testSeedKeepsCustomTagsAndChangesNothing(): void {
+		$this->existing(tags: [['id' => 1, 'name' => 'Lead'], ['id' => 2, 'name' => 'Beurs Utrecht']]);
+		$this->crud->expects(self::never())->method('createOrReuseSystemTag');
+		$this->crud->expects(self::never())->method('assignTag');
+		$this->crud->expects(self::never())->method('renameSystemTag');
+		$this->crud->expects(self::never())->method('unassignAndCleanup');
+
+		$this->service->ensureDefaults(objectType: 'lead', defaults: ['lead']);
+	}//end testSeedKeepsCustomTagsAndChangesNothing()
 }//end class
