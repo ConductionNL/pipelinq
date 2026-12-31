@@ -373,17 +373,18 @@ class CommercialAnalyticsServiceTest extends TestCase {
 	 */
 	public function testAnOpenTenderIsNotRevenue(): void {
 		$fixture = $this->fixture();
-		$fixture['lead_schema'][] = ['id' => 'T', 'status' => 'open', 'value' => 120000, 'client' => 'c3', 'stageEnteredAt' => $this->daysAgo(2)];
+		$fixture['lead_schema'][] = ['id' => 'T', 'status' => 'open', 'value' => 120000, 'client' => 'c3', 'stageEnteredAt' => $this->daysAgo(days: 2)];
 		$fixture['client_schema'][] = ['id' => 'c3', 'name' => 'Gemeente Rotterdam'];
 
-		$names = array_column($this->buildService($fixture)->getTrends(metric: 'top-customers', period: 'month')['series'], 'date');
+		$series = $this->buildService(byCollection: $fixture)->getTrends(metric: 'top-customers', period: 'month')['series'];
+		$names = array_column(array: $series, column_key: 'date');
 
-		$this->assertNotContains('Gemeente Rotterdam', $names);
-		$this->assertSame(['Globex', 'Acme'], $names);
+		$this->assertNotContains(needle: 'Gemeente Rotterdam', haystack: $names);
+		$this->assertSame(expected: ['Globex', 'Acme'], actual: $names);
 
-		$fixture['lead_schema'][count($fixture['lead_schema']) - 1]['status'] = 'won';
-		$won = array_column($this->buildService($fixture)->getTrends(metric: 'top-customers', period: 'month')['series'], 'date');
-		$this->assertSame('Gemeente Rotterdam', $won[0]);
+		$fixture['lead_schema'][array_key_last(array: $fixture['lead_schema'])]['status'] = 'won';
+		$series = $this->buildService(byCollection: $fixture)->getTrends(metric: 'top-customers', period: 'month')['series'];
+		$this->assertSame(expected: 'Gemeente Rotterdam', actual: $series[0]['date']);
 	}//end testAnOpenTenderIsNotRevenue()
 
 	/**
