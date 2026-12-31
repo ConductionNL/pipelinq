@@ -186,4 +186,84 @@ class AvgLocalSurfaceRetirementTest extends TestCase {
 		$this->assertGreaterThan(expected: 100, actual: $read, message: 'the classes under lib/ were read');
 		$this->assertSame(expected: [], actual: $found, message: 'AVG jurisdiction values belong in the dsarPolicyPack data');
 	}//end testNoAvgJurisdictionValueIsHardCodedInTheApp()
+
+	/**
+	 * The retired AVG and BRP monitor jobs.
+	 */
+	private const RETIRED_JOBS = [
+		'AvgDeadlineTrackerJob',
+		'AvgDpiaPatternDetectionJob',
+		'AvgRetentionJob',
+		'AvgCollectEvidenceJob',
+		'BrpHealthCheckJob',
+		'BrpMonitorJob',
+	];
+
+	/**
+	 * The job classes named in appinfo/info.xml.
+	 *
+	 * @return array<int, string> The short class names.
+	 */
+	private function registeredJobs(): array {
+		$xml = (string) file_get_contents($this->root() . '/appinfo/info.xml');
+		preg_match_all('#<job>OCA\\\\Pipelinq\\\\BackgroundJob\\\\(\w+)</job>#', $xml, $matches);
+
+		return $matches[1];
+	}//end registeredJobs()
+
+	/**
+	 * Scenario: The AVG/BRP jobs and their registrations are removed.
+	 *
+	 * Each retired job class file is gone and info.xml registers none of
+	 * them; every job that info.xml still registers has its class. The spec
+	 * also names BrpRetentionJob, which is a live registered job today, so it
+	 * is not asserted gone here.
+	 *
+	 * @spec openspec/specs/avg-local-surface-retirement/spec.md#scenario-the-avgbrp-jobs-and-their-registrations-are-removed
+	 *
+	 * @return void
+	 */
+	public function testTheRetiredJobsAreNeitherClassesNorRegistered(): void {
+		$registered = $this->registeredJobs();
+		$this->assertGreaterThan(expected: 5, actual: count($registered), message: 'info.xml registers the live jobs');
+
+		foreach (self::RETIRED_JOBS as $job) {
+			$this->assertFileDoesNotExist(filename: $this->root() . '/lib/BackgroundJob/' . $job . '.php', message: $job . ' class is gone');
+			$this->assertNotContains(needle: $job, haystack: $registered, message: $job . ' is not registered in info.xml');
+		}
+
+		foreach ($registered as $job) {
+			$this->assertFileExists(filename: $this->root() . '/lib/BackgroundJob/' . $job . '.php', message: 'a registered job has its class: ' . $job);
+		}
+	}//end testTheRetiredJobsAreNeitherClassesNorRegistered()
+
+	/**
+	 * Scenario: Orphaned oc_jobs rows are cleaned on upgrade.
+	 *
+	 * The two repair steps that unregister the retired jobs are registered in
+	 * info.xml, and between them they name every retired job, so the scheduler
+	 * has no row left pointing at a missing class.
+	 *
+	 * @spec openspec/specs/avg-local-surface-retirement/spec.md#scenario-orphaned-ocjobs-rows-are-cleaned-on-upgrade
+	 *
+	 * @return void
+	 */
+	public function testEveryRetiredJobHasARepairStepThatUnregistersIt(): void {
+		$xml = (string) file_get_contents($this->root() . '/appinfo/info.xml');
+		$this->assertStringContainsString(needle: '<step>OCA\\Pipelinq\\Repair\\RemoveRetiredAvgJobs</step>', haystack: $xml);
+		$this->assertStringContainsString(needle: '<step>OCA\\Pipelinq\\Repair\\RemoveBrpMonitorState</step>', haystack: $xml);
+
+		$named = [];
+		foreach ([\OCA\Pipelinq\Repair\RemoveRetiredAvgJobs::class, \OCA\Pipelinq\Repair\RemoveBrpMonitorState::class] as $step) {
+			$jobs = (new \ReflectionClassConstant($step, 'RETIRED_JOBS'))->getValue();
+			foreach ($jobs as $class) {
+				$named[] = substr((string) strrchr($class, '\\'), 1);
+			}
+		}
+
+		sort($named);
+		$expected = self::RETIRED_JOBS;
+		sort($expected);
+		$this->assertSame(expected: $expected, actual: $named);
+	}//end testEveryRetiredJobHasARepairStepThatUnregistersIt()
 }//end class
