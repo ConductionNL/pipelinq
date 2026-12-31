@@ -65,8 +65,8 @@ class PartyRelationshipReaderEmployeesTest extends TestCase {
 		$current = $reader->read('utrecht')['current'];
 
 		$this->assertCount(expectedCount: 5, haystack: $current);
-		$this->assertSame(expected: ['emp-a', 'emp-b', 'emp-c', 'emp-d', 'emp-e'], actual: array_column(array: $current, column: 'party'));
-		$this->assertSame(expected: ['werkgever'], actual: array_values(array: array_unique(array: array_column(array: $current, column: 'label'))));
-		$this->assertContains(needle: 'utrecht', haystack: array_column(array: $queries, column: 'toContact'));
+		$this->assertSame(expected: ['emp-a', 'emp-b', 'emp-c', 'emp-d', 'emp-e'], actual: array_column(array: $current, column_key: 'party'));
+		$this->assertSame(expected: ['werkgever'], actual: array_values(array: array_unique(array: array_column(array: $current, column_key: 'label'))));
+		$this->assertContains(needle: 'utrecht', haystack: array_column(array: $queries, column_key: 'toContact'));
 	}//end testAllEmployeesOfAnOrganisationAreReadThroughTheToContactFilter()
 }//end class
