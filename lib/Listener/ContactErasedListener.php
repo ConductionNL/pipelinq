@@ -51,6 +51,7 @@ use OCA\Pipelinq\Kernel\Contracts\ClientManagementIntegrationInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -89,7 +90,7 @@ class ContactErasedListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
 	 * @spec openspec/specs/consent-in-integriq/spec.md#requirement-a-soft-delete-erases-the-contact-in-integriq-req-cii-008
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$object = $this->erasedObject(event: $event);
 		if ($object === null) {

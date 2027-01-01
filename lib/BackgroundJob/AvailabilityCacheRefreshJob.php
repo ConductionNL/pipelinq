@@ -39,6 +39,7 @@ use OCA\Pipelinq\Util\RowIdOf;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -115,7 +116,7 @@ class AvailabilityCacheRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$resources = $this->activeResourcesOrNull();
 		if ($resources === null || $resources === []) {

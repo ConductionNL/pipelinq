@@ -45,6 +45,7 @@ use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -123,7 +124,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#blastsendjob
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		// Under cron nobody is signed in, and OpenRegister refuses an anonymous
 		// read of a blast, so no queued mailing was ever sent. Run the cycle as
@@ -284,7 +285,7 @@ class BlastSendJob extends TimedJob implements BlastSendJobInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
-	#[\Override]
+	#[Override]
 	public function enqueueWebhookEvent(string $provider, array $event): void {
 		$queue = $this->readQueue();
 		$queue[] = [

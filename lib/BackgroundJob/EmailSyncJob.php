@@ -29,6 +29,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IUser;
 use OCP\IUserManager;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -74,7 +75,7 @@ class EmailSyncJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md#requirement-sync-must-be-near-real-time-and-handle-conflicts
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		$this->logger->info('EmailSyncJob: Starting email sync');
 

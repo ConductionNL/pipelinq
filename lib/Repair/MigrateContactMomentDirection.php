@@ -44,6 +44,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -106,7 +107,7 @@ class MigrateContactMomentDirection implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-direction-is-a-first-class-field-req-cmd-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Fill the direction of contact moments written before the field existed';
 	}//end getName()
@@ -185,7 +186,7 @@ class MigrateContactMomentDirection implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-direction-is-a-first-class-field-req-cmd-001
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->ticketService->isConfigured() === false) {
 			$output->info('Ticket surface not configured — skipping contact moment direction migration.');
