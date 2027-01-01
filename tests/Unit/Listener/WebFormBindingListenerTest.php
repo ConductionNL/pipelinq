@@ -66,7 +66,7 @@ class WebFormBindingListenerTest extends TestCase {
 	 * @return WebFormBindingListener The listener.
 	 */
 	private function listener(array $findings = [], bool $withCheck = true): WebFormBindingListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '20', 'webForm_schema' => '40'][$key] ?? $default
 		);
@@ -82,7 +82,7 @@ class WebFormBindingListenerTest extends TestCase {
 		$finder = new WebFormFinder($config, $this->contractOver(new FakeObjectStore()), registerResolver: new RegisterResolverService(appConfig: $config));
 		$container->services[WebFormBindingCheckInterface::class] = new WebFormBindingCheck($container, $finder, new FormsQuestionReader($container));
 
-		return new WebFormBindingListener(appConfig: $config, container: $container, logger: $this->createMock(LoggerInterface::class));
+		return new WebFormBindingListener(appConfig: $config, container: $container, logger: $this->createStub(LoggerInterface::class));
 	}//end listener()
 
 	/**
@@ -201,13 +201,13 @@ class WebFormBindingListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCheckIsNotResolvedForOtherSchemas(): void {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['webForm_schema' => '40'][$key] ?? $default
 		);
 		$container = new FakeContainer();
 
-		$listener = new WebFormBindingListener(appConfig: $config, container: $container, logger: $this->createMock(LoggerInterface::class));
+		$listener = new WebFormBindingListener(appConfig: $config, container: $container, logger: $this->createStub(LoggerInterface::class));
 		$creating = new ObjectCreatingEvent(self::entity('30', self::leadForm()));
 		$listener->handle($creating);
 		$updating = new ObjectUpdatingEvent(self::entity('30', self::leadForm()), self::entity('30', self::leadForm('draft')));
