@@ -533,7 +533,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		arsort($byClient);
 		$series = [];
 		foreach (array_slice($byClient, 0, self::TOP_CUSTOMERS_LIMIT, true) as $client => $value) {
-			$series[] = ['date' => $this->clientName(clientId: (string)$client), 'value' => round($value, 2)];
+			$series[] = ['date' => $this->nameOf(id: (string)$client, schema: 'client'), 'value' => round($value, 2)];
 		}
 
 		return $series;
@@ -556,7 +556,11 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		$totals = [];
 		foreach (self::CATEGORY_REVENUE_PARTS as $part) {
 			foreach ($report->values(key: $part) as $reference => $value) {
-				$name = $this->categoryName(reference: (string)$reference);
+				$name = self::NO_CATEGORY;
+				if ((string)$reference !== '') {
+					$name = $this->nameOf(id: (string)$reference, schema: 'productCategory');
+				}
+
 				$totals[$name] = (($totals[$name] ?? 0.0) + $value);
 			}
 		}
@@ -571,56 +575,28 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	}//end productCategoryRevenue()
 
 	/**
-	 * A product category's display name; the reference when it cannot be read, Other when there is none.
+	 * An object's display name, read from its `name`; the id when it cannot be read.
 	 *
-	 * @param string $reference The category reference a line's product carries.
-	 *
-	 * @return string The name.
-	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
-	 */
-	private function categoryName(string $reference): string {
-		if ($reference === '') {
-			return self::NO_CATEGORY;
-		}
-
-		try {
-			$category = $this->objectService->find(id: $reference, options: new ObjectFindOptions(register: self::REGISTER, schema: 'productCategory'));
-		} catch (Throwable) {
-			return $reference;
-		}
-
-		if ($category === null) {
-			return $reference;
-		}
-
-		return (string)(($this->toArray(object: $category))['name'] ?? $reference);
-	}//end categoryName()
-
-	/**
-	 * A client's display name; the id when it cannot be read.
-	 *
-	 * @param string $clientId The client's id.
+	 * @param string $id     The object's id or reference.
+	 * @param string $schema The schema it belongs to (`client` or `productCategory`).
 	 *
 	 * @return string The name.
 	 *
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
-	private function clientName(string $clientId): string {
+	private function nameOf(string $id, string $schema): string {
 		try {
-			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'client'));
+			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
 		} catch (Throwable) {
-			return $clientId;
+			return $id;
 		}
 
-		if ($client === null) {
-			return $clientId;
+		if ($object === null) {
+			return $id;
 		}
 
-		$row = $this->toArray(object: $client);
-
-		return (string)($row['name'] ?? $clientId);
-	}//end clientName()
+		return (string)(($this->toArray(object: $object))['name'] ?? $id);
+	}//end nameOf()
 
 	/**
 	 * The per-category counts as the old trend answered them: no empty category,
