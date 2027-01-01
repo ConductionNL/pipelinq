@@ -70,7 +70,6 @@ class PayloadToArrayGoldenTest extends TestCase {
 		\OCA\Pipelinq\Service\ForecastOverrideService::class,
 		\OCA\Pipelinq\Service\ForecastService::class,
 		\OCA\Pipelinq\Service\QuotaService::class,
-		\OCA\Pipelinq\Service\RapportageService::class,
 		\OCA\Pipelinq\Service\WorklistService::class,
 		\OCA\Pipelinq\Service\FirstTicketService::class,
 		\OCA\Pipelinq\BackgroundJob\ReminderDispatchJob::class,
