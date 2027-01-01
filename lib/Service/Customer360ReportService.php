@@ -113,6 +113,12 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'quarter' => 'ByClient',
 			'year' => 'ByClient',
 		],
+		'revenue-by-product-category' => [
+			'week' => 'RevenueByCategory',
+			'month' => 'RevenueByCategory',
+			'quarter' => 'RevenueByCategory',
+			'year' => 'RevenueByCategory',
+		],
 		'requests-by-category' => [
 			'week' => 'requestsByCategory',
 			'month' => 'requestsByCategory',
@@ -127,6 +133,18 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @var array<int, string>
 	 */
 	private const REVENUE_PARTS = ['settledSales', 'confirmedSales', 'wonLeadValue'];
+
+	/**
+	 * The series the revenue-by-product-category trend adds up, each with its own transaction status and date.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CATEGORY_REVENUE_PARTS = ['settledRevenueByCategory', 'confirmedRevenueByCategory'];
+
+	/**
+	 * The name a line's revenue is reported under when its product has no category.
+	 */
+	private const NO_CATEGORY = 'Other';
 
 	/**
 	 * How many customers the top-customers trend returns.
@@ -254,6 +272,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		return match ($metric) {
 			'top-customers' => $this->topCustomers(report: $report, suffix: $section),
 			'revenue' => self::revenueSeries(report: $report, interval: $section),
+			'revenue-by-product-category' => $this->productCategoryRevenue(report: $report),
 			'requests-by-category' => self::categorySeries(groups: $report->groups(key: $section)),
 			'pipeline-by-stage' => self::stageSeries(groups: $report->groups(key: $section), order: $report->groups(key: 'openStageOrder')),
 			default => self::bucketSeries(groups: $report->groups(key: $section), counts: $metric === 'leads'),
@@ -519,6 +538,64 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return $series;
 	}//end topCustomers()
+
+	/**
+	 * The POS line revenue per product category, the largest first and named.
+	 *
+	 * A category without a name row keeps its reference as written, and a line whose product has no category is reported as Other.
+	 *
+	 * @param RenderedReport $report The render.
+	 *
+	 * @return array<int, array{date: string, value: float}> One entry per category, values rounded to cents.
+	 *
+	 * @throws RuntimeException When the template lacks one of the series.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	private function productCategoryRevenue(RenderedReport $report): array {
+		$totals = [];
+		foreach (self::CATEGORY_REVENUE_PARTS as $part) {
+			foreach ($report->values(key: $part) as $reference => $value) {
+				$name = $this->categoryName(reference: (string)$reference);
+				$totals[$name] = (($totals[$name] ?? 0.0) + $value);
+			}
+		}
+
+		arsort($totals);
+		$series = [];
+		foreach ($totals as $name => $value) {
+			$series[] = ['date' => (string)$name, 'value' => round($value, 2)];
+		}
+
+		return $series;
+	}//end productCategoryRevenue()
+
+	/**
+	 * A product category's display name; the reference when it cannot be read, Other when there is none.
+	 *
+	 * @param string $reference The category reference a line's product carries.
+	 *
+	 * @return string The name.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	private function categoryName(string $reference): string {
+		if ($reference === '') {
+			return self::NO_CATEGORY;
+		}
+
+		try {
+			$category = $this->objectService->find(id: $reference, options: new ObjectFindOptions(register: self::REGISTER, schema: 'productCategory'));
+		} catch (Throwable) {
+			return $reference;
+		}
+
+		if ($category === null) {
+			return $reference;
+		}
+
+		return (string)(($this->toArray(object: $category))['name'] ?? $reference);
+	}//end categoryName()
 
 	/**
 	 * A client's display name; the id when it cannot be read.

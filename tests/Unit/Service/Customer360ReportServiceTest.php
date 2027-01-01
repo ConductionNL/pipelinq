@@ -146,8 +146,8 @@ class Customer360ReportServiceTest extends TestCase {
 	 */
 	public function testUnknownTrendAndMissingSeriesAreRefused(): void {
 		try {
-			$this->service(template: self::template(), documents: [])->trend(metric: 'revenue-by-product-category', period: 'month');
-			$this->fail('top-customers was answered');
+			$this->service(template: self::template(), documents: [])->trend(metric: 'unknown-metric', period: 'month');
+			$this->fail('an unknown metric was answered');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame('Unsupported metric', $e->getMessage());
 		}
@@ -478,6 +478,38 @@ class Customer360ReportServiceTest extends TestCase {
 			$trend['series']
 		);
 	}//end testTopCustomersAddTheClientSeriesAndNameThem()
+
+	/**
+	 * The revenue per product category adds the settled and confirmed line series, names each category, files a line without one under Other and comes largest first.
+	 *
+	 * @return void
+	 */
+	public function testRevenueByProductCategoryAddsBothSeriesAndNamesTheCategories(): void {
+		$template = self::template();
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$values = [
+			'settledRevenueByCategory' => [['key' => 'cat-a', 'value' => 100.004], ['key' => '', 'value' => 30], ['key' => 'legacy text', 'value' => 5]],
+			'confirmedRevenueByCategory' => [['key' => 'cat-a', 'value' => 20], ['key' => 'cat-b', 'value' => 200]],
+		];
+		foreach ($values as $part => $groups) {
+			$template['sections'][] = ['key' => $part, 'type' => 'grouped'];
+			$document['sections'][] = ['key' => $part, 'groups' => $groups];
+		}
+
+		$named = $this->createMock(ObjectEntityInterface::class);
+		$named->method('getObject')->willReturn(['name' => 'Coffee']);
+		$unnamed = $this->createMock(ObjectEntityInterface::class);
+		$unnamed->method('getObject')->willReturn(['name' => 'Tea']);
+		$this->found = ['cat-a' => $named, 'cat-b' => $unnamed];
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'revenue-by-product-category', period: 'quarter');
+
+		$this->assertSame(
+			[['date' => 'Tea', 'value' => 200.0], ['date' => 'Coffee', 'value' => 120.0], ['date' => 'Other', 'value' => 30.0], ['date' => 'legacy text', 'value' => 5.0]],
+			$trend['series']
+		);
+		$this->assertSame('revenue-by-product-category', $trend['metric']);
+	}//end testRevenueByProductCategoryAddsBothSeriesAndNamesTheCategories()
 
 	/**
 	 * An unknown period is refused before the engine is asked.

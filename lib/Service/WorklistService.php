@@ -954,8 +954,7 @@ class WorklistService implements WorklistServiceInterface {
 	/**
 	 * Query objects of a configured schema via OpenRegister ObjectService.
 	 *
-	 * Same access pattern as AnalyticsService::findObjects, extended
-	 * with equality filters (assignee scoping) and a row limit pushed
+	 * Reads through ObjectService, with equality filters (assignee scoping) and a row limit pushed
 	 * into the OR query. Empty register/schema config is treated as
 	 * "no data" (logged); OR failures surface as RuntimeException so
 	 * the controller can map them to a 500.

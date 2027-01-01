@@ -16,7 +16,7 @@ Pipelinq SHALL ship the customer 360 analytics as the report template `customer-
 #### Scenario: The app's own report code is gone
 - **GIVEN** pipelinq main after this change
 - **WHEN** the tree is searched for `AnalyticsService` and `AnalyticsController`
-- **THEN** they no longer exist, and the `/api/analytics/*` routes are removed or answer from the engine render
+- **THEN** `AnalyticsService` no longer exists, and `AnalyticsController` is only the route adapter that checks the CRM privilege and answers from the engine render
 
 ## MODIFIED Requirements
 
