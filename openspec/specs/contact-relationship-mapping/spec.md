@@ -277,6 +277,7 @@ The system MUST provide visual representation of organizational structures throu
 The system MUST support searching contacts by their relationships.
 
 #### Scenario: Find all employees of an organization
+@e2e exclude covered in part by PartyRelationshipReaderEmployeesTest::testAllEmployeesOfAnOrganisationAreReadThroughTheToContactFilter (phpunit): an organisation with five employee relationships returns all five, read through the `toContact` filter of the object query, and a relationship of another organisation is left out; the `type` filter and the contact search screen are not proven here.
 - GIVEN client "Gemeente Utrecht" with 5 employee relationships
 - WHEN the user searches for contacts with relationship "werknemer" of "Gemeente Utrecht"
 - THEN all 5 employees MUST be returned
