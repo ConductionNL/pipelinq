@@ -304,11 +304,7 @@ final class AgentPanelRows {
 	 * @return string The one to show.
 	 */
 	private function orElse(string $value, string $fallback): string {
-		if ($value === '') {
-			return $fallback;
-		}
-
-		return $value;
+		return (string) current(array_filter([$value, $fallback], static fn (string $text): bool => $text !== ''));
 	}//end orElse()
 
 	/**
@@ -319,10 +315,6 @@ final class AgentPanelRows {
 	 * @return array<int, array<string, mixed>> The entries.
 	 */
 	private function listOf(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($value, 'is_array'));
+		return array_values(array_filter((array) $value, 'is_array'));
 	}//end listOf()
 }//end class
