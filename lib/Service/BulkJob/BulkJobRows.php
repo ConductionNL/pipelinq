@@ -94,7 +94,7 @@ class BulkJobRows {
 		return [
 			'id'        => $job['id'] ?? null,
 			'created'   => $job['created'] ?? null,
-			'state'     => $job['state'] ?? null,
+			'state'     => $this->stateOf(job: $job, undone: $undone),
 			'fields'    => implode(separator: ', ', array: $fields),
 			'records'   => $this->changedCount(job: $job),
 			'until'     => $until,
@@ -102,6 +102,22 @@ class BulkJobRows {
 			'canUndo'   => $this->canUndo(job: $job, until: $until, undone: $undone, now: $now),
 		];
 	}//end row()
+
+	/**
+	 * The state the row shows: `undone` once a reversal exists, else the job's own state.
+	 *
+	 * @param array<string, mixed> $job    The job.
+	 * @param bool                 $undone Whether a reversal exists.
+	 *
+	 * @return string|null The state.
+	 */
+	private function stateOf(array $job, bool $undone): ?string {
+		if ($undone === true) {
+			return 'undone';
+		}
+
+		return $job['state'] ?? null;
+	}//end stateOf()
 
 	/**
 	 * How many records a job changed: what it applied once it ran, else how many it holds.

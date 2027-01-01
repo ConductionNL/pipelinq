@@ -52,13 +52,15 @@
 							"completed",
 							"running",
 							"failed",
-							"cancelled"
+							"cancelled",
+							"undone"
 						],
 						"enumLabels": {
 							"completed": "Done",
 							"running": "Running",
 							"failed": "Failed",
-							"cancelled": "Cancelled"
+							"cancelled": "Cancelled",
+							"undone": "Undone"
 						}
 					},
 					{

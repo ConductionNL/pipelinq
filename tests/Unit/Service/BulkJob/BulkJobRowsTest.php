@@ -105,6 +105,7 @@ class BulkJobRowsTest extends TestCase {
 		);
 
 		$this->assertTrue($rows[0]['undone']);
+		$this->assertSame('undone', $rows[0]['state']);
 		$this->assertFalse($rows[0]['canUndo']);
 		$this->assertFalse($rows[1]['canUndo']);
 	}
