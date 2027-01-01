@@ -1608,11 +1608,6 @@ const registry = {
 		component: CampaignReportView,
 		_note: 'The campaign report as a section of the declarative CampaignDetail page (PqCampaign): the same component with a campaignId (@objectId), which drops the campaign picker and draws the tiles and the per-channel table under the attribution model picker. One GET /api/campaigns/{id}/report, as on the report page.',
 	},
-	CampaignReportView: {
-		kind: 'page',
-		component: CampaignReportView,
-		_note: 'The campaign report (marketing-campaigns, ADR-112): reach and clicks per channel, submissions, leads with the basis each one closed on, attributed value under first touch, last touch and linear, and the recorded cost, all from ONE GET /api/campaigns/{id}/report. Custom because the response joins four schemas plus shillinq AR invoices and carries three precomputed models, which no declarative index or dashboard primitive expresses; switching the model re-reads nothing.',
-	},
 	CompetitorWatchesView: {
 		kind: 'page',
 		component: CompetitorWatchesView,
