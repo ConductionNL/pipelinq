@@ -17,3 +17,10 @@ quick filter and its footer note, so the page needs no host component to read th
 - **GIVEN** the stored threshold is `0`, empty or not a whole number
 - **WHEN** a page of the app loads
 - **THEN** the `config` initial state carries `lead_stale_threshold_days: 14`
+
+#### Scenario: A page of another app
+
+- **GIVEN** a user opens a page of another app, such as Files
+- **WHEN** the page loads
+- **THEN** the `config` initial state carries neither `lead_stale_threshold_days` nor `defaultPipeline`, and no pipeline
+  is read or lead counted for it

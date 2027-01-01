@@ -111,4 +111,53 @@ class LeadListConfigTest extends TestCase {
 			'text'     => ['two weeks'],
 		];
 	}//end unusableValues()
+	/**
+	 * The values are computed on the app's own pages and on an unknown path.
+	 *
+	 * @param string $path The request path.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('appPaths')]
+	public function testAppPagesAreServed(string $path): void {
+		$this->assertTrue(condition: $this->configWith(stored: '')->servesPath(path: $path));
+	}//end testAppPagesAreServed()
+
+	/**
+	 * Another app's page does not pay for the Leads list's values.
+	 *
+	 * @param string $path The request path.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('otherPaths')]
+	public function testOtherAppPagesAreNotServed(string $path): void {
+		$this->assertFalse(condition: $this->configWith(stored: '')->servesPath(path: $path));
+	}//end testOtherAppPagesAreNotServed()
+
+	/**
+	 * Paths of this app's pages.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function appPaths(): array {
+		return [
+			'unknown' => [''],
+			'leads'   => ['/apps/pipelinq/leads'],
+			'root'    => ['/apps/pipelinq/'],
+		];
+	}//end appPaths()
+
+	/**
+	 * Paths of other apps' pages.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function otherPaths(): array {
+		return [
+			'files'     => ['/apps/files/'],
+			'dashboard' => ['/apps/dashboard/'],
+			'talk'      => ['/call/abc123'],
+		];
+	}//end otherPaths()
 }//end class

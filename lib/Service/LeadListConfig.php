@@ -61,6 +61,21 @@ class LeadListConfig {
 	}//end __construct()
 
 	/**
+	 * Whether a request path is a page of this app, where the Leads list can
+	 * read the values. An unknown path ('') counts as one, so a page never
+	 * loses its values on a failed guess.
+	 *
+	 * @param string $path The request path.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#requirement-stale-lead-detection-v1
+	 */
+	public function servesPath(string $path): bool {
+		return $path === '' || str_contains($path, '/apps/'.AppIdentity::APP_ID) === true;
+	}//end servesPath()
+
+	/**
 	 * The values to merge into the `config` initial state.
 	 *
 	 * The pipeline is left out when there is none, so `@config.defaultPipeline?`
