@@ -43,7 +43,7 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchReturnsServicePayload(): void {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnMap([
 			['q', null, 'paspoort'],
 			['space', null, 'Kennisbank'],
@@ -73,7 +73,7 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchHandlesServiceFailure(): void {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturn(null);
 		$service = $this->createMock(type: XWikiService::class);
 		$service->method('search')->willThrowException(new RuntimeException('boom'));
@@ -91,7 +91,7 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPagesReturnsServicePayload(): void {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnMap([
 			['space', null, 'Kennisbank'],
 			['limit', null, '10'],
@@ -117,7 +117,7 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPageResanitises(): void {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$service = $this->createMock(type: XWikiService::class);
 		$service->method('getPageContent')
 			->with('xwiki', 'Kennisbank.Paspoort')
@@ -148,7 +148,7 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStatus(): void {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$service = $this->createMock(type: XWikiService::class);
 		$service->method('getStatus')->willReturn(['available' => true, 'version' => '15.10', 'baseUrl' => 'http://xwiki', 'source' => 'direct-url']);
 
@@ -165,7 +165,7 @@ class XWikiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStatusHandlesFailure(): void {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$service = $this->createMock(type: XWikiService::class);
 		$service->method('getStatus')->willThrowException(new RuntimeException('boom'));
 

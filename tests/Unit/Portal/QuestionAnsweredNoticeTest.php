@@ -121,7 +121,7 @@ class QuestionAnsweredNoticeTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, array $params = []): string => vsprintf($dutch[$text] ?? $text, $params));
 		$factory = $this->createMock(IFactory::class);
-		$factory->method('get')->with('pipelinq', 'nl')->willReturn($l10n);
+		$factory->method('get')->willReturnMap([['pipelinq', 'nl', $l10n]]);
 
 		$this->notice = new QuestionAnsweredNotice(
 			objectService: $this->objects,

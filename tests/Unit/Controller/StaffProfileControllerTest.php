@@ -56,7 +56,7 @@ class StaffProfileControllerTest extends TestCase {
 	 * @return IAccountProperty The property.
 	 */
 	private function property(string $value, string $scope): IAccountProperty {
-		$property = $this->createMock(type: IAccountProperty::class);
+		$property = $this->createStub(type: IAccountProperty::class);
 		$property->method('getValue')->willReturn($value);
 		$property->method('getScope')->willReturn($scope);
 		return $property;
@@ -71,7 +71,7 @@ class StaffProfileControllerTest extends TestCase {
 	 * @return IUser The user.
 	 */
 	private function user(string $uid, bool $enabled = true): IUser {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('isEnabled')->willReturn($enabled);
 		return $user;
@@ -104,7 +104,7 @@ class StaffProfileControllerTest extends TestCase {
 	 * @return IRequest The request.
 	 */
 	private function forgedRequest(): IRequest {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturn('fatma');
 		$request->method('getParams')->willReturn(
 			['userId' => 'fatma', 'visitor' => 'fatma', 'visitorId' => 'fatma', 'uid' => 'fatma', 'user' => 'fatma']
@@ -125,7 +125,7 @@ class StaffProfileControllerTest extends TestCase {
 	 */
 	private function controller(array $properties, array $options = []): StaffProfileController {
 		$user = $this->user(uid: 'fatma', enabled: $options['targetEnabled'] ?? true);
-		$users = $this->createMock(type: IUserManager::class);
+		$users = $this->createStub(type: IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			function (string $uid) use ($user): ?IUser {
 				if ($uid === 'fatma') {
@@ -136,14 +136,14 @@ class StaffProfileControllerTest extends TestCase {
 			}
 		);
 
-		$account = $this->createMock(type: IAccount::class);
+		$account = $this->createStub(type: IAccount::class);
 		$account->method('getProperty')->willReturnCallback(function (string $name) use ($properties) {
 			if (($properties[$name] ?? null) === null) {
 				throw new PropertyDoesNotExistException($name);
 			}
 			return $properties[$name];
 		});
-		$accounts = $this->createMock(type: IAccountManager::class);
+		$accounts = $this->createStub(type: IAccountManager::class);
 		$accounts->method('getAccount')->willReturn($account);
 
 		$visitor = $this->user(uid: 'ruud');
@@ -151,11 +151,11 @@ class StaffProfileControllerTest extends TestCase {
 			$visitor = $this->visitor(uid: $options['visitor'], target: $user);
 		}
 
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($visitor);
 
 		$hidden = $options['hidden'] ?? [];
-		$profiles = $this->createMock(type: IProfileManager::class);
+		$profiles = $this->createStub(type: IProfileManager::class);
 		$profileEnabled = $options['profileEnabled'] ?? true;
 		$profiles->method('isProfileEnabled')->willReturnCallback(
 			fn (?IUser $target): bool => ($target === $user && $profileEnabled)
@@ -166,7 +166,7 @@ class StaffProfileControllerTest extends TestCase {
 				&& in_array(needle: $field, haystack: $hidden, strict: true) === false)
 		);
 
-		$shares = $this->createMock(type: IShareManager::class);
+		$shares = $this->createStub(type: IShareManager::class);
 		$discoverable = $options['discoverable'] ?? true;
 		$shares->method('currentUserCanEnumerateTargetUser')->willReturnCallback(
 			fn (?IUser $current, IUser $target): bool => ($target === $user && $current?->getUID() === 'ruud' && $discoverable)

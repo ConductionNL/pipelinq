@@ -35,6 +35,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SensitiveParameter;
@@ -125,7 +126,7 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-01
 	 */
-	#[\Override]
+	#[Override]
 	public function recordFromBrpResponse(
 		#[SensitiveParameter]
 		string $rawBsn,
@@ -162,7 +163,7 @@ class OptOutService implements OptOutServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-02
 	 */
-	#[\Override]
+	#[Override]
 	public function recordLocalOptOut(
 		#[SensitiveParameter]
 		string $rawBsn,

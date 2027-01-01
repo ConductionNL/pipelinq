@@ -667,6 +667,7 @@ The prospect discovery, ICP configuration and external company lookups implement
 **Feature tier**: V1
 
 #### Scenario: Documented operations are available for prospect discovery and ICP
+@e2e exclude covered by ProspectIcpDocumentedOperationsScenarioTest::testSavedSettingsAreReadBack, ::testTheHashFollowsTheStoredIcp and ::testStoredCriteriaScoreAndRankProspects (phpunit): saveSettings, getSettings, isConfigured, getKvkApiKey, getIcpHash and getCriteria run over IcpConfigReader's getString, setString, getJsonArray, setJsonArray and setBool against one app config, and the criteria they return score and rank prospects with scoreAll; seen red with the API-key mask guard, the hash inputs, setBool and the ranking order each broken
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for prospect discovery, ICP configuration and external company lookups

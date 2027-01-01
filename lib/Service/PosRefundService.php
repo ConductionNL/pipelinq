@@ -46,6 +46,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -239,7 +240,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-pos-refund-return/tasks.md#2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function confirmRefund(string $id, string $userId): array {
 		$refund = $this->fetchRefund(id: $id);
 
@@ -302,7 +303,7 @@ class PosRefundService implements PosRefundServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-refund-return/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.2
 	 */
-	#[\Override]
+	#[Override]
 	public function rejectRefund(string $id, string $reason, string $userId): array {
 		if (trim($reason) === '') {
 			throw new OCSBadRequestException('Vul een reden in voor de afwijzing.');

@@ -56,13 +56,13 @@ class ResidentViewControllerTest extends TestCase {
 	 */
 	private function controller(bool $portaliq = false, bool $configured = true): ResidentViewController {
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('isConfigured')->willReturn($configured);
 		$tickets->method('getRegisterId')->willReturn('20');
 		$tickets->method('getSchemaId')->willReturn('40');
 		$tickets->method('getObjectService')->willReturn($this->objects);
 
-		$apps = $this->createMock(IAppManager::class);
+		$apps = $this->createStub(IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'portaliq' && $portaliq);
 
 		return new ResidentViewController(

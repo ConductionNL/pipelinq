@@ -80,7 +80,7 @@ class WebChatControllerTest extends TestCase {
 	 * @return WebChatController
 	 */
 	private function controller(array $params=[]): WebChatController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 		$this->chat ??= $this->createMock(type: WebChatService::class);
 
@@ -98,12 +98,12 @@ class WebChatControllerTest extends TestCase {
 	 */
 	private function windowController(): WebChatWindowController {
 		$this->store ??= $this->createMock(type: WebChatStore::class);
-		$urls = $this->createMock(type: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (
 			string $route,
 			array $args,
 		): string => $route . ':' . ($args['channelToken'] ?? ''));
-		$state = $this->createMock(type: IInitialState::class);
+		$state = $this->createStub(type: IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $data): void {
 				$this->initial[$key] = $data;

@@ -46,9 +46,9 @@ use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionAnsweredNoticeInterface;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Override;
 
 /**
  * Tells the resident their question was answered.

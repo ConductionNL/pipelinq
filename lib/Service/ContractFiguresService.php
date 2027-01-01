@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use Exception;
 use OCA\Pipelinq\Kernel\Contracts\ContractFiguresServiceInterface;
+use Override;
 
 /**
  * Reads a contract's figures from the contract alone.
@@ -60,7 +61,7 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-contract-page-reads-its-figures
 	 */
-	#[\Override]
+	#[Override]
 	public function figures(array $contract, DateTimeImmutable $today): array {
 		$interval = (string)($contract['billingInterval'] ?? '');
 		$perPeriod = (float)($contract['valuePerInterval'] ?? $contract['value'] ?? 0);

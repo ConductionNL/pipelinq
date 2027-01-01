@@ -39,6 +39,7 @@ use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCA\Pipelinq\Service\Support\QuietObjectSave;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -99,7 +100,7 @@ class DeliverabilityCheckService implements DeliverabilityCheckServiceInterface 
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $forceRefresh is the documented
 	 *  cache-bypass request, not a behaviour switch.
 	 */
-	#[\Override]
+	#[Override]
 	public function checkTransportById(string $id, bool $forceRefresh = false): ?array {
 		$transport = $this->loadOne(id: $id);
 		if ($transport === null) {

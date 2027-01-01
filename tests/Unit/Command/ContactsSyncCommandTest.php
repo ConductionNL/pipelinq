@@ -101,7 +101,7 @@ class ContactsSyncCommandTest extends TestCase {
 		$admin = $this->createMock(type: IUser::class);
 		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn([$admin]);
-		$this->groups->method('get')->with('admin')->willReturn($group);
+		$this->groups->expects($this->once())->method('get')->with('admin')->willReturn($group);
 		$this->session->expects($this->once())->method('setUser')->with($admin);
 		$this->sync->expects($this->once())->method('run')->with(false)->willReturn([
 			'written' => [['id' => 'c-1', 'name' => 'Henk Bakker', 'uid' => 'uid-henk']],
@@ -126,7 +126,7 @@ class ContactsSyncCommandTest extends TestCase {
 	 */
 	public function testUserAndDryRunArePassedOn(): void {
 		$daan = $this->createMock(type: IUser::class);
-		$this->users->method('get')->with('daan')->willReturn($daan);
+		$this->users->expects($this->once())->method('get')->with('daan')->willReturn($daan);
 		$this->session->expects($this->once())->method('setUser')->with($daan);
 		$this->sync->expects($this->once())->method('run')->with(true)->willReturn([
 			'written' => [['id' => 'c-1', 'name' => 'A', 'uid' => 'uid-a']],
@@ -160,7 +160,7 @@ class ContactsSyncCommandTest extends TestCase {
 	public function testWithoutAnyAdminTheCommandFails(): void {
 		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn([]);
-		$this->groups->method('get')->with('admin')->willReturn($group);
+		$this->groups->expects($this->once())->method('get')->with('admin')->willReturn($group);
 		$this->session->expects($this->never())->method('setUser');
 		$this->sync->expects($this->never())->method('run');
 

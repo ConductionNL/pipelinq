@@ -40,9 +40,9 @@ use OCA\Pipelinq\Kernel\Contracts\DossierQuestionServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IURLGenerator;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
-use Override;
 
 /**
  * Files a question about a dossier and records the resident's replies.

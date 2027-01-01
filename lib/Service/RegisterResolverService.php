@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Resolves the configured OpenRegister register id for the Pipelinq app.
@@ -92,7 +93,7 @@ class RegisterResolverService implements RegisterResolverServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-pipelinq-or-register-resolver/tasks.md#task-1.1
 	 */
-	#[\Override]
+	#[Override]
 	public function resolve(string $logicalName = 'default'): string {
 		if (array_key_exists($logicalName, $this->cache) === true) {
 			return $this->cache[$logicalName];

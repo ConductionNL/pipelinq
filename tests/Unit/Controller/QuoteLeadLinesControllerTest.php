@@ -57,7 +57,7 @@ class QuoteLeadLinesControllerTest extends TestCase {
 	}
 
 	private function signedIn(string $uid = 'alice'): void {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}

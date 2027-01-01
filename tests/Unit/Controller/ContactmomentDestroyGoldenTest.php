@@ -50,15 +50,15 @@ class ContactmomentDestroyGoldenTest extends TestCase {
 	 */
 	private function outcome(?string $uid, ?Throwable $failure): array {
 		$calls   = [];
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$service = $this->createMock(ContactmomentService::class);
+		$service = $this->createStub(ContactmomentService::class);
 		$service->method('delete')->willReturnCallback(
 			function (...$args) use (&$calls, $failure): bool {
 				$calls[] = ['delete', $args];
@@ -69,9 +69,9 @@ class ContactmomentDestroyGoldenTest extends TestCase {
 				return true;
 			}
 		);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => '['.$text.']');
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['error', 'warning', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use (&$calls, $level): void {

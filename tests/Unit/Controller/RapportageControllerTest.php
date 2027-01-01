@@ -79,7 +79,7 @@ class RapportageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetPipelineStatsReturnsAllSections(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -129,7 +129,7 @@ class RapportageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetPipelineStatsReturnsServerErrorOnFailure(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('');
@@ -150,16 +150,16 @@ class RapportageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFiltersReachTheServiceExactly(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 		foreach ([[[], [null, null, null]], [['pipelineId' => 'p-1', 'dateFrom' => '2026-01-01', 'dateTo' => '2026-06-30'], ['p-1', '2026-01-01', '2026-06-30']]] as [$params, [$pipeline, $from, $to]]) {
-			$request = $this->createMock(IRequest::class);
+			$request = $this->createStub(IRequest::class);
 			$request->method('getParam')->willReturnCallback(
 				static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 			);
 			$calls = [];
-			$service = $this->createMock(RapportageService::class);
+			$service = $this->createStub(RapportageService::class);
 			$service->method('getStageValues')->willReturnCallback(static function (?string $pipelineId) use (&$calls): array {
 				$calls[] = ['stageValues', $pipelineId];
 				return ['s'];

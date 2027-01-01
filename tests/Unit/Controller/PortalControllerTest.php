@@ -96,7 +96,7 @@ class PortalControllerTest extends TestCase {
 			$this->appConfigStore['appointment_portal_signing_key'] = $signingKey;
 		}
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($requestParams) {
 				return ($requestParams[$key] ?? $default ?? '');
@@ -106,7 +106,7 @@ class PortalControllerTest extends TestCase {
 		$booking = $this->createMock(BookingService::class);
 		$deposit = $this->createMock(AppointmentDepositService::class);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') {
 				return ($this->appConfigStore[$key] ?? $default);
@@ -119,7 +119,7 @@ class PortalControllerTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$objectService = new class($serviceStub, $bookingStub, $findAllStub) {
 
 			public int $saveCalls = 0;
@@ -177,17 +177,17 @@ class PortalControllerTest extends TestCase {
 
 		$container->method('get')->willReturn($objectService);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(
 			static function (string $path) {
 				return ('https://example.test' . $path);
 			}
 		);
 
-		$timeFactory = $this->createMock(ITimeFactory::class);
+		$timeFactory = $this->createStub(ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn($time);
 
 		$logger = $this->createMock(LoggerInterface::class);

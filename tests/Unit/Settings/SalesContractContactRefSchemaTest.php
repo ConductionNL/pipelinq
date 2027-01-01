@@ -40,7 +40,7 @@ class SalesContractContactRefSchemaTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function schema(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();

@@ -39,7 +39,7 @@ class QuoteLineNameRegisterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$config       = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 		$this->schema = $config['components']['schemas']['salesQuoteLine'];

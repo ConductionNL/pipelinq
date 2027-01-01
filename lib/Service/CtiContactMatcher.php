@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\Contracts\CtiContactMatcherInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -285,7 +286,7 @@ class CtiContactMatcher implements CtiContactMatcherInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.3
 	 */
-	#[\Override]
+	#[Override]
 	public function normaliseStoredPhoneNumbers(): array {
 		$register = $this->resolvedRegisterId();
 		$contactSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');

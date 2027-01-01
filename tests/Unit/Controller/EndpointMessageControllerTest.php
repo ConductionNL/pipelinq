@@ -80,7 +80,7 @@ class EndpointMessageControllerTest extends TestCase {
 	 * @return EndpointMessageController
 	 */
 	private function controller(string $assertion, array $params, mixed $files = null): EndpointMessageController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static function (string $name) use ($assertion): string {
 			if ($name === 'X-Portal-Subject') {
 				return $assertion;

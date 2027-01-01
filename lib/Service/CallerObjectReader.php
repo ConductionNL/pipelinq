@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -73,7 +74,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
-    #[\Override]
+    #[Override]
     public function register(): string
     {
         return $this->registerResolver->resolve();
@@ -90,7 +91,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
-    #[\Override]
+    #[Override]
     public function read(string $id, string $schemaKey): ?array
     {
         return $this->readFromSchema(id: $id, schema: $this->schema(schemaKey: $schemaKey));
@@ -106,7 +107,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
-    #[\Override]
+    #[Override]
     public function schema(string $schemaKey): string
     {
         return $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
@@ -123,7 +124,7 @@ class CallerObjectReader implements CallerObjectReaderInterface
      *
      * @spec openspec/specs/record-documents/spec.md#requirement-a-configured-record-type-has-a-document
      */
-    #[\Override]
+    #[Override]
     public function readFromSchema(string $id, string $schema): ?array
     {
         $register = $this->register();

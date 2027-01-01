@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\IcpConfigServiceInterface;
+use Override;
 
 /**
  * Service for reading/writing ICP settings via IAppConfig.
@@ -78,7 +79,7 @@ class IcpConfigService implements IcpConfigServiceInterface {
 	 * @return array The ICP configuration.
 	 * @spec   openspec/changes/reverse-2026-05-26-be-prospect/tasks.md#task-9
 	 */
-	#[\Override]
+	#[Override]
 	public function getSettings(): array {
 		$kvkApiKey = $this->reader->getString(key: 'icp_kvk_api_key');
 
@@ -107,7 +108,7 @@ class IcpConfigService implements IcpConfigServiceInterface {
 	 * @return string The ICP hash.
 	 * @spec   openspec/changes/reverse-2026-05-26-be-prospect/tasks.md#task-11
 	 */
-	#[\Override]
+	#[Override]
 	public function saveSettings(array $data): string {
 		$this->saveJsonArrayFields(data: $data);
 		$this->saveIntegerFields(data: $data);

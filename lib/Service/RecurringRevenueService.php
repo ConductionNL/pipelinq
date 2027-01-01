@@ -38,6 +38,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RecurringRevenueServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -168,7 +169,7 @@ class RecurringRevenueService implements RecurringRevenueServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-recurring-revenue-roll-up
 	 */
-	#[\Override]
+	#[Override]
 	public function computeRenewalMetrics(array $contracts, string $periodFrom, string $periodTo): array {
 		$tally = ['renewed' => 0, 'churned' => 0, 'churnedMrr' => 0.0];
 		foreach ($this->endingWithin(contracts: $contracts, period: [$periodFrom, $periodTo]) as $contract) {
@@ -312,7 +313,7 @@ class RecurringRevenueService implements RecurringRevenueServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-recurring-revenue-roll-up
 	 */
-	#[\Override]
+	#[Override]
 	public function getSummary(): array {
 		$contracts = $this->loadContracts();
 		$statuses = array_count_values(array_map(static fn ($contract): string => (string)($contract['status'] ?? ''), $contracts));

@@ -165,7 +165,7 @@ class PortalDocumentControllerTest extends TestCase {
 	 * @return ITimeFactory&MockObject The time factory.
 	 */
 	private function timeFactory(int $now) {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn($now);
 		$time->method('getDateTime')->willReturnCallback(
 			static fn (): \DateTime => new \DateTime('@' . $now)
@@ -181,7 +181,7 @@ class PortalDocumentControllerTest extends TestCase {
 	 * @return DocumentSigningService The signing service.
 	 */
 	private function signingService(int $now = self::NOW): DocumentSigningService {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('fixed-per-instance-signing-key');
 
 		return new DocumentSigningService($appConfig,
@@ -201,11 +201,11 @@ class PortalDocumentControllerTest extends TestCase {
 	 */
 	private function build(?DocumentSigningService $signing = null, ?PortalDelegationService $delegations = null): PortalDocumentController {
 		if ($delegations === null) {
-			$delegations = $this->createMock(PortalDelegationService::class);
+			$delegations = $this->createStub(PortalDelegationService::class);
 			$delegations->method('getActiveScopes')->willReturn([]);
 		}
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);
@@ -250,7 +250,7 @@ class PortalDocumentControllerTest extends TestCase {
 	 * @return IL10N&MockObject The stub.
 	 */
 	private function l10nStub(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -508,7 +508,7 @@ class PortalDocumentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDownloadHonoursAnActiveDelegation(): void {
-		$delegations = $this->createMock(PortalDelegationService::class);
+		$delegations = $this->createStub(PortalDelegationService::class);
 		$delegations->method('getActiveScopes')->willReturn(
 			[['grantorAccountId' => 'acct-grantor', 'scopes' => ['view-invoices']]]
 		);
