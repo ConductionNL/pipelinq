@@ -89,10 +89,15 @@ class ThirdPartyTransferGuardTest extends TestCase {
 	/**
 	 * The guard under test.
 	 *
+	 * @param array<string, string> $overrides Config values that replace the defaults.
+	 *
 	 * @return ThirdPartyTransferGuard
 	 */
-	private function guard(): ThirdPartyTransferGuard {
-		$config = ['register' => 'pipelinq', 'brpPersoon_schema' => 'brpPersoon'];
+	private function guard(array $overrides = []): ThirdPartyTransferGuard {
+		$config = array_merge(
+			['register' => 'pipelinq', 'brpPersoon_schema' => 'brpPersoon', 'optOutVlag_schema' => 'optOutVlag'],
+			$overrides
+		);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $config[$key] ?? $default
@@ -146,8 +151,40 @@ class ThirdPartyTransferGuardTest extends TestCase {
 		$this->logger->expects(self::once())->method('error');
 
 		self::assertFalse($this->guard()->mayTransfer(['id' => 'c-1'], ThirdPartyTransferGuard::SINK_CRM));
-		self::assertSame('unresolved', $this->audits[0]->subject->bsnHash);
+		self::assertCount(1, $this->audits);
+		self::assertSame('', $this->audits[0]->subject->bsnHash);
+		self::assertSame(
+			'Doorgifte aan derden: crm-sync (opt-out check failed for contact c-1)',
+			$this->audits[0]->reason->verzoekreden
+		);
 	}//end testAFailedCheckRefuses()
+
+	/**
+	 * Without the BRP person or opt-out schema no opt-out can exist: the guard allows the
+	 * transfer, reads nothing and says once in the log that it is idle.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredSchemaLeavesTheGuardIdleAndSaysSoOnce(): void {
+		foreach (['brpPersoon_schema', 'optOutVlag_schema'] as $key) {
+			$this->audits = [];
+			$objectService = $this->createMock(ObjectServiceInterface::class);
+			$objectService->expects(self::never())->method('findAll');
+			$this->objectService = $objectService;
+			$this->optOut = $this->createMock(OptOutService::class);
+			$this->optOut->expects(self::never())->method('restrictionsForHash');
+			$this->logger = $this->createMock(LoggerInterface::class);
+			$this->logger->expects(self::once())->method('warning')->with(
+				self::stringContains('guard is idle'),
+				['missing' => [$key], 'sink' => 'bi-export']
+			);
+
+			$guard = $this->guard([$key => '']);
+			self::assertTrue($guard->mayTransfer(['id' => 'c-1'], ThirdPartyTransferGuard::SINK_BI_EXPORT));
+			self::assertTrue($guard->mayTransfer(['id' => 'c-2'], ThirdPartyTransferGuard::SINK_CRM));
+			self::assertSame([], $this->audits);
+		}
+	}//end testAnUnconfiguredSchemaLeavesTheGuardIdleAndSaysSoOnce()
 
 	/**
 	 * A batch keeps the allowed contacts in order and drops the limited ones.

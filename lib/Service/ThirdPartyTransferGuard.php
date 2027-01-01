@@ -85,9 +85,16 @@ class ThirdPartyTransferGuard {
 	public const SINK_BI_EXPORT = 'bi-export';
 
 	/**
-	 * The subject of the audit entry when the check itself failed.
+	 * The result of a check that could not be read: the contact is refused, with no hash to audit.
 	 */
-	private const UNRESOLVED = 'unresolved';
+	private const UNRESOLVED = '';
+
+	/**
+	 * Whether this guard already logged that it checks nothing because a schema is not configured.
+	 *
+	 * @var boolean
+	 */
+	private bool $idleLogged = false;
 
 	/**
 	 * Constructor.
@@ -119,15 +126,54 @@ class ThirdPartyTransferGuard {
 	 */
 	public function mayTransfer(array $contact, string $sink): bool {
 		$contactId = (string) ($contact['@self']['id'] ?? $contact['id'] ?? '');
+		if ($this->isIdle(sink: $sink) === true) {
+			return true;
+		}
+
 		$shieldedHash = $this->checkedShieldedHash(contactId: $contactId, sink: $sink);
 		if ($shieldedHash === null) {
 			return true;
 		}
 
 		$this->logger->warning(self::REFUSAL_MESSAGE, ['contactId' => $contactId, 'sink' => $sink]);
-		$this->recordRefusal(bsnHash: $shieldedHash, sink: $sink);
+		$this->recordRefusal(bsnHash: $shieldedHash, contactId: $contactId, sink: $sink);
 		return false;
 	}//end mayTransfer()
+
+	/**
+	 * Whether the guard has nothing to check because the BRP person or opt-out schema is not configured.
+	 *
+	 * Without those schemas no opt-out can be registered, so no contact can be shielded and the transfer
+	 * is allowed. The first time per guard an administrator is told in the log that the guard is idle.
+	 *
+	 * @param string $sink The sink asked for, for the log line.
+	 *
+	 * @return bool True when a schema is missing.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
+	 */
+	private function isIdle(string $sink): bool {
+		$missing = [];
+		foreach (['brpPersoon_schema', 'optOutVlag_schema'] as $key) {
+			if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') === '') {
+				$missing[] = $key;
+			}
+		}
+
+		if ($missing === []) {
+			return false;
+		}
+
+		if ($this->idleLogged === false) {
+			$this->idleLogged = true;
+			$this->logger->warning(
+				'Third-party transfer guard is idle: no opt-out can be checked until these schemas are configured',
+				['missing' => $missing, 'sink' => $sink]
+			);
+		}
+
+		return true;
+	}//end isIdle()
 
 	/**
 	 * The contacts that may be passed to a sink; every refused one is audited.
@@ -149,7 +195,7 @@ class ThirdPartyTransferGuard {
 	}//end transferable()
 
 	/**
-	 * The shielding hash, null when the contact is not shielded, or `unresolved`
+	 * The shielding hash, null when the contact is not shielded, or an empty string
 	 * when the check itself failed (the contact is then refused too).
 	 *
 	 * @param string $contactId The contact UUID.
@@ -227,18 +273,24 @@ class ThirdPartyTransferGuard {
 	/**
 	 * Write the audit entry of a refused transfer.
 	 *
-	 * @param string $bsnHash The hash of the shielded person ('unresolved' when the check itself failed).
-	 * @param string $sink    The sink that was refused.
+	 * @param string $bsnHash   The hash of the shielded person (empty when the check itself failed).
+	 * @param string $contactId The refused contact, named in the reason when there is no hash.
+	 * @param string $sink      The sink that was refused.
 	 *
 	 * @return void
 	 */
-	private function recordRefusal(string $bsnHash, string $sink): void {
+	private function recordRefusal(string $bsnHash, string $contactId, string $sink): void {
+		$reason = 'Doorgifte aan derden: '.$sink;
+		if ($bsnHash === self::UNRESOLVED) {
+			$reason .= ' (opt-out check failed for contact '.$contactId.')';
+		}
+
 		$this->audit->recordLookup(
 			actor: 'system',
 			lookup: new LookupAudit(
 				subject: new LookupSubject(rawBsn: '', bsnHash: $bsnHash),
 				reason: new LookupReason(
-					verzoekreden: 'Doorgifte aan derden: '.$sink,
+					verzoekreden: $reason,
 					purposeBinding: 'REQ-BSN-006-03',
 					linkedRequest: null,
 					vogScreening: false

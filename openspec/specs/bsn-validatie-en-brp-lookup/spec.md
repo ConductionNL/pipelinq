@@ -267,7 +267,14 @@ which is a contact sync to a CRM, the webhook and n8n outbox, and the BI export.
 own system is exempt. One guard, `ThirdPartyTransferGuard`, answers for all of them: a contact is shielded when a BRP
 person linked to it (`brpPersoon.gekoppeldContact`) carries an active OptOutVlag whose `limited` holds
 `commerciele-derden`. When the flags cannot be read the contact is refused, never passed on unchecked. Every refusal is
-written as a `bsnAuditRecord` with action `third-party-transfer-refused` and outcome `refused-third-party`.
+written as a `bsnAuditRecord` with action `third-party-transfer-refused` and outcome `refused-third-party`; a refusal
+because the check failed has an empty `bsnHash` and names the contact in its reason.
+
+An instance that has not configured the BRP person schema (`brpPersoon_schema`) or the opt-out schema
+(`optOutVlag_schema`) cannot hold an opt-out, so no contact can be shielded there: the guard then allows the transfer
+without reading anything, and logs once per run that it is idle and which schema is missing, so an administrator sees
+that the guard checks nothing. This is the intended exception to refusing unchecked contacts: a missing schema is a
+configuration state, not a failed read.
 
 In Pipelinq's own code the BI export is the outbound path for contacts; the CRM sync runs as an OpenConnector
 synchronisation and the webhook and n8n outbox as OpenRegister webhooks, which call the same guard once those apps offer
