@@ -374,6 +374,20 @@ class ExportDestinationServiceLifecycleTest extends TestCase {
 	}//end testUpdateMergesResetsAndReprobes()
 
 	/**
+	 * The own-system flag is stored through the API, so a destination can be exempted
+	 * from the third-party check (REQ-BSN-006-05).
+	 *
+	 * @return void
+	 */
+	public function testUpdateKeepsTheOwnSystemFlag(): void {
+		$this->store['dest-1'] = $this->config();
+
+		$this->service()->updateDestination('dest-1', ['ownSystem' => true]);
+
+		$this->assertTrue($this->saves[0]['object']['ownSystem']);
+	}//end testUpdateKeepsTheOwnSystemFlag()
+
+	/**
 	 * An update that would leave the destination invalid is refused and stores nothing.
 	 *
 	 * @return void

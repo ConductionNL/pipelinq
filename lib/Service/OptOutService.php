@@ -206,6 +206,45 @@ class OptOutService implements OptOutServiceInterface {
 	}//end saveFlag()
 
 	/**
+	 * The restrictions of every opt-out flag active today for a BSN hash.
+	 *
+	 * @param string $bsnHash The SHA-256 hash of the BSN.
+	 *
+	 * @return list<string> The restrictions, each once.
+	 *
+	 * @throws RuntimeException When the flags cannot be read.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
+	 */
+	public function restrictionsForHash(string $bsnHash): array {
+		return (new OptOutPeriod())->activeRestrictions(results: $this->flagsForHash(bsnHash: $bsnHash));
+	}//end restrictionsForHash()
+
+	/**
+	 * The stored opt-out flags for a BSN hash; none for an empty hash or an unconfigured schema.
+	 *
+	 * @param string $bsnHash The SHA-256 hash of the BSN.
+	 *
+	 * @return iterable<mixed> The flags.
+	 *
+	 * @throws RuntimeException When the flags cannot be read.
+	 */
+	private function flagsForHash(string $bsnHash): iterable {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'optOutVlag_schema', '');
+		if ($bsnHash === '' || $schema === '') {
+			return [];
+		}
+
+		$filters = ['bsnHash' => $bsnHash, 'register' => $this->resolvedRegisterId(), 'schema' => $schema];
+		try {
+			return ($this->getObjectService()->findAll(config: ['filters' => $filters]) ?? []);
+		} catch (Throwable $e) {
+			$this->logger->error('OptOut restriction lookup failed', ['error' => $e->getMessage()]);
+			throw new RuntimeException('The opt-out flags could not be read.', 0, $e);
+		}
+	}//end flagsForHash()
+
+	/**
 	 * Resolve the [register, schema] pair.
 	 *
 	 * @return array{0: string, 1: string}

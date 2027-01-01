@@ -1,0 +1,19 @@
+{
+  "_note": "opt-out-blocks-third-party-export (pipelinq#6126, REQ-BSN-006-03). The BI export counts as a transfer to a third party, so a contact whose BRP opt-out restricts commerciele-derden is withheld from it. A destination flagged ownSystem is the municipality's own warehouse and is exempt. Version 1.2.0 adds the flag.",
+  "components": {
+    "schemas": {
+      "exportDestination": {
+        "slug": "exportDestination",
+        "version": "1.2.0",
+        "properties": {
+          "ownSystem": {
+            "type": "boolean",
+            "default": false,
+            "title": "Municipality's own system",
+            "description": "On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged."
+          }
+        }
+      }
+    }
+  }
+}

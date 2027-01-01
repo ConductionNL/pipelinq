@@ -306,6 +306,51 @@ class OptOutServiceBehaviourTest extends TestCase {
 	}//end testRecordLocalOptOutWithoutConfiguration()
 
 	/**
+	 * The restrictions of the flags in force are merged, each once; ended flags
+	 * do not count.
+	 *
+	 * @return void
+	 */
+	public function testRestrictionsForHashMergesTheFlagsInForce(): void {
+		$this->objectService->expects(self::once())->method('findAll')->with(
+			['filters' => ['bsnHash' => 'abc', 'register' => 'pipelinq', 'schema' => 'optOutVlag']]
+		)->willReturn(
+			[
+				['effectiveDate' => self::day('-1 day'), 'limited' => ['commerciele-derden', 'kerkgenootschappen']],
+				['effectiveDate' => self::day('-2 days'), 'limited' => ['commerciele-derden']],
+				['effectiveDate' => self::day('-30 days'), 'endDate' => self::day('-1 day'), 'limited' => ['derdeportalen']],
+			]
+		);
+
+		self::assertSame(['commerciele-derden', 'kerkgenootschappen'], $this->service()->restrictionsForHash('abc'));
+	}//end testRestrictionsForHashMergesTheFlagsInForce()
+
+	/**
+	 * An empty hash or an unconfigured schema has no restrictions and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testRestrictionsForHashWithoutHashOrSchemaIsEmpty(): void {
+		$this->objectService->expects(self::never())->method('findAll');
+		self::assertSame([], $this->service()->restrictionsForHash(''));
+
+		$this->config['optOutVlag_schema'] = '';
+		self::assertSame([], $this->service()->restrictionsForHash('abc'));
+	}//end testRestrictionsForHashWithoutHashOrSchemaIsEmpty()
+
+	/**
+	 * A failed read throws, so a caller refuses rather than passes data on unchecked.
+	 *
+	 * @return void
+	 */
+	public function testRestrictionsForHashThrowsWhenTheFlagsCannotBeRead(): void {
+		$this->objectService->method('findAll')->willThrowException(new RuntimeException('db down'));
+
+		$this->expectException(RuntimeException::class);
+		$this->service()->restrictionsForHash('abc');
+	}//end testRestrictionsForHashThrowsWhenTheFlagsCannotBeRead()
+
+	/**
 	 * Erase permanently deletes each identified row of the BSN and skips rows without an id.
 	 *
 	 * @return void

@@ -157,11 +157,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 			);
 		}
 
-		// Thread the destination compression onto the job for extraction.
-		$extraction = new ExportExtraction(
-			pending: $pending,
-			job: array_merge($job, ['compression' => $destination['compression']])
-		);
+		$extraction = new ExportExtraction(pending: $pending, job: self::extractionJob(job: $job, destination: $destination));
 		// Read as the job's owner, never with the cron process's own rights (REQ-DPE-001).
 		$this->owner->runAs(job: $job, operation: fn () => $this->extractSources(extraction: $extraction));
 
@@ -189,6 +185,25 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 
 		return $this->recordOnJob(jobId: $pending->jobId(), run: $completed);
 	}//end completeOnJob()
+
+	/**
+	 * The job as extraction reads it: with the destination's compression, and
+	 * whether the destination is the municipality's own system (REQ-BSN-006-03).
+	 *
+	 * @param array<string, mixed> $job         The export job.
+	 * @param array<string, mixed> $destination The job's destination.
+	 *
+	 * @return array<string, mixed> The job for extraction.
+	 */
+	private static function extractionJob(array $job, array $destination): array {
+		return array_merge(
+			$job,
+			[
+				'compression' => $destination['compression'],
+				'destinationOwnSystem' => (($destination['ownSystem'] ?? false) === true),
+			]
+		);
+	}//end extractionJob()
 
 	/**
 	 * The job's destination, with its compression defaulted to 'none'.

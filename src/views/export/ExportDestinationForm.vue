@@ -54,6 +54,17 @@
 						type="switch">
 						{{ t('pipelinq', 'Encryption at rest') }}
 					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch v-model="model.ownSystem" type="switch">
+						{{ t('pipelinq', "Municipality's own system") }}
+					</NcCheckboxRadioSwitch>
+					<p class="export-form__hint">
+						{{
+							t(
+								'pipelinq',
+								"On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged.",
+							)
+						}}
+					</p>
 				</template>
 				<p v-else class="export-form__hint">
 					{{
@@ -98,6 +109,20 @@ const TYPES = [
 ]
 const COMPRESSIONS = ['none', 'gzip', 'snappy', 'zstd']
 
+/**
+ * The fields of a destination that is not saved yet.
+ */
+const NEW_DESTINATION = Object.freeze({
+	name: '',
+	type: 's3',
+	connectorSourceId: '',
+	pathTemplate: '',
+	compression: 'none',
+	namingConvention: '',
+	encryptionEnabled: false,
+	ownSystem: false,
+})
+
 export default {
 	name: 'ExportDestinationForm',
 	components: {
@@ -129,15 +154,7 @@ export default {
 		return {
 			loading: false,
 			busy: false,
-			model: {
-				name: '',
-				type: 's3',
-				connectorSourceId: '',
-				pathTemplate: '',
-				compression: 'none',
-				namingConvention: '',
-				encryptionEnabled: false,
-			},
+			model: { ...NEW_DESTINATION },
 		}
 	},
 

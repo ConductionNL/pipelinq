@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Export;
 
+use OCA\Pipelinq\Service\ThirdPartyTransferGuard;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 
 /**
@@ -82,6 +83,13 @@ class ExportDataService extends AbstractExportService {
 		'dateofbirth',
 		'dob',
 	];
+
+	/**
+	 * The schema whose rows are contacts, checked against the opt-out before they leave.
+	 *
+	 * @var string
+	 */
+	private const CONTACT_SCHEMA = 'contact';
 
 	/**
 	 * Cap on rows extracted for a test run.
@@ -179,6 +187,7 @@ class ExportDataService extends AbstractExportService {
 			$run->rows = $this->addTombstoneMarker(rows: $run->rows);
 		}
 
+		$this->withholdShieldedContacts(run: $run, schemaSlug: $schemaSlug);
 		$this->narrowRows(run: $run);
 		// A field removed from the schema keeps its value on the objects: write it
 		// empty and keep it out of the column definitions, so the run records it.
@@ -223,6 +232,31 @@ class ExportDataService extends AbstractExportService {
 
 		return $watermark;
 	}//end watermarkColumnOf()
+
+	/**
+	 * Drop the contacts whose BRP opt-out shields them from third parties.
+	 *
+	 * The BI export counts as a third party unless its destination is flagged as
+	 * the municipality's own system (the job then carries `destinationOwnSystem`).
+	 * Every withheld contact is audited by the guard.
+	 *
+	 * @param SchemaExtractRun $run        The extraction in progress.
+	 * @param string           $schemaSlug The schema slug.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
+	 */
+	private function withholdShieldedContacts(SchemaExtractRun $run, string $schemaSlug): void {
+		if ($schemaSlug !== self::CONTACT_SCHEMA || ($run->job['destinationOwnSystem'] ?? false) === true) {
+			return;
+		}
+
+		$run->rows = $this->container->get(ThirdPartyTransferGuard::class)->transferable(
+			contacts: $run->rows,
+			sink: ThirdPartyTransferGuard::SINK_BI_EXPORT
+		);
+	}//end withholdShieldedContacts()
 
 	/**
 	 * Keep the rows the job's row filter matches, then drop the columns its allowlist does not name.

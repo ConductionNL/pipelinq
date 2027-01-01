@@ -40,6 +40,28 @@ class OptOutPeriod {
 	use SerialisedToArray;
 
 	/**
+	 * The restrictions of every row whose period includes today, each once.
+	 *
+	 * @param mixed $results The stored opt-out rows.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006-03
+	 */
+	public function activeRestrictions(mixed $results): array {
+		$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+		$restrictions = [];
+		foreach (($results ?? []) as $object) {
+			$arr = $this->toArray(value: $object);
+			if ($this->isActive(arr: $arr, today: $today) === true) {
+				$restrictions = [...$restrictions, ...array_map('strval', (array) ($arr['limited'] ?? []))];
+			}
+		}
+
+		return array_values(array_unique($restrictions));
+	}//end activeRestrictions()
+
+	/**
 	 * The first row whose period includes today, or null.
 	 *
 	 * @param mixed $results The stored opt-out rows.
@@ -131,7 +153,8 @@ class OptOutPeriod {
 				return true;
 			}
 
-			if ($today > $endDt) {
+			// Compare calendar days: the flag still holds on its own end date.
+			if ($today->format('Y-m-d') > $endDt->format('Y-m-d')) {
 				return false;
 			}
 		}

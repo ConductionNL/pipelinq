@@ -77,4 +77,40 @@ class OptOutPeriodTest extends TestCase {
 		$this->assertNull(actual: (new OptOutPeriod())->firstActive(results: null));
 		$this->assertNull(actual: (new OptOutPeriod())->firstActive(results: []));
 	}//end testAnUnreadableEndDateKeepsTheFlagAndNoRowsGiveNull()
+	/**
+	 * Only the rows active today give their restrictions, each once; no rows give none.
+	 *
+	 * @return void
+	 */
+	public function testActiveRestrictionsComeFromActiveRowsOnly(): void {
+		$rows = [
+			['effectiveDate' => '2020-01-01', 'limited' => ['commerciele-derden', 'kerken']],
+			['effectiveDate' => '2020-01-01', 'endDate' => '', 'limited' => ['commerciele-derden']],
+			['effectiveDate' => '2020-01-01', 'endDate' => '2020-12-31', 'limited' => ['verstrekking-aan-derden']],
+			['effectiveDate' => gmdate('Y-m-d', time() + 172800), 'limited' => ['vrije-derden']],
+		];
+
+		$this->assertSame(
+			expected: ['commerciele-derden', 'kerken'],
+			actual: (new OptOutPeriod())->activeRestrictions(results: $rows)
+		);
+		$this->assertSame(expected: [], actual: (new OptOutPeriod())->activeRestrictions(results: null));
+	}//end testActiveRestrictionsComeFromActiveRowsOnly()
+
+	/**
+	 * A flag still holds on its own end date and has ended the day after.
+	 *
+	 * @return void
+	 */
+	public function testAFlagHoldsOnItsEndDateAndEndsTheDayAfter(): void {
+		$rows = [
+			['effectiveDate' => '2020-01-01', 'endDate' => gmdate('Y-m-d'), 'limited' => ['commerciele-derden']],
+			['effectiveDate' => '2020-01-01', 'endDate' => gmdate('Y-m-d', time() - 86400), 'limited' => ['kerken']],
+		];
+
+		$this->assertSame(
+			expected: ['commerciele-derden'],
+			actual: (new OptOutPeriod())->activeRestrictions(results: $rows)
+		);
+	}//end testAFlagHoldsOnItsEndDateAndEndsTheDayAfter()
 }//end class

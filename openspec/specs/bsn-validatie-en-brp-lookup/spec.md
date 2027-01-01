@@ -255,11 +255,47 @@ Burgers met geheimhouding in BRP of lokale opt-out worden herkend en hun data af
 - AND communicatie kan alleen voortgezet worden met expliciete bevestiging van medewerker
 
 #### Scenario: Doorgifte aan derden geweigerd (REQ-BSN-006-03)
+@e2e exclude covered by ThirdPartyTransferGuardTest::testALimitedContactIsRefusedAndTheAttemptIsAudited (phpunit): a limited contact is refused with the message and the attempt is audited
 
 - GIVEN een Contact heeft OptOutVlag met beperkt: ["commerciele-derden"]
 - WHEN een integratie probeert het Contact te exporteren naar aanverwante CRM
 - THEN wordt de export geweigerd met melding "Doorgifte aan derden niet toegestaan voor dit Contact (BRP-geheimhouding)"
 - AND export-logboek registreert de poging (voor audit)
+
+Doorgifte aan derden (decided by Ruben, 27 Dec 2026, pipelinq#6126): every external sink counts as a third party,
+which is a contact sync to a CRM, the webhook and n8n outbox, and the BI export. A sink flagged as the municipality's
+own system is exempt. One guard, `ThirdPartyTransferGuard`, answers for all of them: a contact is shielded when a BRP
+person linked to it (`brpPersoon.gekoppeldContact`) carries an active OptOutVlag whose `limited` holds
+`commerciele-derden`. When the flags cannot be read the contact is refused, never passed on unchecked. Every refusal is
+written as a `bsnAuditRecord` with action `third-party-transfer-refused` and outcome `refused-third-party`; a refusal
+because the check failed has an empty `bsnHash` and names the contact in its reason.
+
+An instance that has not configured the BRP person schema (`brpPersoon_schema`) or the opt-out schema
+(`optOutVlag_schema`) cannot hold an opt-out, so no contact can be shielded there: the guard then allows the transfer
+without reading anything, and logs once per run that it is idle and which schema is missing, so an administrator sees
+that the guard checks nothing. This is the intended exception to refusing unchecked contacts: a missing schema is a
+configuration state, not a failed read.
+
+In Pipelinq's own code the BI export is the outbound path for contacts; the CRM sync runs as an OpenConnector
+synchronisation and the webhook and n8n outbox as OpenRegister webhooks, which call the same guard once those apps offer
+a hook before they send.
+
+#### Scenario: BI-export laat afgeschermde Contacten weg (REQ-BSN-006-04)
+@e2e exclude covered by ExportWithholdsShieldedContactsTest::testAContactExportWithholdsTheRefusedContacts (phpunit): a contact export to an external destination drops the contacts the guard refuses
+
+- GIVEN een Contact heeft OptOutVlag met beperkt: ["commerciele-derden"]
+- AND een exportjob met schema `contact` naar een bestemming die niet als eigen systeem gemarkeerd is
+- WHEN de export draait
+- THEN ontbreekt dat Contact in het exportbestand
+- AND het BSN-auditlog registreert de geweigerde doorgifte met action `third-party-transfer-refused`
+
+#### Scenario: Eigen systeem van de gemeente is uitgezonderd (REQ-BSN-006-05)
+@e2e exclude covered by ExportWithholdsShieldedContactsTest::testTheOwnSystemIsExempt (phpunit): a destination flagged as the municipality's own system exports every contact
+
+- GIVEN een exportbestemming met `ownSystem: true`
+- WHEN een exportjob met schema `contact` naar die bestemming draait
+- THEN worden ook afgeschermde Contacten geexporteerd
+- AND wordt er geen weigering gelogd
 
 ### Requirement: VOG-melding-compatibiliteit (Verklaring Omtrent Gedrag) (REQ-BSN-007)
 

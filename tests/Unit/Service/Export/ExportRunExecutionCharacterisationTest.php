@@ -61,7 +61,8 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			'two schemas, newest watermark wins' => [[
 				'run' => ['id' => 'r1', 'jobId' => 'j1', 'watermarkFrom' => '2026-01-01'],
 				'job' => ['destinationId' => 'd1', 'sourceSchemas' => ['leads', 'deals'], 'partitionBy' => 'day'],
-				'destination' => ['type' => 's3'],
+				'destination' => ['type' => 's3', 'ownSystem' => true],
+				'expectOwnSystem' => true,
 				'files' => ['leads' => $file(3, '2026-02-01'), 'deals' => $file(4, '2026-03-01')],
 				'upload' => 'all_succeeded',
 				'drift' => ['leads' => [['added' => 'x']]],
@@ -69,7 +70,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 			'older watermark after newer, no watermarkFrom, compression kept' => [[
 				'run' => ['uuid' => 'r2', 'jobId' => 'j2'],
 				'job' => ['sourceSchemas' => ['a', 'b', 'c'], 'compression' => 'zip'],
-				'destination' => ['compression' => 'gzip'],
+				'destination' => ['compression' => 'gzip', 'ownSystem' => 'yes'],
 				'files' => ['a' => $file(1, '2026-05-01'), 'b' => $file(2, '2026-04-01'), 'c' => $file(5, null)],
 				'upload' => 'partial',
 			]],
@@ -160,7 +161,7 @@ class ExportRunExecutionCharacterisationTest extends TestCase {
 		$to = null;
 		foreach (($job['sourceSchemas'] ?? []) as $slug) {
 			$slug = (string)$slug;
-			$t[] = ['extractSchema', array_merge($job, ['compression' => $destination['compression']]), $slug, ($watermark === '' ? null : $watermark), null];
+			$t[] = ['extractSchema', array_merge($job, ['compression' => $destination['compression'], 'destinationOwnSystem' => ($case['expectOwnSystem'] ?? false)]), $slug, ($watermark === '' ? null : $watermark), null];
 			if (($case['extractThrows'] ?? false) === true) {
 				$t[] = ['error', 'Pipelinq: export run failed', ['runId' => $runId, 'error' => 'disk full']];
 				$t[] = ['completeRun', $runId, ['status' => 'failed', 'errorMessage' => 'disk full']];

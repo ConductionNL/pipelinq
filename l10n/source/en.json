@@ -12098,6 +12098,8 @@
         "The citizen hears we could not reach them": "The citizen hears we could not reach them",
         "The citizen hears their callback is done": "The citizen hears their callback is done",
         "VOG screening: Wet justitiële gegevens art. 9": "VOG screening: Wet justitiële gegevens art. 9",
+        "Municipality's own system": "Municipality's own system",
+        "On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged.": "On when this destination is the municipality's own system. Contacts shielded from third parties by a BRP opt-out are then exported to it; otherwise they are withheld and the attempt is logged.",
         "Move the leads and requests to another pipeline first, then you can delete this one.": "Move the leads and requests to another pipeline first, then you can delete this one.",
         "Client name": "Client name",
         "Portal subject": "Portal subject",
