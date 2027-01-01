@@ -34,6 +34,7 @@ async function openBookingLink(page: Page): Promise<void> {
 }
 
 // Scenario: The page is declared, not hand-written
+// @e2e appointment-booking::the-page-is-declared-not-hand-written
 test('My booking link is a settings page with the link, the choices and the bookings', async ({ page }) => {
 	await openBookingLink(page)
 
@@ -53,6 +54,7 @@ test('My booking link is a settings page with the link, the choices and the book
 })
 
 // Scenario: Every function stays reachable
+// @e2e appointment-booking::every-function-stays-reachable
 test('a changed choice saves through the choices endpoint and is there after a reload', async ({ page }) => {
 	await openBookingLink(page)
 	const settings = content(page).locator('[data-testid="cn-settings-page"]').first()
