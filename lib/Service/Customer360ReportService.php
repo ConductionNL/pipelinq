@@ -118,14 +118,14 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'month' => 'requestsByCategory',
 			'quarter' => 'requestsByCategory',
 			'year' => 'requestsByCategory',
-		],		'revenue-by-product-category' => [
+		],
+		'revenue-by-product-category' => [
 			'week' => 'RevenueByCategory',
 			'month' => 'RevenueByCategory',
 			'quarter' => 'RevenueByCategory',
 			'year' => 'RevenueByCategory',
 		],
 	];
-
 
 	/**
 	 * The series the revenue trend adds up per bucket, each with its own status and date.
@@ -508,6 +508,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * Settled and confirmed lines are added up. A line without a category counts as
 	 * "Other", as the old trend did; a category that cannot be read keeps its id.
+	 * Each category is looked up once, even when both statuses hold it.
 	 *
 	 * @param RenderedReport $report The render.
 	 * @param string         $suffix What follows a status in its section key.
@@ -517,25 +518,19 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function categoryRevenue(RenderedReport $report, string $suffix): array {
+		$names = ['' => 'Other'];
 		$byName = [];
 		foreach (['settled', 'confirmed'] as $status) {
 			foreach ($report->values(key: $status . $suffix) as $category => $value) {
-				$name = 'Other';
-				if ((string)$category !== '') {
-					$name = $this->objectName(id: (string)$category, schema: 'productCategory');
-				}
-
+				$name = ($names[(string)$category] ??= $this->objectName(id: (string)$category, schema: 'productCategory'));
 				$byName[$name] = (($byName[$name] ?? 0.0) + $value);
 			}
 		}
 
 		arsort($byName);
-		$series = [];
-		foreach ($byName as $name => $value) {
-			$series[] = ['date' => (string)$name, 'value' => round($value, 2)];
-		}
+		$toRow = static fn (int|string $name, float $value): array => ['date' => (string)$name, 'value' => round($value, 2)];
 
-		return $series;
+		return array_map($toRow, array_keys($byName), $byName);
 	}//end categoryRevenue()
 
 	/**
