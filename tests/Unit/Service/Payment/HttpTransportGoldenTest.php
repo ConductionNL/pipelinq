@@ -178,7 +178,7 @@ class HttpTransportGoldenTest extends TestCase {
 	 */
 	private function broker(CredentialBrokerService $broker, LoggerInterface $logger): BrokerHttpTransport {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(BrokerHttpTransport::BROKER_CLASS)->willReturn($broker);
+		$container->expects($this->atLeastOnce())->method('get')->with(BrokerHttpTransport::BROKER_CLASS)->willReturn($broker);
 		return new BrokerHttpTransport(credentialId: 'cred-1', logger: $logger, container: $container);
 	}//end broker()
 
