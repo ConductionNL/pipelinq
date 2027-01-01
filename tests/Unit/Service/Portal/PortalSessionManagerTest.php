@@ -217,4 +217,17 @@ class PortalSessionManagerTest extends TestCase {
 			$this->assertNull($this->manager->validateSession($token, 'tenant-a'), $token);
 		}
 	}//end testEverySessionVerdict()
+
+	/**
+	 * The contract methods carry #[Override], so a signature that drifts from
+	 * PortalSessionManagerInterface fails at load time.
+	 *
+	 * @return void
+	 */
+	public function testContractMethodsAreMarkedOverride(): void {
+		foreach (['extendSessionOrThrow', 'revokeSession'] as $method) {
+			$reflection = new \ReflectionMethod(PortalSessionManager::class, $method);
+			$this->assertNotEmpty($reflection->getAttributes(\Override::class), $method);
+		}
+	}//end testContractMethodsAreMarkedOverride()
 }//end class

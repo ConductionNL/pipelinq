@@ -45,6 +45,7 @@ namespace OCA\Pipelinq\Service\Zgw;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Kernel\Contracts\ZrcClientInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -194,7 +195,7 @@ class ZrcClient implements ZrcClientInterface {
 	 * @return array<string, mixed> Status body.
 	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getStatus(array $endpoint, string $statusUrl): array {
 		$client = $this->requireClient(endpoint: $endpoint);
 		$response = $this->api->callComponent(

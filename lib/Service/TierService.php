@@ -37,6 +37,7 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -172,7 +173,7 @@ class TierService implements TierServiceInterface {
 	 * @return array{from: ?string, to: ?string, changed: bool} Summary.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-003
 	 */
-	#[\Override]
+	#[Override]
 	public function updateTierIfNeeded(string $accountId): array {
 		$account = $this->accountService->getAccount(accountId: $accountId);
 		if ($account === null) {

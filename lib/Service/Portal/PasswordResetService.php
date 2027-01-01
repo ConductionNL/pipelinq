@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\PasswordResetServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\Security\IHasher;
+use Override;
 
 /**
  * Handles portal password resets.
@@ -101,7 +102,7 @@ class PasswordResetService implements PasswordResetServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function requestReset(string $email, string $tenantId): void {
 		// First, before any lookup: without a service account nothing can be
 		// saved, and the answer must not depend on whether the address exists.
@@ -145,7 +146,7 @@ class PasswordResetService implements PasswordResetServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function resetPassword(string $token, string $newPassword, string $tenantId): void {
 		$this->reset(reset: ['token' => $token, 'tenantId' => $tenantId], newPassword: $newPassword);
 	}//end resetPassword()
