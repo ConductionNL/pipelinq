@@ -80,6 +80,7 @@ class GenerateZReportJob extends PosBookkeepingTimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-end-of-day-bookkeeping-post/tasks.md#3.1
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$configured = trim(
 			$this->appConfig->getValueString(AppIdentity::APP_ID, 'pos_eod.z_report_time', '23:59')

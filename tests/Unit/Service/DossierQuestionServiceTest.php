@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Tests\Unit\Settings\DossierQuestionSchemaTest;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
+#[CoversClass(\OCA\Pipelinq\Service\DossierQuestionService::class)]
 class DossierQuestionServiceTest extends TestCase {
 
 	private const RESIDENT = 'subj-7f3a';
@@ -412,8 +414,6 @@ class DossierQuestionServiceTest extends TestCase {
 	 * item with nothing but a publication id is titled by that id, a
 	 * publication whose read throws is logged and unlinked, and a save that
 	 * returns no id answers an empty id.
-	 *
-	 * @covers \OCA\Pipelinq\Service\DossierQuestionService
 	 *
 	 * @return void
 	 */

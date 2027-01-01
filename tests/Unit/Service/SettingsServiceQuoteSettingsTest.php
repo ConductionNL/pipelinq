@@ -31,15 +31,16 @@ use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The settings read the quote defaults and the next counter, store good
  * values and refuse a breaking one without changing anything stored.
- *
- * @covers \OCA\Pipelinq\Service\SettingsService
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
- * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 final class SettingsServiceQuoteSettingsTest extends TestCase {
 
 	/**
@@ -63,7 +64,7 @@ final class SettingsServiceQuoteSettingsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => (string) ($this->store[$key] ?? $default)
 		);
@@ -79,11 +80,11 @@ final class SettingsServiceQuoteSettingsTest extends TestCase {
 
 		$this->service = new SettingsService(
 			appConfig: $appConfig,
-			config: $this->createMock(originalClassName: IConfig::class),
-			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
-			pipelineService: $this->createMock(originalClassName: DefaultPipelineService::class),
-			skillService: $this->createMock(originalClassName: DefaultSkillService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			config: $this->createMock(type: IConfig::class),
+			settingsLoadService: $this->createMock(type: SettingsLoadService::class),
+			pipelineService: $this->createMock(type: DefaultPipelineService::class),
+			skillService: $this->createMock(type: DefaultSkillService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end setUp()
 

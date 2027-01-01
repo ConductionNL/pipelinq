@@ -51,20 +51,20 @@ class BookingLinkOwnerTest extends TestCase {
 	 * @return BookingLinkOwner The helper.
 	 */
 	private function owner(string $userZone, string $serverZone, ?IFactory $l10n = null): BookingLinkOwner {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturn($userZone);
 		$config->method('getSystemValueString')->willReturn($serverZone);
 
-		$daan = $this->createMock(originalClassName: IUser::class);
+		$daan = $this->createMock(type: IUser::class);
 		$daan->method('getEMailAddress')->willReturn(' daan@example.nl ');
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnMap([['daan', $daan]]);
 		$users->method('getDisplayName')->willReturnMap([['daan', ' Daan de Wit '], ['ghost', null]]);
 
 		return new BookingLinkOwner(
 			config: $config,
 			users: $users,
-			l10n: ($l10n ?? $this->createMock(originalClassName: IFactory::class)),
+			l10n: ($l10n ?? $this->createMock(type: IFactory::class)),
 			choices: new BookingLinkChoices(config: $config)
 		);
 	}//end owner()
@@ -90,8 +90,8 @@ class BookingLinkOwnerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTranslationsAreInTheOwnersLanguage(): void {
-		$translations = $this->createMock(originalClassName: IL10N::class);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$translations = $this->createMock(type: IL10N::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->expects($this->once())->method('getUserLanguage')->willReturn('nl');
 		$factory->expects($this->once())->method('get')->with('pipelinq', 'nl')->willReturn($translations);
 

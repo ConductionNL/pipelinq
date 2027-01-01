@@ -27,14 +27,15 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The merged register (monolith plus every register.d fragment) lists each
  * schema the app's example data puts in the `pipelinq` register.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class ExampleSetRegisterMembershipTest extends TestCase {
 
 	/**
@@ -43,7 +44,7 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function mergedRegister(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

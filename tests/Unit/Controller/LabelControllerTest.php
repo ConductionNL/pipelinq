@@ -32,11 +32,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Controller\LabelController
- * @uses \OCA\Pipelinq\Service\Labels\LabelRenameException
- */
+#[CoversClass(\OCA\Pipelinq\Controller\LabelController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Labels\LabelRenameException::class)]
 class LabelControllerTest extends TestCase {
 
 	/**
@@ -48,10 +48,10 @@ class LabelControllerTest extends TestCase {
 	 * @return LabelController
 	 */
 	private function controller(LabelRenameService $service, string $name): LabelController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap([['name', '', $name]]);
 
-		return new LabelController(request: $request, service: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new LabelController(request: $request, service: $service, logger: $this->createMock(type: LoggerInterface::class));
 	}//end controller()
 
 	/**
@@ -71,7 +71,7 @@ class LabelControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenameAnswersTheResult(): void {
-		$service = $this->createMock(originalClassName: LabelRenameService::class);
+		$service = $this->createMock(type: LabelRenameService::class);
 		$service->expects($this->once())->method('rename')->with('l3', 'ondernemers centrum')
 			->willReturn(['id' => 'l3', 'name' => 'ondernemers centrum', 'rewritten' => 5, 'queued' => false]);
 
@@ -87,7 +87,7 @@ class LabelControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalAnswersItsStatus(): void {
-		$service = $this->createMock(originalClassName: LabelRenameService::class);
+		$service = $this->createMock(type: LabelRenameService::class);
 		$service->method('rename')->willThrowException(new LabelRenameException(message: 'Another label already has this name.', status: 409));
 
 		$response = $this->controller(service: $service, name: 'duurzaam')->rename(id: 'l3');
@@ -102,7 +102,7 @@ class LabelControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureAnswers500(): void {
-		$service = $this->createMock(originalClassName: LabelRenameService::class);
+		$service = $this->createMock(type: LabelRenameService::class);
 		$service->method('rename')->willThrowException(new RuntimeException('db down at host x'));
 
 		$response = $this->controller(service: $service, name: 'x')->rename(id: 'l3');

@@ -67,6 +67,7 @@ class RecentActivityService implements RecentActivityServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
+	#[\Override]
 	public function forUser(string $userId): array {
 		try {
 			// The section names no client, so the client-name read is skipped.

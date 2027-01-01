@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\Support\ConfiguredObjectSave;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A configured target saves and answers the row; a gap refuses by name.
- *
- * @covers \OCA\Pipelinq\Service\Support\ConfiguredObjectSave
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ConfiguredObjectSave::class)]
 class ConfiguredObjectSaveTest extends TestCase {
 
 	/**

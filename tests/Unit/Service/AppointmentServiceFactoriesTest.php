@@ -35,18 +35,20 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The appointment services are built with their seams attached, each seam on its own.
  *
- * @covers \OCA\Pipelinq\Service\AppointmentServiceFactories
- * @covers \OCA\Pipelinq\Service\AppointmentSeams
- * @uses   \OCA\Pipelinq\Service\AvailabilityService
- * @uses   \OCA\Pipelinq\Service\BookingService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentServiceFactories::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentSeams::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AvailabilityService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AppointmentServiceFactoriesTest extends TestCase {
 
 	/**
@@ -64,17 +66,17 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->services = [
-			IAppConfig::class => $this->createMock(originalClassName: IAppConfig::class),
-			RegisterResolverServiceInterface::class => $this->createMock(originalClassName: RegisterResolverServiceInterface::class),
-			ICacheFactory::class => $this->createMock(originalClassName: ICacheFactory::class),
-			LoggerInterface::class => $this->createMock(originalClassName: LoggerInterface::class),
-			ObjectServiceInterface::class => $this->createMock(originalClassName: ObjectServiceInterface::class),
-			IUserSession::class => $this->createMock(originalClassName: IUserSession::class),
-			EligibilityService::class => $this->createMock(originalClassName: EligibilityService::class),
-			IJobList::class => $this->createMock(originalClassName: IJobList::class),
-			AppointmentEmailService::class => $this->createMock(originalClassName: AppointmentEmailService::class),
-			AppointmentCalendarLeafProvider::class => $this->createMock(originalClassName: AppointmentCalendarLeafProvider::class),
-			AppointmentPaymentProvider::class => $this->createMock(originalClassName: AppointmentPaymentProvider::class),
+			IAppConfig::class => $this->createMock(type: IAppConfig::class),
+			RegisterResolverServiceInterface::class => $this->createMock(type: RegisterResolverServiceInterface::class),
+			ICacheFactory::class => $this->createMock(type: ICacheFactory::class),
+			LoggerInterface::class => $this->createMock(type: LoggerInterface::class),
+			ObjectServiceInterface::class => $this->createMock(type: ObjectServiceInterface::class),
+			IUserSession::class => $this->createMock(type: IUserSession::class),
+			EligibilityService::class => $this->createMock(type: EligibilityService::class),
+			IJobList::class => $this->createMock(type: IJobList::class),
+			AppointmentEmailService::class => $this->createMock(type: AppointmentEmailService::class),
+			AppointmentCalendarLeafProvider::class => $this->createMock(type: AppointmentCalendarLeafProvider::class),
+			AppointmentPaymentProvider::class => $this->createMock(type: AppointmentPaymentProvider::class),
 		];
 	}//end setUp()
 
@@ -86,7 +88,7 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $missing = []): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($container, $missing): object {
 				if (in_array(needle: $id, haystack: $missing, strict: true) === true) {
@@ -122,7 +124,7 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 */
 	public function testRegisterAddsBothFactoriesAndBuildsNothing(): void {
 		$factories = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;

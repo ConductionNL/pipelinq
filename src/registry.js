@@ -131,10 +131,6 @@ import { lazyComponent } from '@conduction/nextcloud-vue'
 //     actions on the export controllers, nor the run-detail manifest +
 //     schema-snapshot drill-down). Object CRUD still flows through the shared
 //     object store; these views add the action surface. ---
-// --- Features & roadmap page. Was type:"roadmap", dispatched straight to
-//     the library's CnFeaturesAndRoadmapPage, which renders two tabs and
-//     declares no slots. FeaturesRoadmapView renders that page unchanged and
-//     adds one link to the help desk comparison on pipelinq.conduction.nl. ---
 // --- Flows (ADR-110 Decision 4). The list and the canvas are the shared
 //     `flows` / `flow-detail` manifest page types; only the SIDEBAR is an
 //     app component, because CnFlowSidebar has to mount in the NC app
@@ -189,6 +185,7 @@ import {
 } from './services/segmentForm.js'
 import { moveTicketStatus, ticketStatusTargets } from './utils/ticketBoardMoves.js'
 import { ticketPhoneSearch } from './utils/ticketPhoneSearch.js'
+import { PosCustomerSettingsSection, PosTillNoteSection } from './views/admin/posCustomerSettingsSection.js'
 
 // Every component here loads with the page, widget or dialog that uses it, not
 // with the app: the entry bundle holds the registry, not the components (as dossiq).
@@ -564,10 +561,6 @@ const WebFormPublishModal = lazyComponent(
 	() => import('./modals/WebFormPublishModal.vue'),
 	'WebFormPublishModal',
 )
-const PosCustomerSettingsView = lazyComponent(
-	() => import('./views/admin/PosCustomerSettings.vue'),
-	'PosCustomerSettingsView',
-)
 const BlastMonitorView = lazyComponent(
 	() => import('./views/blasts/BlastMonitor.vue'),
 	'BlastMonitorView',
@@ -640,10 +633,6 @@ const ExportRunsView = lazyComponent(
 	() => import('./views/export/ExportRuns.vue'),
 	'ExportRunsView',
 )
-const FeaturesRoadmapView = lazyComponent(
-	() => import('./views/FeaturesRoadmapView.vue'),
-	'FeaturesRoadmapView',
-)
 const FlowDetailSidebar = lazyComponent(
 	() => import('./views/flows/FlowDetailSidebar.vue'),
 	'FlowDetailSidebar',
@@ -663,10 +652,6 @@ const LeadForecastTab = lazyComponent(
 const LeadListView = lazyComponent(
 	() => import('./views/leads/LeadList.vue'),
 	'LeadListView',
-)
-const LoyaltyAccountCreationView = lazyComponent(
-	() => import('./views/loyalty/LoyaltyAccountCreation.vue'),
-	'LoyaltyAccountCreationView',
 )
 const CampaignReportView = lazyComponent(
 	() => import('./views/marketing/CampaignReport.vue'),
@@ -802,11 +787,6 @@ const registry = {
 		component: ProspectsView,
 		_note: 'Full-page expansion of ProspectWidget (refactor-pipelinq-ia-alignment): scored-prospect list with sortable columns + convert-to-lead action over the prospect Pinia store; lib has no declarative type for scored external-source enrichment.',
 	},
-	FeaturesRoadmapView: {
-		kind: 'page',
-		component: FeaturesRoadmapView,
-		_note: 'Wraps the library\'s CnFeaturesAndRoadmapPage and adds one link to the help desk capability comparison on pipelinq.conduction.nl/compare. The library component declares no slots, so the link cannot be added from the manifest; the page moves back to type:"roadmap" the day the library can carry it.',
-	},
 
 	// --- Dashboard widgets (rendered as #widget-{id} slots inside
 	//     CnDashboardPage via the manifest Dashboard page's `slots` map). ---
@@ -926,11 +906,6 @@ const registry = {
 		_note: 'Win/loss pie chart + KPI stats block with a date-range selector (REQ-LM-008).',
 	},
 	// --- Loyalty program (loyalty-program). ---
-	LoyaltyAccountCreationView: {
-		kind: 'page',
-		component: LoyaltyAccountCreationView,
-		_note: 'GDPR-compliant loyalty account enrollment form: mandatory opt-in checkbox, terms version capture, customerId+programmeId input (REQ-LOY-010-01).',
-	},
 
 	// --- POS transactions. The PosTransactions list + detail are now declarative
 	//     pages (pipelinq-declarative-pages-round1 / pipelinq-pos-mdm-detail-
@@ -996,10 +971,15 @@ const registry = {
 		...PANEL_WIDGET_META,
 		_note: "ZReportDetail grid widget, board PqZReport's Boekhouding card: the shillinq bookkeeping status and journal entry id, the manager-gated, idempotent pass-on-again action (POST /api/pos-bookkeeping/post) and the VAT and payment-method breakdowns (arrays on the Z-report, not child records). The GL journal itself is owned by shillinq (pipelinq-bookkeeping-to-shillinq).",
 	},
-	PosCustomerSettingsView: {
-		kind: 'page',
-		component: PosCustomerSettingsView,
-		_note: 'Admin settings panel for the POS customer-link lookup: search fields, purchase-history depth, marketing-consent sync toggle and the on-account-requires-customer invariant (pos-customer-link, REQ-PCL-006).',
+	PosCustomerSettingsSection: {
+		kind: 'section',
+		component: PosCustomerSettingsSection,
+		_note: 'The POS customer-link lookup settings as a shared fields section (CnSettingsFieldsSection): search fields, purchase-history depth, marketing-consent sync and the on-account-requires-customer invariant (pos-customer-link, REQ-PCL-006). Mounted by the PosCustomerSettings settings page and the pos-lookup admin tab.',
+	},
+	PosTillNoteSection: {
+		kind: 'section',
+		component: PosTillNoteSection,
+		_note: 'The note on the PosCustomerSettings settings page that says where cashiers see these settings, with a link to the till.',
 	},
 
 	// --- Cash register audit log (pos-kassakoppeling-audit). The list is a
@@ -1620,7 +1600,7 @@ const registry = {
 	SocialAccountsView: {
 		kind: 'page',
 		component: SocialAccountsView,
-		_note: "Connected social accounts, and the only place a connection is started, restarted or ended (social-publishing). Custom rather than type:index because Connect is a three-step conversation the grammar has no verb for: Pipelinq answers WHAT to connect, the BROWSER posts that to OpenRegister's own connect endpoint with the user's session, and the consent screen returns to this page's own path. The authorization code and the token never pass through Pipelinq (rule 2 of the marketing architecture, ADR-064). One component serves both SocialAccounts and SocialAccountDetail: the account has to be in the PATH because OpenRegister's safeReturnUrl() drops a query string.",
+		_note: "Connected social accounts, and the only place a connection is started, restarted or ended (social-publishing). Custom rather than type:index because Connect is a three-step conversation the grammar has no verb for: Pipelinq answers WHAT to connect, the BROWSER posts that to OpenRegister's own connect endpoint with the user's session, and the consent screen returns to this page's own path. The authorization code and the token never pass through Pipelinq (rule 2 of the marketing architecture, ADR-064). One page serves /social-accounts and /social-accounts/:id: the account has to be in the PATH because OpenRegister's safeReturnUrl() drops a query string.",
 	},
 	SocialPostFormView: {
 		kind: 'page',

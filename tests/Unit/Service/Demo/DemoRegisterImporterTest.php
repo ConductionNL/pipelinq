@@ -19,34 +19,34 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Demo;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
+use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
+use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
+use OCA\Pipelinq\Service\Demo\DemoUserFields;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
-use OCA\Pipelinq\Service\ConfigFileLoaderService;
-use OCA\Pipelinq\Service\Demo\DemoUserFields;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
-/**
- * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
- * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\Demo\DemoUserFields
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Service\Demo\ExampleUserAccounts
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRegisterImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordSweeper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoUserFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\ExampleUserAccounts::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DemoRegisterImporterTest extends TestCase {
 	/**
 	 * Calls the fake OpenRegister services received, in order.
@@ -167,7 +167,7 @@ class DemoRegisterImporterTest extends TestCase {
 			}
 		);
 
-		$logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger     = $this->createMock(type: LoggerInterface::class);
 		$userFields = new DemoUserFields(
 			userSession: $this->userSession(uid: $actingUid),
 			userManager: $this->userManager(),

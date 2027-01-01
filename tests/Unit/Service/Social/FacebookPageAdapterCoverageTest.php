@@ -26,17 +26,19 @@ use OCA\Pipelinq\Service\Social\FacebookPageAdapter;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Body limit, messaging platform, post URL, metrics call and the sharer address.
- *
- * @covers \OCA\Pipelinq\Service\Social\FacebookPageAdapter
- * @uses   \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
- * @uses   \OCA\Pipelinq\Service\Social\Support\PostMetricsCall
- * @uses   \OCA\Pipelinq\Service\Social\ReadsMetaConversations
- * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
- * @uses   \OCA\Pipelinq\Service\Social\SocialPublishRequest
  */
+#[CoversClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Social\Support\PostMetricsCall::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
 class FacebookPageAdapterCoverageTest extends TestCase {
 
 	/**
@@ -45,7 +47,7 @@ class FacebookPageAdapterCoverageTest extends TestCase {
 	 * @return FacebookPageAdapter
 	 */
 	private function adapter(): FacebookPageAdapter {
-		$gateway = $this->createMock(originalClassName: SocialBrokerGateway::class);
+		$gateway = $this->createMock(type: SocialBrokerGateway::class);
 
 		return new class($gateway) extends FacebookPageAdapter {
 			/**

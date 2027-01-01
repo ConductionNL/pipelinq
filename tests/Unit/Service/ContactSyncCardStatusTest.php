@@ -44,24 +44,24 @@ class ContactSyncCardStatusTest extends TestCase {
 	 * @return ContactSyncService The service.
 	 */
 	private function service(array $cards, bool $enabled = true): ContactSyncService {
-		$book = $this->createMock(originalClassName: IAddressBook::class);
+		$book = $this->createMock(type: IAddressBook::class);
 		$book->method('getKey')->willReturn('7');
 		$book->method('getDisplayName')->willReturn('Pipelinq CRM');
 
-		$manager = $this->createMock(originalClassName: IContactsManager::class);
+		$manager = $this->createMock(type: IContactsManager::class);
 		$manager->method('isEnabled')->willReturn($enabled);
 		$manager->method('search')->willReturn($cards);
 		$manager->method('getUserAddressBooks')->willReturn([$book]);
 
 		return new ContactSyncService(
 			contactsManager: $manager,
-			contactImportService: $this->createMock(originalClassName: ContactImportService::class),
-			contactVcardService: $this->createMock(originalClassName: ContactVcardService::class),
-			linkedUidsService: $this->createMock(originalClassName: ContactLinkedUidsService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			contactImportService: $this->createMock(type: ContactImportService::class),
+			contactVcardService: $this->createMock(type: ContactVcardService::class),
+			linkedUidsService: $this->createMock(type: ContactLinkedUidsService::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
 			revisions: new VcardRevision(),
-			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(type: IAppConfig::class)),
 		);
 	}//end service()
 

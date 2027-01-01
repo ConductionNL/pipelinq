@@ -1,0 +1,5 @@
+- [x] Check inbound links for each page first.
+- [x] `LoyaltyEnrollment`: removed, nothing linked to it.
+- [x] `SocialAccountDetail`: folded into `SocialAccounts` (`/social-accounts/:id?`).
+- [x] Delete the components that are no longer used, update their specs.
+- [x] Spec delta and tests.

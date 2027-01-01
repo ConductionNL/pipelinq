@@ -32,11 +32,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
- */
+#[CoversClass(\OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ScheduledTaskStoreTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

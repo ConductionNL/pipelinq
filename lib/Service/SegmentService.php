@@ -29,8 +29,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
 use OCA\Pipelinq\Service\Marketing\SegmentObjectStore;
-use OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability;
-use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
+use OCA\Pipelinq\Service\Marketing\SegmentNarrowing;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleValidator;
 use OCA\Pipelinq\Service\Marketing\SegmentSettings;
@@ -133,9 +132,8 @@ class SegmentService implements SegmentServiceInterface {
 	 * @param LoggerInterface $logger Logger.
 	 * @param SegmentSignalService $signals The derived fields a rule may also use.
 	 * @param SegmentRuleTree $ruleTree Reads stored rules as one group tree and measures its depth.
-	 * @param ListQueryWhereCapability|null $whereCapability Whether OpenRegister takes `_where`; without it every row is loaded.
-	 * @param SegmentQueryCompiler $compiler Compiles the rules into the `_where` that narrows the rows loaded.
 	 * @param SegmentRuleValidator $validator Checks a rule tree against the schema's properties.
+	 * @param SegmentNarrowing|null $narrowing The `_where` that narrows the rows loaded; without it every row is loaded.
 	 *
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
@@ -146,9 +144,8 @@ class SegmentService implements SegmentServiceInterface {
 		private LoggerInterface $logger,
 		private SegmentSignalService $signals,
 		private SegmentRuleTree $ruleTree = new SegmentRuleTree(),
-		private ?ListQueryWhereCapability $whereCapability = null,
-		private SegmentQueryCompiler $compiler = new SegmentQueryCompiler(),
 		private SegmentRuleValidator $validator = new SegmentRuleValidator(),
+		private ?SegmentNarrowing $narrowing = null,
 	) {
 	}//end __construct()
 
@@ -160,6 +157,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-segment-builder-lists-the-signals-and-validates-a-rule-on-one
 	 */
+	#[\Override]
 	public function signalCatalogue(): array {
 		return $this->signals->catalogue();
 	}//end signalCatalogue()
@@ -171,6 +169,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-an-unresolved-signal-shrinks-the-audience
 	 */
+	#[\Override]
 	public function signalAvailability(): array {
 		return $this->signals->availability();
 	}//end signalAvailability()
@@ -272,6 +271,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
+	#[\Override]
 	public function previewRulePayload(array $rules, string $entityType): array {
 		$error = $this->validateRules(rules: $rules, entityType: $entityType);
 		if ($error !== null) {
@@ -305,6 +305,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
+	#[\Override]
 	public function getMembersForBlast(string $segmentId): array {
 		$segment = $this->loadSegment(segmentId: $segmentId);
 		if ($segment === null) {
@@ -355,6 +356,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
+	#[\Override]
 	public function listSegments(int $page, int $limit): array {
 		$page = max(1, $page);
 		$limit = min(100, max(1, $limit));
@@ -387,6 +389,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
+	#[\Override]
 	public function getSegmentById(string $segmentId): ?array {
 		if ($segmentId === '') {
 			return null;
@@ -411,6 +414,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
+	#[\Override]
 	public function createSegment(array $payload, string $createdByUid): array {
 		$name = (string)($payload['name'] ?? '');
 		if (trim($name) === '') {
@@ -454,6 +458,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md#requirement-api-endpoints-crud-and-query
 	 */
+	#[\Override]
 	public function updateSegment(string $segmentId, array $payload): array {
 		if ($segmentId === '') {
 			return ['error' => 'Invalid id'];
@@ -648,6 +653,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
+	#[\Override]
 	public function previewSegmentMembers(string $segmentId, int $limit = 50): array {
 		$limit = min(500, max(1, $limit));
 		if ($segmentId === '') {
@@ -673,6 +679,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
+	#[\Override]
 	public function refreshSegmentSize(string $segmentId): int {
 		if ($segmentId === '') {
 			return 0;
@@ -926,6 +933,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
+	#[\Override]
 	public function estimateSize(string $segmentId): int {
 		$cached = $this->settings->cachedEstimate(segmentId: $segmentId);
 		if ($cached !== null) {
@@ -1854,39 +1862,12 @@ class SegmentService implements SegmentServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	private function narrowingWhere(?array $rules, string $entityType): ?array {
-		if ($rules === null || $this->narrowingUnavailable() === true) {
+		if ($rules === null || $this->narrowing === null || $this->narrowing->available() === false) {
 			return null;
 		}
 
-		return $this->compiler->where(rules: $rules, types: $this->storedColumnTypes(entityType: $entityType));
+		return $this->narrowing->where(rules: $rules, properties: $this->resolveSchemaProperties(entityType: $entityType));
 	}//end narrowingWhere()
-
-	/**
-	 * Whether OpenRegister cannot answer a narrowed read.
-	 *
-	 * @return bool
-	 */
-	private function narrowingUnavailable(): bool {
-		return $this->whereCapability === null || $this->whereCapability->isAvailable() === false;
-	}//end narrowingUnavailable()
-
-	/**
-	 * The stored string, integer and number columns of an entity type by name; derived signals are left out.
-	 *
-	 * @param string $entityType The entity type.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function storedColumnTypes(string $entityType): array {
-		$types = [];
-		foreach (($this->resolveSchemaProperties(entityType: $entityType) ?? []) as $name => $property) {
-			if (is_string($name) === true && $this->signals->isSignalField(field: $name) === false) {
-				$types[$name] = $this->validator->propertyType(property: $property);
-			}
-		}
-
-		return $types;
-	}//end storedColumnTypes()
 
 	/**
 	 * Rows from OpenRegister as plain payloads.

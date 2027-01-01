@@ -59,6 +59,7 @@ class PortalServiceAccountCheck extends ServiceAccountCheck {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Pipelinq customer portal service account');
 	}//end getName()
@@ -70,6 +71,7 @@ class PortalServiceAccountCheck extends ServiceAccountCheck {
 	 *
 	 * @return string The sentence.
 	 */
+	#[\Override]
 	protected function usableText(string $userId): string {
 		return $this->l10n->t('Customer portal writes run as %s.', [$userId]);
 	}//end usableText()
@@ -79,6 +81,7 @@ class PortalServiceAccountCheck extends ServiceAccountCheck {
 	 *
 	 * @return string The sentence.
 	 */
+	#[\Override]
 	protected function consequenceText(): string {
 		return $this->l10n->t(
 			'Until you choose one in the Pipelinq settings, the customer portal cannot save anything: residents cannot log in or reset their password.'

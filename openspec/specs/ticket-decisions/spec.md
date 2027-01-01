@@ -16,6 +16,7 @@ When decidiq is installed, the ticket page SHALL have a tab Decisions beside Ove
 - AND the tab lists it
 
 #### Scenario: The tab explains the two routes
+@e2e exclude covered by tests/vitest/ticketDecisionsTab.spec.js "gives the leaf the ticket's words for its empty state (board PqTicketDecisions)" (vitest): the ticket's decisions leaf is handed the exact sentence about the two routes, 'No decision linked' and 'Create a proposal for this ticket', each with its Dutch line; the tab itself repeats no second line. Drawing the empty line is decidiq's leaf and is not asserted here.
 - GIVEN a ticket with no decision and no linked case
 - WHEN the Decisions tab opens
 - THEN it reads "A decision can be prepared straight from this ticket as a proposal in decidiq, or the request becomes a case in dossiq first. Either way the decision shows here."
@@ -24,6 +25,7 @@ When decidiq is installed, the ticket page SHALL have a tab Decisions beside Ove
 The two routes show above the list at all times, with or without a decision. The empty line and the labels of Create and Open in decidiq are the leaf's, so decidiq words them.
 
 #### Scenario: Convert to case shows once in the simple structure
+@e2e exclude covered by tests/vitest/ticketDecisionsSimpleConvert.spec.js 'the Decisions head of the simple page names the two routes and has no second Convert to case' (vitest): the simple overlay builds the ticket page with its own Case section (RequestConversionWidget) and sets the Decisions head's `convert: false`, and the registry's TicketDecisionRoutesWidget, mounted with that content, draws the head without Convert to case, while the full page's head keeps it. The two routes are the sentence handed to decidiq's leaf, covered under "The tab explains the two routes".
 - GIVEN the simple structure, whose ticket page has a Case section with Convert to case
 - WHEN the handler opens the Decisions tab
 - THEN the tab names the two routes and has no second Convert to case

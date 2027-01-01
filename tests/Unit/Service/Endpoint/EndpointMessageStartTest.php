@@ -58,8 +58,8 @@ class EndpointMessageStartTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader      = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->attachments = $this->createMock(originalClassName: TicketUploads::class);
+		$this->reader      = $this->createMock(type: MainRegisterReader::class);
+		$this->attachments = $this->createMock(type: TicketUploads::class);
 	}//end setUp()
 
 	/**
@@ -68,7 +68,7 @@ class EndpointMessageStartTest extends TestCase {
 	 * @return EndpointMessageStart
 	 */
 	private function service(): EndpointMessageStart {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: self::NOW));
 		$replies = new EndpointMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
 		return new EndpointMessageStart(reader: $this->reader, attachments: $this->attachments, replies: $replies, time: $time);

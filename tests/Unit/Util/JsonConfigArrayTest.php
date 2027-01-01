@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\JsonConfigArray;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A JSON array is decoded; unset or non-array JSON is empty.
- *
- * @covers \OCA\Pipelinq\Util\JsonConfigArray
  */
+#[CoversTrait(\OCA\Pipelinq\Util\JsonConfigArray::class)]
 class JsonConfigArrayTest extends TestCase {
 
 	/**

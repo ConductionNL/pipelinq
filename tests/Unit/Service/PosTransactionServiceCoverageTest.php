@@ -38,6 +38,9 @@ use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Fake OR ObjectService for the coverage tests: answers find() from a queue
@@ -208,17 +211,16 @@ class TxCovTransitionEngine {
 /**
  * Coverage tests for PosTransactionService: transition wrappers, error
  * mapping, tax report, settle side effects and config fallbacks.
- *
- * @covers \OCA\Pipelinq\Service\PosTransactionService
- * @uses \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @uses \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses \OCA\Pipelinq\Event\PosStockMovedEvent
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosTransactionService::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesClass(\OCA\Pipelinq\Event\PosStockMovedEvent::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosTransactionServiceCoverageTest extends TestCase {
 
 	/**

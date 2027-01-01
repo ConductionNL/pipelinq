@@ -151,6 +151,7 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
 	 */
+	#[\Override]
 	public function ask(string $subjectRef, string $collectionId, string $question, string $title = ''): ?array {
 		$dossier = $this->ownedDossier(subjectRef: $subjectRef, collectionId: $collectionId);
 		if ($dossier === null) {
@@ -211,6 +212,7 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
+	#[\Override]
 	public function reply(string $subjectRef, string $ticketId, string $message): ?array {
 		$ticket = $this->tickets->find(schemaKey: self::TICKET, id: $ticketId);
 		if ($ticket === null || $this->isOwnQuestion(ticket: $ticket, subjectRef: $subjectRef) === false) {

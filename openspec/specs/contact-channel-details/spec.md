@@ -22,12 +22,14 @@ The `client` and `contact` schemas SHALL declare `emails[]` (`kind`, `value`, `p
 The Client and Contact detail pages SHALL display each entity's `emails[]` as a list of `mailto:` links, `phones[]` as a list of `tel:` links, and `socialProfiles[]` as a list of profile links, each row labelled with its `kind`/`network` and, when set, a primary and/or verified indicator. An entity with no channels of a given type SHALL show an empty-state message for that list rather than nothing.
 
 #### Scenario: A client's emails render as clickable mailto links with a kind label
+@e2e exclude covered by tests/vitest/contactChannelsGroups.spec.js 'render the same markup' (vitest): the snapshot pins each email as a mailto: link after its kind label (Work, Private) with the primary and verified marks; tests/e2e/spec-coverage/contact-channel-details.spec.ts renders the section on a live client
 
 - **GIVEN** a client with `emails: [{kind: "work", value: "info@acme.example", primary: true, verified: false}]`
 - **WHEN** the client's detail page is opened
 - **THEN** the page SHALL show a link `mailto:info@acme.example` labelled with its kind
 
 #### Scenario: No channels shows an empty state
+@e2e exclude covered by tests/vitest/contactChannelsGroups.spec.js 'render the empty lines when there are no entries' (vitest): with no entries the section shows 'No email addresses yet.', 'No phone numbers yet.' and 'No social profiles yet.' instead of an empty list
 
 - **GIVEN** a client with no `emails[]` entries
 - **WHEN** the client's detail page is opened
@@ -38,12 +40,14 @@ The Client and Contact detail pages SHALL display each entity's `emails[]` as a 
 The detail page SHALL offer an "Add" affordance for each of `emails[]`, `phones[]` and `socialProfiles[]` that opens a dedicated modal for that channel type. Saving the modal SHALL add or update the entry and persist the entity. Marking an entry primary SHALL clear any other entry's primary flag in the same array, and the legacy scalar `email`/`phone` field SHALL be recomputed from the array's primary entry (falling back to the first entry when none is marked primary) as part of that save.
 
 #### Scenario: Adding an email opens a modal and persists on save
+@e2e exclude covered by tests/vitest/contactChannelsPersist.spec.js 'adds an email, makes it the only primary, sets the primary address and writes back' (vitest): Add opens the email modal, saving stores the new entry through the object store and closes the modal; tests/e2e/spec-coverage/contact-channel-details.spec.ts 'Add, Email address opens the add-email form in the card' opens it on a live client
 
 - **GIVEN** a client's detail page with no emails
 - **WHEN** the user clicks "Add" on the Emails section, fills in an address and saves
 - **THEN** the modal SHALL close and the new email SHALL appear in the list
 
 #### Scenario: Marking a second email primary demotes the first
+@e2e exclude covered by tests/vitest/contactChannelsPersist.spec.js 'adds an email, makes it the only primary, sets the primary address and writes back' (vitest): adding a second email marked primary saves the first with primary false and sets the scalar email to the new address
 
 - **GIVEN** a client with one primary email
 - **WHEN** the user adds a second email and marks it primary

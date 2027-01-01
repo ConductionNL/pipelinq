@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The search response, every HTTP GET (URL and options) and every cache read
@@ -47,12 +49,12 @@ use RuntimeException;
  * XWIKI_SEARCH_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\XWikiService
- * @covers \OCA\Pipelinq\Controller\XWikiController
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  *
  * @spec openspec/specs/xwiki-proxy/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\XWikiService::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\XWikiController::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class XWikiSearchGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/XWikiSearchGolden.json';
 
@@ -157,7 +159,7 @@ class XWikiSearchGoldenTest extends TestCase {
 	 * @return XWikiController
 	 */
 	private function controller(array $case): XWikiController {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url, array $options) use ($case): IResponse {
 				$this->calls[] = ['get' => $url, 'options' => $options];
@@ -166,16 +168,16 @@ class XWikiSearchGoldenTest extends TestCase {
 					throw new RuntimeException('http down');
 				}
 
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(type: IResponse::class);
 				$response->method('getStatusCode')->willReturn($answer['status']);
 				$response->method('getBody')->willReturn($answer['body']);
 				return $response;
 			}
 		);
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			function (string $key) use ($case): mixed {
 				$this->calls[] = ['cacheGet' => $key];
@@ -188,10 +190,10 @@ class XWikiSearchGoldenTest extends TestCase {
 				return true;
 			}
 		);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['xwiki_cache_ttl' => ($case['ttl'] ?? $default)][$key] ?? $default)
 		);
@@ -211,12 +213,12 @@ class XWikiSearchGoldenTest extends TestCase {
 				return $this->base;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturn($base !== '');
 		$container->method('get')->willReturn($manager);
 
 		// OpenRegister's xWiki leaf, in process, answering as the case's `or` says.
-		$xwikiLinks = $this->createMock(originalClassName: XwikiLinkServiceInterface::class);
+		$xwikiLinks = $this->createMock(type: XwikiLinkServiceInterface::class);
 		$xwikiLinks->method('searchPages')->willReturnCallback(
 			function (ListQuery $query) use ($case): array {
 				$this->calls[] = ['leaf' => ['search' => $query->search, 'limit' => $query->limit, 'offset' => $query->offset]];
@@ -244,13 +246,13 @@ class XWikiSearchGoldenTest extends TestCase {
 			cacheFactory: $cacheFactory,
 			container: $container,
 			xwikiLinks: $xwikiLinks,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$params = $case['params'];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 
-		return new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new XWikiController(request: $request, xwiki: $service, logger: $this->createMock(type: LoggerInterface::class));
 	}//end controller()
 }//end class

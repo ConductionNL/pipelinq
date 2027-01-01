@@ -21,17 +21,19 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * `GET /api/prospects/abroad`: who may search, and what a search needs.
  *
- * @covers \OCA\Pipelinq\Controller\ProspectAbroadController
  *
  * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
- * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ProspectAbroadController::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class ProspectAbroadControllerTest extends TestCase {
 	/**
 	 * Build the controller.

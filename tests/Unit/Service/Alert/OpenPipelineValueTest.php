@@ -20,15 +20,16 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Alert;
 use OCA\Pipelinq\Service\Alert\OpenPipelineValue;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Sums the value of the open leads of the configured register and schema.
- *
- * @covers \OCA\Pipelinq\Service\Alert\OpenPipelineValue
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Alert\OpenPipelineValue::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class OpenPipelineValueTest extends TestCase {
 
 	/**
@@ -41,7 +42,7 @@ class OpenPipelineValueTest extends TestCase {
 	 * @return OpenPipelineValue
 	 */
 	private function reader(array $config, array $rows, array &$query = []): OpenPipelineValue {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -63,7 +64,7 @@ class OpenPipelineValueTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
 		return new OpenPipelineValue(container: $container, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig));

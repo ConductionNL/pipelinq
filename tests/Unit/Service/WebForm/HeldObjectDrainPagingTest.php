@@ -38,17 +38,18 @@ use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * How the drain pages through held objects and looks up their forms.
- *
- * @covers \OCA\Pipelinq\Service\WebForm\HeldObjectDrain
- * @uses   \OCA\Pipelinq\Service\WebForm\WebFormFinder
- * @uses   \OCA\Pipelinq\Service\WebForm\WebFormIntakeService
- * @uses   \OCA\Pipelinq\Service\SystemServiceAccount
- * @uses   \OCA\Pipelinq\Service\WebForm\HeldDrainRun
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebForm\HeldObjectDrain::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormFinder::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormIntakeService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SystemServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebForm\HeldDrainRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class HeldObjectDrainPagingTest extends TestCase {
 
 	use ObjectServiceContract;

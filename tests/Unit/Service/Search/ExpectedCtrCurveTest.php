@@ -23,10 +23,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Search;
 
 use OCA\Pipelinq\Service\Search\ExpectedCtrCurve;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Search\ExpectedCtrCurve
- */
+#[CoversClass(\OCA\Pipelinq\Service\Search\ExpectedCtrCurve::class)]
 class ExpectedCtrCurveTest extends TestCase {
 
 	/**

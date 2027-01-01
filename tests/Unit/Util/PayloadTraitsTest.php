@@ -31,21 +31,21 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Each trait's toArray() states its own contract: which shapes it accepts,
  * which one wins when an object offers several, and what a miss returns.
- *
- * @covers \OCA\Pipelinq\Util\AnyPayloadToArray
- * @covers \OCA\Pipelinq\Util\CastingPayloadToArray
- * @covers \OCA\Pipelinq\Util\NullablePayloadToArray
- * @covers \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @covers \OCA\Pipelinq\Util\PayloadToArray
- * @covers \OCA\Pipelinq\Util\SerialisedToArray
- * @covers \OCA\Pipelinq\Util\SerialisedPayload
- * @covers \OCA\Pipelinq\Util\EntityPayload
- * @covers \OCA\Pipelinq\Util\ObjectToPlainArray
  */
+#[CoversTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
 class PayloadTraitsTest extends TestCase {
 
 	/**

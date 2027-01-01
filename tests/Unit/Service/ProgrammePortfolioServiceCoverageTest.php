@@ -33,15 +33,16 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Exercises the mode resolution, link rules, progress modes and the
  * OpenRegister read/write seams of ProgrammePortfolioService.
- *
- * @covers \OCA\Pipelinq\Service\ProgrammePortfolioService
- * @uses   \OCA\Pipelinq\Service\Support\ValidationRefusal
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProgrammePortfolioService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\ValidationRefusal::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	/**
 	 * App-config values the double answers, keyed by config key.
@@ -75,8 +76,8 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 			'programmeTask_schema' => 'sch-task',
 			'programmeWorkItem_schema' => 'sch-workitem',
 		];
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -85,7 +86,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	 * @return ProgrammePortfolioService The service under test.
 	 */
 	private function service(): ProgrammePortfolioService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				return ($this->config[$key] ?? $default);

@@ -32,6 +32,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Every ingest path: what is looked up, what is saved (in the argument order
@@ -39,14 +42,16 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * IngestProductVendorMasterGolden.json; set PVM_GOLDEN_RECORD=1 to rewrite it,
  * then run once more without it.
  *
- * @covers \OCA\Pipelinq\Repair\IngestProductVendorMaster
- * @covers \OCA\Pipelinq\Repair\Support\SourceRecordLink
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Repair\Support\SupplierTarget
- * @uses   \OCA\Pipelinq\Repair\Support\VendorMasterLookup
  *
  * @spec openspec/specs/product-vendor-master/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Repair\IngestProductVendorMaster::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\Support\SourceRecordLink::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\SupplierTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\VendorMasterLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class IngestProductVendorMasterGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/IngestProductVendorMasterGolden.json';
 
@@ -168,14 +173,14 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 			'supplier_schema' => 'schema-supplier',
 			'sourceRecord_schema' => 'schema-src',
 		];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		$objects = $this->objectDouble(scenario: $scenario);
 		$contacts = $this->contactsDouble(scenario: $scenario);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match ($id) {
 				'OCA\OpenRegister\Service\ObjectService' => $objects,
@@ -183,7 +188,7 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 			}
 		);
 
-		$vcard = $this->createMock(originalClassName: ContactVcardService::class);
+		$vcard = $this->createMock(type: ContactVcardService::class);
 		$vcard->method('syncToContacts')->willReturnCallback(
 			function (string $type, string $id) use ($scenario): ?string {
 				$this->trace[] = ['syncToContacts' => [$type, preg_replace('/^pvm-ingest-.+$/', 'pvm-ingest-<uniqid>', $id)]];
@@ -191,7 +196,7 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['error', 'warning', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context = []) use ($level): void {
@@ -201,7 +206,7 @@ class IngestProductVendorMasterGoldenTest extends TestCase {
 		}
 
 		$step = new IngestProductVendorMaster(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(type: IAppManager::class),
 			appConfig: $appConfig,
 			contactVcardService: $vcard,
 			container: $container,

@@ -18,12 +18,12 @@ use OCP\IURLGenerator;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pipelinq declares New lead and New customer ticket as app-menu actions, each opening its own create dialog.
- *
- * @covers \OCA\Pipelinq\Listener\AppMenuCreateActionListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\AppMenuCreateActionListener::class)]
 class AppMenuCreateActionListenerTest extends TestCase {
 
 	/** @var INavigationManager&MockObject */
@@ -38,16 +38,16 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	 * @return AppMenuCreateActionListener
 	 */
 	private function listener(): AppMenuCreateActionListener {
-		$this->navigation = $this->createMock(originalClassName: INavigationManager::class);
-		$this->apps       = $this->createMock(originalClassName: IAppManager::class);
+		$this->navigation = $this->createMock(type: INavigationManager::class);
+		$this->apps       = $this->createMock(type: IAppManager::class);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $args): string => '/index.php/apps/pipelinq/'.$args['path'].'#'.$route
 		);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => "/apps/$app/img/$file");
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
 
 		return new AppMenuCreateActionListener(

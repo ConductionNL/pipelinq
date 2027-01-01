@@ -27,13 +27,13 @@ use OCP\AppFramework\OCS\OCSNotFoundException;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * fetchOne finds or throws; saveObjectFor strips @self and saves by id.
- *
- * @covers \OCA\Pipelinq\Service\Support\PosObjectReadWrite
- * @covers \OCA\Pipelinq\Util\PosObjectFetch
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\PosObjectReadWrite::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\PosObjectFetch::class)]
 class PosObjectReadWriteTest extends TestCase {
 
 	/**

@@ -32,19 +32,22 @@ use OCA\Pipelinq\Service\DossierQuestionService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for EndpointQuestionController.
  *
  * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
- *
- * @uses   \OCA\Pipelinq\Controller\Support\EndpointAssertionGate
  */
-class EndpointQuestionControllerTest extends TestCase {
+#[CoversClass(\OCA\Pipelinq\Controller\EndpointQuestionController::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalAssertionVerifier::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\EndpointAssertionGate::class)]
+class PortalQuestionControllerTest extends TestCase {
 
 	private const SECRET = 'pipelinq-question-test-secret-0123';
 	private const RESIDENT = 'subj-7f3a';
@@ -203,6 +206,22 @@ class EndpointQuestionControllerTest extends TestCase {
 	}//end testSomeoneElsesDossierIsNotFound()
 
 	/**
+	 * A throttler that fails to count the rejected call never turns the 404 into an error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 */
+	public function testAFailingThrottlerStillAnswersNotFound(): void {
+		$this->questions->method('ask')->willReturn(null);
+		$this->throttler->expects($this->once())->method('registerAttempt')->willThrowException(new \RuntimeException('cache down'));
+
+		$response = $this->controller(assertion: $this->assertion(), params: ['collectionId' => 'dossier-2', 'question' => 'Vraag'])->ask();
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+	}//end testAFailingThrottlerStillAnswersNotFound()
+
+	/**
 	 * Scenario: A resident replies, and a reply to someone else's question is 404.
 	 *
 	 * @return void
@@ -243,9 +262,6 @@ class EndpointQuestionControllerTest extends TestCase {
 	/**
 	 * A failed reply save answers 503 without leaking the reason.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\EndpointQuestionController
-	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
-	 *
 	 * @return void
 	 */
 	public function testAFailedReplySaveIsUnavailable(): void {
@@ -261,9 +277,6 @@ class EndpointQuestionControllerTest extends TestCase {
 
 	/**
 	 * A throttler that cannot count the attempt does not turn a refusal into an error.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\EndpointQuestionController
-	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
 	 *
 	 * @return void
 	 */

@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Reads the register as the import composes it, with every fragment merged.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SharedLabelListSchemaTest extends TestCase {
 
 	/**
@@ -48,7 +48,7 @@ class SharedLabelListSchemaTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$this->config = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 	}//end setUp()

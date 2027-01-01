@@ -34,14 +34,14 @@ use OCP\IAppConfig;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A created, updated or plain event reads no config, asks for no user and
  * draws no reference number.
- *
- * @covers \OCA\Pipelinq\Listener\TaskCreatedByCreatingListener
- * @covers \OCA\Pipelinq\Listener\TicketReferenceCreatingListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TaskCreatedByCreatingListener::class)]
+#[CoversClass(\OCA\Pipelinq\Listener\TicketReferenceCreatingListener::class)]
 class CreatingListenersIgnoreOtherEventsTest extends TestCase {
 
 	/**

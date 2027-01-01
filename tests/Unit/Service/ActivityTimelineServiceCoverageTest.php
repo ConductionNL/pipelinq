@@ -40,24 +40,26 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Date bounds on the timeline, worklog durations and the shapes a worklog save answers.
- *
- * @covers \OCA\Pipelinq\Service\ActivityTimelineService
- * @uses \OCA\Pipelinq\Service\ActivityTimelineReader
- * @uses \OCA\Pipelinq\Service\ActivityItemNormalizer
- * @uses \OCA\Pipelinq\Service\DateBounds
- * @uses \OCA\Pipelinq\Service\PageRequest
- * @uses \OCA\Pipelinq\Service\TimelineEntity
- * @uses \OCA\Pipelinq\Service\TimelineFilter
- * @uses \OCA\Pipelinq\Service\TimelinePages
- * @uses \OCA\Pipelinq\Service\TimelineRun
- * @uses \OCA\Pipelinq\Service\TimelineSource
- * @uses \OCA\Pipelinq\Service\ActivityOrigin
- * @uses \OCA\Pipelinq\Service\Support\NonEmptyString
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ActivityTimelineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ActivityTimelineReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ActivityItemNormalizer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DateBounds::class)]
+#[UsesClass(\OCA\Pipelinq\Service\PageRequest::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineEntity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineFilter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelinePages::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TimelineSource::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ActivityOrigin::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\NonEmptyString::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ActivityTimelineServiceCoverageTest extends TestCase {
 
 	/**
@@ -104,7 +106,7 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 	 * @return ActivityTimelineService
 	 */
 	private function makeService(array $notes=[]): ActivityTimelineService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default='') => match ($key) {
 				'register' => $this->registerId,
@@ -117,11 +119,11 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createMock(type: TicketService::class);
 		$tickets->method('getSchemaId')->willReturn('ticket-s');
 		$tickets->method('save')->willReturnCallback(fn (): mixed => $this->saveResult);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $params): array {
 				$filters = $params['filters'];
@@ -148,7 +150,7 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$service = $this->createMock(type: ObjectEntityInterface::class);
 		$service->method('getObject')->willReturn(['name' => 'Locatiebezoek']);
 		$objects->method('find')->willReturnCallback(
 			static function (int|string $id) use ($service): ?ObjectEntityInterface {
@@ -160,7 +162,7 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$notesService = $this->createMock(originalClassName: NotesService::class);
+		$notesService = $this->createMock(type: NotesService::class);
 		$notesService->method('getNotes')->willReturnCallback(
 			static function (string $type, string $id) use ($notes): array {
 				if ($type === 'openregister' && $id === 'client-1') {
@@ -171,26 +173,26 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$fatma = $this->createMock(originalClassName: IUser::class);
+		$fatma = $this->createMock(type: IUser::class);
 		$fatma->method('getDisplayName')->willReturn('Fatma Yildiz');
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnMap([['fatma', $fatma], ['gone', null]]);
 
 		$reader = $this->emailReader;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturnCallback(
 			static fn (string $id): bool => $reader !== null && $id === 'OCA\\OpenRegister\\Contract\\EmailLinkReaderInterface'
 		);
 		$container->method('get')->willReturnCallback(static fn (): ?object => $reader);
 
-		$formatter = $this->createMock(originalClassName: IDateTimeFormatter::class);
+		$formatter = $this->createMock(type: IDateTimeFormatter::class);
 		$formatter->method('formatDateTime')->willReturn('8 oktober 2026 om 14:00');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new ActivityTimelineService(
 			appConfig: $config,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			logger: $logger,
 			ticketService: $tickets,
 			reader: new ActivityTimelineReader(
@@ -271,6 +273,36 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			$params
 		);
 	}//end testLeadQueriesItsEmailAndCalendarLinks()
+
+	/**
+	 * A client is matched on its contact moments and tasks as well as its links.
+	 *
+	 * @return void
+	 */
+	public function testClientQueriesItsInteractionsTasksAndLinks(): void {
+		$params = $this->makeService()->resolveEntityQueryParams('client', 'c-1');
+
+		self::assertSame(expected: ['interaction', 'task', 'emailLink', 'calendarLink'], actual: array_keys(array: $params));
+		self::assertSame(expected: 'c-1', actual: $params['interaction']['client']);
+		self::assertSame(expected: ['clientId' => 'c-1'], actual: $params['task']);
+		self::assertSame(expected: ['linkedEntityType' => 'client', 'linkedEntityId' => 'c-1'], actual: $params['calendarLink']);
+	}//end testClientQueriesItsInteractionsTasksAndLinks()
+
+	/**
+	 * A request is matched through its parent ticket, and an unknown type matches nothing.
+	 *
+	 * @return void
+	 */
+	public function testRequestQueriesByParentTicketAndUnknownTypeNothing(): void {
+		$service = $this->makeService();
+		$params  = $service->resolveEntityQueryParams('request', 'r-2');
+
+		self::assertSame(expected: 'r-2', actual: $params['interaction']['parentTicket']);
+		self::assertSame(expected: ['requestId' => 'r-2'], actual: $params['task']);
+		self::assertSame(expected: ['linkedEntityType' => 'request', 'linkedEntityId' => 'r-2'], actual: $params['emailLink']);
+		self::assertSame(expected: ['emailLink', 'calendarLink'], actual: array_keys(array: $service->resolveEntityQueryParams('contact', 'k-3')));
+		self::assertSame(expected: [], actual: $service->resolveEntityQueryParams('invoice', 'x'));
+	}//end testRequestQueriesByParentTicketAndUnknownTypeNothing()
 
 	/**
 	 * Worklog durations add up; an unparseable or empty duration counts as zero.

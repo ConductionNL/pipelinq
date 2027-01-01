@@ -84,7 +84,7 @@ class ExampleSetFlowStepKeysTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 40, actual: $steps, message: 'the Zuiddrecht flows are read');
+		$this->assertGreaterThan(minimum: 40, actual: $steps, message: 'the Zuiddrecht flows are read');
 	}//end testEveryFlowStepUsesOnlyTheKeysItsNodeReads()
 
 	/**

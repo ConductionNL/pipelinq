@@ -12,6 +12,7 @@ and the weighted forecast on its count line, SHALL show each lead's client and s
 its Verouderd lens.
 
 #### Scenario: PqLeads
+@e2e tests/e2e/leads-active-filter-line.spec.ts
 
 - **WHEN** a user opens Leads
 - **THEN** the Active line shows "Pijplijn: Verkoop", the count line reads "… open leads · € … in de pijplijn, € …

@@ -27,24 +27,27 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\FirstTicketService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The first ticket's client name and its creation time from the record.
- *
- * @covers \OCA\Pipelinq\Service\FirstTicketService
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\FirstTicketService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class FirstTicketServiceCoverageTest extends TestCase {
 
 	/**
@@ -74,7 +77,7 @@ class FirstTicketServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$service = new FirstTicketService($ticketService, $objects, $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']), $this->createMock(LoggerInterface::class));
+		$service = new FirstTicketService($ticketService, $objects, $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured']), $this->createMock(LoggerInterface::class));
 		return $service->firstFor(userId: 'pieter', now: new DateTimeImmutable('2026-10-21T12:00:00+00:00'));
 	}//end first()
 

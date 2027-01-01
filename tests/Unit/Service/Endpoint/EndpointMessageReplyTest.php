@@ -32,6 +32,8 @@ use OCA\Pipelinq\Service\Endpoint\EndpointMessageReply;
 use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,7 +42,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
-class EndpointMessageReplyTest extends TestCase {
+#[CoversClass(\OCA\Pipelinq\Service\Endpoint\EndpointMessageReply::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Endpoint\EndpointAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
+class PortalMessageReplyTest extends TestCase {
 
 	private const NOW = '2026-12-05T10:15:00+00:00';
 
@@ -60,8 +65,8 @@ class EndpointMessageReplyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader      = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->attachments = $this->createMock(originalClassName: TicketUploads::class);
+		$this->reader      = $this->createMock(type: MainRegisterReader::class);
+		$this->attachments = $this->createMock(type: TicketUploads::class);
 	}//end setUp()
 
 	/**
@@ -70,7 +75,7 @@ class EndpointMessageReplyTest extends TestCase {
 	 * @return EndpointMessageReply
 	 */
 	private function service(): EndpointMessageReply {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: self::NOW));
 		return new EndpointMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
 	}//end service()
@@ -274,9 +279,6 @@ class EndpointMessageReplyTest extends TestCase {
 
 	/**
 	 * A saved reply without any id cannot carry files: none is stored and the id is empty.
-	 *
-	 * @covers \OCA\Pipelinq\Service\Endpoint\EndpointMessageReply
-	 * @uses   \OCA\Pipelinq\Service\Endpoint\EndpointAnswer
 	 *
 	 * @return void
 	 */

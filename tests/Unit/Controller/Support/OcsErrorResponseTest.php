@@ -29,12 +29,12 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * OCS exceptions map to 404 / 403 / 422 with their message; others to null.
- *
- * @covers \OCA\Pipelinq\Controller\Support\OcsErrorResponse
  */
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\OcsErrorResponse::class)]
 class OcsErrorResponseTest extends TestCase {
 
 	/**

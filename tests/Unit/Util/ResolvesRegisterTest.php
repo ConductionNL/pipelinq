@@ -26,14 +26,15 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The trait answers the register the resolver reads from the app config, '' when none is set,
  * and reads it afresh on every call, so a changed register is seen at once.
- *
- * @covers \OCA\Pipelinq\Util\ResolvesRegister
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ResolvesRegisterTest extends TestCase {
 
 	/**

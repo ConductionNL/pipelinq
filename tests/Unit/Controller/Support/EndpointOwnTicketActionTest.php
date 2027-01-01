@@ -33,18 +33,20 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The paths of EndpointOwnTicketAction the controller tests do not reach: a
  * refused caller, a step that fails, a request id that is no text and a
  * throttle that fails while counting a refusal.
  *
- * @covers \OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction
- * @uses   \OCA\Pipelinq\Controller\Support\EndpointAssertionGate
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
  */
-class EndpointOwnTicketActionTest extends TestCase {
+#[CoversClass(\OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\EndpointAssertionGate::class)]
+class PortalOwnTicketActionTest extends TestCase {
 
 	/**
 	 * The brute-force throttle.
@@ -67,8 +69,8 @@ class EndpointOwnTicketActionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->throttler = $this->createMock(type: IThrottler::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -80,12 +82,12 @@ class EndpointOwnTicketActionTest extends TestCase {
 	 * @return EndpointOwnTicketAction
 	 */
 	private function action(?array $claims, mixed $sent='r-1'): EndpointOwnTicketAction {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnMap([['request', null, $sent]]);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn($claims);
 
 		return new EndpointOwnTicketAction(request: $request, verifier: $verifier, throttler: $this->throttler, logger: $this->logger);

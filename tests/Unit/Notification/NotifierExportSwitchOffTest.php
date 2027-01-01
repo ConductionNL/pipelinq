@@ -30,13 +30,13 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The notification names the job, the failures and the last error, and links
  * to the export job's page.
- *
- * @covers \OCA\Pipelinq\Notification\Notifier
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierExportSwitchOffTest extends TestCase {
 
 	/**

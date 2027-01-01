@@ -27,12 +27,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Worklist;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\Worklist\WeekStats;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The "Your week so far" figures over a fixed now, Wednesday 11 November 2026 15:00 UTC.
- *
- * @covers \OCA\Pipelinq\Service\Worklist\WeekStats
  */
+#[CoversClass(\OCA\Pipelinq\Service\Worklist\WeekStats::class)]
 class WeekStatsTest extends TestCase {
 
 	/**

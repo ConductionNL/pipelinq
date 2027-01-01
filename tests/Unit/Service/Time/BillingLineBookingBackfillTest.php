@@ -57,7 +57,7 @@ class BillingLineBookingBackfillTest extends TestCase {
 			'line-1' => ['title' => 'Advies', 'hours' => 4, 'date' => '2026-11-03', 'user' => 'anna'],
 			'line-2' => ['title' => 'Workshop', 'hours' => 2, 'date' => '2026-11-04', 'user' => 'anna', 'timeEntry' => 'te-old'],
 		];
-		$this->bookings = $this->createMock(originalClassName: HumaniqBookingRequest::class);
+		$this->bookings = $this->createMock(type: HumaniqBookingRequest::class);
 		$this->bookings->method('isAvailable')->willReturn(true);
 	}//end setUp()
 
@@ -69,16 +69,16 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * @return BillingLineBookingBackfill The backfill.
 	 */
 	private function build(bool $openRegister = true): BillingLineBookingBackfill {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturn($openRegister);
 
 		return new BillingLineBookingBackfill(
 			container: $container,
 			apps: $apps,
 			bookings: $this->bookings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end build()
 
@@ -87,6 +87,8 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * a line that names one is left alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-a-line-without-a-booking-gets-one
 	 */
 	public function testALineWithoutABookingGetsOne(): void {
 		$this->bookings->expects($this->once())->method('bookingFor')->with('line-1', $this->objects->lines['line-1'])
@@ -108,6 +110,8 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * A second run asks for nothing and changes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-a-second-run-changes-nothing
 	 */
 	public function testASecondRunChangesNothing(): void {
 		$this->bookings->expects($this->once())->method('bookingFor')->willReturn(['status' => 'booked', 'entryId' => 'te-9', 'reason' => '']);
@@ -123,6 +127,8 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * A refused line keeps its hours and names no booking.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-a-refused-line-keeps-its-hours
 	 */
 	public function testARefusedLineKeepsItsHours(): void {
 		$this->bookings->method('bookingFor')->willReturn(['status' => 'refused', 'entryId' => '', 'reason' => 'no-employee: Geen medewerker.']);
@@ -150,9 +156,11 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * Without humaniq nothing is read or asked; without OpenRegister nothing is read.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-without-humaniq-nothing-is-asked
 	 */
 	public function testWithoutHumaniqOrOpenRegisterNothingHappens(): void {
-		$bookings = $this->createMock(originalClassName: HumaniqBookingRequest::class);
+		$bookings = $this->createMock(type: HumaniqBookingRequest::class);
 		$bookings->method('isAvailable')->willReturn(false);
 		$bookings->expects($this->never())->method('bookingFor');
 		$this->bookings = $bookings;

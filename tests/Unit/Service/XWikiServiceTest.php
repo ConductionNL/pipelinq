@@ -63,19 +63,19 @@ class XWikiServiceTest extends TestCase {
 	 */
 	private function makeService(string $directUrl = '', ?IClientService $clientService = null, ?array $leafAnswer = null): XWikiService {
 		if ($clientService === null) {
-			$clientService = $this->createMock(originalClassName: IClientService::class);
-			$throwingClient = $this->createMock(originalClassName: IClient::class);
+			$clientService = $this->createMock(type: IClientService::class);
+			$throwingClient = $this->createMock(type: IClient::class);
 			$throwingClient->method('get')->willThrowException(new \RuntimeException('no http in unit test'));
 			$clientService->method('newClient')->willReturn($throwingClient);
 		}
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		// OpenRegister's xWiki leaf, in process: no answer means the source is not usable.
-		$xwikiLinks = $this->createMock(originalClassName: XwikiLinkServiceInterface::class);
+		$xwikiLinks = $this->createMock(type: XwikiLinkServiceInterface::class);
 		$xwikiLinks->method('searchPages')->willReturnCallback(
 			function (ListQuery $query) use ($leafAnswer): array {
 				$this->askedQueries[] = $query;
@@ -87,7 +87,7 @@ class XWikiServiceTest extends TestCase {
 			}
 		);
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		// Empty cache: always miss → service must perform "fetch" path.
 		$cache->method('get')->willReturn(null);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
@@ -415,12 +415,12 @@ class XWikiServiceTest extends TestCase {
 			}), 'OCA\Xwiki\SettingsManager');
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturnCallback($has);
 		$container->method('get')->willReturnCallback($get);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($ttl): string {
 				if ($key === 'xwiki_cache_ttl') {
@@ -432,12 +432,12 @@ class XWikiServiceTest extends TestCase {
 		);
 
 		return new XWikiService(
-			clientService: ($clients ?? $this->createMock(originalClassName: IClientService::class)),
+			clientService: ($clients ?? $this->createMock(type: IClientService::class)),
 			appConfig: $appConfig,
 			cacheFactory: $cacheFactory,
 			container: $container,
-			xwikiLinks: $this->createMock(originalClassName: XwikiLinkServiceInterface::class),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			xwikiLinks: $this->createMock(type: XwikiLinkServiceInterface::class),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end appService()
 
@@ -472,10 +472,10 @@ class XWikiServiceTest extends TestCase {
 	 */
 	public function testGetPagesServesACachedWindow(): void {
 		$payload = ['results' => [['id' => 'K.A']], 'total' => 1, 'limit' => 10, 'offset' => 0];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->expects($this->once())->method('get')->willReturn(json_encode($payload));
 		$cache->expects($this->never())->method('set');
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->expects($this->never())->method('newClient');
 
 		$service = $this->appService(
@@ -494,15 +494,15 @@ class XWikiServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonPositiveTtlCachesWithTheDefault(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(null);
-		$cache->expects($this->once())->method('set')->with($this->isType('string'), $this->isType('string'), 300);
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$cache->expects($this->once())->method('set')->with($this->isString(), $this->isString(), 300);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn('<pages></pages>');
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('get')->willReturn($response);
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
 		$service = $this->appService(
@@ -523,7 +523,7 @@ class XWikiServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingSettingsManagerIsLoggedAsUnavailable(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')
 			->with('xWiki SettingsManager unavailable', $this->arrayHasKey('exception'));
 
@@ -532,7 +532,7 @@ class XWikiServiceTest extends TestCase {
 			get: static function (): object {
 				throw new \RuntimeException('container broken');
 			},
-			cache: $this->createMock(originalClassName: ICache::class),
+			cache: $this->createMock(type: ICache::class),
 			logger: $logger
 		);
 
@@ -561,8 +561,8 @@ class XWikiServiceTest extends TestCase {
 					return false;
 				},
 				get: fn (): object => $this->manager(url: 'http://wiki/'),
-				cache: $this->createMock(originalClassName: ICache::class),
-				clients: $this->createMock(originalClassName: IClientService::class)
+				cache: $this->createMock(type: ICache::class),
+				clients: $this->createMock(type: IClientService::class)
 			);
 
 			$status = $service->getStatus();

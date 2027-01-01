@@ -26,12 +26,12 @@ use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use OCA\Pipelinq\Service\Support\SocialSpendBudget;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Free calls fit; charged ones ask the budget for the tenant and network.
- *
- * @covers \OCA\Pipelinq\Service\Support\SocialSpendBudget
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\SocialSpendBudget::class)]
 class SocialSpendBudgetTest extends TestCase {
 
 	/**

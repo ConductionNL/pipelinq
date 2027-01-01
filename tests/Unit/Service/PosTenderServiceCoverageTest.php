@@ -33,6 +33,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Scriptable ObjectService fake: per-method canned results or throws.
@@ -82,6 +85,13 @@ class TenderCoverageObjectService {
 	 * @var bool
 	 */
 	public bool $deleteThrows = false;
+
+	/**
+	 * The uuids deleteObject() was asked to delete.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $deleted = [];
 
 	/**
 	 * Saved payloads in call order.
@@ -151,21 +161,23 @@ class TenderCoverageObjectService {
 		if ($this->deleteThrows === true) {
 			throw new RuntimeException('delete failed');
 		}
+
+		$this->deleted[] = $deletion->uuid;
 	}//end deleteObject()
 }//end class
 
 /**
  * Coverage tests for PosTenderService error branches and normalisation helpers.
  *
- * @covers \OCA\Pipelinq\Service\PosTenderService
- * @uses   \OCA\Pipelinq\Service\Support\RandomUuid
- * @uses   \OCA\Pipelinq\Event\TenderPostedEvent
- * @uses   \OCA\Pipelinq\Service\InvalidTenderException
- * @uses   \OCA\Pipelinq\Service\TenderTypeNotFoundException
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosTenderService::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
+#[UsesClass(\OCA\Pipelinq\Event\TenderPostedEvent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\InvalidTenderException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TenderTypeNotFoundException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosTenderServiceCoverageTest extends TestCase {
 
 	private TenderCoverageObjectService $objects;
@@ -336,6 +348,15 @@ class PosTenderServiceCoverageTest extends TestCase {
 
 		$this->service()->deleteTenderType('t1');
 	}//end testDeleteTenderTypeProceedsWhenCountingFails()
+
+	public function testDeleteTenderTypeIgnoresTendersOfOtherTypes(): void {
+		$this->objects->byId['posTenderType']['t1'] = ['code' => 'CASH'];
+		$this->objects->findAllResult['posTender'] = [['id' => 'a', 'tenderType' => 'other']];
+
+		$this->service()->deleteTenderType('t1');
+
+		$this->assertSame(['t1'], $this->objects->deleted);
+	}//end testDeleteTenderTypeIgnoresTendersOfOtherTypes()
 
 	public function testGetTendersForTransactionReturnsEmptyWhenFindAllThrows(): void {
 		$this->objects->findAllThrows = ['posTender'];

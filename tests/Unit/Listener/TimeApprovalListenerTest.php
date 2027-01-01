@@ -26,27 +26,31 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
 use OCA\Pipelinq\Listener\TimeApprovalListener;
 use OCA\Pipelinq\Service\ShillinqWipService;
 use OCA\Pipelinq\Service\WipSyncNotifier;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for TimeApprovalListener.
- *
- * @covers \OCA\Pipelinq\Listener\TimeApprovalListener
- * @covers \OCA\Pipelinq\Event\TimeEntryApprovedEvent
- * @uses \OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite
- * @uses   \OCA\Pipelinq\Util\ContainerObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TimeApprovalListener::class)]
+#[CoversClass(\OCA\Pipelinq\Event\TimeEntryApprovedEvent::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class TimeApprovalListenerTest extends TestCase {
 
 	/**
@@ -83,9 +87,9 @@ class TimeApprovalListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->wip      = $this->createMock(originalClassName: ShillinqWipService::class);
-		$this->notifier = $this->createMock(originalClassName: WipSyncNotifier::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->wip      = $this->createMock(type: ShillinqWipService::class);
+		$this->notifier = $this->createMock(type: WipSyncNotifier::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->saves    = [];
 	}//end setUp()
 
@@ -99,7 +103,7 @@ class TimeApprovalListenerTest extends TestCase {
 	 * @return TimeApprovalListener
 	 */
 	private function listener(string $register='reg-1', string $schema='te-schema', ?\Throwable $onSave=null): TimeApprovalListener {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static fn (string $app, string $key, string $default=''): string => match ($key) {
 				'register' => $register,
@@ -140,7 +144,7 @@ class TimeApprovalListenerTest extends TestCase {
 				}
 			}//end saveObject()
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn(value: $objects);
 
 		return new TimeApprovalListener(

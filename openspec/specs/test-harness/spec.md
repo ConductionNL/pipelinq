@@ -29,6 +29,7 @@ OpenRegister app is not poisoned; each pre-load SHALL be fault-tolerant (a stub 
 is unavailable is skipped, never fatal).
 
 #### Scenario: Bare-host run resolves the stubs and passes
+@e2e exclude covered by tests/Unit/Support/OpenRegisterStubPrecedenceTest.php::testTheStubbedClassesResolveToTheStubFiles (phpunit): in the bare-host run ObjectService and ObjectEntity resolve to tests/Stubs/Service/ObjectService.php and tests/Stubs/Db/ObjectEntity.php; the test count in the THEN is a snapshot, not asserted
 
 - **GIVEN** the suite is run with `phpunit -c phpunit.xml` on a host with no installed Nextcloud
 - **WHEN** the suite runs
@@ -37,6 +38,7 @@ is unavailable is skipped, never fatal).
 - **AND** the suite SHALL report 0 errors and 0 failures (1561 tests, 13 skipped)
 
 #### Scenario: OpenRegister-loaded run resolves the same stubs and passes identically
+@e2e exclude covered by tests/Unit/Support/OpenRegisterStubPrecedenceTest.php::testTheStubbedClassesResolveToTheStubFiles (phpunit): the same assertion runs in the PHPUnit matrix legs, where the real OpenRegister is autoloadable, so it fails there if Nextcloud's autoloader wins over the pre-declared stubs
 
 - **GIVEN** the suite is run with the same `phpunit.xml` inside a Nextcloud that has the real
   OpenRegister app enabled and autoloadable

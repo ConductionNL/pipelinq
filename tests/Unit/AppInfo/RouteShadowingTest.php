@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\AppInfo;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * The router takes the first route whose verb and pattern match. A route
  * declared after a broader one with placeholders is never reached: on
  * 10 Dec 2026 DELETE /api/notes/single/{noteId} answered notes#deleteAll's
  * 400 "Invalid object type", so deleting one note from a notes card failed.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RouteShadowingTest extends TestCase {
 	/**
 	 * Evaluate appinfo/routes.php.
@@ -99,7 +99,7 @@ class RouteShadowingTest extends TestCase {
 		$names = array_column($this->routes(), 'name');
 
 		$this->assertLessThan(
-			expected: array_search('notes#deleteAll', $names, true),
+			maximum: array_search('notes#deleteAll', $names, true),
 			actual: array_search('notes#deleteSingle', $names, true)
 		);
 	}//end testSingleNoteDeleteComesBeforeDeleteAll()

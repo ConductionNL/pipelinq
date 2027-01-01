@@ -40,6 +40,7 @@ use OCA\Pipelinq\Kernel\Contracts\ScheduledTaskServiceInterface;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskRights;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskStore;
+use OCA\Pipelinq\Service\ScheduledTask\TaskDeadline;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -130,6 +131,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getScheduledTasks(array $params): array {
 		[$registerId, $schemaId] = $this->store->location();
 		if ($registerId === '' || $schemaId === '') {
@@ -232,32 +234,8 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			}
 		}
 
-		return $this->applyDeadlineWindow(filters: $filters, params: $params);
+		return (new TaskDeadline())->applyWindow(filters: $filters, params: $params);
 	}//end buildTaskFilters()
-
-	/**
-	 * Apply the optional deadline from/to window onto an existing filter array.
-	 *
-	 * @param array<string,mixed> $filters The filters built so far.
-	 * @param array<string,mixed> $params The request params (from, to).
-	 *
-	 * @return array<string,mixed> The filters with any deadline window applied.
-	 */
-	private function applyDeadlineWindow(array $filters, array $params): array {
-		if (isset($params['from']) === true && $params['from'] !== '') {
-			$filters['deadline'] = ['>=' => $params['from']];
-		}
-
-		if (isset($params['to']) === true && $params['to'] !== '') {
-			if (isset($filters['deadline']) === false || is_array($filters['deadline']) === false) {
-				$filters['deadline'] = [];
-			}
-
-			$filters['deadline']['<='] = $params['to'];
-		}
-
-		return $filters;
-	}//end applyDeadlineWindow()
 
 	/**
 	 * Fetch a single scheduled task by ID.
@@ -270,6 +248,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getScheduledTask(string $id): array {
 		[$registerId, $schemaId] = $this->store->location();
 		if ($registerId === '' || $schemaId === '') {
@@ -311,6 +290,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function createScheduledTask(array $data): array {
 		$this->validateTaskInput(data: $data);
 
@@ -343,17 +323,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 * @throws InvalidArgumentException When type/subject/deadline are missing or invalid.
 	 */
 	private function validateTaskInput(array $data): void {
-		if (isset($data['type']) === false
-			|| in_array($data['type'], self::VALID_TYPES, true) === false
-		) {
-			throw new InvalidArgumentException('Invalid input');
-		}
-
-		if (isset($data['subject']) === false || trim((string)$data['subject']) === '') {
-			throw new InvalidArgumentException('Invalid input');
-		}
-
-		if (isset($data['deadline']) === false || trim((string)$data['deadline']) === '') {
+		if ($this->hasRequiredFields(data: $data) === false) {
 			throw new InvalidArgumentException('Invalid input');
 		}
 
@@ -364,6 +334,32 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			throw new InvalidArgumentException('Deadline must be a valid ISO-8601 date (e.g. 2025-12-31 or 2025-12-31T14:00:00Z)');
 		}
 	}//end validateTaskInput()
+
+	/**
+	 * Whether the task data has a valid type and a non-blank subject and deadline.
+	 *
+	 * @param array<string,mixed> $data The incoming task data.
+	 *
+	 * @return bool
+	 */
+	private function hasRequiredFields(array $data): bool {
+		return isset($data['type']) === true
+			&& in_array($data['type'], self::VALID_TYPES, true) === true
+			&& $this->hasText(data: $data, key: 'subject') === true
+			&& $this->hasText(data: $data, key: 'deadline') === true;
+	}//end hasRequiredFields()
+
+	/**
+	 * Whether a key is set and holds more than whitespace.
+	 *
+	 * @param array<string,mixed> $data The incoming task data.
+	 * @param string              $key  The key to read.
+	 *
+	 * @return bool
+	 */
+	private function hasText(array $data, string $key): bool {
+		return isset($data[$key]) === true && trim((string)$data[$key]) !== '';
+	}//end hasText()
 
 	/**
 	 * Update an existing scheduled task.
@@ -378,6 +374,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function updateScheduledTask(string $id, array $data): array {
 		$existing = $this->getScheduledTask(id: $id);
 
@@ -427,6 +424,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function deleteScheduledTask(string $id): void {
 		$task = $this->getScheduledTask(id: $id);
 		$uuid = (string)($task['id'] ?? '');
@@ -458,22 +456,9 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			return [];
 		}
 
-		$now = new DateTimeImmutable('now');
-
 		try {
 			$items = $this->store->objects()->findAll(
-				[
-					'filters' => [
-						'register' => $registerId,
-						'schema' => $schemaId,
-						'status' => ['open', 'in_progress'],
-						'deadline' => [
-							'<' => $now->format(DateTimeInterface::ATOM),
-						],
-					],
-					'limit' => 100,
-					'order' => ['deadline' => 'ASC'],
-				]
+				$this->overdueQuery(registerId: $registerId, schemaId: $schemaId)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -492,6 +477,33 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	}//end getOverdueTasks()
 
 	/**
+	 * The store query for open tasks whose deadline has passed, oldest first.
+	 *
+	 * @param string $registerId The tasks register.
+	 * @param string $schemaId   The tasks schema.
+	 *
+	 * @return array<string, mixed> The findAll query.
+	 *
+	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
+	 */
+	private function overdueQuery(string $registerId, string $schemaId): array {
+		$now = new DateTimeImmutable('now');
+
+		return [
+			'filters' => [
+				'register' => $registerId,
+				'schema' => $schemaId,
+				'status' => ['open', 'in_progress'],
+				'deadline' => [
+					'<' => $now->format(DateTimeInterface::ATOM),
+				],
+			],
+			'limit' => 100,
+			'order' => ['deadline' => 'ASC'],
+		];
+	}//end overdueQuery()
+
+	/**
 	 * Find open tasks with a deadline inside the next `$windowMinutes`.
 	 *
 	 * The window is capped at 1440 minutes (24 hours).
@@ -502,6 +514,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getPendingTasks(int $windowMinutes = 60): array {
 		$windowMinutes = $this->clampWindow(windowMinutes: $windowMinutes);
 
@@ -615,6 +628,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function processScheduledTasks(): void {
 		// Due-soon tasks (deadline within the next 4 hours) → notify + in_behandeling.
 		$dueSoon = $this->getPendingTasks(windowMinutes: self::EXPIRY_THRESHOLD_MINUTES);
@@ -650,45 +664,41 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 */
 	private function processSingleTask(array $task, array $tick): void {
 		$status = ($task['status'] ?? '');
-		if ($status !== 'open' && $status !== 'in_progress') {
+		if (in_array($status, ['open', 'in_progress'], true) === false) {
 			return;
 		}
 
-		$deadline = $this->deadlineOf(task: $task);
-		if ($deadline === null || $deadline > $tick['now']) {
-			// No deadline, or not due yet.
+		$deadline = (new TaskDeadline())->read(task: $task);
+		$due = (['deadline' => $deadline] + $tick);
+		if ($this->isDue(status: $status, due: $due) === false) {
 			return;
 		}
 
-		if ($status === 'in_progress' && $deadline >= $tick['expiryCut']) {
-			// Already notified; it expires once it passes the cut.
-			return;
-		}
-
-		$task = $this->applyDeadlineTransition(task: $task, due: ['deadline' => $deadline] + $tick);
+		$task = $this->applyDeadlineTransition(task: $task, due: $due);
 
 		$this->persistProcessedTask(task: $task, tick: $tick);
 	}//end processSingleTask()
 
 	/**
-	 * A task's deadline, or null when it has none or it does not parse.
+	 * Whether an open or in-progress task is due for its deadline step now.
 	 *
-	 * @param array<string,mixed> $task The candidate task.
+	 * Not when it has no deadline or the deadline is still ahead; an
+	 * in-progress task was already notified and is due again only once
+	 * its deadline passes the expiry cut.
 	 *
-	 * @return DateTimeImmutable|null The deadline.
+	 * @param string              $status `open` or `in_progress`.
+	 * @param array<string,mixed> $due    The task's deadline (or null), now and expiryCut.
+	 *
+	 * @return bool
 	 */
-	private function deadlineOf(array $task): ?DateTimeImmutable {
-		$deadlineRaw = ($task['deadline'] ?? '');
-		if ($deadlineRaw === '') {
-			return null;
+	private function isDue(string $status, array $due): bool {
+		$deadline = $due['deadline'];
+		if ($deadline === null || $deadline > $due['now']) {
+			return false;
 		}
 
-		try {
-			return new DateTimeImmutable((string)$deadlineRaw);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end deadlineOf()
+		return $status !== 'in_progress' || $deadline < $due['expiryCut'];
+	}//end isDue()
 
 	/**
 	 * Compute the new status + appended attempt for a due task.
@@ -703,38 +713,55 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 * @return array<string,mixed> The task with updated status + attempts.
 	 */
 	private function applyDeadlineTransition(array $task, array $due): array {
-		$deadline = $due['deadline'];
-		$expiryCut = $due['expiryCut'];
-		$timestamp = $due['now']->format(DateTimeInterface::ATOM);
-		$attempts = $task['attempts'] ?? [];
-		if (is_array($attempts) === false) {
-			$attempts = [];
-		}
+		$expired = ($due['deadline'] < $due['expiryCut']);
+		$attempts = $this->attemptsOf(task: $task);
 
-		if ($deadline < $expiryCut) {
+		$task['status'] = 'in_progress';
+		$result = 'notified';
+		if ($expired === true) {
 			$task['status'] = 'expired';
-			$attempts[] = [
-				'timestamp' => $timestamp,
-				'result' => 'expired',
-			];
-
-			$this->deadlines->notifyExpired(task: $task);
+			$result = 'expired';
 		}
 
-		if ($deadline >= $expiryCut) {
-			$task['status'] = 'in_progress';
-			$attempts[] = [
-				'timestamp' => $timestamp,
-				'result' => 'notified',
-			];
-
-			$this->deadlines->notifyAssignee(task: $task);
-		}
-
+		$this->notifyDeadline(task: $task, expired: $expired);
+		$attempts[] = ['timestamp' => $due['now']->format(DateTimeInterface::ATOM), 'result' => $result];
 		$task['attempts'] = $attempts;
 
 		return $task;
 	}//end applyDeadlineTransition()
+
+	/**
+	 * Tell about a passed deadline: the expiry when the task expired, else a reminder to the assignee.
+	 *
+	 * @param array<string, mixed> $task    The task with its new status.
+	 * @param bool                 $expired Whether the task expired.
+	 *
+	 * @return void
+	 */
+	private function notifyDeadline(array $task, bool $expired): void {
+		if ($expired === true) {
+			$this->deadlines->notifyExpired(task: $task);
+			return;
+		}
+
+		$this->deadlines->notifyAssignee(task: $task);
+	}//end notifyDeadline()
+
+	/**
+	 * The task's logged attempts; none when the field is not a list.
+	 *
+	 * @param array<string, mixed> $task The task.
+	 *
+	 * @return array<mixed>
+	 */
+	private function attemptsOf(array $task): array {
+		$attempts = ($task['attempts'] ?? []);
+		if (is_array($attempts) === false) {
+			return [];
+		}
+
+		return $attempts;
+	}//end attemptsOf()
 
 	/**
 	 * Persist a processed task, logging and swallowing save failures.
@@ -776,6 +803,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	public function authorizeTaskMutation(array $task, string $userId): void {
 		$this->rights->authorizeTaskMutation(task: $task, userId: $userId);
 	}//end authorizeTaskMutation()
@@ -821,6 +849,7 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-manifest-i18n-tenant/tasks.md#task-9.3
 	 */
+	#[\Override]
 	public function applyAcceptLanguage(string $acceptLanguage): void {
 		$this->store->applyAcceptLanguage(acceptLanguage: $acceptLanguage);
 	}//end applyAcceptLanguage()
@@ -837,22 +866,34 @@ class ScheduledTaskService implements ScheduledTaskServiceInterface {
 			return $object;
 		}
 
-		if (is_object($object) === true) {
-			if (method_exists($object, 'jsonSerialize') === true) {
-				$serialised = $object->jsonSerialize();
-				if (is_array($serialised) === true) {
-					return $serialised;
-				}
-			}
-
-			if (method_exists($object, 'toArray') === true) {
-				$array = $object->toArray();
-				if (is_array($array) === true) {
-					return $array;
-				}
+		foreach (['jsonSerialize', 'toArray'] as $method) {
+			$array = self::arrayVia(object: $object, method: $method);
+			if ($array !== null) {
+				return $array;
 			}
 		}
 
 		return [];
 	}//end normalizeToArray()
+
+	/**
+	 * The array an object gives from one of its methods, when it has that method and it gives an array.
+	 *
+	 * @param mixed  $object The raw result from ObjectService.
+	 * @param string $method The method to call: jsonSerialize or toArray.
+	 *
+	 * @return array<string, mixed>|null The array, or null.
+	 */
+	private static function arrayVia(mixed $object, string $method): ?array {
+		if (is_object($object) === false || method_exists($object, $method) === false) {
+			return null;
+		}
+
+		$array = $object->$method();
+		if (is_array($array) === false) {
+			return null;
+		}
+
+		return $array;
+	}//end arrayVia()
 }//end class

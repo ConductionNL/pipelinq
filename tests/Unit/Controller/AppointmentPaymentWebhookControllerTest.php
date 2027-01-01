@@ -30,6 +30,8 @@ use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,6 +39,8 @@ use RuntimeException;
 /**
  * Tests for AppointmentPaymentWebhookController.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\AppointmentPaymentWebhookController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\RequestBody::class)]
 class AppointmentPaymentWebhookControllerTest extends TestCase {
 
 	/**
@@ -80,10 +84,10 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->deposit = $this->createMock(originalClassName: AppointmentDepositService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->deposit = $this->createMock(type: AppointmentDepositService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
@@ -327,9 +331,6 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 	/**
 	 * The real controller reads its raw body through RequestBody: with no php://input in a
 	 * test run, the request parameters as JSON.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\AppointmentPaymentWebhookController
-	 * @uses   \OCA\Pipelinq\Controller\RequestBody
 	 *
 	 * @return void
 	 */

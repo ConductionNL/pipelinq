@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ClientWritableFields;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Only the host's client-writable keys survive, null values included.
- *
- * @covers \OCA\Pipelinq\Service\Support\ClientWritableFields
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ClientWritableFields::class)]
 class ClientWritableFieldsTest extends TestCase {
 
 	/**

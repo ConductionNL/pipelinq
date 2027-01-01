@@ -31,16 +31,16 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * These listeners run on every object update (and delete) of every app; the
  * Berichtenbox delivery chain, the event mail services and the consent
  * integration are resolved only when the listener has work to do.
- *
- * @covers \OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener
- * @covers \OCA\Pipelinq\Listener\EventCancelledListener
- * @covers \OCA\Pipelinq\Listener\ContactErasedListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener::class)]
+#[CoversClass(\OCA\Pipelinq\Listener\EventCancelledListener::class)]
+#[CoversClass(\OCA\Pipelinq\Listener\ContactErasedListener::class)]
 class UpdateListenersResolveOnMatchTest extends TestCase {
 	/**
 	 * A container that must never be asked for anything.
@@ -48,7 +48,7 @@ class UpdateListenersResolveOnMatchTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function untouchedContainer(): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		return $container;
 	}//end untouchedContainer()
@@ -61,7 +61,7 @@ class UpdateListenersResolveOnMatchTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function config(array $values): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
@@ -110,7 +110,7 @@ class UpdateListenersResolveOnMatchTest extends TestCase {
 		$listener = new BerichtenboxZaakStatusListener(
 			appConfig: $this->config(values: ['zaak_schema' => 'sch-case']),
 			container: $this->untouchedContainer(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$listener->handle(event: self::update(schema: 'sch-other', was: ['status' => 'received'], now: ['status' => 'handled']));
@@ -130,7 +130,7 @@ class UpdateListenersResolveOnMatchTest extends TestCase {
 			container: $this->untouchedContainer(),
 			appConfig: $this->config(values: ['campaignEvent_schema' => 'sch-event']),
 			deferral: $deferral,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$listener->handle(event: self::update(schema: 'sch-other', was: ['signupStatus' => 'open'], now: ['signupStatus' => 'cancelled']));
@@ -147,7 +147,7 @@ class UpdateListenersResolveOnMatchTest extends TestCase {
 	 * @return void
 	 */
 	public function testContactErasedBuildsNothingForOtherObjects(): void {
-		$schemaMap = $this->createMock(originalClassName: SchemaMapServiceInterface::class);
+		$schemaMap = $this->createMock(type: SchemaMapServiceInterface::class);
 		$schemaMap->method('resolveEntityType')->willReturnMap([['17', 'contact'], ['99', 'lead']]);
 		$listener = new ContactErasedListener(container: $this->untouchedContainer(), schemaMap: $schemaMap);
 

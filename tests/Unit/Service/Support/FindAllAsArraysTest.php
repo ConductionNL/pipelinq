@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Support\FindAllAsArrays;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Query rows come back as arrays; a failed query logs and is empty.
- *
- * @covers \OCA\Pipelinq\Service\Support\FindAllAsArrays
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\FindAllAsArrays::class)]
 class FindAllAsArraysTest extends TestCase {
 
 	/**

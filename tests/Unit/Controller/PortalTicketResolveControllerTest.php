@@ -66,8 +66,8 @@ class PortalTicketResolveControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->tickets = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->engine  = $this->createMock(originalClassName: TransitionEngine::class);
+		$this->tickets = $this->createMock(type: MainRegisterReader::class);
+		$this->engine  = $this->createMock(type: TransitionEngine::class);
 	}//end setUp()
 
 	/**
@@ -84,7 +84,7 @@ class PortalTicketResolveControllerTest extends TestCase {
 			]
 		);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnMap(
 			[
@@ -93,7 +93,7 @@ class PortalTicketResolveControllerTest extends TestCase {
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'org-1']);
 
 		return new EndpointOwnTicketController(
@@ -101,11 +101,11 @@ class PortalTicketResolveControllerTest extends TestCase {
 			action: new EndpointOwnTicketAction(
 				request: $request,
 				verifier: $verifier,
-				throttler: $this->createMock(originalClassName: IThrottler::class),
+				throttler: $this->createMock(type: IThrottler::class),
 				logger: new NullLogger()
 			),
 			resolution: new EndpointTicketResolution(tickets: $this->tickets, engine: $this->engine),
-			approval: new EndpointTicketApproval(tickets: $this->tickets, engine: $this->engine, time: $this->createMock(originalClassName: ITimeFactory::class))
+			approval: new EndpointTicketApproval(tickets: $this->tickets, engine: $this->engine, time: $this->createMock(type: ITimeFactory::class))
 		);
 	}//end controller()
 

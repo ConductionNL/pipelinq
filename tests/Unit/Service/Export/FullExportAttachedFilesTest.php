@@ -25,11 +25,15 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\Export\FullExportRows;
 use OCA\Pipelinq\Service\Export\FullExportService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -38,14 +42,15 @@ use ZipArchive;
 
 /**
  * The files attached to objects travel in the archive under their object identifier.
- *
- * @covers \OCA\Pipelinq\Service\Export\FullExportService
- * @uses   \OCA\Pipelinq\Service\Export\ExportDataService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\FullExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\FullExportAttachedFiles::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\FullExportRows::class)]
 class FullExportAttachedFilesTest extends TestCase {
 
 	/**
@@ -169,9 +174,7 @@ class FullExportAttachedFilesTest extends TestCase {
 		return new FullExportService(
 			configFiles: $loader,
 			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
-			objectService: $objects,
-			appConfig: $appConfig,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			rows: new FullExportRows(objectService: $objects, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 			rootFolder: $this->createMock(IRootFolder::class),
 			container: $container,
 		);

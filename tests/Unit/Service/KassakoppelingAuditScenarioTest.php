@@ -54,7 +54,7 @@ class KassakoppelingAuditScenarioTest extends TestCase {
 	 * @return KassakoppelingSignatureService
 	 */
 	private function signature(): KassakoppelingSignatureService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ([
 				'register' => 'pipelinq',
@@ -62,7 +62,7 @@ class KassakoppelingAuditScenarioTest extends TestCase {
 				'kassakoppeling.secret' => 'scenario-secret',
 			][$key] ?? $default)
 		);
-		return new KassakoppelingSignatureService(appConfig: $appConfig, config: $this->createMock(originalClassName: IConfig::class));
+		return new KassakoppelingSignatureService(appConfig: $appConfig, config: $this->createMock(type: IConfig::class));
 	}//end signature()
 
 	/**
@@ -71,7 +71,7 @@ class KassakoppelingAuditScenarioTest extends TestCase {
 	 * @return KassakoppelingAuditService
 	 */
 	private function audit(): KassakoppelingAuditService {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			fn (array $config = []): array => array_column(
 				array_filter($this->saved, static fn (array $save): bool => $save[0] === ($config['filters']['schema'] ?? '')),
@@ -89,7 +89,7 @@ class KassakoppelingAuditScenarioTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ([
 				'register' => 'pipelinq',
@@ -102,7 +102,7 @@ class KassakoppelingAuditScenarioTest extends TestCase {
 			appConfig: $appConfig,
 			signature: $signature,
 			exporter: new BelastingdienstExportService(signature: $signature),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objects,
 		);
 	}//end audit()

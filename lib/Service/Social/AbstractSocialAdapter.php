@@ -64,6 +64,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[\Override]
 	public function maxMedia(): int {
 		return 1;
 	}//end maxMedia()
@@ -75,6 +76,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-to-x-stops-at-the-tenants-spend-budget
 	 */
+	#[\Override]
 	public function costPerPost(): float {
 		return 0.0;
 	}//end costPerPost()
@@ -86,6 +88,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-to-x-stops-at-the-tenants-spend-budget
 	 */
+	#[\Override]
 	public function costPerRead(): float {
 		return 0.0;
 	}//end costPerRead()
@@ -99,6 +102,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
+	#[\Override]
 	public function publish(SocialPublishRequest $request): SocialPublishOutcome {
 		$refusal = $this->refuseWhenNotConfigured();
 		if ($refusal !== null) {
@@ -130,6 +134,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The base answers "this
 	 *  network reports nothing"; the parameters exist for the overrides.
 	 */
+	#[\Override]
 	public function metricsCall(string $externalId, array $account): ?SocialAdapterCall {
 		return null;
 	}//end metricsCall()
@@ -146,6 +151,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Same as above.
 	 */
+	#[\Override]
 	public function normaliseMetrics(array $payload, string $externalId = ''): array {
 		return self::noMetrics();
 	}//end normaliseMetrics()
@@ -161,6 +167,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Same as above.
 	 */
+	#[\Override]
 	public function followersCall(array $account): ?SocialAdapterCall {
 		return null;
 	}//end followersCall()
@@ -176,6 +183,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Same as above.
 	 */
+	#[\Override]
 	public function readFollowers(array $payload): int {
 		return 0;
 	}//end readFollowers()

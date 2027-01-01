@@ -27,10 +27,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\LeadRelatedSummaryController;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-related-card-names-earlier-deals-and-hours
  */
+#[CoversClass(\OCA\Pipelinq\Controller\LeadRelatedSummaryController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LeadRelatedSummaryControllerTest extends TestCase {
 	/**
 	 * The controller for a caller who may or may not read the lead.
@@ -63,9 +68,10 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => $mayAccess]),
-			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']),
+			appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 			objectService: $objects,
 			summary: $summary,
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
 		);
 	}//end controller()
 
@@ -85,8 +91,6 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 	 * Signed out is 401; a lead that cannot be read, or does not exist, is 404
 	 * and no summary is built.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\LeadRelatedSummaryController
-	 *
 	 * @return void
 	 */
 	public function testSignedOutAndUnreadableLeads(): void {
@@ -105,9 +109,10 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 				request: $this->createMock(IRequest::class),
 				userSession: $session,
 				policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => true]),
-				appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']),
+				appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 				objectService: $objects,
 				summary: $summary,
+				registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
 			);
 		};
 

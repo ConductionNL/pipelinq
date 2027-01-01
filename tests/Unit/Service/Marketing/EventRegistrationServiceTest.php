@@ -32,17 +32,18 @@ use OCA\Pipelinq\Service\TouchpointService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 
 /**
  * Tests for the registrations of a campaign event.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\EventRegistrationService
- * @uses   \OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome
- * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
- * @uses   \OCA\Pipelinq\Service\TouchpointService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\EventRegistrationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TouchpointService::class)]
 class EventRegistrationServiceTest extends TestCase {
 
 	/**

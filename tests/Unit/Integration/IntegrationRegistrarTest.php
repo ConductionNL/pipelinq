@@ -28,13 +28,13 @@ use OCA\Pipelinq\Kernel\Contracts\PartyLeafProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketLeafProviderInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The registrar aliases each Kernel leaf-provider contract to the Integration
  * class that implements it, and registers nothing else.
- *
- * @covers \OCA\Pipelinq\Integration\IntegrationRegistrar
  */
+#[CoversClass(\OCA\Pipelinq\Integration\IntegrationRegistrar::class)]
 class IntegrationRegistrarTest extends TestCase {
 
 	/**
@@ -45,7 +45,7 @@ class IntegrationRegistrarTest extends TestCase {
 	 */
 	public function testEachContractIsAliasedToItsImplementation(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->expects($this->exactly(count: 3))
 			->method('registerServiceAlias')
 			->willReturnCallback(

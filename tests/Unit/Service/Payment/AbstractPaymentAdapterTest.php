@@ -29,15 +29,16 @@ use OCA\Pipelinq\Service\Payment\PspCall;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the amount formatting, signature comparison, config reading, transport
  * resolution and reply interpretation every PSP adapter inherits.
- *
- * @covers \OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter
- * @uses   \OCA\Pipelinq\Service\Payment\CurlHttpTransport
- * @uses   \OCA\Pipelinq\Service\Payment\PspCall
  */
+#[CoversClass(\OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\CurlHttpTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\PspCall::class)]
 class AbstractPaymentAdapterTest extends TestCase {
 
 	/**

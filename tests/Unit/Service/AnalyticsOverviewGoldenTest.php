@@ -33,6 +33,9 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The overview KPIs and their previous-period block for every period, over
@@ -42,19 +45,19 @@ use Psr\Log\LoggerInterface;
  * ANALYTICS_OVERVIEW_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\AnalyticsService
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/changes/dashboard/tasks.md#task-2.2
  */
+#[CoversClass(\OCA\Pipelinq\Service\AnalyticsService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AnalyticsOverviewGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/AnalyticsOverviewGolden.json';
 
@@ -195,12 +198,12 @@ class AnalyticsOverviewGoldenTest extends TestCase {
 	 * @return AnalyticsService
 	 */
 	private function service(array $rows): AnalyticsService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => 'register-1'][$key] ?? $key)
 		);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createMock(type: TicketService::class);
 		$tickets->method('findByType')->willReturnCallback(
 			static fn (string $ticketType): array => ($rows['ticket_schema:' . $ticketType] ?? [])
 		);
@@ -226,7 +229,7 @@ class AnalyticsOverviewGoldenTest extends TestCase {
 
 		return new AnalyticsService(
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			ticketService: $tickets,
 			objectService: $objects,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),

@@ -59,12 +59,8 @@ final class EndpointTicketResolution {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-marks-its-own-request-as-resolved
 	 */
 	public function resolve(string $clientId, string $requestId): array {
-		if ($clientId === '' || $requestId === '') {
-			return ['status' => 'not_found'];
-		}
-
-		$ticket = $this->tickets->find(schemaKey: 'ticket', id: $requestId);
-		if ($ticket === null || $this->isClientsRequest(ticket: $ticket, clientId: $clientId) === false) {
+		$ticket = $this->ownRequest(clientId: $clientId, requestId: $requestId);
+		if ($ticket === null) {
 			return ['status' => 'not_found'];
 		}
 
@@ -81,6 +77,27 @@ final class EndpointTicketResolution {
 
 		return ['status' => 'resolved', 'id' => $requestId];
 	}//end resolve()
+
+	/**
+	 * The client's own request ticket.
+	 *
+	 * @param string $clientId  The caller's client id (portal claim).
+	 * @param string $requestId The request's id.
+	 *
+	 * @return array<string, mixed>|null The ticket, or null when an id is empty or it is not this client's request.
+	 */
+	private function ownRequest(string $clientId, string $requestId): ?array {
+		if ($clientId === '' || $requestId === '') {
+			return null;
+		}
+
+		$ticket = $this->tickets->find(schemaKey: 'ticket', id: $requestId);
+		if ($ticket === null || $this->isClientsRequest(ticket: $ticket, clientId: $clientId) === false) {
+			return null;
+		}
+
+		return $ticket;
+	}//end ownRequest()
 
 	/**
 	 * Whether a ticket is a request of this client.

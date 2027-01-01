@@ -68,9 +68,9 @@ class PosCustomerLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new PosCustomerLinkService(
 			appConfig: $this->appConfig,
@@ -181,6 +181,38 @@ class PosCustomerLinkServiceTest extends TestCase {
 		$this->assertSame(expected: 'Niet benaderen', actual: $results[0]['doNotContactBadge']);
 
 	}//end testSearchSurfacesDoNotContactFlag()
+
+	/**
+	 * A contact row has every field in order, its id from @self when it has no id or uuid, and its defaults.
+	 *
+	 * @return void
+	 */
+	public function testSearchRowsHaveTheirShapeAndSelfId(): void {
+		$this->stubAppConfig();
+		$this->objectService->method('findAll')->willReturn(
+			[
+				['@self' => ['id' => 's-1'], 'name' => 'Anna', 'marketingConsent' => 1],
+			]
+		);
+
+		$results = $this->service->searchCustomers(query: 'anna');
+
+		$this->assertSame(
+			expected: [
+				'id' => 's-1',
+				'name' => 'Anna',
+				'email' => '',
+				'phone' => '',
+				'role' => '',
+				'client' => '',
+				'contactsUid' => '',
+				'marketingConsent' => true,
+				'doNotContact' => false,
+				'doNotContactBadge' => '',
+			],
+			actual: $results[0]
+		);
+	}//end testSearchRowsHaveTheirShapeAndSelfId()
 
 	/**
 	 * AssertOnAccountHasCustomer raises when on-account is set without a customer.

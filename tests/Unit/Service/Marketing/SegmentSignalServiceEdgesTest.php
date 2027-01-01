@@ -28,16 +28,18 @@ use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the SegmentSignalService paths the derivation tests do not reach.
  *
- * @covers \OCA\Pipelinq\Service\Marketing\SegmentSignalService
- * @uses   \OCA\Pipelinq\Service\Marketing\BookkeepingSignals
- * @uses   \OCA\Pipelinq\Service\Marketing\LastContactReader
  *
  * @spec openspec/changes/marketing-integrated-campaigns/specs/marketing-integrated-campaigns/spec.md#requirement-an-unresolved-signal-shrinks-the-audience
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SegmentSignalService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\BookkeepingSignals::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\LastContactReader::class)]
 class SegmentSignalServiceEdgesTest extends TestCase {
 
 	/**
@@ -262,7 +264,7 @@ class SegmentSignalServiceEdgesTest extends TestCase {
 	 * @return SegmentSignalService The service.
 	 */
 	private function service(): SegmentSignalService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -270,7 +272,7 @@ class SegmentSignalServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, int $default = 0): int => $default
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn((int)strtotime(self::NOW));
 
 		return new SegmentSignalService(

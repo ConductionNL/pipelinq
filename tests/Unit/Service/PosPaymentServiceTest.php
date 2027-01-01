@@ -320,10 +320,10 @@ class PosPaymentServiceTest extends TestCase {
 	 * @return PosPaymentService
 	 */
 	private function buildService(?object $object = null, array $opts = []): PosPaymentService {
-		$object = ($object ?? $this->createMock(originalClassName: ObjectServiceInterface::class));
+		$object = ($object ?? $this->createMock(type: ObjectServiceInterface::class));
 		$webhooks = ($opts['webhooks'] ?? null);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: function (string $id) use ($object, $webhooks): mixed {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -338,7 +338,7 @@ class PosPaymentServiceTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: function (string $app, string $key, string $default = ''): string {
 				return ($this->configStore[$key] ?? $default);
@@ -351,7 +351,7 @@ class PosPaymentServiceTest extends TestCase {
 			}
 		);
 
-		$crypto = $this->createMock(originalClassName: ICrypto::class);
+		$crypto = $this->createMock(type: ICrypto::class);
 		$crypto->method('encrypt')->willReturnCallback(
 			callback: static function (string $plain): string {
 				return 'ENC:' . $plain;
@@ -366,17 +366,17 @@ class PosPaymentServiceTest extends TestCase {
 			}
 		);
 
-		$groupMgr = $this->createMock(originalClassName: IGroupManager::class);
+		$groupMgr = $this->createMock(type: IGroupManager::class);
 		$isManager = ($opts['isManager'] ?? false);
 		$groupMgr->method('isAdmin')->willReturn(false);
 		$groupMgr->method('isInGroup')->willReturn($isManager);
 
-		$logger = ($opts['logger'] ?? $this->createMock(originalClassName: LoggerInterface::class));
+		$logger = ($opts['logger'] ?? $this->createMock(type: LoggerInterface::class));
 
 		// The broker's ownership guard needs an identity to check the credential against.
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
 		return new PosPaymentService(
@@ -575,7 +575,7 @@ class PosPaymentServiceTest extends TestCase {
 	 * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-payment-is-reversed-only-with-a-reason
 	 */
 	public function testRefundRequiresAReason(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->expects($this->never())->method('find');
 		$service = $this->buildService(object: $object, opts: ['isManager' => true]);
 
@@ -585,7 +585,7 @@ class PosPaymentServiceTest extends TestCase {
 	}//end testRefundRequiresAReason()
 
 	public function testRefundRejectsUnsettledTransaction(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity([
 			'@self' => ['id' => 'tx-1'],
 			'paymentStatus' => 'pending',
@@ -624,7 +624,7 @@ class PosPaymentServiceTest extends TestCase {
 	}//end testHandleWebhookUnknownProviderReturnsInvalid()
 
 	public function testInitiateRejectsUnconfirmedTransaction(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity([
 			'@self' => ['id' => 'tx-1'],
 			'status' => 'draft',
@@ -643,7 +643,7 @@ class PosPaymentServiceTest extends TestCase {
 			'paymentWebhookEventId' => 'evt-1',
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('findAll')->willReturn([$tx]);
 		$object->method('find')->willReturn(self::entity($tx));
 		// saveObject MUST NOT be called for the duplicate webhook.
@@ -671,7 +671,7 @@ class PosPaymentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleSettlementReportsAnUnknownSessionAsUnmatched(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('findAll')->willReturn([]);
 		$object->expects($this->never())->method('saveObject');
 
@@ -888,7 +888,7 @@ class PosPaymentServiceTest extends TestCase {
 		$store->seed(schema: 'posTransaction', uuid: 'tx-b', data: ['paymentSessionId' => 'tr_dup', 'paymentStatus' => 'pending']);
 
 		$messages = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			callback: function (string|\Stringable $message, array $context = []) use (&$messages): void {
 				$messages[] = (string)$message;
@@ -923,7 +923,7 @@ class PosPaymentServiceTest extends TestCase {
 	public function testUnconfiguredRegisterRefusesAndNeverCallsOpenRegister(): void {
 		unset($this->configStore['register'], $this->configStore['posTransaction_schema']);
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->expects($this->never())->method('findAll');
 		$object->expects($this->never())->method('saveObject');
 

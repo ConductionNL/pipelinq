@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\Export\FullExportRows;
 use OCA\Pipelinq\Service\Export\FullExportService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
@@ -32,6 +33,9 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -39,16 +43,17 @@ use ZipArchive;
 
 /**
  * The archive every schema leaves in, and where it is stored.
- *
- * @covers \OCA\Pipelinq\Service\Export\FullExportService
- * @uses   \OCA\Pipelinq\Service\Export\ExportDataService
- * @uses   \OCA\Pipelinq\Service\Export\AbstractExportService
- * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\FullExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\FullExportAttachedFiles::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\FullExportRows::class)]
 class FullExportServiceTest extends TestCase {
 
 	/**
@@ -107,9 +112,7 @@ class FullExportServiceTest extends TestCase {
 		return new FullExportService(
 			configFiles: $loader,
 			formatter: $formatter,
-			objectService: $objects,
-			appConfig: $appConfig,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			rows: new FullExportRows(objectService: $objects, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 			rootFolder: ($root ?? $this->createMock(IRootFolder::class)),
 		);
 	}//end service()

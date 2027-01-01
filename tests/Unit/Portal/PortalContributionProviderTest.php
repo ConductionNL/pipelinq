@@ -186,6 +186,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-client-sees-org-scoped-read-collections
 	 */
 	public function testClientCollectionsAreOrgScoped(): void {
 		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
@@ -445,10 +446,10 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
 	 */
 	public function testClientServiceLevelsDelegatesToTheService(): void {
-		$service = $this->createMock(originalClassName: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
+		$service = $this->createMock(type: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
 		$service->expects($this->once())->method('forClient')->with('client-7')->willReturn([['kind' => 'firstResponse']]);
 		$provider = new PortalContributionProvider(serviceLevels: $service);
 
@@ -967,6 +968,17 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks']);
 		$this->assertContains(['type' => 'detail', 'collection' => 'clientRequests', 'timeline' => false], $pages['organisationRequests']['blocks'], 'a ticket opens from the table');
 		$this->assertContains(['type' => 'timeline', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks'], 'the opened ticket shows its lifecycle as its own block (board conduction/PtTicket)');
+		$this->assertContains(
+			needle: ['type' => 'serviceLevels', 'collection' => 'clientOrganisation', 'eachRecord' => true],
+			haystack: $pages['organisationRequests']['blocks'],
+			message: 'the tickets page shows the month against the service levels (board conduction/PtTickets)'
+		);
+		$collections = $this->indexById(entries: $client['collections']);
+		$this->assertSame(
+			expected: ['label' => 'De maand tegen de afspraken', 'provider' => 'clientServiceLevels'],
+			actual: ($collections['clientOrganisation']['serviceLevels'] ?? null),
+			message: 'the block reads a collection that declares its service-levels provider'
+		);
 		$this->assertSame(
 			expected: ['collection' => 'clientRequests', 'titleFields' => ['title'], 'heading' => 'record'],
 			actual: $pages['organisationRequests']['record'],

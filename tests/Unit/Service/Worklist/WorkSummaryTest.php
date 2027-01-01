@@ -112,4 +112,24 @@ class WorkSummaryTest extends TestCase {
 		self::assertSame(expected: 'a few tickets', actual: $phrase('a few tickets', 3));
 		self::assertSame(expected: '21 tickets', actual: $phrase('21 tickets', 21));
 	}//end testNumberWordLeavesAPhraseWithoutDigits()
+	/**
+	 * Only a view of the user's own open work, every kind and no filter,
+	 * reads the sentence's items; sort and bucket do not matter.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testCoversOnlyTheOwnUnfilteredOpenWork(): void {
+		$summary = new WorkSummary(l10n: $this->createMock(type: \OCP\IL10N::class));
+		self::assertTrue(condition: $summary->coversView(view: []));
+		self::assertTrue(
+			condition: $summary->coversView(view: ['bucket' => 'grouped', 'sort' => 'newest', 'scope' => 'mine', 'lens' => 'all', 'done' => false])
+		);
+
+		$filtered = [['scope' => 'team'], ['member' => 'anna'], ['lens' => 'leads'], ['done' => true], ['priority' => 'urgent'], ['pipeline' => 'p1']];
+		foreach ($filtered as $view) {
+			self::assertFalse(condition: $summary->coversView(view: $view), message: (string)json_encode(value: $view));
+		}
+	}//end testCoversOnlyTheOwnUnfilteredOpenWork()
 }//end class

@@ -305,12 +305,12 @@ class TicketUploadsTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\\OpenRegister\\Service\\FileService')->willReturn($fileService);
 
 		return new TicketUploads(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end build()
 

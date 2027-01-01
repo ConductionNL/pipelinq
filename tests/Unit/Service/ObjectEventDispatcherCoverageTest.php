@@ -28,13 +28,14 @@ use OCA\Pipelinq\Service\ObjectEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An assignee change publishes the activity and notifies the new assignee.
- *
- * @covers \OCA\Pipelinq\Service\ObjectEventDispatcher
- * @uses   \OCA\Pipelinq\Service\ObjectEventTarget
  */
+#[CoversClass(\OCA\Pipelinq\Service\ObjectEventDispatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ObjectEventTarget::class)]
 class ObjectEventDispatcherCoverageTest extends TestCase {
 
 	/**
@@ -46,12 +47,12 @@ class ObjectEventDispatcherCoverageTest extends TestCase {
 	 * @return void
 	 */
 	private function runAssigneeChange(?IUser $user, string $author): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$activity = $this->createMock(originalClassName: ActivityService::class);
+		$activity = $this->createMock(type: ActivityService::class);
 		$activity->expects($this->once())->method('publishAssigned')->with('lead', 'Big deal', 'fatma', 'obj-1');
-		$notify = $this->createMock(originalClassName: NotificationService::class);
+		$notify = $this->createMock(type: NotificationService::class);
 		$notify->expects($this->once())->method('notifyAssignment')->with('lead', 'Big deal', 'fatma', 'obj-1', $author);
 
 		(new ObjectEventDispatcher($notify, $activity, $session))->dispatchAssigneeChange('lead', 'Big deal', 'obj-1', 'fatma');
@@ -63,7 +64,7 @@ class ObjectEventDispatcherCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAssigneeChangeNamesTheSignedInAuthor(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 
 		$this->runAssigneeChange($user, 'admin');

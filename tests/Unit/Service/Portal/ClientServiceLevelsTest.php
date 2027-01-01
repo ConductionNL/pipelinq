@@ -14,7 +14,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/client-service-levels/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
  */
 
 declare(strict_types=1);
@@ -74,7 +74,7 @@ class ClientServiceLevelsTest extends TestCase {
 	 * @return ClientServiceLevels
 	 */
 	private function levels(array $tickets, array $leaked = []): ClientServiceLevels {
-		$reader = $this->createMock(originalClassName: MainRegisterReader::class);
+		$reader = $this->createMock(type: MainRegisterReader::class);
 		$reader->method('findAll')->willReturnCallback(
 			static function (string $schemaKey, array $filters) use ($tickets, $leaked): array {
 				TestCase::assertSame('ticket', $schemaKey);
@@ -189,7 +189,7 @@ class ClientServiceLevelsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyClientIdReadsNothing(): void {
-		$reader = $this->createMock(originalClassName: MainRegisterReader::class);
+		$reader = $this->createMock(type: MainRegisterReader::class);
 		$reader->expects($this->never())->method('findAll');
 		$this->assertSame([], (new ClientServiceLevels(tickets: $reader))->forClient(clientId: ''));
 	}//end testAnEmptyClientIdReadsNothing()

@@ -17,15 +17,16 @@ use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A lead line that names a variant code its product lacks is refused, naming
  * the code; a known code, no code and an unreadable product pass.
  *
- * @covers \OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck
  *
  * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
+#[CoversClass(\OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck::class)]
 class LeadLineVariantCheckTest extends TestCase {
 	/**
 	 * The products the caller may read, by id: the shirt in S and M, and coffee without variants.
@@ -52,14 +53,14 @@ class LeadLineVariantCheckTest extends TestCase {
 	 * @return LeadLineVariantCheck The check.
 	 */
 	private function check(): LeadLineVariantCheck {
-		$reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$reader = $this->createMock(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturnCallback(
 			fn (string $id, string $schemaKey): ?array => match ($schemaKey) {
 				'product_schema' => ($this->products[$id] ?? null),
 				default => null,
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args = []): string => vsprintf($text, $args));
 
 		return new LeadLineVariantCheck(reader: $reader, l10n: $l10n);

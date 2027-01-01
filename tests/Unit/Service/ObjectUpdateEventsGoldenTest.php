@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\ObjectEventHandlerService;
 use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every dispatcher call (by name, arguments by name) that an update of a
@@ -37,11 +38,11 @@ use PHPUnit\Framework\TestCase;
  * OBJECT_UPDATE_EVENTS_GOLDEN_RECORD=1 to rewrite the file, then run once
  * more without it.
  *
- * @covers \OCA\Pipelinq\Service\ObjectEventHandlerService
- * @covers \OCA\Pipelinq\Service\ObjectUpdateDiffService
  *
  * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-objects-expose-the-flow-leaf
  */
+#[CoversClass(\OCA\Pipelinq\Service\ObjectEventHandlerService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ObjectUpdateDiffService::class)]
 class ObjectUpdateEventsGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ObjectUpdateEventsGolden.json';
 
@@ -147,10 +148,10 @@ class ObjectUpdateEventsGoldenTest extends TestCase {
 	 * @return ObjectEventHandlerService
 	 */
 	private function handler(?string $type): ObjectEventHandlerService {
-		$schemas = $this->createMock(originalClassName: SchemaMapService::class);
+		$schemas = $this->createMock(type: SchemaMapService::class);
 		$schemas->method('resolveEntityType')->willReturn($type);
 
-		$dispatcher = $this->createMock(originalClassName: ObjectEventDispatcher::class);
+		$dispatcher = $this->createMock(type: ObjectEventDispatcher::class);
 		$methods = [
 			'dispatchAssigneeChange' => ['entityType', 'title', 'objectId', 'assignee'],
 			'dispatchStageChange' => ['title', 'objectId', 'newStage', 'assignee'],
@@ -166,7 +167,7 @@ class ObjectUpdateEventsGoldenTest extends TestCase {
 			);
 		}
 
-		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container = $this->createMock(type: \Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn($dispatcher);
 
 		return new ObjectEventHandlerService(schemaMapService: $schemas, container: $container, diffService: new ObjectUpdateDiffService());

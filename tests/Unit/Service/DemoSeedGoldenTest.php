@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\ContactVcardService;
 use OCA\Pipelinq\Service\Demo\DemoMarketingSeeder;
 use OCA\Pipelinq\Service\Demo\DemoSeedContext;
@@ -33,28 +35,27 @@ use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Runs seed() or remove() over the shipped demo definitions and scripted
  * stores, and compares the result and every write, lookup and delete with
  * DemoSeedGolden.json. Placeholders stay unresolved so the golden does not
  * depend on the date. Set DEMO_SEED_GOLDEN_RECORD=1 to rewrite the file.
- *
- * @covers \OCA\Pipelinq\Service\DemoSeedService
- * @covers \OCA\Pipelinq\Service\Demo\DemoSeedContext
- * @covers \OCA\Pipelinq\Service\Demo\DemoSeedWriter
- * @covers \OCA\Pipelinq\Service\Demo\DemoSeedTarget
- * @uses   \OCA\Pipelinq\Service\Demo\DemoSeedValues
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\DemoSeedService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSeedContext::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSeedWriter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSeedTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Demo\DemoSeedValues::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DemoSeedGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/DemoSeedGolden.json';
@@ -213,7 +214,7 @@ class DemoSeedGoldenTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function collaborators(array $case): array {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($case): string {
 				if ($key === 'register') {
@@ -224,7 +225,7 @@ class DemoSeedGoldenTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($case): array {
 				$this->recordCall(call: 'findAll', args: ['config' => $config]);
@@ -262,7 +263,7 @@ class DemoSeedGoldenTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($case, $objectService): object {
 				if ($case['container'] === false) {
@@ -273,7 +274,7 @@ class DemoSeedGoldenTest extends TestCase {
 			}
 		);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createMock(type: TicketService::class);
 		$tickets->method('getSchemaId')->willReturn($case['ticketSchema']);
 		$tickets->method('save')->willReturnCallback(
 			function (string $ticketType, array $payload, ?string $uuid=null): ObjectEntity {
@@ -282,7 +283,7 @@ class DemoSeedGoldenTest extends TestCase {
 			}
 		);
 
-		$contacts = $this->createMock(originalClassName: ContactVcardService::class);
+		$contacts = $this->createMock(type: ContactVcardService::class);
 		$contacts->method('provisionContactFromForm')->willReturnCallback(
 			function (array $form, string $objectType) use ($case): ?array {
 				$this->recordCall(call: 'provisionContact', args: ['name' => $form['name'] ?? null, 'objectType' => $objectType]);
@@ -294,7 +295,7 @@ class DemoSeedGoldenTest extends TestCase {
 			}
 		);
 
-		$marketing = $this->createMock(originalClassName: DemoMarketingSeeder::class);
+		$marketing = $this->createMock(type: DemoMarketingSeeder::class);
 		$marketing->method('seed')->willReturnCallback(
 			function (array $definitions, array $uuids): array {
 				$this->recordCall(call: 'marketing.seed', args: ['uuids' => $uuids]);
@@ -311,7 +312,7 @@ class DemoSeedGoldenTest extends TestCase {
 		$values = $this->getMockBuilder(className: DemoSeedValues::class)->onlyMethods(methods: ['resolvePlaceholders'])->getMock();
 		$values->method('resolvePlaceholders')->willReturnArgument(0);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string|\Stringable $message, array $context=[]): void {
 				$this->recordCall(call: 'log.error', args: ['message' => (string) $message]);

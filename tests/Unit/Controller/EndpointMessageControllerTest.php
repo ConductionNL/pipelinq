@@ -65,9 +65,9 @@ class EndpointMessageControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->replies   = $this->createMock(originalClassName: EndpointMessageReply::class);
-		$this->starts    = $this->createMock(originalClassName: EndpointMessageStart::class);
-		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
+		$this->replies   = $this->createMock(type: EndpointMessageReply::class);
+		$this->starts    = $this->createMock(type: EndpointMessageStart::class);
+		$this->throttler = $this->createMock(type: IThrottler::class);
 	}//end setUp()
 
 	/**
@@ -80,7 +80,7 @@ class EndpointMessageControllerTest extends TestCase {
 	 * @return EndpointMessageController
 	 */
 	private function controller(string $assertion, array $params, mixed $files = null): EndpointMessageController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static function (string $name) use ($assertion): string {
 			if ($name === 'X-Portal-Subject') {
 				return $assertion;
@@ -101,7 +101,7 @@ class EndpointMessageControllerTest extends TestCase {
 		return new EndpointMessageController(
 			request: $request,
 			gate: new EndpointAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			replies: $this->replies,
 			starts: $this->starts
 		);
@@ -410,7 +410,7 @@ class EndpointMessageControllerTest extends TestCase {
 		)->replyToRequest();
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 
-		$replies = $this->createMock(originalClassName: EndpointMessageReply::class);
+		$replies = $this->createMock(type: EndpointMessageReply::class);
 		$replies->expects($this->never())->method('replyToRequest');
 		$this->replies = $replies;
 		$refused = $this->controller(

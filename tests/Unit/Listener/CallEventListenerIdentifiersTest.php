@@ -16,6 +16,7 @@ use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCA\Pipelinq\Listener\CallEventListener;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 // Declares nothing when integriq's real class is there; needed under the bare bootstrap.
 require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
@@ -23,10 +24,10 @@ require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
 /**
  * The BSN and KVK numbers the listener hands on for the "Elsewhere" match.
  *
- * @covers \OCA\Pipelinq\Listener\CallEventListener
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
+#[CoversClass(\OCA\Pipelinq\Listener\CallEventListener::class)]
 class CallEventListenerIdentifiersTest extends TestCase {
 
 	/**
@@ -38,7 +39,7 @@ class CallEventListenerIdentifiersTest extends TestCase {
 	 */
 	private function identifiersHandedFor(?array $caller): mixed {
 		$handed = null;
-		$mirror = $this->createMock(originalClassName: CallMirrorInterface::class);
+		$mirror = $this->createMock(type: CallMirrorInterface::class);
 		$mirror->method('mirror')->willReturnCallback(
 			function (array $call) use (&$handed): string {
 				$handed = $call;

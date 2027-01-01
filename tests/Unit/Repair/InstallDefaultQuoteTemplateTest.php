@@ -33,15 +33,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * OpenRegister is faked as one in-memory store: findAll filters on the data
  * fields it is given, saveObject stores what it is handed, and both record
  * whether they ran as the system (RBAC off), as a repair step has no user.
- *
- * @covers \OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate
- * @uses \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class InstallDefaultQuoteTemplateTest extends TestCase {
 
 	/**
@@ -132,13 +133,13 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	 * @return InstallDefaultQuoteTemplate
 	 */
 	private function step(bool $filinqInstalled=true): InstallDefaultQuoteTemplate {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			callback: static fn (string $app): bool => ($filinqInstalled === true && $app === 'filinq')
 		);
 
 		$objects   = $this->objects;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: static function (string $id) use ($objects): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -158,7 +159,7 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testInstallsTheTemplateOnceAsTheSystem(): void {
-		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step()->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 1, haystack: $this->objects->rows);
 		$row = $this->objects->rows[0];
@@ -170,9 +171,21 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'status', array: $row['data']);
 		$this->assertTrue(condition: $this->objects->asSystem);
 
-		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step()->run(output: $this->createMock(type: IOutput::class));
 		$this->assertCount(expectedCount: 1, haystack: $this->objects->rows);
 	}//end testInstallsTheTemplateOnceAsTheSystem()
+
+	/**
+	 * The install says so on the output once the template is written.
+	 *
+	 * @return void
+	 */
+	public function testTheInstallIsReportedOnTheOutput(): void {
+		$output = $this->createMock(type: IOutput::class);
+		$output->expects($this->once())->method('info')->with('Installed the default quote template in filinq.');
+
+		$this->step()->run(output: $output);
+	}//end testTheInstallIsReportedOnTheOutput()
 
 	/**
 	 * A copy the administrator edited is left exactly as it is.
@@ -186,7 +199,7 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 			'data'     => ['namespace' => 'pipelinq', 'slug' => 'quote-default', 'content' => '<p>Our own wording</p>'],
 		];
 
-		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step()->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 1, haystack: $this->objects->rows);
 		$this->assertSame(expected: '<p>Our own wording</p>', actual: $this->objects->rows[0]['data']['content']);
@@ -200,8 +213,8 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	public function testALookupErrorCreatesNothing(): void {
 		$this->objects->lookupError = new Exception('database is away', 500);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
-		$output->expects($this->once())->method('warning');
+		$output = $this->createMock(type: IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Could not install the default quote template: database is away');
 		$this->step()->run(output: $output);
 
 		$this->assertSame(expected: [], actual: $this->objects->rows);
@@ -213,7 +226,7 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutFilinqNothingIsWritten(): void {
-		$this->step(filinqInstalled: false)->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(filinqInstalled: false)->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->objects->rows);
 	}//end testWithoutFilinqNothingIsWritten()
@@ -225,13 +238,13 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingIsWritten(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('not registered'));
 		$step = new InstallDefaultQuoteTemplate(appManager: $appManager, container: $container, logger: new NullLogger());
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('OpenRegister is unavailable, so no default quote template was installed.');
 		$step->run(output: $output);

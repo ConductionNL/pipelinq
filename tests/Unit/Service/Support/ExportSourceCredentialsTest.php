@@ -27,13 +27,13 @@ use OCA\Pipelinq\Service\Support\ExportSourceCredentials;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Credentials come from the destination's connector source: non-empty legacy
  * secrets and a non-empty authentication block are kept.
- *
- * @covers \OCA\Pipelinq\Service\Support\ExportSourceCredentials
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ExportSourceCredentials::class)]
 class ExportSourceCredentialsTest extends TestCase {
 
 	/**

@@ -37,6 +37,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every action of KeywordIntelligenceController over the session, privilege,
@@ -46,16 +49,15 @@ use UnexpectedValueException;
  * autowiring from the leaf doubles only. Compared with
  * KeywordIntelligenceControllerGolden.json; set GOLDEN_RECORD=1 to rewrite
  * it, then run once more without it.
- *
- * @covers \OCA\Pipelinq\Controller\KeywordIntelligenceController
- * @covers \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @covers \OCA\Pipelinq\Service\Search\KeywordProposals
- * @covers \OCA\Pipelinq\Util\ReadsTypedRequestParameters
- * @uses   \OCA\Pipelinq\Service\Search\KeywordAnalysisService
- * @uses   \OCA\Pipelinq\Service\Search\ExpectedCtrCurve
- * @uses \OCA\Pipelinq\Service\Search\QueryContest
- * @uses \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Controller\KeywordIntelligenceController::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Search\KeywordProposals::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\KeywordAnalysisService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\ExpectedCtrCurve::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Search\QueryContest::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class KeywordIntelligenceControllerGoldenTest extends TestCase {
 	use ComparesGolden;
 

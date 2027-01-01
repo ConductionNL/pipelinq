@@ -75,9 +75,9 @@ class QuotaServiceLookupTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->service = new QuotaService(
 			appConfig: $this->appConfig,
 			logger: $this->logger,

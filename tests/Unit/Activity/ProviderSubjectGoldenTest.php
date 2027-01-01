@@ -29,6 +29,7 @@ use OCP\Activity\IEvent;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every setter call (translation key and parameters included) for every
@@ -37,10 +38,10 @@ use Throwable;
  * PROVIDER_SUBJECT_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Activity\ProviderSubjectHandler
  *
  * @spec openspec/specs/notifications-activity/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Activity\ProviderSubjectHandler::class)]
 class ProviderSubjectGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ProviderSubjectGolden.json';
 
@@ -95,7 +96,7 @@ class ProviderSubjectGoldenTest extends TestCase {
 	 */
 	private function apply(string $subject, array $params): array {
 		$this->calls = [];
-		$event = $this->createMock(originalClassName: IEvent::class);
+		$event = $this->createMock(type: IEvent::class);
 		$event->method('getSubject')->willReturn($subject);
 		$event->method('getObjectId')->willReturn(17);
 		foreach (['setParsedSubject', 'setRichSubject'] as $setter) {
@@ -107,7 +108,7 @@ class ProviderSubjectGoldenTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => 'T[' . $text . ']' . json_encode($parameters)
 		);

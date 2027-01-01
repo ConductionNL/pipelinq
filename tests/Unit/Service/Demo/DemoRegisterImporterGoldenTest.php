@@ -25,34 +25,35 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Demo;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
 use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
+use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\Demo\DemoUserFields;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * Runs import() or remove() against a scripted descriptor and scripted
  * OpenRegister services, and compares the result and every call with
  * DemoRegisterImporterGolden.json. Set DEMO_IMPORTER_GOLDEN_RECORD=1 to
  * rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
- * @uses \OCA\Pipelinq\Service\OpenRegisterAppImport
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
- * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRegisterImporter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRecordSweeper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DemoRegisterImporterGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/DemoRegisterImporterGolden.json';
@@ -232,11 +233,11 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 	 */
 	private function collaborators(array $case): array {
 		$appDir     = $this->appDir;
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appDir);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($case): string {
 				if ($key === 'register') {
@@ -316,7 +317,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}//end getId()
 		};
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(type: SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
 			function (string|int $slug) use ($schema): Schema {
 				$this->recordCall(call: 'schemaMapper.find', args: ['slug' => $slug]);
@@ -328,7 +329,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($case): array {
 				$this->recordCall(call: 'findAll', args: ['config' => $config]);
@@ -353,7 +354,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}
 		);
 
-		$userFields = $this->createMock(originalClassName: DemoUserFields::class);
+		$userFields = $this->createMock(type: DemoUserFields::class);
 		$userFields->method('withRealUsers')->willReturnCallback(
 			function (array $objects): array {
 				$this->recordCall(call: 'withRealUsers', args: ['count' => count($objects)]);
@@ -361,7 +362,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context=[]) use ($level, $appDir): void {

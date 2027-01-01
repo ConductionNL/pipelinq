@@ -33,16 +33,17 @@ use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The pipeline value drop threshold reads empty (off) by default, stores a
  * whole percentage and refuses anything else without changing the stored value.
- *
- * @covers \OCA\Pipelinq\Service\SettingsService
- * @uses   \OCA\Pipelinq\Service\Alert\PipelineValueDropAlert
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
- * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Alert\PipelineValueDropAlert::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 class SettingsServiceDropThresholdTest extends TestCase {
 
 	/**
@@ -66,7 +67,7 @@ class SettingsServiceDropThresholdTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -79,11 +80,11 @@ class SettingsServiceDropThresholdTest extends TestCase {
 
 		$this->service = new SettingsService(
 			appConfig: $appConfig,
-			config: $this->createMock(originalClassName: IConfig::class),
-			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
-			pipelineService: $this->createMock(originalClassName: DefaultPipelineService::class),
-			skillService: $this->createMock(originalClassName: DefaultSkillService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			config: $this->createMock(type: IConfig::class),
+			settingsLoadService: $this->createMock(type: SettingsLoadService::class),
+			pipelineService: $this->createMock(type: DefaultPipelineService::class),
+			skillService: $this->createMock(type: DefaultSkillService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end setUp()
 

@@ -35,13 +35,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for SchemaChangeListener.
- *
- * @covers \OCA\Pipelinq\Listener\SchemaChangeListener
- * @uses   \OCA\Pipelinq\Service\Export\SchemaEvolutionService
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SchemaChangeListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\SchemaEvolutionService::class)]
 class SchemaChangeListenerTest extends TestCase {
 
 	/**
@@ -64,7 +65,7 @@ class SchemaChangeListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new SchemaChangeListener(evolution: new SchemaEvolutionService(), logger: $this->logger);
 	}//end setUp()
 
@@ -76,7 +77,7 @@ class SchemaChangeListenerTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(array|\Throwable $properties): Schema {
-		$schema = $this->createMock(originalClassName: Schema::class);
+		$schema = $this->createMock(type: Schema::class);
 		if ($properties instanceof \Throwable) {
 			$schema->method('getProperties')->willThrowException(exception: $properties);
 			return $schema;

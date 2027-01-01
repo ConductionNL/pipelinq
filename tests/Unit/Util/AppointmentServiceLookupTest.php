@@ -26,12 +26,12 @@ use OCA\Pipelinq\Util\AppointmentServiceLookup;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A Service is read from the configured schema; gaps are null, failures log.
- *
- * @covers \OCA\Pipelinq\Util\AppointmentServiceLookup
  */
+#[CoversTrait(\OCA\Pipelinq\Util\AppointmentServiceLookup::class)]
 class AppointmentServiceLookupTest extends TestCase {
 
 	/**

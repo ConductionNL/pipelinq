@@ -29,13 +29,13 @@ use OCA\Pipelinq\Service\Zgw\ZtcClient;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A created case or decision is logged as externally created only when it
  * has a url and no mapping already links it to a pipelinq object.
- *
- * @covers \OCA\Pipelinq\Listener\NrcNotificationListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\NrcNotificationListener::class)]
 class NrcNotificationListenerCreatedTest extends TestCase {
 	/**
 	 * The register access.
@@ -65,11 +65,11 @@ class NrcNotificationListenerCreatedTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->infos = [];
-		$this->registers = $this->createMock(originalClassName: ZgwRegisterAccess::class);
+		$this->registers = $this->createMock(type: ZgwRegisterAccess::class);
 		$this->registers->method('find')->willReturn(['id' => 'ep-1']);
 		$this->registers->method('save')->willReturnArgument(1);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->infos[] = [$message, $context];
@@ -78,8 +78,8 @@ class NrcNotificationListenerCreatedTest extends TestCase {
 
 		$this->listener = new NrcNotificationListener(
 			registers: $this->registers,
-			zrc: $this->createMock(originalClassName: ZrcClient::class),
-			ztc: $this->createMock(originalClassName: ZtcClient::class),
+			zrc: $this->createMock(type: ZrcClient::class),
+			ztc: $this->createMock(type: ZtcClient::class),
 			logger: $logger,
 		);
 	}//end setUp()

@@ -261,6 +261,19 @@ function isLeadOverdue(lead, stages) {
 const TERMINAL_REQUEST_STATUSES = ['completed', 'rejected', 'converted']
 
 /**
+ * Whether a request is completed, rejected or converted.
+ *
+ * @param {object} request The request.
+ * @return {boolean}
+ * @spec openspec/specs/pipeline-insights/spec.md#requirement-overdue-item-highlighting-v1
+ */
+function isTerminalRequest(request) {
+	return TERMINAL_REQUEST_STATUSES.includes(
+		String(request.status || '').toLowerCase(),
+	)
+}
+
+/**
  * Whether an open request is more than 30 days old. A completed, rejected or
  * converted request is never overdue.
  *
@@ -275,7 +288,7 @@ function isRequestOverdue(request) {
 		return false
 	}
 	// A request that is already completed, rejected or converted is never overdue.
-	if (TERMINAL_REQUEST_STATUSES.includes(String(request.status || '').toLowerCase())) {
+	if (isTerminalRequest(request)) {
 		return false
 	}
 	const daysSince = Math.floor(

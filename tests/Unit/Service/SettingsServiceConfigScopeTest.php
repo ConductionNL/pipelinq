@@ -27,15 +27,15 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every read and write lands under the pipelinq app id; user settings are kept per user.
  *
  * The app config and the user config are in-memory stores keyed by app id, so
  * a write under the wrong app id is not found again by the read.
- *
- * @covers \OCA\Pipelinq\Service\SettingsService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
 class SettingsServiceConfigScopeTest extends TestCase {
 	/**
 	 * The app config store, app id => key => value.
@@ -64,7 +64,7 @@ class SettingsServiceConfigScopeTest extends TestCase {
 	 * @return SettingsService The service.
 	 */
 	private function service(): SettingsService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				$this->appIds[] = $app;
@@ -79,7 +79,7 @@ class SettingsServiceConfigScopeTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $userId, string $appName, string $key, mixed $default = ''): string => (string)($this->userValues[$userId][$appName][$key] ?? $default)
 		);
@@ -92,10 +92,10 @@ class SettingsServiceConfigScopeTest extends TestCase {
 		return new SettingsService(
 			appConfig: $appConfig,
 			config: $config,
-			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
-			pipelineService: $this->createMock(originalClassName: DefaultPipelineService::class),
-			skillService: $this->createMock(originalClassName: DefaultSkillService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			settingsLoadService: $this->createMock(type: SettingsLoadService::class),
+			pipelineService: $this->createMock(type: DefaultPipelineService::class),
+			skillService: $this->createMock(type: DefaultSkillService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 

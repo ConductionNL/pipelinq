@@ -22,12 +22,12 @@ use OCA\Pipelinq\BackgroundJob\PipelineValueDropJob;
 use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The job evaluates hourly and hands the current time to the drop check.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\PipelineValueDropJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\PipelineValueDropJob::class)]
 class PipelineValueDropJobTest extends TestCase {
 
 	/**
@@ -36,9 +36,9 @@ class PipelineValueDropJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRunChecksWithTheCurrentTime(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1796630400);
-		$alert = $this->createMock(originalClassName: PipelineValueDropAlert::class);
+		$alert = $this->createMock(type: PipelineValueDropAlert::class);
 		$alert->expects($this->once())->method('check')->with(
 			$this->callback(callback: static fn (DateTimeImmutable $today): bool => $today->getTimestamp() === 1796630400)
 		)->willReturn(false);

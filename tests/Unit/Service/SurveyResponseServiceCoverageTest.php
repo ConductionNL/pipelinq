@@ -31,6 +31,9 @@ use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCA\Pipelinq\Service\SurveyOptOutService;
 use OCA\Pipelinq\Service\SurveyResponseService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +41,11 @@ use RuntimeException;
 
 /**
  * Tests for {@see SurveyResponseService}.
- *
- * @covers \OCA\Pipelinq\Service\SurveyResponseService
- * @uses   \OCA\Pipelinq\Service\RegisterSchema
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\SurveyResponseService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SurveyResponseServiceCoverageTest extends TestCase {
 
 	/**

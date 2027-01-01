@@ -59,16 +59,16 @@ class LeadRelatedSummaryNothingToSayTest extends TestCase {
 	 * @return LeadRelatedSummaryController The controller.
 	 */
 	private function controller(bool $mayAccess): LeadRelatedSummaryController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('n')->willReturnCallback(
 			static fn (string $one, string $many, int $count): string => str_replace(
@@ -84,7 +84,7 @@ class LeadRelatedSummaryNothingToSayTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setUuid('l1');
 		$entity->setObject(['id' => 'l1', 'client' => 'c1', 'assignee' => 'someone', 'status' => 'open']);
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 		$this->objects->method('find')->willReturn($entity);
 		// The client's leads: the lead itself and another one still open, so no closed deal.
 		$this->objects->method('findAll')->willReturnCallback(
@@ -95,12 +95,13 @@ class LeadRelatedSummaryNothingToSayTest extends TestCase {
 		);
 
 		return new LeadRelatedSummaryController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
-			policy: $this->createConfiguredMock(originalClassName: ObjectOwnerAccessPolicy::class, configuration: ['mayAccess' => $mayAccess]),
+			policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['mayAccess' => $mayAccess]),
 			appConfig: $config,
 			objectService: $this->objects,
 			summary: new LeadRelatedSummary(appConfig: $config, l10n: $l10n, objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $config)),
+			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end controller()
 

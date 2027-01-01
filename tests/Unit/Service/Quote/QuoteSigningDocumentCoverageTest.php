@@ -29,13 +29,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Finding the quote's PDF, copying it for signing and storing the signed copy.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteSigningDocument
- * @uses   \OCA\Pipelinq\Service\Ticket\TicketUploads
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteSigningDocument::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Ticket\TicketUploads::class)]
 class QuoteSigningDocumentCoverageTest extends TestCase {
 
 	/**

@@ -20,13 +20,13 @@ use OCA\Pipelinq\Service\LinePricing\LeadLinePricer;
 use OCA\Pipelinq\Service\LineTotals\LineTotalMath;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * What the server does with a lead line's price when the line or the catalogue changes.
- *
- * @covers \OCA\Pipelinq\Service\LinePricing\LeadLinePricer
- * @covers \OCA\Pipelinq\Service\LineTotals\LineTotalMath
  */
+#[CoversClass(\OCA\Pipelinq\Service\LinePricing\LeadLinePricer::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LineTotals\LineTotalMath::class)]
 class LeadProductLineScenariosTest extends TestCase {
 
 	/** @var ProductCatalogServiceInterface&MockObject */
@@ -49,8 +49,8 @@ class LeadProductLineScenariosTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->catalog = $this->createMock(originalClassName: ProductCatalogServiceInterface::class);
-		$reader        = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$this->catalog = $this->createMock(type: ProductCatalogServiceInterface::class);
+		$reader        = $this->createMock(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturnCallback(
 			function (string $id, string $schemaKey): ?array {
 				if ($schemaKey === 'product_schema' && $id === 'p-1') {

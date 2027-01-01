@@ -25,25 +25,28 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\ForecastOverrideService;
 use OCA\Pipelinq\Service\ForecastService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Validation, creation, lookup and deletion of forecast overrides.
- *
- * @covers \OCA\Pipelinq\Service\ForecastOverrideService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ForecastOverrideService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ForecastOverrideServiceCoverageTest extends TestCase {
 	/**
 	 * The app config mock.
@@ -86,10 +89,10 @@ class ForecastOverrideServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->forecastService = $this->createMock(originalClassName: ForecastService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->forecastService = $this->createMock(type: ForecastService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 
 		$this->service = new ForecastOverrideService(
 			appConfig: $this->appConfig,
@@ -156,7 +159,7 @@ class ForecastOverrideServiceCoverageTest extends TestCase {
 	 * @return ObjectEntityInterface&MockObject
 	 */
 	private function entity(array $data): ObjectEntityInterface&MockObject {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()
@@ -348,8 +351,8 @@ class ForecastOverrideServiceCoverageTest extends TestCase {
 			actual: $captured
 		);
 		$stamp = (new DateTimeImmutable($createdAt))->getTimestamp();
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $stamp);
-		$this->assertLessThanOrEqual(expected: $after, actual: $stamp);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $stamp);
+		$this->assertLessThanOrEqual(maximum: $after, actual: $stamp);
 	}//end testCreateCommitOverridePersists()
 
 	/**
@@ -416,7 +419,7 @@ class ForecastOverrideServiceCoverageTest extends TestCase {
 		$this->configure(register: 'reg-1', schema: 'schema-1');
 		$this->forecastService->method('computeRollUp')->willReturn(['original_commit' => 1]);
 
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn('not-an-array');
 		$entity->method('getObject')->willReturn(['uuid' => 'from-get-object']);
 		$this->objectService->method('saveObject')->willReturn($entity);

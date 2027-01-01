@@ -238,6 +238,13 @@ class KassakoppelingAuditServiceTest extends TestCase {
 	private FakeAuditObjectService $objects;
 
 	/**
+	 * The logger the service writes to.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * Build the audit service with real signature + exporter and an in-memory
 	 * OR fake. The app config returns a constant register / schema slug.
 	 *
@@ -246,7 +253,7 @@ class KassakoppelingAuditServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects = new FakeAuditObjectService();
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(
 				static function (string $app, string $key, string $default = '') {
@@ -260,17 +267,17 @@ class KassakoppelingAuditServiceTest extends TestCase {
 				}
 			);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 
 		$signature = new KassakoppelingSignatureService(appConfig: $appConfig, config: $config);
 		$exporter = new BelastingdienstExportService(signature: $signature);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new KassakoppelingAuditService(
 			appConfig: $appConfig,
 			signature: $signature,
 			exporter: $exporter,
-			logger: $logger,
+			logger: $this->logger,
 			objectService: $this->objects,
 		);
 
@@ -591,6 +598,38 @@ class KassakoppelingAuditServiceTest extends TestCase {
 		$this->assertFalse($result['hashValid']);
 
 	}//end testVerifyEntryDetectsTampering()
+
+	/**
+	 * A stored entry without its current hash fails the hash check on its own.
+	 *
+	 * @return void
+	 */
+	public function testVerifyEntryFailsAnEntryWithoutItsStoredHash(): void {
+		$created = $this->service->createEntry(data: $this->saleInput());
+		$id = (string)$created['id'];
+		$this->objects->store['kassakoppelingAuditLog'][$id]['currentHash'] = '';
+
+		$result = $this->service->verifyEntry(id: $id);
+
+		$this->assertFalse($result['hashValid']);
+		$this->assertFalse($result['verified']);
+	}//end testVerifyEntryFailsAnEntryWithoutItsStoredHash()
+
+	/**
+	 * Verifying an entry logs the entry id with the three verdicts.
+	 *
+	 * @return void
+	 */
+	public function testVerifyEntryLogsTheEntryAndItsVerdicts(): void {
+		$created = $this->service->createEntry(data: $this->saleInput());
+		$id = (string)$created['id'];
+		$this->logger->expects($this->once())->method('info')->with(
+			'Pipelinq: kassakoppeling audit entry verified',
+			['id' => $id, 'verified' => true, 'signatureValid' => true, 'hashValid' => true]
+		);
+
+		$this->service->verifyEntry(id: $id);
+	}//end testVerifyEntryLogsTheEntryAndItsVerdicts()
 
 	/**
 	 * exportForBelastingdienst returns an XML payload with all entries in the

@@ -27,14 +27,15 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The crmTask schema, as OpenRegister's import composes it, carries three
  * e-mail rules to the client's address: scheduled, attempted, completed.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class CallbackCitizenNotificationsTest extends TestCase {
 
 	private const RULES = ['callbackScheduledCitizen', 'callbackAttemptedCitizen', 'callbackCompletedCitizen'];
@@ -110,4 +111,46 @@ class CallbackCitizenNotificationsTest extends TestCase {
 
 		$this->assertStringContainsString('{{preferredTimeSlot}}', $rules['callbackScheduledCitizen']['message']['nl']);
 	}//end testNoMessageCarriesInternalDetails()
+
+	/**
+	 * Every message names the request's reference, in Dutch and English, so the citizen sees one number throughout.
+	 *
+	 * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#requirement-citizen-status-notification
+	 *
+	 * @return void
+	 */
+	public function testEveryMessageCarriesTheReferenceNumber(): void {
+		$rules = $this->rules();
+		foreach (self::RULES as $name) {
+			foreach (['nl', 'en'] as $language) {
+				$this->assertStringContainsString('{{_reference}}', $rules[$name]['message'][$language], $name . ' ' . $language);
+			}
+		}
+	}//end testEveryMessageCarriesTheReferenceNumber()
+
+	/**
+	 * The fragment sorts last, so its crmTask version is the one the import keeps; it must not take the schema back.
+	 *
+	 * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#requirement-citizen-status-notification
+	 *
+	 * @return void
+	 */
+	public function testTheTaskSchemaVersionIsNotTakenBack(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
+		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
+		$merged   = (string) $register['components']['schemas']['crmTask']['version'];
+
+		$fragments = glob(dirname(__DIR__, 3).'/lib/Settings/register.d/*.json');
+		$this->assertNotEmpty($fragments);
+		foreach ($fragments as $file) {
+			$fragment = json_decode((string) file_get_contents($file), true);
+			$declared = ($fragment['components']['schemas']['crmTask']['version'] ?? null);
+			if ($declared === null) {
+				continue;
+			}
+
+			$this->assertTrue(version_compare($merged, (string) $declared, '>='), basename($file).' declares crmTask '.$declared.' above the merged '.$merged);
+		}
+	}//end testTheTaskSchemaVersionIsNotTakenBack()
 }//end class

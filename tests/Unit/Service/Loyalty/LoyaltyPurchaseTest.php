@@ -22,12 +22,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Loyalty;
 
 use OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The purchase value object.
- *
- * @covers \OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase
  */
+#[CoversClass(\OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase::class)]
 class LoyaltyPurchaseTest extends TestCase {
 
 	/**

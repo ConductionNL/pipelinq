@@ -91,6 +91,7 @@ class WatchEventStore implements WatchEventStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
 	 */
+	#[\Override]
 	public function all(array $filters = []): array {
 		return $this->store->findAll(schemaSlug: $this->schemaSlug(), filters: $filters);
 	}//end all()

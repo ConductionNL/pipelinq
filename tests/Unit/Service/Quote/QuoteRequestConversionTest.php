@@ -30,17 +30,19 @@ use OCA\Pipelinq\Service\Quote\QuoteRequestConversion;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An accepted quote becomes a request.
- *
- * @covers \OCA\Pipelinq\Service\Quote\QuoteRequestConversion
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteLinesRead
- * @uses   \OCA\Pipelinq\Util\StoredObjectData
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteRequestConversion::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Quote\QuoteLinesRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\StoredObjectData::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class QuoteRequestConversionTest extends TestCase {
 	/**
 	 * An accepted quote is converted, an ordered one again; nothing else.

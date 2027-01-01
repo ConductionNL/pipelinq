@@ -26,11 +26,11 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
- */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class RegisterCarriesNoExampleDataTest extends TestCase {
 	/**
 	 * Schemas whose records every instance needs, so the register may seed them.
@@ -132,6 +132,8 @@ class RegisterCarriesNoExampleDataTest extends TestCase {
 
 	/**
 	 * The example-looking reference records are example data only.
+	 *
+	 * @spec openspec/specs/example-data/spec.md
 	 *
 	 * @return void
 	 */

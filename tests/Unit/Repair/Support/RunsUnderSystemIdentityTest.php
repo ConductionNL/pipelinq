@@ -21,13 +21,13 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 
 use OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Repair work runs inside the ObjectService's system identity when it offers
  * one, and runs directly (exactly once) when it does not.
- *
- * @covers \OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity
  */
+#[CoversTrait(\OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity::class)]
 final class RunsUnderSystemIdentityTest extends TestCase {
 
 	/**

@@ -38,18 +38,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A recorded call is transcribed into its contact moment, and its audio never stays.
  *
- * @covers \OCA\Pipelinq\Service\CallReview\CallTranscriptionService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.3
- * @uses \OCA\Pipelinq\Service\CallReview\CallAudioTranscriber
  */
+#[CoversClass(\OCA\Pipelinq\Service\CallReview\CallTranscriptionService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallReview\CallAudioTranscriber::class)]
 class CallTranscriptionServiceTest extends TestCase {
 
 	/**

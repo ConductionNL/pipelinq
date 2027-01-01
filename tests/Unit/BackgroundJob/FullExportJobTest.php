@@ -33,13 +33,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The export runs for the administrator who asked and tells them how it went.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\FullExportJob
- * @uses   \OCA\Pipelinq\Service\UserNotice
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\FullExportJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\UserNotice::class)]
 class FullExportJobTest extends TestCase {
 
 	/**

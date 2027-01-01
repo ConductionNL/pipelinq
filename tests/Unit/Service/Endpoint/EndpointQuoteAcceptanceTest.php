@@ -49,8 +49,8 @@ class EndpointQuoteAcceptanceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->quotes = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->engine = $this->createMock(originalClassName: TransitionEngine::class);
+		$this->quotes = $this->createMock(type: MainRegisterReader::class);
+		$this->engine = $this->createMock(type: TransitionEngine::class);
 	}//end setUp()
 
 	/**
@@ -59,7 +59,7 @@ class EndpointQuoteAcceptanceTest extends TestCase {
 	 * @return EndpointQuoteAcceptance
 	 */
 	private function service(): EndpointQuoteAcceptance {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: '2026-12-05T10:15:00+00:00'));
 		return new EndpointQuoteAcceptance(quotes: $this->quotes, engine: $this->engine, time: $time);
 	}//end service()

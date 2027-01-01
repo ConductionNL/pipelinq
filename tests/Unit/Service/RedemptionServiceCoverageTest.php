@@ -27,28 +27,32 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\RedemptionService;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Exercises the RedemptionService lifecycle against mocked boundaries.
- *
- * @covers \OCA\Pipelinq\Service\RedemptionService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\RedemptionService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
 class RedemptionServiceCoverageTest extends TestCase {
 
 	/**
@@ -85,10 +89,10 @@ class RedemptionServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->accounts = $this->createMock(originalClassName: LoyaltyAccountService::class);
-		$this->ledger = $this->createMock(originalClassName: PointsLedgerService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->accounts = $this->createMock(type: LoyaltyAccountService::class);
+		$this->ledger = $this->createMock(type: PointsLedgerService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -103,7 +107,7 @@ class RedemptionServiceCoverageTest extends TestCase {
 			['register' => 'reg', 'redemption_schema' => 'red', 'redemptionOption_schema' => 'opt'],
 			$config
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($config): string {
 				return ($config[$key] ?? $default);
@@ -128,7 +132,7 @@ class RedemptionServiceCoverageTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(array $payload): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($payload);
 
 		return $entity;
@@ -427,9 +431,9 @@ class RedemptionServiceCoverageTest extends TestCase {
 		$this->assertSame(expected: 150, actual: $payload['costInPoints']);
 		$this->assertSame(expected: 'reserved', actual: $payload['status']);
 		$this->assertMatchesRegularExpression(pattern: '/^RDM-[0-9A-F]{8}$/', string: $payload['rewardCode']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $payload['initiatedOn']);
-		$this->assertGreaterThan(expected: $this->stamp(modifier: '+23 hours'), actual: $payload['validTo']);
-		$this->assertLessThanOrEqual(expected: $this->stamp(modifier: '+25 hours'), actual: $payload['validTo']);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $payload['initiatedOn']);
+		$this->assertGreaterThan(minimum: $this->stamp(modifier: '+23 hours'), actual: $payload['validTo']);
+		$this->assertLessThanOrEqual(maximum: $this->stamp(modifier: '+25 hours'), actual: $payload['validTo']);
 		$this->assertSame(expected: 'R-10', actual: $result['@self']['id']);
 	}//end testInitiateSavesReservedRedemptionAndDebits()
 
@@ -712,7 +716,7 @@ class RedemptionServiceCoverageTest extends TestCase {
 		$this->assertSame(expected: 'used', actual: $result['status']);
 		$this->assertSame(expected: 'pos-7', actual: $result['posTransactionId']);
 		$this->assertSame(expected: 'RDM-1', actual: $result['rewardCode']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $result['usedOn']);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $result['usedOn']);
 	}//end testMarkUsedPersistsUsedState()
 
 	/**

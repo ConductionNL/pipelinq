@@ -18,13 +18,14 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
-/**
- * @covers \OCA\Pipelinq\Service\EntityActivityService
- * @uses   \OCA\Pipelinq\Service\ActivityPage
- * @uses   \OCA\Pipelinq\Service\EntityActivityQuery
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
- */
+#[CoversClass(\OCA\Pipelinq\Service\EntityActivityService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ActivityPage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EntityActivityQuery::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
 class EntityActivityServiceCoverageTest extends TestCase {
 
 	/**

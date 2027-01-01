@@ -32,14 +32,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * GET /api/settings answers a non-admin, and the removed admin maps and endpoints stay gone.
- *
- * @covers \OCA\Pipelinq\Controller\SettingsController
- * @uses \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class SettingsReadContractTest extends TestCase {
 	/**
 	 * A controller for a user who is or is not an admin, on a server with the given apps.
@@ -50,30 +52,30 @@ class SettingsReadContractTest extends TestCase {
 	 * @return SettingsController The controller.
 	 */
 	private function controller(bool $isAdmin, array $installedApps): SettingsController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($installedApps);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			static fn (string $uid): bool => $uid === 'anna' && $isAdmin === true
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(type: SettingsService::class);
 		$settings->method('getSettings')->willReturn(['register' => '18', 'lead_schema' => '47']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException(message: 'not registered'));
 
 		return new SettingsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			container: $container,
 			appManager: $appManager,
 			groupManager: $groupManager,
 			settingsService: $settings,
 			userSession: $userSession,
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			l10n: $this->createMock(type: IL10N::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end controller()
 

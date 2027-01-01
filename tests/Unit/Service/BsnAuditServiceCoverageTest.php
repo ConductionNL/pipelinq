@@ -36,19 +36,21 @@ use stdClass;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Coverage tests for BsnAuditService record writing and RTBF pseudonymisation.
- *
- * @covers \OCA\Pipelinq\Service\BsnAuditService
- * @uses   \OCA\Pipelinq\Service\BsnValidationService
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupAudit
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupReason
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupResult
- * @uses   \OCA\Pipelinq\Service\BsnAudit\LookupSubject
- * @uses   \OCA\Pipelinq\Util\EntityAccessorTrait
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\BsnAuditService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupAudit::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupSubject::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityAccessorTrait::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BsnAuditServiceCoverageTest extends TestCase {
 
 	private const BSN = '123456782';
@@ -187,6 +189,7 @@ class BsnAuditServiceCoverageTest extends TestCase {
 		self::assertSame('Pipelinq/pipelinq (Nextcloud)', $record['userAgent']);
 		self::assertArrayNotHasKey('linkedRequest', $record);
 		self::assertArrayNotHasKey('actorRole', $record);
+		self::assertFalse($record['vogScreening'], 'a lookup that is not a VOG screening is not flagged');
 		self::assertArrayNotHasKey('haalcentraalCorrelationId', $record);
 		self::assertStringNotContainsString(self::BSN, json_encode($record));
 
@@ -215,6 +218,7 @@ class BsnAuditServiceCoverageTest extends TestCase {
 							&& $record['ipAddress'] === ''
 							&& $record['actorRole'] === 'kcc'
 							&& $record['linkedRequest'] === 'req-9'
+							&& $record['vogScreening'] === true
 							&& $record['haalcentraalCorrelationId'] === 'corr-1'
 							&& $record['action'] === 'brp-address-revealed';
 					}
@@ -302,6 +306,24 @@ class BsnAuditServiceCoverageTest extends TestCase {
 	}//end testPseudonymiseReturnsZeroWhenNotConfigured()
 
 	/**
+	 * A full page of records is followed by another read, so a citizen with more audit records than a page is pseudonymised completely.
+	 *
+	 * @return void
+	 */
+	public function testPseudonymiseReadsAgainWhenAPageWasFull(): void {
+		$this->configure(['register' => 'reg-1', 'bsnAuditRecord_schema' => 'audit-s', 'brp.pseudonym_secret' => 's3cret']);
+		$page = [];
+		for ($i = 0; $i < 500; $i++) {
+			$page[] = ['id' => 'p-' . $i, 'bsnHash' => 'old'];
+		}
+
+		$this->objectService->expects($this->exactly(2))->method('findAll')->willReturnOnConsecutiveCalls($page, [['id' => 'last', 'bsnHash' => 'old']]);
+		$this->objectService->expects($this->exactly(501))->method('saveObject')->willReturn($this->entity());
+
+		self::assertSame(501, $this->service()->pseudonymise(self::BSN));
+	}//end testPseudonymiseReadsAgainWhenAPageWasFull()
+
+	/**
 	 * pseudonymise rewrites every identifiable record with the HMAC pseudonym and skips id-less ones.
 	 *
 	 * @return void
@@ -313,7 +335,7 @@ class BsnAuditServiceCoverageTest extends TestCase {
 
 		$this->objectService->expects($this->once())
 			->method('findAll')
-			->with(['filters' => ['bsnHash' => $oldHash, 'register' => 'reg-1', 'schema' => 'audit-s']])
+			->with(['filters' => ['bsnHash' => $oldHash, 'register' => 'reg-1', 'schema' => 'audit-s'], 'limit' => 500])
 			->willReturn([
 				['@self' => ['id' => 'u-1'], 'bsnHash' => $oldHash, 'actor' => 'alice'],
 				['id' => 'u-2', 'bsnHash' => $oldHash],

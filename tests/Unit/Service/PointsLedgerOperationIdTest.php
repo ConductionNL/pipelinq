@@ -110,7 +110,7 @@ class PointsLedgerOperationIdTest extends TestCase {
 			'anna' => ['uuid' => 'anna', 'customerId' => 'c-anna', 'currentBalance' => 100],
 			'bram' => ['uuid' => 'bram', 'customerId' => 'c-bram', 'currentBalance' => 100],
 		];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'reg-1',
@@ -119,7 +119,7 @@ class PointsLedgerOperationIdTest extends TestCase {
 			}
 		);
 
-		$accounts = $this->createMock(originalClassName: LoyaltyAccountService::class);
+		$accounts = $this->createMock(type: LoyaltyAccountService::class);
 		$accounts->method('getAccount')->willReturnCallback(fn (string $accountId): ?array => ($this->accounts[$accountId] ?? null));
 		$accounts->method('updateBalances')->willReturnCallback(
 			function (string $accountId, int $newCurrentBalance, int $lifetimeDelta, string $lastActivityDate): ?array {
@@ -129,7 +129,7 @@ class PointsLedgerOperationIdTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
 				$extend = $options->extend ?? [];
@@ -177,9 +177,9 @@ class PointsLedgerOperationIdTest extends TestCase {
 		return new PointsLedgerService(
 			appConfig: $appConfig,
 			accountService: $accounts,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objects,
-			aggregationRunner: $this->createMock(originalClassName: AggregationRunner::class),
+			aggregationRunner: $this->createMock(type: AggregationRunner::class),
 			locking: ($this->locks ??= new InMemoryLockingProvider()),
 		);
 	}//end service()

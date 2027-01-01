@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\Base64UrlDecode;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * URL-safe alphabet decodes; invalid input is ''.
- *
- * @covers \OCA\Pipelinq\Util\Base64UrlDecode
  */
+#[CoversTrait(\OCA\Pipelinq\Util\Base64UrlDecode::class)]
 class Base64UrlDecodeTest extends TestCase {
 
 	/**

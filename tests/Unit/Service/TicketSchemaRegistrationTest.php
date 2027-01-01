@@ -28,6 +28,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Scenario 'Schema registration' of unify-ticket-supertype: the merged register
@@ -36,11 +38,10 @@ use ReflectionClass;
  * `ticket_schema`, and SchemaMapService resolves that id to `ticket`.
  *
  * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @covers \OCA\Pipelinq\Service\SchemaMapService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\SchemaMapService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class TicketSchemaRegistrationTest extends TestCase {
 
 	/**
@@ -49,7 +50,7 @@ class TicketSchemaRegistrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheImportedTicketSchemaHoldsTheDiscriminatorAndTheUnionedFields(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 
@@ -95,7 +96,7 @@ class TicketSchemaRegistrationTest extends TestCase {
 			actual: (SettingsLoadService::SCHEMA_CONFIG_KEYS['ticket'] ?? 'ticket_schema')
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				if ($key === 'ticket_schema') {
@@ -105,7 +106,7 @@ class TicketSchemaRegistrationTest extends TestCase {
 				return $default;
 			}
 		);
-		$map = new SchemaMapService(appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$map = new SchemaMapService(appConfig: $appConfig, logger: $this->createMock(type: LoggerInterface::class));
 
 		self::assertSame(expected: 'ticket', actual: $map->resolveEntityType(schemaId: '417'));
 		self::assertNull(actual: $map->resolveEntityType(schemaId: '418'));

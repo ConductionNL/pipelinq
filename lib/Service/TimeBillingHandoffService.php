@@ -59,9 +59,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TimeBillingHandoffServiceInterface;
@@ -88,36 +85,25 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	use CastingPayloadToArray;
 
 	/**
-	 * Fixed namespace UUID (RFC 4122 URL namespace) seeding the deterministic
-	 * UUIDv5 batch id. Any fixed constant works — it only needs to be stable
-	 * across calls, never re-derived from anything shillinq-owned.
+	 * The OpenRegister reads and writes of time entries and clients.
 	 *
-	 * @var string
+	 * @var TimeEntryRecords
 	 */
-	private const BATCH_NAMESPACE_UUID = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
+	private readonly TimeEntryRecords $records;
 
 	/**
-	 * The billing model this slice supports (matches shillinq's contract).
+	 * The intake request body and batch id builder.
 	 *
-	 * @var string
+	 * @var BillingBatchPayload
 	 */
-	private const BILLING_MODEL = 't_and_m';
+	private readonly BillingBatchPayload $payload;
 
 	/**
-	 * The FQCN of shillinq's intake service, resolved loosely via the
-	 * container so this class never `use`-imports a shillinq class.
+	 * The cross-app seam to shillinq's intake.
 	 *
-	 * @var string
+	 * @var ShillinqIntakeSeam
 	 */
-	private const SHILLINQ_INTAKE_SERVICE = 'OCA\\Shillinq\\Service\\TimeIntakeService';
-
-	/**
-	 * The FQCN of shillinq's tenant-context resolver, resolved loosely via
-	 * the container (mirrors {@see \OCA\Shillinq\Controller\BillingIntakeController::resolveAdministrationId()}).
-	 *
-	 * @var string
-	 */
-	private const SHILLINQ_ADMINISTRATION_CONTEXT_SERVICE = 'OCA\\Shillinq\\Service\\AdministrationContextService';
+	private readonly ShillinqIntakeSeam $seam;
 
 	/**
 	 * Constructor.
@@ -134,11 +120,14 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 		private IAppConfig $appConfig,
 		private IAppManager $appManager,
 		private IUserSession $userSession,
-		private ContainerInterface $container,
+		ContainerInterface $container,
 		private BillingHandoffNotifier $notifier,
 		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
+		RegisterResolverServiceInterface $registerResolver,
 	) {
+		$this->records = new TimeEntryRecords(appConfig: $appConfig, container: $container, logger: $logger, registerResolver: $registerResolver);
+		$this->payload = new BillingBatchPayload();
+		$this->seam    = new ShillinqIntakeSeam(container: $container);
 	}//end __construct()
 
 	/**
@@ -153,6 +142,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[\Override]
 	public function handoffAvailable(): bool {
 		$flag = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_time_intake_enabled', 'false');
 		if ($flag !== 'true') {
@@ -187,7 +177,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 			return [];
 		}
 
-		$rows = $this->readTimeEntryRows(failureMessage: 'TimeBillingHandoffService: failed to read time entries');
+		$rows = $this->records->readRows(failureMessage: 'TimeBillingHandoffService: failed to read time entries');
 		if ($rows === null) {
 			return [];
 		}
@@ -195,31 +185,6 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 		$period = new ClientBillingPeriod(clientId: $clientId, periodStart: $periodStart, periodEnd: $periodEnd);
 		return $this->filterBillableEntries(rows: $rows, period: $period);
 	}//end selectBatch()
-
-	/**
-	 * Read every time entry row, or null when the store is unavailable or the read fails.
-	 *
-	 * @param string $failureMessage The warning logged when the read throws.
-	 *
-	 * @return array<int, mixed>|null The rows, or null when nothing can be read.
-	 */
-	private function readTimeEntryRows(string $failureMessage): array|null {
-		$objectService = $this->objectService();
-		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'timeEntry_schema', '');
-		if ($objectService === null || $register === '' || $schema === '') {
-			return null;
-		}
-
-		try {
-			$rows = $objectService->findAll(config: ['filters' => ['register' => $register, 'schema' => $schema]]);
-		} catch (Throwable $e) {
-			$this->logger->warning($failureMessage, ['exception' => $e->getMessage()]);
-			return null;
-		}
-
-		return ($rows ?? []);
-	}//end readTimeEntryRows()
 
 	/**
 	 * Keep the approved, un-billed entries of a client dated inside the period.
@@ -284,6 +249,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[\Override]
 	public function sendToBilling(string $clientId, string $periodStart, string $periodEnd): array {
 		if ($this->handoffAvailable() === false) {
 			return ['status' => 'not-available'];
@@ -313,8 +279,9 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
+	#[\Override]
 	public function notifyPendingFailures(): array {
-		$rows = $this->readTimeEntryRows(failureMessage: 'TimeBillingHandoffService: failed to read failed batches');
+		$rows = $this->records->readRows(failureMessage: 'TimeBillingHandoffService: failed to read failed batches');
 		if ($rows === null) {
 			return [];
 		}
@@ -323,7 +290,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 
 		$notified = [];
 		foreach ($byBatch as $batchId => $clientId) {
-			$client = $this->fetchClient(clientId: $clientId);
+			$client = $this->records->fetchClient(clientId: $clientId);
 			$clientName = (string)($client['name'] ?? $clientId);
 			$this->notifier->notifyFailure(clientName: $clientName, clientId: $clientId, batchId: $batchId);
 			$notified[] = $batchId;
@@ -386,11 +353,11 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 */
 	private function dispatchBatch(ClientBillingPeriod $period, array $entries): array {
 		$clientId = $period->clientId;
-		$client = $this->fetchClient(clientId: $clientId);
+		$client = $this->records->fetchClient(clientId: $clientId);
 		$clientName = (string)($client['name'] ?? $clientId);
 		$organisationRef = (string)($client['shillinqOrganisationRef'] ?? '');
 
-		$batchId = $this->computeBatchId(period: $period, entries: $entries);
+		$batchId = $this->payload->batchId(period: $period, entries: $entries);
 
 		// Mark pending + stamp the batchId BEFORE the call (mark-then-act,
 		// the TimeApprovalListener pattern) so a mid-call failure is never
@@ -398,17 +365,30 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 		$entries = $this->markPending(entries: $entries, batchId: $batchId);
 		$batch = ['entries' => $entries, 'clientName' => $clientName, 'clientId' => $clientId];
 
-		$intakeService = $this->resolveIntakeService();
+		$intakeService = $this->seam->intakeService();
 		if ($intakeService === null) {
 			$outcome = ['status' => 'failed', 'batchId' => $batchId, 'message' => 'The shillinq time-intake service could not be resolved.'];
 			return $this->failBatch(batch: $batch, outcome: $outcome);
 		}
 
-		$payload = ['batchId' => $batchId, 'organisationRef' => $organisationRef] + $this->buildPayload(period: $period, entries: $entries);
+		$payload = ['batchId' => $batchId, 'organisationRef' => $organisationRef] + $this->bodyFor(period: $period, entries: $entries);
 
 		$outcome = $this->callIntake(intakeService: $intakeService, request: ['payload' => $payload, 'clientName' => $clientName]);
 		return $this->settleBatch(outcome: $outcome, batch: $batch);
 	}//end dispatchBatch()
+
+	/**
+	 * The intake request body of a batch, in the configured currency.
+	 *
+	 * @param ClientBillingPeriod              $period  The client and billing period.
+	 * @param array<int, array<string, mixed>> $entries The batch's time entries.
+	 *
+	 * @return array<string, mixed> The request body.
+	 */
+	private function bodyFor(ClientBillingPeriod $period, array $entries): array {
+		$currency = $this->appConfig->getValueString(AppIdentity::APP_ID, 'currency', 'EUR');
+		return ['currency' => $currency] + $this->payload->body(period: $period, entries: $entries);
+	}//end bodyFor()
 
 	/**
 	 * Settle a batch after the intake call: failed, conflict/unmapped, or synced.
@@ -443,7 +423,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 		foreach ($entries as &$entry) {
 			$entry['billingSyncStatus'] = 'pending';
 			$entry['billingBatchId'] = $batchId;
-			$this->persistEntry(entry: $entry);
+			$this->records->persistEntry(entry: $entry);
 		}
 
 		unset($entry);
@@ -481,7 +461,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 		$payload = $request['payload'];
 		$batchId = $payload['batchId'];
 		try {
-			$result = $intakeService->ingest(administrationId: $this->resolveAdministrationId(), personId: $this->actingUserId(), body: $payload);
+			$result = $intakeService->ingest(administrationId: $this->seam->administrationId(), personId: $this->actingUserId(), body: $payload);
 		} catch (\InvalidArgumentException $e) {
 			// Malformed payload — a bug on our side, not an admin-fixable
 			// data-mapping issue. Idempotent replay makes a blind retry
@@ -561,114 +541,9 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 		foreach ($entries as $entry) {
 			$entry['billingSyncStatus'] = 'synced';
 			$entry['billingInvoiceId'] = $invoiceId;
-			$this->persistEntry(entry: $entry);
+			$this->records->persistEntry(entry: $entry);
 		}
 	}//end stampSynced()
-
-	/**
-	 * Build the period and entries part of the shillinq time-intake request body.
-	 *
-	 * The caller puts the batch id and organisation reference in front of it.
-	 *
-	 * @param ClientBillingPeriod $period The client and period.
-	 * @param array<int, array<string, mixed>> $entries The selected time entries.
-	 *
-	 * @return array<string, mixed> The intake request body without batch id and organisation reference.
-	 */
-	private function buildPayload(ClientBillingPeriod $period, array $entries): array {
-		$currency = $this->appConfig->getValueString(AppIdentity::APP_ID, 'currency', 'EUR');
-
-		$entryPayloads = [];
-		foreach ($entries as $entry) {
-			$projectRef = (string)($entry['project'] ?? '');
-			if ($projectRef === '') {
-				$projectRef = null;
-			}
-
-			$entryPayloads[] = [
-				'externalId' => (string)($entry['id'] ?? ''),
-				'date' => (string)($entry['date'] ?? ''),
-				'minutes' => (int)round(((float)($entry['hours'] ?? 0)) * 60),
-				'description' => (string)($entry['description'] ?? ($entry['title'] ?? '')),
-				'hourlyRate' => null,
-				'rateRef' => null,
-				'projectRef' => $projectRef,
-			];
-		}
-
-		return [
-			'currency' => $currency,
-			'billingModel' => self::BILLING_MODEL,
-			'period' => [
-				'start' => $period->periodStart,
-				'end' => $period->periodEnd,
-			],
-			// Always null in the MVP — shillinq's rate cards resolve
-			// defaults (design.md, deferred question resolved provisionally).
-			'rateCardId' => null,
-			// Batching is per client + period, not per project, so no single
-			// batch-level project applies; each entry carries its own.
-			'projectRef' => null,
-			'notes' => '',
-			'entries' => $entryPayloads,
-			// Expenses are accepted-and-ignored by this slice (proposal.md).
-			'expenses' => [],
-		];
-	}//end buildPayload()
-
-	/**
-	 * Compute the deterministic UUIDv5 batch id.
-	 *
-	 * @param ClientBillingPeriod $period The client and period.
-	 * @param array<int, array<string, mixed>> $entries The selected time entries.
-	 *
-	 * @return string The deterministic batch id.
-	 */
-	private function computeBatchId(ClientBillingPeriod $period, array $entries): string {
-		$entryIds = array_map(
-			static fn (array $entry): string => (string)($entry['id'] ?? ''),
-			$entries
-		);
-		sort($entryIds);
-
-		$name = sprintf(
-			'pipelinq:billing-batch:%s:%s:%s:%s',
-			$period->clientId,
-			$period->periodStart,
-			$period->periodEnd,
-			implode(',', $entryIds)
-		);
-
-		return $this->uuidV5(namespace: self::BATCH_NAMESPACE_UUID, name: $name);
-	}//end computeBatchId()
-
-	/**
-	 * Compute an RFC 4122 UUIDv5 (name-based, SHA-1) without an external
-	 * dependency (the app has no ramsey/uuid requirement).
-	 *
-	 * @param string $namespace The namespace UUID.
-	 * @param string $name The name to hash within the namespace.
-	 *
-	 * @return string The UUIDv5 string.
-	 */
-	private function uuidV5(string $namespace, string $name): string {
-		$namespaceHex = str_replace(['-', '{', '}'], '', $namespace);
-		$namespaceBin = '';
-		for ($i = 0, $length = strlen($namespaceHex); $i < $length; $i += 2) {
-			$namespaceBin .= chr((int)hexdec($namespaceHex[$i] . $namespaceHex[$i + 1]));
-		}
-
-		$hash = sha1($namespaceBin . $name);
-
-		return sprintf(
-			'%08s-%04s-%04x-%04x-%12s',
-			substr($hash, 0, 8),
-			substr($hash, 8, 4),
-			(hexdec(substr($hash, 12, 4)) & 0x0fff) | 0x5000,
-			(hexdec(substr($hash, 16, 4)) & 0x3fff) | 0x8000,
-			substr($hash, 20, 12)
-		);
-	}//end uuidV5()
 
 	/**
 	 * Mark every entry in a batch `failed` and persist it.
@@ -680,147 +555,9 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	private function markFailed(array $entries): void {
 		foreach ($entries as $entry) {
 			$entry['billingSyncStatus'] = 'failed';
-			$this->persistEntry(entry: $entry);
+			$this->records->persistEntry(entry: $entry);
 		}
 	}//end markFailed()
-
-	/**
-	 * Persist a mutated time entry back to OpenRegister.
-	 *
-	 * @param array<string, mixed> $entry The mutated time entry data.
-	 *
-	 * @return void
-	 */
-	private function persistEntry(array $entry): void {
-		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'timeEntry_schema', '');
-		$uuid = (string)($entry['id'] ?? '');
-		if ($register === '' || $schema === '' || $uuid === '') {
-			return;
-		}
-
-		$objectService = $this->objectService();
-		if ($objectService === null) {
-			return;
-		}
-
-		try {
-			$objectService->saveObject(
-				object: $entry,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'TimeBillingHandoffService: failed to persist time entry billing status',
-				['exception' => $e->getMessage(), 'uuid' => $uuid]
-			);
-		}//end try
-	}//end persistEntry()
-
-	/**
-	 * Fetch a client's data by UUID.
-	 *
-	 * @param string $clientId The client UUID.
-	 *
-	 * @return array<string, mixed>|null The client data, or null when not found.
-	 */
-	private function fetchClient(string $clientId): ?array {
-		$objectService = $this->objectService();
-		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-		if ($clientId === '' || $objectService === null || $register === '' || $schema === '') {
-			return null;
-		}
-
-		$entity = $this->findClientEntity(clientId: $clientId, options: new ObjectFindOptions(register: $register, schema: $schema));
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->toArray(object: $entity);
-	}//end fetchClient()
-
-	/**
-	 * Find the client object, treating any lookup failure as "not found".
-	 *
-	 * @param string $clientId The client id
-	 * @param object $options  The find options (register and schema)
-	 *
-	 * @return mixed The entity, or null
-	 */
-	private function findClientEntity(string $clientId, object $options): mixed {
-		try {
-			return $this->objectService()?->find(id: $clientId, options: $options);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end findClientEntity()
-
-	/**
-	 * Resolve the OpenRegister ObjectService loosely.
-	 *
-	 * @return object|null The service, or null when unavailable.
-	 */
-	private function objectService(): ?object {
-		try {
-			$service = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (is_object($service) === false) {
-			return null;
-		}
-
-		return $service;
-	}//end objectService()
-
-	/**
-	 * Resolve shillinq's time-intake service loosely via the container.
-	 *
-	 * Never `use`-imports the shillinq class, so this class (and its unit
-	 * tests) load cleanly whether or not shillinq is installed.
-	 *
-	 * @return object|null The intake service, or null when unavailable.
-	 */
-	private function resolveIntakeService(): ?object {
-		try {
-			$service = $this->container->get(self::SHILLINQ_INTAKE_SERVICE);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (is_object($service) === false || method_exists($service, 'ingest') === false) {
-			return null;
-		}
-
-		return $service;
-	}//end resolveIntakeService()
-
-	/**
-	 * Resolve the shillinq administration (tenant) id server-side, same as
-	 * {@see \OCA\Shillinq\Controller\BillingIntakeController::resolveAdministrationId()}
-	 * — never client-supplied.
-	 *
-	 * @return string The resolved administration id, or `default` when
-	 *                shillinq's context service is unavailable.
-	 */
-	private function resolveAdministrationId(): string {
-		try {
-			$contextService = $this->container->get(self::SHILLINQ_ADMINISTRATION_CONTEXT_SERVICE);
-			if (is_object($contextService) === true && method_exists($contextService, 'buildContext') === true) {
-				$context = $contextService->buildContext();
-				$candidate = (string)($context['activeAdministrationId'] ?? '');
-				if ($candidate !== '') {
-					return $candidate;
-				}
-			}
-		} catch (Throwable $e) {
-			// Fall through to the default below.
-		}
-
-		return 'default';
-	}//end resolveAdministrationId()
 
 	/**
 	 * The acting user's UID (empty when there is no session — e.g. CLI/job

@@ -407,7 +407,7 @@ class PosBookkeepingServiceTest extends TestCase {
 	 * @return IntegrationDetector The detector.
 	 */
 	private function detector(): IntegrationDetector {
-		$detector = $this->createMock(originalClassName: IntegrationDetector::class);
+		$detector = $this->createMock(type: IntegrationDetector::class);
 		$detector->method('shillinq')->willReturnCallback(
 			fn (): array => ['installed' => $this->shillinqInstalled, 'url' => '']
 		);
@@ -499,6 +499,32 @@ class PosBookkeepingServiceTest extends TestCase {
 		$this->assertNotEmpty($this->webhooks->events);
 		$this->assertSame(PosBookkeepingService::EVENT_ZREPORT_SUBMITTED, $this->webhooks->events[0]['eventName']);
 	}//end testGenerateZReportAggregatesConfirmedAndSettled()
+
+	/**
+	 * A single discounted transaction is enough for a ready report, and its discount is carried over.
+	 *
+	 * @return void
+	 */
+	public function testGenerateZReportOfASingleDiscountedTransactionIsReadyAndCarriesTheDiscount(): void {
+		$this->objects->store['posTransaction_schema']['txn-1'] = [
+			'id' => 'txn-1',
+			'status' => 'confirmed',
+			'terminalId' => 'kassa-01',
+			'subtotal' => 100.00,
+			'discountTotal' => 12.50,
+			'totalTax' => 9.00,
+			'total' => 96.50,
+			'taxBreakdown' => [],
+			'paymentMethod' => 'cash',
+			'settledAt' => '2026-05-20T12:00:00+00:00',
+		];
+
+		$report = $this->service->generateZReport(reportDate: '2026-05-20', terminalId: 'kassa-01');
+
+		$this->assertSame('ready', $report['status']);
+		$this->assertSame(12.50, $report['discountTotal']);
+		$this->assertSame(['txn-1'], $report['transactionIds']);
+	}//end testGenerateZReportOfASingleDiscountedTransactionIsReadyAndCarriesTheDiscount()
 
 	/**
 	 * generateZReport produces a draft zero-value report when no transactions exist.

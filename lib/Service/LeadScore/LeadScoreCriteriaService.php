@@ -171,11 +171,27 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	/**
 	 * Whether OpenRegister's calculation engine knows the `length` operator.
 	 *
+	 * The evaluator's operator catalogue is read through its static
+	 * `operators()` accessor, or through the `OPERATORS` constant on an
+	 * OpenRegister that predates the accessor.
+	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	protected function openRegisterHasLength(): bool {
-		$operators = self::EVALUATOR . '::OPERATORS';
-		if (class_exists(self::EVALUATOR) === false || defined($operators) === false) {
+		$evaluator = self::EVALUATOR;
+		if (class_exists($evaluator) === false) {
+			return false;
+		}
+
+		$accessor = [$evaluator, 'operators'];
+		if (is_callable($accessor) === true) {
+			return array_key_exists('length', (array) call_user_func($accessor));
+		}
+
+		$operators = $evaluator.'::OPERATORS';
+		if (defined($operators) === false) {
 			return false;
 		}
 

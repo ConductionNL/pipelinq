@@ -33,22 +33,25 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The daily sweep that converts messages whose cost waited for an exchange
  * rate: which rows it scans, which it converts, how it saves them and how it
  * degrades when OpenRegister or a save fails.
  *
- * @covers \OCA\Pipelinq\Service\CostReconciliationService
- * @uses   \OCA\Pipelinq\Service\MessagingExchangeRateService
- * @uses   \OCA\Pipelinq\Util\PayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\CostReconciliationService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MessagingExchangeRateService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CostReconciliationServiceTest extends TestCase {
 	/** @var ContainerInterface&MockObject */
 	private ContainerInterface $container;

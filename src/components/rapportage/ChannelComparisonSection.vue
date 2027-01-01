@@ -284,7 +284,9 @@ export default {
 /* On the warning tint the muted grey of an unchanged figure read 2.7:1 in
    dark mode; on a highlighted row it takes the row's own text colour. */
 .channel-comparison__row--shifted
-	.channel-comparison__delta:not(.channel-comparison__delta--better):not(.channel-comparison__delta--worse) {
+	.channel-comparison__delta:not(.channel-comparison__delta--better):not(
+		.channel-comparison__delta--worse
+	) {
 	color: var(--color-main-text);
 }
 

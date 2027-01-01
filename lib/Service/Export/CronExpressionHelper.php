@@ -250,6 +250,7 @@ class CronExpressionHelper implements CronExpressionHelperInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-01
 	 */
+	#[\Override]
 	public function isDue(string $expression, \DateTimeInterface $when): bool {
 		$fields = $this->fieldsOf(expression: $expression);
 		if ($fields === null) {
@@ -276,6 +277,7 @@ class CronExpressionHelper implements CronExpressionHelperInterface {
 	 *
 	 * @spec openspec/specs/bi-export-board/spec.md#requirement-a-job-shows-its-last-run-and-its-next-run
 	 */
+	#[\Override]
 	public function nextRunAfter(string $expression, \DateTimeInterface $from, int $horizonDays=400): ?DateTimeImmutable {
 		$fields = $this->fieldsOf(expression: $expression);
 		if ($fields === null) {
