@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -95,7 +96,7 @@ class RingCentralAdapter implements CtiAdapterInterface, PresenceSubscribingInte
 	 * @return string The platform identifier.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getPlatform(): string {
 		return 'ringcentral';
 	}//end getPlatform()
@@ -117,7 +118,7 @@ class RingCentralAdapter implements CtiAdapterInterface, PresenceSubscribingInte
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	public function handleInboundWebhook(array $payload): CtiWebhookResult {
 		$body = new WebhookFields(source: (array)($payload['body'] ?? $payload));
 		$party = $body->first(key: 'parties');
@@ -167,7 +168,7 @@ class RingCentralAdapter implements CtiAdapterInterface, PresenceSubscribingInte
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	public function originateCall(string $extension, string $targetNumber, string $callerId): CtiCallResult {
 		$baseUrl = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_ringcentral_api_base_url', '');
 		$authToken = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_ringcentral_access_token', '');
@@ -208,7 +209,7 @@ class RingCentralAdapter implements CtiAdapterInterface, PresenceSubscribingInte
 	 * @return void
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function subscribeToPresence(string $userId, string $extension): void {
 		$baseUrl = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_ringcentral_api_base_url', '');
 		$authToken = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_ringcentral_access_token', '');
@@ -259,7 +260,7 @@ class RingCentralAdapter implements CtiAdapterInterface, PresenceSubscribingInte
 	 * @return bool True when the signature is valid.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function verifyWebhookSignature(string $payload, string $signature): bool {
 		$expected = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_ringcentral_webhook_token', '');
 		if ($expected === '' || $signature === '') {
