@@ -151,7 +151,7 @@ describe('the full profile', () => {
 		})
 	})
 
-	it('still counts 59 entries: 46 main, 3 footer, 10 settings, 0 integrations', () => {
+	it('still counts 60 entries: 47 main, 3 footer, 10 settings, 0 integrations', () => {
 		const menu = build(fullFile).menu
 		const count = (name) =>
 			flat(menu.filter((entry) => (entry.section || 'main') === name)).length
@@ -172,8 +172,8 @@ describe('the full profile', () => {
 		// (time-entry-mobile-offline 2.1, board PqMobile) is a main entry of its own.
 		// Quotes (product-catalog-quoting, Quote list view) sits under the Dashboard
 		// group after Leads; the simple menu reaches it from the Sales module card.
-		expect(flat(menu)).toHaveLength(59)
-		expect(count('main')).toBe(46)
+		expect(flat(menu)).toHaveLength(60)
+		expect(count('main')).toBe(47)
 		expect(count('footer')).toBe(3)
 		expect(count('settings')).toBe(10)
 		expect(count('integrations')).toBe(0)
@@ -507,11 +507,11 @@ describe('the simple profile', () => {
 		expect(routes).toHaveLength(fullReports.config.cards.length + 1)
 	})
 
-	it('builds the same 114 pages as the full profile, so every route stays', () => {
+	it('builds the same 115 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		const full = build(fullFile)
 		expect(ids(built)).toEqual(ids(full))
-		expect(built.pages).toHaveLength(114)
+		expect(built.pages).toHaveLength(115)
 		expect(built.pages.map((page) => page.route)).toEqual(
 			full.pages.map((page) => page.route),
 		)

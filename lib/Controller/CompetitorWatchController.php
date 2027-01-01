@@ -99,16 +99,62 @@ class CompetitorWatchController extends Controller {
 			$reason = 'No egress source is configured for competitor watches, so nothing is read.';
 		}
 
+		$competitors = $this->watches->competitors();
+		$names       = $this->namesById(competitors: $competitors);
+
 		return new JSONResponse(
 			[
 				'configured' => $configured,
 				'reason' => $reason,
-				'competitors' => $this->watches->competitors(),
-				'watches' => $this->watches->watches(),
-				'events' => $this->newestFirst(events: $this->events->all()),
+				'competitors' => $competitors,
+				'watches' => $this->withCompetitorName(rows: $this->watches->watches(), names: $names),
+				'events' => $this->withCompetitorName(rows: $this->newestFirst(events: $this->events->all()), names: $names),
 			]
 		);
 	}//end index()
+
+	/**
+	 * Competitor names by competitor id.
+	 *
+	 * @param array<int, array<string, mixed>> $competitors The competitors.
+	 *
+	 * @return array<string, string> The names.
+	 *
+	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
+	 */
+	private function namesById(array $competitors): array {
+		$names = [];
+		foreach ($competitors as $competitor) {
+			$id = (string) ($competitor['id'] ?? $competitor['uuid'] ?? '');
+			if ($id !== '') {
+				$names[$id] = (string) ($competitor['name'] ?? $id);
+			}
+		}
+
+		return $names;
+	}//end namesById()
+
+	/**
+	 * Rows with the name of their competitor, so a list page can show it without a join.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The watches or events.
+	 * @param array<string, string>            $names Competitor names by id.
+	 *
+	 * @return array<int, array<string, mixed>> The rows with `competitorName`: the name, or the id when the competitor is unknown.
+	 *
+	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
+	 */
+	private function withCompetitorName(array $rows, array $names): array {
+		return array_map(
+			static function (array $row) use ($names): array {
+				$id = (string) ($row['competitorId'] ?? '');
+				$row['competitorName'] = $names[$id] ?? $id;
+
+				return $row;
+			},
+			$rows
+		);
+	}//end withCompetitorName()
 
 	/**
 	 * Run one watch now.

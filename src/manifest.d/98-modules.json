@@ -114,6 +114,10 @@
 								"route": "CompetitorWatches"
 							},
 							{
+								"label": "What competitors changed",
+								"route": "CompetitorWatchEvents"
+							},
+							{
 								"label": "Connection audit",
 								"route": "ConnectionAudit"
 							},

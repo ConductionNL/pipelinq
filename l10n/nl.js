@@ -15637,7 +15637,13 @@ OC.L10N.register(
         "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.": "Als je goedkeurt, vernietigt OpenRegister de records op deze lijst. Records onder een juridische bewaarplicht blijven bewaard.",
         "Destruction list of": "Vernietigingslijst van",
         "Nothing to review. No destruction list holds clients or contact persons.": "Niets te beoordelen. Geen vernietigingslijst bevat klanten of contactpersonen.",
-        "The decision could not be saved.": "De beslissing kon niet worden opgeslagen."
+        "The decision could not be saved.": "De beslissing kon niet worden opgeslagen.",
+        "Everything the watches saw, newest first. A watch records an item once, so a second run over unchanged sources adds nothing here.": "Alles wat de watches hebben gezien, nieuwste eerst. Een watch legt een item één keer vast, dus een tweede run over ongewijzigde bronnen voegt hier niets toe.",
+        "No watches yet. Add a competitor and give it something to watch: a feed, a sitemap, a page fragment, a public fediverse timeline, or a saved search.": "Nog geen watches. Voeg een concurrent toe en geef die iets om te volgen: een feed, een sitemap, een paginafragment, een openbare fediverse-tijdlijn of een opgeslagen zoekopdracht.",
+        "Seen on": "Gezien op",
+        "The watch has run.": "De watch is uitgevoerd.",
+        "What competitors changed": "Wat concurrenten hebben gewijzigd",
+        "What each competitor watch read the last time it ran. Set an egress source under Settings, Marketing intelligence to switch the watches on.": "Wat elke concurrentie-watch las bij zijn laatste run. Stel een egress-bron in onder Instellingen, Marketing intelligence om de watches aan te zetten."
     },
     "nplurals=2; plural=(n != 1);"
 )

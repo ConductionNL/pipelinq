@@ -653,10 +653,6 @@ const CampaignReportView = lazyComponent(
 	() => import('./views/marketing/CampaignReport.vue'),
 	'CampaignReportView',
 )
-const CompetitorWatchesView = lazyComponent(
-	() => import('./views/marketing/CompetitorWatches.vue'),
-	'CompetitorWatchesView',
-)
 const KeywordIntelligenceView = lazyComponent(
 	() => import('./views/marketing/KeywordIntelligence.vue'),
 	'KeywordIntelligenceView',
@@ -1644,11 +1640,6 @@ const registry = {
 		kind: 'page',
 		component: KeywordIntelligenceView,
 		_note: 'Keyword proposals (marketing-search-intelligence): position buckets, striking-distance queries, cannibalisation findings and content gaps, all derived at read time from the searchQueryDaily rows and served by ONE GET /api/marketing/keyword-proposals. Custom because none of the four is a collection: they are computations over rows, and the keywordTarget objects the page can create are the output rather than the input. Confirming a proposal opens KeywordTargetConfirmModal, which is the only path in the product that writes a keywordTarget.',
-	},
-	CompetitorWatchesView: {
-		kind: 'page',
-		component: CompetitorWatchesView,
-		_note: 'Competitor watches and their events (marketing-search-intelligence). Custom rather than a declarative index over watchEvent because the page joins three schemas in one read and shows each watch\'s LAST OUTCOME next to it, which is what tells "they published nothing" apart from "we could not read it"; a plain event list renders both as an empty table. It also carries a per-watch run action, and renders an unscored event as "not scored" rather than as a zero.',
 	},
 	SearchQueriesView: {
 		kind: 'page',
