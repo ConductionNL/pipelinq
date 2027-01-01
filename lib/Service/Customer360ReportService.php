@@ -543,6 +543,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * The POS line revenue per product category, the largest first and named.
 	 *
 	 * A category without a name row keeps its reference as written, and a line whose product has no category is reported as Other.
+	 * Each category is looked up once, also when both series hold it.
 	 *
 	 * @param RenderedReport $report The render.
 	 *
@@ -553,25 +554,19 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function productCategoryRevenue(RenderedReport $report): array {
+		$names = ['' => self::NO_CATEGORY];
 		$totals = [];
 		foreach (self::CATEGORY_REVENUE_PARTS as $part) {
 			foreach ($report->values(key: $part) as $reference => $value) {
-				$name = self::NO_CATEGORY;
-				if ((string)$reference !== '') {
-					$name = $this->nameOf(id: (string)$reference, schema: 'productCategory');
-				}
-
+				$name = ($names[(string)$reference] ??= $this->nameOf(id: (string)$reference, schema: 'productCategory'));
 				$totals[$name] = (($totals[$name] ?? 0.0) + $value);
 			}
 		}
 
 		arsort($totals);
-		$series = [];
-		foreach ($totals as $name => $value) {
-			$series[] = ['date' => (string)$name, 'value' => round($value, 2)];
-		}
+		$toRow = static fn (int|string $name, float $value): array => ['date' => (string)$name, 'value' => round($value, 2)];
 
-		return $series;
+		return array_map($toRow, array_keys($totals), $totals);
 	}//end productCategoryRevenue()
 
 	/**
