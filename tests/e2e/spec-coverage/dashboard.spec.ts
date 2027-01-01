@@ -1062,63 +1062,56 @@ test('Report Export: the card shows one line and a CSV and a PDF button', async 
 	await expect(panel.locator('input, select, [role="combobox"]')).toHaveCount(0)
 })
 
-// @e2e openspec/specs/dashboard/spec.md#csv-exports-the-figures-for-the-chosen-period
-test('Report Export: CSV downloads the overview figures for the chosen period', async ({
+// @e2e openspec/changes/customer-360-template/specs/dashboard/spec.md#csv-exports-the-figures-for-the-chosen-period
+test('Report Export: CSV downloads the engine report for the chosen period', async ({
 	page,
 }) => {
 	await openOperationalInteractive(page)
 	const panel = await reportExportPanel(page)
 
-	const overview = page.waitForResponse(
+	const exported = page.waitForResponse(
 		(res) =>
-			res.url().includes('/apps/pipelinq/api/analytics/overview')
+			res.url().includes('/apps/pipelinq/api/analytics/export')
 			&& res.request().method() === 'GET',
 	)
 	const [download] = await Promise.all([
 		page.waitForEvent('download', { timeout: 20000 }),
 		panel.getByRole('button', { name: /CSV/ }).click(),
 	])
-	const answered = await overview
+	const answered = await exported
 	expect(answered.status()).toBe(200)
-	const period = new URL(answered.url()).searchParams.get('period')
+	const query = new URL(answered.url()).searchParams
+	expect(query.get('format')).toBe('csv')
+	const period = query.get('period')
 	expect(period, 'the export asks for the period the page shows').toBeTruthy()
-
 	expect(download.suggestedFilename()).toBe(`pipelinq-report-${period}.csv`)
-	const file = await download.path()
-	const csv = fs.readFileSync(file as string, 'utf8')
-	// One header row and one row per overview figure, this period and the one before.
-	const lines = csv.trim().split(/\r?\n/)
-	expect(lines).toHaveLength(5)
-	expect(lines[0]).toMatch(/Figure|Cijfer/)
-	expect(lines[0]).toMatch(/This period|Deze periode/)
-	expect(lines[0]).toMatch(/The period before|De periode ervoor/)
 	await expect(panel.locator('.report-export__error')).toHaveCount(0)
 })
 
-// @e2e openspec/specs/dashboard/spec.md#pdf-goes-through-the-browsers-print-dialog
-test('Report Export: PDF opens the browser print dialog', async ({ page }) => {
+// @e2e openspec/changes/customer-360-template/specs/dashboard/spec.md#pdf-is-the-engines-pdf-render
+test('Report Export: PDF downloads the engine report for the chosen period', async ({
+	page,
+}) => {
 	await openOperationalInteractive(page)
 	const panel = await reportExportPanel(page)
 
-	await page.evaluate(() => {
-		const w = window as unknown as { __printed: number; print: () => void }
-		w.__printed = 0
-		w.print = () => {
-			w.__printed += 1
-		}
-	})
-	await panel.getByRole('button', { name: /PDF/ }).click()
-	await expect
-		.poll(() =>
-			page.evaluate(
-				() => (window as unknown as { __printed: number }).__printed,
-			),
-		)
-		.toBe(1)
-	// The export is the browser's own: no export route of the app is called.
-	expect(
-		fs.readFileSync(path.join(APP_ROOT, 'appinfo', 'routes.php'), 'utf8'),
-	).not.toMatch(/reportExport#|report-export/)
+	const exported = page.waitForResponse(
+		(res) =>
+			res.url().includes('/apps/pipelinq/api/analytics/export')
+			&& res.request().method() === 'GET',
+	)
+	const [download] = await Promise.all([
+		page.waitForEvent('download', { timeout: 20000 }),
+		panel.getByRole('button', { name: /PDF/ }).click(),
+	])
+	const answered = await exported
+	expect(answered.status()).toBe(200)
+	const query = new URL(answered.url()).searchParams
+	expect(query.get('format')).toBe('pdf')
+	expect(download.suggestedFilename()).toBe(
+		`pipelinq-report-${query.get('period')}.pdf`,
+	)
+	await expect(panel.locator('.report-export__error')).toHaveCount(0)
 })
 
 // @e2e openspec/specs/dashboard/spec.md#report-export-widget-registration

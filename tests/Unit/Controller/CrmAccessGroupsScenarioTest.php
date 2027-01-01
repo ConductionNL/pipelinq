@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\AnalyticsController;
+use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\AnalyticsService;
@@ -123,11 +124,13 @@ class CrmAccessGroupsScenarioTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
 
 		$analytics = $this->createMock(type: AnalyticsService::class);
-		$analytics->expects($this->exactly(count: $overviewCalls))->method('getOverview')->willReturn(['kpis' => ['openLeads' => 4]]);
+		$customer360 = $this->createMock(type: Customer360ReportServiceInterface::class);
+		$customer360->expects($this->exactly(count: $overviewCalls))->method('overview')->willReturn(['kpis' => ['openLeads' => 4]]);
 
 		$controller = new AnalyticsController(
 			request: $request,
 			analyticsService: $analytics,
+			customer360: $customer360,
 			privilege: new CrmPrivilegeCheck(userSession: $session, policy: new ObjectOwnerAccessPolicy(groupManager: $groupManager, appConfig: $appConfig)),
 			logger: $this->createMock(type: LoggerInterface::class),
 		);
