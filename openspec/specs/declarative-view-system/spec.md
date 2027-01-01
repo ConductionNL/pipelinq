@@ -237,9 +237,10 @@ component or a `registry` `kind:"page"` entry.
 - WHEN they navigate to the Lead analytics route `/rapportage`
 - THEN the pipeline-funnel bar chart, source-performance table, lead-aging donut
   and win/loss pie MUST render in the body from one `LeadAnalyticsSection` host
-  component fed by a single `GET /api/rapportage/pipeline-stats` fetch
-- AND the win/loss date-range selector MUST re-fetch the section with the chosen
-  `dateFrom`/`dateTo`
+  component fed by a single render of the report engine's `lead-pipeline`
+  template (`POST /apps/openregister/api/reports/generate`, format json)
+- AND the win/loss date-range selector MUST render the section again over the
+  chosen period
 - AND no `RapportageView.vue` host component MUST be required
 
 ### Requirement: A relative period token MUST be resolved to a date window server-side
