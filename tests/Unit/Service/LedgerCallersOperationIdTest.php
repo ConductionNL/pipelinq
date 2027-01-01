@@ -51,7 +51,7 @@ class LedgerCallersOperationIdTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'reg-1',
@@ -83,14 +83,14 @@ class LedgerCallersOperationIdTest extends TestCase {
 	 * @return void
 	 */
 	public function testARedemptionDebitsUnderItsOwnId(): void {
-		$accounts = $this->createMock(originalClassName: LoyaltyAccountService::class);
+		$accounts = $this->createMock(type: LoyaltyAccountService::class);
 		$accounts->method('getAccount')->willReturn(['uuid' => 'anna', 'status' => 'active', 'currentBalance' => 300]);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($this->entity(uuid: 'opt-1', object: ['costInPoints' => 250]));
 		$objects->method('saveObject')->willReturnCallback(
 			fn (array $object): ObjectEntity => $this->entity(uuid: 'R-77', object: $object)
 		);
-		$ledger = $this->createMock(originalClassName: PointsLedgerService::class);
+		$ledger = $this->createMock(type: PointsLedgerService::class);
 		$ledger->expects($this->once())->method('forOperation')->with('redemption:R-77')->willReturnSelf();
 		$ledger->expects($this->once())->method('debitPoints')->with('anna', 250, 'R-77')->willReturn([]);
 
@@ -98,7 +98,7 @@ class LedgerCallersOperationIdTest extends TestCase {
 			appConfig: $this->appConfig(),
 			accountService: $accounts,
 			ledgerService: $ledger,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objects,
 			registerResolver: new RegisterResolverService(appConfig: $this->appConfig()),
 		);
@@ -112,29 +112,29 @@ class LedgerCallersOperationIdTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExpiryBatchExpiresUnderTheRunsCutoffDay(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn(
 			[$this->entity(uuid: 'prog-1', object: ['status' => 'active', 'expiryPolicy' => ['type' => 'inactivityMonths', 'value' => 12]])]
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
-		$accounts = $this->createMock(originalClassName: LoyaltyAccountService::class);
+		$accounts = $this->createMock(type: LoyaltyAccountService::class);
 		$accounts->method('listAccountsForProgramme')->willReturn(
 			[['uuid' => 'anna', 'currentBalance' => 80, 'lastActivityDate' => '2020-01-01T00:00:00+00:00']]
 		);
 		$cutoff = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->modify('-12 months')->format('Y-m-d');
-		$ledger = $this->createMock(originalClassName: PointsLedgerService::class);
+		$ledger = $this->createMock(type: PointsLedgerService::class);
 		$ledger->expects($this->once())->method('forOperation')->with('expiry:'.$cutoff)->willReturnSelf();
 		$ledger->expects($this->once())->method('expirePoints')->with('anna', 80, 'inactivity-expiry')->willReturn([]);
 
 		$job = new PointsExpiryBatchJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			appConfig: $this->appConfig(),
 			programmes: new ActiveLoyaltyProgrammes(appConfig: $this->appConfig(), container: $container, registerResolver: new RegisterResolverService($this->appConfig())),
 			loyaltyService: $accounts,
 			ledgerService: $ledger,
-			notificationService: $this->createMock(originalClassName: NotificationService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			notificationService: $this->createMock(type: NotificationService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);

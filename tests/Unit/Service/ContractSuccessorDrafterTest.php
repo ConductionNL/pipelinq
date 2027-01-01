@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\ContractSuccessorDrafter;
 use OCA\Pipelinq\Service\ContractSystemStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -35,7 +36,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Pipelinq\Service\ContractSuccessorDrafter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ContractSuccessorDrafterTest extends TestCase {
 
 	/**
@@ -44,9 +45,9 @@ class ContractSuccessorDrafterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAContractWithoutAnIdIsRefused(): void {
-		$store = $this->createMock(originalClassName: ContractSystemStore::class);
+		$store = $this->createMock(type: ContractSystemStore::class);
 		$store->expects($this->never())->method('hasSuccessor');
-		$drafter = new ContractSuccessorDrafter($this->createMock(originalClassName: ContractService::class), $store);
+		$drafter = new ContractSuccessorDrafter($this->createMock(type: ContractService::class), $store);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('A renewed contract without an id cannot get a successor draft.');
@@ -60,10 +61,10 @@ class ContractSuccessorDrafterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExistingSuccessorIsNotDraftedAgain(): void {
-		$store = $this->createMock(originalClassName: ContractSystemStore::class);
+		$store = $this->createMock(type: ContractSystemStore::class);
 		$store->expects($this->once())->method('hasSuccessor')->with('c-1')->willReturn(true);
 		$store->expects($this->never())->method('save');
-		$contracts = $this->createMock(originalClassName: ContractService::class);
+		$contracts = $this->createMock(type: ContractService::class);
 		$contracts->expects($this->never())->method('buildSuccessorDraft');
 
 		$this->assertFalse((new ContractSuccessorDrafter($contracts, $store))->draftOnce(predecessor: ['uuid' => 'c-1']));
@@ -75,11 +76,11 @@ class ContractSuccessorDrafterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSuccessorIsSavedOrTheRefusalThrown(): void {
-		$store = $this->createMock(originalClassName: ContractSystemStore::class);
+		$store = $this->createMock(type: ContractSystemStore::class);
 		$store->method('hasSuccessor')->willReturn(false);
 		$store->expects($this->exactly(2))->method('save')->with(['title' => 'Hosting 2027'])
 			->willReturnOnConsecutiveCalls(['id' => 'c-2'], null);
-		$contracts = $this->createMock(originalClassName: ContractService::class);
+		$contracts = $this->createMock(type: ContractService::class);
 		$contracts->method('buildSuccessorDraft')->with(['id' => 'c-1'])->willReturn(['title' => 'Hosting 2027']);
 		$drafter = new ContractSuccessorDrafter($contracts, $store);
 

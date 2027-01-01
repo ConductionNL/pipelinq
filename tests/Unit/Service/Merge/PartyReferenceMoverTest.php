@@ -55,7 +55,7 @@ class PartyReferenceMoverTest extends TestCase {
 	 * @return PartyReferenceMover The mover.
 	 */
 	private function mover(array $search=[], array $found=[]): PartyReferenceMover {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			static fn (RegisterSchemaSlugs $target): array|int => $search[$target->schema] ?? []
 		);

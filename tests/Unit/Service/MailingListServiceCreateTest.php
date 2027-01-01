@@ -24,12 +24,13 @@ use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The paged list, the create path, the public-signup gate and the public projection.
  */
 #[CoversClass(\OCA\Pipelinq\Service\MailingListService::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\PageCount::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\PageCount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\ListPage::class)]
 class MailingListServiceCreateTest extends TestCase {

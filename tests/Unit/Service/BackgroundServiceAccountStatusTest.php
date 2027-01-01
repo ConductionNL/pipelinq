@@ -34,10 +34,10 @@ class BackgroundServiceAccountStatusTest extends TestCase {
 	 * @return BackgroundServiceAccountStatus The status.
 	 */
 	private function described(array $status, ?bool $addressBook, int $reads): BackgroundServiceAccountStatus {
-		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account = $this->createMock(type: BackgroundServiceAccount::class);
 		$account->method('status')->willReturn($status);
 		$account->method('assign')->willReturn($status);
-		$addressBooks = $this->createMock(originalClassName: AccountAddressBook::class);
+		$addressBooks = $this->createMock(type: AccountAddressBook::class);
 		$addressBooks->expects($this->exactly(count: $reads))->method('owns')->with($status['userId'])->willReturn($addressBook);
 
 		return new BackgroundServiceAccountStatus(account: $account, addressBooks: $addressBooks);

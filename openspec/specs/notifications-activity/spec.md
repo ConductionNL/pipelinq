@@ -709,3 +709,5 @@ When another app in the same Nextcloud changes an object that pipelinq tracks, t
 - WHEN another app changes the lead's assignee through OpenRegister
 - THEN the new assignee receives the lead assigned notification
 - AND the change appears in the pipelinq activity stream
+
+@e2e exclude covered by ObjectEventListenerReassignedElsewhereTest::testALeadReassignedFromAnotherAppNotifiesAndLogsTheNewAssignee (phpunit): an OpenRegister update event with no pipelinq user behind it runs through the listener, handler, diff and dispatcher, and the new assignee gets the lead assignment notification and activity entry once.

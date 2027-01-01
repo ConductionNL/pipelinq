@@ -45,7 +45,7 @@ class TaskServiceDeadlineTest extends TestCase {
 	 * @return TaskService
 	 */
 	private function service(int $start, int $end): TaskService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key): int => match ($key) {
 				'task.business_hour_start' => $start,
@@ -115,7 +115,7 @@ class TaskServiceDeadlineTest extends TestCase {
 		$deadline = new DateTime($this->service(start: 8, end: 16)->getDefaultDeadline());
 
 		self::assertSame(expected: '16:00:00', actual: $deadline->format('H:i:s'));
-		self::assertLessThanOrEqual(expected: 5, actual: (int)$deadline->format('N'));
-		self::assertGreaterThan(expected: new DateTime(), actual: $deadline);
+		self::assertLessThanOrEqual(maximum: 5, actual: (int)$deadline->format('N'));
+		self::assertGreaterThan(minimum: new DateTime(), actual: $deadline);
 	}//end testDefaultDeadlineIsTheEndOfTheNextWorkingDay()
 }//end class

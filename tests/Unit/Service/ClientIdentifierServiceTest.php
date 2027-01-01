@@ -149,7 +149,7 @@ class ClientIdentifierServiceTest extends TestCase {
 	): ClientIdentifierService {
 		// OpenRegister's KvK leaf, in process: 200 answers the rows, another
 		// status (or an exception) is a source that is not usable.
-		$leaf = $this->createMock(originalClassName: CompanyRegistryLeaf::class);
+		$leaf = $this->createMock(type: CompanyRegistryLeaf::class);
 		$leaf->method('kvkCompany')->willReturnCallback(
 			function (string $kvkNumber) use ($http, $rows): ?array {
 				$this->urls[] = $kvkNumber;
@@ -165,7 +165,7 @@ class ClientIdentifierServiceTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id) use ($clients, $mayRead) {
 				if ($mayRead === false) {
@@ -176,7 +176,7 @@ class ClientIdentifierServiceTest extends TestCase {
 					return null;
 				}
 
-				return $this->createConfiguredMock(originalClassName: ObjectEntityInterface::class, configuration: ['getObject' => $clients[$id]]);
+				return $this->createConfiguredMock(type: ObjectEntityInterface::class, configuration: ['getObject' => $clients[$id]]);
 			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
@@ -186,32 +186,32 @@ class ClientIdentifierServiceTest extends TestCase {
 				}
 
 				$this->saved[] = [$object, $options->uuid];
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (): ?object => $vies);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isEnabledForAnyone')->willReturnCallback(static fn (string $app): bool => $app === 'shillinq' && $vies !== null);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$format = new ClientIdentifierFormat(l10n: $l10n);
 		$checks = new ClientIdentifierChecks(
 			format: $format,
 			kvk: new KvkCompanyLookup(leaf: $leaf),
 			vies: new ViesVatLookup(container: $container, appManager: $apps, logger: $logger, viesClass: FakeViesService::class),
-			time: $this->createConfiguredMock(originalClassName: ITimeFactory::class, configuration: ['getTime' => self::NOW]),
+			time: $this->createConfiguredMock(type: ITimeFactory::class, configuration: ['getTime' => self::NOW]),
 		);
 		$store = new ClientIdentifierStore(
 			objectService: $objects,
-			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => $this->configured]),
+			appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => $this->configured]),
 			l10n: $l10n,
 			logger: $logger,
-			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => $this->configured])),
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => $this->configured])),
 		);
 
 		return new ClientIdentifierService(format: $format, checks: $checks, store: $store, l10n: $l10n);
@@ -271,7 +271,7 @@ class ClientIdentifierServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheElevenTest(): void {
-		$format = new ClientIdentifierFormat(l10n: $this->createMock(originalClassName: IL10N::class));
+		$format = new ClientIdentifierFormat(l10n: $this->createMock(type: IL10N::class));
 		$this->assertTrue(condition: $format->passesElevenTest(digits: '111222333'));
 		$this->assertTrue(condition: $format->passesElevenTest(digits: '123456782'));
 		$this->assertFalse(condition: $format->passesElevenTest(digits: '123456789'));

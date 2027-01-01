@@ -90,11 +90,11 @@ class QuoteNumberSequenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testQuoteNumbersCountUpOnTheirOwnCounter(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$sequence = new InMemoryQuoteNumberSequence(
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(type: IDBConnection::class),
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$sequence->store = ['ticket_reference_counter' => 401, 'quote_number_counter' => 41, 'quote_number_counter_year' => (int)date(format: 'Y')];
 		$appConfig->method('getValueInt')->willReturnCallback(

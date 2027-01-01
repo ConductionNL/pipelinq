@@ -68,6 +68,7 @@ most 20 of them. One event SHALL write at most one record.
   client and that open ticket
 
 #### Scenario: A caller matching a requester row elsewhere in the fleet
+@e2e exclude covered by CallMirrorElsewhereTest::testAMatchInAnotherAppIsStoredWithItsSourceAppAndId (phpunit): a BSN match in the dossiq register is stored on the mirrored call with its app and id, and the BSN itself is not.
 
 - GIVEN a `CallEvent.caller` carrying a BSN that matches a `brpPerson` row
   in another app's register

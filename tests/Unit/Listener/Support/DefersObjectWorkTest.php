@@ -28,12 +28,12 @@ use OCA\Pipelinq\Tests\Unit\Listener\RecordingDeferralService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * One deferred job per object, keyed by the host's handler key.
  */
-#[CoversClass(\OCA\Pipelinq\Listener\Support\DefersObjectWork::class)]
+#[CoversTrait(\OCA\Pipelinq\Listener\Support\DefersObjectWork::class)]
 class DefersObjectWorkTest extends TestCase {
 
 	/**

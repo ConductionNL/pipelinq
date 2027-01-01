@@ -334,17 +334,17 @@ class EmailMatchServiceTest extends TestCase {
 	 */
 	public function testOwnsAccountOnlyForTheUsersOwnMailAccounts(): void {
 		$rows = [['id' => '3', 'email' => 'bob@example.org', 'name' => 'Bob'], false];
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetch')->willReturnCallback(
 			static function () use (&$rows) {
 				return array_shift($rows);
 			}
 		);
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(type: IExpressionBuilder::class);
 		$expr->expects($this->once())->method('eq')->with('user_id', ':bob')->willReturn('user_id = :bob');
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(type: IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->expects($this->once())->method('from')->with('mail_accounts')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
@@ -353,14 +353,14 @@ class EmailMatchServiceTest extends TestCase {
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value) => ':' . $value);
 		$qb->method('executeQuery')->willReturn($result);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$service = new EmailMatchService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$this->assertSame(

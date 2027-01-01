@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Fake OR ObjectService for the coverage tests: answers find() from a queue
@@ -216,9 +217,9 @@ class TxCovTransitionEngine {
 #[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
 #[UsesClass(\OCA\Pipelinq\Event\PosStockMovedEvent::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosTransactionServiceCoverageTest extends TestCase {
 

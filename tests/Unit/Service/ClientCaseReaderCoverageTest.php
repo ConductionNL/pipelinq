@@ -20,10 +20,11 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Pipelinq\Service\ClientCaseReader::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\SerialisedCast::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\SerialisedCast::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ClientCaseReaderCoverageTest extends TestCase {

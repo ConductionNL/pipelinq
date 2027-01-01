@@ -57,7 +57,7 @@ The point of sale SHALL let the cashier search for and select a customer from a 
 - The modal remains open so the cashier can refine the search
 
 #### Scenario: Search Debounce
-@e2e exclude covered by tests/vitest/customerLookupModalSearch.spec.js 'searches after a pause, once, and lists the matches' (vitest): typing 'an' then 'ann ' 200 ms apart makes no request until 300 ms after the last key, then exactly one request for 'ann'; the earlier timer is cleared, and without that clearTimeout the test fails
+@e2e exclude covered by tests/vitest/customerLookupModalSearch.spec.js 'searches after a pause, once, and lists the matches' (vitest): typing 'an' then 'ann ' 200 ms apart makes no request until 300 ms after the last key, then exactly one request for 'ann'; the earlier timer is cleared, and without that clearTimeout the test fails; and tests/vitest/customerLookupModalSearch.spec.js 'aborts the running search when a newer one starts and never shows its answer' and 'shows only the newer answer when the older one arrives last' (vitest): the request for 'ma' is aborted when 'mar' starts, and its answer is never listed, whatever order the answers arrive in
 
 **GIVEN** a cashier is typing in the search field  
 **WHEN** they type "M-a-r-i-a" rapidly (within 300ms intervals)  

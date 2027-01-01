@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\RenewalEngineService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,7 +39,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Pipelinq\Service\RenewalEngineService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ContractSystemStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class RenewalEngineServiceTail2Test extends TestCase {
 
 	/**

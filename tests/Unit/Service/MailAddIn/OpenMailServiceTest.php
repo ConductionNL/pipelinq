@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Sender lookup, add as contact and log this mail, as the signed-in colleague.
@@ -64,7 +65,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class OpenMailServiceTest extends TestCase {
 	private const ANNA = '11111111-1111-4111-8111-111111111111';
 	private const BAKKERIJ = '22222222-2222-4222-8222-222222222222';

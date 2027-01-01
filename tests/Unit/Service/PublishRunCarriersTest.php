@@ -47,7 +47,7 @@ class PublishRunCarriersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdapterAttemptPairsTheAdapterWithItsRequest(): void {
-		$adapter = $this->createMock(originalClassName: SocialNetworkAdapter::class);
+		$adapter = $this->createMock(type: SocialNetworkAdapter::class);
 		$request = new SocialPublishRequest(network: 'mastodon', body: 'Open day');
 
 		$attempt = new AdapterAttempt(adapter: $adapter, request: $request);

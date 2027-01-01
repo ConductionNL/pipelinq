@@ -72,7 +72,7 @@ class PortalDocumentLedgerPdfTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->invoices = $this->createMock(originalClassName: PortalInvoiceServiceInterface::class);
+		$this->invoices = $this->createMock(type: PortalInvoiceServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -81,15 +81,15 @@ class PortalDocumentLedgerPdfTest extends TestCase {
 	 * @return DocumentSigningService The signing service.
 	 */
 	private function signing(): DocumentSigningService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('fixed-per-instance-signing-key');
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 		$time->method('getDateTime')->willReturnCallback(static fn (): \DateTime => new \DateTime('@' . self::NOW));
 
 		return new DocumentSigningService(
 			appConfig: $appConfig,
-			secureRandom: $this->createMock(originalClassName: ISecureRandom::class),
+			secureRandom: $this->createMock(type: ISecureRandom::class),
 			time: $time
 		);
 	}//end signing()
@@ -100,18 +100,18 @@ class PortalDocumentLedgerPdfTest extends TestCase {
 	 * @return PortalDocumentController The controller.
 	 */
 	private function build(): PortalDocumentController {
-		$repository = $this->createMock(originalClassName: PortalObjectRepositoryInterface::class);
+		$repository = $this->createMock(type: PortalObjectRepositoryInterface::class);
 		$repository->method('find')->willReturn(self::ACCOUNT);
 
 		return new PortalDocumentController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			guard: $this->createMock(originalClassName: PortalRequestGuardInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			request: $this->createMock(type: IRequest::class),
+			guard: $this->createMock(type: PortalRequestGuardInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			signing: $this->signing(),
 			invoices: $this->invoices,
 			repository: $repository,
-			audit: $this->createMock(originalClassName: PortalAuditServiceInterface::class),
-			exports: $this->createMock(originalClassName: PortalExportServiceInterface::class)
+			audit: $this->createMock(type: PortalAuditServiceInterface::class),
+			exports: $this->createMock(type: PortalExportServiceInterface::class)
 		);
 	}//end build()
 

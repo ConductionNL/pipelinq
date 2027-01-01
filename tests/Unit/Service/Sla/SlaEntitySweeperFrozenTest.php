@@ -33,6 +33,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A locked record is skipped: not escalated, not written, and the run goes on.
@@ -44,7 +45,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepRun::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepSurface::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweptObject::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
 class SlaEntitySweeperFrozenTest extends TestCase {
 
 	/**

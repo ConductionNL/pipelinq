@@ -170,8 +170,8 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		// The DSAR evidence provider is built without its ticket resolver (nothing of OpenRegister's object service).
 		$evidenceContainer = $this->container(
 			services: [
-				\OCP\IAppConfig::class => $this->createMock(originalClassName: \OCP\IAppConfig::class),
-				LoggerInterface::class => $this->createMock(originalClassName: LoggerInterface::class),
+				\OCP\IAppConfig::class => $this->createMock(type: \OCP\IAppConfig::class),
+				LoggerInterface::class => $this->createMock(type: LoggerInterface::class),
 			]
 		);
 		$this->assertInstanceOf(

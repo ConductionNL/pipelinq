@@ -54,9 +54,9 @@ class EstimationScaleControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->scales = $this->createMock(originalClassName: EstimationScaleAdmin::class);
+		$this->scales = $this->createMock(type: EstimationScaleAdmin::class);
 		$this->controller = new EstimationScaleController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			scales: $this->scales,
 		);
 	}//end setUp()

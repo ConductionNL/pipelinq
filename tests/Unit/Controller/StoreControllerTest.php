@@ -74,19 +74,19 @@ class StoreControllerTest extends TestCase {
 		?StoreActionAuthorizer $authorizer = null,
 		?IRequest $request = null,
 	): StoreController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$resolver = $this->createMock(originalClassName: RegisterResolverService::class);
+		$resolver = $this->createMock(type: RegisterResolverService::class);
 		$resolver->method('resolve')->willReturn($registerId);
 
 		if ($appConfig === null) {
-			$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+			$appConfig = $this->createMock(type: IAppConfig::class);
 			$appConfig->method('getValueString')->willReturnCallback(
 				static function (string $app, string $key, string $default = ''): string {
 					if (str_ends_with($key, '_schema') === true) {
@@ -99,16 +99,16 @@ class StoreControllerTest extends TestCase {
 		}
 
 		return new StoreController(
-			request: ($request ?? $this->createMock(originalClassName: IRequest::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			request: ($request ?? $this->createMock(type: IRequest::class)),
+			logger: $this->createMock(type: LoggerInterface::class),
 			userSession: $session,
 			appConfig: $appConfig,
-			storeService: ($storeService ?? $this->createMock(originalClassName: GenericStoreService::class)),
-			objectService: ($objectService ?? $this->createMock(originalClassName: ObjectServiceInterface::class)),
+			storeService: ($storeService ?? $this->createMock(type: GenericStoreService::class)),
+			objectService: ($objectService ?? $this->createMock(type: ObjectServiceInterface::class)),
 			registerResolver: $resolver,
-			installLedger: ($installLedger ?? $this->createMock(originalClassName: StoreInstallLedger::class)),
-			assembler: ($assembler ?? $this->createMock(originalClassName: StoreTemplateAssembler::class)),
-			actionAuthorizer: ($authorizer ?? $this->createMock(originalClassName: StoreActionAuthorizer::class)),
+			installLedger: ($installLedger ?? $this->createMock(type: StoreInstallLedger::class)),
+			assembler: ($assembler ?? $this->createMock(type: StoreTemplateAssembler::class)),
+			actionAuthorizer: ($authorizer ?? $this->createMock(type: StoreActionAuthorizer::class)),
 		);
 	}//end controller()
 
@@ -120,7 +120,7 @@ class StoreControllerTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function requestWith(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)
 		);
@@ -136,11 +136,11 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testPublishableListsTheLocalObjectsOfAKind(): void {
-		$assembler = $this->createMock(originalClassName: StoreTemplateAssembler::class);
+		$assembler = $this->createMock(type: StoreTemplateAssembler::class);
 		$assembler->expects($this->once())->method('publishable')->with('pipeline')
 			->willReturn([['schema' => 'pipeline', 'id' => 'p-1', 'title' => 'Verkoop']]);
 
-		$authorizer = $this->createMock(originalClassName: StoreActionAuthorizer::class);
+		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
 
 		$data = $this->controller(assembler: $assembler, authorizer: $authorizer, request: $this->requestWith(params: ['kind' => 'pipeline']))->publishable()->getData();
@@ -156,10 +156,10 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testPublishableWithoutAKindListsEveryKind(): void {
-		$assembler = $this->createMock(originalClassName: StoreTemplateAssembler::class);
+		$assembler = $this->createMock(type: StoreTemplateAssembler::class);
 		$assembler->expects($this->once())->method('publishable')->with('')->willReturn([]);
 
-		$authorizer = $this->createMock(originalClassName: StoreActionAuthorizer::class);
+		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
 
 		$response = $this->controller(assembler: $assembler, authorizer: $authorizer, request: $this->requestWith(params: []))->publishable();
@@ -175,9 +175,9 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testPublishRefusesAUserWhoMayNotPublish(): void {
-		$authorizer = $this->createMock(originalClassName: StoreActionAuthorizer::class);
+		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(false);
-		$store = $this->createMock(originalClassName: GenericStoreService::class);
+		$store = $this->createMock(type: GenericStoreService::class);
 		$store->expects($this->never())->method('publish');
 
 		$response = $this->controller(storeService: $store, authorizer: $authorizer, request: $this->requestWith(params: ['item' => ['slug' => 'woo', 'kind' => 'pipeline']]))->publish();
@@ -194,13 +194,13 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testPublishSendsTheItemWithTheAssembledComponents(): void {
-		$authorizer = $this->createMock(originalClassName: StoreActionAuthorizer::class);
+		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
-		$assembler = $this->createMock(originalClassName: StoreTemplateAssembler::class);
+		$assembler = $this->createMock(type: StoreTemplateAssembler::class);
 		$assembler->method('components')->with('pipeline', [['schema' => 'pipeline', 'id' => 'p-2']])
 			->willReturn([['schema' => 'pipeline', 'object' => ['title' => 'Woo-vragen']]]);
 
-		$store = $this->createMock(originalClassName: GenericStoreService::class);
+		$store = $this->createMock(type: GenericStoreService::class);
 		$store->expects($this->once())->method('publish')
 			->with(
 				$this->callback(static fn ($descriptor): bool => $descriptor->isPublishable() === true && in_array('components', $descriptor->publishFields, true) === true),
@@ -230,11 +230,11 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testPublishWithARefusedObjectIsABadRequest(): void {
-		$authorizer = $this->createMock(originalClassName: StoreActionAuthorizer::class);
+		$authorizer = $this->createMock(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
-		$assembler = $this->createMock(originalClassName: StoreTemplateAssembler::class);
+		$assembler = $this->createMock(type: StoreTemplateAssembler::class);
 		$assembler->method('components')->willThrowException(new \InvalidArgumentException('A pipeline template cannot carry a lead.'));
-		$store = $this->createMock(originalClassName: GenericStoreService::class);
+		$store = $this->createMock(type: GenericStoreService::class);
 		$store->expects($this->never())->method('publish');
 
 		$response = $this->controller(
@@ -255,10 +255,10 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testSearchAnnotatesCardsAndReturnsTheLastCheck(): void {
-		$store = $this->createMock(originalClassName: GenericStoreService::class);
+		$store = $this->createMock(type: GenericStoreService::class);
 		$store->method('search')->willReturn(['outcome' => 'ok', 'cards' => [['slug' => 'b2b', 'version' => '1.3.0']]]);
 
-		$ledger = $this->createMock(originalClassName: StoreInstallLedger::class);
+		$ledger = $this->createMock(type: StoreInstallLedger::class);
 		$ledger->expects($this->once())->method('annotate')
 			->willReturn([['slug' => 'b2b', 'version' => '1.3.0', 'installed' => true]]);
 		$ledger->expects($this->once())->method('markChecked');
@@ -278,10 +278,10 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testAnUnansweredSearchIsNotMarkedChecked(): void {
-		$store = $this->createMock(originalClassName: GenericStoreService::class);
+		$store = $this->createMock(type: GenericStoreService::class);
 		$store->method('search')->willReturn(['outcome' => 'store_unreachable', 'cards' => []]);
 
-		$ledger = $this->createMock(originalClassName: StoreInstallLedger::class);
+		$ledger = $this->createMock(type: StoreInstallLedger::class);
 		$ledger->expects($this->never())->method('markChecked');
 
 		$data = $this->controller(storeService: $store, installLedger: $ledger)->search()->getData();
@@ -298,11 +298,11 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testAnUnconfiguredRegistryAnswersNotConfigured(): void {
-		$store = $this->createMock(originalClassName: GenericStoreService::class);
+		$store = $this->createMock(type: GenericStoreService::class);
 		$store->expects($this->once())->method('search')
 			->willReturn(['outcome' => GenericStoreService::OUTCOME_NOT_CONFIGURED, 'cards' => []]);
 
-		$ledger = $this->createMock(originalClassName: StoreInstallLedger::class);
+		$ledger = $this->createMock(type: StoreInstallLedger::class);
 		$ledger->expects($this->never())->method('markChecked');
 		$ledger->method('annotate')->willReturnArgument(0);
 
@@ -321,14 +321,14 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testASuccessfulInstallIsRecorded(): void {
-		$store = $this->createMock(originalClassName: GenericStoreService::class);
+		$store = $this->createMock(type: GenericStoreService::class);
 		$store->method('resolve')->willReturn([
 			'slug' => 'b2b-sales-pipeline',
 			'version' => '1.3.0',
 			'components' => [['schema' => 'pipeline', 'object' => ['title' => 'B2B']]],
 		]);
 
-		$ledger = $this->createMock(originalClassName: StoreInstallLedger::class);
+		$ledger = $this->createMock(type: StoreInstallLedger::class);
 		$ledger->expects($this->once())->method('record')->with('b2b-sales-pipeline', '1.3.0');
 
 		$data = $this->controller(storeService: $store, installLedger: $ledger)->install(slug: 'b2b-sales-pipeline')->getData();
@@ -344,14 +344,14 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testARefusedInstallIsNotRecorded(): void {
-		$store = $this->createMock(originalClassName: GenericStoreService::class);
+		$store = $this->createMock(type: GenericStoreService::class);
 		$store->method('resolve')->willReturn([
 			'slug' => 'lead-pack',
 			'version' => '1.0.0',
 			'components' => [['schema' => 'lead', 'object' => ['title' => 'A lead']]],
 		]);
 
-		$ledger = $this->createMock(originalClassName: StoreInstallLedger::class);
+		$ledger = $this->createMock(type: StoreInstallLedger::class);
 		$ledger->expects($this->never())->method('record');
 
 		$data = $this->controller(storeService: $store, installLedger: $ledger)->install(slug: 'lead-pack')->getData();
@@ -392,7 +392,7 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-store-surface/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testConfigurationComponentInstalls(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		// Written through the app's configured register (18) and pipeline schema (51).
 		$objectService->expects($this->once())->method('saveObject')->with(
 			$this->anything(),
@@ -424,7 +424,7 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-store-surface/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testRecordComponentIsRefused(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->expects($this->never())->method('saveObject');
 
 		$result = $this->callPrivate(
@@ -445,7 +445,7 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-store-surface/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testMixedItemInstallsOnlyConfiguration(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->expects($this->once())->method('saveObject');
 
 		$result = $this->callPrivate(
@@ -477,7 +477,7 @@ class StoreControllerTest extends TestCase {
 	 */
 	public function testInstallCreatesAndNeverReplaces(): void {
 		$written = null;
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$written) {
 				$written = $object;
@@ -525,10 +525,10 @@ class StoreControllerTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-store-surface/specs/pipelinq-store-surface/spec.md
 	 */
 	public function testUnconfiguredSchemaErrorsRatherThanWriting(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->expects($this->never())->method('saveObject');
 
 		$result = $this->callPrivate(
@@ -554,7 +554,7 @@ class StoreControllerTest extends TestCase {
 	 */
 	public function testSettingsNeverReturnTheToken(): void {
 		$secret = 'super-secret-registry-token';
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($secret): string {
 				if ($key === 'registry_token') {

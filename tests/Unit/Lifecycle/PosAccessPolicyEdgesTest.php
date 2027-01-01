@@ -43,7 +43,7 @@ class PosAccessPolicyEdgesTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function defaultConfig(): IAppConfig {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => $default
 		);
@@ -56,7 +56,7 @@ class PosAccessPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCashierMustMatchExactly(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 		$groupManager->method('isInGroup')->willReturn(false);
 		$policy = new PosAccessPolicy(appConfig: $this->defaultConfig(), groupManager: $groupManager);
@@ -74,11 +74,11 @@ class PosAccessPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultPosGroupIsAsked(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->expects($this->once())->method('getValueString')
 			->with('pipelinq', PosAccessPolicy::POS_GROUP_KEY, PosAccessPolicy::POS_GROUP_DEFAULT)
 			->willReturn(PosAccessPolicy::POS_GROUP_DEFAULT);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 		$groupManager->expects($this->once())->method('isInGroup')->with('anna', 'pos')->willReturn(true);
 		$policy = new PosAccessPolicy(appConfig: $appConfig, groupManager: $groupManager);
@@ -92,9 +92,9 @@ class PosAccessPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyPosGroupAdmitsNoMember(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $u): bool => $u === 'root');
 		$groupManager->expects($this->never())->method('isInGroup');
 		$policy = new PosAccessPolicy(appConfig: $appConfig, groupManager: $groupManager);
@@ -111,7 +111,7 @@ class PosAccessPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsetManagerGroupLeavesOnlyAdmins(): void {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $u): bool => $u === 'root');
 		$groupManager->expects($this->never())->method('isInGroup');
 		$policy = new PosAccessPolicy(appConfig: $this->defaultConfig(), groupManager: $groupManager);
@@ -127,9 +127,9 @@ class PosAccessPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdminIsAdmittedWithoutAGroupLookup(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->expects($this->never())->method('getValueString');
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->expects($this->once())->method('isAdmin')->with('root')->willReturn(true);
 		$groupManager->expects($this->never())->method('isInGroup');
 		$policy = new PosAccessPolicy(appConfig: $appConfig, groupManager: $groupManager);
@@ -143,9 +143,9 @@ class PosAccessPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUserIsRefusedBeforeAnyLookup(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->expects($this->never())->method('getValueString');
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->expects($this->never())->method('isAdmin');
 		$groupManager->expects($this->never())->method('isInGroup');
 		$policy = new PosAccessPolicy(appConfig: $appConfig, groupManager: $groupManager);

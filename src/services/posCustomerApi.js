@@ -15,13 +15,15 @@ const base = (path) => generateUrl('/apps/pipelinq' + path)
 /**
  * Search pipelinq contacts as POS customers.
  *
+ * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-001
  * @param {string} query The search query (>= 2 chars).
- * @param {number} limit Max results (defaults to 20, capped at 100).
+ * @param {{limit?: number, signal?: AbortSignal}} options Max results (defaults to 20, capped at 100); a signal aborts the request.
  * @return {Promise<Array<object>>} Decorated customer rows.
  */
-export async function searchCustomers(query, limit = 20) {
+export async function searchCustomers(query, options = {}) {
 	const { data } = await axios.get(base('/api/pos-customers/search'), {
-		params: { query, limit },
+		params: { query, limit: options.limit ?? 20 },
+		signal: options.signal,
 	})
 	return Array.isArray(data?.customers) ? data.customers : []
 }

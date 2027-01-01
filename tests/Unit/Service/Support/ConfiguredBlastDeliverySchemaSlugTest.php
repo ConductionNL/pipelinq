@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A configured slug wins; an empty value falls back to the host's default.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug::class)]
 class ConfiguredBlastDeliverySchemaSlugTest extends TestCase {
 
 	/**

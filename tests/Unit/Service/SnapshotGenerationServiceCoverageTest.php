@@ -43,6 +43,7 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Hierarchy resolution, deal fetching, persistence, admin notification and
@@ -59,9 +60,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Forecast\SnapshotLevel::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Forecast\SnapshotNode::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Forecast\SnapshotRun::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SnapshotGenerationServiceCoverageTest extends TestCase {
 	/**
@@ -132,7 +133,7 @@ class SnapshotGenerationServiceCoverageTest extends TestCase {
 			'lead_schema' => 'lead-schema',
 			'forecastSnapshot_schema' => 'snap-schema',
 		];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				if ($app !== 'pipelinq') {
@@ -143,15 +144,15 @@ class SnapshotGenerationServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
 		$this->groupManager->method('get')->willReturnCallback(
 			fn (string $gid): ?IGroup => ($this->groups[$gid] ?? null)
 		);
 
-		$this->quotaService = $this->createMock(originalClassName: QuotaService::class);
-		$this->notifier = $this->createMock(originalClassName: NotificationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->quotaService = $this->createMock(type: QuotaService::class);
+		$this->notifier = $this->createMock(type: NotificationService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 
 		$exchange = new ExchangeRateService(appConfig: $appConfig);
 		$this->service = new SnapshotGenerationService(
@@ -178,12 +179,12 @@ class SnapshotGenerationServiceCoverageTest extends TestCase {
 	private function group(array $uids): IGroup&MockObject {
 		$users = [];
 		foreach ($uids as $uid) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$users[] = $user;
 		}
 
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		return $group;
 	}//end group()
@@ -196,7 +197,7 @@ class SnapshotGenerationServiceCoverageTest extends TestCase {
 	 * @return ObjectEntityInterface&MockObject
 	 */
 	private function entity(array $data): ObjectEntityInterface&MockObject {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end entity()
@@ -635,7 +636,7 @@ class SnapshotGenerationServiceCoverageTest extends TestCase {
 	public function testGenerateReadsDealsFromGetObject(): void {
 		$this->config['forecast_team_groups'] = 'team-east';
 		$this->groups['team-east'] = $this->group(uids: ['rep.a']);
-		$deal = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$deal = $this->createMock(type: ObjectEntityInterface::class);
 		$deal->method('jsonSerialize')->willReturn(null);
 		$deal->method('getObject')->willReturn(['uuid' => 'd9', 'assignee' => 'rep.a', 'forecast_category' => 'closed_won', 'value' => 7]);
 		$this->objectService->method('findAll')->willReturn([$deal, 'not-a-deal']);

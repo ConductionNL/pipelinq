@@ -38,6 +38,7 @@ use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Scriptable ObjectService fake for the portal controller.
@@ -109,15 +110,16 @@ class PortalCoverageObjectService {
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
 #[CoversClass(\OCA\Pipelinq\Controller\PortalController::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityIdOf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
-#[UsesClass(\OCA\Pipelinq\Util\Base64UrlDecode::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AppointmentServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\Base64UrlDecode::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AppointmentServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ManageLinkSigner::class)]
 class PortalControllerCoverageTest extends TestCase {
 
 	private const VALID_BOOK = [

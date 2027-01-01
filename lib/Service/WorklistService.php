@@ -321,22 +321,6 @@ class WorklistService implements WorklistServiceInterface {
 	}//end openLeads()
 
 	/**
-	 * A value, or its default when the value is empty.
-	 *
-	 * @param string $value   The value.
-	 * @param string $default What to answer for an empty value.
-	 *
-	 * @return string The value or the default.
-	 */
-	private static function orDefault(string $value, string $default): string {
-		if ($value === '') {
-			return $default;
-		}
-
-		return $value;
-	}//end orDefault()
-
-	/**
 	 * One open lead as a worklist row.
 	 *
 	 * @param array<string, mixed> $lead  The lead.
@@ -346,7 +330,7 @@ class WorklistService implements WorklistServiceInterface {
 	 */
 	private function leadRow(array $lead, int $nowTs): array {
 		$stage = (string)($lead['stage'] ?? '');
-		$leadPriority = (string)($lead['priority'] ?? '');
+		$priority = (string)($lead['priority'] ?? '');
 		$dueDate = $this->normalizeDate(value: ($lead['expectedCloseDate'] ?? null));
 		$dueTs = $this->toTimestamp(value: $dueDate);
 
@@ -354,8 +338,14 @@ class WorklistService implements WorklistServiceInterface {
 			'entityType' => 'lead',
 			'id' => (string)($lead['id'] ?? ''),
 			'title' => (string)($lead['title'] ?? ''),
-			'stageOrStatus' => self::orDefault(value: $stage, default: '-'),
-			'priority' => self::orDefault(value: $leadPriority, default: 'normal'),
+			'stageOrStatus' => match ($stage) {
+				'' => '-',
+				default => $stage,
+			},
+			'priority' => match ($priority) {
+				'' => 'normal',
+				default => $priority,
+			},
 			'dueDate' => $dueDate,
 			// Lead overdue = expectedCloseDate strictly before now (MyWorkWidget.vue:85).
 			'isOverdue' => ($dueTs !== null && $dueTs < $nowTs),
@@ -401,7 +391,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @return array<string, mixed> The row.
 	 */
 	private function requestRow(array $request, int $nowTs): array {
-		$requestPriority = (string)($request['priority'] ?? '');
+		$priority = (string)($request['priority'] ?? '');
 		$dueDate = $this->normalizeDate(value: ($request['occurredAt'] ?? null));
 		$dueTs = $this->toTimestamp(value: $dueDate);
 
@@ -411,7 +401,10 @@ class WorklistService implements WorklistServiceInterface {
 			'id' => (string)($request['id'] ?? ''),
 			'title' => (string)($request['title'] ?? ''),
 			'stageOrStatus' => $this->statusLabel(status: (string)($request['status'] ?? '')),
-			'priority' => self::orDefault(value: $requestPriority, default: 'normal'),
+			'priority' => match ($priority) {
+				'' => 'normal',
+				default => $priority,
+			},
 			'dueDate' => $dueDate,
 			// Request overdue = occurredAt older than 30 days (MyWorkWidget.vue:99).
 			'isOverdue' => ($dueTs !== null && ($nowTs - $dueTs) > self::REQUEST_OVERDUE_AGE_SECONDS),

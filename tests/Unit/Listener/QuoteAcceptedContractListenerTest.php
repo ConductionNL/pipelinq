@@ -31,13 +31,14 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A newly accepted quote becomes its contract once.
  */
 #[CoversClass(\OCA\Pipelinq\Listener\QuoteAcceptedContractListener::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteContract::class)]
-#[UsesClass(\OCA\Pipelinq\Util\StoredReference::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\StoredReference::class)]
 final class QuoteAcceptedContractListenerTest extends TestCase {
 
 	/**

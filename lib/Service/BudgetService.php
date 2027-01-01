@@ -61,6 +61,7 @@ use Throwable;
  * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Budget gating spans many period/threshold branches; complexity is inherent.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The budget row, its alert and the cost it counts are its whole job.
  */
 class BudgetService implements BudgetServiceInterface {
 	use PayloadToArray;
@@ -181,6 +182,49 @@ class BudgetService implements BudgetServiceInterface {
 
 		$this->saveObject(payload: $payload, id: $this->extractId(payload: $budget));
 	}//end recordSend()
+
+	/**
+	 * Add a delivered message's realised cost to the provider's budget.
+	 *
+	 * The message itself was counted when it was sent, so only
+	 * `currentPeriodCostEur` grows here. The soft-alert fires once per period,
+	 * as for a send.
+	 *
+	 * @param ProviderCost $charge The tenant, provider and EUR cost.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
+	 */
+	public function recordCost(ProviderCost $charge): void {
+		$budget = $this->loadBudget(tenantId: $charge->tenantId, providerId: $charge->providerId);
+		if ($budget === null || $charge->costEur <= 0.0) {
+			return;
+		}
+
+		$payload = $budget;
+		$payload['currentPeriodCostEur'] = (((float)($budget['currentPeriodCostEur'] ?? 0)) + $charge->costEur);
+		$this->saveObject(payload: $this->withAlert(charge: $charge, payload: $payload), id: $this->extractId(payload: $budget));
+	}//end recordCost()
+
+	/**
+	 * The budget row, stamped as alerted (and the alert fired) when its cost crosses the threshold.
+	 *
+	 * @param ProviderCost         $charge  The cost just added.
+	 * @param array<string, mixed> $payload The budget row with the cost added.
+	 *
+	 * @return array<string, mixed> The row to save.
+	 */
+	private function withAlert(ProviderCost $charge, array $payload): array {
+		$messages = (int)($payload['currentPeriodMessages'] ?? 0);
+		if ($this->crossesAlertThreshold(budget: $payload, newMessages: $messages, newCost: (float)$payload['currentPeriodCostEur']) === false) {
+			return $payload;
+		}
+
+		$payload['alertedAtPeriodStart'] = $this->nowIso();
+		$this->fireAlert(tenantId: $charge->tenantId, providerId: $charge->providerId, budget: $payload);
+		return $payload;
+	}//end withAlert()
 
 	/**
 	 * Whether this send crosses the alert threshold (messages or cost) for the first time this period.

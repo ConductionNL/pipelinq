@@ -25,6 +25,8 @@ use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\ChannelProviderRepository;
 use OCA\Pipelinq\Service\ConsentService;
 use OCA\Pipelinq\Service\ContactmomentService;
+use OCA\Pipelinq\Service\DeliveryCostRecorder;
+use OCA\Pipelinq\Service\DeliveryWebhook;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -505,7 +507,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with($this->isType('string'),
+			->with($this->isString(),
 				$this->equalTo('sms'),
 				$this->equalTo('keyword-stop'),
 				$this->stringContains('STOP'),
@@ -606,7 +608,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				$this->equalTo('sms'),
 				$this->equalTo('keyword-stop'),
 				$this->stringContains('STOP'),
@@ -687,7 +689,7 @@ class SmsAdapterTest extends TestCase {
 				$this->equalTo('sms'),
 				$this->equalTo('+31699990000'),
 				$this->equalTo('Wie is dit?'),
-				$this->isType('string'),
+				$this->isString(),
 			)
 			->willReturn('cm-1');
 
@@ -1135,4 +1137,44 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame(SmsAdapter::STATUS_BUDGET_EXCEEDED, $result['status']);
 		$this->assertSame('prov-1', $result['providerId']);
 	}//end testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider()
+
+	/**
+	 * A delivery webhook is handed to the cost recorder and answered as received, without ingesting a message.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryWebhookRecordsItsCostInsteadOfIngesting(): void {
+		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio']);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'ext-1', true));
+		$recorder = $this->createMock(DeliveryCostRecorder::class);
+		$body = 'MessageSid=SM1&MessageStatus=delivered&Price=-0.5&PriceUnit=USD';
+		$recorder->expects($this->once())->method('recordFromWebhook')
+			->with($this->callback(static fn (DeliveryWebhook $webhook): bool => $webhook->rawBody === $body
+				&& $webhook->providerId === 'prov-1'
+				&& $webhook->route->vendor === 'twilio'
+				&& $webhook->route->channel === 'sms'))->willReturn(['costRecorded' => true]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($recorder) {
+				if ($id === DeliveryCostRecorder::class) {
+					return $recorder;
+				}
+
+				return $this->container->get($id);
+			}
+		);
+		$adapter = new SmsAdapter($container,
+			$this->appConfig,
+			$this->providerRepo,
+			$this->providerFactory,
+			$this->consentService,
+			$this->budgetService,
+			$this->notificationService,
+			$this->logger,
+			new PhoneNormaliser($this->appConfig, $this->logger),
+			new RegisterResolverService($this->appConfig),);
+
+		$this->assertSame(['status' => 'received', 'costRecorded' => true], $adapter->handleInboundWebhook($body, 'sig', 'prov-1'));
+		$this->assertSame([], $this->objectService->saved);
+	}//end testADeliveryWebhookRecordsItsCostInsteadOfIngesting()
 }//end class

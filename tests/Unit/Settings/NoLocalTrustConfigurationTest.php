@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ConfigFileLoaderService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class NoLocalTrustConfigurationTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,7 +39,7 @@ use RuntimeException;
  * panel shows no fields and asks OpenRegister for none.
  */
 #[CoversClass(\OCA\Pipelinq\Integration\PartyLeafProvider::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyLeafProviderEdgesTest extends TestCase {
 

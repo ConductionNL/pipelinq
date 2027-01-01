@@ -36,7 +36,7 @@ class ContractSignerSubjectDeclarationTest extends TestCase {
 	 * @return array<string, mixed> The signers property.
 	 */
 	private function signers(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(realpath(self::APP_ROOT));
 
 		$schemas = ((new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile()['components']['schemas'] ?? []);

@@ -27,13 +27,14 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Coverage tests for PartyKindRegistryService's guards, unconfigured and
  * failing reads, and the slot rule ignoring links of other kinds.
  */
 #[CoversClass(\OCA\Pipelinq\Service\PartyKindRegistryService::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\JsonSerializableRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\JsonSerializableRows::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyKindRegistryServiceCoverageTest extends TestCase {
 

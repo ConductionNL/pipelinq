@@ -160,12 +160,12 @@ class ProspectDiscoveryServiceTest extends TestCase {
 	 * @spec openspec/specs/prospect-discovery/spec.md
 	 */
 	public function testWithoutAnIcpNoRegistryIsAsked(): void {
-		$icpConfig = $this->createMock(originalClassName: IcpConfigService::class);
+		$icpConfig = $this->createMock(type: IcpConfigService::class);
 		$icpConfig->method('isConfigured')->willReturn(value: false);
 		$icpConfig->method('getCriteria')->willReturn(value: ['sbiCodes' => [], 'provinces' => []]);
-		$kvkClient = $this->createMock(originalClassName: KvkApiClient::class);
+		$kvkClient = $this->createMock(type: KvkApiClient::class);
 		$kvkClient->expects($this->never())->method(constraint: 'search');
-		$ocClient = $this->createMock(originalClassName: OpenCorporatesApiClient::class);
+		$ocClient = $this->createMock(type: OpenCorporatesApiClient::class);
 		$ocClient->expects($this->never())->method(constraint: 'search');
 
 		[$icp, $sources, $ranking, $settings] = $this->parts(
@@ -173,10 +173,10 @@ class ProspectDiscoveryServiceTest extends TestCase {
 			kvkClient: $kvkClient,
 			ocClient: $ocClient,
 			scoring: new ProspectScoringService(),
-			settings: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			settings: $this->createMock(type: SettingsService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			appManager: $this->createMock(type: IAppManager::class),
 		);
 		$service = new ProspectDiscoveryService(icpConfig: $icp, sources: $sources, ranking: $ranking, settings: $settings);
 
@@ -254,10 +254,10 @@ class ProspectDiscoveryServiceTest extends TestCase {
 		$service = $this->build(
 			icpConfig: $icpConfig,
 			kvkClient: $kvkClient,
-			ocClient: $this->createMock(originalClassName: OpenCorporatesApiClient::class),
+			ocClient: $this->createMock(type: OpenCorporatesApiClient::class),
 			scoring: new ProspectScoringService(),
 			settings: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			container: $container,
 			appManager: $appManager,
 		);
@@ -296,12 +296,12 @@ class ProspectDiscoveryServiceTest extends TestCase {
 		$service = $this->build(
 			icpConfig: $icpConfig,
 			kvkClient: $kvkClient,
-			ocClient: $this->createMock(originalClassName: OpenCorporatesApiClient::class),
+			ocClient: $this->createMock(type: OpenCorporatesApiClient::class),
 			scoring: new ProspectScoringService(),
 			settings: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			appManager: $this->createMock(type: IAppManager::class),
 		);
 
 		$top = $service->discover(refresh: true);
@@ -371,10 +371,10 @@ class ProspectDiscoveryServiceTest extends TestCase {
 		$service = new class(...$this->parts(
 			icpConfig: $icpConfig,
 			kvkClient: $kvkClient,
-			ocClient: $this->createMock(originalClassName: OpenCorporatesApiClient::class),
+			ocClient: $this->createMock(type: OpenCorporatesApiClient::class),
 			scoring: new ProspectScoringService(),
 			settings: $settings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			container: $container,
 			appManager: $appManager,
 		)) extends ProspectDiscoveryService {
