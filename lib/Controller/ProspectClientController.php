@@ -74,6 +74,8 @@ class ProspectClientController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ProspectClientForm::fromProspect() is a pure mapping of one prospect to a form.
+	 *
 	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-prospect-to-client-conversion
 	 */
 	public function create(string $kvk): JSONResponse {
