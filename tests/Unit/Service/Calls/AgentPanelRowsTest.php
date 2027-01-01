@@ -113,4 +113,29 @@ class AgentPanelRowsTest extends TestCase {
 
 		$this->assertSame(expected: '/apps/openregister/objects/r/s/1', actual: $items[0]['href']);
 	}//end testAnUnsafeUrlFallsBackToTheObjectPage()
+
+	/**
+	 * A call with no resolved name and no matching record has no caller.
+	 *
+	 * @return void
+	 */
+	public function testNoNameAndNoMatchGivesNoCaller(): void {
+		$rows = (new AgentPanelRows())->forCall(call: ['callerName' => '', 'inPipelinq' => []]);
+
+		$this->assertNull(actual: $rows['caller']);
+		$this->assertSame(expected: [], actual: $rows['items']);
+	}//end testNoNameAndNoMatchGivesNoCaller()
+
+	/**
+	 * A record elsewhere that names no page and no object has no address, and a nameless one shows its id.
+	 *
+	 * @return void
+	 */
+	public function testAMatchThatSaysNoWhereHasNoAddress(): void {
+		$call  = ['elsewhere' => [['app' => 'a', 'id' => '9', 'register' => 'r']]];
+		$items = (new AgentPanelRows())->forCall(call: $call)['items'];
+
+		$this->assertSame(expected: '', actual: $items[0]['href']);
+		$this->assertSame(expected: '9', actual: $items[0]['title']);
+	}//end testAMatchThatSaysNoWhereHasNoAddress()
 }//end class
