@@ -35,6 +35,8 @@ class ClientVcardBuilderTest extends TestCase {
 	/**
 	 * A filled client carries FN, EMAIL, TEL, ADR and URL.
 	 *
+	 * @spec openspec/specs/client-management/spec.md#scenario-export-client-as-vcard
+	 *
 	 * @return void
 	 */
 	public function testAFilledClientCarriesTheSpecifiedProperties(): void {
