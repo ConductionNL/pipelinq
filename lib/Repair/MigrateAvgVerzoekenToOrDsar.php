@@ -44,7 +44,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Repair\Support\IndexesDsarSatellites;
 use OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Pipelinq\Repair\Support\WritesDsarSourceMarker;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
@@ -66,7 +65,6 @@ use Psr\Log\LoggerInterface;
 class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	use ResolvesRegister;
 	use \OCA\Pipelinq\Service\Support\AvgRequestMapping;
-	use IndexesDsarSatellites;
 	use RunsUnderSystemIdentity;
 	use WritesDsarSourceMarker;
 	use JsonSerializableToArray;
@@ -351,7 +349,7 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 
 		$run = new DsarMigrationRun(
 			source: $source,
-			satellites: $this->loadSatellites(source: $source),
+			satellites: (new DsarSatelliteReader(appConfig: $this->appConfig))->read(source: $source),
 			migrated: $this->alreadyMigrated(objectService: $source->objectService),
 		);
 		$counts = $this->migrateAll(run: $run, verzoeken: $verzoeken);
