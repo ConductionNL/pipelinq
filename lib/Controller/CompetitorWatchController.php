@@ -99,19 +99,26 @@ class CompetitorWatchController extends Controller {
 			$reason = 'No egress source is configured for competitor watches, so nothing is read.';
 		}
 
+		return new JSONResponse(['configured' => $configured, 'reason' => $reason] + $this->listings());
+	}//end index()
+
+	/**
+	 * The competitors, and the watches and events with the name of their competitor.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> `competitors`, `watches` and `events`.
+	 *
+	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
+	 */
+	private function listings(): array {
 		$competitors = $this->watches->competitors();
 		$names       = $this->namesById(competitors: $competitors);
 
-		return new JSONResponse(
-			[
-				'configured' => $configured,
-				'reason' => $reason,
-				'competitors' => $competitors,
-				'watches' => $this->withCompetitorName(rows: $this->watches->watches(), names: $names),
-				'events' => $this->withCompetitorName(rows: $this->newestFirst(events: $this->events->all()), names: $names),
-			]
-		);
-	}//end index()
+		return [
+			'competitors' => $competitors,
+			'watches' => $this->withCompetitorName(rows: $this->watches->watches(), names: $names),
+			'events' => $this->withCompetitorName(rows: $this->newestFirst(events: $this->events->all()), names: $names),
+		];
+	}//end listings()
 
 	/**
 	 * Competitor names by competitor id.
