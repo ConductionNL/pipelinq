@@ -8,7 +8,7 @@ Pipelinq computes its lead pipeline report in its own code: `RapportageService` 
 - Section `stageValues`, grouped by `stage`, without a date window, leads without a stage left out, filtered on `pipeline` when given: `count`, `totalValue` (sum of `value`) and `weightedValue` (sum of `value` x `qualificationScore` / 100).
 - Section `sourcePerformance`, grouped by `source`, over the leads created in the period: `total`, `won`, `conversionRate` (won / total x 100, one decimal) and `avgWonValue` (two decimals).
 - Section `agingBuckets`, a histogram of the open leads (not won, not lost) by whole days since their last change, with the buckets under 8, 8 to 14, 15 to 30 and 31 and more: the old 0-7d, 8-14d, 15-30d and 30d+.
-- Section `winLoss`, over the won and lost leads created in the period: `wonCount`, `lostCount`, `winRate` (one decimal), `avgWonValue` and `avgLostValue` (two decimals); section `daysToClose` gives the average days from creation to the last change (one decimal).
+- Five metric sections over the won and lost leads created in the period, one figure each: `wonCount`, `lostCount`, `winRate` (one decimal), `avgWonValue` and `avgLostValue` (two decimals). The old `winLoss` object is five sections because the engine reads a metrics list only on a grouped section; a `total` section with one would render as the number of leads. Section `daysToClose` gives the average days from creation to the last change (one decimal).
 - A parity test runs the old `RapportageService` and the shipped template over one fixture and compares every figure.
 - The old code stays in this slice; the next slice points the route and the Rapportage views at the engine and removes it.
 

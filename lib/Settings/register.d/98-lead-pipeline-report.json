@@ -29,7 +29,7 @@
             "type": "grouped",
             "groupBy": "stage",
             "dateField": "none",
-            "condition": "stage IS NOT NULL AND stage != ''",
+            "condition": "stage IS NOT NULL",
             "filters": {
               "pipeline": {
                 "$param": "pipeline"
@@ -105,9 +105,9 @@
             ]
           },
           {
-            "key": "winLoss",
-            "title": "Won and lost leads",
-            "type": "total",
+            "key": "wonCount",
+            "title": "Won leads",
+            "type": "metric",
             "dateField": "@self.created",
             "filters": {
               "status": {
@@ -117,38 +117,73 @@
                 ]
               }
             },
-            "metrics": [
-              {
-                "expression": "COUNT(status='won')",
-                "decimals": 0,
-                "as": "wonCount",
-                "label": "Won"
-              },
-              {
-                "expression": "COUNT(status='lost')",
-                "decimals": 0,
-                "as": "lostCount",
-                "label": "Lost"
-              },
-              {
-                "expression": "COUNT(status='won') / COUNT(*) * 100",
-                "decimals": 1,
-                "as": "winRate",
-                "label": "Win rate (%)"
-              },
-              {
-                "expression": "SUM(value, status='won') / COUNT(status='won')",
-                "decimals": 2,
-                "as": "avgWonValue",
-                "label": "Average won value"
-              },
-              {
-                "expression": "SUM(value, status='lost') / COUNT(status='lost')",
-                "decimals": 2,
-                "as": "avgLostValue",
-                "label": "Average lost value"
+            "expression": "COUNT(status='won')",
+            "decimals": 0
+          },
+          {
+            "key": "lostCount",
+            "title": "Lost leads",
+            "type": "metric",
+            "dateField": "@self.created",
+            "filters": {
+              "status": {
+                "in": [
+                  "won",
+                  "lost"
+                ]
               }
-            ]
+            },
+            "expression": "COUNT(status='lost')",
+            "decimals": 0
+          },
+          {
+            "key": "winRate",
+            "title": "Win rate",
+            "type": "metric",
+            "dateField": "@self.created",
+            "filters": {
+              "status": {
+                "in": [
+                  "won",
+                  "lost"
+                ]
+              }
+            },
+            "expression": "COUNT(status='won') / COUNT(*) * 100",
+            "decimals": 1,
+            "unit": "%"
+          },
+          {
+            "key": "avgWonValue",
+            "title": "Average won value",
+            "type": "metric",
+            "dateField": "@self.created",
+            "filters": {
+              "status": {
+                "in": [
+                  "won",
+                  "lost"
+                ]
+              }
+            },
+            "expression": "SUM(value, status='won') / COUNT(status='won')",
+            "decimals": 2
+          },
+          {
+            "key": "avgLostValue",
+            "title": "Average lost value",
+            "type": "metric",
+            "dateField": "@self.created",
+            "filters": {
+              "status": {
+                "in": [
+                  "won",
+                  "lost"
+                ]
+              }
+            },
+            "expression": "SUM(value, status='lost') / COUNT(status='lost')",
+            "decimals": 2
           },
           {
             "key": "daysToClose",
