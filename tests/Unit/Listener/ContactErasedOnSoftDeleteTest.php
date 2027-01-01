@@ -176,19 +176,25 @@ class ContactErasedOnSoftDeleteTest extends TestCase {
 		$trashed = $this->entity(uuid: 'c-1', schema: '17', trashed: true);
 		$this->listener->handle(event: new ObjectUpdatedEvent(newObject: $trashed, oldObject: $live));
 		$eventsAfterSoftDelete = count($this->integriq->changeEvents);
+		// A record written after the soft delete must survive the restore, so the assertion below can fail.
+		$this->store->put(
+			'messagingConsentRecord',
+			['contactId' => 'c-1', 'channel' => 'sms', 'state' => 'opted-out', 'recordedAt' => '2026-09-02T00:00:00Z']
+		);
 		$historyAfterSoftDelete = $this->store->ofSchema('messagingConsentRecord');
+		self::assertCount(expectedCount: 1, haystack: $historyAfterSoftDelete);
 
 		$this->listener->handle(event: new ObjectUpdatedEvent(newObject: $live, oldObject: $trashed));
 
-		self::assertCount(
-			expectedCount: $eventsAfterSoftDelete,
-			haystack: $this->integriq->changeEvents,
-			message: 'the restore sends nothing to integriq'
-		);
 		self::assertSame(
 			expected: $historyAfterSoftDelete,
 			actual: $this->store->ofSchema('messagingConsentRecord'),
 			message: 'pipelinq erases nothing more'
+		);
+		self::assertCount(
+			expectedCount: $eventsAfterSoftDelete,
+			haystack: $this->integriq->changeEvents,
+			message: 'the restore sends nothing to integriq'
 		);
 		$row = $this->integriq->rowsFor('jan@example.nl')[0];
 		self::assertSame(expected: 'opted-out', actual: $row['state'], message: 'the opt-out stays');

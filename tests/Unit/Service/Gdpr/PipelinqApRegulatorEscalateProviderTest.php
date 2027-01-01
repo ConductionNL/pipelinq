@@ -65,6 +65,7 @@ class PipelinqApRegulatorEscalateProviderTest extends TestCase {
 		foreach ($cases as [$case, $expected]) {
 			$result = $provider->escalate('uuid-1', $case);
 			$this->assertTrue($result->isEscalated());
+			$this->assertSame(expected: 'escalated', actual: $result->getStatus());
 			$this->assertSame($expected, $result->getReference());
 			$this->assertSame('pipelinq-ap-complaint', $result->getProviderId());
 		}

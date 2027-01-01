@@ -17,7 +17,7 @@ The provider MUST expose a stable id (matching the NL pack's `identityVerifyProv
 - **AND** OR's case engine MUST be able to resolve it by that id via the pack selector
 
 #### Scenario: The provider returns a three-state verify result
-@e2e exclude covered by PipelinqBsnIdentityVerifyProviderTest::testTheFirstUsableBsnFieldIsLookedUp, ::testACaseWithoutABsnNeedsMore and ::testABrpErrorFailsClosedAndIsLogged (phpunit): verified, needs-more and failed, with a BRP error and a missing record failing closed
+@e2e exclude covered by PipelinqBsnIdentityVerifyProviderTest::testTheFirstUsableBsnFieldIsLookedUp, ::testACaseWithoutABsnNeedsMore, ::testNoBrpRecordFails and ::testABrpErrorFailsClosedAndIsLogged (phpunit): verified, needs-more and failed, with a BRP error and a missing record failing closed
 - **WHEN** OR's case engine verifies a data subject through pipelinq's provider
 - **THEN** the result MUST be exactly one of `verified`, `failed`, or `needs-more`
 - **AND** an unverifiable subject MUST NOT be reported as `verified` (fail-closed)
