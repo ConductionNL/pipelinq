@@ -15671,7 +15671,10 @@ OC.L10N.register(
         "For a request for a new environment: the package the client chose, as a short key from the portal's package list.": "Bij een aanvraag voor een nieuwe omgeving: het pakket dat de klant koos, als korte sleutel uit de pakketlijst van het portaal.",
         "Number of users": "Aantal gebruikers",
         "Package": "Pakket",
-        "Requested address": "Gewenst adres"
+        "Requested address": "Gewenst adres",
+        "On the line": "In gesprek",
+        "Who is on the line and what is open for them.": "Wie er aan de lijn is en wat er voor die persoon openstaat.",
+        "No open items for this caller": "Geen openstaande items voor deze beller"
     },
     "nplurals=2; plural=(n != 1);"
 )

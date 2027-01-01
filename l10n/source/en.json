@@ -12082,15 +12082,8 @@
         "Purchase order number": "Purchase order number",
         "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).",
         "For a request for an app or an environment: the app the client wants installed, or anders / nvt.": "For a request for an app or an environment: the app the client wants installed, or anders / nvt.",
-        "Archived by the client": "Archived by the client",
-        "True when the client archived the message in the portal. It then shows under Gearchiveerd only.": "True when the client archived the message in the portal. It then shows under Gearchiveerd only.",
-        "Due at": "Due at",
-        "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.": "When the answer is due: the ticket's SLA deadline, a moment and nothing more. Absent when the ticket has no deadline.",
-        "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.": "How far the agreed term that answers the customer has run: kind (resolution, firstResponse, acknowledgement), duration (ISO 8601), progress (0-100), paused (the clock stands still), state (on-track, at-risk, breached, met) and dueAt (when the answer is due). Empty without an SLA policy.",
         "Reporter kind": "Reporter kind",
         "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.": "Whether the reporter is a contact on file: 'team' when the ticket has no reporting contact but holds a reporter name, empty otherwise. Written by pipelinq on every save.",
-        "Purchase order number": "Purchase order number",
-        "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).": "The purchase-order number (inkoopnummer) the client's procurement issued for this contract. Invoices under the contract quote it; empty when the client works without one. The client portal shows it among the contract facts (board commonground/PtInvoices).",
         "Last attempt at": "Last attempt at",
         "Last attempt result": "Last attempt result",
         "When the most recent callback attempt was logged.": "When the most recent callback attempt was logged.",
@@ -12133,6 +12126,9 @@
         "For a request for a new environment: the package the client chose, as a short key from the portal's package list.": "For a request for a new environment: the package the client chose, as a short key from the portal's package list.",
         "Number of users": "Number of users",
         "Package": "Package",
-        "Requested address": "Requested address"
+        "Requested address": "Requested address",
+        "On the line": "On the line",
+        "Who is on the line and what is open for them.": "Who is on the line and what is open for them.",
+        "No open items for this caller": "No open items for this caller"
     }
 }

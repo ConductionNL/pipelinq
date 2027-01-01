@@ -9,6 +9,7 @@
  * @category Service
  * @package  OCA\Pipelinq\Service\Calls
  * @author   Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/pipelinq
  *
