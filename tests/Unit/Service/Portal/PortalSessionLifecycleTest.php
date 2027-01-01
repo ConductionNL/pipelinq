@@ -79,7 +79,7 @@ class PortalSessionLifecycleTest extends TestCase {
 	 * @return void
 	 */
 	public function testExtendSessionSavesNewExpiry(): void {
-		$this->repository->method('find')->with('crmPortalSession', 's-1')->willReturn(['accountId' => 'a']);
+		$this->repository->method('find')->willReturnMap([['crmPortalSession', 's-1', ['accountId' => 'a']]]);
 		$this->repository->expects($this->exactly(2))->method('save')->willReturnCallback(
 			static function (string $schema, array $data, ?string $id): array {
 				TestCase::assertSame('crmPortalSession', $schema);
@@ -188,7 +188,7 @@ class PortalSessionLifecycleTest extends TestCase {
 			->with('crmPortalSession', ['accountId' => 'a'])
 			->willReturn([$open, $revoked, $idless]);
 		$this->repository->method('idOf')->willReturnMap([[$open, 's-open'], [$idless, null]]);
-		$this->repository->method('find')->with('crmPortalSession', 's-open')->willReturn($open);
+		$this->repository->method('find')->willReturnMap([['crmPortalSession', 's-open', $open]]);
 		$this->repository->expects($this->once())->method('save')->with(
 			'crmPortalSession',
 			$this->callback(static fn (array $data): bool => $data['revoked'] === true && $data['revokedReason'] === 'password-reset'),
