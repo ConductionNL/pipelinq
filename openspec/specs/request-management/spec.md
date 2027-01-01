@@ -563,6 +563,7 @@ The system MUST support performing actions on multiple requests at once from the
 The system SHALL support pre-defined request templates to standardize common request types. Templates pre-fill the title, description, category, priority, and optionally the pipeline/stage, reducing data entry time and ensuring consistency.
 
 #### Scenario: Create a request from a template
+@e2e exclude covered by tests/vitest/requestFormTemplate.spec.js 'fills what the agent did not change and keeps what they did' and tests/vitest/requestTemplateAdmin.spec.js 'fills what is empty or still as it opened, and keeps what the agent changed' and 'names the placeholder in a title pattern' (vitest): choosing the template fills the title pattern "Melding: {locatie}", category and priority into the form, a field the agent already changed keeps their value, and the form hint names the placeholder to fill in
 - **GIVEN** admin has configured a template "Melding openbare ruimte" with title pattern "Melding: {locatie}", category "Openbare Ruimte", priority `normal`, channel "website"
 - **WHEN** user clicks "New request" and selects the template "Melding openbare ruimte"
 - **THEN** the request form MUST be pre-filled with the template values
@@ -576,6 +577,7 @@ The system SHALL support pre-defined request templates to standardize common req
 - **THEN** each template MUST define: name (internal label), title (default value or pattern), description, category, priority, channel, and optionally a default pipeline
 
 #### Scenario: Template selection during quick create
+@e2e exclude covered by tests/vitest/requestFormTemplate.spec.js 'offers No template first, then the templates' and 'fills what the agent did not change and keeps what they did' (vitest): the request form offers a template select with No template first and then the templates, and choosing one fills only the fields the agent did not change; the test mounts the form, not the kanban board's dialog around it
 - **GIVEN** user opens the quick-create request dialog from the pipeline kanban board
 - **WHEN** the dialog loads and templates are available
 - **THEN** a template selector MUST appear at the top of the form
