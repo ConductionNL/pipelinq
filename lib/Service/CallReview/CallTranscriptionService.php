@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\CallTranscriptionServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Util\PayloadToArray;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -87,7 +88,7 @@ class CallTranscriptionService implements CallTranscriptionServiceInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	public function transcribe(string $ticketId, ?DateTimeImmutable $now = null): string {
 		$ticket = $this->ticket(ticketId: $ticketId);
 		if ($ticket === null) {

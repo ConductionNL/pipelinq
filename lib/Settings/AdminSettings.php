@@ -31,6 +31,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Settings\IDelegatedSettings;
+use Override;
 
 /**
  * Admin settings for Pipelinq.
@@ -68,7 +69,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @spec openspec/specs/navigation-ia/spec.md#REQ-NIA-101
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getForm(): TemplateResponse {
 		$config = $this->settingsService->getSettings();
 		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
@@ -101,7 +102,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @return string The section ID.
 	 * @spec openspec/specs/admin-settings/spec.md#REQ-AS-011
 	 */
-	#[\Override]
+	#[Override]
 	public function getSection(): string {
 		return 'pipelinq';
 	}//end getSection()
@@ -112,7 +113,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @return int The priority.
 	 * @spec openspec/specs/admin-settings/spec.md#REQ-AS-011
 	 */
-	#[\Override]
+	#[Override]
 	public function getPriority(): int {
 		return 10;
 	}//end getPriority()
@@ -123,7 +124,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @return string|null The section name, or null to use the section default.
 	 * @spec openspec/specs/admin-settings/spec.md#REQ-AS-011
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): ?string {
 		return null;
 	}//end getName()
@@ -134,7 +135,7 @@ class AdminSettings implements IDelegatedSettings {
 	 * @return array<string,string[]> Map of appId to allowed config keys.
 	 * @spec openspec/specs/admin-settings/spec.md#REQ-AS-011
 	 */
-	#[\Override]
+	#[Override]
 	public function getAuthorizedAppConfig(): array {
 		return [];
 	}//end getAuthorizedAppConfig()

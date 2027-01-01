@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
 use OCA\Pipelinq\Service\Support\AdminNotice;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * Sends admin notifications on Shillinq AP sync failure.
@@ -63,7 +64,7 @@ class ApSyncNotifier implements ApSyncNotifierInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-expense-to-shillinq-ap/specs.md#REQ-AP-003
 	 */
-	#[\Override]
+	#[Override]
 	public function notifyFailure(string $expenseTitle, string $uuid): void {
 		$this->notifyAdmins(
 			subject: 'ap_sync_failed',

@@ -40,6 +40,7 @@ namespace OCA\Pipelinq\Service\Portal;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\ServiceAccount;
 use OCP\AppFramework\Http;
+use Override;
 
 /**
  * Resolves the portal service account and runs portal writes as it.
@@ -74,7 +75,7 @@ class PortalServiceAccount extends ServiceAccount {
 	 * @return string The key.
 	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
 	 */
-	#[\Override]
+	#[Override]
 	protected function configKey(): string {
 		return self::CONFIG_KEY;
 	}//end configKey()
@@ -88,7 +89,7 @@ class PortalServiceAccount extends ServiceAccount {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function group(): string {
 		return self::GROUP;
 	}//end group()
@@ -104,7 +105,7 @@ class PortalServiceAccount extends ServiceAccount {
 	 * @throws PortalException 503 portalUnavailable.
 	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
 	 */
-	#[\Override]
+	#[Override]
 	protected function refuse(string $userId, string $reason): never {
 		$this->logger->error(
 			'Pipelinq portal: no usable portal service account, the portal refuses every write',

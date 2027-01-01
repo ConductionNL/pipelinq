@@ -246,6 +246,27 @@ class ConnectionsDeclarationTest extends TestCase {
 	}//end testOnlyCtiIsReportedOnly()
 
 	/**
+	 * Scenario: CTI waits for pipelinq's own check.
+	 *
+	 * The telephony row is reported-only and names no app config key to read,
+	 * so integriq has nothing from which to read Simulated or Configured; its
+	 * answer before any report is Not configured, with a message that tells the
+	 * admin to pick a platform and test it.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-cti-waits-for-pipelinqs-own-check
+	 *
+	 * @return void
+	 */
+	public function testCtiWaitsForPipelinqsOwnCheck(): void {
+		$cti = $this->connectionsByKey()['cti'];
+
+		$this->assertTrue(condition: $cti['reportedOnly'] ?? false);
+		$this->assertSame(expected: [], actual: array_intersect(array_keys($cti), ['requiredConfig', 'configKeys', 'simulatedWhen', 'configuredWhen']));
+		$this->assertStringContainsString(needle: 'Pick a platform', haystack: $cti['unconfiguredMessage']);
+		$this->assertStringContainsString(needle: 'Test connection', haystack: $cti['unconfiguredMessage']);
+	}//end testCtiWaitsForPipelinqsOwnCheck()
+
+	/**
 	 * No text a reader sees carries an em-dash (voice rule 8).
 	 *
 	 * @return void
