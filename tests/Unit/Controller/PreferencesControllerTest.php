@@ -92,11 +92,11 @@ class PreferencesControllerTest extends TestCase {
 	 * @return PreferencesController The controller.
 	 */
 	private function controllerWithAutostart(string $autostart, string $version = '1.4.2'): PreferencesController {
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')
-			->with('pipelinq', 'walkthrough_autostart', 'true')
-			->willReturn($autostart);
-		$appManager = $this->createMock(IAppManager::class);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($app === 'pipelinq' && $key === 'walkthrough_autostart') === true ? $autostart : $default
+		);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn($version);
 
 		return new PreferencesController($this->createMock(IRequest::class),
@@ -116,7 +116,7 @@ class PreferencesControllerTest extends TestCase {
 	 */
 	public function testStoredPreferencesListsTheUsersPrefValues(): void {
 		$this->loginAs(uid: 'alice');
-		$this->config->method('getUserKeys')->with('alice', 'pipelinq')
+		$this->config->expects($this->once())->method('getUserKeys')->with('alice', 'pipelinq')
 			->willReturn(['pref_columnstickets', 'pref_cnsavedviewmenu', 'pref_emptied', 'some_other_setting']);
 		$this->config->method('getUserValue')->willReturnMap([
 			['alice', 'pipelinq', 'pref_columnstickets', '', '{"columns":["title"]}'],
