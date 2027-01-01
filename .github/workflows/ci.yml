@@ -123,7 +123,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@9e6be4bf703d79849681d450db3e4b4ba29b3170
+    uses: ConductionNL/.github/.github/workflows/ci.yml@4572c9ca6e45ad43c3a0921f8bdef336b1818ecb
     with:
       app-name: pipelinq
       l10n: true
