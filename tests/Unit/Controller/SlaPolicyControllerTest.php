@@ -255,7 +255,7 @@ class SlaPolicyControllerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectService::class)->willReturn($this->objects);
+		$container->method('get')->willReturnMap([[ObjectService::class, $this->objects]]);
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
