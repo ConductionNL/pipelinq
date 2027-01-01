@@ -698,10 +698,6 @@ const SocialAccountsView = lazyComponent(
 	() => import('./views/social/SocialAccountsView.vue'),
 	'SocialAccountsView',
 )
-const SocialPerformanceView = lazyComponent(
-	() => import('./views/social/SocialPerformanceView.vue'),
-	'SocialPerformanceView',
-)
 const SocialPostFormView = lazyComponent(
 	() => import('./views/social/SocialPostFormView.vue'),
 	'SocialPostFormView',
@@ -1560,11 +1556,6 @@ const registry = {
 		kind: 'page',
 		component: SocialPostFormView,
 		_note: 'New-post route wrapper (social-publishing). Mounts SocialPostComposeModal in create mode. The per-network variants, the live character count against each network\'s own limit and the submit-for-approval step have no declarative equivalent, so there is no generic type:"form" page here. On save, navigates to the new post\'s SocialPostDetail.',
-	},
-	SocialPerformanceView: {
-		kind: 'page',
-		component: SocialPerformanceView,
-		_note: 'Engagement ranking per network (social-publishing). Custom because the ranking divides engagement by the follower count the daily pull recorded onto the account, which no single-schema declarative view expresses. Renders its table shell BEFORE the one request that fills it, which is the pipelinq#1781 rule: never await a per-object fan-out before painting.',
 	},
 	WeeklyReviewView: {
 		kind: 'section',
