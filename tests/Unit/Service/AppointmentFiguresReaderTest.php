@@ -72,7 +72,7 @@ final class AppointmentFiguresReaderTest extends TestCase {
 	private function reader(ReportTemplateGenerator $engine): AppointmentFiguresReader {
 		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('searchObjectsBySlug')->willReturn(
-			[['slug' => 'appointment-figures', 'sections' => [['key' => 'bookings']], 'dataSource' => ['filters' => ['serviceId' => ['$param' => 'serviceId']]]]]
+			[['slug' => 'appointment-figures', 'parameters' => [['name' => 'serviceId', 'type' => 'string', 'required' => true]], 'sections' => [['key' => 'bookings']], 'dataSource' => ['filters' => ['serviceId' => ['$param' => 'serviceId']]]]]
 		);
 		$time = $this->createStub(ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-11T10:00:00'));
