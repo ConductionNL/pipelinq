@@ -29,7 +29,6 @@ use OCA\Pipelinq\Controller\AnalyticsController;
 use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
-use OCA\Pipelinq\Service\AnalyticsService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
@@ -51,13 +50,6 @@ class AnalyticsControllerTest extends TestCase {
 	 * @var IRequest&MockObject
 	 */
 	private IRequest $request;
-
-	/**
-	 * Mock service.
-	 *
-	 * @var AnalyticsService&MockObject
-	 */
-	private AnalyticsService $service;
 
 	/**
 	 * The overview read from the report engine.
@@ -87,7 +79,6 @@ class AnalyticsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->service = $this->createMock(AnalyticsService::class);
 		$this->customer360 = $this->createMock(Customer360ReportServiceInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -101,7 +92,6 @@ class AnalyticsControllerTest extends TestCase {
 	private function buildController(): AnalyticsController {
 		return new AnalyticsController(
 			request: $this->request,
-			analyticsService: $this->service,
 			customer360: $this->customer360,
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $this->logger,
@@ -167,7 +157,7 @@ class AnalyticsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('unknown');
 
-		$this->service->method('getTrends')->willThrowException(new InvalidArgumentException('Unsupported metric'));
+		$this->customer360->method('trend')->willThrowException(new InvalidArgumentException('Unsupported metric'));
 
 		$response = $this->buildController()->trends();
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
@@ -451,7 +441,7 @@ class AnalyticsControllerTest extends TestCase {
 	public function testTrendsMapsAnInvalidPeriod(): void {
 		$this->signIn();
 		$this->request->method('getParam')->willReturn('decade');
-		$this->service->method('getTrends')->willThrowException(new InvalidArgumentException('Invalid period'));
+		$this->customer360->method('trend')->willThrowException(new InvalidArgumentException('Invalid period'));
 
 		$response = $this->buildController()->trends();
 
@@ -502,12 +492,11 @@ class AnalyticsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
 		$this->customer360->expects($this->never())->method('overview');
-		$this->service->expects($this->never())->method('getTrends');
+		$this->customer360->expects($this->never())->method('trend');
 		$this->customer360->expects($this->never())->method('funnels');
 
 		$controller = new AnalyticsController(
 			request: $this->request,
-			analyticsService: $this->service,
 			customer360: $this->customer360,
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => false, 'mayAccess' => false])),
 			logger: $this->logger,
@@ -527,7 +516,7 @@ class AnalyticsControllerTest extends TestCase {
 	 */
 	public function testTrendsAndFunnelsRefuseAnonymousCallers(): void {
 		$this->userSession->method('getUser')->willReturn(null);
-		$this->service->expects($this->never())->method('getTrends');
+		$this->customer360->expects($this->never())->method('trend');
 		$this->customer360->expects($this->never())->method('funnels');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->trends()->getStatus());

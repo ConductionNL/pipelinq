@@ -29,7 +29,6 @@ namespace OCA\Pipelinq\Controller;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\AnalyticsServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
@@ -53,7 +52,6 @@ class AnalyticsController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request.
-	 * @param AnalyticsServiceInterface $analyticsService Analytics summary service.
 	 * @param Customer360ReportServiceInterface $customer360 The overview, read from the report engine.
 	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param LoggerInterface $logger Logger.
@@ -62,7 +60,6 @@ class AnalyticsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private AnalyticsServiceInterface $analyticsService,
 		private Customer360ReportServiceInterface $customer360,
 		private CrmPrivilegeCheck $privilege,
 		private LoggerInterface $logger,
@@ -176,7 +173,7 @@ class AnalyticsController extends Controller {
 		}
 
 		$metric = (string)$this->request->getParam('metric', '');
-		$period = (string)$this->request->getParam('period', AnalyticsServiceInterface::DEFAULT_PERIOD);
+		$period = (string)$this->request->getParam('period', Customer360ReportServiceInterface::DEFAULT_PERIOD);
 
 		try {
 			return new JSONResponse($this->trendPayload(metric: $metric, period: $period));
@@ -231,7 +228,7 @@ class AnalyticsController extends Controller {
 	}//end withPeriod()
 
 	/**
-	 * A trend from the engine when the report template has it, else from the analytics service.
+	 * A trend, rendered by the engine from the customer-360 template.
 	 *
 	 * @param string $metric The trend metric.
 	 * @param string $period The period.
@@ -241,11 +238,7 @@ class AnalyticsController extends Controller {
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function trendPayload(string $metric, string $period): array {
-		if (in_array($metric, Customer360ReportServiceInterface::TREND_METRICS, true) === true) {
-			return $this->customer360->trend(metric: $metric, period: $period);
-		}
-
-		return $this->analyticsService->getTrends(metric: $metric, period: $period);
+		return $this->customer360->trend(metric: $metric, period: $period);
 	}//end trendPayload()
 
 	/**
@@ -302,7 +295,7 @@ class AnalyticsController extends Controller {
 			return $refusal;
 		}
 
-		return (string)$this->request->getParam('period', AnalyticsServiceInterface::DEFAULT_PERIOD);
+		return (string)$this->request->getParam('period', Customer360ReportServiceInterface::DEFAULT_PERIOD);
 	}//end privilegedPeriod()
 
 	/**
