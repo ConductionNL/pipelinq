@@ -120,7 +120,7 @@ class PortalRequestGuardTest extends TestCase {
 	 */
 	public function testWidgetModeAllowsAllowlistedOrigin(): void {
 		$this->tenant->method('resolveTenantId')->willReturn('tenant-a');
-		$this->tenant->method('isWidgetOriginAllowed')
+		$this->tenant->expects($this->once())->method('isWidgetOriginAllowed')
 			->with('tenant-a', 'https://partner.example')
 			->willReturn(true);
 
