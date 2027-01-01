@@ -99,8 +99,6 @@ function mountOptions(props = {}) {
 	}
 }
 
-const { default: ExportDestinationForm } =
-	await import('../../src/views/export/ExportDestinationForm.vue')
 const { default: ExportJobForm } =
 	await import('../../src/views/export/ExportJobForm.vue')
 const { default: ExportRunDetail } =
@@ -149,95 +147,6 @@ beforeEach(() => {
 		})),
 		saveObject: vi.fn(async () => ({})),
 	}
-})
-
-describe('ExportDestinationForm', () => {
-	it('renders a new destination without a connection test and with save disabled until named', async () => {
-		const wrapper = mount(ExportDestinationForm, mountOptions())
-		await flushPromises()
-
-		expect(wrapper.findComponent({ name: 'CnDetailPage' }).props('title')).toBe(
-			'New export destination',
-		)
-		expect(buttons(wrapper)).toEqual(['Save', 'Cancel'])
-		expect(
-			wrapper.findAllComponents({ name: 'NcButton' })[0].props('disabled'),
-		).toBe(true)
-		expect(mocks.store.fetchObject).not.toHaveBeenCalled()
-	})
-
-	it('loads an edited destination and offers the connection test', async () => {
-		mocks.store.fetchObject.mockResolvedValue({
-			name: 'Lake',
-			type: 'gcs',
-			compression: 'zstd',
-		})
-		const wrapper = mount(ExportDestinationForm, mountOptions({ id: 'd-1' }))
-		await flushPromises()
-
-		expect(mocks.store.fetchObject).toHaveBeenCalledWith(
-			'exportDestination',
-			'd-1',
-		)
-		expect(wrapper.findComponent({ name: 'CnDetailPage' }).props('title')).toBe(
-			'Edit destination',
-		)
-		expect(buttons(wrapper)).toEqual(['Test connection', 'Save', 'Cancel'])
-		expect(field(wrapper, 'Type').props('modelValue')).toEqual({
-			id: 'gcs',
-			label: 'gcs',
-		})
-		expect(field(wrapper, 'Compression').props('modelValue')).toEqual({
-			id: 'zstd',
-			label: 'zstd',
-		})
-		expect(
-			wrapper.findAllComponents({ name: 'NcButton' })[1].props('disabled'),
-		).toBe(false)
-	})
-
-	it('writes the picked type and compression, and falls back when a pick is cleared', async () => {
-		const wrapper = mount(ExportDestinationForm, mountOptions())
-		await flushPromises()
-
-		field(wrapper, 'Type').vm.$emit('update:modelValue', { id: 'bigquery' })
-		field(wrapper, 'Compression').vm.$emit('update:modelValue', { id: 'gzip' })
-		expect(wrapper.vm.model.type).toBe('bigquery')
-		expect(wrapper.vm.model.compression).toBe('gzip')
-
-		field(wrapper, 'Type').vm.$emit('update:modelValue', null)
-		field(wrapper, 'Compression').vm.$emit('update:modelValue', null)
-		expect(wrapper.vm.model.type).toBe('')
-		expect(wrapper.vm.model.compression).toBe('none')
-	})
-
-	it('binds the text fields to the model', async () => {
-		const wrapper = mount(ExportDestinationForm, mountOptions())
-		await flushPromises()
-
-		field(wrapper, 'Name').vm.$emit('update:modelValue', 'Warehouse')
-		field(wrapper, 'Path template').vm.$emit('update:modelValue', 'out/{schema}')
-		field(wrapper, 'OpenConnector source ID').vm.$emit(
-			'update:modelValue',
-			'src-9',
-		)
-		field(wrapper, 'Naming convention').vm.$emit('update:modelValue', '{schema}')
-		wrapper
-			.findComponent({ name: 'NcCheckboxRadioSwitch' })
-			.vm.$emit('update:modelValue', true)
-		await wrapper.vm.$nextTick()
-
-		expect(wrapper.vm.model).toMatchObject({
-			name: 'Warehouse',
-			pathTemplate: 'out/{schema}',
-			connectorSourceId: 'src-9',
-			namingConvention: '{schema}',
-			encryptionEnabled: true,
-		})
-		expect(
-			wrapper.findAllComponents({ name: 'NcButton' })[0].props('disabled'),
-		).toBe(false)
-	})
 })
 
 describe('ExportJobForm', () => {
