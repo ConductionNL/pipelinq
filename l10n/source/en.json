@@ -8669,7 +8669,8 @@
         "{count} close this month": "{count} close this month",
         "{count} new today": "{count} new today",
         "Leads, requests, service and team workload · the chosen period compared with the one before": "Leads, requests, service and team workload · the chosen period compared with the one before",
-        "newsletters, posts and search traffic of last week": "newsletters, posts and search traffic of last week",
+        "Newsletters, posts and search traffic of last week": "Newsletters, posts and search traffic of last week",
+        "The weekly review is composed again.": "The weekly review is composed again.",
         "Ideas for topics": "Ideas for topics",
         "First, today": "First, today",
         "none came in today": "none came in today",
@@ -12123,6 +12124,15 @@
         "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.": "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.",
         "Destruction list of": "Destruction list of",
         "Nothing to review. No destruction list holds clients or contact persons.": "Nothing to review. No destruction list holds clients or contact persons.",
-        "The decision could not be saved.": "The decision could not be saved."
+        "The decision could not be saved.": "The decision could not be saved.",
+        "Data location": "Data location",
+        "For a request for a new environment: how many users the client expects.": "For a request for a new environment: how many users the client expects.",
+        "For a request for a new environment: the address name the client asked for, the part before the platform domain.": "For a request for a new environment: the address name the client asked for, the part before the platform domain.",
+        "For a request for a new environment: the country or region where the client wants the data stored, as a short key.": "For a request for a new environment: the country or region where the client wants the data stored, as a short key.",
+        "For a request for a new environment: the organisation the environment is for, as the client entered it.": "For a request for a new environment: the organisation the environment is for, as the client entered it.",
+        "For a request for a new environment: the package the client chose, as a short key from the portal's package list.": "For a request for a new environment: the package the client chose, as a short key from the portal's package list.",
+        "Number of users": "Number of users",
+        "Package": "Package",
+        "Requested address": "Requested address"
     }
 }

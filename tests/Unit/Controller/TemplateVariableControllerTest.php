@@ -111,7 +111,7 @@ class TemplateVariableControllerTest extends TestCase {
 	 */
 	public function testAnswersTheReportForASegment(): void {
 		$controller = $this->controller(params: ['segmentId' => ' seg-1 ']);
-		$this->compliance->method('getTemplateById')->with('welcome')->willReturn(['bodyText' => '{{city}}']);
+		$this->compliance->expects($this->once())->method('getTemplateById')->with('welcome')->willReturn(['bodyText' => '{{city}}']);
 		$this->blasts->expects(self::once())->method('audienceRecipients')
 			->with('seg-1', '', 'email')
 			->willReturn([['contactId' => 'c-1'], ['contactId' => 'c-2']]);

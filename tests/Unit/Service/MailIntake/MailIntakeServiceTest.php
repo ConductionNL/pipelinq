@@ -95,7 +95,7 @@ final class MailIntakeServiceTest extends TestCase {
 			self::row(id: 12, thread: 'root-a', subject: 'Re: Bestelling'),
 		]);
 		$this->reader->method('senderOf')->willReturn('info@bakkerij.nl');
-		$this->matcher->method('matchEmailToEntities')->with('info@bakkerij.nl')->willReturn([
+		$this->matcher->expects($this->exactly(count: 2))->method('matchEmailToEntities')->with('info@bakkerij.nl')->willReturn([
 			['entityType' => 'contact', 'entityId' => 'contact-1'],
 			['entityType' => 'client', 'entityId' => 'client-1'],
 			['entityType' => 'lead', 'entityId' => 'lead-1'],

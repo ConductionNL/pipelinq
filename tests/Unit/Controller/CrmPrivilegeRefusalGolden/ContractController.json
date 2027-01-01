@@ -126,7 +126,7 @@
                 ]
             },
             {
-                "RecurringRevenueServiceInterface::getSummary": []
+                "ContractFiguresReader::summary": []
             }
         ]
     },
@@ -163,11 +163,7 @@
                 ]
             },
             {
-                "ContractServiceInterface::loadAll": []
-            },
-            {
-                "RecurringRevenueServiceInterface::computeRenewalMetrics": [
-                    [],
+                "ContractFiguresReader::renewals": [
                     "(time)",
                     "(time)"
                 ]

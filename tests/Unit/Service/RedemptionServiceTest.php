@@ -351,7 +351,10 @@ class RedemptionServiceTest extends TestCase {
 		$accounts = $this->createMock(LoyaltyAccountService::class);
 		$accounts->method('getAccount')->willReturn(['currentBalance' => 100]);
 		$store = $this->createMock(ObjectServiceInterface::class);
-		$store->method('findAll')->with(['filters' => ['programmeId' => 'prog-1', 'register' => 'register-id', 'schema' => 'redemptionOption_schema-id'], 'limit' => 200])->willReturn($rows);
+		$store->expects($this->once())
+			->method('findAll')
+			->with(['filters' => ['programmeId' => 'prog-1', 'register' => 'register-id', 'schema' => 'redemptionOption_schema-id'], 'limit' => 200])
+			->willReturn($rows);
 		$options = new RedemptionService(appConfig: $config, accountService: $accounts, ledgerService: $this->createMock(PointsLedgerService::class), logger: $this->createMock(LoggerInterface::class), objectService: $store, registerResolver: new RegisterResolverService(appConfig: $config));
 
 		self::assertSame(['Koffie', 'Nu'], array_column($options->getValidRedemptionOptions(accountId: 'acc-1', programmeId: 'prog-1'), 'name'));
