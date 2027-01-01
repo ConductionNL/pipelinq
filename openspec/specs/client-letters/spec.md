@@ -90,6 +90,7 @@ A client and a contact person SHALL have a `salutation` field: the line that ope
 - AND a template whose Aanhef field reads `client.salutation`
 - WHEN a KCC employee opens the letter dialog on her page
 - THEN the preview opens with "Geachte mevrouw De Vries" and Aanhef is filled
+- @e2e exclude covered in part by tests/Unit/Service/Letter/FilinqLetterAdapterTest.php::testAStatedSalutationFillsTheAanhef and tests/Unit/Settings/SalutationSchemaTest.php::testContactAndClientDeclareAnOptionalSalutation (phpunit): the client schema stores the salutation the person stated, the preview hands filinq the client's reference only, and the Aanhef filinq fills from `client.salutation` comes back unchanged and marked filled. Filinq's own merge and the letter dialog opening on the client page are not asserted
 
 #### Scenario: no salutation stays empty
 - GIVEN a client without a salutation
