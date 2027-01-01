@@ -206,8 +206,8 @@ class ForecastExportServiceTest extends TestCase {
 		$service = new ForecastExportService(
 			appConfig: $this->appConfig,
 			forecastService: $this->passThroughForecast(),
-			reportingService: $this->createMock(originalClassName: ReportingService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			reportingService: $this->createMock(type: ReportingService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $this->fakeObjectService(rows: $rows),
 		);
 

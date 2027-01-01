@@ -150,7 +150,7 @@ class SlaPolicyScenariosTest extends TestCase {
 	 */
 	private function engine(array $rows): SlaEngineService {
 		$config = ['sla_register' => 'sla', 'sla_policy_schema' => 'policy'];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -176,16 +176,16 @@ class SlaPolicyScenariosTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
 		return new SlaEngineService(
-			holidays: $this->createMock(originalClassName: HolidayCalendarService::class),
-			businessHours: $this->createMock(originalClassName: BusinessHoursCalculator::class),
+			holidays: $this->createMock(type: HolidayCalendarService::class),
+			businessHours: $this->createMock(type: BusinessHoursCalculator::class),
 			container: $container,
 			appConfig: $appConfig,
-			notifications: $this->createMock(originalClassName: INotificationManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			notifications: $this->createMock(type: INotificationManager::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end engine()

@@ -27,15 +27,16 @@ use OCA\Pipelinq\Service\Marketing\SegmentNarrowing;
 use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleValidator;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `_where` a segment's rules narrow its rows with, and when there is none.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\SegmentNarrowing
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler
- * @uses   \OCA\Pipelinq\Service\Marketing\SegmentRuleValidator
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SegmentNarrowing::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleValidator::class)]
 class SegmentNarrowingTest extends TestCase {
 
 	/**

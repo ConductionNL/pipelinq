@@ -112,7 +112,7 @@ class BlueskyAdapterTest extends TestCase {
 				'POST',
 				'/xrpc/com.atproto.repo.createRecord',
 				['Content-Type' => 'application/json'],
-				$this->isType('string'),
+				$this->isString(),
 				'ruben',
 			)
 			->willReturn(SocialGatewayResult::succeeded(status: 200, body: ['uri' => 'at://did:plc:abc/app.bsky.feed.post/3kxyz']));

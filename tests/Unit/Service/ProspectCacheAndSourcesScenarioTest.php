@@ -47,7 +47,7 @@ class ProspectCacheAndSourcesScenarioTest extends TestCase {
 	 */
 	public function testChangedIcpDiscardsTheOldCacheAndFetchesFreshResults(): void {
 		$hash = 'old';
-		$icp  = $this->createMock(originalClassName: IcpConfigService::class);
+		$icp  = $this->createMock(type: IcpConfigService::class);
 		$icp->method('isConfigured')->willReturn(true);
 		$icp->method('getIcpHash')->willReturnCallback(
 			function () use (&$hash): string {
@@ -56,16 +56,16 @@ class ProspectCacheAndSourcesScenarioTest extends TestCase {
 		);
 		$icp->method('getCriteria')->willReturn(['sbiCodes' => ['62']]);
 
-		$sources = $this->createMock(originalClassName: ProspectSources::class);
+		$sources = $this->createMock(type: ProspectSources::class);
 		$sources->expects($this->exactly(count: 2))->method('fetch')->willReturnOnConsecutiveCalls(
 			[['name' => 'Old']],
 			[['name' => 'New']]
 		);
-		$ranking = $this->createMock(originalClassName: ProspectRanking::class);
+		$ranking = $this->createMock(type: ProspectRanking::class);
 		$ranking->method('rank')->willReturnArgument(0);
 		$ranking->method('withoutClients')->willReturnArgument(0);
 
-		$service = new class($icp, $sources, $ranking, $this->createMock(originalClassName: SettingsService::class)) extends ProspectDiscoveryService {
+		$service = new class($icp, $sources, $ranking, $this->createMock(type: SettingsService::class)) extends ProspectDiscoveryService {
 
 			/**
 			 * The in-memory cache.
@@ -137,7 +137,7 @@ class ProspectCacheAndSourcesScenarioTest extends TestCase {
 		}
 
 		foreach ([900 => 900, 14400 => 14400, 86400 => 86400, 'unset' => 3600] as $configured => $expected) {
-			$settings = $this->createMock(originalClassName: SettingsService::class);
+			$settings = $this->createMock(type: SettingsService::class);
 			$settings->method('getIntValue')->willReturnCallback(
 				function (string $key, int $default) use ($configured): int {
 					$this->assertSame(expected: 'prospect_discovery.cache_ttl_seconds', actual: $key);
@@ -149,13 +149,13 @@ class ProspectCacheAndSourcesScenarioTest extends TestCase {
 				}
 			);
 
-			$icp = $this->createMock(originalClassName: IcpConfigService::class);
+			$icp = $this->createMock(type: IcpConfigService::class);
 			$icp->method('isConfigured')->willReturn(true);
 			$icp->method('getIcpHash')->willReturn('ttl'.$expected);
 			$icp->method('getCriteria')->willReturn(['sbiCodes' => ['62']]);
-			$sources = $this->createMock(originalClassName: ProspectSources::class);
+			$sources = $this->createMock(type: ProspectSources::class);
 			$sources->method('fetch')->willReturn([]);
-			$ranking = $this->createMock(originalClassName: ProspectRanking::class);
+			$ranking = $this->createMock(type: ProspectRanking::class);
 			$ranking->method('rank')->willReturn([]);
 
 			$key = 'pipelinq_prospects_v2_ttl'.$expected;
@@ -189,15 +189,15 @@ class ProspectCacheAndSourcesScenarioTest extends TestCase {
 		];
 
 		foreach ([['openCorporatesEnabled' => false], []] as $settings) {
-			$icp = $this->createMock(originalClassName: IcpConfigService::class);
+			$icp = $this->createMock(type: IcpConfigService::class);
 			$icp->method('getKvkApiKey')->willReturn('key');
 			$icp->method('getSettings')->willReturn($settings);
 
-			$kvk = $this->createMock(originalClassName: KvkApiClient::class);
+			$kvk = $this->createMock(type: KvkApiClient::class);
 			$kvk->expects($this->once())->method('search')->willReturn($kvkRows);
-			$oc = $this->createMock(originalClassName: OpenCorporatesApiClient::class);
+			$oc = $this->createMock(type: OpenCorporatesApiClient::class);
 			$oc->expects($this->never())->method('search');
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(type: LoggerInterface::class);
 			$logger->expects($this->never())->method('error');
 			$logger->expects($this->never())->method('warning');
 

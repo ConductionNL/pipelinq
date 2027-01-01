@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\MailboxResolver;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * A mailbox answer is cached for 24 hours by BSN hash, and the BSN never appears in plaintext.
  */
 #[CoversClass(MailboxResolver::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EncryptionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class MailboxResolverCacheRowTest extends TestCase {
 	private const BSN = '123456789';
 

@@ -253,7 +253,7 @@ class KassakoppelingAuditServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects = new FakeAuditObjectService();
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(
 				static function (string $app, string $key, string $default = '') {
@@ -267,11 +267,11 @@ class KassakoppelingAuditServiceTest extends TestCase {
 				}
 			);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 
 		$signature = new KassakoppelingSignatureService(appConfig: $appConfig, config: $config);
 		$exporter = new BelastingdienstExportService(signature: $signature);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new KassakoppelingAuditService(
 			appConfig: $appConfig,

@@ -233,11 +233,11 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 	 */
 	private function collaborators(array $case): array {
 		$appDir     = $this->appDir;
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appDir);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($case): string {
 				if ($key === 'register') {
@@ -317,7 +317,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}//end getId()
 		};
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(type: SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
 			function (string|int $slug) use ($schema): Schema {
 				$this->recordCall(call: 'schemaMapper.find', args: ['slug' => $slug]);
@@ -329,7 +329,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($case): array {
 				$this->recordCall(call: 'findAll', args: ['config' => $config]);
@@ -354,7 +354,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}
 		);
 
-		$userFields = $this->createMock(originalClassName: DemoUserFields::class);
+		$userFields = $this->createMock(type: DemoUserFields::class);
 		$userFields->method('withRealUsers')->willReturnCallback(
 			function (array $objects): array {
 				$this->recordCall(call: 'withRealUsers', args: ['count' => count($objects)]);
@@ -362,7 +362,7 @@ class DemoRegisterImporterGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context=[]) use ($level, $appDir): void {

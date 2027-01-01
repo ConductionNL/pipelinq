@@ -77,14 +77,14 @@ class TicketFileNamesTest extends TestCase {
 	 * @return TicketFileNames
 	 */
 	private function names(object $fileService, ?LoggerInterface $logger=null): TicketFileNames {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')
 			->with('OCA\\OpenRegister\\Service\\FileService')
 			->willReturn($fileService);
 
 		return new TicketFileNames(
 			container: $container,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end names()
 
@@ -208,7 +208,7 @@ class TicketFileNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingFileServiceIsLoggedAndYieldsNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(

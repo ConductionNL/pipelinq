@@ -31,17 +31,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * REQ-WCH-002 on the store.
  */
 #[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatStore::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class WebChatStoreTest extends TestCase {
 
 	/**
@@ -114,9 +114,9 @@ class WebChatStoreTest extends TestCase {
 				return array_merge($object, ['id' => ($options->uuid ?? 'new-id')]);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		return new WebChatStore(container: $container, appConfig: $config);
 	}//end store()
@@ -233,9 +233,9 @@ class WebChatStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegister(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('absent'));
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		$store = new WebChatStore(container: $container, appConfig: $config);
 

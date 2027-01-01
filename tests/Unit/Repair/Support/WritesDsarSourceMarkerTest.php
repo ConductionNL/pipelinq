@@ -25,7 +25,8 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 use OCA\Pipelinq\Repair\DsarMigrationSource;
 use OCA\Pipelinq\Repair\Support\WritesDsarSourceMarker;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -97,7 +98,8 @@ final class MarkerHost {
 /**
  * Tests of the source marker write-back.
  */
-#[CoversClass(WritesDsarSourceMarker::class)]
+#[CoversTrait(WritesDsarSourceMarker::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\DsarMigrationSource::class)]
 final class WritesDsarSourceMarkerTest extends TestCase {
 
 	/**

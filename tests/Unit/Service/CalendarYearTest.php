@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\CalendarYear;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a composite calendar name splits into its calendars.
- *
- * @covers \OCA\Pipelinq\Service\CalendarYear
  */
+#[CoversClass(\OCA\Pipelinq\Service\CalendarYear::class)]
 class CalendarYearTest extends TestCase {
 
 	/**

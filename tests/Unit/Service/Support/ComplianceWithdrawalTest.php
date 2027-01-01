@@ -24,7 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Consent\ConsentRecordKey;
 use OCA\Pipelinq\Service\Support\ComplianceWithdrawal;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * A consent withdrawal is recorded once and stops the queued deliveries of
  * the contact, or is handed to integriq when that app is active.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ComplianceWithdrawal::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ComplianceWithdrawal::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BlastDeliveryCollection::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentWithdrawal::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentRecordKey::class)]

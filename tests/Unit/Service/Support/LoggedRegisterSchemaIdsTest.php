@@ -26,13 +26,13 @@ use OCA\Pipelinq\Tests\Unit\Util\ConfiguredRegisterIdTest;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both ids are returned; an empty one is logged with the schema key.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class LoggedRegisterSchemaIdsTest extends TestCase {
 

@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -39,8 +40,8 @@ use RuntimeException;
  * An accepted quote becomes a request.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Quote\QuoteRequestConversion::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteLinesRead::class)]
-#[UsesClass(\OCA\Pipelinq\Util\StoredObjectData::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Quote\QuoteLinesRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\StoredObjectData::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class QuoteRequestConversionTest extends TestCase {
 	/**

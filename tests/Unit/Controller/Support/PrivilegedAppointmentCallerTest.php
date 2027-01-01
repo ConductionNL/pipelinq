@@ -29,12 +29,12 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * No session is 401, an unprivileged caller 403, a privileged caller their uid.
  */
-#[CoversClass(\OCA\Pipelinq\Controller\Support\PrivilegedAppointmentCaller::class)]
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\PrivilegedAppointmentCaller::class)]
 class PrivilegedAppointmentCallerTest extends TestCase {
 
 	/**

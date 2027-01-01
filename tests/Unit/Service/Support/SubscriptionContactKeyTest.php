@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\SubscriptionContactKey;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The contact id wins; the email stands in without one.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\SubscriptionContactKey::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\SubscriptionContactKey::class)]
 class SubscriptionContactKeyTest extends TestCase {
 
 	/**

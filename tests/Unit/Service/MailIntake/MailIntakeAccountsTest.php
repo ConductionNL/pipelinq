@@ -37,8 +37,8 @@ final class MailIntakeAccountsTest extends TestCase {
 	public function testEveryMailAccountIsListedWithItsOwner(): void {
 		$service = new MailIntakeAccounts(
 			db: $this->db(rows: self::rows()),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appConfig: $this->createMock(type: IAppConfig::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(
@@ -56,14 +56,14 @@ final class MailIntakeAccountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableMailTableIsNoAccountsAndALoggedWarning(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no such table'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$this->assertSame(
 			expected: [],
-			actual: (new MailIntakeAccounts(db: $db, appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: $logger))->all()
+			actual: (new MailIntakeAccounts(db: $db, appConfig: $this->createMock(type: IAppConfig::class), logger: $logger))->all()
 		);
 	}
 
@@ -73,12 +73,12 @@ final class MailIntakeAccountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyIdsThatNameAMailAccountAreStoredEachOnce(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->expects($this->once())->method('setValueString')->with('pipelinq', 'inboundMail.accounts', '[3,9]');
 		$service = new MailIntakeAccounts(
 			db: $this->db(rows: self::rows()),
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: [3, 9], actual: $service->select(values: [3, '9', 3, 42, 'x', -1, 0, ['9']]));
@@ -91,12 +91,12 @@ final class MailIntakeAccountsTest extends TestCase {
 	 */
 	public function testTheSelectionIsReadBackAndJunkIgnored(): void {
 		foreach (['[3,"9",0,"x"]' => [3, 9], 'not json' => [], '{"a":3}' => [3]] as $stored => $expected) {
-			$config = $this->createMock(originalClassName: IAppConfig::class);
+			$config = $this->createMock(type: IAppConfig::class);
 			$config->method('getValueString')->with('pipelinq', 'inboundMail.accounts', '[]')->willReturn($stored);
 			$service = new MailIntakeAccounts(
-				db: $this->createMock(originalClassName: IDBConnection::class),
+				db: $this->createMock(type: IDBConnection::class),
 				appConfig: $config,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			);
 
 			$this->assertSame(expected: $expected, actual: $service->selected(), message: $stored);
@@ -109,12 +109,12 @@ final class MailIntakeAccountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMailboxesAreTheSelectedAccountsThatStillExist(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('[9,77]');
 		$service = new MailIntakeAccounts(
 			db: $this->db(rows: self::rows()),
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: [['id' => 9, 'address' => 'bob@gemeente.nl', 'name' => 'Bob', 'owner' => 'bob']], actual: $service->mailboxes());
@@ -140,14 +140,14 @@ final class MailIntakeAccountsTest extends TestCase {
 	 * @return IDBConnection The connection.
 	 */
 	private function db(array $rows): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(function () use ($rows): IQueryBuilder {
 			$pending = array_merge($rows, [false]);
-			$result = $this->createMock(originalClassName: IResult::class);
+			$result = $this->createMock(type: IResult::class);
 			$result->method('fetch')->willReturnCallback(static function () use (&$pending) {
 				return array_shift($pending);
 			});
-			$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+			$qb = $this->createMock(type: IQueryBuilder::class);
 			$qb->method('select')->willReturnSelf();
 			$qb->expects($this->once())->method('from')->with('mail_accounts')->willReturnSelf();
 			$qb->method('orderBy')->willReturnSelf();

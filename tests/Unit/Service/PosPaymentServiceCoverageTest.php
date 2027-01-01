@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Fake OR ObjectService for the payment coverage tests.
@@ -201,9 +202,9 @@ class PayCovWebhooks {
 #[UsesClass(\OCA\Pipelinq\Service\Payment\PaymentWebhook::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Payment\PaymentRefund::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Payment\SettlementUpdate::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Payment\PosTransactionStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosPaymentServiceCoverageTest extends TestCase {

@@ -31,7 +31,7 @@ final class SourceL10n {
 	 * @return IL10N The translator.
 	 */
 	public static function for(TestCase $test): IL10N {
-		$l10n = $test->getMockBuilder(className: IL10N::class)->getMock();
+		$l10n = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IL10N::class))->getMock();
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array)$parameters)
 		);

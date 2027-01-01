@@ -105,16 +105,16 @@ class ContactSyncServiceCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->config = ['register' => 'reg-1', 'client_schema' => 's-client', 'contact_schema' => 's-contact'];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default
 		);
 
-		$this->contacts = $this->createMock(originalClassName: IContactsManager::class);
-		$this->import = $this->createMock(originalClassName: ContactImportService::class);
-		$this->vcards = $this->createMock(originalClassName: ContactVcardService::class);
-		$this->linked = $this->createMock(originalClassName: ContactLinkedUidsService::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->contacts = $this->createMock(type: IContactsManager::class);
+		$this->import = $this->createMock(type: ContactImportService::class);
+		$this->vcards = $this->createMock(type: ContactVcardService::class);
+		$this->linked = $this->createMock(type: ContactLinkedUidsService::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 
 		$this->service = new ContactSyncService(
 			contactsManager: $this->contacts,

@@ -55,7 +55,7 @@ class CostEstimationServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -66,7 +66,7 @@ class CostEstimationServiceTest extends TestCase {
 	 * @return CostEstimationService
 	 */
 	private function service(string $override): CostEstimationService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->with('pipelinq', 'messaging.price_table_json', '')->willReturn($override);
 
 		return new CostEstimationService(appConfig: $config, logger: $this->logger);

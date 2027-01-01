@@ -28,13 +28,13 @@ use OCA\Pipelinq\Service\Quote\QuoteLeadAccess;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A quote is read only for a signed-in caller who may use its lead.
  */
-#[CoversClass(\OCA\Pipelinq\Controller\Support\ReadsCallerQuote::class)]
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\ReadsCallerQuote::class)]
 class ReadsCallerQuoteTest extends TestCase {
 
 	/**
@@ -49,15 +49,15 @@ class ReadsCallerQuoteTest extends TestCase {
 	private function read(?string $uid, ?array $quote, bool $may): array|JSONResponse {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$reader = $this->createMock(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturn($quote);
-		$access = $this->createMock(originalClassName: QuoteLeadAccess::class);
+		$access = $this->createMock(type: QuoteLeadAccess::class);
 		$access->method('mayUseLead')->willReturn($may);
 
 		$host = new class($session, $reader, $access) {

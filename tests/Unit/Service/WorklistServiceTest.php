@@ -279,7 +279,7 @@ class WorklistServiceTest extends TestCase {
 	 * @return WorkScope
 	 */
 	private function workScope(array $members = []): WorkScope {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$setting = '';
 		if ($members !== []) {
 			$setting = 'leads';
@@ -289,16 +289,16 @@ class WorklistServiceTest extends TestCase {
 
 		$users = array_map(
 			function (string $uid): IUser {
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(type: IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				return $user;
 			},
 			$members
 		);
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $gid): bool => $gid === 'leads' && in_array($uid, $members, true)

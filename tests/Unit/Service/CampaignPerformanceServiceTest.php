@@ -132,7 +132,7 @@ class CampaignPerformanceServiceTest extends TestCase {
 		);
 
 		$decorator = new CampaignLinkDecorator(appConfig: $appConfig);
-		$logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger    = $this->createMock(type: LoggerInterface::class);
 		$traffic   = new class ($installed, $container, $appConfig, $decorator, $logger) extends CampaignSiteTraffic {
 			/**
 			 * @param bool  $installed What the Portaliq probe answers.

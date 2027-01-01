@@ -48,13 +48,13 @@ class AppointmentEligibilityControllerTest extends TestCase {
 	 * @return AppointmentEligibilityController
 	 */
 	private function controller(EligibilityServiceInterface $eligibility, string $services): AppointmentEligibilityController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->with('services', '')->willReturn($services);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('crm-user');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn(true);
 
 		return new AppointmentEligibilityController(
@@ -62,7 +62,7 @@ class AppointmentEligibilityControllerTest extends TestCase {
 			eligibility: $eligibility,
 			userSession: $session,
 			accessPolicy: $policy,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(type: IL10N::class),
 		);
 	}//end controller()
 
@@ -72,7 +72,7 @@ class AppointmentEligibilityControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRequestedServicesAreTrimmedAndBlanksDropped(): void {
-		$eligibility = $this->createMock(originalClassName: EligibilityServiceInterface::class);
+		$eligibility = $this->createMock(type: EligibilityServiceInterface::class);
 		$eligibility->expects($this->once())->method('matchingResourceCounts')
 			->with(['svc-1', 'svc-2'])->willReturn(['svc-1' => 2, 'svc-2' => 0]);
 
@@ -88,7 +88,7 @@ class AppointmentEligibilityControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutServicesEveryServiceIsCounted(): void {
-		$eligibility = $this->createMock(originalClassName: EligibilityServiceInterface::class);
+		$eligibility = $this->createMock(type: EligibilityServiceInterface::class);
 		$eligibility->expects($this->once())->method('matchingResourceCounts')->with([])->willReturn([]);
 
 		$response = $this->controller(eligibility: $eligibility, services: '')->eligibleResourceCounts();
@@ -102,7 +102,7 @@ class AppointmentEligibilityControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPrivilegedColleagueGetsTheResourcesOfOneService(): void {
-		$eligibility = $this->createMock(originalClassName: EligibilityServiceInterface::class);
+		$eligibility = $this->createMock(type: EligibilityServiceInterface::class);
 		$eligibility->expects($this->once())->method('getMatchingResources')
 			->with(serviceId: 'svc-1')->willReturn([['id' => 'res-1']]);
 
@@ -118,20 +118,20 @@ class AppointmentEligibilityControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAColleagueWithoutPrivilegeIsRefusedTheResourcesOfOneService(): void {
-		$eligibility = $this->createMock(originalClassName: EligibilityServiceInterface::class);
+		$eligibility = $this->createMock(type: EligibilityServiceInterface::class);
 		$eligibility->expects($this->never())->method('getMatchingResources');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('outsider');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn(false);
 		$controller = new AppointmentEligibilityController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			eligibility: $eligibility,
 			userSession: $session,
 			accessPolicy: $policy,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(type: IL10N::class),
 		);
 
 		$response = $controller->eligibleResources(id: 'svc-1');

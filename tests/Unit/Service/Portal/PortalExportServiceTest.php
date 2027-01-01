@@ -128,7 +128,7 @@ class PortalExportServiceTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$audit       = new PortalAuditService($this->repository, $time, $logger);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $params): string => 'https://crm.example.test/' . $route . '/' . $params['token']
 		);

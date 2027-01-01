@@ -169,7 +169,7 @@ class LoyaltyReportingServiceTest extends TestCase {
 	 * @return AggregationRunner The double.
 	 */
 	private function nullAggregationRunner(): AggregationRunner {
-		$runner = $this->createStub(originalClassName: AggregationRunner::class);
+		$runner = $this->createStub(type: AggregationRunner::class);
 		$runner->method('runAdhocByRef')->willReturn(['value' => null, 'backend' => 'stub', 'cached' => false]);
 		return $runner;
 	}//end nullAggregationRunner()

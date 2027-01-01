@@ -44,7 +44,7 @@ class OpenRequestCategoriesTest extends TestCase {
 	 * @return OpenRequestCategories
 	 */
 	private function categories(?array $rows): OpenRequestCategories {
-		$reader = $this->createMock(originalClassName: MainRegisterReader::class);
+		$reader = $this->createMock(type: MainRegisterReader::class);
 		$reader->method('hasSchema')->willReturn($rows !== null);
 		$reader->method('findAll')->willReturn($rows ?? []);
 

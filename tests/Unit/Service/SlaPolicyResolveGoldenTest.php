@@ -188,7 +188,7 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			$config = [];
 		}
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -219,7 +219,7 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects, $failure): object {
 				if ($failure === 'noContainer') {
@@ -230,7 +230,7 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['debug', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -239,9 +239,9 @@ class SlaPolicyResolveGoldenTest extends TestCase {
 			);
 		}
 
-		$holidays = $this->createMock(originalClassName: HolidayCalendarService::class);
-		$hours = $this->createMock(originalClassName: BusinessHoursCalculator::class);
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$holidays = $this->createMock(type: HolidayCalendarService::class);
+		$hours = $this->createMock(type: BusinessHoursCalculator::class);
+		$notifications = $this->createMock(type: INotificationManager::class);
 
 		return new SlaEngineService(
 			holidays: $holidays,

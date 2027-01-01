@@ -59,10 +59,10 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 	 * @return SlaPolicyController The controller.
 	 */
 	private function controller(array $params, ?array $stored, bool $signedIn=true): SlaPolicyController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => match ($key) {
 				'sla_register' => 'sla',
@@ -71,16 +71,16 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		if ($stored === null) {
 			$objectService->method('find')->willThrowException(new \RuntimeException('not found'));
 		} else {
-			$existing = $this->createMock(originalClassName: ObjectEntityInterface::class);
+			$existing = $this->createMock(type: ObjectEntityInterface::class);
 			$existing->method('getObject')->willReturn($stored);
 			$objectService->method('find')->willReturn($existing);
 		}
 
-		$saved = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$saved = $this->createMock(type: ObjectEntityInterface::class);
 		$saved->method('getObject')->willReturn([]);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (mixed ...$args) use ($saved): ObjectEntityInterface {
@@ -89,12 +89,12 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(ObjectService::class)->willReturn($objectService);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('anouk');
 			$user->method('getDisplayName')->willReturn('Anouk Bakker');
 			$userSession->method('getUser')->willReturn($user);
@@ -105,7 +105,7 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			userSession: $userSession,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end controller()
 
