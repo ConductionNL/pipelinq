@@ -111,8 +111,14 @@ class MyWorkCalendarServiceTest extends TestCase {
 		}
 
 		$manager = $this->createMock(type: IManager::class);
-		$manager->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn($owned);
-		$manager->method('newQuery')->with('principals/users/daan')->willReturn($query);
+		$manager->expects($this->atLeastOnce())->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn($owned);
+		$manager->method('newQuery')->willReturnCallback(
+			function (string $principal) use ($query) {
+				$this->assertSame('principals/users/daan', $principal);
+
+				return $query;
+			}
+		);
 		$manager->method('searchForPrincipal')->willReturn($results);
 
 		$reader = $this->createMock(type: CallerObjectReaderInterface::class);
