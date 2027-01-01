@@ -290,6 +290,32 @@ class LinkedTypesConformanceTest extends TestCase {
 	}//end testNoSchemaKeepsATopLevelLinkedTypesList()
 
 	/**
+	 * The Deal room is the talk leaf's widget, and neither the client, the lead
+	 * nor the contact keeps a room or conversation of its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/collaboration-leaves/spec.md#requirement-talk-rooms-on-client-and-lead-detail
+	 */
+	public function testTheDealRoomIsTheTalkLeafAndNoSchemaKeepsARoom(): void {
+		$widgets = array_column($this->pages()['LeadDetail']['config']['widgets'], null, 'id');
+		$this->assertSame(expected: 'integration', actual: ($widgets['lead-talk']['type'] ?? null));
+		$this->assertSame(expected: 'talk', actual: ($widgets['lead-talk']['integrationId'] ?? null));
+		$this->assertSame(expected: 'Deal room', actual: ($widgets['lead-talk']['title'] ?? null));
+
+		$schemas = $this->registerSchemas();
+		foreach (['client', 'lead', 'contact'] as $slug) {
+			foreach (array_keys((array) ($schemas[$slug]['properties'] ?? [])) as $property) {
+				$this->assertDoesNotMatchRegularExpression(
+					pattern: '/room|conversation|talk/i',
+					string: (string) $property,
+					message: "Schema '{$slug}' keeps a Talk property '{$property}'; the talk leaf holds that link."
+				);
+			}
+		}
+	}//end testTheDealRoomIsTheTalkLeafAndNoSchemaKeepsARoom()
+
+	/**
 	 * The client page's Client room is the talk leaf's widget and a tab of its body strip.
 	 *
 	 * @return void

@@ -37,6 +37,7 @@ The system SHALL link per-record Talk conversations to clients and leads through
 **Feature tier**: V1 (collaboration-leaf parity)
 
 #### Scenario: Deal room on a lead
+@e2e exclude covered in part by tests/Unit/LinkedTypesConformanceTest.php::testTheDealRoomIsTheTalkLeafAndNoSchemaKeepsARoom (phpunit): the lead page's Deal room is the talk leaf's integration widget, and neither the client, the lead nor the contact schema has a room, conversation or Talk property. Creating or linking a conversation through the leaf's flow is not asserted
 
 - **GIVEN** the Nextcloud Talk app is installed
 - **WHEN** an agent opens a lead detail page and creates or links a conversation from the "Deal room" widget
