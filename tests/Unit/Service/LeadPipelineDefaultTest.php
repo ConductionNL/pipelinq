@@ -35,6 +35,7 @@ use RuntimeException;
  * The default lead pipeline, read from the stored pipelines.
  */
 #[CoversClass(\OCA\Pipelinq\Service\LeadPipelineDefault::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadOpeningPipelineChooser::class)]
 #[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
