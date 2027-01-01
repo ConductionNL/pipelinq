@@ -11808,6 +11808,7 @@ OC.L10N.register(
         "{shown} of {total} leads": "{shown} van {total} leads",
         "{shown} of {total} leads · win chance first": "{shown} van {total} leads · winkans eerst",
         "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in {days} days is called stale.": "Winkans is de kans van de fase, lager als een lead stilstaat. Een lead zonder stap in {days} dagen heet verouderd.",
+        "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in @config.lead_stale_threshold_days days is called stale. Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.": "Winkans is de kans van de fase, lager als een lead stilstaat. Een lead zonder stap in @config.lead_stale_threshold_days dagen heet verouderd. Score is de opgeslagen kwalificatiescore met de band Hoog, Gemiddeld of Laag; Eerst bellen zet open leads op score, hoogste eerst. Een lead van voor de score toont een streepje.",
         "Win percentage": "Winstpercentage",
         "Mine": "Mijn",
         "Sort as before": "Weer sorteren zoals eerst",

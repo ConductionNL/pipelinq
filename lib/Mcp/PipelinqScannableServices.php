@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\Mcp;
 use OCA\OpenRegister\Mcp\IMcpScannableServices;
 use OCA\Pipelinq\Service\LeadService;
 use OCA\Pipelinq\Service\TicketService;
+use Override;
 
 /**
  * PipelinqScannableServices
@@ -55,7 +56,7 @@ class PipelinqScannableServices implements IMcpScannableServices {
 	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md
 	 *   (Requirement: Hand-written service tools take precedence over derived tools)
 	 */
-	#[\Override]
+	#[Override]
 	public function getScannableServiceClasses(): array {
 		return [
 			LeadService::class,

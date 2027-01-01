@@ -37,6 +37,7 @@ use OCA\Pipelinq\Service\Support\LeadTally;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -103,7 +104,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 *
 	 * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
 	 */
-	#[\Override]
+	#[Override]
 	public function isEnabled(): bool {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::ENABLED_KEY, 'false') === 'true';
 	}//end isEnabled()
@@ -121,7 +122,7 @@ class LeadRotationService implements LeadRotationServiceInterface {
 	 * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
 	 * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-a-colleague-can-pause-their-share-req-lrt-002
 	 */
-	#[\Override]
+	#[Override]
 	public function assign(array $lead): ?array {
 		if (trim((string)($lead['assignee'] ?? '')) !== '') {
 			return null;

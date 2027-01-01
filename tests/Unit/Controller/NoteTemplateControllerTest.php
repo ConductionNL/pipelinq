@@ -64,7 +64,7 @@ class NoteTemplateControllerTest extends TestCase {
 		);
 
 		return new NoteTemplateController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			templates: new NoteTemplates(appConfig: $appConfig),
 			guard: new CrmUserGuard(userSession: $session, policy: $policy),
 		);

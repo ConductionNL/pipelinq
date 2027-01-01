@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -114,7 +115,7 @@ class SchemaMapService implements SchemaMapServiceInterface {
 	 * @return ?string The entity type or null.
 	 * @spec   openspec/changes/reverse-2026-05-26-be-settings/tasks.md#task-11
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveEntityType(?string $schemaId): ?string {
 		if ($schemaId === null || $schemaId === '') {
 			return null;

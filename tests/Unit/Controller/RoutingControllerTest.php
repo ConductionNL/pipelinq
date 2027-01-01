@@ -85,8 +85,8 @@ class RoutingControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
 		$this->objects = $this->buildObjectStore();
 	}//end setUp()
 

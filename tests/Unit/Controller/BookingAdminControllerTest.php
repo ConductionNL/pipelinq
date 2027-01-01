@@ -175,8 +175,8 @@ class BookingAdminControllerTest extends TestCase {
 		);
 
 		$logger = $this->createStub(LoggerInterface::class);
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
 
 		$this->walkIn = new WalkInQueueService(
 			appConfig: $appConfig,
@@ -224,7 +224,7 @@ class BookingAdminControllerTest extends TestCase {
 			appConfig: $this->collaborators['appConfig'],
 			userSession: $this->userSession,
 			availabilityService: $this->collaborators['availability'],
-			eligibilityService: $this->createMock(EligibilityService::class),
+			eligibilityService: $this->createStub(EligibilityService::class),
 			logger: $this->collaborators['logger'],
 			jobList: $jobList,
 			objectService: $this->objects,
@@ -517,11 +517,11 @@ class BookingAdminControllerTest extends TestCase {
 		return new BookingAdminController(
 			request: $this->request,
 			bookings: $this->bookings,
-			emailService: ($email ?? $this->createMock(AppointmentEmailService::class)),
+			emailService: ($email ?? $this->createStub(AppointmentEmailService::class)),
 			userSession: $this->userSession,
 			accessPolicy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
 			l10n: $l10n,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end buildController()
 
@@ -863,7 +863,7 @@ class BookingAdminControllerTest extends TestCase {
 	public function testANotFoundBookingAnswers404WhetherWrappedOrNot(): void {
 		$this->signIn();
 		$notFound = new \OCP\AppFramework\Db\DoesNotExistException('no row');
-		$this->bookings = $this->createMock(BookingService::class);
+		$this->bookings = $this->createStub(BookingService::class);
 		$this->bookings->method('completeBooking')->willReturnOnConsecutiveCalls(
 			$this->throwException($notFound),
 			$this->throwException(new \RuntimeException('lookup failed', 0, $notFound))

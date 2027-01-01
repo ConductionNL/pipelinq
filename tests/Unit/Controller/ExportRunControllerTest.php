@@ -203,8 +203,8 @@ class ExportRunControllerTest extends TestCase {
 	 */
 	public function testShowRunReturnsRunAndSnapshots(): void {
 		$this->authenticate('analyst');
-		$this->runs->method('getRun')->with(runId: 'r1')->willReturn(['id' => 'r1', 'status' => 'succeeded']);
-		$this->runs->method('listSnapshots')->with(runId: 'r1')->willReturn([['pipelinqSchemaName' => 'client']]);
+		$this->runs->expects($this->once())->method('getRun')->with(runId: 'r1')->willReturn(['id' => 'r1', 'status' => 'succeeded']);
+		$this->runs->expects($this->once())->method('listSnapshots')->with(runId: 'r1')->willReturn([['pipelinqSchemaName' => 'client']]);
 
 		$response = $this->controller->showRun('r1');
 		$data = $response->getData();
@@ -222,7 +222,7 @@ class ExportRunControllerTest extends TestCase {
 	public function testRetryRunRequeuesFromJob(): void {
 		$this->authenticate('analyst');
 		$this->runs->method('getRun')->willReturn(['id' => 'r1', 'jobId' => 'job-1', 'status' => 'failed']);
-		$this->jobs->method('getJob')->with(id: 'job-1')->willReturn(['id' => 'job-1', 'mode' => 'full']);
+		$this->jobs->expects($this->once())->method('getJob')->with(id: 'job-1')->willReturn(['id' => 'job-1', 'mode' => 'full']);
 		$this->runs->expects($this->once())
 			->method('createPendingRun')
 			->willReturn(['id' => 'r2', 'status' => 'pending']);

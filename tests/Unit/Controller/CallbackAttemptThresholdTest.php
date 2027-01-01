@@ -71,19 +71,19 @@ class CallbackAttemptThresholdTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		$service = new CallbackService(
-			groupManager: $this->createMock(type: IGroupManager::class),
+			groupManager: $this->createStub(type: IGroupManager::class),
 			userSession: $session,
 		);
 
 		return new CallbackController(
 			request: $request,
 			callbackService: $service,
-			notificationService: $this->createMock(type: NotificationService::class),
+			notificationService: $this->createStub(type: NotificationService::class),
 			scheduledTaskService: $tasks,
-			groupManager: $this->createMock(type: IGroupManager::class),
+			groupManager: $this->createStub(type: IGroupManager::class),
 			userSession: $session,
 			l10n: $l10n,
-			logger: $this->createMock(type: LoggerInterface::class),
+			logger: $this->createStub(type: LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -97,7 +97,7 @@ class CallbackAttemptThresholdTest extends TestCase {
 	 */
 	public function testAnAttemptIsAppendedWithItsFourKeys(): void {
 		$service = new CallbackService(
-			groupManager: $this->createMock(type: IGroupManager::class),
+			groupManager: $this->createStub(type: IGroupManager::class),
 			userSession: $this->controllerSession(),
 		);
 		$before = ['subject' => 'Bel terug', 'attempts' => [['result' => 'bereikt']]];

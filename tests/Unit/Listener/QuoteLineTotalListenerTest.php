@@ -34,7 +34,7 @@ class QuoteLineTotalListenerTest extends TestCase {
 	 * @return QuoteLineTotalListener The listener.
 	 */
 	private function listener(): QuoteLineTotalListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['salesQuoteLine_schema' => 's-line'][$key] ?? $default
 		);
