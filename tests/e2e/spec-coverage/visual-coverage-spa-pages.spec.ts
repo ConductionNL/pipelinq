@@ -140,6 +140,25 @@ test('Leads: /leads mounts the declared index page', async ({ page }) => {
 	// product defect is reported separately rather than papered over.
 })
 
+// ── src/views/pipeline/PipelineBoard.vue — page `Pipeline`, route `/pipeline` ─
+test('PipelineBoard: /pipeline mounts src/views/pipeline/PipelineBoard.vue', async ({
+	page,
+}) => {
+	await openSpaRoute(page, '/pipeline')
+
+	const board = content(page).locator('.pipeline-board')
+	await expect(board).toBeVisible({ timeout: 15000 })
+	await expect(board.getByRole('heading', { name: 'Pipeline' })).toBeVisible()
+	// Board look (PqPipeline): the view switch is the actions bar's 'View
+	// mode' group with Board pressed. It renders without any pipeline record.
+	const viewMode = board.getByRole('group', { name: 'View mode' })
+	await expect(viewMode).toBeVisible()
+	await expect(viewMode.getByRole('button', { name: 'Board' })).toHaveAttribute(
+		'aria-pressed',
+		'true',
+	)
+})
+
 // ── page `CashShifts` (declarative index), route `/pos/shifts` ──
 test('CashShifts: /pos/shifts mounts the cash drawer index', async ({ page }) => {
 	await openSpaRoute(page, '/pos/shifts')

@@ -43,8 +43,7 @@
 							},
 							{
 								"label": "Pipeline",
-								"route": "Leads",
-								"query": { "_view": "board" }
+								"route": "Pipeline"
 							}
 						],
 						"settings": {

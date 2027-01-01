@@ -295,7 +295,7 @@
 						"allowManualNext": true,
 						"body": "The pipeline shows every lead by stage. Drag your lead forward as it progresses.",
 						"task": "Open the Pipeline and move your lead to the next stage",
-						"target": { "kind": "page", "ref": "Leads" },
+						"target": { "kind": "element", "ref": "pipeline-board" },
 						"advanceOn": { "type": "manual" }
 					},
 					{
@@ -1057,8 +1057,7 @@
 						},
 						"headerLink": {
 							"label": "Board",
-							"route": "Leads",
-							"query": { "_view": "board" }
+							"route": "Pipeline"
 						}
 					},
 					{

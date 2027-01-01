@@ -241,4 +241,15 @@ describe('callers', () => {
 			}
 		}
 	})
+
+	it('the board card mounts the badge for a lead, and the board sorts by score', () => {
+		expect(read('src/views/pipeline/PipelineCard.vue')).toMatch(
+			/<LeadScoreBadge/,
+		)
+		const board = read('src/views/pipeline/PipelineBoard.vue')
+		expect(board).toMatch(
+			/\{ key: 'score', label: this\.t\('pipelinq', 'Score'\) \}/,
+		)
+		expect(board).toMatch(/compareCallFirst/)
+	})
 })
