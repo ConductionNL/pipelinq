@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Adapter\ExportSinkRegistry;
 use OCA\Pipelinq\Service\Export\ExportDestinationService;
+use OCA\Pipelinq\Service\Export\ExportDestinationValidator;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeSlugResolver;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -54,6 +55,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDestinationValidator::class)]
 class ExportMailDestinationTest extends TestCase {
 
 	/**
@@ -117,8 +119,7 @@ class ExportMailDestinationTest extends TestCase {
 			sinks: new ExportSinkRegistry([]),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $this->createMock(LoggerInterface::class),
-			userManager: $users,
-			groupManager: $groups,
+			validator: new ExportDestinationValidator(userManager: $users, groupManager: $groups),
 		);
 	}//end service()
 

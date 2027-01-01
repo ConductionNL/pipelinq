@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Export\ExportDataService;
+use OCA\Pipelinq\Service\Export\FullExportRows;
 use OCA\Pipelinq\Service\Export\FullExportService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\Files\File;
@@ -48,6 +49,7 @@ use ZipArchive;
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\FullExportAttachedFiles::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\FullExportRows::class)]
 class FullExportAttachedFilesTest extends TestCase {
 
 	/**
@@ -171,9 +173,7 @@ class FullExportAttachedFilesTest extends TestCase {
 		return new FullExportService(
 			configFiles: $loader,
 			formatter: new ExportDataService(container: $this->createMock(ContainerInterface::class), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
-			objectService: $objects,
-			appConfig: $appConfig,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			rows: new FullExportRows(objectService: $objects, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
 			rootFolder: $this->createMock(IRootFolder::class),
 			container: $container,
 		);

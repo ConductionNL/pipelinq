@@ -314,7 +314,7 @@
 			<div v-for="stage in openStages" :key="stage.name" class="kanban-column">
 				<div
 					class="kanban-column__header"
-					:style="stage.color ? { borderTopColor: stage.color } : {}">
+					:style="stage.color ? { '--kanban-column-accent': stage.color } : {}">
 					<div class="column-header-top">
 						<span class="column-title">
 							<span
@@ -2302,10 +2302,20 @@ export default {
 }
 
 .kanban-column__header {
-	padding: 10px 12px;
-	border-top: 3px solid var(--color-primary);
+	position: relative;
+	padding: 13px 12px 10px;
 	border-radius: var(--border-radius-large) var(--border-radius-large) 0 0;
 	border-bottom: 1px solid var(--color-border);
+}
+
+/* The stage edge is a straight bar that stops where the corner curve starts. */
+.kanban-column__header::before {
+	content: '';
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: var(--border-radius-large);
+	border-block-start: 3px solid var(--kanban-column-accent, var(--color-primary));
+	pointer-events: none;
 }
 
 .column-header-top {
@@ -2478,6 +2488,10 @@ export default {
 	border: 0;
 	border-radius: 12px;
 	background: var(--color-background-dark);
+}
+
+.cn-look-board .kanban-column__header::before {
+	content: none;
 }
 
 .cn-look-board .kanban-column__header {

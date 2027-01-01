@@ -73,8 +73,11 @@ class LeadBackfillSaveTest extends TestCase {
 		$service = new class {
 			public array $seen = [];
 
+			public ?string $uuid = null;
+
 			public function saveObject(object|array $object, mixed $options=null, mixed $_rbac=null, mixed $_multitenancy=null): void {
 				$this->seen = [$object, $_rbac, $_multitenancy];
+				$this->uuid = $options->uuid;
 			}
 		};
 		$logger = $this->createMock(LoggerInterface::class);
@@ -85,6 +88,7 @@ class LeadBackfillSaveTest extends TestCase {
 
 		$this->assertSame('fixed', $result);
 		$this->assertSame([['title' => 'Lead'], false, false], $service->seen);
+		$this->assertSame('u1', $service->uuid, 'the lead is saved under the uuid it was backfilled for');
 	}//end testSuccessfulSaveIsFixed()
 
 	/**

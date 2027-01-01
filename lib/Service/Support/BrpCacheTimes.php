@@ -103,19 +103,30 @@ class BrpCacheTimes {
 	 * @return bool
 	 */
 	private function isUnexpired(array $row, DateTimeImmutable $now): bool {
+		$retentionDt = $this->retentionMoment(row: $row);
+
+		return ($retentionDt !== null && $retentionDt > $now);
+	}//end isUnexpired()
+
+	/**
+	 * The row's retention date in UTC, or null when it is absent or unparsable.
+	 *
+	 * @param array<string,mixed> $row A cached or stored person row.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	public function retentionMoment(array $row): DateTimeImmutable|null {
 		$retentionTo = (string)($row['retentionTo'] ?? '');
 		if ($retentionTo === '') {
-			return false;
+			return null;
 		}
 
 		try {
-			$retentionDt = new DateTimeImmutable($retentionTo, new DateTimeZone('UTC'));
+			return new DateTimeImmutable($retentionTo, new DateTimeZone('UTC'));
 		} catch (Throwable $e) {
-			return false;
+			return null;
 		}
-
-		return ($retentionDt > $now);
-	}//end isUnexpired()
+	}//end retentionMoment()
 
 	/**
 	 * The later-fetched of the best row so far and a candidate.

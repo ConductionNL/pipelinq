@@ -24,7 +24,9 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 let component
 
 beforeAll(async () => {
-	component = (await import('../../src/views/werkplek/widgets/WerkplekClientSelect.vue')).default
+	component = (
+		await import('../../src/views/werkplek/widgets/WerkplekClientSelect.vue')
+	).default
 })
 
 beforeEach(() => {
@@ -85,11 +87,20 @@ describe('selectFirstClient', () => {
 		hoisted.store.fetchCollectionForOptions.mockResolvedValueOnce([{ id: 'c1' }])
 		const holder = { value: {} }
 		await instance(holder).selectFirstClient()
-		expect(hoisted.store.registerObjectType).toHaveBeenCalledWith('pipelinq-client', 'client', 'pipelinq')
-		expect(hoisted.store.fetchCollectionForOptions).toHaveBeenCalledWith('pipelinq-client', { _limit: 1 })
+		expect(hoisted.store.registerObjectType).toHaveBeenCalledWith(
+			'pipelinq-client',
+			'client',
+			'pipelinq',
+		)
+		expect(hoisted.store.fetchCollectionForOptions).toHaveBeenCalledWith(
+			'pipelinq-client',
+			{ _limit: 1 },
+		)
 		expect(holder.value.selectedClient).toBe('c1')
 
-		hoisted.store.fetchCollectionForOptions.mockResolvedValueOnce([{ '@self': { id: 'c2' } }])
+		hoisted.store.fetchCollectionForOptions.mockResolvedValueOnce([
+			{ '@self': { id: 'c2' } },
+		])
 		const other = { value: {} }
 		await instance(other).selectFirstClient()
 		expect(other.value.selectedClient).toBe('c2')

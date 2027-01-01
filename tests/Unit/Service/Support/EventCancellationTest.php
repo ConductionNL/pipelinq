@@ -48,6 +48,9 @@ class EventCancellationTest extends TestCase {
 			/** @var array<string, mixed>|null */
 			public ?array $lastPayload = null;
 
+			/** @var array<int, string> The schema slug and id of the last save. */
+			public array $lastTarget = [];
+
 			public object $store;
 
 			/**
@@ -62,6 +65,7 @@ class EventCancellationTest extends TestCase {
 
 					public function save(string $schemaSlug, array $payload, string $id): ?array {
 						$this->host->lastPayload = $payload;
+						$this->host->lastTarget  = [$schemaSlug, $id];
 						return $this->saved;
 					}
 				};
@@ -111,9 +115,11 @@ class EventCancellationTest extends TestCase {
 		$saved = ['status' => 'cancelled', 'id' => 'r1'];
 		$host  = $this->host(null, $saved);
 
-		$result = $host->cancel(['status' => 'waitlist', 'waitlistPosition' => 3], 'r1');
+		$result = $host->cancel(['name' => 'Anna', 'status' => 'waitlist', 'waitlistPosition' => 3], 'r1');
 
 		$this->assertSame($saved, $result);
+		$this->assertSame(['registration', 'r1'], $host->lastTarget);
+		$this->assertSame('Anna', $host->lastPayload['name']);
 		$this->assertSame('cancelled', $host->lastPayload['status']);
 		$this->assertSame('2026-12-27T10:00:00+00:00', $host->lastPayload['cancelledAt']);
 		$this->assertArrayNotHasKey('waitlistPosition', $host->lastPayload);
@@ -127,9 +133,11 @@ class EventCancellationTest extends TestCase {
 	public function testCancelReturnsTheUnsavedRegistrationWhenSaveFails(): void {
 		$host = $this->host(null, null);
 
-		$result = $host->cancel(['status' => 'confirmed'], 'r1');
+		$result = $host->cancel(['status' => 'confirmed', 'waitlistPosition' => 1], 'r1');
 
 		$this->assertSame('cancelled', $result['status']);
+		$this->assertSame('2026-12-27T10:00:00+00:00', $result['cancelledAt']);
+		$this->assertArrayNotHasKey('waitlistPosition', $result);
 	}//end testCancelReturnsTheUnsavedRegistrationWhenSaveFails()
 
 	/**

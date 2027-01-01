@@ -39,19 +39,18 @@ class SearchReportWindow {
 	/**
 	 * Resolve the window: valid explicit dates win, else the last 28 days.
 	 *
-	 * @param string|null $from Requested start.
-	 * @param string|null $to Requested end.
-	 * @param int $now The current Unix time.
-	 * @param int $defaultDays Days a window spans when no start is given.
+	 * @param array{from: string|null, to: string|null} $requested The requested start and end.
+	 * @param array{now: int, defaultDays: int}          $clock     The current Unix time and the days a window spans
+	 *                                                              when no start is given.
 	 *
 	 * @return array{0: string, 1: string} from, to.
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
 	 */
-	public function between(?string $from, ?string $to, int $now, int $defaultDays): array {
-		$today = (new DateTimeImmutable('@' . $now))->setTimezone(new DateTimeZone('UTC'));
-		$end = ($this->parseDay(value: $to) ?? $today);
-		$start = ($this->parseDay(value: $from) ?? $end->modify('-' . $defaultDays . ' days'));
+	public function between(array $requested, array $clock): array {
+		$today = (new DateTimeImmutable('@' . $clock['now']))->setTimezone(new DateTimeZone('UTC'));
+		$end = ($this->parseDay(value: $requested['to']) ?? $today);
+		$start = ($this->parseDay(value: $requested['from']) ?? $end->modify('-' . $clock['defaultDays'] . ' days'));
 		if ($start > $end) {
 			$start = $end;
 		}

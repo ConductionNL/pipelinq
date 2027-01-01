@@ -38,7 +38,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
@@ -162,7 +161,6 @@ class ExportJobServiceBehaviourTest extends TestCase {
 			$this->destinations,
 			$this->data,
 			$this->cron,
-			$this->createMock(LoggerInterface::class),
 			$this->summary,
 		);
 	}//end service()

@@ -28,8 +28,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability;
 use OCA\Pipelinq\Service\Marketing\SegmentSettings;
+use OCA\Pipelinq\Service\Marketing\SegmentNarrowing;
 use OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
+use OCA\Pipelinq\Service\Marketing\SegmentRuleValidator;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SegmentService;
@@ -79,6 +81,7 @@ class NarrowingSignals extends SegmentSignalService {
 #[CoversClass(\OCA\Pipelinq\Service\SegmentService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\ListQueryWhereCapability::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentPlainNumber::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SegmentRulePosition::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SegmentRuleLeaf::class)]
@@ -91,6 +94,7 @@ class NarrowingSignals extends SegmentSignalService {
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleValidator::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSettings::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentValueCoercion::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentNarrowing::class)]
 class SegmentServiceNarrowingTest extends TestCase {
 
 	/**
@@ -275,15 +279,17 @@ class SegmentServiceNarrowingTest extends TestCase {
 		$cacheFactory->method('createLocal')->willReturn($cache);
 		$logger = $this->createMock(LoggerInterface::class);
 
+		$signals = new NarrowingSignals();
+
 		return new SegmentService(
 			$container,
 			new SegmentSettings($appConfig, $cacheFactory, $logger),
 			$this->createMock(SchemaMapService::class),
 			$logger,
-			new NarrowingSignals(),
+			$signals,
 			new SegmentRuleTree(),
-			new ListQueryWhereCapability($container, $cacheFactory, $logger),
-			new SegmentQueryCompiler()
+			new SegmentRuleValidator(),
+			new SegmentNarrowing($signals, new ListQueryWhereCapability($container, $cacheFactory, $logger), new SegmentQueryCompiler())
 		);
 	}//end service()
 

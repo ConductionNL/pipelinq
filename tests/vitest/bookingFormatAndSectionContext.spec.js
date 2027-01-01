@@ -15,8 +15,10 @@ import { ref } from 'vue'
 const state = vi.hoisted(() => ({ config: {} }))
 vi.mock('@nextcloud/initial-state', () => ({ loadState: () => state.config }))
 
-const { BOOKING_STATUS_LABELS, bookingCurrency, bookingDateTime, bookingPrice } = await import('../../src/components/bookings/bookingFormat.js')
-const { sectionObjectId, sectionValues } = await import('../../src/utils/sectionContext.js')
+const { BOOKING_STATUS_LABELS, bookingCurrency, bookingDateTime, bookingPrice } =
+	await import('../../src/components/bookings/bookingFormat.js')
+const { sectionObjectId, sectionValues } =
+	await import('../../src/utils/sectionContext.js')
 const { mailPreviewDocument } = await import('../../src/services/mailPreview.js')
 
 const plain = (text) => text.replace(/\s/g, ' ')

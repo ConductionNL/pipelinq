@@ -77,10 +77,13 @@ The system SHALL keep the Nextcloud Contact authoritative for `name`/`email`/`ph
 - AND the system SHALL write it back to the linked Nextcloud Contact
 
 #### Scenario: An existing contact is matched, not duplicated, via the registry
+@e2e exclude covered in part by ContactVcardReuseTest::testAMatchingContactIsReusedAndNoDuplicateIsWritten (phpunit): a form whose email matches an addressbook contact reuses its uid and writes no second vCard; the code resolves the match through the contacts manager and not the `contacts-actions` provider, which is not asserted
 - GIVEN a `client`/`contact` whose email already matches a Nextcloud addressbook contact
 - WHEN the sync resolves its identity
 - THEN it MUST resolve that existing contact through the `contacts-actions` integration provider and reuse its `contactsUid`
 - AND it MUST NOT create a duplicate contact and MUST NOT issue a hard-coded HTTP call
+
+@e2e exclude covered by IdentityResolverTest::testAnExistingContactIsMatchedAndNeverDuplicated (phpunit): a client whose email matches an addressbook contact takes that contact's UID from the Contacts manager, stores it on the client with its email kept, and the vCard sync that would make a contact is never called; skipping the match makes it fail. The 'no hard-coded HTTP call' clause is not asserted.
 
 ### Requirement: REQ-PUCC-005 — The system SHALL migrate existing `client`/`contact` objects to Nextcloud Contacts idempotently and non-destructively
 

@@ -64,9 +64,11 @@ describe('board card titles', () => {
 		// The four cards the scenario names ("Zoekopdrachten", "Trefwoorden",
 		// "Concurrenten", "Verbindingscontrole") all use the class.
 		const template = read('views/marketing/SearchQueries.vue')
-		const titles = [...template.matchAll(
-			/class="search-queries__card-title">\s*\{\{ t\('pipelinq', '([^']+)'\) \}\}/g,
-		)].map((match) => match[1])
+		const titles = [
+			...template.matchAll(
+				/class="search-queries__card-title">\s*\{\{ t\('pipelinq', '([^']+)'\) \}\}/g,
+			),
+		].map((match) => match[1])
 		expect(titles).toEqual([
 			'Search queries',
 			'Keywords',
@@ -105,6 +107,21 @@ describe('board card table heads', () => {
 			expect(rule).not.toContain('border-bottom: 1px')
 		})
 	}
+
+	/**
+	 * @spec openspec/specs/board-card-and-table-heads/spec.md#scenario-pqzreport-bookkeeping-table-head
+	 */
+	it('PqZReport bookkeeping table head is 14px at 600 in the muted ink on the board ground, no rule', () => {
+		const rule = ruleOf(
+			'components/pos/ZReportBookkeepingWidget.vue',
+			'.z-bookkeeping__table th {',
+		)
+		expect(rule).toContain('font-size: 14px;')
+		expect(rule).toContain('font-weight: 600;')
+		expect(rule).toContain('color: var(--color-text-maxcontrast);')
+		expect(fold(rule)).toContain(GROUND)
+		expect(rule).not.toMatch(/border-bottom:\s*\d/)
+	})
 })
 
 describe('PqSalesOverview row lists', () => {

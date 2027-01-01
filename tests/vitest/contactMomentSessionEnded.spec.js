@@ -38,7 +38,15 @@ function stub(name, tag = 'div') {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'options', 'label', 'inputLabel', 'disabled', 'placeholder', 'filters'],
+		props: [
+			'modelValue',
+			'options',
+			'label',
+			'inputLabel',
+			'disabled',
+			'placeholder',
+			'filters',
+		],
 		emits: ['update:modelValue', 'click', 'blur'],
 		render() {
 			return h(
@@ -82,7 +90,9 @@ const { default: ContactmomentQuickLog } =
 	await import('../../src/components/ContactmomentQuickLog.vue')
 
 const SESSION_NOTE = '[data-testid="contactmoment-session-ended"]'
-const saveButton = (wrapper) => wrapper.findAllComponents({ name: 'NcButton' }).at(-1)
+function saveButton(wrapper) {
+	return wrapper.findAllComponents({ name: 'NcButton' }).at(-1)
+}
 
 describe('ContactmomentQuickLog when the session ends', () => {
 	beforeEach(() => {
@@ -113,7 +123,10 @@ describe('ContactmomentQuickLog when the session ends', () => {
 			.vm.$emit('update:modelValue', 'Lange notitie')
 
 		storeMock.saveObject.mockResolvedValue(null)
-		storeMock.getError.mockReturnValue({ status: 412, message: 'Token mismatch' })
+		storeMock.getError.mockReturnValue({
+			status: 412,
+			message: 'Token mismatch',
+		})
 		await saveButton(wrapper).vm.$emit('click')
 		await flushPromises()
 

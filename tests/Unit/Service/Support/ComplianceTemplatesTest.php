@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Pipelinq\Service\Support\ComplianceTemplates::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\MailBlockRenderer::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ComplianceService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\PageCount::class)]
 class ComplianceTemplatesTest extends TestCase {
 
 	private const TOKEN = '{{unsubscribe_link}}';

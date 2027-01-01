@@ -1865,6 +1865,11 @@
                         "collection": "clientRequests"
                     },
                     {
+                        "type": "serviceLevels",
+                        "collection": "clientOrganisation",
+                        "eachRecord": true
+                    },
+                    {
                         "type": "detail",
                         "collection": "clientRequests",
                         "timeline": false

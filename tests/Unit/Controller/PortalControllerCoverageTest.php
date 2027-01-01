@@ -30,7 +30,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -119,6 +118,7 @@ class PortalCoverageObjectService {
 #[UsesClass(\OCA\Pipelinq\Util\Base64UrlDecode::class)]
 #[UsesClass(\OCA\Pipelinq\Util\AppointmentServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ManageLinkSigner::class)]
 class PortalControllerCoverageTest extends TestCase {
 
 	private const VALID_BOOK = [
@@ -219,8 +219,7 @@ class PortalControllerCoverageTest extends TestCase {
 			$container,
 			$appManager,
 			$urlGenerator,
-			$time,
-			$this->createMock(ISecureRandom::class),
+			new \OCA\Pipelinq\Service\ManageLinkSigner($appConfig, $time),
 			$this->logger,
 			new RegisterResolverService($appConfig),);
 	}//end controller()

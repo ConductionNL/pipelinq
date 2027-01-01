@@ -252,7 +252,10 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 	 * @return array{0: string, 1: string} from, to.
 	 */
 	private function window(?string $from, ?string $to): array {
-		return (new SearchReportWindow())->between(from: $from, to: $to, now: $this->time->getTime(), defaultDays: self::DEFAULT_WINDOW_DAYS);
+		return (new SearchReportWindow())->between(
+			requested: ['from' => $from, 'to' => $to],
+			clock: ['now' => $this->time->getTime(), 'defaultDays' => self::DEFAULT_WINDOW_DAYS]
+		);
 	}//end window()
 
 	/**

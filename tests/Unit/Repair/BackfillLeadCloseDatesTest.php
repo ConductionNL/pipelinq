@@ -27,8 +27,6 @@ use Psr\Log\LoggerInterface;
 /**
  * An in-memory ObjectService: findAll by schema, saveObject records the save.
  */
-#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class FakeCloseDatesObjectService {
 
 	/**
@@ -98,6 +96,8 @@ class FakeCloseDatesObjectService {
 #[UsesClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BackfillLeadCloseDatesTest extends TestCase {
 
 	/**

@@ -25,7 +25,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * Tests for CallbackService.
@@ -54,13 +53,6 @@ class CallbackServiceTest extends TestCase {
 	private IUserSession $userSession;
 
 	/**
-	 * Mock logger.
-	 *
-	 * @var LoggerInterface&MockObject
-	 */
-	private LoggerInterface $logger;
-
-	/**
 	 * Mock user.
 	 *
 	 * @var IUser&MockObject
@@ -75,7 +67,6 @@ class CallbackServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->user = $this->createMock(IUser::class);
 
 		$this->user->method('getUID')->willReturn('agent-001');
@@ -83,7 +74,6 @@ class CallbackServiceTest extends TestCase {
 
 		$this->service = new CallbackService($this->groupManager,
 			$this->userSession,
-			$this->logger,
 		);
 	}//end setUp()
 
@@ -424,7 +414,7 @@ class CallbackServiceTest extends TestCase {
 					return $group === 'kcc';
 				}
 			);
-			return new CallbackService($groups, $session, $this->createMock(\Psr\Log\LoggerInterface::class));
+			return new CallbackService($groups, $session);
 		};
 
 		$this->assertSame(['eligible' => false, 'reason' => 'Task is not assigned to a group'], $build($user)->validateClaim([]));
@@ -445,7 +435,6 @@ class CallbackServiceTest extends TestCase {
 		$service = new CallbackService(
 			$this->groupManager,
 			$this->userSession,
-			$this->logger,
 			new \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph(settingsDir: __DIR__ . '/no-such-settings-dir'),
 		);
 
@@ -466,7 +455,7 @@ class CallbackServiceTest extends TestCase {
 	public function testApplyClaimWithoutAUserLeavesTheTask(): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$service = new CallbackService($this->groupManager, $session, $this->logger);
+		$service = new CallbackService($this->groupManager, $session);
 		$task = ['status' => 'open', 'assigneeGroupId' => 'kcc'];
 
 		$this->assertSame($task, $service->applyClaim($task));

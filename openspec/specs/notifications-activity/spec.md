@@ -93,11 +93,11 @@ All significant CRM actions MUST be published to the Nextcloud Activity stream v
 - AND the activity MUST show who added the note and on which entity
 
 #### Scenario: Activity filtering
-@e2e exclude covered by FilterBehaviourTest::testOnlyPipelinqTypesPassWhateverIsAsked (phpunit): the filter passes exactly pipelinq_assignment, pipelinq_stage_status and pipelinq_notes whatever types are asked for, and allows only the pipelinq app.
+@e2e exclude covered by FilterBehaviourTest::testOnlyPipelinqTypesPassWhateverIsAsked (phpunit): the filter passes exactly pipelinq_assignment, pipelinq_stage_status, pipelinq_notes, pipelinq_deals and pipelinq_quotes whatever types are asked for, and allows only the pipelinq app.
 - GIVEN a user views the Activity app
 - WHEN they filter by "Pipelinq" using the `Filter.php` implementation
 - THEN only CRM-related activities MUST be shown
-- AND all three types (assignment, stage_status, notes) MUST be included
+- AND all five types (assignment, stage_status, notes, deals, quotes) MUST be included, the same five the Activity settings declare
 
 #### Scenario: Activity user settings
 @e2e exclude covered by ActivitySettingsGoldenTest::testEveryValue (phpunit): each Pipelinq setting class reports canChangeStream and canChangeMail true, so both the stream and the email toggle are offered.
@@ -449,6 +449,7 @@ Operations for object lifecycle event dispatch and deep-link registration MUST t
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for domain event dispatch
+@e2e exclude covered by ObjectEventHandlerMissingInputTest::testCreatedWithoutTitleOrAssigneeUsesEmptyDefaults (phpunit)
 
 - GIVEN an operation for object lifecycle event dispatch and deep-link registration is called with absent or invalid input
 - WHEN it executes
@@ -471,6 +472,7 @@ transactional email templates beyond the OR `email` channel's subject-as-body.
 **Feature tier**: V1
 
 #### Scenario: Representable notifications are declarative
+@e2e exclude covered by RepresentableNotificationsDeclarativeTest::testCreateAndTransitionNotificationsAreRegisterRules and NotificationDeclarationSplitTest::testRepresentableNotificationsAreDeclared (phpunit): the merged register declares group and assignee-field recipients for create and transition triggers as x-openregister-notifications rules, and NotificationService has no public dispatcher beyond the recorded imperative set
 
 - GIVEN a CRM notification whose trigger is object create / lifecycle transition and whose recipients are a group, an assignee field, or the object ACL
 - WHEN the notification is authored
@@ -707,3 +709,5 @@ When another app in the same Nextcloud changes an object that pipelinq tracks, t
 - WHEN another app changes the lead's assignee through OpenRegister
 - THEN the new assignee receives the lead assigned notification
 - AND the change appears in the pipelinq activity stream
+
+@e2e exclude covered by ObjectEventListenerReassignedElsewhereTest::testALeadReassignedFromAnotherAppNotifiesAndLogsTheNewAssignee (phpunit): an OpenRegister update event with no pipelinq user behind it runs through the listener, handler, diff and dispatcher, and the new assignee gets the lead assignment notification and activity entry once.

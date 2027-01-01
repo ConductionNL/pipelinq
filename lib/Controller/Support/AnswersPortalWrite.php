@@ -50,6 +50,7 @@ trait AnswersPortalWrite {
 	private const PORTAL_REFUSALS = [
 		'not_found' => Http::STATUS_NOT_FOUND,
 		'not_open' => Http::STATUS_CONFLICT,
+		'not_signer' => Http::STATUS_FORBIDDEN,
 		'incomplete' => Http::STATUS_UNPROCESSABLE_ENTITY,
 	];
 
