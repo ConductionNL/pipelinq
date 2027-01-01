@@ -106,9 +106,17 @@ class InitSlaStatusGoldenTest extends TestCase {
 			}
 		}
 
-		$this->assertNotEmpty($resolved);
-		$this->assertSame(['new-1'], array_values(array_unique($resolved)), 'Only the request without a status is resolved.');
-		$this->assertSame(count($resolved), $initialised, 'Every resolved request gets a status, a tracked one none.');
+		$this->assertNotEmpty(actual: $resolved);
+		$this->assertSame(
+			expected: ['new-1'],
+			actual: array_values(array: array_unique(array: $resolved)),
+			message: 'Only the request without a status is resolved.'
+		);
+		$this->assertSame(
+			expected: count(value: $resolved),
+			actual: $initialised,
+			message: 'Every resolved request gets a status, a tracked one none.'
+		);
 	}//end testATrackedRequestKeepsItsPolicyWhenTheTierChanges()
 
 	/**
