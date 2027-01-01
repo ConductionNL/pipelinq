@@ -35,6 +35,7 @@ The `product` master MUST carry a `productId` that defaults to the OpenRegister 
 
 
 #### Scenario: productId equals the object UUID by default
+@e2e exclude partly covered by tests/Unit/Repair/IngestProductVendorMasterTest.php::testIngestCreatesProductAndReturnsFkMap (phpunit: a product created by the ingest has its productId set to its object id, and the ingest answers that id as the foreign key). Not covered: a consumer resolving the same product on a later read.
 - GIVEN a new `product` object created in pipelinq
 - WHEN it is persisted
 - THEN `productId` MUST equal the object's OpenRegister UUID
