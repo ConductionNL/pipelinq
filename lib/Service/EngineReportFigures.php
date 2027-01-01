@@ -79,15 +79,12 @@ class EngineReportFigures {
 	 *
 	 * @param array<string, mixed> $template The template, bound or not.
 	 * @param ReportPeriod         $period   The window.
-	 * @param list<string>         $keys     The section keys the render must hold.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @throws RuntimeException When the render lacks one of the sections.
-	 *
 	 * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
 	 */
-	public function sections(array $template, ReportPeriod $period, array $keys): array {
+	public function sections(array $template, ReportPeriod $period): array {
 		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
 		$document = (array) json_decode((string) $rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
 		$names    = array_column(array_values((array) $template['sections']), 'key');
@@ -96,13 +93,24 @@ class EngineReportFigures {
 			$byKey[(string) ($names[$position] ?? '')] = (array) $section;
 		}
 
-		$missing = array_diff($keys, array_keys($byKey));
-		if ($missing !== []) {
-			throw new RuntimeException('The report render of ' . $this->slug . ' lacks the section ' . implode(', ', $missing));
-		}
-
 		return $byKey;
 	}//end sections()
+
+	/**
+	 * One rendered section by its key.
+	 *
+	 * @param array<string, array<string, mixed>> $sections The rendered sections by key.
+	 * @param string                              $key      The section key.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the render lacks it.
+	 *
+	 * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
+	 */
+	public function section(array $sections, string $key): array {
+		return ($sections[$key] ?? throw new RuntimeException('The report render of ' . $this->slug . ' lacks the section ' . $key));
+	}//end section()
 
 	/**
 	 * The figures of a total section, read from the last cells of its one table row.

@@ -110,8 +110,8 @@ class AppointmentFiguresReader {
 	 * @throws RuntimeException When the render lacks the section.
 	 */
 	private function figures(array $template, ReportPeriod $period): array {
-		$sections = $this->report->sections(template: $template, period: $period, keys: ['bookings']);
-		$values   = $this->report->row(section: $sections['bookings'], names: self::FIGURES);
+		$sections = $this->report->sections(template: $template, period: $period);
+		$values   = $this->report->row(section: $this->report->section(sections: $sections, key: 'bookings'), names: self::FIGURES);
 
 		return ['bookings' => (int) $values['bookings'], 'noShows' => (int) $values['noShows']];
 	}//end figures()

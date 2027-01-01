@@ -80,8 +80,8 @@ class ContractFiguresReader {
 	 * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
 	 */
 	public function summary(): array {
-		$sections = $this->figures->sections(template: $this->figures->template(), period: $this->period(from: null, to: null), keys: ['recurringRevenue']);
-		$values   = $this->figures->row(section: $sections['recurringRevenue'], names: self::REVENUE_FIGURES);
+		$sections = $this->figures->sections(template: $this->figures->template(), period: $this->period(from: null, to: null));
+		$values   = $this->figures->row(section: $this->figures->section(sections: $sections, key: 'recurringRevenue'), names: self::REVENUE_FIGURES);
 
 		return [
 			'mrr'           => (float) $values['mrr'],
@@ -104,8 +104,8 @@ class ContractFiguresReader {
 	 * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
 	 */
 	public function renewals(string $from, string $to): array {
-		$sections = $this->figures->sections(template: $this->figures->template(), period: $this->period(from: $from, to: $to), keys: ['renewals']);
-		$values   = $this->figures->row(section: $sections['renewals'], names: self::RENEWAL_FIGURES);
+		$sections = $this->figures->sections(template: $this->figures->template(), period: $this->period(from: $from, to: $to));
+		$values   = $this->figures->row(section: $this->figures->section(sections: $sections, key: 'renewals'), names: self::RENEWAL_FIGURES);
 
 		return [
 			'renewed'     => (int) $values['renewed'],
