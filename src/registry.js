@@ -602,9 +602,9 @@ const XWikiDashboardWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/XWikiDashboardWidget.vue'),
 	'XWikiDashboardWidget',
 )
-const ExportDestinationFormView = lazyComponent(
-	() => import('./views/export/ExportDestinationForm.vue'),
-	'ExportDestinationFormView',
+const ExportDestinationTestAction = lazyComponent(
+	() => import('./components/export/ExportDestinationTestAction.vue'),
+	'ExportDestinationTestAction',
 )
 const ExportDestinationsView = lazyComponent(
 	() => import('./views/export/ExportDestinations.vue'),
@@ -1515,10 +1515,10 @@ const registry = {
 		component: ExportDestinationsView,
 		_note: 'Export-destination list with a per-row Test-connection action calling the export controller.',
 	},
-	ExportDestinationFormView: {
-		kind: 'page',
-		component: ExportDestinationFormView,
-		_note: 'Export-destination create/edit form (type, OpenConnector source, path template, compression, encryption) with an inline Test-connection action.',
+	ExportDestinationTestAction: {
+		kind: 'actions',
+		component: ExportDestinationTestAction,
+		_note: 'The Test connection button of the ExportDestinationDetail form page: calls the export controller for the destination in the route, which a manifest form page cannot declare.',
 	},
 	KccAgentPanelView: {
 		kind: 'page',

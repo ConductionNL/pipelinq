@@ -14073,26 +14073,54 @@
 		},
 		{
 			"id": "ExportDestinationNew",
-			"_note": "ExportDestinationForm.vue is a bespoke connection editor: transport NcSelect plus credential NcTextFields and an NcCheckboxRadioSwitch whose visible fields change per destination type; this conditional connection form has no standard form page-type representation.",
+			"_note": "A form page over the exportDestination schema. The credential fields show only for warehouse and file transports (visibleWhen type is not mail); a save creates the object through the object API (story pipelinq#6996).",
 			"route": "/export/destinations/new",
-			"type": "custom",
+			"type": "form",
 			"title": "New export destination",
-			"component": "ExportDestinationFormView",
 			"config": {
 				"register": "pipelinq",
-				"schema": "exportDestination"
+				"schema": "exportDestination",
+				"mode": "create",
+				"fields": [
+					{ "key": "name", "label": "Name", "type": "string", "validation": { "required": true } },
+					{ "key": "type", "label": "Type", "type": "enum", "enum": ["s3", "azure", "gcs", "bigquery", "snowflake", "sftp", "postgres", "mail"], "default": "s3", "validation": { "required": true }, "help": "A mailed report goes to the recipients chosen on its export job." },
+					{ "key": "connectorSourceId", "label": "OpenConnector source ID", "type": "string", "help": "The OpenConnector source that holds the warehouse credentials", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "pathTemplate", "label": "Path template", "type": "string", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "compression", "label": "Compression", "type": "enum", "enum": ["none", "gzip", "snappy", "zstd"], "default": "none", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "namingConvention", "label": "Naming convention", "type": "string", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "encryptionEnabled", "label": "Encryption at rest", "type": "boolean", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } }
+				],
+				"submitLabel": "Save",
+				"successMessage": "Destination saved",
+				"cancelRoute": "/export/destinations"
 			}
 		},
 		{
 			"id": "ExportDestinationDetail",
-			"_note": "Reuses ExportDestinationForm.vue (bespoke connection editor with type-conditional credential fields) in edit mode; this conditional connection form has no standard form/detail page-type representation.",
+			"_note": "The same form page in edit mode: the destination is read from and saved back to the object API, and Test connection is the registered ExportDestinationTestAction in the page's actions slot (story pipelinq#6996).",
 			"route": "/export/destinations/:id",
-			"type": "custom",
-			"title": "Export destination",
-			"component": "ExportDestinationFormView",
+			"type": "form",
+			"title": "Edit destination",
+			"actionsComponent": "ExportDestinationTestAction",
 			"config": {
 				"register": "pipelinq",
-				"schema": "exportDestination"
+				"schema": "exportDestination",
+				"mode": "edit",
+				"loadEndpoint": "/apps/openregister/api/objects/pipelinq/exportDestination/:id",
+				"submitEndpoint": "/apps/openregister/api/objects/pipelinq/exportDestination/{id}",
+				"refusedText": "Could not load the destination",
+				"fields": [
+					{ "key": "name", "label": "Name", "type": "string", "validation": { "required": true } },
+					{ "key": "type", "label": "Type", "type": "enum", "enum": ["s3", "azure", "gcs", "bigquery", "snowflake", "sftp", "postgres", "mail"], "default": "s3", "validation": { "required": true }, "help": "A mailed report goes to the recipients chosen on its export job." },
+					{ "key": "connectorSourceId", "label": "OpenConnector source ID", "type": "string", "help": "The OpenConnector source that holds the warehouse credentials", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "pathTemplate", "label": "Path template", "type": "string", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "compression", "label": "Compression", "type": "enum", "enum": ["none", "gzip", "snappy", "zstd"], "default": "none", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "namingConvention", "label": "Naming convention", "type": "string", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } },
+					{ "key": "encryptionEnabled", "label": "Encryption at rest", "type": "boolean", "visibleWhen": { "field": "type", "op": "neq", "value": "mail" } }
+				],
+				"submitLabel": "Save",
+				"successMessage": "Destination saved",
+				"cancelRoute": "/export/destinations"
 			}
 		},
 		{
