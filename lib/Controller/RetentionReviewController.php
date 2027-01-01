@@ -49,18 +49,18 @@ class RetentionReviewController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param RetentionLists    $lists     The destruction lists.
-	 * @param IGroupManager     $groups    Answers whether the caller is an archivist.
-	 * @param IL10N             $l10n      The localization service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param IRequest          $request   The request.
+	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IL10N             $l10n      The localization service.
+	 * @param IGroupManager     $groups    Answers whether the caller is an archivist.
+	 * @param RetentionLists    $lists     The destruction lists.
 	 */
 	public function __construct(
-		private RetentionLists $lists,
-		private IGroupManager $groups,
-		private IL10N $l10n,
-		private CrmPrivilegeCheck $privilege,
 		IRequest $request,
+		private CrmPrivilegeCheck $privilege,
+		private IL10N $l10n,
+		private IGroupManager $groups,
+		private RetentionLists $lists,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -74,13 +74,9 @@ class RetentionReviewController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
+		$refusal = $this->refusal();
 		if ($refusal !== null) {
 			return $refusal;
-		}
-
-		if ((new ArchivistRole(groupManager: $this->groups))->isArchivistOrAdmin(uid: $this->privilege->actingUserId()) === false) {
-			return new JSONResponse(['error' => 'archivist_required'], Http::STATUS_FORBIDDEN);
 		}
 
 		if ($this->lists->isConfigured() === false) {
@@ -89,4 +85,25 @@ class RetentionReviewController extends Controller {
 
 		return new JSONResponse(['results' => $this->lists->rows(), 'configured' => true]);
 	}//end index()
+
+	/**
+	 * Why the caller may not read the lists: no CRM privilege, or not an archivist.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the caller may read them.
+	 *
+	 * @spec openspec/changes/platform-client-retention/specs/client-retention/spec.md
+	 */
+	private function refusal(): ?JSONResponse {
+		$privilege = $this->privilege->translatedRefusal($this->l10n);
+		if ($privilege !== null) {
+			return $privilege;
+		}
+
+		$archivist = new ArchivistRole(groupManager: $this->groups);
+		if ($archivist->isArchivistOrAdmin(uid: $this->privilege->actingUserId()) === false) {
+			return new JSONResponse(['error' => 'archivist_required'], Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end refusal()
 }//end class
