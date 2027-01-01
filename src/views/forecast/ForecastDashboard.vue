@@ -203,14 +203,16 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import ForecastOverrideModal from '../../modals/ForecastOverrideModal.vue'
 import ForecastTrend from './ForecastTrend.vue'
 import { formatEur } from '../../services/commercialFormat.js'
-import { csvExportUrl, fetchSnapshots } from '../../services/forecastApi.js'
+import {
+	csvExportUrl,
+	fetchSnapshots,
+	fetchSummary,
+} from '../../services/forecastApi.js'
 import {
 	attainmentPercent,
 	daysUntilQuarterEnd,
-	gapToQuota,
 	isAtRisk,
 	latestPerOwner,
-	projectedAttainment,
 } from '../../services/forecastMath.js'
 import { rateLine, rateSourceLabel } from '../../services/leadCurrency.js'
 import { fetchUserDisplayName } from '../../services/userDisplayName.js'
@@ -238,6 +240,7 @@ export default {
 			loading: false,
 			level: 'team',
 			rows: [],
+			totals: null,
 			names: {},
 			overrideTarget: null,
 		}
@@ -446,20 +449,22 @@ export default {
 			return 'Q' + quarter + '-' + now.getFullYear()
 		},
 
+		/**
+		 * The totals the server summed for the shown level.
+		 *
+		 * @return {object} Quota, closed won, commit, best case, projected and gap; zeros before they load.
+		 */
 		summary() {
-			const commit = this.sum('commit')
-			const bestCase = this.sum('best_case')
-			const closedWon = this.sum('closed_won')
-			const quota = this.sum('quota')
-			const projected = projectedAttainment(closedWon, commit, bestCase)
-			return {
-				commit,
-				bestCase,
-				closedWon,
-				quota,
-				projected,
-				gap: gapToQuota(quota, projected),
-			}
+			return (
+				this.totals || {
+					commit: 0,
+					bestCase: 0,
+					closedWon: 0,
+					quota: 0,
+					projected: 0,
+					gap: 0,
+				}
+			)
 		},
 
 		/**
@@ -507,10 +512,6 @@ export default {
 	methods: {
 		rateLine,
 		rateSourceLabel,
-
-		sum(key) {
-			return this.rows.reduce((acc, row) => acc + Number(row[key] || 0), 0)
-		},
 
 		pct(value) {
 			return Math.min(100, attainmentPercent(value, this.summary.quota))
@@ -583,14 +584,22 @@ export default {
 		async loadSnapshots() {
 			this.loading = true
 			try {
-				const data = await fetchSnapshots({
-					periodId: this.periodId,
-					level: this.childLevel,
-				})
+				const [data, totals] = await Promise.all([
+					fetchSnapshots({
+						periodId: this.periodId,
+						level: this.childLevel,
+					}),
+					fetchSummary({
+						periodId: this.periodId,
+						level: this.childLevel,
+					}),
+				])
+				this.totals = totals
 				this.rows = latestPerOwner(data.snapshots || [])
 				await this.loadNames()
 			} catch {
 				this.rows = []
+				this.totals = null
 			} finally {
 				this.loading = false
 			}

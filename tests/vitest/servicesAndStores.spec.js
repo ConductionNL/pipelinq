@@ -221,6 +221,25 @@ describe('API services', () => {
 		expect(cti.default.screenPop).toBe(cti.screenPop)
 	})
 
+	it('asks for the forecast totals without a period unless one is given', async () => {
+		http.get.mockResolvedValueOnce({ data: { gap: 5 } })
+		expect(await forecast.fetchSummary({ level: 'team' })).toEqual({ gap: 5 })
+		expect(http.get.mock.calls.at(-1)).toEqual([
+			`${P}/api/forecast/summary`,
+			{ params: { level: 'team' } },
+		])
+		await forecast.fetchSummary({
+			level: 'rep',
+			periodId: 'Q2-2026',
+			ownerId: 'ann',
+		})
+		expect(http.get.mock.calls.at(-1)[1].params).toEqual({
+			level: 'rep',
+			periodId: 'Q2-2026',
+			ownerId: 'ann',
+		})
+	})
+
 	it('asks for forecast snapshots per owner only when one is given', async () => {
 		await forecast.fetchSnapshots({ periodId: 'q2', level: 'team' })
 		expect(http.get.mock.calls[0][1].params).toEqual({

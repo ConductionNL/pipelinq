@@ -143,6 +143,7 @@ vi.mock('../../src/views/forecast/ForecastTrend.vue', () => ({
 vi.mock('../../src/services/forecastApi.js', () => ({
 	csvExportUrl: () => '/export',
 	fetchSnapshots: vi.fn(),
+	fetchSummary: vi.fn(),
 }))
 vi.mock('../../src/services/userDisplayName.js', () => ({
 	fetchUserDisplayName: vi.fn(),
@@ -199,6 +200,14 @@ beforeEach(() => {
 	vi.useFakeTimers({ now: new Date(2026, 4, 10, 12), toFake: ['Date'] })
 	vi.clearAllMocks()
 	forecastApi.fetchSnapshots.mockResolvedValue({ snapshots })
+	forecastApi.fetchSummary.mockResolvedValue({
+		commit: 500,
+		bestCase: 200,
+		closedWon: 100,
+		quota: 1000,
+		projected: 700,
+		gap: 300,
+	})
 	users.fetchUserDisplayName.mockImplementation(async (id) =>
 		id === 'ann' ? 'Ann de Vries' : id,
 	)

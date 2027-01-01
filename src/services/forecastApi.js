@@ -42,6 +42,30 @@ export async function fetchSnapshots({
 }
 
 /**
+ * Fetch the totals of a period and level: quota, closed won, commit, best case,
+ * the projected attainment and the gap to quota, from each owner's newest snapshot.
+ *
+ * @param {object} params Query parameters.
+ * @param {string} params.level The hierarchy level.
+ * @param {string} [params.periodId] The fiscal period id; the server uses the current one when left out.
+ * @param {string} [params.ownerId] Optional owner filter.
+ * @return {Promise<object>} The totals payload.
+ */
+export async function fetchSummary({ level, periodId = '', ownerId = null }) {
+	const query = { level }
+	if (periodId) {
+		query.periodId = periodId
+	}
+	if (ownerId) {
+		query.ownerId = ownerId
+	}
+	const response = await axios.get(generateUrl(base + '/summary'), {
+		params: query,
+	})
+	return response.data
+}
+
+/**
  * Build the CSV export URL for a period and level.
  *
  * @param {object} params Query parameters.

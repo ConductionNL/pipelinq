@@ -47,6 +47,7 @@ vi.mock('../../src/views/forecast/ForecastTrend.vue', () => ({
 vi.mock('../../src/services/forecastApi.js', () => ({
 	csvExportUrl: (q) => `/export?${q.periodId}&${q.level}`,
 	fetchSnapshots: vi.fn(),
+	fetchSummary: vi.fn(),
 }))
 vi.mock('../../src/services/userDisplayName.js', () => ({
 	fetchUserDisplayName: vi.fn(),
@@ -60,6 +61,16 @@ const { default: ForecastDashboard } =
 
 globalThis.t = (app, text, vars = {}) =>
 	text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+
+/** What the server sums from the two snapshots below: each owner's newest one. */
+const totals = {
+	commit: 500,
+	bestCase: 200,
+	closedWon: 100,
+	quota: 2000,
+	projected: 700,
+	gap: 1300,
+}
 
 const snapshots = [
 	{
@@ -105,6 +116,7 @@ beforeEach(() => {
 	vi.useFakeTimers({ now: new Date(2026, 4, 10, 12), toFake: ['Date'] })
 	vi.clearAllMocks()
 	forecastApi.fetchSnapshots.mockResolvedValue({ snapshots })
+	forecastApi.fetchSummary.mockResolvedValue(totals)
 	users.fetchUserDisplayName.mockImplementation(async (id) =>
 		id === 'ann' ? 'Ann de Vries' : Promise.reject(new Error('x')),
 	)
@@ -139,16 +151,13 @@ describe('ForecastDashboard', () => {
 		expect(w.vm.childLevel).toBe('rep')
 	})
 
-	it('sums the team figures, projecting half of best case', async () => {
+	it('shows the totals the server sums, asked for the same period and level', async () => {
 		const w = await mountDashboard()
-		expect(w.vm.summary).toEqual({
-			commit: 500,
-			bestCase: 200,
-			closedWon: 100,
-			quota: 2000,
-			projected: 700,
-			gap: 1300,
+		expect(forecastApi.fetchSummary).toHaveBeenCalledWith({
+			periodId: 'Q2-2026',
+			level: 'rep',
 		})
+		expect(w.vm.summary).toEqual(totals)
 		const tiles = Object.fromEntries(w.vm.tiles.map((tile) => [tile.id, tile]))
 		expect([
 			tiles.quota.value,
@@ -198,6 +207,14 @@ describe('ForecastDashboard', () => {
 
 	it('shows nothing to do without snapshots, and survives a failed load', async () => {
 		forecastApi.fetchSnapshots.mockResolvedValueOnce({})
+		forecastApi.fetchSummary.mockResolvedValueOnce({
+			commit: 0,
+			bestCase: 0,
+			closedWon: 0,
+			quota: 0,
+			projected: 0,
+			gap: 0,
+		})
 		const w = await mountDashboard()
 		expect([w.vm.rows, w.vm.snapshotDate, w.vm.summary.gap]).toEqual([[], '', 0])
 		expect(w.vm.tiles.find((tile) => tile.id === 'gap')).toMatchObject({
