@@ -7,7 +7,7 @@
  * @spec openspec/specs/lead-management/spec.md
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 import { createLinkRedirect, wantsCreate } from '../../src/services/createDeepLink.js'
 
