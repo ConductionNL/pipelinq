@@ -94,16 +94,20 @@ class ProspectController extends Controller {
 	 */
 	private function discover(array $query): JSONResponse {
 		try {
-			$result = $this->discoveryService->discover(refresh: $query['refresh'], limit: $query['limit']);
+			// A lens looks at every prospect, so its count is not that of the first page only.
+			$limit = $query['limit'];
+			if ($query['lens'] !== '') {
+				$limit = 0;
+			}
+
+			$result = $this->discoveryService->discover(refresh: $query['refresh'], limit: $limit);
 
 			if (isset($result['error']) === true) {
 				return new JSONResponse(data: $result, statusCode: 400);
 			}
 
 			if ($query['lens'] !== '') {
-				$lens                = new ProspectLens(lens: $query['lens'], now: new DateTimeImmutable());
-				$result['prospects'] = $lens->apply(prospects: (array)($result['prospects'] ?? []));
-				$result['total']     = count($result['prospects']);
+				$result = $this->throughLens(result: $result, lens: $query['lens'], limit: $query['limit']);
 			}
 
 			return new JSONResponse(data: $result);
@@ -111,6 +115,30 @@ class ProspectController extends Controller {
 			return $this->unavailable();
 		}//end try
 	}//end discover()
+
+	/**
+	 * Narrow a full discovery result to a lens, count it, then cut it to the limit.
+	 *
+	 * @param array  $result The full discovery result, prospects sorted by score.
+	 * @param string $lens   The lens.
+	 * @param int    $limit  How many prospects to return; 0 returns all of them.
+	 *
+	 * @return array The result with `prospects`, `total` and `displayed` set for the lens.
+	 */
+	private function throughLens(array $result, string $lens, int $limit): array {
+		$lensed    = new ProspectLens(lens: $lens, now: new DateTimeImmutable());
+		$prospects = $lensed->apply(prospects: (array)($result['prospects'] ?? []));
+
+		$result['total'] = count($prospects);
+		if ($limit > 0) {
+			$prospects = array_slice(array: $prospects, offset: 0, length: $limit);
+		}
+
+		$result['prospects'] = $prospects;
+		$result['displayed'] = count($prospects);
+
+		return $result;
+	}//end throughLens()
 
 	/**
 	 * The 503 answer for a discovery service that is down.
