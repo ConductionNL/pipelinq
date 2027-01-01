@@ -74,6 +74,7 @@ The system SHALL support defining skills as OpenRegister objects. Skills represe
 The system SHALL support assigning skills to Nextcloud users. An agent's skill profile is stored as an OpenRegister object linking the user UID to their assigned skills and current workload metadata.
 
 #### Scenario: Assign skills to an agent
+@e2e exclude covered by RoutingSuggestionScenarioTest::testAnAgentWithTheAssignedSkillsIsEligibleForRouting (phpunit): an agent profile holding the skill uuids of the category is suggested for a matching request, with the skill title as the match. The admin assigning the skills on a screen is not asserted; the skills array shape is covered by SkillRegisterShapeTest::testAnAgentProfileHoldsTheSkillsAssignedToAUser.
 - **WHEN** an admin assigns skills "Vergunningen" and "WMO" to user "jan.devries"
 - **THEN** the agent profile SHALL store both skill UUIDs in the `skills` array
 - **THEN** "jan.devries" SHALL be eligible for routing of matching requests
@@ -83,6 +84,7 @@ The system SHALL support assigning skills to Nextcloud users. An agent's skill p
 - **THEN** the system SHALL display all assigned skills with their titles
 
 #### Scenario: Remove a skill from an agent
+@e2e exclude covered by RoutingSuggestionScenarioTest::testAnAgentWhoseSkillWasRemovedIsNoLongerSuggested (phpunit): an agent whose skills array no longer holds the category's skill is not suggested, a colleague who still holds it is, and with nobody left the answer is noMatch. The admin removing the skill on a screen is not asserted.
 - **WHEN** an admin removes skill "WMO" from "jan.devries"
 - **THEN** the `skills` array SHALL be updated to exclude the WMO skill UUID
 - **THEN** "jan.devries" SHALL no longer receive routing suggestions for WMO categories
