@@ -84,6 +84,11 @@ class CtiService implements CtiServiceInterface {
 	use PayloadToArray;
 
 	/**
+	 * Container id of OpenRegister's object service.
+	 */
+	private const OBJECT_SERVICE_ID = 'OCA\\OpenRegister\\Service\\ObjectService';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container DI container for OR lookups.
@@ -197,6 +202,34 @@ class CtiService implements CtiServiceInterface {
 
 		return $account->runAsCurrentOrSystem($record);
 	}//end recordWebhook()
+
+	/**
+	 * Whether OpenRegister's object service is registered in the container.
+	 *
+	 * @return bool
+	 *
+	 * @spec exclude shared plumbing of the CTI adapter; it only guards the OpenRegister lookup
+	 */
+	private function isOpenRegisterAvailable(): bool {
+		return $this->container->has(self::OBJECT_SERVICE_ID);
+	}//end isOpenRegisterAvailable()
+
+	/**
+	 * OpenRegister's object service, only when OpenRegister is installed.
+	 *
+	 * @return object The object service.
+	 *
+	 * @throws \RuntimeException When OpenRegister is not installed.
+	 *
+	 * @spec exclude shared plumbing of the CTI adapter; it only guards the OpenRegister lookup
+	 */
+	private function objectService(): object {
+		if ($this->isOpenRegisterAvailable() === false) {
+			throw new \RuntimeException('OpenRegister is not installed');
+		}
+
+		return $this->container->get(self::OBJECT_SERVICE_ID);
+	}//end objectService()
 
 	/**
 	 * The pipelinq system account, read from the container this service
@@ -707,7 +740,7 @@ class CtiService implements CtiServiceInterface {
 	private function savePresence(array $target, array $presence): void {
 		try {
 			[$register, $schema] = $target;
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = $this->objectService();
 			$uuid = $this->firstId(objectService: $objectService, filters: ['register' => $register, 'schema' => $schema, 'user_id' => $presence['user_id']]);
 			$objectService->saveObject(
 				$this->presencePayload(presence: $presence),
@@ -840,8 +873,12 @@ class CtiService implements CtiServiceInterface {
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
 	private function configRecord(array $target): array {
+		if ($this->isOpenRegisterAvailable() === false) {
+			return [];
+		}
+
 		[$register, $schema] = $target;
-		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+		$objectService = $this->objectService();
 		$found = $this->firstObject(objectService: $objectService, filters: ['register' => $register, 'schema' => $schema]);
 		if ($found === []) {
 			return [];
@@ -866,7 +903,7 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			$saved = $this->writeConfig(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, config: $config);
+			$saved = $this->writeConfig(objectService: $this->objectService(), target: $target, config: $config);
 			// The app page's record of the screen pop is stale now; the next read writes it again.
 			$this->appConfig->deleteKey(AppIdentity::APP_ID, ScreenPopRecord::KEY);
 			return $saved;
@@ -966,7 +1003,7 @@ class CtiService implements CtiServiceInterface {
 	 */
 	private function readEventLog(array $config): array {
 		try {
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = $this->objectService();
 			return $this->rowsToArrays(rows: $objectService->findAll($config));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -1014,7 +1051,7 @@ class CtiService implements CtiServiceInterface {
 		$cutoff = gmdate('Y-m-d\TH:i:s\Z', (time() - (30 * 86400)));
 
 		try {
-			return $this->purgeBefore(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, cutoff: $cutoff);
+			return $this->purgeBefore(objectService: $this->objectService(), target: $target, cutoff: $cutoff);
 		} catch (\Throwable $e) {
 			$this->logger->warning('CTI purgeOldEventLog failed', ['exception' => $e->getMessage()]);
 			return 0;
@@ -1117,7 +1154,7 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = $this->objectService();
 			$objectService->saveObject(
 				$this->eventLogRow(event: $event, verdict: $verdict),
 				new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
