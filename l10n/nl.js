@@ -4338,6 +4338,7 @@ OC.L10N.register(
         "All": "Alle",
         "All actions": "Alle acties",
         "All articles": "Alle artikelen",
+        "All networks": "Alle netwerken",
         "All authenticated users (open)": "Alle geverifieerde gebruikers (open)",
         "All connections": "Alle koppelingen",
         "All kinds": "Alle soorten",
