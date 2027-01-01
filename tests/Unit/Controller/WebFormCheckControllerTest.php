@@ -62,7 +62,7 @@ class WebFormCheckControllerTest extends TestCase {
 		?WebFormBindingOptions $options = null,
 		array $params = []
 	): WebFormCheckController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(array_merge([['form', null, $form]], $params));
 
 		return new WebFormCheckController(
@@ -155,7 +155,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 */
 	public function testTheOverviewAnswersPerForm(): void {
 		$forms = ['f-melding' => ['submissionsThisMonth' => 41, 'needsCheck' => true, 'findings' => []]];
-		$overview = $this->createMock(type: WebFormOverview::class);
+		$overview = $this->createStub(type: WebFormOverview::class);
 		$overview->method('forms')->willReturn($forms);
 		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 
@@ -163,7 +163,7 @@ class WebFormCheckControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: ['forms' => $forms], actual: $response->getData());
 
-		$empty = $this->createMock(type: WebFormOverview::class);
+		$empty = $this->createStub(type: WebFormOverview::class);
 		$empty->method('forms')->willReturn([]);
 		$data = $this->controller(form: null, check: $check, overview: $empty)->overview()->getData();
 		$this->assertSame(expected: '{"forms":{}}', actual: json_encode(value: $data));
@@ -177,7 +177,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testAnUnconfiguredOverviewAnswers503(): void {
-		$overview = $this->createMock(type: WebFormOverview::class);
+		$overview = $this->createStub(type: WebFormOverview::class);
 		$overview->method('forms')->willThrowException(new RuntimeException('not configured'));
 
 		$check = $this->createMock(type: WebFormBindingCheckInterface::class);

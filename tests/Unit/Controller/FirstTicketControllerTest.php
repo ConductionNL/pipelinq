@@ -48,15 +48,15 @@ class FirstTicketControllerTest extends TestCase {
 	 * @return FirstTicketController
 	 */
 	private function controller(?string $uid, ?array $row): FirstTicketController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$service = $this->createMock(FirstTicketService::class);
+		$service = $this->createStub(FirstTicketService::class);
 		$service->method('firstFor')->willReturnCallback(fn (string $userId) => ($userId === 'pieter' ? $row : null));
 
 		return new FirstTicketController($this->createMock(IRequest::class), $service, $session);

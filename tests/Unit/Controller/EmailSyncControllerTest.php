@@ -110,7 +110,7 @@ class EmailSyncControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function authenticateAs(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -369,19 +369,19 @@ class EmailSyncControllerTest extends TestCase {
 			'write fails' => ['u-1', ['account' => '3'], [500, ['error' => 'An unexpected error occurred']], ['account' => 3, 'enabled' => false, 'excludedAddresses' => [], 'cursor' => 'c-7'], true],
 		];
 		foreach ($cases as $name => [$uid, $params, $answer, $written, $writeFails]) {
-			$request = $this->createMock(IRequest::class);
+			$request = $this->createStub(IRequest::class);
 			$request->method('getParam')->willReturnCallback(
 				static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 			);
-			$session = $this->createMock(IUserSession::class);
+			$session = $this->createStub(IUserSession::class);
 			$user = null;
 			if ($uid !== null) {
-				$user = $this->createMock(IUser::class);
+				$user = $this->createStub(IUser::class);
 				$user->method('getUID')->willReturn($uid);
 			}
 
 			$session->method('getUser')->willReturn($user);
-			$service = $this->createMock(EmailMatchService::class);
+			$service = $this->createStub(EmailMatchService::class);
 			$service->method('ownsAccount')->willReturnCallback(static fn (string $userId, int $accountId): bool => $accountId === 3);
 			$stored = ['account' => 0, 'enabled' => false, 'excludedAddresses' => [], 'cursor' => 'c-7'];
 			$writes = [];
@@ -399,7 +399,7 @@ class EmailSyncControllerTest extends TestCase {
 				}
 			);
 			$logged = [];
-			$logger = $this->createMock(LoggerInterface::class);
+			$logger = $this->createStub(LoggerInterface::class);
 			$logger->method('error')->willReturnCallback(
 				static function (string $message, array $context = []) use (&$logged): void {
 					$logged[] = [$message, $context['exception']->getMessage()];

@@ -132,16 +132,16 @@ class BerichtenboxWebhookGoldenTest extends TestCase {
 	 */
 	private function controller(string $body, bool $signed = true): BerichtenboxWebhookController {
 		$calls = $this->calls;
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('203.0.113.9');
 
-		$logius = $this->createMock(LogiusConnector::class);
+		$logius = $this->createStub(LogiusConnector::class);
 		$logius->method('handleWebhookSignature')->willReturnCallback(static function (IRequest $request, string $raw) use ($calls, $signed): bool {
 			$calls[] = ['signature', $raw];
 			return $signed;
 		});
 
-		$service = $this->createMock(BerichtenboxService::class);
+		$service = $this->createStub(BerichtenboxService::class);
 		$service->method('handleReadReceipt')->willReturnCallback(static function (string $id, string $readAt): bool {
 			if ($id === 'boom') {
 				throw new RuntimeException('receipt store down');
@@ -158,7 +158,7 @@ class BerichtenboxWebhookGoldenTest extends TestCase {
 			return ['createdInteractionId' => 'cm-9', 'uuid' => 'reply-1'];
 		});
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(static function (string $message, array $context = []) use ($calls): void {
 			$calls[] = ['warning', $message, $context];
 		});

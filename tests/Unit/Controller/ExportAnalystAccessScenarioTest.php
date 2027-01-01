@@ -156,7 +156,7 @@ class ExportAnalystAccessScenarioTest extends TestCase {
 	 * @return ExportAccessPolicy The policy.
 	 */
 	private function policy(string $uid, array $groups, string $analystGroup): ExportAccessPolicy {
-		$groupManager = $this->createMock(type: IGroupManager::class);
+		$groupManager = $this->createStub(type: IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $member, string $group): bool => ($member === $uid && in_array($group, $groups, true) === true)
 		);
@@ -164,7 +164,7 @@ class ExportAnalystAccessScenarioTest extends TestCase {
 			static fn (string $member): bool => ($member === $uid && in_array('admin', $groups, true) === true)
 		);
 
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				ExportAccessPolicy::ANALYST_GROUP_KEY => $analystGroup,
@@ -183,9 +183,9 @@ class ExportAnalystAccessScenarioTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(string $uid): IUserSession {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -199,7 +199,7 @@ class ExportAnalystAccessScenarioTest extends TestCase {
 	 * @return IRequest The request.
 	 */
 	private function request(array $body): IRequest {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParams')->willReturn($body);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default));
 
@@ -212,7 +212,7 @@ class ExportAnalystAccessScenarioTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return $l10n;
