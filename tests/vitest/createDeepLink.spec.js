@@ -2,48 +2,20 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The create deep link: ?new=1 opens the create dialog and leaves the address clean.
+ * The create deep link: ?new=1 on a manifest index page with a create modal is rewritten to the library's ?action=create.
  *
  * @spec openspec/specs/lead-management/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { createLinkRedirect, openCreateFromLink, wantsCreate } from '../../src/services/createDeepLink.js'
-
-function setup(query, extra = {}) {
-	return {
-		route: { path: '/leads', query },
-		router: { replace: vi.fn(() => Promise.resolve()) },
-		index: { openFormDialog: vi.fn() },
-		...extra,
-	}
-}
+import manifest from '../../src/manifest.json'
+import { createLinkRedirect, wantsCreate } from '../../src/services/createDeepLink.js'
 
 describe('create deep link', () => {
 	it('reads only new=1', () => {
 		expect(wantsCreate({ query: { new: '1' } })).toBe(true)
 		expect(wantsCreate({ query: { new: '0' } })).toBe(false)
 		expect(wantsCreate({ query: {} })).toBe(false)
-	})
-
-	it('opens the create dialog and drops new from the address, keeping other query', () => {
-		const args = setup({ new: '1', _order: 'x' })
-		expect(openCreateFromLink(args)).toBe(true)
-		expect(args.index.openFormDialog).toHaveBeenCalledWith(null)
-		expect(args.router.replace).toHaveBeenCalledWith({ path: '/leads', query: { _order: 'x' } })
-	})
-
-	it('opens nothing without the right to create, but still cleans the address', () => {
-		const args = setup({ new: '1' }, { canCreate: false })
-		expect(openCreateFromLink(args)).toBe(false)
-		expect(args.index.openFormDialog).not.toHaveBeenCalled()
-		expect(args.router.replace).toHaveBeenCalled()
-	})
-
-	it('does nothing without the parameter', () => {
-		const args = setup({})
-		expect(openCreateFromLink(args)).toBe(false)
-		expect(args.router.replace).not.toHaveBeenCalled()
 	})
 })
 
@@ -64,5 +36,19 @@ describe('create link on a manifest index page', () => {
 		expect(createLinkRedirect({ path: '/tickets', query: { new: '1' } }, { config: {} })).toBeNull()
 		expect(createLinkRedirect({ path: '/x', query: { new: '1' } }, undefined)).toBeNull()
 		expect(createLinkRedirect({ path: '/tickets', query: { new: '1', action: 'create' } }, page)).toBeNull()
+	})
+
+	it('reaches the Leads list and the Tickets list through their manifest create modals', () => {
+		const pages = new Map(manifest.pages.map((page) => [page.id, page]))
+		expect(createLinkRedirect({ path: '/leads', query: { new: '1' } }, pages.get('Leads'))).toEqual({
+			path: '/leads',
+			query: { action: 'create' },
+			replace: true,
+		})
+		expect(createLinkRedirect({ path: '/tickets', query: { new: '1' } }, pages.get('Tickets'))).toEqual({
+			path: '/tickets',
+			query: { action: 'create' },
+			replace: true,
+		})
 	})
 })

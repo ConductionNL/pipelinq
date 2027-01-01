@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ContactCaptureServiceInterface;
+use Override;
 
 /**
  * Proposes contact fields from free text.
@@ -84,7 +85,7 @@ class ContactCaptureService implements ContactCaptureServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#requirement-pasted-text-becomes-proposed-contact-fields-req-ccc-001
 	 */
-	#[\Override]
+	#[Override]
 	public function parse(string $text, ?string $userId = null): array {
 		$run = ['fields' => [], 'emails' => [], 'phones' => [], 'left' => []];
 		foreach ($this->lines(text: $text) as $line) {

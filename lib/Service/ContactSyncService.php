@@ -35,6 +35,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\ResultToArray;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\IAppConfig;
+use Override;
 use RuntimeException;
 
 /**
@@ -91,7 +92,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function createWithContact(string $objectType, array $form): array {
 		$this->assertCreatable(objectType: $objectType, form: $form);
 
@@ -196,7 +197,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function searchContacts(string $query): array {
 		if ($this->contactsManager->isEnabled() === false) {
 			return [];
@@ -226,7 +227,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function importContact(string $uid, string $addressBookKey, string $type = 'client', ?string $clientId = null): array {
 		$ncContact = $this->requireContact(uid: $uid);
 		if ($type === 'client') {
@@ -277,7 +278,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function syncToContacts(string $objectType, string $objectId): ?string {
 		return $this->contactVcardService->syncToContacts(
 			objectType: $objectType,
@@ -365,7 +366,7 @@ class ContactSyncService implements ContactSyncServiceInterface {
 	 *
 	 * @spec openspec/specs/contact-person-page-as-board/spec.md#requirement-the-contact-page-shows-its-address-book-card
 	 */
-	#[\Override]
+	#[Override]
 	public function cardStatus(string $uid): array {
 		$status = ['linked' => false, 'addressBook' => '', 'updatedAt' => null];
 		if ($uid === '' || $this->contactsManager->isEnabled() === false) {

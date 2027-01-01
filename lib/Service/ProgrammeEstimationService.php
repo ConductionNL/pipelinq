@@ -47,6 +47,7 @@ namespace OCA\Pipelinq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProgrammeEstimationServiceInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -225,7 +226,7 @@ class ProgrammeEstimationService implements ProgrammeEstimationServiceInterface 
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-cycle-shall-snapshot-its-progress-when-it-closes-req-prj-006
 	 */
-	#[\Override]
+	#[Override]
 	public function chartFor(array $cycle, array $tasks): array {
 		$live = ['done' => $this->doneCount(tasks: $tasks), 'total' => count($tasks)];
 		$snapshots = $this->snapshotsOf(cycle: $cycle);

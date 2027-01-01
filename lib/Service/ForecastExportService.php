@@ -32,6 +32,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -89,7 +90,7 @@ class ForecastExportService implements ForecastExportServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-01, REQ-FRC-010-05
 	 */
-	#[\Override]
+	#[Override]
 	public function exportSnapshots(string $periodId, string $level, ?string $ownerId, int $limit, int $offset): array {
 		$filters = ['period_id' => $periodId, 'level' => $level] + self::ownerFilter(ownerId: $ownerId);
 
@@ -172,7 +173,7 @@ class ForecastExportService implements ForecastExportServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-02
 	 */
-	#[\Override]
+	#[Override]
 	public function toCsv(array $snapshots): string {
 		$rows = [];
 		foreach ($snapshots as $snapshot) {

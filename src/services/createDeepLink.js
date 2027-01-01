@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A link such as /apps/pipelinq/leads?new=1 opens the page's own create dialog.
+ * A link such as /apps/pipelinq/leads?new=1 or /tickets?new=1 opens the page's own create dialog.
  *
  * @spec openspec/specs/lead-management/spec.md
  */
@@ -31,59 +31,6 @@ function withoutNew(query) {
  */
 export function wantsCreate(route) {
 	return String(route?.query?.new ?? '') === '1'
-}
-
-/**
- * Open the create dialog of an index page when the address asks for it, then
- * take `new` out of the address, so a reload or Back does not open it again.
- * The helper takes a `canCreate` flag for a future right check; today nothing
- * passes one, and OpenRegister refuses the save of a user who may not create.
- *
- * @param {object} options The route, the router, the index page and the right to create.
- * @param {object} options.route The current route.
- * @param {object} options.router The router, used to drop `new` from the address.
- * @param {object} options.index The index page, which has `openFormDialog(item)`.
- * @param {boolean} [options.canCreate] Whether the user may create; defaults to true.
- * @return {boolean} Whether the dialog was opened.
- *
- * @spec openspec/specs/lead-management/spec.md
- */
-export function openCreateFromLink({ route, router, index, canCreate = true }) {
-	if (!wantsCreate(route)) {
-		return false
-	}
-	dropNewFromAddress(route, router)
-
-	return canCreate === true && openDialog(index)
-}
-
-/**
- * Take `new` out of the address, ignoring a navigation that is refused.
- *
- * @param {object} route The current route.
- * @param {object} router The router.
- * @return {void}
- *
- * @spec openspec/specs/lead-management/spec.md
- */
-function dropNewFromAddress(route, router) {
-	router?.replace?.({ path: route.path, query: withoutNew(route.query) }).catch?.(() => {})
-}
-
-/**
- * Open the index page's create dialog when it has one.
- *
- * @param {object} index The index page, which has `openFormDialog(item)`.
- * @return {boolean} Whether the dialog was opened.
- *
- * @spec openspec/specs/lead-management/spec.md
- */
-function openDialog(index) {
-	if (typeof index?.openFormDialog !== 'function') {
-		return false
-	}
-	index.openFormDialog(null)
-	return true
 }
 
 /**
