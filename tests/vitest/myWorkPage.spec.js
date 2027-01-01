@@ -43,15 +43,16 @@ describe('the My work page', () => {
 			'my-waiting-on-me',
 			'my-waiting-on-customer',
 		])
-		expect(widget('my-answer-today').content.endpointSource.url).toContain(
-			'bucket=answer-today',
-		)
-		expect(widget('my-waiting-on-me').content.endpointSource.url).toContain(
-			'bucket=waiting-on-me',
-		)
+		// One grouped read answers the three lists; each takes its bucket from it.
+		expect(widget('my-answer-today').content.endpointSource).toMatchObject({
+			responsePath: 'buckets.answer-today',
+		})
+		expect(widget('my-waiting-on-me').content.endpointSource).toMatchObject({
+			responsePath: 'buckets.waiting-on-me',
+		})
 		expect(
-			widget('my-waiting-on-customer').content.endpointSource.url,
-		).toContain('bucket=waiting-on-customer')
+			widget('my-waiting-on-customer').content.endpointSource,
+		).toMatchObject({ responsePath: 'buckets.waiting-on-customer' })
 	})
 
 	it('scopes every list and count to the signed-in user', () => {
@@ -171,11 +172,16 @@ describe('the My work page', () => {
 		expect(week.type).toBe('stats-block')
 		expect(week.content.layout).toBe('grid')
 		// REQ-MW-090: the four figures come from the server, scoped to the
-		// user (or the team they chose), not from per-tile list counts.
+		// user (or the team they chose), read from `week` of the grouped read
+		// the lists send, not from per-tile list counts.
 		for (const stat of week.content.stats) {
-			expect(stat.endpointSource.url, stat.label).toBe(
-				'/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope',
+			expect(stat.endpointSource.url, stat.label).toContain(
+				'/apps/pipelinq/api/worklist/items?bucket=grouped&',
 			)
+			expect(stat.endpointSource.url, stat.label).toContain(
+				'scope=@workspace.scope',
+			)
+			expect(stat.endpointSource.responsePath, stat.label).toBe('week')
 		}
 		expect(week.content.stats.map((s) => s.valueField)).toEqual([
 			'answered',
@@ -253,9 +259,11 @@ describe('the My work page', () => {
 
 	it('heads the page with the date and a summary of the work', () => {
 		expect(page.config.greeting).toBe('date')
-		expect(page.config.descriptionSource.url).toBe(
-			'/apps/pipelinq/api/worklist/summary',
-		)
+		// The sentence is read from the grouped read the lists send, so the
+		// page needs no request of its own for it.
+		const source = page.config.descriptionSource
+		expect(source.path).toBe('text')
+		expect(source.url).toBe(widget('my-answer-today').content.endpointSource.url)
 	})
 
 	it('downloads what the page shows', () => {
