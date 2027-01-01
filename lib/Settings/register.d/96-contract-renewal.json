@@ -325,6 +325,110 @@
           }
         }
       }
-    }
+    },
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "contract-figures"
+        },
+        "name": "Contract figures",
+        "slug": "contract-figures",
+        "app": "pipelinq",
+        "description": "Recurring revenue over the contracts that earn it (active and expiring): the monthly and annual recurring revenue and how many contracts are active or expiring. For the contracts whose end date falls in the period: how many were renewed or churned, the renewal rate and the monthly revenue the churned ones took with them.",
+        "dataSource": {
+          "register": "pipelinq",
+          "schema": "salesContract"
+        },
+        "sections": [
+          {
+            "key": "recurringRevenue",
+            "title": "Recurring revenue",
+            "type": "total",
+            "filters": {
+              "status": {
+                "in": [
+                  "active",
+                  "expiring"
+                ]
+              }
+            },
+            "metrics": [
+              {
+                "expression": "SUM(valuePerInterval, billingInterval='monthly') + SUM(valuePerInterval, billingInterval='quarterly') / 3 + SUM(valuePerInterval, billingInterval='annual') / 12",
+                "decimals": 2,
+                "as": "mrr",
+                "label": "Monthly recurring revenue"
+              },
+              {
+                "expression": "(SUM(valuePerInterval, billingInterval='monthly') + SUM(valuePerInterval, billingInterval='quarterly') / 3 + SUM(valuePerInterval, billingInterval='annual') / 12) * 12",
+                "decimals": 2,
+                "as": "arr",
+                "label": "Annual recurring revenue"
+              },
+              {
+                "expression": "COUNT(status='active')",
+                "decimals": 0,
+                "as": "activeCount",
+                "label": "Active contracts"
+              },
+              {
+                "expression": "COUNT(status='expiring')",
+                "decimals": 0,
+                "as": "expiringCount",
+                "label": "Expiring contracts"
+              }
+            ]
+          },
+          {
+            "key": "renewals",
+            "title": "Renewals in the period",
+            "type": "total",
+            "filters": {
+              "status": {
+                "in": [
+                  "renewed",
+                  "churned"
+                ]
+              }
+            },
+            "metrics": [
+              {
+                "expression": "COUNT(status='renewed' AND endDate >= PERIOD_START AND endDate <= PERIOD_END)",
+                "decimals": 0,
+                "as": "renewed",
+                "label": "Renewed"
+              },
+              {
+                "expression": "COUNT(status='churned' AND endDate >= PERIOD_START AND endDate <= PERIOD_END)",
+                "decimals": 0,
+                "as": "churned",
+                "label": "Churned"
+              },
+              {
+                "expression": "COUNT(status='renewed' AND endDate >= PERIOD_START AND endDate <= PERIOD_END) / COUNT(endDate >= PERIOD_START AND endDate <= PERIOD_END) * 100",
+                "decimals": 1,
+                "as": "renewalRate",
+                "label": "Renewal rate (%)"
+              },
+              {
+                "expression": "SUM(valuePerInterval, status='churned' AND billingInterval='monthly' AND endDate >= PERIOD_START AND endDate <= PERIOD_END) + SUM(valuePerInterval, status='churned' AND billingInterval='quarterly' AND endDate >= PERIOD_START AND endDate <= PERIOD_END) / 3 + SUM(valuePerInterval, status='churned' AND billingInterval='annual' AND endDate >= PERIOD_START AND endDate <= PERIOD_END) / 12",
+                "decimals": 2,
+                "as": "churnedMrr",
+                "label": "Churned monthly revenue"
+              }
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      }
+    ]
   }
 }
