@@ -186,7 +186,7 @@ class LogiusConnectorCoverageTest extends TestCase {
 	public function testWebhookWithoutSignatureHeader(): void {
 		$connector = $this->connector(config: [LogiusConnector::CONFIG_WEBHOOK_SECRET => 's3cret']);
 		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->with('X-Logius-Signature')->willReturn('');
+		$request->expects($this->once())->method('getHeader')->with('X-Logius-Signature')->willReturn('');
 		$this->assertFalse($connector->handleWebhookSignature(request: $request, rawBody: '{}'));
 	}//end testWebhookWithoutSignatureHeader()
 

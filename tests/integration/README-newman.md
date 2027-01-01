@@ -23,7 +23,7 @@ transactions it needs and teardown deletes them.
 | 6. POS tender + payments | `GET /api/pos/tender-types` (**QUARANTINED**), `GET /api/payment-providers`, `…/{name}` | payment-providers 200 | unknown provider 4xx | payment-providers no-auth 401 |
 | 7. Contactmomenten | `DELETE /api/contactmomenten/{id}` | — | delete unknown 404 | delete no-auth 401 |
 | 8. Request channels + lead sources | `GET /api/settings/request-channels`, `…/lead-sources` | both 200 | — | request-channels no-auth 401 |
-| 9. Reports / rapportage / analytics | `GET /api/analytics/{summary,overview,trends,funnels}`, `GET /api/rapportage/{pipeline-stats,kpis}`, `POST /api/navi/query` | all 200 | trends unknown-metric 400, kpis missing-params 400 | analytics + rapportage no-auth 401 |
+| 9. Reports / rapportage / analytics | `GET /api/analytics/{summary,overview,trends,funnels}`, `GET /api/rapportage/kpis`, `POST /api/navi/query` | all 200 | trends unknown-metric 400, kpis missing-params 400 | analytics + rapportage no-auth 401 |
 | 10. Settings | `GET /api/settings`, `…/user`, `…/forecast`, `GET /api/prospect-settings` | all 200 + contract shape | — | settings no-auth 401, invalid-auth 401 |
 | 11. Health | `GET /api/health` | 200, `status:ok` | — | public probe → 200 unauthenticated (by design) |
 | 99. Teardown | deletes the seeded POS transactions | idempotent cleanup | — | — |

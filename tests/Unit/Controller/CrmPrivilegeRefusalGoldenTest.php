@@ -68,7 +68,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Controller\NotesController::class)]
 #[CoversClass(\OCA\Pipelinq\Controller\OrganisationEnrichmentController::class)]
 #[CoversClass(\OCA\Pipelinq\Controller\ProspectController::class)]
-#[CoversClass(\OCA\Pipelinq\Controller\RapportageController::class)]
 #[CoversClass(\OCA\Pipelinq\Controller\ReportingController::class)]
 #[CoversClass(\OCA\Pipelinq\Controller\RoutingController::class)]
 #[CoversClass(\OCA\Pipelinq\Controller\SearchConsoleController::class)]
@@ -112,7 +111,6 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 		'NotesController' => ['list', 'create', 'deleteAll', 'deleteSingle'],
 		'OrganisationEnrichmentController' => ['propose', 'apply'],
 		'ProspectController' => ['index'],
-		'RapportageController' => ['getPipelineStats'],
 		'ReportingController' => ['getKpis', 'getChannels', 'getAgents', 'getSla', 'exportCsv'],
 		'ContactReportController' => ['topSubjects', 'occupancy', 'forecast'],
 		'RoutingController' => ['getSuggestions'],

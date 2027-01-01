@@ -7,8 +7,9 @@
 
   The four bespoke chart/table widgets (pipeline funnel bar chart, source
   performance table, lead-aging donut, win/loss pie + KPI block) cannot be
-  expressed as endpoint stat widgets in the dashboard grid: the page fetches
-  GET /api/rapportage/pipeline-stats ONCE and distributes the four slices to
+  expressed as endpoint stat widgets in the dashboard grid: the page renders
+  the report engine's `lead-pipeline` template ONCE (POST
+  /apps/openregister/api/reports/generate, format json) and distributes the four slices to
   presentational child widgets, and the interactivity lives INSIDE the widgets
   (the funnel's OR-sourced pipeline selector filters in memory; the win/loss
   date-range selector re-fetches the parent with dateFrom/dateTo). So instead
@@ -51,6 +52,11 @@ import LeadAgingWidget from '../../views/rapportage/LeadAgingWidget.vue'
 import PipelineFunnelWidget from '../../views/rapportage/PipelineFunnelWidget.vue'
 import SourcePerformanceWidget from '../../views/rapportage/SourcePerformanceWidget.vue'
 import WinLossWidget from '../../views/rapportage/WinLossWidget.vue'
+import {
+	leadPipelineRequest,
+	REPORT_GENERATE_PATH,
+	toLeadAnalytics,
+} from './leadPipelineReport.js'
 
 export default {
 	name: 'LeadAnalyticsSection',
@@ -76,7 +82,7 @@ export default {
 
 	methods: {
 		/**
-		 * Fetch analytics data from the rapportage pipeline-stats endpoint
+		 * Render the engine's lead-pipeline template as json
 		 * (single fetch shared across the four child widgets), matching the
 		 * legacy RapportageView behaviour.
 		 *
@@ -85,16 +91,14 @@ export default {
 		async loadStats() {
 			this.loading = true
 			try {
-				const params = {}
-				if (this.dateRange) {
-					if (this.dateRange.from) params.dateFrom = this.dateRange.from
-					if (this.dateRange.to) params.dateTo = this.dateRange.to
-				}
-				const response = await axios.get(
-					generateUrl('/apps/pipelinq/api/rapportage/pipeline-stats'),
-					{ params },
+				const response = await axios.post(
+					generateUrl(REPORT_GENERATE_PATH),
+					leadPipelineRequest({
+						from: this.dateRange?.from || null,
+						to: this.dateRange?.to || null,
+					}),
 				)
-				this.stats = response?.data || {}
+				this.stats = toLeadAnalytics(response?.data || {})
 			} catch {
 				showError(
 					t(

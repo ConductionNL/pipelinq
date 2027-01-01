@@ -59,7 +59,7 @@ class SystemTagActionsTest extends TestCase {
 	 */
 	public function testTheList(): void {
 		$service = $this->createMock(SystemTagServiceInterface::class);
-		$service->method('getTags')->with('lead')->willReturn([['id' => 1, 'name' => 'warm']]);
+		$service->expects($this->once())->method('getTags')->with('lead')->willReturn([['id' => 1, 'name' => 'warm']]);
 
 		$response = self::actions($service)->index(user: $this->createMock(IUser::class));
 		self::assertSame(['success' => true, 'tags' => [['id' => 1, 'name' => 'warm']]], $response->getData());

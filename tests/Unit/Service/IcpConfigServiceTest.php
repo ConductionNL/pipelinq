@@ -211,7 +211,7 @@ class IcpConfigServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetKvkApiKeyReadsTheRawKey(): void {
-		$this->reader->method('getString')->with('icp_kvk_api_key')->willReturn('kvk-secret');
+		$this->reader->expects($this->once())->method('getString')->with('icp_kvk_api_key')->willReturn('kvk-secret');
 
 		$this->assertSame('kvk-secret', $this->service->getKvkApiKey());
 	}//end testGetKvkApiKeyReadsTheRawKey()
