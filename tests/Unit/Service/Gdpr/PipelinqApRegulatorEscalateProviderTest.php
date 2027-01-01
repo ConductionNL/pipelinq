@@ -50,6 +50,8 @@ class PipelinqApRegulatorEscalateProviderTest extends TestCase {
 	 * trimmed; integers count, other types are skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md#scenario-escalation-returns-a-regulator-reference-and-status
 	 */
 	public function testTheFirstUsableReferenceFieldWins(): void {
 		$provider = new PipelinqApRegulatorEscalateProvider($this->createMock(LoggerInterface::class));
@@ -95,6 +97,8 @@ class PipelinqApRegulatorEscalateProviderTest extends TestCase {
 	 * A case with neither a reference nor a uuid is refused and not logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md#scenario-escalation-returns-a-regulator-reference-and-status
 	 */
 	public function testACaseWithoutAnyIdentifierIsRefused(): void {
 		$logger = $this->createMock(LoggerInterface::class);

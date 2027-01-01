@@ -11,11 +11,13 @@ pipelinq SHALL register an `IdentityVerifyProvider` implementing BSN/BRP/RvIG da
 The provider MUST expose a stable id (matching the NL pack's `identityVerifyProvider` selector) and a verify-for-case operation returning exactly one of `verified`, `failed`, or `needs-more`. Registration MUST happen in `lib/AppInfo/Application.php` `register()`, mirroring OR's existing registry bootstrap, and MUST follow the registry's first-wins collision policy. pipelinq MUST NOT embed identity verification in any local AVG engine (that engine is retired).
 
 #### Scenario: pipelinq's identity provider registers and is discoverable
+@e2e exclude covered by AvgSeamPackSelectorTest::testTheIdentityProviderIsFoundByTheNlPackSelector (phpunit): boot hands OpenRegister's identity registry a provider found under the NL pack's identityVerifyProvider id; OpenRegister's own pack-selector resolution is OpenRegister's to test
 - **WHEN** pipelinq boots on a gated install
 - **THEN** its BSN/BRP `IdentityVerifyProvider` MUST be registered in OR's `IdentityVerifyRegistry` under the id named by the NL pack
 - **AND** OR's case engine MUST be able to resolve it by that id via the pack selector
 
 #### Scenario: The provider returns a three-state verify result
+@e2e exclude covered by PipelinqBsnIdentityVerifyProviderTest::testTheFirstUsableBsnFieldIsLookedUp, ::testACaseWithoutABsnNeedsMore and ::testABrpErrorFailsClosedAndIsLogged (phpunit): verified, needs-more and failed, with a BRP error and a missing record failing closed
 - **WHEN** OR's case engine verifies a data subject through pipelinq's provider
 - **THEN** the result MUST be exactly one of `verified`, `failed`, or `needs-more`
 - **AND** an unverifiable subject MUST NOT be reported as `verified` (fail-closed)
@@ -27,11 +29,13 @@ pipelinq SHALL register a `RegulatorEscalateProvider` implementing AP-complaint 
 The provider MUST expose a stable id (matching the NL pack's `regulatorEscalateProvider` selector) and an escalate-for-case operation returning an outcome carrying a regulator reference and a status. Registration MUST happen in `lib/AppInfo/Application.php` `register()`, follow the registry's first-wins collision policy, and MUST NOT embed escalation in any local AVG engine (retired).
 
 #### Scenario: pipelinq's regulator provider registers and is discoverable
+@e2e exclude covered by AvgSeamPackSelectorTest::testTheRegulatorProviderIsFoundByTheNlPackSelector (phpunit): boot hands OpenRegister's regulator registry the AP-complaint provider found under the NL pack's regulatorEscalateProvider id; OpenRegister's own pack-selector resolution is OpenRegister's to test
 - **WHEN** pipelinq boots on a gated install
 - **THEN** its AP-complaint `RegulatorEscalateProvider` MUST be registered in OR's `RegulatorEscalateRegistry` under the id named by the NL pack
 - **AND** OR's case engine MUST resolve it by that id via the pack selector
 
 #### Scenario: Escalation returns a regulator reference and status
+@e2e exclude covered by PipelinqApRegulatorEscalateProviderTest::testTheFirstUsableReferenceFieldWins and ::testACaseWithoutAnyIdentifierIsRefused (phpunit): an escalation carries an AP-KLACHT reference, and a case without an identifier is refused, not escalated
 - **WHEN** OR's case engine escalates a case through pipelinq's provider
 - **THEN** the outcome MUST carry a regulator reference and a status
 - **AND** a failed escalation MUST NOT be reported as done (fail-closed)

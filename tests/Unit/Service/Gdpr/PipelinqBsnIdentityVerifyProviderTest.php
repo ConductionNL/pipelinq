@@ -121,6 +121,8 @@ class PipelinqBsnIdentityVerifyProviderTest extends TestCase {
 	 * @param array<string,mixed> $case The case data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md#scenario-the-provider-returns-a-three-state-verify-result
 	 */
 	#[DataProvider('casesWithoutABsn')]
 	public function testACaseWithoutABsnNeedsMore(array $case): void {
@@ -139,6 +141,8 @@ class PipelinqBsnIdentityVerifyProviderTest extends TestCase {
 	 * trimmed and integers count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md#scenario-the-provider-returns-a-three-state-verify-result
 	 */
 	public function testTheFirstUsableBsnFieldIsLookedUp(): void {
 		$this->brp->method('isConfigured')->willReturn(true);
@@ -237,6 +241,8 @@ class PipelinqBsnIdentityVerifyProviderTest extends TestCase {
 	 * A BRP error fails closed and logs the case and the error, not the BSN.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md#scenario-the-provider-returns-a-three-state-verify-result
 	 */
 	public function testABrpErrorFailsClosedAndIsLogged(): void {
 		$this->brp->method('isConfigured')->willReturn(true);
