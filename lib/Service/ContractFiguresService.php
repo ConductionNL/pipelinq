@@ -254,6 +254,6 @@ class ContractFiguresService implements ContractFiguresServiceInterface {
 			return 0.0;
 		}
 
-		return ($perPeriod / $months);
+		return ($perPeriod / (float) $months);
 	}//end monthlyValue()
 }//end class

@@ -198,7 +198,7 @@ class ContractFiguresReader {
 			$cell = ($cells[$position] ?? 0);
 			$values[$name] = 0;
 			if (is_numeric($cell) === true) {
-				$values[$name] = ($cell + 0);
+				$values[$name] = (float) $cell;
 			}
 		}
 
