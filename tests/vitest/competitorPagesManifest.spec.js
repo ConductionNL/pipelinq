@@ -61,6 +61,7 @@ describe('the Competitors pages', () => {
 			'seenAt',
 			'competitorName',
 			'title',
+			'url',
 			'kind',
 			'relevanceScore',
 			'diffSummary',

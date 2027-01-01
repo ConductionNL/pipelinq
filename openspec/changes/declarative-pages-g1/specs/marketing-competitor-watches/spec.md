@@ -33,3 +33,14 @@ The page `CompetitorWatches` on `/marketing/competitors` SHALL be a manifest ent
 - GIVEN an event no one scored
 - WHEN the events page lists it
 - THEN its relevance cell is empty
+
+## MODIFIED Requirements
+
+### Requirement: The Competitors page shows what changed and says what did not run
+
+The Competitors pages MUST list the watch events over a window, newest first, showing the competitor, the kind, the title, the link and the relevance where one exists and an empty cell where none does. They MUST offer a run action per watch and MUST show, per watch, when it last ran and what its last outcome was. The watches page's description MUST name the setting that switches the watches on, so an empty list is never the only thing the page says. The page no longer shows a separate warning when no egress source is configured: the declared index cannot bind a notice to the endpoint's `configured` flag, and showing it again needs a conditional notice in the index renderer.
+
+#### Scenario: The page names the setting
+
+- **WHEN** the Competitors page is opened on an instance with no configured egress source
+- **THEN** its description names the Marketing intelligence settings, and its last-outcome column shows "Not configured" for any watch that has run

@@ -129,6 +129,7 @@
 					{ "key": "seenAt", "label": "Seen on", "formatter": "date" },
 					{ "key": "competitorName", "label": "Competitor" },
 					{ "key": "title", "label": "Title" },
+					{ "key": "url", "label": "Link" },
 					{
 						"key": "kind",
 						"label": "Watching",
