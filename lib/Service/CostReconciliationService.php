@@ -36,6 +36,7 @@ use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -95,7 +96,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function reconcile(): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {

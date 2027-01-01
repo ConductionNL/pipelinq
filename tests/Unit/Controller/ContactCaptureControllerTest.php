@@ -42,11 +42,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class ContactCaptureControllerTest extends TestCase {
 
 	/**
-	 * The proposal double.
+	 * The proposal double: a mock, or a stub where a test only needs its answer.
 	 *
-	 * @var ContactCaptureService&MockObject
+	 * @var ContactCaptureService
 	 */
-	private ContactCaptureService&MockObject $capture;
+	private ContactCaptureService $capture;
 
 	/**
 	 * Set up the double.
@@ -66,12 +66,12 @@ class ContactCaptureControllerTest extends TestCase {
 	 * @return ContactCaptureController The controller.
 	 */
 	private function controller(mixed $text, bool $signed = true): ContactCaptureController {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->with('text', '')->willReturn($text);
-		$session = $this->createMock(IUserSession::class);
+		$request = $this->createStub(type: IRequest::class);
+		$request->method('getParam')->willReturnMap([['text', '', $text]]);
+		$session = $this->createStub(type: IUserSession::class);
 		$user    = null;
 		if ($signed === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn('rep');
 		}
 
@@ -143,7 +143,7 @@ class ContactCaptureControllerTest extends TestCase {
 	 * @return ContactCaptureController The controller.
 	 */
 	private function controllerAccepting(string $text): ContactCaptureController {
-		$this->capture = $this->createMock(ContactCaptureService::class);
+		$this->capture = $this->createStub(type: ContactCaptureService::class);
 		$this->capture->method('parse')->willReturn(['fields' => [], 'emails' => [], 'phones' => [], 'unassigned' => [], 'labelledBy' => 'rules']);
 		return $this->controller(text: $text);
 	}//end controllerAccepting()
@@ -200,13 +200,13 @@ class ContactCaptureControllerTest extends TestCase {
 	 * @return ContactCaptureController The controller.
 	 */
 	private function photoController(?array $file, ?ContactPhotoReaderInterface $photos, bool $signed = true): ContactCaptureController {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getUploadedFile')->with('file')->willReturn($file);
+		$request = $this->createStub(type: IRequest::class);
+		$request->method('getUploadedFile')->willReturnMap([['file', $file]]);
 		$request->method('getParam')->willReturn('');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$user    = null;
 		if ($signed === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn('rep');
 		}
 
@@ -332,6 +332,7 @@ class ContactCaptureControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPhotoWithoutAUserIs401(): void {
+		$this->capture->expects($this->never())->method('parse');
 		$response = $this->photoController(file: $this->upload(bytes: base64_decode(self::PNG)), photos: $this->reader(read: null), signed: false)->parse();
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
@@ -343,6 +344,7 @@ class ContactCaptureControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStatusSaysWhetherPhotosCanBeRead(): void {
+		$this->capture->expects($this->never())->method('parse');
 		$reader = $this->createMock(ContactPhotoReaderInterface::class);
 		$reader->expects($this->exactly(2))->method('isAvailable')->with('rep')->willReturnOnConsecutiveCalls(true, false);
 

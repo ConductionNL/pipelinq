@@ -44,6 +44,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -92,7 +93,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
-	#[\Override]
+	#[Override]
 	public function schemaSlug(string $configKey, string $default): string {
 		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, $configKey, '');
 		if ($slug !== '') {
@@ -168,7 +169,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
-	#[\Override]
+	#[Override]
 	public function findAll(string $schemaSlug, array $filters = []): array {
 		$context = $this->context(schemaSlug: $schemaSlug);
 		if ($context === null) {
@@ -243,7 +244,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
-	#[\Override]
+	#[Override]
 	public function save(string $schemaSlug, array $payload, ?string $id = null): ?array {
 		$context = $this->context(schemaSlug: $schemaSlug);
 		if ($context === null) {
@@ -353,7 +354,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
-	#[\Override]
+	#[Override]
 	public function idOf(?array $payload): string {
 		if ($payload === null) {
 			return '';

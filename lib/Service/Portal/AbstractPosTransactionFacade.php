@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Portal;
 
+use Override;
+
 /**
  * Per-customer read facade over posTransaction rows, owned by their client and
  * widened by the `view-invoices` delegation. Subclasses present the rows.
@@ -36,7 +38,7 @@ abstract class AbstractPosTransactionFacade extends AbstractPortalReadFacade {
 	 *
 	 * @return string The schema key.
 	 */
-	#[\Override]
+	#[Override]
 	protected function schemaKey(): string {
 		return 'posTransaction';
 	}//end schemaKey()
@@ -46,7 +48,7 @@ abstract class AbstractPosTransactionFacade extends AbstractPortalReadFacade {
 	 *
 	 * @return string The scope.
 	 */
-	#[\Override]
+	#[Override]
 	protected function delegationScope(): string {
 		return 'view-invoices';
 	}//end delegationScope()
@@ -58,7 +60,7 @@ abstract class AbstractPosTransactionFacade extends AbstractPortalReadFacade {
 	 *
 	 * @return array{0: string|null, 1: string|null} The [contactId, clientId].
 	 */
-	#[\Override]
+	#[Override]
 	protected function ownerIds(array $object): array {
 		return [null, $this->readId(value: ($object['client'] ?? null))];
 	}//end ownerIds()

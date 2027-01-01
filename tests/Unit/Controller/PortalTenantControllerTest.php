@@ -91,7 +91,7 @@ class PortalTenantControllerTest extends TestCase {
 	 */
 	public function testConfigReturnsPublicBrandingWithOkStatus(): void {
 		$this->guard->method('resolveTenant')->willReturn('tenant-a');
-		$this->tenant->method('getPublicConfig')->with(tenantId: 'tenant-a')->willReturn(
+		$this->tenant->expects($this->once())->method('getPublicConfig')->with(tenantId: 'tenant-a')->willReturn(
 			[
 				'tenantId' => 'tenant-a',
 				'displayName' => 'Acme Support',

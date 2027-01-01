@@ -58,6 +58,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NaviServiceInterface;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -177,7 +178,7 @@ class NaviService implements NaviServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#conversational-follow-up
 	 */
-	#[\Override]
+	#[Override]
 	public function processQuery(string $query, string $userId, ?string $conversationId = null): array {
 		$run = new NaviQueryRun(asked: $query, userId: $userId);
 		if ($run->query === '') {

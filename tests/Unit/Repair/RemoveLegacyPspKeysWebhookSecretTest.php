@@ -52,7 +52,7 @@ final class RemoveLegacyPspKeysWebhookSecretTest extends TestCase {
 		}
 
 		$deleted = [];
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
@@ -62,8 +62,8 @@ final class RemoveLegacyPspKeysWebhookSecretTest extends TestCase {
 			}
 		);
 
-		$step = new RemoveLegacyPspKeys(appConfig: $appConfig, logger: $this->createMock(type: LoggerInterface::class));
-		$step->run(output: $this->createMock(type: IOutput::class));
+		$step = new RemoveLegacyPspKeys(appConfig: $appConfig, logger: $this->createStub(type: LoggerInterface::class));
+		$step->run(output: $this->createStub(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 8, haystack: $deleted);
 		foreach ($deleted as $key) {

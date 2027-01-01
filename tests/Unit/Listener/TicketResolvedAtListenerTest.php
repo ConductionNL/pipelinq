@@ -53,11 +53,11 @@ class TicketResolvedAtListenerTest extends TestCase {
 	 * @return TicketResolvedAtListener
 	 */
 	private function listener(): TicketResolvedAtListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['ticket_schema' => '40'][$key] ?? $default)
 		);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
 		return new TicketResolvedAtListener($config, $time);

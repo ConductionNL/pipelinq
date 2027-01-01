@@ -43,6 +43,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SatisfactionAggregationServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -165,7 +166,7 @@ class SatisfactionAggregationService implements SatisfactionAggregationServiceIn
 	 *
 	 * @spec openspec/specs/customer-360/spec.md#requirement-per-client-satisfaction-panel
 	 */
-	#[\Override]
+	#[Override]
 	public function forClient(string $clientId, ?DateTimeImmutable $now = null): array {
 		$responses = $this->responsesFor(clientId: $clientId);
 

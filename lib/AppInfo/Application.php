@@ -183,7 +183,6 @@ class Application extends App implements IBootstrap {
 		$this->registerAppHost(context: $context);
 
 		(new NotificationRegistrar())->register(context: $context);
-		$context->registerSetupCheck(\OCA\Pipelinq\SetupCheck\PortalServiceAccountCheck::class);
 		$context->registerSetupCheck(\OCA\Pipelinq\SetupCheck\MessagingServiceAccountCheck::class);
 		$context->registerSetupCheck(\OCA\Pipelinq\SetupCheck\BackgroundServiceAccountCheck::class);
 
@@ -394,35 +393,13 @@ class Application extends App implements IBootstrap {
 					'currency' => $appConfig->getValueString(self::APP_ID, 'currency', 'EUR'),
 					'vat_rates' => $this->getContainer()->get(VatRatesInterface::class)->rates(),
 					'pipelineTarget' => $appConfig->getValueInt(self::APP_ID, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0),
-				] + $this->leadListValues(path: $this->requestPath(server: $context->getServerContainer()))
+				] + $this->getContainer()->get(LeadListConfig::class)->valuesForPath(path: $this->requestPath(server: $context->getServerContainer()))
 			);
 		} catch (\Exception $e) {
 			// Initial state unavailable — Features tab will fall back to [].
 		}//end try
 
 	}//end provideInitialStates()
-
-	/**
-	 * The Leads list's `config` values, only on a page of this app.
-	 *
-	 * Finding the pipeline the list opens on reads the pipelines and counts
-	 * open leads per pipeline. boot() runs on every page Nextcloud renders,
-	 * Files and Talk included, so elsewhere the values are left out.
-	 *
-	 * @param string $path The request path.
-	 *
-	 * @return array<string, int|string> The values, or none.
-	 *
-	 * @spec openspec/specs/lead-management/spec.md#requirement-stale-lead-detection-v1
-	 */
-	private function leadListValues(string $path): array {
-		$leadList = $this->getContainer()->get(LeadListConfig::class);
-		if ($leadList->servesPath(path: $path) === false) {
-			return [];
-		}
-
-		return $leadList->values();
-	}//end leadListValues()
 
 	/**
 	 * The request path, or '' when it cannot be read.

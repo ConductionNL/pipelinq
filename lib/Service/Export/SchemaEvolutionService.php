@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Export;
 
 use OCA\Pipelinq\Kernel\Contracts\SchemaEvolutionServiceInterface;
+use Override;
 
 /**
  * Column-drift detection for the export schema snapshots.
@@ -50,7 +51,7 @@ class SchemaEvolutionService implements SchemaEvolutionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-009-02
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-009-03
 	 */
-	#[\Override]
+	#[Override]
 	public function compareColumns(array $current, array $previous): array {
 		$changes = [];
 

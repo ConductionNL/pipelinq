@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\Pipelinq\Service\Support\ObjectEntityData;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -48,6 +49,7 @@ class ClientOrganisationsListener implements IEventListener
 {
 
     use ObjectEntityData;
+    use ResolvesRegister;
 
     /**
      * The keepiq event this listener answers.
@@ -155,7 +157,7 @@ class ClientOrganisationsListener implements IEventListener
      */
     private function clientFilters(): ?array
     {
-        $register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+        $register = $this->resolvedRegisterId();
         $schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
         if ($register === '' || $schema === '') {
             return null;

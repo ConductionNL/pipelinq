@@ -141,7 +141,7 @@ class TemplateControllerTest extends TestCase {
 	private function controller(array $params, bool $privileged = true): TemplateController {
 		$this->objects = ($this->objects ?? new TemplateStoreDouble());
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -152,7 +152,7 @@ class TemplateControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -166,21 +166,21 @@ class TemplateControllerTest extends TestCase {
 			new \OCA\Pipelinq\Service\IntegriqMarketingConsent(\OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, new \Psr\Log\NullLogger())),
 			new RegisterResolverService($appConfig),);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketer');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		// The articles expansion passes the body through: no article is picked.
-		$articles = $this->createMock(ArticleService::class);
+		$articles = $this->createStub(ArticleService::class);
 		$articles->method('loadArticlesByIds')->willReturn([]);
 		$articles->method('expandArticlesMarker')->willReturnArgument(0);
 		$articles->method('publishedArticles')->willReturn(['available' => true, 'data' => [['uuid' => 'p1', 'title' => 'Klaar']]]);

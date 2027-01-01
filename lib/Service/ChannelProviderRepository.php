@@ -35,6 +35,7 @@ use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SchemaRowQuery;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -161,7 +162,7 @@ class ChannelProviderRepository implements ChannelProviderRepositoryInterface {
 	 * @return array<string, mixed>|null Row or null.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
-	#[\Override]
+	#[Override]
 	public function findById(string $id): ?array {
 		return $this->lookup(id: $id, scope: []);
 	}//end findById()

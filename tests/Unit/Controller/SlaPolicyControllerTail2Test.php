@@ -102,7 +102,7 @@ class SlaPolicyControllerTail2Test extends TestCase {
 	 */
 	public function testCreateBySignedInUserRecordsActor(): void {
 		$captured = null;
-		$saved = $this->createMock(ObjectEntityInterface::class);
+		$saved = $this->createStub(ObjectEntityInterface::class);
 		$saved->method('jsonSerialize')->willReturn(['id' => 'p9']);
 		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options) use (&$captured, $saved) {
@@ -149,11 +149,11 @@ class SlaPolicyControllerTail2Test extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateOfStoredPolicyUsesItsData(): void {
-		$existing = $this->createMock(ObjectEntityInterface::class);
+		$existing = $this->createStub(ObjectEntityInterface::class);
 		$existing->method('getObject')->willReturn(['name' => 'Silver', 'justification' => 'old']);
 		$this->objects->expects($this->once())->method('find')->willReturn($existing);
 		$captured = null;
-		$saved = $this->createMock(ObjectEntityInterface::class);
+		$saved = $this->createStub(ObjectEntityInterface::class);
 		$saved->method('jsonSerialize')->willReturn(['id' => 'p1', 'name' => 'Gold']);
 		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options) use (&$captured, $saved) {
@@ -249,18 +249,18 @@ class SlaPolicyControllerTail2Test extends TestCase {
 	 */
 	private function controller(array $params, ?array $config = null, ?string $uid = null): SlaPolicyController {
 		$config = ($config ?? ['sla_register' => 'sla', 'sla_policy_schema' => 'policy']);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$user->method('getDisplayName')->willReturn(strtoupper($uid));
 		}

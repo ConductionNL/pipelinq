@@ -47,11 +47,13 @@ pipelinq SHALL delete its AVG/BRP background jobs and remove their `<background-
 The removed job classes MUST include `AvgDeadlineTrackerJob`, `AvgDpiaPatternDetectionJob`, `AvgRetentionJob`, `BrpHealthCheckJob`, `BrpMonitorJob`, `BrpRetentionJob` (plus the unregistered `AvgCollectEvidenceJob`), their six `<job>` entries in `appinfo/info.xml` MUST be removed, and a repair/upgrade step MUST unregister the removed jobs from `oc_jobs` so the scheduler does not log a missing-class error every tick.
 
 #### Scenario: The AVG/BRP jobs and their registrations are removed
+@e2e exclude covered in part by AvgLocalSurfaceRetirementTest::testTheRetiredJobsAreNeitherClassesNorRegistered (phpunit): the class files of the four AVG jobs, BrpHealthCheckJob and BrpMonitorJob are gone, info.xml registers none of them, and every job it registers has its class; mutation: registering BrpMonitorJob fails it. Not covered: BrpRetentionJob, which is still a live registered job and so is not asserted gone.
 - **WHEN** pipelinq's `lib/BackgroundJob/` and `appinfo/info.xml` are inspected after this change
 - **THEN** the named AVG/BRP job classes MUST be gone and their six `<job>` entries MUST be absent from `info.xml`
 - **AND** the scheduler MUST NOT reference a removed AVG/BRP job class
 
 #### Scenario: Orphaned oc_jobs rows are cleaned on upgrade
+@e2e exclude covered by AvgLocalSurfaceRetirementTest::testEveryRetiredJobHasARepairStepThatUnregistersIt (phpunit): RemoveRetiredAvgJobs and RemoveBrpMonitorState are registered repair steps and together name all six retired jobs (RemoveRetiredAvgJobsTest proves each is removed from the job list); mutation: dropping AvgCollectEvidenceJob from the step fails it.
 - **WHEN** pipelinq is upgraded past this change on an install that had the removed jobs scheduled
 - **THEN** a repair/upgrade step MUST unregister the six removed jobs from `oc_jobs`
 - **AND** the background-job scheduler MUST NOT emit a missing-class error for them

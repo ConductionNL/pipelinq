@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MergedAwayStampInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * The merge stamp on a merged-away client or contact: `mergedInto` (the
@@ -68,7 +69,7 @@ class MergedAwayStamp implements MergedAwayStampInterface {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-013-mdm-steward-ui-deep-linked-to-openregister
 	 */
-	#[\Override]
+	#[Override]
 	public function apply(string $uuid, ObjectsMergedEvent $event): void {
 		if ($this->isParty(record: $this->load(uuid: $uuid)) === false) {
 			return;

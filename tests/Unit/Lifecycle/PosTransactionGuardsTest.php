@@ -68,12 +68,12 @@ class PosTransactionGuardsTest extends TestCase {
 	 * @return PosAccessPolicy The policy.
 	 */
 	private function policy(array $admins, array $groups): PosAccessPolicy {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $a, string $k, string $d = ''): string => $d
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(fn (string $u): bool => ($admins[$u] ?? false));
 		$groupManager->method('isInGroup')->willReturnCallback(
 			fn (string $u, string $g): bool => in_array($g, ($groups[$u] ?? []), true)
@@ -178,7 +178,7 @@ class PosTransactionGuardsTest extends TestCase {
 		$objects = new GuardFakeObjectService();
 		$objects->lines = $lines;
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $a, string $k, string $d = ''): string {
 				if ($k === 'register') {
@@ -191,7 +191,7 @@ class PosTransactionGuardsTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(function (string $id) use ($objects) {
 			if ($id === 'OCA\OpenRegister\Service\ObjectService') {
 				return $objects;
@@ -203,7 +203,7 @@ class PosTransactionGuardsTest extends TestCase {
 			policy: $policy,
 			container: $container,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end confirmGuard()

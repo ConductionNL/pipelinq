@@ -150,6 +150,8 @@ final class FailingIdentityStore {
 #[UsesClass(\OCA\Pipelinq\Repair\IdentityContactMatcher::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\IdentityMomentRekeyer::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityLink::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityRecord::class)]
 #[UsesClass(IdentityCollection::class)]
 #[UsesClass(IdentityKind::class)]
 #[UsesClass(IdentityPass::class)]
@@ -177,7 +179,7 @@ final class UnifyClientContactIdentityFailureTest extends TestCase {
 	 * @return UnifyClientContactIdentity
 	 */
 	private function step(mixed $contacts, ?string $vcardUid='u-new', bool $withSourceRecords=true): UnifyClientContactIdentity {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($withSourceRecords): string {
 				$values = ['client_schema' => 'client-s', 'contact_schema' => 'contact-s'];
@@ -189,27 +191,27 @@ final class UnifyClientContactIdentityFailureTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($contacts instanceof \Throwable) {
 			$container->method('get')->willThrowException($contacts);
 		} else {
 			$container->method('get')->willReturn($contacts);
 		}
 
-		$vcards = $this->createMock(ContactVcardService::class);
+		$vcards = $this->createStub(ContactVcardService::class);
 		$vcards->method('syncToContacts')->willReturn($vcardUid);
 
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('getSchemaId')->willReturn('ticket-s');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context=[]): void {
 				$this->warnings[] = [$message, $context];
 			}
 		);
 
-		return new UnifyClientContactIdentity($this->createMock(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger);
+		return new UnifyClientContactIdentity($this->createStub(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger);
 	}//end step()
 
 	/**

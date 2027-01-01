@@ -1,0 +1,16 @@
+{
+  "change": "contract-figures-report-template",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 6891,
+  "feature_branch": "feature/6891/contract-figures-report-engine",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "1.1 Write the OpenSpec change.", "status": "done"},
+    {"id": 2, "title": "2.1 The template contract-figures in the register configuration.", "status": "done"},
+    {"id": 3, "title": "3.1 Parity test old code against the template.", "status": "done"},
+    {"id": 4, "title": "4.1 Appointment figures in engine form.", "status": "done"},
+    {"id": 5, "title": "5.1 Routes read the engine; old code removed.", "status": "todo"}
+  ]
+}
