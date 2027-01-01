@@ -28,10 +28,8 @@ namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
-use OCA\Pipelinq\Util\CastingPayloadToArray;
 use RuntimeException;
 
 /**
@@ -40,11 +38,7 @@ use RuntimeException;
  * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
  */
 class ContractFiguresReader {
-	use CastingPayloadToArray;
-
 	public const TEMPLATE_SLUG = 'contract-figures';
-
-	private const TEMPLATES = 'report-templates';
 
 	/**
 	 * The figures of the `recurringRevenue` section, in the order the template declares them.
@@ -57,15 +51,23 @@ class ContractFiguresReader {
 	private const RENEWAL_FIGURES = ['renewed', 'churned', 'renewalRate', 'churnedMrr'];
 
 	/**
+	 * The template lookup, render and figure reading.
+	 *
+	 * @var EngineReportFigures
+	 */
+	private EngineReportFigures $figures;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface  $objectService Reads the installed template.
 	 * @param ReportTemplateGenerator $generator     The report engine.
 	 */
 	public function __construct(
-		private readonly ObjectServiceInterface $objectService,
-		private readonly ReportTemplateGenerator $generator,
+		ObjectServiceInterface $objectService,
+		ReportTemplateGenerator $generator,
 	) {
+		$this->figures = new EngineReportFigures(objectService: $objectService, generator: $generator, slug: self::TEMPLATE_SLUG);
 	}//end __construct()
 
 	/**
@@ -78,8 +80,8 @@ class ContractFiguresReader {
 	 * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
 	 */
 	public function summary(): array {
-		$sections = $this->render(period: $this->period(from: null, to: null));
-		$values   = $this->metricValues(section: $sections['recurringRevenue'], names: self::REVENUE_FIGURES);
+		$sections = $this->figures->sections(template: $this->figures->template(), period: $this->period(from: null, to: null), keys: ['recurringRevenue']);
+		$values   = $this->figures->row(section: $sections['recurringRevenue'], names: self::REVENUE_FIGURES);
 
 		return [
 			'mrr'           => (float) $values['mrr'],
@@ -102,8 +104,8 @@ class ContractFiguresReader {
 	 * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
 	 */
 	public function renewals(string $from, string $to): array {
-		$sections = $this->render(period: $this->period(from: $from, to: $to));
-		$values   = $this->metricValues(section: $sections['renewals'], names: self::RENEWAL_FIGURES);
+		$sections = $this->figures->sections(template: $this->figures->template(), period: $this->period(from: $from, to: $to), keys: ['renewals']);
+		$values   = $this->figures->row(section: $sections['renewals'], names: self::RENEWAL_FIGURES);
 
 		return [
 			'renewed'     => (int) $values['renewed'],
@@ -129,79 +131,4 @@ class ContractFiguresReader {
 			to: ($to ?? $today->format('Y-m-d'))
 		);
 	}//end period()
-
-	/**
-	 * The template rendered to json, its sections by key.
-	 *
-	 * @param ReportPeriod $period The window the renewals section reads.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 *
-	 * @throws RuntimeException When the template is not installed or its render lacks a section.
-	 */
-	private function render(ReportPeriod $period): array {
-		$template = $this->template();
-		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
-		$document = json_decode((string) $rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
-		$templated = array_values((array) $template['sections']);
-		$sections = [];
-		foreach ((array) ($document['sections'] ?? []) as $position => $section) {
-			$sections[(string) ($templated[$position]['key'] ?? ($section['key'] ?? ''))] = (array) $section;
-		}
-
-		foreach (['recurringRevenue', 'renewals'] as $key) {
-			if (isset($sections[$key]) === false) {
-				throw new RuntimeException('The report render of ' . self::TEMPLATE_SLUG . ' lacks the section ' . $key);
-			}
-		}
-
-		return $sections;
-	}//end render()
-
-	/**
-	 * The installed `contract-figures` template.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When it is not installed.
-	 */
-	private function template(): array {
-		$found = $this->objectService->searchObjectsBySlug(
-			target: new RegisterSchemaSlugs(register: self::TEMPLATES, schema: self::TEMPLATES),
-			filters: ['slug' => self::TEMPLATE_SLUG]
-		);
-		foreach ((array) $found as $object) {
-			$template = $this->toArray(object: $object);
-			if (($template['slug'] ?? null) === self::TEMPLATE_SLUG) {
-				return $template;
-			}
-		}
-
-		throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' is not installed');
-	}//end template()
-
-	/**
-	 * The figures of a total section, read from its one table row by column position.
-	 *
-	 * A leading label cell, when present, is skipped.
-	 *
-	 * @param array<string, mixed> $section The rendered section.
-	 * @param array<int, string>   $names   The figures, in the template's metric order.
-	 *
-	 * @return array<string, float|int>
-	 */
-	private function metricValues(array $section, array $names): array {
-		$cells = array_values((array) ($section['table']['rows'][0] ?? []));
-		$cells = array_slice($cells, max(0, (count($cells) - count($names))));
-		$values = [];
-		foreach ($names as $position => $name) {
-			$cell = ($cells[$position] ?? 0);
-			$values[$name] = 0;
-			if (is_numeric($cell) === true) {
-				$values[$name] = (float) $cell;
-			}
-		}
-
-		return $values;
-	}//end metricValues()
 }//end class

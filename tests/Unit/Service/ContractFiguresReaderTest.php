@@ -64,7 +64,7 @@ final class ContractFiguresReaderTest extends TestCase {
 	 */
 	public function testARenderWithoutASectionFails(): void {
 		$engine = $this->engine();
-		$engine->document = ['sections' => [$engine->document['sections'][0]]];
+		$engine->document = ['sections' => []];
 
 		$this->expectException(RuntimeException::class);
 		$this->reader(engine: $engine)->summary();
