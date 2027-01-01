@@ -47,7 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Controller\EndpointQuestionController::class)]
 #[UsesClass(\OCA\Pipelinq\Portal\PortalAssertionVerifier::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\Support\EndpointAssertionGate::class)]
-class PortalQuestionControllerTest extends TestCase {
+class EndpointQuestionControllerTest extends TestCase {
 
 	private const SECRET = 'pipelinq-question-test-secret-0123';
 	private const RESIDENT = 'subj-7f3a';

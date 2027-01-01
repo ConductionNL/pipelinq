@@ -46,7 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Controller\Support\EndpointOwnTicketAction::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\Support\EndpointAssertionGate::class)]
-class PortalOwnTicketActionTest extends TestCase {
+class EndpointOwnTicketActionTest extends TestCase {
 
 	/**
 	 * The brute-force throttle.

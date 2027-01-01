@@ -33,7 +33,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * The gate over a verifier that accepts nothing and a throttler that fails.
  */
 #[CoversClass(\OCA\Pipelinq\Controller\Support\EndpointAssertionGate::class)]
-class PortalAssertionGateTest extends TestCase {
+class EndpointAssertionGateTest extends TestCase {
 
 	/**
 	 * A failing throttler does not turn the 401 into an error.

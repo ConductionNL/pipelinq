@@ -45,7 +45,7 @@ use PHPUnit\Framework\Attributes\UsesTrait;
 #[UsesClass(\OCA\Pipelinq\Controller\Support\EndpointAssertionGate::class)]
 #[UsesTrait(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
 #[UsesTrait(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
-class PortalQuoteControllerCoverageTest extends TestCase {
+class EndpointQuoteControllerCoverageTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */
 	private PortalAssertionVerifierInterface $verifier;
