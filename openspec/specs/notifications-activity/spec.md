@@ -497,6 +497,7 @@ transactional email templates beyond the OR `email` channel's subject-as-body.
 - AND the staged legal escalation chain MUST NOT be split into independent OR scheduled rules
 
 #### Scenario: 24-hour booking reminder stays imperative
+@e2e exclude covered in part by tests/Unit/Service/AppointmentReminderStampTest.php::testAnAcceptedReminderStampsTheBooking (phpunit): the reminder leaves through the mailer alone, and only an accepted one writes reminderSentAt back, which is the dedupe; the absence of an in-app or push leg is not asserted
 
 - GIVEN the `ReminderDispatchJob` 24-hour booking reminder dispatched via `AppointmentEmailService::sendReminder`
 - WHEN evaluated against the OR notification contract
