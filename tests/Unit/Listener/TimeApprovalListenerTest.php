@@ -145,7 +145,7 @@ class TimeApprovalListenerTest extends TestCase {
 			}//end saveObject()
 		};
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn(value: $objects);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $objects]]);
 
 		return new TimeApprovalListener(
 			wipService: $this->wip,

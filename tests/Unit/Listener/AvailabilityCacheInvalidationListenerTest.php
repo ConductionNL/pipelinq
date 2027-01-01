@@ -93,7 +93,7 @@ class AvailabilityCacheInvalidationListenerTest extends TestCase {
 			][$key] ?? $default)
 		);
 		$this->container = $this->createMock(type: ContainerInterface::class);
-		$this->container->method('get')->with(AvailabilityServiceInterface::class)->willReturn($this->availability);
+		$this->container->method('get')->willReturnMap([[AvailabilityServiceInterface::class, $this->availability]]);
 		$this->listener = new AvailabilityCacheInvalidationListener(
 			container: $this->container,
 			appConfig: $appConfig,
