@@ -119,7 +119,7 @@ class XWikiControllerTest extends TestCase {
 	public function testPageResanitises(): void {
 		$request = $this->createStub(type: IRequest::class);
 		$service = $this->createMock(type: XWikiService::class);
-		$service->method('getPageContent')
+		$service->expects($this->once())->method('getPageContent')
 			->with('xwiki', 'Kennisbank.Paspoort')
 			->willReturn(
 				[
