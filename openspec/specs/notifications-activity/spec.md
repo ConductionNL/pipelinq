@@ -420,6 +420,7 @@ The object lifecycle event dispatch and deep-link registration implemented in th
 **Feature tier**: V1
 
 #### Scenario: Documented operations are available for domain event dispatch
+@e2e exclude covered by ObjectEventDispatcherLiveStateTest::testEveryDocumentedOperationExecutes (phpunit): dispatchCreated, dispatchAssigneeChange, dispatchDealWon and dispatchDealLost each run and publish their activity entry
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for object lifecycle event dispatch and deep-link registration
@@ -434,6 +435,7 @@ Operations for object lifecycle event dispatch and deep-link registration MUST r
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state for domain event dispatch
+@e2e exclude covered by ObjectEventDispatcherLiveStateTest::testAssigneeChangeFollowsTheGivenAssigneeAndObject, testDealWonNotificationCarriesTheDealData and testDealLostNotifiesOnlyWhenThereIsAnAssignee (phpunit): the notification's recipient, object and parameters follow the data each call is given, and a lost deal with no assignee notifies nobody
 
 - GIVEN CRM data backing object lifecycle event dispatch and deep-link registration
 - WHEN a documented operation runs
