@@ -60,7 +60,8 @@ describe('lead list board look', () => {
 	it('switches between table, cards, the pipeline board and the map', () => {
 		const ctx = config
 		expect(ctx.viewSwitch).toEqual(['table', 'cards', 'board', 'map'])
-		expect(ctx.viewSwitchLinks).toEqual({ board: { route: 'Pipeline' } })
+		expect(ctx.viewSwitchLinks).toBeUndefined()
+		expect(ctx.board.statusField).toBe('stage')
 	})
 
 	it('registers the suggested colleagues side card', () => {
