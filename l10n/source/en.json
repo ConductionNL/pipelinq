@@ -12132,6 +12132,9 @@
         "For a request for a new environment: the package the client chose, as a short key from the portal's package list.": "For a request for a new environment: the package the client chose, as a short key from the portal's package list.",
         "Number of users": "Number of users",
         "Package": "Package",
-        "Requested address": "Requested address"
+        "Requested address": "Requested address",
+        "15 minutes": "15 minutes",
+        "30 minutes": "30 minutes",
+        "60 minutes": "60 minutes"
     }
 }

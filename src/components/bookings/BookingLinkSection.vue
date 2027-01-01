@@ -81,6 +81,7 @@ export default {
 		 * How to put the link in a saved reply.
 		 *
 		 * @return {string} The hint.
+		 * @spec openspec/changes/declarative-pages-mixed-2-my-booking-link/specs/appointment-booking/spec.md#requirement-my-booking-link-is-a-declared-settings-page
 		 */
 		inReplyHint() {
 			return t(
@@ -94,6 +95,7 @@ export default {
 		 * The mailto link that sends the booking link.
 		 *
 		 * @return {string} The mailto URL.
+		 * @spec openspec/changes/declarative-pages-mixed-2-my-booking-link/specs/appointment-booking/spec.md#requirement-my-booking-link-is-a-declared-settings-page
 		 */
 		mailto() {
 			return mailtoFor(
@@ -113,6 +115,7 @@ export default {
 
 		/**
 		 * Read the user's booking link.
+		 * @spec openspec/changes/declarative-pages-mixed-2-my-booking-link/specs/appointment-booking/spec.md#requirement-my-booking-link-is-a-declared-settings-page
 		 */
 		async load() {
 			this.loading = true
@@ -128,6 +131,7 @@ export default {
 
 		/**
 		 * Copy the link to the clipboard.
+		 * @spec openspec/changes/declarative-pages-mixed-2-my-booking-link/specs/appointment-booking/spec.md#requirement-my-booking-link-is-a-declared-settings-page
 		 */
 		async copy() {
 			try {
@@ -140,6 +144,7 @@ export default {
 
 		/**
 		 * Switch the link off; the next read makes a new one.
+		 * @spec openspec/changes/declarative-pages-mixed-2-my-booking-link/specs/appointment-booking/spec.md#requirement-my-booking-link-is-a-declared-settings-page
 		 */
 		async renew() {
 			this.renewing = true

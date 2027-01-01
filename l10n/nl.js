@@ -15646,7 +15646,10 @@ OC.L10N.register(
         "For a request for a new environment: the package the client chose, as a short key from the portal's package list.": "Bij een aanvraag voor een nieuwe omgeving: het pakket dat de klant koos, als korte sleutel uit de pakketlijst van het portaal.",
         "Number of users": "Aantal gebruikers",
         "Package": "Pakket",
-        "Requested address": "Gewenst adres"
+        "Requested address": "Gewenst adres",
+        "15 minutes": "15 minuten",
+        "30 minutes": "30 minuten",
+        "60 minutes": "60 minuten"
     },
     "nplurals=2; plural=(n != 1);"
 )

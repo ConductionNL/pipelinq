@@ -63,6 +63,7 @@ export default {
 
 		/**
 		 * Read the appointments booked through the link; a failed read shows none.
+		 * @spec openspec/changes/declarative-pages-mixed-2-my-booking-link/specs/appointment-booking/spec.md#requirement-my-booking-link-is-a-declared-settings-page
 		 */
 		async load() {
 			this.loading = true
@@ -80,6 +81,7 @@ export default {
 		 *
 		 * @param {string} start ISO start time.
 		 * @return {string} The formatted moment, or the raw value when it is not a date.
+		 * @spec openspec/changes/declarative-pages-mixed-2-my-booking-link/specs/appointment-booking/spec.md#requirement-my-booking-link-is-a-declared-settings-page
 		 */
 		when(start) {
 			const moment = new Date(start)
@@ -100,6 +102,7 @@ export default {
 		 *
 		 * @param {object} booking The booking.
 		 * @return {string} The detail line, or ''.
+		 * @spec openspec/changes/declarative-pages-mixed-2-my-booking-link/specs/appointment-booking/spec.md#requirement-my-booking-link-is-a-declared-settings-page
 		 */
 		detail(booking) {
 			const how = {
