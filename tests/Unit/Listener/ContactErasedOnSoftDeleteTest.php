@@ -164,6 +164,39 @@ class ContactErasedOnSoftDeleteTest extends TestCase {
 	}//end testThePurgeAfterASoftDeleteChangesNothingMore()
 
 	/**
+	 * A restore after the soft delete erases nothing more and does not bring
+	 * the contact link or the evidence back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-in-integriq/spec.md#scenario-a-restore-does-not-erase-and-does-not-bring-the-evidence-back
+	 */
+	public function testARestoreAfterASoftDeleteBringsNothingBack(): void {
+		$live    = $this->entity(uuid: 'c-1', schema: '17', trashed: false);
+		$trashed = $this->entity(uuid: 'c-1', schema: '17', trashed: true);
+		$this->listener->handle(event: new ObjectUpdatedEvent(newObject: $trashed, oldObject: $live));
+		$eventsAfterSoftDelete = count($this->integriq->changeEvents);
+		$historyAfterSoftDelete = $this->store->ofSchema('messagingConsentRecord');
+
+		$this->listener->handle(event: new ObjectUpdatedEvent(newObject: $live, oldObject: $trashed));
+
+		self::assertCount(
+			expectedCount: $eventsAfterSoftDelete,
+			haystack: $this->integriq->changeEvents,
+			message: 'the restore sends nothing to integriq'
+		);
+		self::assertSame(
+			expected: $historyAfterSoftDelete,
+			actual: $this->store->ofSchema('messagingConsentRecord'),
+			message: 'pipelinq erases nothing more'
+		);
+		$row = $this->integriq->rowsFor('jan@example.nl')[0];
+		self::assertSame(expected: 'opted-out', actual: $row['state'], message: 'the opt-out stays');
+		self::assertSame(expected: '', actual: $row['contactRef'], message: 'the contact link stays gone');
+		self::assertSame(expected: [], actual: $row['evidence'], message: 'the evidence stays gone');
+	}//end testARestoreAfterASoftDeleteBringsNothingBack()
+
+	/**
 	 * Updates that are not a move into the trash erase nothing.
 	 *
 	 * A restore (trashed to live) is one of them: the evidence was dropped at
