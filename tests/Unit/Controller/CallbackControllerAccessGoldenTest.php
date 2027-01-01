@@ -197,11 +197,11 @@ class CallbackControllerAccessGoldenTest extends TestCase {
 		bool $updateFails = false,
 	): CallbackController {
 		$calls = $this->calls;
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => $name === 'Accept-Language' ? 'nl' : '');
 
-		$tasks = $this->createMock(ScheduledTaskService::class);
+		$tasks = $this->createStub(ScheduledTaskService::class);
 		$tasks->method('applyAcceptLanguage')->willReturnCallback(static function (?string $acceptLanguage) use ($calls): void {
 			$calls[] = ['language', $acceptLanguage];
 		});
@@ -228,7 +228,7 @@ class CallbackControllerAccessGoldenTest extends TestCase {
 			return $taskData;
 		});
 
-		$callbacks = $this->createMock(CallbackService::class);
+		$callbacks = $this->createStub(CallbackService::class);
 		$callbacks->method('addAttempt')->willReturnCallback(static function (array $taskData, string $result, string $notes) use ($calls): array {
 			$calls[] = ['addAttempt', $result, $notes];
 			$taskData['attempts'] = [1, 2];
@@ -259,7 +259,7 @@ class CallbackControllerAccessGoldenTest extends TestCase {
 			return $taskData;
 		});
 
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notifyTaskCompleted')->willReturnCallback(static function (...$args) use ($calls): void {
 			$calls[] = array_merge(['notifyCompleted'], array_values($args));
 		});
@@ -267,21 +267,21 @@ class CallbackControllerAccessGoldenTest extends TestCase {
 			$calls[] = array_merge(['notifyReassigned'], array_values($args));
 		});
 
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static function (string $uid) use ($calls, $admin): bool {
 			$calls[] = ['isAdmin', $uid];
 			return $admin;
 		});
 
-		$session = $this->createMock(IUserSession::class);
-		$account = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$account = $this->createStub(IUser::class);
 		$account->method('getUID')->willReturn('agent-1');
 		$session->method('getUser')->willReturn($user === true ? $account : null);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(static function (string $message, array $context = []) use ($calls): void {
 			$calls[] = ['error', $message, $context];
 		});

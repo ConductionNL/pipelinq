@@ -108,7 +108,7 @@ class DialLineReaderTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->appValues[$key] ?? $default)
 		);
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->store);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->store]]);
 
 		return new DialLineReader(
 			ctiService: $cti,

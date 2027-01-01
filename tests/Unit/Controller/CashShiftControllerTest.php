@@ -72,7 +72,7 @@ class CashShiftControllerTest extends TestCase {
 		$this->summaries = $this->createMock(type: CashShiftSummaryService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => $text);
 
 		$this->controller = new CashShiftController($this->request,
@@ -92,7 +92,7 @@ class CashShiftControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end loginAs()

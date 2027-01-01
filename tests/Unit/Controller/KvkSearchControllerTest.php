@@ -47,10 +47,10 @@ class KvkSearchControllerTest extends TestCase {
 	 * @return KvkSearchController The controller.
 	 */
 	private function controller(KvkApiClient $kvk, bool $privileged, mixed $query): KvkSearchController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturn($query);
 		$user = $this->createConfiguredMock(IUser::class, ['getUID' => 'pieter']);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new KvkSearchController(

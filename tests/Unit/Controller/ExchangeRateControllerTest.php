@@ -40,7 +40,7 @@ class ExchangeRateControllerTest extends TestCase {
 			'forecast_exchange_rate_dates' => '{"USD":"2026-10-06"}',
 			'forecast_rate_overrides' => '{"GBP":{"rate":1.2,"reason":"contract","date":"2026-10-06"}}',
 		];
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);

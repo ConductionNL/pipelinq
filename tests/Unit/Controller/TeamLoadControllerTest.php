@@ -49,17 +49,17 @@ class TeamLoadControllerTest extends TestCase {
 	 * @return TeamLoadController The controller.
 	 */
 	private function controller(?string $uid, bool $privileged, array $rows=[]): TeamLoadController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$service = $this->createMock(TeamLoadService::class);
+		$service = $this->createStub(TeamLoadService::class);
 		$service->method('getTeamLoad')->willReturn($rows);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		return new TeamLoadController(
@@ -101,15 +101,15 @@ class TeamLoadControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsLoggedAndAnswered500(): void {
-		$session = $this->createMock(IUserSession::class);
-		$user    = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user    = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn(true);
 
 		$failure = new RuntimeException('register down');
-		$service = $this->createMock(TeamLoadService::class);
+		$service = $this->createStub(TeamLoadService::class);
 		$service->method('getTeamLoad')->willThrowException($failure);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')

@@ -135,15 +135,15 @@ class MarketingControllersAccessGoldenTest extends TestCase {
 	 * @return JSONResponse The response.
 	 */
 	private function invoke(string $class, string $action, bool $user, bool $privileged, bool $strict): JSONResponse {
-		$session = $this->createMock(IUserSession::class);
-		$account = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$account = $this->createStub(IUser::class);
 		$account->method('getUID')->willReturn('marketeer');
 		$session->method('getUser')->willReturn($user === true ? $account : null);
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
 		$request->method('getParams')->willReturn([]);
 

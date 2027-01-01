@@ -45,7 +45,7 @@ class ExportActionResponseTest extends TestCase {
 	 * @return ExportActionResponse
 	 */
 	private function responder(LoggerInterface $logger): ExportActionResponse {
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ExportActionResponse(l10n: $l10n, logger: $logger);

@@ -73,7 +73,7 @@ class PortalQuestionControllerTest extends TestCase {
 	 * @return PortalQuestionController
 	 */
 	private function controller(string $assertion, array $params): PortalQuestionController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'X-Portal-Subject') ? $assertion : '');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');

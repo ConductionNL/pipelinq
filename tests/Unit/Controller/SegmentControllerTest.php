@@ -169,7 +169,7 @@ class SegmentControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end authenticate()
@@ -205,7 +205,7 @@ class SegmentControllerTest extends TestCase {
 	 * @return SegmentController The wired controller.
 	 */
 	private function wiredController(ObjectServiceInterface $objects, ?ICache $cache = null): SegmentController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -218,11 +218,11 @@ class SegmentControllerTest extends TestCase {
 
 		// No app-config overrides: the service falls back to its documented
 		// defaults (register "pipelinq", schemas "segment" and "contact").
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->method('getValueInt')->willReturnArgument(2);
 
-		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory = $this->createStub(ICacheFactory::class);
 		if ($cache === null) {
 			$cacheFactory->method('isAvailable')->willReturn(false);
 			$cacheFactory->method('createLocal')->willThrowException(new \RuntimeException('no cache'));
@@ -240,8 +240,8 @@ class SegmentControllerTest extends TestCase {
 			$this->createMock(SegmentSignalService::class)
 		);
 
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketeer');
 		$session->method('getUser')->willReturn($user);
 
@@ -471,7 +471,7 @@ class SegmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefreshSizeIgnoresStaleEstimateCache(): void {
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createStub(ICache::class);
 		// A pre-edit count still sitting in the estimate cache.
 		$cache->method('get')->willReturn(99);
 
@@ -548,7 +548,7 @@ class SegmentControllerTest extends TestCase {
 			->with(rules: self::COUNTRY_RULE, entityType: 'contact')
 			->willReturn(['valid' => true, 'error' => null, 'estimatedSize' => 3]);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) {
 				return match ($key) {
@@ -685,7 +685,7 @@ class SegmentControllerTest extends TestCase {
 
 		// wiredController() wires an IRequest mock with no params by default;
 		// build a fresh controller with a request carrying the update body.
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) {
 				return match ($key) {
@@ -750,7 +750,7 @@ class SegmentControllerTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects, $schemaMapper): object {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -765,11 +765,11 @@ class SegmentControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->method('getValueInt')->willReturnArgument(2);
 
-		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory = $this->createStub(ICacheFactory::class);
 		$cacheFactory->method('isAvailable')->willReturn(false);
 		$cacheFactory->method('createLocal')->willThrowException(new \RuntimeException('no cache'));
 
@@ -789,8 +789,8 @@ class SegmentControllerTest extends TestCase {
 	 * @return IUserSession&MockObject
 	 */
 	private function wiredSession(): IUserSession {
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketeer');
 		$session->method('getUser')->willReturn($user);
 
@@ -805,7 +805,7 @@ class SegmentControllerTest extends TestCase {
 	 */
 	public function testComplianceNamesTheMembersWithoutConsent(): void {
 		$this->authenticate(uid: 'marketeer');
-		$compliance = $this->createMock(type: ComplianceService::class);
+		$compliance = $this->createStub(type: ComplianceService::class);
 		$compliance->method('checkSegmentCompliance')->willReturn(['missingConsent' => ['c-2'], 'suppressed' => ['c-9']]);
 		$this->segmentService->method('getMembersForBlast')->willReturn([
 			['contactId' => 'c-1', 'firstName' => 'Joke', 'lastName' => 'Smit', 'email' => 'joke@example.nl'],
@@ -841,7 +841,7 @@ class SegmentControllerTest extends TestCase {
 	 * @return SegmentController
 	 */
 	private function controllerWithPolicy(bool $privileged, array &$askedUids): SegmentController {
-		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(
 			static function (string $uid) use ($privileged, &$askedUids): bool {
 				$askedUids[] = $uid;

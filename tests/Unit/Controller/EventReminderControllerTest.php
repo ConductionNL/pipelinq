@@ -45,7 +45,7 @@ class EventReminderControllerTest extends TestCase {
 	 * @return EventReminderController
 	 */
 	private function controller(EventReminderServiceInterface $reminders, bool $signedIn=true): EventReminderController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 
 		return new EventReminderController(request: $this->createMock(IRequest::class), reminders: $reminders, userSession: $session);

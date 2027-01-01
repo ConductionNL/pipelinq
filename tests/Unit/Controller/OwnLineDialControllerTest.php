@@ -71,7 +71,7 @@ class OwnLineDialControllerTest extends TestCase {
 	 * @return OwnLineDialController The controller.
 	 */
 	private function controller(array $params, ?string $uid = 'agent-1', bool $privileged = true): OwnLineDialController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

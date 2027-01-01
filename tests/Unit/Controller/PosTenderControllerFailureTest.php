@@ -77,7 +77,7 @@ class PosTenderControllerFailureTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn(['name' => 'Cash']);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
 		$this->service = $this->createMock(PosTenderService::class);
@@ -221,7 +221,7 @@ class PosTenderControllerFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnonymousCallerIsRefused(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->service->expects($this->never())->method($this->anything());
 		$controller = new PosTenderController($this->createMock(IRequest::class), $this->service, $session, $this->logger);
