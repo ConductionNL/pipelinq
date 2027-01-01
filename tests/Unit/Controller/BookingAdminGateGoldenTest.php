@@ -30,7 +30,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\MockObject\Rule\AnyInvokedCount;
+use PHPUnit\Framework\MockObject\Rule\InvocationOrder;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -207,7 +207,7 @@ final class BookingAdminGateGoldenTest extends TestCase {
 			restore_error_handler();
 		}
 
-		$touched = array_sum(array_map(static fn (AnyInvokedCount $count): int => $count->numberOfInvocations(), $counters));
+		$touched = array_sum(array_map(static fn (InvocationOrder $count): int => $count->numberOfInvocations(), $counters));
 		if ($response instanceof JSONResponse && $touched === 0 && $response->getStatus() >= 400) {
 			return [$response->getStatus(), $response->getData()];
 		}
@@ -220,7 +220,7 @@ final class BookingAdminGateGoldenTest extends TestCase {
 	 *
 	 * @param ReflectionClass<object>           $class    The controller class.
 	 * @param string                            $caller   The kind of caller.
-	 * @param array<int, AnyInvokedCount>       $counters Receives one invocation counter per service mock.
+	 * @param array<int, InvocationOrder>       $counters Receives one invocation counter per service mock.
 	 *
 	 * @return object The controller.
 	 */
@@ -265,13 +265,13 @@ final class BookingAdminGateGoldenTest extends TestCase {
 	 * A mock of a collaborator whose every call is counted.
 	 *
 	 * @param string                      $type     The class or interface.
-	 * @param array<int, AnyInvokedCount> $counters Receives the counter.
+	 * @param array<int, InvocationOrder> $counters Receives the counter.
 	 *
 	 * @return object The mock.
 	 */
 	private function countingMock(string $type, array &$counters): object {
 		$mock = $this->createMock($type);
-		$count = $this->any();
+		$count = $this->atMost(PHP_INT_MAX);
 		$mock->expects($count)->method($this->anything());
 		$counters[] = $count;
 		return $mock;

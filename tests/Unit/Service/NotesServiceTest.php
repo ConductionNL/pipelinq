@@ -231,7 +231,7 @@ class NotesServiceTest extends TestCase {
 
 		$comment = $this->createMock(IComment::class);
 		$comment->method('getActorId')->willReturn('admin');
-		$this->commentsManager->method('get')->with('7')->willReturn($comment);
+		$this->commentsManager->expects($this->once())->method('get')->with('7')->willReturn($comment);
 		$this->commentsManager->expects($this->once())->method('delete')->with('7');
 
 		$this->service->deleteNote(7);

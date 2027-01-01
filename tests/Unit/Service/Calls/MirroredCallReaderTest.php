@@ -80,12 +80,16 @@ class MirroredCallReaderTest extends TestCase {
 	 * @return MirroredCallReader The reader.
 	 */
 	private function reader(): MirroredCallReader {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->store);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): FakeObjectStore => $id === 'OCA\OpenRegister\Service\ObjectService'
+				? $this->store
+				: throw new \LogicException('Unexpected service asked for: ' . $id)
+		);
 
 		return new MirroredCallReader($appConfig, $container, $this->world->account, new NullLogger());
 	}//end reader()

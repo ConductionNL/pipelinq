@@ -1,11 +1,11 @@
 <?php
 
 /**
- * Parity of the lead-pipeline template with the old lead pipeline report code.
+ * The figures of the shipped lead-pipeline template on a fixture of leads.
  *
- * RapportageService (getStageValues, getSourcePerformance, getAgingBuckets and
- * getWinLossAnalysis) and the shipped `lead-pipeline` template run over one
- * fixture of leads. The engine is a fake that reads the template's sections the
+ * The expected figures are the ones the old lead pipeline report code
+ * (RapportageService, removed once the screen read the engine) gave for the
+ * same fixture, so the template keeps giving the figures it was proven on. The engine is a fake that reads the template's sections the
  * way OpenRegister's engine did on the Nextcloud 35 stack; the template itself
  * is the one pipelinq ships.
  *
@@ -25,12 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
-use OCA\OpenRegister\Service\ObjectService;
-use OCA\Pipelinq\Service\RapportageService;
-use OCA\Pipelinq\Service\RegisterResolverService;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * The template gives the old figures (lead-pipeline-report-template).
@@ -53,19 +48,32 @@ final class LeadPipelineParityTest extends TestCase {
 		$leads = self::leads();
 		$new   = $this->templateFigures(leads: $leads, parameters: []);
 
-		self::assertSame($this->oldFigures(leads: $leads, pipelineId: null), $new);
 		self::assertSame(
 			[
-				['stage' => 'Intake', 'count' => 2, 'totalValue' => 3000.0, 'weightedValue' => 600.0],
-				['stage' => 'Offer', 'count' => 3, 'totalValue' => 12000.0, 'weightedValue' => 4500.0],
+				'stageValues'       => [
+					['stage' => 'Intake', 'count' => 2, 'totalValue' => 3000.0, 'weightedValue' => 600.0],
+					['stage' => 'Offer', 'count' => 3, 'totalValue' => 12000.0, 'weightedValue' => 4500.0],
+				],
+				'sourcePerformance' => [
+					['source' => 'referral', 'total' => 2, 'won' => 1, 'conversionRate' => 50.0, 'avgWonValue' => 4000.0],
+					['source' => 'website', 'total' => 3, 'won' => 1, 'conversionRate' => 33.3, 'avgWonValue' => 5000.0],
+				],
+				'agingCounts'       => [1, 1, 0, 0],
+				'winLoss'           => [
+					'wonCount'       => 2,
+					'lostCount'      => 1,
+					'winRate'        => 66.7,
+					'avgWonValue'    => 4500.0,
+					'avgLostValue'   => 3000.0,
+					'avgDaysToClose' => 18.3,
+				],
 			],
-			$new['stageValues']
+			$new
 		);
-		self::assertSame(['wonCount' => 2, 'lostCount' => 1, 'winRate' => 66.7, 'avgWonValue' => 4500.0, 'avgLostValue' => 3000.0, 'avgDaysToClose' => 18.3], $new['winLoss']);
 	}//end testTheTemplateGivesTheOldFigures()
 
 	/**
-	 * With the pipeline parameter set, the stage values count only that pipeline in both.
+	 * With the pipeline parameter set, the stage values count only that pipeline.
 	 *
 	 * @return void
 	 */
@@ -73,7 +81,6 @@ final class LeadPipelineParityTest extends TestCase {
 		$leads = self::leads();
 		$new   = $this->templateFigures(leads: $leads, parameters: ['pipeline' => 'p2']);
 
-		self::assertSame($this->oldFigures(leads: $leads, pipelineId: 'p2')['stageValues'], $new['stageValues']);
 		self::assertSame([['stage' => 'Offer', 'count' => 1, 'totalValue' => 3000.0, 'weightedValue' => 300.0]], $new['stageValues']);
 	}//end testThePipelineParameterNarrowsTheStageValues()
 
@@ -127,28 +134,6 @@ final class LeadPipelineParityTest extends TestCase {
 		return $leads;
 	}//end leads()
 
-	/**
-	 * The figures as the old code computes them.
-	 *
-	 * @param array<int, array<string, mixed>> $leads      The leads.
-	 * @param string|null                      $pipelineId The pipeline filter of the stage values.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function oldFigures(array $leads, ?string $pipelineId): array {
-		$service = $this->oldService(leads: $leads);
-		$stages  = $service->getStageValues(pipelineId: $pipelineId);
-		usort($stages, static fn (array $a, array $b): int => strcmp($a['stage'], $b['stage']));
-		$sources = $service->getSourcePerformance(dateFrom: self::PERIOD['from'], dateTo: self::PERIOD['to']);
-		usort($sources, static fn (array $a, array $b): int => strcmp($a['source'], $b['source']));
-
-		return [
-			'stageValues'       => array_map(static fn (array $row): array => ['stage' => $row['stage'], 'count' => $row['count'], 'totalValue' => round($row['totalValue'], 2), 'weightedValue' => round($row['weightedValue'], 2)], $stages),
-			'sourcePerformance' => $sources,
-			'agingCounts'       => array_values(array_map(static fn (array $bucket): int => $bucket['count'], $service->getAgingBuckets())),
-			'winLoss'           => $service->getWinLossAnalysis(dateFrom: self::PERIOD['from'], dateTo: self::PERIOD['to']),
-		];
-	}//end oldFigures()
 
 	/**
 	 * The figures of the shipped template, rendered by the fake engine, in the old code's shapes.
@@ -186,53 +171,6 @@ final class LeadPipelineParityTest extends TestCase {
 		];
 	}//end templateFigures()
 
-	/**
-	 * The old report service over the leads.
-	 *
-	 * @param array<int, array<string, mixed>> $leads The leads.
-	 *
-	 * @return RapportageService
-	 */
-	private function oldService(array $leads): RapportageService {
-		$appConfig = $this->createStub(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default): string => match ($key) {
-				'register'   => 'pipelinq',
-				'lead_schema' => 'lead',
-				default      => $default,
-			}
-		);
-		$objects = new class($leads) extends ObjectService {
-
-			/**
-			 * @param array<int, array<string, mixed>> $leads The leads.
-			 */
-			public function __construct(private array $leads) {
-			}
-
-			/**
-			 * @param array<string, mixed> $config        The query configuration.
-			 * @param bool                 $_rbac         Whether to enforce RBAC checks.
-			 * @param bool                 $_multitenancy Whether to enforce tenant scoping.
-			 *
-			 * @return array<int, array<string, mixed>>
-			 */
-			public function findAll(
-				array $config = [],
-				bool $_rbac = true,
-				bool $_multitenancy = true,
-			): array {
-				return $this->leads;
-			}
-		};
-
-		return new RapportageService(
-			appConfig: $appConfig,
-			logger: $this->createStub(LoggerInterface::class),
-			objectService: $objects,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
-		);
-	}//end oldService()
 
 	/**
 	 * The template as pipelinq ships it.

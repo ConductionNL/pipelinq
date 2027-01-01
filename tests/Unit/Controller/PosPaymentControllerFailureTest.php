@@ -190,7 +190,10 @@ class PosPaymentControllerFailureTest extends TestCase {
 				return ['status' => 'refunded'];
 			}
 		);
-		$this->request->method('getParam')->with('reason', '')->willReturnOnConsecutiveCalls(['not', 'text'], '  damaged  ');
+		$this->request->expects($this->exactly(count: 2))
+			->method('getParam')
+			->with('reason', '')
+			->willReturnOnConsecutiveCalls(['not', 'text'], '  damaged  ');
 
 		$this->assertSame(['status' => 'refunded'], $this->controller()->refund('tx-1')->getData());
 		$this->controller()->refund('tx-2');

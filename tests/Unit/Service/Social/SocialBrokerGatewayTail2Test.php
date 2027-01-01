@@ -57,7 +57,7 @@ class SocialBrokerGatewayTail2Test extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(SocialBrokerGateway::BROKER_CLASS)->willReturn($broker);
+		$container->expects($this->once())->method('get')->with(SocialBrokerGateway::BROKER_CLASS)->willReturn($broker);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
