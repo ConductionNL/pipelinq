@@ -41,6 +41,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\FullExportServiceInterface;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\Files\IRootFolder;
+use Override;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -122,7 +123,7 @@ class FullExportService implements FullExportServiceInterface {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
 	 */
-	#[\Override]
+	#[Override]
 	public function exportFor(string $userId): array {
 		$now      = time();
 		$name     = 'pipelinq-export-' . date('Y-m-d-His', $now) . '.zip';

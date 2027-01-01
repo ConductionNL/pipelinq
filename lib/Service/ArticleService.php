@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ArticleServiceInterface;
 use OCA\Pipelinq\Service\Marketing\PortaliqArticleStore;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -84,7 +85,7 @@ class ArticleService implements ArticleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 	 */
-	#[\Override]
+	#[Override]
 	public function publishedArticles(): array {
 		if ($this->articles->isAvailable() === false) {
 			return ['available' => false, 'data' => []];
@@ -108,7 +109,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @spec openspec/specs/marketing-blast/spec.md#requirement-a-campaign-template-may-embed-articles
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
 	 */
-	#[\Override]
+	#[Override]
 	public function loadArticlesByIds(array $articleIds): array {
 		$ids = array_values(array_filter($articleIds, static fn (mixed $id): bool => is_scalar($id) === true && (string)$id !== ''));
 		if ($ids === []) {
@@ -141,7 +142,7 @@ class ArticleService implements ArticleServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-blast/spec.md#requirement-a-campaign-template-may-embed-articles
 	 */
-	#[\Override]
+	#[Override]
 	public function expandArticlesMarker(string $body, array $articles, string $format): string {
 		return $this->expanded(body: $body, render: ['articles' => $articles, 'format' => $format]);
 	}//end expandArticlesMarker()

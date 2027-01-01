@@ -39,6 +39,7 @@ use OCA\Pipelinq\Util\ObjectServiceTarget;
 use OCA\Pipelinq\Service\Support\PageCount;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -157,7 +158,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-segment-builder-lists-the-signals-and-validates-a-rule-on-one
 	 */
-	#[\Override]
+	#[Override]
 	public function signalCatalogue(): array {
 		return $this->signals->catalogue();
 	}//end signalCatalogue()
@@ -169,7 +170,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-an-unresolved-signal-shrinks-the-audience
 	 */
-	#[\Override]
+	#[Override]
 	public function signalAvailability(): array {
 		return $this->signals->availability();
 	}//end signalAvailability()
@@ -271,7 +272,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segment-builder-composes-rule-trees
 	 */
-	#[\Override]
+	#[Override]
 	public function previewRulePayload(array $rules, string $entityType): array {
 		$error = $this->validateRules(rules: $rules, entityType: $entityType);
 		if ($error !== null) {
@@ -305,7 +306,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
-	#[\Override]
+	#[Override]
 	public function getMembersForBlast(string $segmentId): array {
 		$segment = $this->loadSegment(segmentId: $segmentId);
 		if ($segment === null) {
@@ -356,7 +357,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
-	#[\Override]
+	#[Override]
 	public function listSegments(int $page, int $limit): array {
 		$page = max(1, $page);
 		$limit = min(100, max(1, $limit));
@@ -389,7 +390,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
-	#[\Override]
+	#[Override]
 	public function getSegmentById(string $segmentId): ?array {
 		if ($segmentId === '') {
 			return null;
@@ -414,7 +415,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
-	#[\Override]
+	#[Override]
 	public function createSegment(array $payload, string $createdByUid): array {
 		$name = (string)($payload['name'] ?? '');
 		if (trim($name) === '') {
@@ -458,7 +459,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md#requirement-api-endpoints-crud-and-query
 	 */
-	#[\Override]
+	#[Override]
 	public function updateSegment(string $segmentId, array $payload): array {
 		if ($segmentId === '') {
 			return ['error' => 'Invalid id'];
@@ -653,7 +654,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
-	#[\Override]
+	#[Override]
 	public function previewSegmentMembers(string $segmentId, int $limit = 50): array {
 		$limit = min(500, max(1, $limit));
 		if ($segmentId === '') {
@@ -679,7 +680,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#segmentcontroller-task-2.7-of-giant
 	 */
-	#[\Override]
+	#[Override]
 	public function refreshSegmentSize(string $segmentId): int {
 		if ($segmentId === '') {
 			return 0;
@@ -933,7 +934,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-segments-are-live-not-frozen-lists
 	 */
-	#[\Override]
+	#[Override]
 	public function estimateSize(string $segmentId): int {
 		$cached = $this->settings->cachedEstimate(segmentId: $segmentId);
 		if ($cached !== null) {

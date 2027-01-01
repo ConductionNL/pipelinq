@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\BulkAction;
 use OCA\OpenRegister\Event\BulkActionRegistrationEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Hands OpenRegister the Fill in from KvK action.
@@ -58,7 +59,7 @@ class FillFromKvkRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof BulkActionRegistrationEvent) {
 			$event->registerAction(action: $this->action);

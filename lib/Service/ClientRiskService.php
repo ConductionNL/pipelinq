@@ -39,6 +39,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\LockedRecord;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -195,7 +196,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	public function recompute(string $clientId, ?DateTimeImmutable $now = null): bool {
 		$register = $this->registerResolver->resolve();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
@@ -229,7 +230,7 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	public function recomputeAll(?DateTimeImmutable $now = null): array {
 		$tally    = ['written' => 0, 'unchanged' => 0];
 		$register = $this->registerResolver->resolve();

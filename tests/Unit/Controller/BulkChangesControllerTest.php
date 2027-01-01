@@ -34,6 +34,7 @@ use OCA\Pipelinq\Service\BulkJob\BulkJobRows;
 use OCA\Pipelinq\Service\BulkJob\BulkScope;
 use OCA\Pipelinq\Service\BulkJob\BulkScopeResolver;
 use OCA\Pipelinq\Service\BulkJob\UndoRequest;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -52,6 +53,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(BulkJobRows::class)]
 #[UsesClass(BulkScope::class)]
 #[UsesClass(BulkScopeResolver::class)]
+#[UsesClass(RegisterResolverService::class)]
 #[UsesClass(UndoRequest::class)]
 class BulkChangesControllerTest extends TestCase {
 	private BulkJobMapperInterface&MockObject $jobs;

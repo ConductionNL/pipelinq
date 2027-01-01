@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -84,7 +85,7 @@ class AsteriskAdapter implements CtiAdapterInterface {
 	 * @return string Platform identifier.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getPlatform(): string {
 		return 'asterisk';
 	}//end getPlatform()
@@ -104,7 +105,7 @@ class AsteriskAdapter implements CtiAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-1.4
 	 */
-	#[\Override]
+	#[Override]
 	public function handleInboundWebhook(array $payload): CtiWebhookResult {
 		$fields = new WebhookFields(source: $payload);
 		return new CtiWebhookResult(
@@ -191,7 +192,7 @@ class AsteriskAdapter implements CtiAdapterInterface {
 	 * @return CtiCallResult Outcome including the new external call id.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function originateCall(string $extension, string $targetNumber, string $callerId): CtiCallResult {
 		$baseUrl = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_asterisk_api_base_url', '');
 		$auth = $this->ariAuth();
@@ -263,7 +264,7 @@ class AsteriskAdapter implements CtiAdapterInterface {
 	 * @return bool True when the signature is valid.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function verifyWebhookSignature(string $payload, string $signature): bool {
 		$expected = $this->appConfig->getValueString(AppIdentity::APP_ID, 'cti_asterisk_webhook_secret', '');
 		if ($expected === '' || $signature === '') {
