@@ -18,11 +18,13 @@ use OCA\Pipelinq\Service\Calls\CallerResolver;
 use OCA\Pipelinq\Service\Calls\MirroredCallReader;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which call the panel focuses, and that the caller is looked up as the agent.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Calls\AgentPanelReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Calls\AgentPanelRows::class)]
 class AgentPanelReaderTest extends TestCase {
 	/**
 	 * One open call as MirroredCallReader::openCallsFor() answers it.
