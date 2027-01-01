@@ -8,7 +8,7 @@
 - `KccAgentPanel` becomes a dashboard page with endpoint-bound widgets over `panel`, with refresh, and `KccAgentPanelView`, its registry entry and the browser-side row code are removed.
 
 ## Open point
-The page is opened by telephony systems with the documented link `/apps/pipelinq/kcc/agent-panel?callId=...` (docs/Integrations/kcc-agent-panel-link.md). `@route.<param>` reads only path params, so keeping that link needs a query sentinel: ConductionNL/nextcloud-vue#3995. Until it lands the page would focus the newest call.
+The page is opened by telephony systems with the documented link `/apps/pipelinq/kcc/agent-panel?callId=...` (docs/Integrations/kcc-agent-panel-link.md). `@route.<param>` reads only path params, so keeping that link needs a query sentinel: ConductionNL/nextcloud-vue#3995. Until it lands the page shows the newest call. The page polls every 5 seconds through the dashboard's `autoRefresh`, as the view did.
 
 ## Out of scope
 The call mirror, the caller lookup and the rights check (`CrmPrivilegeCheck`) are unchanged.

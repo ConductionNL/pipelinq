@@ -2,12 +2,54 @@
 	"pages": [
 		{
 			"id": "KccAgentPanel",
-			"_note": "kcc-agent-panel task 2. Custom because its data is the agent's own call from the call mirror (GET /api/kcc/agent-panel), which no user reads as register objects; no declarative page type reads that endpoint. No menu entry: an agent reaches it from a link (?callId=), see docs/Integrations/kcc-agent-panel-link.md.",
+			"_note": "kcc-agent-panel task 2, declared in declarative-pages-g3-2-kcc-agent-panel. A dashboard page over GET /api/kcc/agent-panel, the agent's own call from the call mirror: the caller card reads panel.caller, the open items panel.items. The page reads again every 5 seconds (autoRefresh) and on the refresh button, as the hand-written view polled. No menu entry: an agent reaches it from a link, see docs/Integrations/kcc-agent-panel-link.md. The `?callId=` of that link waits for the @query token of nextcloud-vue#3995; until then the page shows the newest call.",
 			"route": "/kcc/agent-panel",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Call panel",
-			"component": "KccAgentPanelView",
-			"config": {}
+			"config": {
+				"description": "Who is on the line and what is open for them.",
+				"showRefresh": true,
+				"autoRefresh": { "intervalSeconds": 5 },
+				"widgets": [
+					{
+						"id": "kcc-caller",
+						"type": "stat",
+						"title": "Caller",
+						"content": {
+							"label": "On the line",
+							"icon": "Phone",
+							"endpointSource": { "url": "/apps/pipelinq/api/kcc/agent-panel" },
+							"valueField": "panel.caller.name"
+						}
+					},
+					{
+						"id": "kcc-open-items",
+						"type": "object-table",
+						"title": "Open items",
+						"content": {
+							"emptyText": "No open items for this caller",
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/kcc/agent-panel",
+								"responsePath": "panel.items"
+							},
+							"columns": [
+								{
+									"key": "title",
+									"label": "Item",
+									"widget": "link",
+									"widgetProps": { "href": "{href}" }
+								},
+								{ "key": "kind", "label": "Kind" },
+								{ "key": "source", "label": "App" }
+							]
+						}
+					}
+				],
+				"layout": [
+					{ "id": "kc", "widgetId": "kcc-caller", "gridX": 0, "gridY": 0, "gridWidth": 4, "gridHeight": 2 },
+					{ "id": "ki", "widgetId": "kcc-open-items", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 5 }
+				]
+			}
 		}
 	]
 }
