@@ -58,14 +58,14 @@ class ContainerObjectServiceTest extends TestCase {
 		$container->expects($this->once())->method('get')
 			->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($service);
 
-		$this->assertSame($service, $this->host($container, $this->createMock(LoggerInterface::class))->read());
+		$this->assertSame($service, $this->host($container, $this->createStub(LoggerInterface::class))->read());
 	}//end testReturnsTheContainerService()
 
 	/**
 	 * @return void
 	 */
 	public function testFailureIsLoggedWithTheHostClassName(): void {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(

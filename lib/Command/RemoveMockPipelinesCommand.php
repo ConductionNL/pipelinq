@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Command;
 
 use OCA\Pipelinq\Kernel\Contracts\MockPipelineCleanupServiceInterface;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -53,7 +54,7 @@ class RemoveMockPipelinesCommand extends Command {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:pipelines:remove-mocks')
 			->setDescription('Remove the shipped, demo and mock pipelines no lead or ticket is on; list the ones kept.')
@@ -68,7 +69,7 @@ class RemoveMockPipelinesCommand extends Command {
 	 *
 	 * @return int SUCCESS, or FAILURE when a removal was refused or the run failed.
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = ($input->getOption('dry-run') === true);
 

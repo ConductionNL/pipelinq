@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Renders the template `customer-360` as json for two windows of whole days.
  *
- * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
  */
 class Customer360ReportService implements Customer360ReportServiceInterface {
 	use CastingPayloadToArray;
@@ -113,6 +113,12 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'quarter' => 'ByClient',
 			'year' => 'ByClient',
 		],
+		'revenue-by-product-category' => [
+			'week' => 'RevenueByCategory',
+			'month' => 'RevenueByCategory',
+			'quarter' => 'RevenueByCategory',
+			'year' => 'RevenueByCategory',
+		],
 		'requests-by-category' => [
 			'week' => 'requestsByCategory',
 			'month' => 'requestsByCategory',
@@ -129,6 +135,18 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	private const REVENUE_PARTS = ['settledSales', 'confirmedSales', 'wonLeadValue'];
 
 	/**
+	 * The series the revenue-by-product-category trend adds up, each with its own transaction status and date.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CATEGORY_REVENUE_PARTS = ['settledRevenueByCategory', 'confirmedRevenueByCategory'];
+
+	/**
+	 * The name a line's revenue is reported under when its product has no category.
+	 */
+	private const NO_CATEGORY = 'Other';
+
+	/**
 	 * How many customers the top-customers trend returns.
 	 */
 	private const TOP_CUSTOMERS_LIMIT = 8;
@@ -141,7 +159,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param ITimeFactory            $clock         Gives today.
 	 * @param Customer360CommercialFigures $commercialFigures The commercial overview's figures.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -161,7 +179,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @throws InvalidArgumentException When the period is not recognised.
 	 * @throws RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[Override]
 	public function overview(string $period): array {
@@ -190,7 +208,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @throws InvalidArgumentException When the period or the format is not recognised.
 	 * @throws RuntimeException When the template is not installed.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[Override]
 	public function export(string $period, string $format): array {
@@ -218,7 +236,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @throws InvalidArgumentException When the metric or the period is not recognised.
 	 * @throws RuntimeException When the template is not installed or lacks the section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[Override]
 	public function trend(string $metric, string $period): array {
@@ -246,7 +264,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return array<int, array{date: string, value: int|float}>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function series(RenderedReport $report, array $trend): array {
 		['metric' => $metric, 'section' => $section] = $trend;
@@ -254,6 +272,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		return match ($metric) {
 			'top-customers' => $this->topCustomers(report: $report, suffix: $section),
 			'revenue' => self::revenueSeries(report: $report, interval: $section),
+			'revenue-by-product-category' => $this->productCategoryRevenue(report: $report),
 			'requests-by-category' => self::categorySeries(groups: $report->groups(key: $section)),
 			'pipeline-by-stage' => self::stageSeries(groups: $report->groups(key: $section), order: $report->groups(key: 'openStageOrder')),
 			default => self::bucketSeries(groups: $report->groups(key: $section), counts: $metric === 'leads'),
@@ -268,7 +287,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return array<int, array{date: string, value: int|float}>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function bucketSeries(array $groups, bool $counts): array {
 		$series = [];
@@ -294,7 +313,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @throws InvalidArgumentException When the period is not recognised.
 	 * @throws RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[Override]
 	public function realisedCommercial(string $period): array {
@@ -310,7 +329,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @throws RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[Override]
 	public function openPipeline(array $leadFilter): array {
@@ -328,7 +347,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @throws InvalidArgumentException When the period is not recognised.
 	 * @throws RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[Override]
 	public function commercial(string $period, array $leadFilter): array {
@@ -342,7 +361,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @throws RuntimeException When the template is not installed or lacks a funnel section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[Override]
 	public function funnels(): array {
@@ -366,7 +385,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function statusCounts(array $groups, array $statuses): array {
 		$values = array_column($groups, 'value', 'key');
@@ -386,7 +405,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function percentOf(int $part, int $total): ?float {
 		if ($total > 0) {
@@ -405,7 +424,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return array<int, array{date: string, value: float}>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function stageSeries(array $groups, array $order): array {
 		$orders = array_column($order, 'value', 'key');
@@ -423,7 +442,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return array{date: string, value: float, order: int}
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function stageRow(array $group, array $orders): array {
 		$stage = (string)($group['key'] ?? '');
@@ -442,7 +461,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function stageName(string $stage): string {
 		if ($stage === '') {
@@ -462,7 +481,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @throws RuntimeException When the template lacks one of the series.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function revenueSeries(RenderedReport $report, string $interval): array {
 		$buckets = self::addGroups(report: $report, suffix: 'Per' . $interval);
@@ -483,7 +502,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return array<string, float>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function addGroups(RenderedReport $report, string $suffix): array {
 		$totals = [];
@@ -506,7 +525,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @throws RuntimeException When the template lacks one of the series.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function topCustomers(RenderedReport $report, string $suffix): array {
 		$byClient = self::addGroups(report: $report, suffix: $suffix);
@@ -514,36 +533,65 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		arsort($byClient);
 		$series = [];
 		foreach (array_slice($byClient, 0, self::TOP_CUSTOMERS_LIMIT, true) as $client => $value) {
-			$series[] = ['date' => $this->clientName(clientId: (string)$client), 'value' => round($value, 2)];
+			$series[] = ['date' => $this->nameOf(id: (string)$client, schema: 'client'), 'value' => round($value, 2)];
 		}
 
 		return $series;
 	}//end topCustomers()
 
 	/**
-	 * A client's display name; the id when it cannot be read.
+	 * The POS line revenue per product category, the largest first and named.
 	 *
-	 * @param string $clientId The client's id.
+	 * A category without a name row keeps its reference as written, and a line whose product has no category is reported as Other.
+	 * Each category is looked up once, also when both series hold it.
+	 *
+	 * @param RenderedReport $report The render.
+	 *
+	 * @return array<int, array{date: string, value: float}> One entry per category, values rounded to cents.
+	 *
+	 * @throws RuntimeException When the template lacks one of the series.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	private function productCategoryRevenue(RenderedReport $report): array {
+		$names = ['' => self::NO_CATEGORY];
+		$totals = [];
+		foreach (self::CATEGORY_REVENUE_PARTS as $part) {
+			foreach ($report->values(key: $part) as $reference => $value) {
+				$name = ($names[(string)$reference] ??= $this->nameOf(id: (string)$reference, schema: 'productCategory'));
+				$totals[$name] = (($totals[$name] ?? 0.0) + $value);
+			}
+		}
+
+		arsort($totals);
+		$toRow = static fn (int|string $name, float $value): array => ['date' => (string)$name, 'value' => round($value, 2)];
+
+		return array_map($toRow, array_keys($totals), $totals);
+	}//end productCategoryRevenue()
+
+	/**
+	 * An object's display name, read from its `name`; the id when it cannot be read.
+	 *
+	 * @param string $id     The object's id or reference.
+	 * @param string $schema The schema it belongs to (`client` or `productCategory`).
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
-	private function clientName(string $clientId): string {
+	private function nameOf(string $id, string $schema): string {
 		try {
-			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'client'));
+			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
 		} catch (Throwable) {
-			return $clientId;
+			return $id;
 		}
 
-		if ($client === null) {
-			return $clientId;
+		if ($object === null) {
+			return $id;
 		}
 
-		$row = $this->toArray(object: $client);
-
-		return (string)($row['name'] ?? $clientId);
-	}//end clientName()
+		return (string)(($this->toArray(object: $object))['name'] ?? $id);
+	}//end nameOf()
 
 	/**
 	 * The per-category counts as the old trend answered them: no empty category,
@@ -553,7 +601,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return array<int, array{date: string, value: int}>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function categorySeries(array $groups): array {
 		$counts = [];
@@ -578,7 +626,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @throws RuntimeException When it is not installed.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function template(): array {
 		$found = $this->objectService->searchObjectsBySlug(
@@ -606,7 +654,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @throws RuntimeException When the template lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function figures(array $template, ReportPeriod $period): array {
 		$report = $this->render(template: $template, period: $period);
@@ -627,7 +675,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function metricValue(array $section): ?float {
 		$value = ($section['metric']['value'] ?? null);
@@ -646,7 +694,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 *
 	 * @return RenderedReport
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function render(array $template, ReportPeriod $period): RenderedReport {
 		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');

@@ -48,6 +48,17 @@ final class IdentitySourceRecordWriter {
 	public const SOURCE_SYSTEM = 'pipelinq-identity-unify';
 
 	/**
+	 * How every sourceRecord this repair writes was linked to its master entity.
+	 *
+	 * @var array<string,string|float>
+	 */
+	private const LINKAGE = [
+		'linkageMethod' => 'system-auto-merge',
+		'linkageConfidence' => 1.0,
+		'confidence' => 1.0,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig          $appConfig The app configuration (the sourceRecord schema).
@@ -64,56 +75,58 @@ final class IdentitySourceRecordWriter {
 	/**
 	 * Write the sourceRecord of a resolved object; nothing when no sourceRecord schema is configured.
 	 *
-	 * @param IdentityPass        $pass                The collection and the kind of identity.
-	 * @param array<string,mixed> $object              The raw object (provenance rawAttributes).
-	 * @param string              $currentMasterEntity The resolved contactsUid.
+	 * @param IdentityPass $pass The collection and the kind of identity.
+	 * @param IdentityLink $link The raw object (provenance rawAttributes) and its resolved contactsUid.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
-	public function write(IdentityPass $pass, array $object, string $currentMasterEntity): void {
+	public function write(IdentityPass $pass, IdentityLink $link): void {
 		$sourceRecordSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sourceRecord_schema', '');
 		if ($sourceRecordSchema === '') {
 			// MDM source-record schema not configured; provenance is best-effort.
 			return;
 		}
 
-		$nativeId = (string)($object['id'] ?? $object['uuid'] ?? '');
-		$record = $this->sourceRecordObject(
-			entityType: $pass->kind->entityType,
-			nativeId: $nativeId,
-			currentMasterEntity: $currentMasterEntity,
-			object: $object
-		);
 		$records = new IdentityCollection(
 			objectService: $pass->collection->objectService,
 			register: $pass->collection->register,
 			schema: $sourceRecordSchema
 		);
+		$this->saveQuietly(records: $records, record: $this->sourceRecordObject(entityType: $pass->kind->entityType, link: $link));
+	}//end write()
 
+	/**
+	 * Save a sourceRecord; a failed save is logged, never thrown.
+	 *
+	 * @param IdentityCollection  $records The sourceRecord collection.
+	 * @param array<string,mixed> $record  The sourceRecord object.
+	 *
+	 * @return void
+	 */
+	private function saveQuietly(IdentityCollection $records, array $record): void {
 		try {
-			$this->store->save(collection: $records, object: $record);
+			$this->store->save(collection: $records, record: new IdentityRecord(object: $record));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Identity unify: sourceRecord provenance write failed',
-				['nativeId' => $nativeId, 'exceptionClass' => get_class($e), 'exception' => $e->getMessage()]
+				['nativeId' => $record['nativeId'], 'exceptionClass' => get_class($e), 'exception' => $e->getMessage()]
 			);
 		}
-	}//end write()
+	}//end saveQuietly()
 
 	/**
 	 * The MDM sourceRecord for a resolved object.
 	 *
-	 * @param string              $entityType          MDM entityType ('account'|'contact').
-	 * @param string              $nativeId            The pipelinq object id/uuid.
-	 * @param string              $currentMasterEntity The resolved contactsUid.
-	 * @param array<string,mixed> $object              The raw object (provenance rawAttributes).
+	 * @param string       $entityType MDM entityType ('account'|'contact').
+	 * @param IdentityLink $link       The raw object (provenance rawAttributes) and its resolved contactsUid.
 	 *
 	 * @return array<string, mixed> The sourceRecord object.
 	 */
-	private function sourceRecordObject(string $entityType, string $nativeId, string $currentMasterEntity, array $object): array {
-		$raw = $object;
+	private function sourceRecordObject(string $entityType, IdentityLink $link): array {
+		$nativeId = (string)($link->object['id'] ?? $link->object['uuid'] ?? '');
+		$raw = $link->object;
 		unset($raw['@self']);
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 
@@ -122,15 +135,12 @@ final class IdentitySourceRecordWriter {
 			'sourceSystem' => self::SOURCE_SYSTEM,
 			'nativeId' => $nativeId,
 			'entityType' => $entityType,
-			'currentMasterEntity' => $currentMasterEntity,
+			'currentMasterEntity' => $link->contactsUid,
 			'rawAttributes' => $raw,
-			'mappedAttributes' => ['contactsUid' => $currentMasterEntity],
+			'mappedAttributes' => ['contactsUid' => $link->contactsUid],
 			'firstSeen' => $now,
 			'lastSeen' => $now,
 			'lastChange' => $now,
-			'linkageMethod' => 'system-auto-merge',
-			'linkageConfidence' => 1.0,
-			'confidence' => 1.0,
-		];
+		] + self::LINKAGE;
 	}//end sourceRecordObject()
 }//end class
