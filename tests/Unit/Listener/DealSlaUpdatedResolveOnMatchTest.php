@@ -69,7 +69,7 @@ class DealSlaUpdatedResolveOnMatchTest extends TestCase {
 	 * @return void
 	 */
 	public function testAForeignUpdateResolvesNoService(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		$event = $this->updated(schema: 'schema-client', data: ['name' => 'Acme']);
 
@@ -83,11 +83,11 @@ class DealSlaUpdatedResolveOnMatchTest extends TestCase {
 	 * @return void
 	 */
 	public function testALeadUpdateResolvesTheDealService(): void {
-		$deals = $this->createMock(originalClassName: ForecastDealService::class);
+		$deals = $this->createMock(type: ForecastDealService::class);
 		$deals->method('validateTransition')->willReturn(null);
 		$deals->method('applyReopenReset')->willReturn(null);
 		$deals->method('applySlip')->willReturn(null);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->once())->method('get')
 			->with(ForecastDealServiceInterface::class)
 			->willReturn($deals);
@@ -106,9 +106,9 @@ class DealSlaUpdatedResolveOnMatchTest extends TestCase {
 		return new DealUpdatedListener(
 			schemaMapService: $this->schemaMap(),
 			container: $container,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			deferral: new RecordingDeferralService(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end dealListener()
 
@@ -123,9 +123,9 @@ class DealSlaUpdatedResolveOnMatchTest extends TestCase {
 		return new SlaObjectUpdatedListener(
 			schemaMapService: $this->schemaMap(),
 			container: $container,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			deferral: new RecordingDeferralService(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end slaListener()
 
@@ -135,7 +135,7 @@ class DealSlaUpdatedResolveOnMatchTest extends TestCase {
 	 * @return SchemaMapService
 	 */
 	private function schemaMap(): SchemaMapService {
-		$map = $this->createMock(originalClassName: SchemaMapService::class);
+		$map = $this->createMock(type: SchemaMapService::class);
 		$map->method('resolveEntityType')->willReturnCallback(
 			callback: static fn (?string $schemaId): ?string => match ($schemaId) {
 				'schema-lead' => 'lead',

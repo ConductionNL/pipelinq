@@ -39,6 +39,7 @@ use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,9 +52,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
 #[UsesClass(\OCA\Pipelinq\Adapter\ExportSinkRegistry::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\ExportDestinationValidator::class)]
 class ExportMailDestinationTest extends TestCase {

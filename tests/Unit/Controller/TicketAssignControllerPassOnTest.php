@@ -56,9 +56,9 @@ class TicketAssignControllerPassOnTest extends TestCase {
 	 * @return TicketAssignController The controller.
 	 */
 	private function controller(bool $signedIn=true): TicketAssignController {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createMock(type: TicketService::class);
 		$tickets->method('isConfigured')->willReturn(true);
 		$tickets->method('getRegisterId')->willReturn('20');
 		$tickets->method('getSchemaId')->willReturn('40');
@@ -66,14 +66,14 @@ class TicketAssignControllerPassOnTest extends TestCase {
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('sanne');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new TicketAssignController(request: $this->createMock(originalClassName: IRequest::class), tickets: $tickets, userSession: $session);
+		return new TicketAssignController(request: $this->createMock(type: IRequest::class), tickets: $tickets, userSession: $session);
 	}//end controller()
 
 	/**

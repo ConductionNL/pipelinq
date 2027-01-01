@@ -68,8 +68,8 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->quotes   = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->document = $this->createMock(originalClassName: QuoteSigningDocument::class);
+		$this->quotes   = $this->createMock(type: MainRegisterReader::class);
+		$this->document = $this->createMock(type: QuoteSigningDocument::class);
 		$this->quotes->method('find')->willReturnCallback(
 			static fn (string $schemaKey, string $id): ?array => match ($id) {
 				'q-1' => [
@@ -96,14 +96,14 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 	 * @return QuoteSigningConcludedListener
 	 */
 	private function listener(): QuoteSigningConcludedListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('pipelinq');
 
 		return new QuoteSigningConcludedListener(
 			quotes: $this->quotes,
 			document: $this->document,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end listener()
 
@@ -206,9 +206,9 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecordingFailureIsLogged(): void {
-		$quotes = $this->createMock(originalClassName: MainRegisterReader::class);
+		$quotes = $this->createMock(type: MainRegisterReader::class);
 		$quotes->method('find')->willThrowException(new \RuntimeException('store down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'Pipelinq: a signing outcome could not be recorded on the quote',
 			['quote' => 'q-1', 'exception' => 'store down']
@@ -216,7 +216,7 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 		$listener = new QuoteSigningConcludedListener(
 			quotes: $quotes,
 			document: $this->document,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			logger: $logger
 		);
 
@@ -240,8 +240,8 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 
 		foreach ($this->saved as $saved) {
 			$moment = strtotime($saved['signedAt']);
-			$this->assertGreaterThanOrEqual(expected: $before, actual: $moment);
-			$this->assertLessThanOrEqual(expected: time() + 1, actual: $moment);
+			$this->assertGreaterThanOrEqual(minimum: $before, actual: $moment);
+			$this->assertLessThanOrEqual(maximum: time() + 1, actual: $moment);
 			$this->assertArrayNotHasKey(key: 'signedDocument', array: $saved);
 		}
 

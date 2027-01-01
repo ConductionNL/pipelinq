@@ -45,11 +45,11 @@ class QuoteFromLeadCreatingListenerTest extends TestCase {
 	 * @return QuoteFromLeadCreatingListener The listener.
 	 */
 	private function listener(array $leads): QuoteFromLeadCreatingListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['salesQuote_schema' => '70'][$key] ?? $default)
 		);
-		$reader = $this->createMock(originalClassName: MainRegisterReaderInterface::class);
+		$reader = $this->createMock(type: MainRegisterReaderInterface::class);
 		$reader->method('findAsCaller')->willReturnCallback(
 			static function (string $schemaKey, string $id) use ($leads): ?array {
 				if ($schemaKey !== 'lead') {
@@ -60,7 +60,7 @@ class QuoteFromLeadCreatingListenerTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(MainRegisterReaderInterface::class)->willReturn($reader);
 
 		return new QuoteFromLeadCreatingListener(appConfig: $config, container: $container);
@@ -179,11 +179,11 @@ class QuoteFromLeadCreatingListenerTest extends TestCase {
 	 */
 	#[DataProvider('readerNotNeeded')]
 	public function testTheReaderIsResolvedOnlyWhenALeadMustBeRead(string $schema, array $data): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['salesQuote_schema' => '70'][$key] ?? $default)
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		(new QuoteFromLeadCreatingListener(appConfig: $config, container: $container))

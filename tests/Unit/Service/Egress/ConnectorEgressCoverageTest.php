@@ -32,6 +32,7 @@ use RuntimeException;
 use stdClass;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Coverage tests for ConnectorEgress.
@@ -41,8 +42,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Egress\ConnectorRead::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConnectorSourceRegister::class)]
 #[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ConnectorEgressCoverageTest extends TestCase {
 
 	/**

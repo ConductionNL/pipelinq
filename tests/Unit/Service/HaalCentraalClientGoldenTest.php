@@ -189,7 +189,7 @@ class HaalCentraalClientGoldenTest extends TestCase {
 	 */
 	private function client(?array $leaf): HaalCentraalClient {
 		$calls = $this->calls;
-		$provider = $this->createMock(originalClassName: BrpPersonProviderInterface::class);
+		$provider = $this->createMock(type: BrpPersonProviderInterface::class);
 		$provider->method('lookupByBsn')->willReturnCallback(
 			static function (string $bsn) use ($calls, $leaf): array {
 				$calls[] = ['lookupByBsn', $bsn];
@@ -201,10 +201,10 @@ class HaalCentraalClientGoldenTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message, array $context = []) use ($calls, $level): void {

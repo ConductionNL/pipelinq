@@ -24,7 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\Support\BerichtenboxFiveDayFallback;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,7 +32,7 @@ use RuntimeException;
 /**
  * An unread message is e-mailed once five working days have passed.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\BerichtenboxFiveDayFallback::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\BerichtenboxFiveDayFallback::class)]
 class BerichtenboxFiveDayFallbackTest extends TestCase {
 
 	/**

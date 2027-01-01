@@ -28,12 +28,12 @@ use OCA\Pipelinq\Repair\Support\SystemRowSaver;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The writer saves by the row's id as the admin, with RBAC and multitenancy off.
  */
-#[CoversClass(\OCA\Pipelinq\Repair\Support\SystemRowSaver::class)]
+#[CoversTrait(\OCA\Pipelinq\Repair\Support\SystemRowSaver::class)]
 class SystemRowSaverTest extends TestCase {
 
 	/**

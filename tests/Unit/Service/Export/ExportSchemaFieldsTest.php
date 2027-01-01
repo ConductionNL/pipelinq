@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -49,11 +50,11 @@ use RuntimeException;
 #[UsesClass(\OCA\Pipelinq\Service\Export\SchemaEvolutionService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\SchemaExtractRun::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ExportSchemaFieldsTest extends TestCase {
 
 	/**
@@ -134,7 +135,7 @@ class ExportSchemaFieldsTest extends TestCase {
 					return $this->answer;
 				}
 			};
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->willReturn($mapper);
 
 			$this->assertNull(actual: (new ExportSchemaFields(container: $container))->fieldsOf(schemaId: '166'));
@@ -206,12 +207,12 @@ class ExportSchemaFieldsTest extends TestCase {
 	 * @return ExportDataService
 	 */
 	private function service(array $rows, ?array $properties): ExportDataService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '28', 'ticket_schema' => '166'][$key] ?? $default)
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn($rows);
 
 		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
@@ -261,7 +262,7 @@ class ExportSchemaFieldsTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\\OpenRegister\\Db\\SchemaMapper')->willReturn($mapper);
 		return $container;
 	}//end container()

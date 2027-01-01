@@ -27,15 +27,16 @@ use OCP\IConfig;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\Pipelinq\Service\CorrespondenceLanguageService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PartyObjectRead::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PartyObjectRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CorrespondenceLanguageServiceCoverageTest extends TestCase {
 	private IFactory $factory;
 	private ObjectServiceInterface $objects;

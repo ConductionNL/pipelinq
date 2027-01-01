@@ -69,7 +69,7 @@ class WorkTicketReadsTest extends TestCase {
 		$this->queries = [];
 		$this->perType        = [];
 		$this->perTypeFilters = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config) use ($answer): array {
 				$this->queries[] = $config;
@@ -77,7 +77,7 @@ class WorkTicketReadsTest extends TestCase {
 			}
 		);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createMock(type: TicketService::class);
 		$tickets->method('isConfigured')->willReturn($configured);
 		$tickets->method('getRegisterId')->willReturn('reg-1');
 		$tickets->method('getSchemaId')->willReturn('sch-ticket');

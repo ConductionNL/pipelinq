@@ -134,7 +134,7 @@ class LandingPageProvisioningServiceTest extends TestCase {
 
 		$forms = new CampaignLandingForm(l10n: $l10n, destinations: new CampaignFormDestination());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new class ($installed, $dispatcher, $campaigns, $appConfig, $forms, $logger) extends LandingPageProvisioningService {
 

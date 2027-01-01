@@ -42,7 +42,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$this->service = new ConfigFileLoaderService(appManager: $appManager);
 	}//end setUp()
 
@@ -89,7 +89,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testLoadConfigurationFileThrowsOnMissingFile(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn('/nonexistent/path');
 
 		$service = new ConfigFileLoaderService(appManager: $appManager);
@@ -119,7 +119,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 
 		$this->tempRoots[] = $root;
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($root);
 
 		return new ConfigFileLoaderService(appManager: $appManager, appConfig: $this->appConfig);
@@ -142,7 +142,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	public function testTheStoredLeadScoreCriteriaSurviveAnImport(): void {
 		$set = (new LeadScoreCriteria())->defaults();
 		$set['criteria'][0]['enabled'] = false;
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturn((string) json_encode($set));
 
 		$monolith = ['components' => ['schemas' => ['lead' => ['configuration' => ['x-openregister-calculations' => [
@@ -163,7 +163,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function testWithoutStoredCriteriaTheShippedExpressionStays(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturn('');
 
 		$monolith = ['components' => ['schemas' => ['lead' => ['configuration' => ['x-openregister-calculations' => [
@@ -190,7 +190,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 			['key' => 'contractnummer', 'label' => 'Contractnummer', 'type' => 'text', 'maxLength' => 50],
 			['key' => 'name', 'label' => 'Name', 'type' => 'number'],
 		];
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnMap([
 			['pipelinq', 'lead_score_criteria', '', ''],
 			['pipelinq', 'client_custom_fields', '', (string) json_encode($fields)],

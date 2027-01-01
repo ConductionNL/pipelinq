@@ -24,13 +24,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\Service\Support\TicketCaseSet;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A contact moment is filed on a case once, and its primary case is one of them.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\TicketCaseSet::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\TicketCaseSet::class)]
 class TicketCaseSetTest extends TestCase {
 
 	/**

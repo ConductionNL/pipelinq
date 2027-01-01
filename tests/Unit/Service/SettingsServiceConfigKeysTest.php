@@ -68,7 +68,7 @@ class SettingsServiceConfigKeysTest extends TestCase {
 	 */
 	private function service(): SettingsService {
 		$store = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use (&$store): string {
 				return ($store[$app][$key] ?? $default);
@@ -84,11 +84,11 @@ class SettingsServiceConfigKeysTest extends TestCase {
 
 		return new SettingsService(
 			appConfig: $appConfig,
-			config: $this->createMock(originalClassName: IConfig::class),
-			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
-			pipelineService: $this->createMock(originalClassName: DefaultPipelineService::class),
-			skillService: $this->createMock(originalClassName: DefaultSkillService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			config: $this->createMock(type: IConfig::class),
+			settingsLoadService: $this->createMock(type: SettingsLoadService::class),
+			pipelineService: $this->createMock(type: DefaultPipelineService::class),
+			skillService: $this->createMock(type: DefaultSkillService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 

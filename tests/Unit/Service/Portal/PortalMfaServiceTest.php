@@ -76,9 +76,9 @@ class PortalMfaServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(type: ISecureRandom::class);
 		$random->method('generate')->willReturn('12345678901234567890');
-		$this->crypto = $this->createMock(originalClassName: ICrypto::class);
+		$this->crypto = $this->createMock(type: ICrypto::class);
 		$this->crypto->method('encrypt')->willReturnCallback(static fn (string $plain): string => 'enc:' . $plain);
 		$this->crypto->method('decrypt')->willReturnCallback(
 			static function (string $cipher): string {
@@ -89,7 +89,7 @@ class PortalMfaServiceTest extends TestCase {
 				return substr($cipher, 4);
 			}
 		);
-		$this->time = $this->createMock(originalClassName: ITimeFactory::class);
+		$this->time = $this->createMock(type: ITimeFactory::class);
 
 		$this->service = new PortalMfaService(secureRandom: $random, crypto: $this->crypto, time: $this->time);
 	}//end setUp()
@@ -173,7 +173,7 @@ class PortalMfaServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGeneratesAPaddedSecretForAnUnevenLength(): void {
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(type: ISecureRandom::class);
 		$random->method('generate')->willReturn('a');
 		$service = new PortalMfaService(secureRandom: $random, crypto: $this->crypto, time: $this->time);
 

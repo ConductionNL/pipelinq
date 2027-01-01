@@ -49,18 +49,18 @@ class PosTransactionSubtotalTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$policy = new PosAccessPolicy(
 			appConfig: $appConfig,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 		);
 
 		$this->service = new PosTransactionService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
 			appConfig: $appConfig,
 			policy: $policy,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			eventDispatcher: $this->createMock(type: IEventDispatcher::class),
 		);
 	}//end setUp()
 

@@ -26,13 +26,13 @@ use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Kernel\Contracts\BsnErasableInterface;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Rows are looked up by the BSN's hash in the host's register and schema.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\BsnHashRows::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\BsnHashRows::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
 class BsnHashRowsTest extends TestCase {
 

@@ -46,10 +46,10 @@ class ForecastAccessPolicyEdgesTest extends TestCase {
 	 * @return ForecastAccessPolicy
 	 */
 	private function policy(string $managerGroup='managers'): ForecastAccessPolicy {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($managerGroup);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $u): bool => $u === 'root');
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $u, string $g): bool => $g === 'managers' && $u === 'alice'
@@ -123,11 +123,11 @@ class ForecastAccessPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsetManagerGroupLeavesOnlyAdmins(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->expects($this->once())->method('getValueString')
 			->with('pipelinq', ForecastAccessPolicy::MANAGER_GROUP_KEY, '')
 			->willReturn('');
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $u): bool => $u === 'root');
 		$groupManager->expects($this->never())->method('isInGroup');
 		$policy = new ForecastAccessPolicy(appConfig: $appConfig, groupManager: $groupManager);
@@ -142,9 +142,9 @@ class ForecastAccessPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testMembershipIsAskedOfTheConfiguredGroup(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('forecast-leads');
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 		$groupManager->expects($this->once())->method('isInGroup')->with('bob', 'forecast-leads')->willReturn(true);
 		$policy = new ForecastAccessPolicy(appConfig: $appConfig, groupManager: $groupManager);

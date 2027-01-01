@@ -50,7 +50,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 	 * @param array             $keys   The app config values.
 	 */
 	private function rollUp(array $lines, ?ObjectEntity $parent, array $keys = self::KEYS): LineRollUp {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config, bool $_rbac = true, bool $_multitenancy = true) use ($lines): array {
 				$this->findAllConfigs[] = ['config' => $config, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
@@ -74,7 +74,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 				return new ObjectEntity();
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($keys[$key] ?? $default)
 		);

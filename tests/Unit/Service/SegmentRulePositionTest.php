@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\SegmentRulePosition;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The position of a segment rule inside its tree.
- *
- * @covers \OCA\Pipelinq\Service\SegmentRulePosition
  */
+#[CoversClass(\OCA\Pipelinq\Service\SegmentRulePosition::class)]
 class SegmentRulePositionTest extends TestCase {
 
 	/**

@@ -64,10 +64,10 @@ class ClientVcardControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
-		$this->builder = $this->createMock(originalClassName: ClientVcardBuilder::class);
+		$this->reader = $this->createMock(type: CallerObjectReaderInterface::class);
+		$this->builder = $this->createMock(type: ClientVcardBuilder::class);
 		$this->controller = new ClientVcardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			reader: $this->reader,
 			builder: $this->builder
 		);
@@ -163,9 +163,9 @@ class ClientVcardControllerTest extends TestCase {
 	public function testANamelessClientDownloadsAsClient(): void {
 		foreach ([[], ['name' => ''], ['name' => ' / ']] as $client) {
 			$controller = new ClientVcardController(
-				request: $this->createMock(originalClassName: IRequest::class),
-				reader: $this->createConfiguredMock(originalClassName: CallerObjectReaderInterface::class, configuration: ['read' => $client]),
-				builder: $this->createConfiguredMock(originalClassName: ClientVcardBuilder::class, configuration: ['build' => 'VCARD'])
+				request: $this->createMock(type: IRequest::class),
+				reader: $this->createConfiguredMock(type: CallerObjectReaderInterface::class, configuration: ['read' => $client]),
+				builder: $this->createConfiguredMock(type: ClientVcardBuilder::class, configuration: ['build' => 'VCARD'])
 			);
 
 			$response = $controller->export(id: 'c-3');

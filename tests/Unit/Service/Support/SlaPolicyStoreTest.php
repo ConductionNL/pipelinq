@@ -28,7 +28,7 @@ use OCA\Pipelinq\Service\Sla\SlaPolicyChange;
 use OCA\Pipelinq\Service\Support\SlaPolicyStore;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * Saving an SLA policy with its history and audit line, and finding the one it replaces.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\SlaPolicyStore::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\SlaPolicyStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyChange::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Sla\SlaPolicyHistory::class)]
 class SlaPolicyStoreTest extends TestCase {
@@ -51,7 +51,7 @@ class SlaPolicyStoreTest extends TestCase {
 	 * @return object The host.
 	 */
 	private function host(ObjectService $objects, ?IUser $user = null): object {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new class($objects, $session) {
@@ -116,7 +116,7 @@ class SlaPolicyStoreTest extends TestCase {
 	 * @return IUser&MockObject
 	 */
 	private function sanne(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('sanne');
 		$user->method('getDisplayName')->willReturn('Sanne de Vries');
 		return $user;
@@ -130,7 +130,7 @@ class SlaPolicyStoreTest extends TestCase {
 	 * @return ObjectEntityInterface&MockObject
 	 */
 	private function entity(array $data): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getObject')->willReturn($data);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
@@ -144,7 +144,7 @@ class SlaPolicyStoreTest extends TestCase {
 	public function testANewPolicyIsSavedWithItsFirstHistoryEntry(): void {
 		$saved   = null;
 		$options = null;
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			function (array $object, $opts) use (&$saved, &$options): ObjectEntityInterface {
 				$saved   = $object;
@@ -180,7 +180,7 @@ class SlaPolicyStoreTest extends TestCase {
 	 */
 	public function testWithoutAUserTheSystemIsTheActor(): void {
 		$saved   = null;
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$saved): ObjectEntityInterface {
 				$saved = $object;
@@ -205,7 +205,7 @@ class SlaPolicyStoreTest extends TestCase {
 		$stored  = $this->entity(data: ['name' => 'Oud', 'history' => [['actor' => 'piet', 'at' => '2026-01-01']]]);
 		$saved   = null;
 		$options = null;
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturn($stored);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, $opts) use (&$saved, &$options): ObjectEntityInterface {
@@ -238,7 +238,7 @@ class SlaPolicyStoreTest extends TestCase {
 	 */
 	public function testAnUnknownPolicyIsSavedAsNew(): void {
 		$saved   = null;
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willThrowException(new RuntimeException('not found'));
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$saved): ObjectEntityInterface {
@@ -263,7 +263,7 @@ class SlaPolicyStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingSaveAnswers500(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willThrowException(new RuntimeException('disk full'));
 		$host = $this->host(objects: $objects);
 
@@ -287,7 +287,7 @@ class SlaPolicyStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testSerialiseShapes(): void {
-		$host = $this->host(objects: $this->createMock(originalClassName: ObjectService::class));
+		$host = $this->host(objects: $this->createMock(type: ObjectService::class));
 		$json = new class() {
 			/**
 			 * @return array<string, int>

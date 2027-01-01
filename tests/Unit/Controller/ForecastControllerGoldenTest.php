@@ -34,7 +34,9 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -53,9 +55,9 @@ use Throwable;
 #[CoversClass(\OCA\Pipelinq\Lifecycle\ForecastAccess::class)]
 #[CoversClass(\OCA\Pipelinq\Service\ForecastOverrideDesk::class)]
 #[CoversClass(\OCA\Pipelinq\Service\ForecastSnapshotQuery::class)]
-#[CoversClass(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ForecastControllerGoldenTest extends TestCase {
 	use ComparesGolden;
 

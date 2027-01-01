@@ -45,7 +45,7 @@ class IntegrationRegistrarTest extends TestCase {
 	 */
 	public function testEachContractIsAliasedToItsImplementation(): void {
 		$aliases = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->expects($this->exactly(count: 3))
 			->method('registerServiceAlias')
 			->willReturnCallback(

@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Scriptable ObjectService fake: per-method canned results or throws.
@@ -172,7 +173,7 @@ class TenderCoverageObjectService {
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
 #[CoversClass(\OCA\Pipelinq\Service\PosTenderService::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
 #[UsesClass(\OCA\Pipelinq\Event\TenderPostedEvent::class)]
 #[UsesClass(\OCA\Pipelinq\Service\InvalidTenderException::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TenderTypeNotFoundException::class)]

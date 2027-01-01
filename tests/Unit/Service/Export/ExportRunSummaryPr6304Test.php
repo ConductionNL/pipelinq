@@ -14,13 +14,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Export;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\Export\CronExpressionHelper;
 use OCA\Pipelinq\Service\Export\ExportRunSummary;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What an export job shows about its last run and its next one.
- *
- * @covers \OCA\Pipelinq\Service\Export\ExportRunSummary
  */
+#[CoversClass(\OCA\Pipelinq\Service\Export\ExportRunSummary::class)]
 class ExportRunSummaryPr6304Test extends TestCase {
 
 	/**
@@ -29,7 +29,7 @@ class ExportRunSummaryPr6304Test extends TestCase {
 	 * @return void
 	 */
 	public function testAFinishedRunIsSummarised(): void {
-		$summary = (new ExportRunSummary(cron: $this->createMock(originalClassName: CronExpressionHelper::class)))->lastRunSummary(
+		$summary = (new ExportRunSummary(cron: $this->createMock(type: CronExpressionHelper::class)))->lastRunSummary(
 			run: [
 				'status' => 'partial',
 				'startedAt' => '2026-12-27T08:00:00+00:00',
@@ -60,7 +60,7 @@ class ExportRunSummaryPr6304Test extends TestCase {
 	 * @return void
 	 */
 	public function testARunWithoutAnEndFallsBackToItsStartAndDefaults(): void {
-		$helper = new ExportRunSummary(cron: $this->createMock(originalClassName: CronExpressionHelper::class));
+		$helper = new ExportRunSummary(cron: $this->createMock(type: CronExpressionHelper::class));
 
 		$running = $helper->lastRunSummary(run: ['status' => 'running', 'startedAt' => '2026-12-27T08:00:00+00:00', 'errorMessage' => '']);
 		$empty   = $helper->lastRunSummary(run: []);
@@ -86,7 +86,7 @@ class ExportRunSummaryPr6304Test extends TestCase {
 	 * @return void
 	 */
 	public function testADisabledJobHasNoNextRun(): void {
-		$cron = $this->createMock(originalClassName: CronExpressionHelper::class);
+		$cron = $this->createMock(type: CronExpressionHelper::class);
 		$cron->expects($this->never())->method('nextRunAfter');
 
 		$job  = ['enabled' => false, 'scheduleCron' => '0 3 * * *'];
@@ -103,7 +103,7 @@ class ExportRunSummaryPr6304Test extends TestCase {
 	 */
 	public function testAnEnabledJobAnswersTheNextRunOfItsSchedule(): void {
 		$now  = new DateTimeImmutable('2026-12-28T01:00:00+00:00');
-		$cron = $this->createMock(originalClassName: CronExpressionHelper::class);
+		$cron = $this->createMock(type: CronExpressionHelper::class);
 		$cron->expects($this->exactly(count: 2))->method('nextRunAfter')
 			->with('0 3 * * *', $now)
 			->willReturnOnConsecutiveCalls(new DateTimeImmutable('2026-12-28T03:00:00+00:00'), null);
