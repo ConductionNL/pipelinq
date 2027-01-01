@@ -39,6 +39,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -114,7 +115,7 @@ class SnapshotGenerationService implements SnapshotGenerationServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-01
 	 */
-	#[\Override]
+	#[Override]
 	public function generate(?DateTimeImmutable $asOf = null): array {
 		$asOf = $asOf ?? new DateTimeImmutable();
 		$periodId = $this->period->currentPeriodId($asOf);
