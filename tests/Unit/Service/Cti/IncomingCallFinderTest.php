@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Calls\MirroredCallReader;
 use OCA\Pipelinq\Service\Cti\IncomingCallFinder;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
@@ -222,6 +223,30 @@ class IncomingCallFinderTest extends TestCase {
 			);
 		}
 	}//end testTheScreenPopIsPossibleOnlyWithAPlatformOrTheMirror()
+
+	/**
+	 * Every read of the configuration leaves its answer for the app page, in isPossible() and forAgent() alike.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testEachConfigurationReadIsRemembered(): void {
+		$this->mirrored = false;
+		$cti = $this->createMock(originalClassName: CtiService::class);
+		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
+		$record = $this->createMock(originalClassName: ScreenPopRecord::class);
+		$record->expects($this->exactly(2))->method('remember')->with(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
+		$finder = new IncomingCallFinder(
+			ctiService: $cti,
+			ticketService: $this->createMock(originalClassName: TicketService::class),
+			mirror: $this->mirror(),
+			record: $record
+		);
+
+		$this->assertFalse($finder->isPossible());
+		$this->assertFalse($finder->forAgent(userId: 'agent-1', now: self::NOW)['enabled']);
+	}//end testEachConfigurationReadIsRemembered()
 
 	/**
 	 * A ringing call on the agent's line is returned with what the card shows.

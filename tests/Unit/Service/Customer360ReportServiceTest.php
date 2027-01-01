@@ -10,7 +10,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
  */
 
 declare(strict_types=1);
@@ -40,6 +40,13 @@ class Customer360ReportServiceTest extends TestCase {
 	 * @var array<int, array{0: string, 1: string}>
 	 */
 	private array $periods = [];
+
+	/**
+	 * The formats the fake engine was asked to write, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $formats = [];
 
 	/**
 	 * The templates the fake engine was asked to render, in order.
@@ -74,6 +81,7 @@ class Customer360ReportServiceTest extends TestCase {
 		$overview = $service->overview(period: 'month');
 
 		$this->assertSame([['2026-12-01', '2026-12-30'], ['2026-11-01', '2026-11-30']], $this->periods);
+		$this->assertSame(['json', 'json'], $this->formats);
 		$this->assertSame(
 			[
 				'leadConversionRate' => 33.3,
@@ -146,8 +154,8 @@ class Customer360ReportServiceTest extends TestCase {
 	 */
 	public function testUnknownTrendAndMissingSeriesAreRefused(): void {
 		try {
-			$this->service(template: self::template(), documents: [])->trend(metric: 'revenue-by-product-category', period: 'month');
-			$this->fail('top-customers was answered');
+			$this->service(template: self::template(), documents: [])->trend(metric: 'unknown-metric', period: 'month');
+			$this->fail('an unknown metric was answered');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame('Unsupported metric', $e->getMessage());
 		}
@@ -480,6 +488,38 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testTopCustomersAddTheClientSeriesAndNameThem()
 
 	/**
+	 * The revenue per product category adds the settled and confirmed line series, names each category, files a line without one under Other and comes largest first.
+	 *
+	 * @return void
+	 */
+	public function testRevenueByProductCategoryAddsBothSeriesAndNamesTheCategories(): void {
+		$template = self::template();
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$values = [
+			'settledRevenueByCategory' => [['key' => 'cat-a', 'value' => 100.004], ['key' => '', 'value' => 30], ['key' => 'legacy text', 'value' => 5]],
+			'confirmedRevenueByCategory' => [['key' => 'cat-a', 'value' => 20], ['key' => 'cat-b', 'value' => 200]],
+		];
+		foreach ($values as $part => $groups) {
+			$template['sections'][] = ['key' => $part, 'type' => 'grouped'];
+			$document['sections'][] = ['key' => $part, 'groups' => $groups];
+		}
+
+		$named = $this->createMock(ObjectEntityInterface::class);
+		$named->method('getObject')->willReturn(['name' => 'Coffee']);
+		$unnamed = $this->createMock(ObjectEntityInterface::class);
+		$unnamed->method('getObject')->willReturn(['name' => 'Tea']);
+		$this->found = ['cat-a' => $named, 'cat-b' => $unnamed];
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'revenue-by-product-category', period: 'quarter');
+
+		$this->assertSame(
+			[['date' => 'Tea', 'value' => 200.0], ['date' => 'Coffee', 'value' => 120.0], ['date' => 'Other', 'value' => 30.0], ['date' => 'legacy text', 'value' => 5.0]],
+			$trend['series']
+		);
+		$this->assertSame('revenue-by-product-category', $trend['metric']);
+	}//end testRevenueByProductCategoryAddsBothSeriesAndNamesTheCategories()
+
+	/**
 	 * An unknown period is refused before the engine is asked.
 	 *
 	 * @return void
@@ -503,6 +543,7 @@ class Customer360ReportServiceTest extends TestCase {
 		$file = $this->service(template: self::template(), documents: [['sections' => []]])->export(period: 'week', format: 'csv');
 
 		$this->assertSame([['2026-12-24', '2026-12-30']], $this->periods);
+		$this->assertSame(['csv'], $this->formats);
 		$this->assertSame('application/json', $file['mime']);
 		$this->assertSame('r.json', $file['filename']);
 		$this->assertSame('{"sections":[]}', $file['bytes']);
@@ -572,18 +613,21 @@ class Customer360ReportServiceTest extends TestCase {
 
 		$periods = &$this->periods;
 		$templates = &$this->templates;
-		$engine = new class($documents, $periods, $templates) extends ReportTemplateGenerator {
+		$formats = &$this->formats;
+		$engine = new class($documents, $periods, $templates, $formats) extends ReportTemplateGenerator {
 			/**
 			 * Constructor.
 			 *
 			 * @param array<int, array<string, mixed>>        $documents The answers.
 			 * @param array<int, array{0: string, 1: string}> $periods   Collects the periods asked for.
 			 * @param array<int, array<string, mixed>>        $templates Collects the templates rendered.
+			 * @param array<int, string>                      $formats   Collects the formats asked for.
 			 */
 			public function __construct(
 				private array $documents,
 				private array &$periods,
 				private array &$templates,
+				private array &$formats,
 			) {
 			}
 
@@ -597,6 +641,7 @@ class Customer360ReportServiceTest extends TestCase {
 			public function generate(array $template, ReportPeriod $period, string $format): array {
 				$this->periods[] = [$period->from, $period->to];
 				$this->templates[] = $template;
+				$this->formats[] = $format;
 				return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => (string)json_encode(array_shift($this->documents))];
 			}
 		};

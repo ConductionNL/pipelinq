@@ -39,7 +39,7 @@ class SchemaSlugTableTest extends TestCase {
 	 */
 	public function testIdsAreReadForTheSlugAndTheApp(): void {
 		$result = $this->createMock(IResult::class);
-		$result->method('fetchAll')->with(\PDO::FETCH_COLUMN)->willReturn([4 => 17, 9 => 23]);
+		$result->expects($this->once())->method('fetchAll')->with(\PDO::FETCH_COLUMN)->willReturn([4 => 17, 9 => 23]);
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects(self::once())->method('executeQuery')
 			->with('SELECT id FROM `*PREFIX*openregister_schemas` WHERE slug = ? AND application = ?', ['klant', 'pipelinq'])

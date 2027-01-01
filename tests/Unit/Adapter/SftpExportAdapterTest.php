@@ -144,7 +144,7 @@ class SftpExportAdapterTest extends TestCase {
 		$this->calls = [];
 		$this->reads = [];
 
-		$register = $this->createMock(type: ConnectorSourceRegister::class);
+		$register = $this->createStub(type: ConnectorSourceRegister::class);
 		$register->method('slugOrNull')->willReturn('integriq');
 
 		$test = $this;
@@ -223,7 +223,7 @@ class SftpExportAdapterTest extends TestCase {
 			$services[self::CLIENT] = $client;
 		}
 
-		$container = $this->createMock(type: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
 				if (isset($services[$id]) === false) {
@@ -234,7 +234,7 @@ class SftpExportAdapterTest extends TestCase {
 			}
 		);
 
-		return new SftpExportAdapter(container: $container, logger: $this->createMock(type: LoggerInterface::class));
+		return new SftpExportAdapter(container: $container, logger: $this->createStub(type: LoggerInterface::class));
 	}//end adapter()
 
 	/**

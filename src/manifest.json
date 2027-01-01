@@ -12122,7 +12122,8 @@
 				"gridFloat": false,
 				"greeting": "date",
 				"descriptionSource": {
-					"url": "/apps/pipelinq/api/worklist/summary"
+					"url": "/apps/pipelinq/api/worklist/items?bucket=grouped&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
+					"path": "text"
 				},
 				"_headerActionsNote": "Quick actions (REQ-MW-100, board PqMyWork): New ticket opens the New request dialog with the agent as handler and Open after creating unticked, so the agent stays here and the lists read again (cn:page:refresh) and show the new ticket; New contact opens the contact dialog, which opens the new contact. No New lead, as the board draws. Both are items of the header's Actions menu (placement: menu); Download stays a header button.",
 				"headerActions": [
@@ -12400,7 +12401,7 @@
 						"title": "Whose work",
 						"showTitle": true,
 						"_note": "REQ-MW-180: My items, Team (a member of a team manager group, named in the admin settings) and Organisation (an administrator), as GET /api/my-work/team lists them for the user. Hidden when the user has only their own work. The lists, the download and the week tiles pass the scope on; every read stays under the user's own OpenRegister permissions. Not yet: the lens chip counts and the My leads and My follow-ups lists still count the user's own work.",
-						"visibleWhen": { "endpoint": "/apps/pipelinq/api/my-work/team", "field": "scopes", "op": "notEmpty" },
+						"visibleWhen": { "endpoint": "/apps/pipelinq/api/my-work/overview", "field": "team.scopes", "op": "notEmpty" },
 						"content": {
 							"style": "chips",
 							"label": "Whose work",
@@ -12409,8 +12410,8 @@
 							"default": "mine",
 							"seedDefault": true,
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/my-work/team",
-								"responsePath": "scopes"
+								"url": "/apps/pipelinq/api/my-work/overview",
+								"responsePath": "team.scopes"
 							}
 						}
 					},
@@ -12431,8 +12432,8 @@
 							"allLabel": "Back to team",
 							"showCounts": true,
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/my-work/team",
-								"responsePath": "members"
+								"url": "/apps/pipelinq/api/my-work/overview",
+								"responsePath": "team.members"
 							}
 						}
 					},
@@ -12872,14 +12873,14 @@
 						"title": "Upcoming meetings",
 						"_note": "my-work-roadmap REQ-MW-130: the user's own calendar events of the next 7 days whose description or location links a client, contact or lead page. Hidden when there are none, or without the Calendar app (the endpoint answers an empty list). No board draws this section yet; it is the full-width row under the leads and follow-ups.",
 						"visibleWhen": {
-							"endpoint": "/apps/pipelinq/api/my-work/meetings",
-							"field": "items",
+							"endpoint": "/apps/pipelinq/api/my-work/overview",
+							"field": "meetings.items",
 							"op": "notEmpty"
 						},
 						"content": {
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/my-work/meetings",
-								"responsePath": "items"
+								"url": "/apps/pipelinq/api/my-work/overview",
+								"responsePath": "meetings.items"
 							},
 							"limit": 5,
 							"presentation": "rows",
@@ -12904,8 +12905,8 @@
 						"collapsible": true,
 						"content": {
 							"endpointSource": {
-								"url": "/apps/pipelinq/api/my-work/recent-activity",
-								"responsePath": "items"
+								"url": "/apps/pipelinq/api/my-work/overview",
+								"responsePath": "recentActivity.items"
 							},
 							"limit": 10,
 							"presentation": "rows",

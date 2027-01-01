@@ -6,4 +6,4 @@
 - [ ] 2.1 Prospects: declare as an index over `/api/prospects` with score banding and a convert-to-lead row action.
 - [ ] 3.1 KeywordIntelligence: declare as an index or a tab of SearchQueries.
 - [ ] 4.1 CompetitorWatches: declare as an index grouped by watch or a tab of SearchQueries.
-- [ ] 5.1 RetentionReview: declare as an index over the destruction-list endpoint with approve and reject actions.
+- [x] 5.1 RetentionReview: declare as an index over the destruction-list endpoint with approve and reject actions.

@@ -57,7 +57,7 @@ class NotifierAssignmentMessageTest extends TestCase {
 	 */
 	private function prepare(string $subject, array $params, string $objectType, string $objectId): array {
 		$this->calls = [];
-		$notification = $this->createMock(INotification::class);
+		$notification = $this->createStub(INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($params);
@@ -72,7 +72,7 @@ class NotifierAssignmentMessageTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
@@ -80,10 +80,10 @@ class NotifierAssignmentMessageTest extends TestCase {
 			// Nextcloud's L10N::l() formats only a \DateTime; any other object becomes timestamp 0.
 			static fn (string $type, mixed $data): string => $data instanceof \DateTime ? $type.' '.$data->format('Y-m-d H:i') : $type.' 1970-01-01 00:00'
 		);
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createStub(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');
 
 		(new Notifier(l10nFactory: $factory, urlGenerator: $urls))->prepare(notification: $notification, languageCode: 'nl');

@@ -75,11 +75,11 @@ class PartyLeafProviderEdgesTest extends TestCase {
 	 * @return PartyLeafProvider
 	 */
 	private function provider(array $config): PartyLeafProvider {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$indicators = $this->createMock(PartyIndicatorService::class);
+		$indicators = $this->createStub(PartyIndicatorService::class);
 		$indicators->method('resolve')->willReturn([['label' => 'VIP']]);
 
 		return new PartyLeafProvider($appConfig, $this->objects, $indicators, $this->logger, new RegisterResolverService($appConfig));
@@ -111,9 +111,10 @@ class PartyLeafProviderEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPartyWithoutAnArrayPayloadIsRefused(): void {
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn('not an array');
-		$this->objects->method('find')->willReturn($entity);
+		$this->objects->expects($this->once())->method('find')->willReturn($entity);
+		$this->logger->expects($this->never())->method('warning');
 
 		$this->assertSame(403, $this->provider(config: [])->describe(partyId: 'p-1')['status']);
 	}//end testAPartyWithoutAnArrayPayloadIsRefused()
@@ -124,10 +125,11 @@ class PartyLeafProviderEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAFieldSetSchemaThereAreNoFields(): void {
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(['type' => 'person', 'fieldValues' => ['shoe' => 42]]);
 		$this->objects->method('find')->willReturn($entity);
 		$this->objects->expects($this->never())->method('findAll');
+		$this->logger->expects($this->never())->method('warning');
 
 		$this->assertSame(
 			[

@@ -1062,7 +1062,7 @@ test('Report Export: the card shows one line and a CSV and a PDF button', async 
 	await expect(panel.locator('input, select, [role="combobox"]')).toHaveCount(0)
 })
 
-// @e2e openspec/changes/customer-360-template/specs/dashboard/spec.md#csv-exports-the-figures-for-the-chosen-period
+// @e2e openspec/specs/dashboard/spec.md#csv-exports-the-figures-for-the-chosen-period
 test('Report Export: CSV downloads the engine report for the chosen period', async ({
 	page,
 }) => {
@@ -1088,7 +1088,7 @@ test('Report Export: CSV downloads the engine report for the chosen period', asy
 	await expect(panel.locator('.report-export__error')).toHaveCount(0)
 })
 
-// @e2e openspec/changes/customer-360-template/specs/dashboard/spec.md#pdf-is-the-engines-pdf-render
+// @e2e openspec/specs/dashboard/spec.md#pdf-is-the-engines-pdf-render
 test('Report Export: PDF downloads the engine report for the chosen period', async ({
 	page,
 }) => {

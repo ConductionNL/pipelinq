@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Repair\IdentityCollection;
 use OCA\Pipelinq\Repair\IdentityKind;
+use OCA\Pipelinq\Repair\IdentityLink;
 use OCA\Pipelinq\Repair\IdentityObjectStore;
 use OCA\Pipelinq\Repair\IdentityPass;
 use OCA\Pipelinq\Repair\IdentitySourceRecordWriter;
@@ -41,7 +42,7 @@ final class IdentitySourceRecordWriterTest extends TestCase {
 		$service = new FakeIdentityObjectService();
 		$writer = $this->writer(schema: 'source-s', logger: $this->createMock(LoggerInterface::class));
 
-		$writer->write(pass: $this->pass(service: $service), object: ['id' => 'c1', 'name' => 'Acme', '@self' => ['id' => 'c1']], currentMasterEntity: 'u-1');
+		$writer->write(pass: $this->pass(service: $service), link: new IdentityLink(object: ['id' => 'c1', 'name' => 'Acme', '@self' => ['id' => 'c1']], contactsUid: 'u-1'));
 
 		self::assertCount(1, $service->saved);
 		[$register, $schema, $uuid, $record] = $service->saved[0];
@@ -58,7 +59,7 @@ final class IdentitySourceRecordWriterTest extends TestCase {
 		$service = new FakeIdentityObjectService();
 		$writer = $this->writer(schema: '', logger: $this->createMock(LoggerInterface::class));
 
-		$writer->write(pass: $this->pass(service: $service), object: ['id' => 'c1'], currentMasterEntity: 'u-1');
+		$writer->write(pass: $this->pass(service: $service), link: new IdentityLink(object: ['id' => 'c1'], contactsUid: 'u-1'));
 
 		self::assertSame([], $service->saved);
 	}//end testWithoutASourceRecordSchemaNothingIsWritten()
@@ -70,7 +71,7 @@ final class IdentitySourceRecordWriterTest extends TestCase {
 		$logger->expects(self::once())->method('warning')->with('Identity unify: sourceRecord provenance write failed');
 
 		$this->writer(schema: 'source-s', logger: $logger)
-			->write(pass: $this->pass(service: $service), object: ['uuid' => 'c9'], currentMasterEntity: 'u-9');
+			->write(pass: $this->pass(service: $service), link: new IdentityLink(object: ['uuid' => 'c9'], contactsUid: 'u-9'));
 
 		self::assertSame([], $service->saved);
 	}//end testAFailedWriteIsLoggedNotThrown()
