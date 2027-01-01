@@ -9,6 +9,20 @@ import { translate as t } from '@nextcloud/l10n'
 import { exportApi } from '../services/exportApi.js'
 
 /**
+ * Say whether a tested connection works.
+ *
+ * @param {boolean} valid Whether the export controller found the connection valid.
+ * @return {void}
+ */
+function announce(valid) {
+	if (valid) {
+		showSuccess(t('pipelinq', 'Connection valid'))
+	} else {
+		showError(t('pipelinq', 'Connection failed'))
+	}
+}
+
+/**
  * The Test connection row action of the export destination list. The export
  * controller answers 200 with `valid: false` for a connection that fails, so
  * a plain api-call action would report success for both; this reads the
@@ -20,22 +34,18 @@ import { exportApi } from '../services/exportApi.js'
  * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
  */
 export async function testExportDestination({ item } = {}) {
-	const id = item && item.id
+	const id = item?.id
 	if (!id) {
 		return false
 	}
+	let valid
 	try {
-		const result = await exportApi.testDestination(id)
-		const valid = !!(result && result.valid)
-		if (valid) {
-			showSuccess(t('pipelinq', 'Connection valid'))
-		} else {
-			showError(t('pipelinq', 'Connection failed'))
-		}
-		emit('cn:page:refresh', {})
-		return valid
+		valid = (await exportApi.testDestination(id))?.valid === true
 	} catch {
 		showError(t('pipelinq', 'Connection test failed'))
 		return false
 	}
+	announce(valid)
+	emit('cn:page:refresh', {})
+	return valid
 }
