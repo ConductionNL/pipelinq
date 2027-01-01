@@ -39,6 +39,7 @@ export default {
 		 * The destination in the route; empty on the new-destination page.
 		 *
 		 * @return {string} The destination UUID, or ''.
+		 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 		 */
 		destinationId() {
 			return this.$route?.params?.id || ''
