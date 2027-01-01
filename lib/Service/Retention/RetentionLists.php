@@ -127,12 +127,8 @@ class RetentionLists {
 			'id'        => $list->getUuid(),
 			'created'   => $data['createdAt'] ?? null,
 			'status'    => $status,
-			'clients'   => $counts['clients'],
-			'contacts'  => $counts['contacts'],
-			'tickets'   => $counts['tickets'],
-			'leads'     => $counts['leads'],
 			'canDecide' => in_array($status, self::OPEN_STATUSES, true),
-		];
+		] + $counts;
 	}//end rowOf()
 
 	/**
