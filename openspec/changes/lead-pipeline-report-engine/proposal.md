@@ -9,7 +9,7 @@ The change `lead-pipeline-report-template` ships the lead pipeline report as the
 - The route `/api/rapportage/pipeline-stats`, `RapportageController`, `RapportageService`, its interface and their tests are removed.
 
 ## Differences the reader sees
-The differences the template change names (the weighted value reads the qualification score only, a lead without a stage gets its own group, a render always has a period) now show on the screen. The aging donut counts leads per bucket; the engine's histogram carries no value per bucket, so the bucket value shows 0 until the engine can sum a metric per bucket.
+The differences the template change names (the weighted value reads the qualification score only, a lead without a stage gets its own group, a render always has a period) now show on the screen. The win/loss range selector narrows the same figures as before: the source table and the win/loss figures date on `_created`, while the stage values and the aging buckets have no date window (`dateField: none`), so the funnel and the aging donut ignore the range, as they did. The aging donut counts leads per bucket; the engine's histogram carries no value per bucket, so the bucket value shows 0 until the engine can sum a metric per bucket.
 
 ## Out of scope
 The other Rapportage sections (KPIs, channels, agents, SLA, contact moments). They read their own routes.
