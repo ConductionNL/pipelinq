@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Cti\EventLogPurge;
 use OCA\Pipelinq\Service\Cti\EventLogQuery;
 use OCA\Pipelinq\Service\Cti\PendingCall;
 use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCA\Pipelinq\Service\Cti\Result\OriginateResult;
 use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
@@ -865,7 +866,10 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			return $this->writeConfig(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, config: $config);
+			$saved = $this->writeConfig(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, config: $config);
+			// The app page's record of the screen pop is stale now; the next read writes it again.
+			$this->appConfig->deleteKey(AppIdentity::APP_ID, ScreenPopRecord::KEY);
+			return $saved;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'CTI saveConfig failed',

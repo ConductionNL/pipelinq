@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SettingsController;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
@@ -160,7 +161,8 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testPageAnswerReadsNoOpenRegisterBackedService(): void {
 		$this->settingsService->method('getSettings')->willReturn(['register' => '1', 'lead_stale_threshold_days' => '9']);
-		$this->container->expects($this->never())->method('get');
+		$this->container->expects($this->once())->method('get')->with(ScreenPopRecord::class)
+			->willThrowException(new \RuntimeException(message: 'not registered'));
 
 		$answer = $this->controller->pageAnswer();
 
@@ -169,6 +171,32 @@ class SettingsControllerTest extends TestCase {
 		$this->assertSame(expected: 9, actual: $answer['leadStaleThresholdDays']);
 		$this->assertTrue(condition: $answer['isAdmin']);
 	}//end testPageAnswerReadsNoOpenRegisterBackedService()
+
+	/**
+	 * The page carries the recorded screen pop answer, so the card need not ask; with no record it leaves the key out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testPageAnswerCarriesTheRecordedScreenPop(): void {
+		$this->settingsService->method('getSettings')->willReturn([]);
+		$record = $this->createMock(originalClassName: ScreenPopRecord::class);
+		$record->method('possible')->willReturnOnConsecutiveCalls(false, true, null);
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($record): object {
+				if ($id !== ScreenPopRecord::class) {
+					throw new \RuntimeException(message: 'unexpected ' . $id);
+				}
+
+				return $record;
+			}
+		);
+
+		$this->assertFalse(condition: $this->controller->pageAnswer()['screenPopPossible']);
+		$this->assertTrue(condition: $this->controller->pageAnswer()['screenPopPossible']);
+		$this->assertArrayNotHasKey(key: 'screenPopPossible', array: $this->controller->pageAnswer());
+	}//end testPageAnswerCarriesTheRecordedScreenPop()
 
 	/**
 	 * Test getUserSettings returns user settings.
