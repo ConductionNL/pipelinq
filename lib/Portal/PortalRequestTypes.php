@@ -69,7 +69,16 @@ final class PortalRequestTypes {
 		'bug' => ['environment', 'affectedApp', 'noticedAt', 'impactScope'],
 		'storing' => ['environment', 'affectedApp', 'noticedAt', 'impactScope'],
 		'vraag' => ['environment', 'topic'],
-		'aanvraag' => ['environment', 'appToInstall', 'desiredStart'],
+		'aanvraag' => [
+			'environment',
+			'appToInstall',
+			'desiredStart',
+			'organisationName',
+			'package',
+			'userCount',
+			'requestedAddress',
+			'dataLocation',
+		],
 	];
 
 	/**
@@ -98,6 +107,28 @@ final class PortalRequestTypes {
 	];
 
 	/**
+	 * The packages a new environment can be asked for in, as board
+	 * commonground/Start names them.
+	 *
+	 * @var array<string, string>
+	 */
+	public const PACKAGES = [
+		'start' => 'Start',
+		'gemeente' => 'Gemeente',
+		'gemeentePlus' => 'Gemeente plus',
+	];
+
+	/**
+	 * Where the data of a new environment can be stored.
+	 *
+	 * @var array<string, string>
+	 */
+	public const DATA_LOCATIONS = [
+		'nl' => 'Nederland',
+		'eu' => 'Europese Unie',
+	];
+
+	/**
 	 * The app and collection that offer a client its own environments.
 	 */
 	public const ENVIRONMENTS_APP = 'stackiq';
@@ -122,6 +153,8 @@ final class PortalRequestTypes {
 		'topic' => 'pills',
 		'appToInstall' => 'pills',
 		'impactScope' => 'pills',
+		'package' => 'pills',
+		'dataLocation' => 'pills',
 	];
 
 	/**
@@ -151,6 +184,11 @@ final class PortalRequestTypes {
 			'noticedAt',
 			'impactScope',
 			'desiredStart',
+			'organisationName',
+			'package',
+			'userCount',
+			'requestedAddress',
+			'dataLocation',
 		];
 	}//end fields()
 
@@ -270,6 +308,11 @@ final class PortalRequestTypes {
 			'noticedAt' => ['label' => 'Wanneer zag je het?', 'input' => 'datetime'],
 			'impactScope' => ['label' => 'Hoeveel mensen last?', 'help' => "Alleen ik, een paar collega's, iedereen, of N.v.t."],
 			'desiredStart' => ['label' => 'Gewenste start', 'help' => 'Bij een aanvraag: vanaf wanneer je het nodig hebt.', 'input' => 'date'],
+			'organisationName' => ['label' => 'Naam van je organisatie', 'help' => 'Bij een nieuwe omgeving: voor wie de omgeving is.'],
+			'package' => ['label' => 'Pakket', 'help' => 'Bij een nieuwe omgeving.'],
+			'userCount' => ['label' => 'Aantal gebruikers', 'help' => 'Bij een nieuwe omgeving: hoeveel mensen gaan ermee werken.', 'input' => 'number'],
+			'requestedAddress' => ['label' => 'Gewenst adres', 'help' => 'Het deel voor het platformdomein, bijvoorbeeld noorderwaard.'],
+			'dataLocation' => ['label' => 'Waar staan je gegevens?', 'help' => 'Bij een nieuwe omgeving: het land of gebied waar de gegevens worden opgeslagen.'],
 		]));
 	}//end fieldConfigs()
 
@@ -374,6 +417,8 @@ final class PortalRequestTypes {
 			'topic' => self::provider(labels: self::TOPICS + self::ESCAPES),
 			'appToInstall' => self::provider(labels: $apps + self::ESCAPES),
 			'impactScope' => self::provider(labels: self::IMPACT_SCOPES),
+			'package' => self::provider(labels: self::PACKAGES + self::ESCAPES),
+			'dataLocation' => self::provider(labels: self::DATA_LOCATIONS + self::ESCAPES),
 		];
 	}//end optionsProviders()
 
