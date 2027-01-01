@@ -17,9 +17,8 @@ describe('the Prospects page', () => {
 		expect(page.type).toBe('index')
 		expect(config.entitySource).toBe('endpoint')
 		expect(config.sourceConfig).toMatchObject({
-			url: '/apps/pipelinq/api/prospects',
+			url: '/apps/pipelinq/api/prospects?limit=0',
 			rowsPath: 'prospects',
-			limit: 0,
 		})
 		expect(config.rowKey).toBe('kvkNumber')
 	})
@@ -31,7 +30,7 @@ describe('the Prospects page', () => {
 
 	it('shows the score band the endpoint computes', () => {
 		const band = config.columns.find((column) => column.key === 'scoreBand')
-		expect(band.enum).toEqual(['high', 'medium', 'low'])
+		expect(band.widget).toBe('badge')
 	})
 
 	it('adds a prospect as a client through the server route, keyed on its KVK number', () => {

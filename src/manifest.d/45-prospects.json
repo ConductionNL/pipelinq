@@ -11,54 +11,98 @@
 	"pages": [
 		{
 			"id": "Prospects",
-			"_note": "A declared index over the app's own endpoint (entitySource \"endpoint\", GET /api/prospects): the scored companies from the KVK register. The lenses are quick filters that reach the endpoint as the `lens` parameter, the score band is the endpoint's own `scoreBand`, and Add as client calls POST /api/prospects/{kvk}/client, which builds the contact-first form on the server. The page writes nothing itself.",
 			"route": "/prospects",
 			"type": "index",
 			"title": "Prospects",
+			"_note": "declarative-pages-g1, story 6510. A declared index over the app's own endpoint (entitySource \"endpoint\", GET /api/prospects, rows at prospects): scored companies from KvK and OpenCorporates that are not clients yet. The lenses (good fit, new this week) reach the endpoint as the lens query parameter; the score shows as a badge from the scoreBand the endpoint adds; Add as client calls POST /api/prospects/{kvk}/client, which builds the client form on the server. The abroad lookup keeps a page of its own, opened from a header action; the ideal customer profile is set in the Pipelinq settings.",
 			"config": {
 				"entitySource": "endpoint",
 				"sourceConfig": {
-					"url": "/apps/pipelinq/api/prospects",
-					"rowsPath": "prospects",
-					"limit": 0
+					"url": "/apps/pipelinq/api/prospects?limit=0",
+					"rowsPath": "prospects"
 				},
 				"rowKey": "kvkNumber",
-				"description": "Companies from the KVK register, scored against your ideal customer profile. An administrator sets the profile in the Pipelinq settings.",
-				"emptyText": "No prospects found. Check the ideal customer profile in the Pipelinq settings.",
-				"countText": "{shown} of {total}",
+				"description": "Companies that match your ideal customer profile and are not clients yet. An administrator sets the profile in the Pipelinq settings.",
+				"emptyText": "No prospects found. Set your ideal customer profile in the Pipelinq settings.",
+				"countText": "{shown} of {total} prospects · best fit first",
 				"footerNote": "Existing clients are not listed. A company you add becomes an organisation in Relations and leaves this list.",
 				"documentationUrl": "https://pipelinq.conduction.nl",
+				"sortKey": "fitScore",
+				"sortOrder": "desc",
 				"showAdd": false,
+				"showFormDialog": false,
 				"showViewAction": false,
 				"showEditAction": false,
 				"showCopyAction": false,
 				"showDeleteAction": false,
-				"sortKey": "fitScore",
-				"sortOrder": "desc",
+				"showMassImport": false,
+				"showMassCopy": false,
+				"showMassDelete": false,
 				"quickFilters": [
-					{ "label": "All", "filter": {}, "default": true },
-					{ "label": "Good fit", "filter": { "lens": "good-fit" } },
-					{ "label": "New", "filter": { "lens": "new" } }
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Good fit",
+						"filter": {
+							"lens": "good-fit"
+						}
+					},
+					{
+						"label": "New this week",
+						"filter": {
+							"lens": "new"
+						}
+					}
 				],
 				"columns": [
-					{ "key": "fitScore", "label": "Score", "sortable": true, "width": "90px" },
+					{
+						"key": "fitScore",
+						"label": "Score",
+						"sortable": true
+					},
 					{
 						"key": "scoreBand",
 						"label": "Fit",
-						"enum": ["high", "medium", "low"],
-						"enumLabels": { "high": "High", "medium": "Medium", "low": "Low" }
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"high": "success",
+								"medium": "warning",
+								"low": "default"
+							}
+						}
 					},
-					{ "key": "tradeName", "label": "Company", "sortable": true },
-					{ "key": "sbiDescription", "label": "Industry (SBI)" },
-					{ "key": "employeeCount", "label": "Employees", "sortable": true, "class": "num", "cellClass": "num" },
-					{ "key": "address.city", "label": "Location" },
-					{ "key": "kvkNumber", "label": "KVK" }
+					{
+						"key": "tradeName",
+						"label": "Company",
+						"sortable": true
+					},
+					{
+						"key": "sbiDescription",
+						"label": "Industry (SBI)"
+					},
+					{
+						"key": "employeeCount",
+						"label": "Employees",
+						"sortable": true
+					},
+					{
+						"key": "address.city",
+						"label": "Location"
+					},
+					{
+						"key": "kvkNumber",
+						"label": "KVK"
+					}
 				],
 				"actions": [
 					{
 						"id": "add-as-client",
 						"label": "Add as client",
-						"icon": "AccountPlusOutline",
+						"icon": "AccountPlus",
 						"type": "api-call",
 						"method": "POST",
 						"url": "/apps/pipelinq/api/prospects/@objectId/client",
@@ -66,7 +110,7 @@
 						"confirmTitle": "Add as client",
 						"confirmMessage": "The company becomes an organisation in Relations and leaves this list.",
 						"successMessage": "Client added",
-						"errorMessage": "The company could not be added as a client."
+						"errorMessage": "The client could not be added."
 					}
 				],
 				"headerActions": [
@@ -76,9 +120,7 @@
 						"icon": "Refresh",
 						"type": "api-call",
 						"method": "GET",
-						"url": "/apps/pipelinq/api/prospects?refresh=true&limit=1",
-						"successMessage": "Prospects refreshed",
-						"errorMessage": "The prospects could not be refreshed."
+						"url": "/apps/pipelinq/api/prospects?refresh=1&limit=0"
 					},
 					{
 						"id": "company-abroad",
