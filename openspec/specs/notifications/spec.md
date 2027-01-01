@@ -45,6 +45,7 @@ leadWon, newEnquiry, newTicket) MUST be a group this step creates.
 - **AND** it MUST have no members added by pipelinq
 
 #### Scenario: An instance that already has the group
+@e2e exclude covered by CreateSalesGroupTest::testLeavesAnExistingGroupAlone (phpunit): with the group present the repair step creates nothing, reads no group to rename it, adds no member and logs nothing
 - **GIVEN** an instance whose group `sales` exists, with members
 - **WHEN** pipelinq is upgraded
 - **THEN** the group, its display name and its members MUST stay as they were
@@ -73,6 +74,7 @@ Every notification rule pipelinq declares SHALL carry an "Open" action whose
 target is the object's detail page.
 
 #### Scenario: Open a changed client
+@e2e exclude covered by ClientNotificationOpenActionTest::testTheOwnerIsToldAndTheOpenActionOpensTheRecord and testTheAppHasADetailPageForAClient (phpunit): the client-changed rule tells the account owner, its primary Open action targets the object detail, and the manifest declares the client detail page at /clients/:id that OpenRegister opens; the click itself is OpenRegister's
 
 - GIVEN a client whose owner is told about a change
 - WHEN the owner opens the notification's "Open" action
