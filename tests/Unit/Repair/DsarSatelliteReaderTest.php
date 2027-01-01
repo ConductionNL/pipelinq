@@ -106,7 +106,7 @@ class DsarSatelliteReaderTest extends TestCase {
 	 * @return DsarSatelliteReader
 	 */
 	private function reader(array $schemas): DsarSatelliteReader {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($schemas[$key] ?? $default)
 		);
