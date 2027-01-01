@@ -86,9 +86,9 @@ class QuoteSigningRequesterTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->sender   = $this->createMock(originalClassName: QuoteSender::class);
-		$this->document = $this->createMock(originalClassName: QuoteSigningDocument::class);
-		$this->quotes   = $this->createMock(originalClassName: MainRegisterReader::class);
+		$this->sender   = $this->createMock(type: QuoteSender::class);
+		$this->document = $this->createMock(type: QuoteSigningDocument::class);
+		$this->quotes   = $this->createMock(type: MainRegisterReader::class);
 	}//end setUp()
 
 	/**
@@ -100,7 +100,7 @@ class QuoteSigningRequesterTest extends TestCase {
 	 * @return QuoteSigningRequester
 	 */
 	private function requester(string $level = '', string $portal = ''): QuoteSigningRequester {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event): void {
 				$this->raised[] = $event;
@@ -111,7 +111,7 @@ class QuoteSigningRequesterTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'pipelinq',
@@ -121,7 +121,7 @@ class QuoteSigningRequesterTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		return new QuoteSigningRequester(
@@ -131,7 +131,7 @@ class QuoteSigningRequesterTest extends TestCase {
 			dispatcher: $dispatcher,
 			appConfig: $config,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 	}//end requester()
@@ -144,7 +144,7 @@ class QuoteSigningRequesterTest extends TestCase {
 	 * @return File
 	 */
 	private function pdf(int $id): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn($id);
 
 		return $file;
@@ -305,16 +305,16 @@ class QuoteSigningRequesterTest extends TestCase {
 		$this->document->method('copyForSigning')->willReturn($this->pdf(id: 42));
 		$this->quotes->expects($this->never())->method('save');
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new \RuntimeException('listener crashed'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$warnings = [];
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$warnings): void {
 				$warnings[] = [$message, $context];
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		$requester = new QuoteSigningRequester(
@@ -322,10 +322,10 @@ class QuoteSigningRequesterTest extends TestCase {
 			document: $this->document,
 			quotes: $this->quotes,
 			dispatcher: $dispatcher,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			l10n: $l10n,
 			logger: $logger,
-			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(type: IAppConfig::class)),
 		);
 
 		try {

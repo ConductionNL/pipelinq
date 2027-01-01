@@ -85,7 +85,7 @@ class ProviderTimeoutTest extends TestCase {
 		$adapter = new StripeAdapter(
 			credentials: ['apiSecret' => 'sk_test_dummy', 'webhookSecret' => 'whsec_test'],
 			config: [],
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			http: $transport
 		);
 

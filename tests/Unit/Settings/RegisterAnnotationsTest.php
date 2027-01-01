@@ -249,7 +249,7 @@ class RegisterAnnotationsTest extends TestCase {
 			}//end foreach
 		}//end foreach
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'Expected at least one transition notification.');
+		$this->assertGreaterThan(minimum: 0, actual: $checked, message: 'Expected at least one transition notification.');
 	}//end testNotificationActionKeysResolveToTransitionNames()
 
 	/**
@@ -363,7 +363,7 @@ class RegisterAnnotationsTest extends TestCase {
 			}//end foreach
 		}//end foreach
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'Expected at least one calculation annotation.');
+		$this->assertGreaterThan(minimum: 0, actual: $checked, message: 'Expected at least one calculation annotation.');
 	}//end testCalculationAnnotationsAreWellFormed()
 
 	/**
@@ -493,7 +493,7 @@ class RegisterAnnotationsTest extends TestCase {
 			$checked++;
 		}//end foreach
 
-		$this->assertGreaterThan(expected: 0, actual: $checked, message: 'Expected at least one archival annotation.');
+		$this->assertGreaterThan(minimum: 0, actual: $checked, message: 'Expected at least one archival annotation.');
 	}//end testArchivalAnnotationsAreWellFormed()
 
 	/**

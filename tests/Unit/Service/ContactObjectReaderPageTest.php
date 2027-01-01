@@ -56,17 +56,17 @@ class ContactObjectReaderPageTest extends TestCase {
 	 * @return ContactObjectReader
 	 */
 	private function reader(string $schema): ContactObjectReader {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnMap([['pipelinq', 'client_schema', '', $schema]]);
-		$registers = $this->createMock(originalClassName: RegisterResolverService::class);
+		$registers = $this->createMock(type: RegisterResolverService::class);
 		$registers->method('resolve')->willReturn('reg');
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 
 		return new ContactObjectReader(
 			appConfig: $this->appConfig,
 			registerResolver: $registers,
 			objectService: $this->objects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end reader()
 

@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Throwable;
 use UnexpectedValueException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
@@ -52,7 +53,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Controller\KeywordIntelligenceController::class)]
 #[CoversClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Search\KeywordProposals::class)]
-#[CoversClass(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Search\KeywordAnalysisService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Search\ExpectedCtrCurve::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Search\QueryContest::class)]

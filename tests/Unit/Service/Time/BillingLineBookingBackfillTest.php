@@ -57,7 +57,7 @@ class BillingLineBookingBackfillTest extends TestCase {
 			'line-1' => ['title' => 'Advies', 'hours' => 4, 'date' => '2026-11-03', 'user' => 'anna'],
 			'line-2' => ['title' => 'Workshop', 'hours' => 2, 'date' => '2026-11-04', 'user' => 'anna', 'timeEntry' => 'te-old'],
 		];
-		$this->bookings = $this->createMock(originalClassName: HumaniqBookingRequest::class);
+		$this->bookings = $this->createMock(type: HumaniqBookingRequest::class);
 		$this->bookings->method('isAvailable')->willReturn(true);
 	}//end setUp()
 
@@ -69,16 +69,16 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * @return BillingLineBookingBackfill The backfill.
 	 */
 	private function build(bool $openRegister = true): BillingLineBookingBackfill {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturn($openRegister);
 
 		return new BillingLineBookingBackfill(
 			container: $container,
 			apps: $apps,
 			bookings: $this->bookings,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end build()
 
@@ -160,7 +160,7 @@ class BillingLineBookingBackfillTest extends TestCase {
 	 * @spec openspec/specs/time-entry-core/spec.md#scenario-without-humaniq-nothing-is-asked
 	 */
 	public function testWithoutHumaniqOrOpenRegisterNothingHappens(): void {
-		$bookings = $this->createMock(originalClassName: HumaniqBookingRequest::class);
+		$bookings = $this->createMock(type: HumaniqBookingRequest::class);
 		$bookings->method('isAvailable')->willReturn(false);
 		$bookings->expects($this->never())->method('bookingFor');
 		$this->bookings = $bookings;

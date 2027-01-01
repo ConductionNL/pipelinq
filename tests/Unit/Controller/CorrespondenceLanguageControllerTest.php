@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\CorrespondenceLanguageService;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Pipelinq\Controller\CorrespondenceLanguageController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CorrespondenceLanguageControllerTest extends TestCase {
 	/**
 	 * The service double.

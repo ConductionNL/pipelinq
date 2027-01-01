@@ -40,12 +40,12 @@ class PartyRelationshipControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheIndexNamesThePartyAndCarriesItsRelationships(): void {
-		$reader = $this->createMock(originalClassName: PartyRelationshipReader::class);
+		$reader = $this->createMock(type: PartyRelationshipReader::class);
 		$reader->expects($this->once())->method('read')->with('contact-1')
 			->willReturn(['current' => [['id' => 'rel-1', 'label' => 'Manager of']], 'history' => []]);
 
 		$response = (new PartyRelationshipController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			reader: $reader
 		))->index(partyId: 'contact-1');
 

@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,9 +44,9 @@ use ReflectionParameter;
  */
 #[CoversClass(\OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SystemAccountObjectStoreTest extends TestCase {
 
@@ -89,7 +90,7 @@ class SystemAccountObjectStoreTest extends TestCase {
 	 * @return SystemAccountObjectStore
 	 */
 	private function store(): SystemAccountObjectStore {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
 		foreach (['find' => null, 'findAll' => [['name' => 'Jane']], 'saveObject' => self::entity(), 'deleteObject' => true] as $method => $result) {
 			$this->objects->method($method)->willReturnCallback(
 				function (...$args) use ($method, $result) {
@@ -109,13 +110,13 @@ class SystemAccountObjectStoreTest extends TestCase {
 			);
 		}
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
 
-		$account = $this->createMock(originalClassName: SystemServiceAccount::class);
+		$account = $this->createMock(type: SystemServiceAccount::class);
 		$account->method('runAsSystem')->willReturnCallback(
 			function (callable $operation) {
 				$this->asSystem = true;
@@ -130,7 +131,7 @@ class SystemAccountObjectStoreTest extends TestCase {
 		return new SystemAccountObjectStore(
 			container: $container,
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			account: $account
 		);

@@ -66,16 +66,16 @@ class ExportJobsActAsSystemAccountTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSchedulerWritesThePendingRunAsTheSystemAccount(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn((int)strtotime('2026-11-25 18:20:00 UTC'));
 
-		$jobs = $this->createMock(originalClassName: ExportJobService::class);
+		$jobs = $this->createMock(type: ExportJobService::class);
 		$jobs->method('listJobs')->willReturn(
 			[['id' => 'j-mail', 'enabled' => true, 'scheduleCron' => '* * * * *', 'mode' => 'full']]
 		);
 
 		$writers = [];
-		$runs    = $this->createMock(originalClassName: ExportRunService::class);
+		$runs    = $this->createMock(type: ExportRunService::class);
 		$runs->method('createPendingRun')->willReturnCallback(
 			function () use (&$writers): array {
 				$writers[] = $this->active;
@@ -88,7 +88,7 @@ class ExportJobsActAsSystemAccountTest extends TestCase {
 			jobs: $jobs,
 			runs: $runs,
 			cron: new CronExpressionHelper(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			systemAccount: $this->anonymousSession(),
 		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
@@ -105,7 +105,7 @@ class ExportJobsActAsSystemAccountTest extends TestCase {
 	 */
 	public function testTheWorkerExecutesPendingRunsAsTheSystemAccount(): void {
 		$listers = [];
-		$runs    = $this->createMock(originalClassName: ExportRunService::class);
+		$runs    = $this->createMock(type: ExportRunService::class);
 		$runs->method('listRuns')->willReturnCallback(
 			function () use (&$listers): array {
 				$listers[] = $this->active;
@@ -114,7 +114,7 @@ class ExportJobsActAsSystemAccountTest extends TestCase {
 		);
 
 		$executors = [];
-		$execution = $this->createMock(originalClassName: ExportExecutionService::class);
+		$execution = $this->createMock(type: ExportExecutionService::class);
 		$execution->method('executeRun')->willReturnCallback(
 			function () use (&$executors): array {
 				$executors[] = $this->active;
@@ -123,10 +123,10 @@ class ExportJobsActAsSystemAccountTest extends TestCase {
 		);
 
 		$job = new ExportWorkerJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			runs: $runs,
 			execution: $execution,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			systemAccount: $this->anonymousSession()
 		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
@@ -143,10 +143,10 @@ class ExportJobsActAsSystemAccountTest extends TestCase {
 	 * @return SystemServiceAccount The account.
 	 */
 	private function anonymousSession(): SystemServiceAccount {
-		$this->system = $this->createMock(originalClassName: IUser::class);
+		$this->system = $this->createMock(type: IUser::class);
 		$this->active = null;
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->active);
 		$session->method('setVolatileActiveUser')->willReturnCallback(
 			function (?IUser $user): void {
@@ -154,13 +154,13 @@ class ExportJobsActAsSystemAccountTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn($this->system);
 
 		return new SystemServiceAccount(
 			userManager: $users,
 			userSession: $session,
-			random: $this->createMock(originalClassName: ISecureRandom::class)
+			random: $this->createMock(type: ISecureRandom::class)
 		);
 	}//end anonymousSession()
 }//end class

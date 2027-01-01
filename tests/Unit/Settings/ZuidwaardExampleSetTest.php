@@ -309,7 +309,7 @@ class ZuidwaardExampleSetTest extends TestCase {
 			$path = realpath($dir . '/' . $file['path']);
 			self::assertNotFalse(condition: $path, message: $file['path']);
 			self::assertStringStartsWith(prefix: $dir . '/zuidwaard/', string: $path);
-			self::assertGreaterThan(expected: 1000, actual: filesize($path), message: $file['path']);
+			self::assertGreaterThan(minimum: 1000, actual: filesize($path), message: $file['path']);
 		}
 	}//end testTheSolarLeadCarriesTheBoardsThreeFiles()
 

@@ -62,7 +62,7 @@ class CompanyRegistryLeafTest extends TestCase {
 			return $answer;
 		};
 
-		$kvkLeaf = $this->createMock(originalClassName: KvkLookupInterface::class);
+		$kvkLeaf = $this->createMock(type: KvkLookupInterface::class);
 		$kvkLeaf->method('searchCompanies')->willReturnCallback(
 			function (CompanySearch $search) use ($kvk, $answer): array {
 				$this->asked[] = ['kvk', $search];
@@ -76,7 +76,7 @@ class CompanyRegistryLeafTest extends TestCase {
 			}
 		);
 
-		$ocLeaf = $this->createMock(originalClassName: OpenCorporatesSearchInterface::class);
+		$ocLeaf = $this->createMock(type: OpenCorporatesSearchInterface::class);
 		$ocLeaf->method('searchCompanies')->willReturnCallback(
 			function (CompanySearch $search) use ($openCorporates, $answer): array {
 				$this->asked[] = ['opencorporates', $search];
@@ -84,7 +84,7 @@ class CompanyRegistryLeafTest extends TestCase {
 			}
 		);
 
-		$searches = $this->createMock(originalClassName: CompanySearchFactoryInterface::class);
+		$searches = $this->createMock(type: CompanySearchFactoryInterface::class);
 		$searches->method('search')->willReturnCallback(
 			static fn (string $query, int $limit, int $page): CompanySearch => new CompanySearch(query: $query, limit: $limit, page: $page)
 		);
@@ -93,7 +93,7 @@ class CompanyRegistryLeafTest extends TestCase {
 			kvk: $kvkLeaf,
 			openCorporates: $ocLeaf,
 			searches: $searches,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end leaf()
 
@@ -137,14 +137,14 @@ class CompanyRegistryLeafTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function testTheKvkClientAsksTheLeafInProcess(): void {
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->expects($this->never())->method('newClient');
 
 		$client = new KvkApiClient(
 			clientService: $clients,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			resultMapper: $this->createMock(originalClassName: KvkResultMapper::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			resultMapper: $this->createMock(type: KvkResultMapper::class),
 			leaf: $this->leaf(kvk: ['results' => [['kvkNummer' => '69599084']]])
 		);
 
@@ -162,14 +162,14 @@ class CompanyRegistryLeafTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function testTheOpenCorporatesClientAsksTheLeafInProcess(): void {
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(type: IClientService::class);
 		$clients->expects($this->never())->method('newClient');
-		$mapper = $this->createMock(originalClassName: OpenCorporatesResultMapper::class);
+		$mapper = $this->createMock(type: OpenCorporatesResultMapper::class);
 
 		$client = new OpenCorporatesApiClient(
 			clientService: $clients,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			resultMapper: $mapper,
 			leaf: $this->leaf(openCorporates: ['results' => [['name' => 'CONDUCTION B.V.', 'company_number' => '69599084']]])
 		);

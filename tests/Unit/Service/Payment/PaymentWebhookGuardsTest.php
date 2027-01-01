@@ -64,7 +64,7 @@ class PaymentWebhookGuardsTest extends TestCase {
 		return new $class(
 			credentials: $credentials,
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			http: new StubHttpTransport(responses: [])
 		);
 	}//end adapter()

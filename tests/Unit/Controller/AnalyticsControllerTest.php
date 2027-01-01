@@ -413,7 +413,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @spec openspec/specs/leads-list-board-line/spec.md#requirement-the-weighted-forecast-follows-the-list
 	 */
 	public function testCommercialPassesTheListFilter(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 		$params = ['period' => 'month', 'filter' => ['pipeline' => 'sales', 'status' => 'open']];

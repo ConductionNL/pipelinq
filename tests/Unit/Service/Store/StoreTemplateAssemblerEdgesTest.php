@@ -48,11 +48,11 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return StoreTemplateAssembler
 	 */
 	private function assembler(ObjectServiceInterface $objects, array $schemaIds): StoreTemplateAssembler {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => ($schemaIds[$app.'/'.$key] ?? $default)
 		);
-		$resolver = $this->createMock(originalClassName: RegisterResolverService::class);
+		$resolver = $this->createMock(type: RegisterResolverService::class);
 		$resolver->method('resolve')->willReturn('18');
 
 		return new StoreTemplateAssembler(objectService: $objects, appConfig: $config, registerResolver: $resolver);
@@ -64,7 +64,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testACatalogueOffersEachOfItsSchemas(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->exactly(count: 2))->method('findAll')->willReturnCallback(
 			static fn (array $config): array => match ($config['filters']['schema']) {
 				'60' => [['id' => 'pr-1', 'title' => 'Fiets']],
@@ -90,7 +90,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnconfiguredSchemaIsSkipped(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('findAll')
 			->with(['filters' => ['register' => '18', 'schema' => '61'], 'limit' => 200])
 			->willReturn([['id' => 'pc-1', 'title' => 'Vervoer']]);
@@ -107,7 +107,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTitleAndIdFallBacks(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn([
 			['id' => 's-1', 'title' => 'Titel', 'name' => 'Naam'],
 			['@self' => ['id' => 's-2'], 'name' => 'Alleen naam'],
@@ -130,7 +130,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRefusalNamesTheKindAndTheSchema(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
 
 		$this->expectException(exception: InvalidArgumentException::class);
@@ -145,7 +145,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownKindCarriesNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: 'A lead template cannot carry a pipeline.');
@@ -159,7 +159,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryWithoutASchemaIsRefused(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: 'A pipeline template cannot carry a .');
@@ -173,7 +173,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectOfAnUnconfiguredSchemaIsMissing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
 
 		$this->expectException(exception: InvalidArgumentException::class);
@@ -197,7 +197,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 			'register' => '18',
 			'schema' => '60',
 		];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			static fn (array $config): array => match ($config['filters']['schema']) {
 				'60' => [['id' => 'pr-1', 'title' => 'Fiets', 'price' => 10] + $identity],
@@ -226,7 +226,7 @@ class StoreTemplateAssemblerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingChosenGivesNoComponents(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
 
 		$this->assertSame(expected: [], actual: $this->assembler(objects: $objects, schemaIds: [])->components(kind: 'pipeline', chosen: []));

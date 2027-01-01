@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 
 use OCA\Pipelinq\Service\Cti\CallCompletion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The disposition outcome of a completed call.
- *
- * @covers \OCA\Pipelinq\Service\Cti\CallCompletion
  */
+#[CoversClass(\OCA\Pipelinq\Service\Cti\CallCompletion::class)]
 class CallCompletionTest extends TestCase {
 
 	/**

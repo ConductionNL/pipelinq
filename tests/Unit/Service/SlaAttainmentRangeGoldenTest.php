@@ -133,10 +133,10 @@ class SlaAttainmentRangeGoldenTest extends TestCase {
 	 */
 	private function service(): SlaAttainmentService {
 		return new SlaAttainmentService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			ticketService: $this->createMock(originalClassName: TicketService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			ticketService: $this->createMock(type: TicketService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 }//end class

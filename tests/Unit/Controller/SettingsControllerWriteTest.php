@@ -83,8 +83,8 @@ class SettingsControllerWriteTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
 
 	}//end setUp()
 
@@ -96,23 +96,23 @@ class SettingsControllerWriteTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	private function controller(): SettingsController {
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$userSession = $this->createMock(type: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$userSession->method('getUser')->willReturn($user);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new SettingsController(
 			request: $this->request,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			appManager: $this->createMock(type: IAppManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 			settingsService: $this->settingsService,
 			userSession: $userSession,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 	}//end controller()

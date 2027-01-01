@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\BrpActorAndStorage;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lookup role of a caller and the saving of BRP lookup records.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\BrpActorAndStorage::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\BrpActorAndStorage::class)]
 class BrpActorAndStorageTest extends TestCase {
 
 	/**

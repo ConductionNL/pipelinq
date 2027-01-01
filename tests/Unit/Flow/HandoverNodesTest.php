@@ -250,9 +250,9 @@ class HandoverNodesTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvoicingNodeDescribesItselfAndFailsAMissingContract(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('imagePath')->with('core', 'actions/external.svg')->willReturn('/core/img/actions/external.svg');
 		$this->handover->method('loadContract')->with('con-x')->willReturn(null);
 		$this->handover->expects(self::never())->method('invoice');

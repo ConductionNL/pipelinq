@@ -219,12 +219,12 @@ class MockPipelineCleanupServiceTest extends TestCase {
 			$config
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default) => ($values[$key] ?? $default)
 		);
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config, bool $_rbac=true, bool $_multitenancy=true) use ($pipelines, $usedBy): array {
 				$filters = $config['filters'];
@@ -248,9 +248,9 @@ class MockPipelineCleanupServiceTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
+		$users = $this->createMock(type: IUserManager::class);
 
 		return new MockPipelineCleanupService(
 			appConfig: $appConfig,
@@ -259,9 +259,9 @@ class MockPipelineCleanupServiceTest extends TestCase {
 			systemAccount: new SystemServiceAccount(
 				userManager: $users,
 				userSession: $session,
-				random: $this->createMock(originalClassName: ISecureRandom::class)
+				random: $this->createMock(type: ISecureRandom::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 

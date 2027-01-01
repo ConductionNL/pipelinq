@@ -26,12 +26,12 @@ use OCA\Pipelinq\Util\PosObjectFetch;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A found object is converted; a missing or unreadable one is a not-found.
  */
-#[CoversClass(\OCA\Pipelinq\Util\PosObjectFetch::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\PosObjectFetch::class)]
 class PosObjectFetchTest extends TestCase {
 
 	/**

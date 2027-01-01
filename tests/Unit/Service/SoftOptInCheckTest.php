@@ -53,7 +53,7 @@ class SoftOptInCheckTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mailer = $this->createMock(originalClassName: IMailer::class);
+		$this->mailer = $this->createMock(type: IMailer::class);
 		$this->check  = new SoftOptInCheck(mailer: $this->mailer);
 	}//end setUp()
 
