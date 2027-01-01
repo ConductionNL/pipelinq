@@ -26,12 +26,14 @@ use DateTimeImmutable;
 use OCA\Pipelinq\Service\BulkJob\BulkJobRows;
 use OCA\Pipelinq\Service\BulkJob\BulkScope;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md
  */
 #[CoversClass(BulkJobRows::class)]
+#[UsesClass(BulkScope::class)]
 class BulkJobRowsTest extends TestCase {
 	private function job(array $extra = []): array {
 		return array_merge(

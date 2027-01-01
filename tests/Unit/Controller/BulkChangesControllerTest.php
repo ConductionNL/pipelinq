@@ -31,13 +31,16 @@ use OCA\Pipelinq\Controller\BulkChangesController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\BulkJob\BulkChanges;
 use OCA\Pipelinq\Service\BulkJob\BulkJobRows;
+use OCA\Pipelinq\Service\BulkJob\BulkScope;
 use OCA\Pipelinq\Service\BulkJob\BulkScopeResolver;
+use OCA\Pipelinq\Service\BulkJob\UndoRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,6 +48,11 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
  */
 #[CoversClass(BulkChangesController::class)]
+#[UsesClass(BulkChanges::class)]
+#[UsesClass(BulkJobRows::class)]
+#[UsesClass(BulkScope::class)]
+#[UsesClass(BulkScopeResolver::class)]
+#[UsesClass(UndoRequest::class)]
 class BulkChangesControllerTest extends TestCase {
 	private BulkJobMapperInterface&MockObject $jobs;
 
