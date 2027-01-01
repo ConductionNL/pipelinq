@@ -161,6 +161,7 @@ architecture decision for a follow-up change, not folded into
 The system SHALL let an administrator set up an export job that copies ticket conversations, with their messages and contact moments, to a configured outside destination on a schedule.
 
 #### Scenario: A new message reaches the archive
+@e2e exclude covered in part by ExportNewMessageArchiveScenarioTest::testANewMessageReachesTheArchive (phpunit): a job over the ticket and contact moment schemas extracts both from the previous run's watermark, hands the destination the ticket with both its messages, and completes the run with the three records it copied; that a ticket's stored row carries its messages is not asserted here
 
 - GIVEN an export job with the ticket and contact moment schemas as sources and an archive destination
 - WHEN a ticket gets a new message and the job runs
