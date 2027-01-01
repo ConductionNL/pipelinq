@@ -4,7 +4,7 @@
  *
  * The lead list as the PqLeads board draws it: the Closes this month chip,
  * the stage as a coloured pill and the four-segment view switch whose board
- * segment opens the Pipeline page.
+ * segment draws the pipeline board in place.
  *
  * @spec openspec/specs/lead-management/spec.md
  */
@@ -61,7 +61,6 @@ describe('lead list board look', () => {
 		const ctx = config
 		expect(ctx.viewSwitch).toEqual(['table', 'cards', 'board', 'map'])
 		expect(ctx.viewSwitchLinks).toBeUndefined()
-		expect(ctx.board.statusField).toBe('stage')
 	})
 
 	it('registers the suggested colleagues side card', () => {

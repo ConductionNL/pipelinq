@@ -73,7 +73,7 @@ import { lazyComponent } from '@conduction/nextcloud-vue'
 // --- Lead-management analytics dashboard (lead-management REQ-LM-006..008).
 //     Declarative type:"dashboard" (pipelinq-dashboards-declarative): the four
 //     bespoke chart/table widgets are hosted in one kind:'section' bodyWidget
-//     (LeadAnalyticsSection) that renders the engine's lead-pipeline template
+//     (LeadAnalyticsSection) that self-fetches /api/rapportage/pipeline-stats
 //     once and keeps the in-widget filtering (pipeline selector + win/loss
 //     date-range re-fetch) the legacy view had. ---
 // What the resident reads of a request ticket (portal-resident-view-preview). ---
@@ -602,9 +602,9 @@ const XWikiDashboardWidget = lazyComponent(
 	() => import('./views/dashboard/widgets/XWikiDashboardWidget.vue'),
 	'XWikiDashboardWidget',
 )
-const ExportDestinationTestAction = lazyComponent(
-	() => import('./components/export/ExportDestinationTestAction.vue'),
-	'ExportDestinationTestAction',
+const ExportDestinationFormView = lazyComponent(
+	() => import('./views/export/ExportDestinationForm.vue'),
+	'ExportDestinationFormView',
 )
 const ExportDestinationsView = lazyComponent(
 	() => import('./views/export/ExportDestinations.vue'),
@@ -621,6 +621,10 @@ const ExportJobsView = lazyComponent(
 const ExportRunDetailView = lazyComponent(
 	() => import('./views/export/ExportRunDetail.vue'),
 	'ExportRunDetailView',
+)
+const ExportRunsView = lazyComponent(
+	() => import('./views/export/ExportRuns.vue'),
+	'ExportRunsView',
 )
 const FlowDetailSidebar = lazyComponent(
 	() => import('./views/flows/FlowDetailSidebar.vue'),
@@ -657,10 +661,6 @@ const WeeklyReviewView = lazyComponent(
 const MessagingConversationSection = lazyComponent(
 	() => import('./views/messaging/MessagingConversationSection.vue'),
 	'MessagingConversationSection',
-)
-const PipelineBoardView = lazyComponent(
-	() => import('./views/pipeline/PipelineBoard.vue'),
-	'PipelineBoardView',
 )
 const PosRefundFormView = lazyComponent(
 	() => import('./views/pos/PosRefundForm.vue'),
@@ -815,12 +815,6 @@ const registry = {
 		_note: 'In-body sortable per-agent leaderboard + team-summary footer for the declarative AgentPerformanceView dashboard (no headline KPIs — the summary is derived from the same agents map). Reads @workspace.period and self-fetches /api/rapportage/agents.',
 	},
 
-	// --- Pipeline board (kanban + list with in-memory search). ---
-	PipelineBoardView: {
-		kind: 'page',
-		component: PipelineBoardView,
-		_note: 'Pipeline kanban/list board with in-memory title search (REQ-PIPE-022). Restored after migrate-pipeline-to-deck-leaf; coexists with Deck integration.',
-	},
 
 	// --- Forecast roll-up dashboards. ---
 	ForecastDashboardView: {
@@ -849,7 +843,7 @@ const registry = {
 	LeadAnalyticsSection: {
 		kind: 'section',
 		component: LeadAnalyticsSection,
-		_note: "In-body lead-analytics surface (pipeline funnel + source table + aging donut + win/loss) for the declarative LeadAnalytics dashboard. Renders the report engine's lead-pipeline template ONCE and distributes the four slices to the presentational child widgets, preserving the legacy view's in-widget filtering (funnel pipeline selector, win/loss date-range re-fetch). KEPT-IN-SECTION because the filters live INSIDE the widgets and the win/loss date-range derives dateFrom/dateTo no page-level period pageFilter can emit.",
+		_note: "In-body lead-analytics surface (pipeline funnel + source table + aging donut + win/loss) for the declarative LeadAnalytics dashboard. Self-fetches /api/rapportage/pipeline-stats ONCE and distributes the four slices to the presentational child widgets, preserving the legacy view's in-widget filtering (funnel pipeline selector, win/loss date-range re-fetch). KEPT-IN-SECTION because the filters live INSIDE the widgets and the win/loss date-range derives dateFrom/dateTo no page-level period pageFilter can emit.",
 	},
 	PipelineFunnelWidget: {
 		kind: 'widget',
@@ -1515,15 +1509,20 @@ const registry = {
 		component: ExportDestinationsView,
 		_note: 'Export-destination list with a per-row Test-connection action calling the export controller.',
 	},
-	ExportDestinationTestAction: {
-		kind: 'actions',
-		component: ExportDestinationTestAction,
-		_note: 'The Test connection button of the ExportDestinationDetail form page: calls the export controller for the destination in the route, which a manifest form page cannot declare.',
+	ExportDestinationFormView: {
+		kind: 'page',
+		component: ExportDestinationFormView,
+		_note: 'Export-destination create/edit form (type, OpenConnector source, path template, compression, encryption) with an inline Test-connection action.',
 	},
 	KccAgentPanelView: {
 		kind: 'page',
 		component: KccAgentPanelView,
 		_note: "The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent's own mirrored call (kcc-agent-panel task 2).",
+	},
+	ExportRunsView: {
+		kind: 'page',
+		component: ExportRunsView,
+		_note: 'Export-run history list with a per-row Retry action for failed/partial runs.',
 	},
 	ExportRunDetailView: {
 		kind: 'page',
@@ -1567,9 +1566,9 @@ const registry = {
 		_note: 'Engagement ranking per network (social-publishing). Custom because the ranking divides engagement by the follower count the daily pull recorded onto the account, which no single-schema declarative view expresses. Renders its table shell BEFORE the one request that fills it, which is the pipelinq#1781 rule: never await a per-object fan-out before painting.',
 	},
 	WeeklyReviewView: {
-		kind: 'section',
+		kind: 'page',
 		component: WeeklyReviewView,
-		_note: 'Body section of the declarative type:"dashboard" WeeklyReviewPage (marketing-integrated-campaigns, ADR-112): what moved, what to try and three topic ideas, from ONE GET /api/weekly-review, re-read on the page refresh signal (the page\'s Compose again action posts to the generate endpoint first). A section and not a stat, chart or table widget because the response aggregates four collections into one narrative record and names the sources it could not read. It also renders the ADR-088 mark when an agent wrote the summary.',
+		_note: 'The weekly marketing review (marketing-integrated-campaigns, ADR-112): what moved, what to try and three topic ideas, from ONE GET /api/weekly-review. Reached as a card on the Reports page and never as a menu entry of its own. Custom because the response aggregates four collections into one narrative record and names the sources it could not read, which no declarative index or dashboard primitive expresses. It also renders the ADR-088 mark when an agent wrote the summary.',
 	},
 	CampaignLandingPageWidget: {
 		kind: 'widget',
