@@ -12,13 +12,134 @@
 		{
 			"id": "Prospects",
 			"route": "/prospects",
-			"type": "custom",
+			"type": "index",
 			"title": "Prospects",
-			"component": "ProspectsView",
-			"_note": "No declarative type fits: the page owns client-side sort state (setSort/sortedProspects/sortIndicator) and score colour-banding (scoreClass), and its row action convertToLead creates a DIFFERENT entity from the one listed. A type:index page renders manifest-declared columns over one register/schema; this list is served by useProspectStore against a custom enrichment API (KvK/OpenCorporates), so it has no register/schema to declare.",
+			"_note": "declarative-pages-g1, story 6510. A declared index over the app's own endpoint (entitySource \"endpoint\", GET /api/prospects, rows at prospects): scored companies from KvK and OpenCorporates that are not clients yet. The lenses (good fit, new this week) reach the endpoint as the lens query parameter; the score shows as a badge from the scoreBand the endpoint adds; Add as client calls POST /api/prospects/{kvk}/client, which builds the client form on the server. The abroad lookup keeps a page of its own, opened from a header action; the ideal customer profile is set in the Pipelinq settings.",
 			"config": {
-				"_note": "Full-page expansion of ProspectWidget; lib gap: no declarative type for a scored-prospect list with external-source (KvK/OpenCorporates) enrichment. Data comes from useProspectStore (custom API), not an OpenRegister register/schema — so no config.register/schema."
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/pipelinq/api/prospects?limit=0",
+					"rowsPath": "prospects"
+				},
+				"rowKey": "kvkNumber",
+				"description": "Companies that match your ideal customer profile and are not clients yet. An administrator sets the profile in the Pipelinq settings.",
+				"emptyText": "No prospects found. Set your ideal customer profile in the Pipelinq settings.",
+				"countText": "{shown} of {total} prospects · best fit first",
+				"footerNote": "Existing clients are not listed. A company you add becomes an organisation in Relations and leaves this list.",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"sortKey": "fitScore",
+				"sortOrder": "desc",
+				"showAdd": false,
+				"showFormDialog": false,
+				"showViewAction": false,
+				"showEditAction": false,
+				"showCopyAction": false,
+				"showDeleteAction": false,
+				"showMassImport": false,
+				"showMassCopy": false,
+				"showMassDelete": false,
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Good fit",
+						"filter": {
+							"lens": "good-fit"
+						}
+					},
+					{
+						"label": "New this week",
+						"filter": {
+							"lens": "new"
+						}
+					}
+				],
+				"columns": [
+					{
+						"key": "fitScore",
+						"label": "Score",
+						"sortable": true
+					},
+					{
+						"key": "scoreBand",
+						"label": "Fit",
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"high": "success",
+								"medium": "warning",
+								"low": "default"
+							}
+						}
+					},
+					{
+						"key": "tradeName",
+						"label": "Company",
+						"sortable": true
+					},
+					{
+						"key": "sbiDescription",
+						"label": "Industry (SBI)"
+					},
+					{
+						"key": "employeeCount",
+						"label": "Employees",
+						"sortable": true
+					},
+					{
+						"key": "address.city",
+						"label": "Location"
+					},
+					{
+						"key": "kvkNumber",
+						"label": "KVK"
+					}
+				],
+				"actions": [
+					{
+						"id": "add-as-client",
+						"label": "Add as client",
+						"icon": "AccountPlusOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/prospects/@objectId/client",
+						"confirm": true,
+						"confirmTitle": "Add as client",
+						"confirmMessage": "The company becomes an organisation in Relations and leaves this list.",
+						"successMessage": "Client added",
+						"errorMessage": "The client could not be added."
+					}
+				],
+				"headerActions": [
+					{
+						"id": "refresh-prospects",
+						"label": "Refresh prospects",
+						"icon": "Refresh",
+						"type": "api-call",
+						"method": "GET",
+						"url": "/apps/pipelinq/api/prospects?refresh=1&limit=0"
+					},
+					{
+						"id": "company-abroad",
+						"label": "Look up a company abroad",
+						"icon": "Earth",
+						"type": "navigate",
+						"target": "/prospects/abroad"
+					}
+				]
 			}
+		},
+		{
+			"id": "ProspectsAbroad",
+			"route": "/prospects/abroad",
+			"type": "custom",
+			"title": "Company abroad",
+			"component": "CompanyAbroadLookup",
+			"config": {},
+			"_note": "The lookup of a company outside the KVK register (GET /api/prospects/abroad) keeps its own component: its result is a one-off card, not a list."
 		}
 	]
 }

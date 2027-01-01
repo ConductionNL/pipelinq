@@ -646,10 +646,6 @@ const CampaignReportView = lazyComponent(
 	() => import('./views/marketing/CampaignReport.vue'),
 	'CampaignReportView',
 )
-const CompetitorWatchesView = lazyComponent(
-	() => import('./views/marketing/CompetitorWatches.vue'),
-	'CompetitorWatchesView',
-)
 const SearchQueriesView = lazyComponent(
 	() => import('./views/marketing/SearchQueries.vue'),
 	'SearchQueriesView',
@@ -674,9 +670,9 @@ const PosTransactionFormView = lazyComponent(
 	() => import('./views/pos/PosTransactionForm.vue'),
 	'PosTransactionFormView',
 )
-const ProspectsView = lazyComponent(
-	() => import('./views/prospects/ProspectsView.vue'),
-	'ProspectsView',
+const CompanyAbroadLookup = lazyComponent(
+	() => import('./views/prospects/CompanyAbroadLookup.vue'),
+	'CompanyAbroadLookup',
 )
 const LeadAgingWidget = lazyComponent(
 	() => import('./views/rapportage/LeadAgingWidget.vue'),
@@ -763,10 +759,10 @@ const SIDEBAR_TAB_META = {
  * @type {Record<string, { kind: string, component: object, _note?: string }>}
  */
 const registry = {
-	ProspectsView: {
+	CompanyAbroadLookup: {
 		kind: 'page',
-		component: ProspectsView,
-		_note: 'Full-page expansion of ProspectWidget (refactor-pipelinq-ia-alignment): scored-prospect list with sortable columns + convert-to-lead action over the prospect Pinia store; lib has no declarative type for scored external-source enrichment.',
+		component: CompanyAbroadLookup,
+		_note: 'The lookup of a company outside the KVK register, opened from the declared Prospects page.',
 	},
 
 	// --- Dashboard widgets (rendered as #widget-{id} slots inside
@@ -1621,11 +1617,6 @@ const registry = {
 		kind: 'page',
 		component: CampaignReportView,
 		_note: 'The campaign report (marketing-campaigns, ADR-112): reach and clicks per channel, submissions, leads with the basis each one closed on, attributed value under first touch, last touch and linear, and the recorded cost, all from ONE GET /api/campaigns/{id}/report. Custom because the response joins four schemas plus shillinq AR invoices and carries three precomputed models, which no declarative index or dashboard primitive expresses; switching the model re-reads nothing.',
-	},
-	CompetitorWatchesView: {
-		kind: 'page',
-		component: CompetitorWatchesView,
-		_note: 'Competitor watches and their events (marketing-search-intelligence). Custom rather than a declarative index over watchEvent because the page joins three schemas in one read and shows each watch\'s LAST OUTCOME next to it, which is what tells "they published nothing" apart from "we could not read it"; a plain event list renders both as an empty table. It also carries a per-watch run action, and renders an unscored event as "not scored" rather than as a zero.',
 	},
 	SearchQueriesView: {
 		kind: 'page',

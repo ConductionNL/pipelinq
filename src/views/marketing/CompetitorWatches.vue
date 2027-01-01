@@ -5,6 +5,10 @@
   Competitors (marketing-search-intelligence, phase 5): what the watches saw,
   newest first, and what each watch last did.
 
+  The competitors are a section of the search insight page (declarative-pages-g1),
+  which mounts this component embedded; the events list stays under the
+  one-line summary there, so every change is still reachable.
+
   The page reads one endpoint. A watch that has never run and one that ran and
   found nothing look the same in a list of events, so the watches table shows
   each one's last outcome next to it: that is the difference between "they
@@ -111,10 +115,9 @@
 			</p>
 
 			<section
-				v-else
 				class="competitors__section"
 				data-testid="competitors-events">
-				<h3>{{ t('pipelinq', 'What changed') }}</h3>
+				<h3 v-if="!embedded">{{ t('pipelinq', 'What changed') }}</h3>
 				<p v-if="!events.length" class="competitors__none">
 					{{
 						t(

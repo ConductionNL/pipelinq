@@ -31,7 +31,7 @@ use DateTimeImmutable;
 /**
  * Keeps the prospects one lens shows: `good-fit` (a fit score above 70) or
  * `new` (registered in the seven days up to now). Any other lens keeps them all,
- * the same rules the list view applied in the browser (src/services/prospectLenses.js).
+ * the same rules the list view used to apply in the browser.
  *
  * @spec openspec/specs/prospect-discovery/spec.md#requirement-the-prospects-list-offers-lenses-a-filter-menu-and-a-search
  */
