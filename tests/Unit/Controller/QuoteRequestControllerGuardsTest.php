@@ -59,29 +59,29 @@ class QuoteRequestControllerGuardsTest extends TestCase {
 		bool $mayAccess=true,
 		?QuoteRequestConversion $conversion=null
 	): QuoteRequestController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => $default
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('alice');
 			$session->method('getUser')->willReturn($user);
 		} else {
 			$session->method('getUser')->willReturn(null);
 		}
 
-		$reader = $this->createMock(CallerObjectReaderInterface::class);
+		$reader = $this->createStub(CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturnCallback(
 			static fn (string $id, string $schemaKey): ?array => ($objects[$id] ?? null)
 		);
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('mayAccess')->willReturn($mayAccess);
 
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => '/'.$args['path']);
 
 		return new QuoteRequestController(

@@ -91,7 +91,7 @@ class BerichtenboxAdminControllerTest extends TestCase {
 	 * @return BerichtenboxAdminController
 	 */
 	private function controller(string $register = 'reg-1', string $schema = 'msg-schema'): BerichtenboxAdminController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => match ($key) {
 				'register' => $register,
@@ -116,7 +116,7 @@ class BerichtenboxAdminControllerTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function message(array $data): ObjectEntityInterface {
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 
 		return $entity;

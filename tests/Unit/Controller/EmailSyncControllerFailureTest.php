@@ -65,11 +65,11 @@ class EmailSyncControllerFailureTest extends TestCase {
 		$failure = new RuntimeException('imap unreachable');
 		$matcher = $this->createMock(EmailMatchServiceInterface::class);
 		$matcher->expects($this->once())->method($service)->with(userId: 'agent')->willThrowException($failure);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with($label, ['exception' => $failure]);

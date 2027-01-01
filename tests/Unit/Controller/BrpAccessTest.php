@@ -95,10 +95,10 @@ final class BrpAccessTest extends TestCase {
 		$session->method('getUser')->willReturn($sessionUser);
 
 		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
-		$policy->method('isPrivileged')->with('handler')->willReturn($privileged);
+		$policy->method('isPrivileged')->willReturnMap([['handler', $privileged]]);
 
 		$groupManager = $this->createMock(type: IGroupManager::class);
-		$groupManager->method('isAdmin')->with('handler')->willReturn($admin);
+		$groupManager->method('isAdmin')->willReturnMap([['handler', $admin]]);
 		$groupManager->method('get')->willReturnCallback(
 			function (string $groupId) use ($groups, $user): ?IGroup {
 				if (array_key_exists($groupId, $groups) === false) {
@@ -106,7 +106,7 @@ final class BrpAccessTest extends TestCase {
 				}
 
 				$group = $this->createMock(type: IGroup::class);
-				$group->method('inGroup')->with($user)->willReturn($groups[$groupId]);
+				$group->method('inGroup')->willReturnMap([[$user, $groups[$groupId]]]);
 				return $group;
 			}
 		);

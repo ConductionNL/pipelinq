@@ -42,7 +42,7 @@ class MetricsControllerTest extends TestCase {
 	 * @return MetricsController The controller.
 	 */
 	private function controller(array $services): MetricsController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
 				$value = ($services[$id] ?? null);

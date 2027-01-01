@@ -111,7 +111,7 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return IL10N&MockObject
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')
 			->willReturnCallback(
 				static function (string $text, array $parameters = []): string {
@@ -135,7 +135,7 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier', bool $isPos = true): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 		$this->policy->method('isPosUser')->willReturn($isPos);
@@ -167,18 +167,18 @@ class ProductCatalogControllerTest extends TestCase {
 	 * @return ProductCatalogController
 	 */
 	private function controllerWithRealService(array $params): ProductCatalogController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')
 			->willReturnCallback(
 				static fn (string $name, mixed $default = null): mixed => ($params[$name] ?? $default)
 			);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('cashier');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$policy = $this->createMock(PosAccessPolicy::class);
+		$policy = $this->createStub(PosAccessPolicy::class);
 		$policy->method('isPosUser')->willReturn(true);
 
 		$service = new ProductCatalogService($this->createMock(IAppConfig::class),

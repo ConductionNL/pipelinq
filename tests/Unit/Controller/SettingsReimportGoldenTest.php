@@ -48,7 +48,7 @@ class SettingsReimportGoldenTest extends TestCase {
 	 */
 	private function reimport(callable $load, callable $settings): array {
 		$calls   = [];
-		$service = $this->createMock(SettingsService::class);
+		$service = $this->createStub(SettingsService::class);
 		$service->method('loadSettings')->willReturnCallback(
 			function (bool $force) use (&$calls, $load): array {
 				$calls[] = ['load', $force];
@@ -61,9 +61,9 @@ class SettingsReimportGoldenTest extends TestCase {
 				return $settings();
 			}
 		);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args = []): string => $text.($args === [] ? '' : ' '.json_encode($args)));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message, array $context = []) use (&$calls): void {
 				$calls[] = ['error', $message, $context['exception']->getMessage()];

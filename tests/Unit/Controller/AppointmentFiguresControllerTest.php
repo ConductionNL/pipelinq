@@ -73,7 +73,7 @@ class AppointmentFiguresControllerTest extends TestCase
      */
     private function controller(): AppointmentFiguresController
     {
-        $l10n = $this->createMock(IL10N::class);
+        $l10n = $this->createStub(IL10N::class);
         $l10n->method('t')->willReturnArgument(0);
 
         return new AppointmentFiguresController(
@@ -97,7 +97,7 @@ class AppointmentFiguresControllerTest extends TestCase
     {
         $user = null;
         if ($uid !== null) {
-            $user = $this->createMock(IUser::class);
+            $user = $this->createStub(IUser::class);
             $user->method('getUID')->willReturn($uid);
         }
 

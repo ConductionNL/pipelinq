@@ -78,22 +78,22 @@ class NotesControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$this->notesService = $this->createMock(NotesService::class);
-		$noteEventService = $this->createMock(NoteEventService::class);
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$noteEventService = $this->createStub(NoteEventService::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$userSession->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger = $this->createStub(\Psr\Log\LoggerInterface::class);
 
 		// Provide a settings service that returns valid register + schema IDs
 		// so objectExists() can scope the OR lookup to the correct entity.
 		// `request` is no longer a schema of its own (unify-ticket-supertype):
 		// the `pipelinq_request` slug resolves through TicketService instead.
-		$settingsService = $this->createMock(SettingsService::class);
+		$settingsService = $this->createStub(SettingsService::class);
 		$settingsService->method('getSettings')->willReturn(
 			[
 				'register' => 'reg-123',
@@ -103,7 +103,7 @@ class NotesControllerTest extends TestCase {
 			]
 		);
 
-		$ticketService = $this->createMock(TicketService::class);
+		$ticketService = $this->createStub(TicketService::class);
 		$ticketService->method('getRegisterId')->willReturn('reg-123');
 		$ticketService->method('getSchemaId')->willReturn('schema-ticket');
 
@@ -116,7 +116,7 @@ class NotesControllerTest extends TestCase {
 		// the gaps with the declared defaults, so a three-parameter callback
 		// received `[]` where it expected the register string and raised inside
 		// the double — which reads as "the object does not exist".
-		$objectServiceMock = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$objectServiceMock = $this->createStub(\OCA\OpenRegister\Service\ObjectService::class);
 		$objectServiceMock->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?ObjectEntityInterface {
 				$_extend = $options?->extend ?? [];
@@ -135,7 +135,7 @@ class NotesControllerTest extends TestCase {
 			}
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
 
 		$this->controller = new NotesController($request,
@@ -283,16 +283,16 @@ class NotesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeleteAllRefusesNonAdmin(): void {
-		$request = $this->createMock(IRequest::class);
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$request = $this->createStub(IRequest::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('regular-user');
 		$userSession->method('getUser')->willReturn($user);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$settingsService = $this->createMock(SettingsService::class);
+		$settingsService = $this->createStub(SettingsService::class);
 		$settingsService->method('getSettings')->willReturn(
 			[
 				'register' => 'reg-123',
@@ -300,7 +300,7 @@ class NotesControllerTest extends TestCase {
 			]
 		);
 
-		$ticketService = $this->createMock(TicketService::class);
+		$ticketService = $this->createStub(TicketService::class);
 		$ticketService->method('getRegisterId')->willReturn('reg-123');
 		$ticketService->method('getSchemaId')->willReturn('schema-ticket');
 
@@ -310,7 +310,7 @@ class NotesControllerTest extends TestCase {
 		$notesService = $this->createMock(NotesService::class);
 		$notesService->expects($this->never())->method('deleteAllNotes');
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 
 		$controller = new NotesController($request,
