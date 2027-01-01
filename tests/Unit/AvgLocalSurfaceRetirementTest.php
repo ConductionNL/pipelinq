@@ -225,7 +225,7 @@ class AvgLocalSurfaceRetirementTest extends TestCase {
 	 */
 	public function testTheRetiredJobsAreNeitherClassesNorRegistered(): void {
 		$registered = $this->registeredJobs();
-		$this->assertGreaterThan(expected: 5, actual: count($registered), message: 'info.xml registers the live jobs');
+		$this->assertGreaterThan(minimum: 5, actual: count($registered), message: 'info.xml registers the live jobs');
 
 		foreach (self::RETIRED_JOBS as $job) {
 			$this->assertFileDoesNotExist(filename: $this->root() . '/lib/BackgroundJob/' . $job . '.php', message: $job . ' class is gone');
