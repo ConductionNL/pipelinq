@@ -58,7 +58,7 @@ class MetricsControllerTest extends TestCase {
 			}
 		);
 
-		return new MetricsController($this->createMock(IRequest::class), $container);
+		return new MetricsController($this->createStub(IRequest::class), $container);
 	}//end controller()
 
 	/**

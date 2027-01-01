@@ -63,7 +63,7 @@ class PartyKindControllerTest extends TestCase {
 			->getMock();
 
 		return new PartyKindController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->registry,
 			$this->links,
 		);

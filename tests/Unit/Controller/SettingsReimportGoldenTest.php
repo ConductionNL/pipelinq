@@ -70,12 +70,12 @@ class SettingsReimportGoldenTest extends TestCase {
 			}
 		);
 		$controller = new SettingsController(
-			request: $this->createMock(IRequest::class),
-			container: $this->createMock(ContainerInterface::class),
-			appManager: $this->createMock(IAppManager::class),
-			groupManager: $this->createMock(IGroupManager::class),
+			request: $this->createStub(IRequest::class),
+			container: $this->createStub(ContainerInterface::class),
+			appManager: $this->createStub(IAppManager::class),
+			groupManager: $this->createStub(IGroupManager::class),
 			settingsService: $service,
-			userSession: $this->createMock(IUserSession::class),
+			userSession: $this->createStub(IUserSession::class),
 			l10n: $l10n,
 			logger: $logger,
 		);

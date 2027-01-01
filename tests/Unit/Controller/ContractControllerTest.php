@@ -94,9 +94,9 @@ class ContractControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->groupManager = $this->createStub(IGroupManager::class);
+		$this->request = $this->createStub(IRequest::class);
 		$this->objects = $this->buildTolerantStore();
 	}//end setUp()
 
@@ -406,11 +406,11 @@ class ContractControllerTest extends TestCase {
 			),
 			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
 				groupManager: $this->groupManager,
-				appConfig: $this->createMock(IAppConfig::class)
+				appConfig: $this->createStub(IAppConfig::class)
 			)),
 			accessPolicy: new ObjectOwnerAccessPolicy(
 				groupManager: $this->groupManager,
-				appConfig: $this->createMock(IAppConfig::class)
+				appConfig: $this->createStub(IAppConfig::class)
 			),
 			container: $container,
 			logger: $logger,

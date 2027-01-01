@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for the portal login, web form and SMS/WhatsApp carriers.
+ * Tests for the web form and SMS/WhatsApp carriers.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Carriers;
 
-use OCA\Pipelinq\Service\Portal\PortalClient;
-use OCA\Pipelinq\Service\Portal\PortalLoginRun;
 use OCA\Pipelinq\Service\Provider\SmsInbound;
 use OCA\Pipelinq\Service\Provider\SmsMessage;
 use OCA\Pipelinq\Service\Provider\SmsSendFailure;
@@ -27,25 +25,6 @@ use PHPUnit\Framework\TestCase;
  */
 class InboundCarriersTest extends TestCase {
 
-	/**
-	 * A login run starts with no account and keeps its tenant and client.
-	 *
-	 * @return void
-	 */
-	public function testPortalLoginRunStartsEmptyAndKeepsItsClient(): void {
-		$client = new PortalClient(ipHash: 'ip', userAgentHash: 'ua');
-		$run    = new PortalLoginRun(tenantId: 't-1', client: $client);
-
-		$this->assertSame(expected: 't-1', actual: $run->tenantId);
-		$this->assertSame(expected: $client, actual: $run->client);
-		$this->assertSame(expected: [], actual: $run->account);
-		$this->assertSame(expected: '', actual: $run->accountId);
-
-		$run->account   = ['name' => 'Acme'];
-		$run->accountId = 'a-7';
-		$this->assertSame(expected: 'a-7', actual: $run->accountId);
-		$this->assertSame(expected: ['name' => 'Acme'], actual: $run->account);
-	}//end testPortalLoginRunStartsEmptyAndKeepsItsClient()
 
 	/**
 	 * A write check keeps its questions, including null, and the named flag.

@@ -105,9 +105,9 @@ class CtiClickToDialGoldenTest extends TestCase {
 			$request,
 			$service,
 			new CrmPrivilegeCheck($session, $policy),
-			$this->createMock(IGroupManager::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(ConnectionReportService::class),
+			$this->createStub(IGroupManager::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(ConnectionReportService::class),
 		);
 
 		$response = $controller->clickToDial();
@@ -227,7 +227,7 @@ class CtiClickToDialGoldenTest extends TestCase {
 				return ['ok' => true, 'taskId' => 't-1'];
 			}
 		);
-		$context = ['uid' => 'agent-1', 'privileged' => true, 'admin' => false, 'service' => $service, 'logger' => $logger, 'reports' => $this->createMock(ConnectionReportService::class)];
+		$context = ['uid' => 'agent-1', 'privileged' => true, 'admin' => false, 'service' => $service, 'logger' => $logger, 'reports' => $this->createStub(ConnectionReportService::class)];
 		$answer = function (array $params, array $over = []) use ($context): array {
 			$response = $this->controllerFor($params, $over + $context)->disposition('cm-1');
 			return [$response->getStatus(), $response->getData()];

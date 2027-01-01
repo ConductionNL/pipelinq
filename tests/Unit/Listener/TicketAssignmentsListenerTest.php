@@ -56,22 +56,22 @@ class TicketAssignmentsListenerTest extends TestCase {
 	 * @return TicketAssignmentsListener
 	 */
 	private function listener(): TicketAssignmentsListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['ticket_schema' => '40'][$key] ?? $default)
 		);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
 		$users = [];
 		foreach (['jules' => 'Jules Bakker', 'sam' => 'Sam de Wit', 'bare' => 'bare'] as $uid => $display) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$user->method('getDisplayName')->willReturn($display);
 			$users[$uid] = $user;
 		}
 
-		$manager = $this->createMock(IUserManager::class);
+		$manager = $this->createStub(IUserManager::class);
 		$manager->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ($users[$uid] ?? null));
 
 		return new TicketAssignmentsListener($config, $time, new AssigneeNames($manager));

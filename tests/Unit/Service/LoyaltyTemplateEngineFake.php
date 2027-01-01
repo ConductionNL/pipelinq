@@ -92,7 +92,11 @@ class LoyaltyTemplateEngineFake extends ReportTemplateGenerator {
 
 		private function matches(array $row, array $filters): bool {
 			foreach ($filters as $field => $wanted) {
-				$ok = is_array($wanted) ? in_array($row[$field] ?? null, $wanted['in'], true) : (($row[$field] ?? null) === $wanted);
+				$ok = match (true) {
+					is_array($wanted) && isset($wanted['gt']) => ((float)($row[$field] ?? 0) > (float)$wanted['gt']),
+					is_array($wanted) => in_array($row[$field] ?? null, $wanted['in'], true),
+					default => (($row[$field] ?? null) === $wanted),
+				};
 				if ($ok === false) {
 					return false;
 				}
@@ -102,13 +106,26 @@ class LoyaltyTemplateEngineFake extends ReportTemplateGenerator {
 		}
 
 		private function rendered(array $section, array $rows): array {
-			if (isset($section['metrics']) === true) {
-				$cells = [];
-				foreach ($section['metrics'] as $metric) {
-					$cells[] = round($this->evaluate(expression: (string)$metric['expression'], rows: $rows), (int)$metric['decimals']);
+			// As the engine does: a metric list renders only on a grouped section, as a table with the
+			// group key first and one row per group; on a total section the list is ignored and it counts.
+			if (isset($section['metrics']) === true && $section['type'] === 'grouped') {
+				$byGroup = [];
+				foreach ($rows as $row) {
+					$byGroup[(string)($row[$section['groupBy']] ?? '')][] = $row;
 				}
 
-				return ['groups' => [], 'table' => ['columns' => array_column($section['metrics'], 'label'), 'rows' => [$cells]]];
+				$table = [];
+				foreach ($byGroup as $key => $members) {
+					$cells = [(string)$key];
+					foreach ($section['metrics'] as $metric) {
+						$cells[] = round($this->evaluate(expression: (string)$metric['expression'], rows: $members), (int)$metric['decimals']);
+					}
+
+					$table[] = $cells;
+				}
+
+				$columns = array_merge([$section['groupBy']], array_column($section['metrics'], 'label'));
+				return ['groups' => [], 'table' => ['columns' => $columns, 'rows' => $table]];
 			}
 
 			if ($section['type'] === 'total') {
@@ -131,12 +148,11 @@ class LoyaltyTemplateEngineFake extends ReportTemplateGenerator {
 
 		private function evaluate(string $expression, array $rows): float {
 			$numeric = preg_replace_callback(
-				"/SUM\\((\\w+), (\\w+)(=|>)'?([\\w.]+)'?\\)/",
+				"/SUM\\((\\w+)(?:, (\\w+)(=)'?([\\w.]+)'?)?\\)/",
 				static function (array $m) use ($rows): string {
 					$sum = 0.0;
 					foreach ($rows as $row) {
-						$value = $row[$m[2]] ?? null;
-						$hit   = $m[3] === '=' ? ((string)$value === $m[4]) : ((float)$value > (float)$m[4]);
+						$hit = ($m[2] ?? '') === '' || (string)($row[$m[2]] ?? null) === $m[4];
 						$sum  += $hit ? (float)$row[$m[1]] : 0.0;
 					}
 

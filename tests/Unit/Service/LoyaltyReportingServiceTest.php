@@ -31,7 +31,6 @@ use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\Pipelinq\Service\PointsLedgerService;
-use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -75,12 +74,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 		'posTransaction_schema-id' => [],
 	];
 
-	/**
-	 * The CSV calls, as [headers, rows].
-	 *
-	 * @var list<array{0: list<string>, 1: list<list<string>>}>
-	 */
-	private array $csv = [];
 
 	/**
 	 * The service over doubles.
@@ -103,11 +96,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 		$programmes->method('getProgramme')->willReturnCallback(fn (): ?array => $this->programme);
 		$tiers = $this->createMock(TierService::class);
 		$tiers->method('getTierRules')->willReturn([['@self' => ['id' => 'gold'], 'name' => 'Goud'], ['id' => 'silver', 'name' => 'Zilver'], ['name' => 'no id']]);
-		$reporting = $this->createMock(ReportingService::class);
-		$reporting->method('generateCsv')->willReturnCallback(function (array $headers, array $rows): string {
-			$this->csv[] = [$headers, $rows];
-			return 'csv';
-		});
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
 			$_extend = $options?->extend ?? [];
@@ -137,7 +125,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
 			tierService: $tiers,
-			reportingService: $reporting,
 			kpiReader: $this->kpiReader(templateInstalled: $templateInstalled)
 		);
 	}//end service()
@@ -445,20 +432,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 		self::assertSame(1, $forecast['accounts']);
 		self::assertGreaterThan(gmdate('c'), $forecast['until']);
 	}//end testInactiveBalancesAreForecast()
-
-	/**
-	 * KPIs and tiers export as two-column CSV, scalar KPIs only.
-	 *
-	 * @return void
-	 */
-	public function testCsvExports(): void {
-		$service = $this->service();
-		$service->kpisToCsv(kpis: ['activeAccounts' => 2, 'redemptionRate' => 21.5, 'tierDistribution' => ['gold' => 1]]);
-		$service->tiersToCsv(tiers: [['name' => 'Goud', 'accountCount' => 4], ['tierId' => 'legacy', 'accountCount' => 3], []]);
-
-		self::assertSame([['metric', 'value'], [['activeAccounts', '2'], ['redemptionRate', '21.5']]], $this->csv[0]);
-		self::assertSame([['tier', 'accounts'], [['Goud', '4'], ['legacy', '3'], ['', '0']]], $this->csv[1]);
-	}//end testCsvExports()
 
 	/**
 	 * The last-days window ends today and counts at least one day back.

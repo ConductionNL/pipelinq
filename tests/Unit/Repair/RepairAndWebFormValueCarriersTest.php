@@ -27,12 +27,9 @@ use OCA\Pipelinq\BackgroundJob\ReminderWindow;
 use OCA\Pipelinq\Repair\ShardTable;
 use OCA\Pipelinq\Repair\SlugRenameRun;
 use OCA\Pipelinq\Repair\Support\SlugMove;
-use OCA\Pipelinq\Service\Portal\PortalClient;
-use OCA\Pipelinq\Service\Portal\PortalLoginRun;
 use OCA\Pipelinq\Service\WebForm\WriteCheck;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Pipelinq\Repair\SlugRenameRun::class)]
 #[CoversClass(\OCA\Pipelinq\Repair\Support\SlugMove::class)]
 #[CoversClass(\OCA\Pipelinq\Service\WebForm\WriteCheck::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalLoginRun::class)]
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\ReminderWindow::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalClient::class)]
 class RepairAndWebFormValueCarriersTest extends TestCase {
 	/**
 	 * A shard table keeps its name and column order.
@@ -83,7 +78,7 @@ class RepairAndWebFormValueCarriersTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlugRenameRunKeepsOutputAndMove(): void {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$move   = new SlugMove('client', 'pipelinq-client');
 		$run    = new SlugRenameRun($output, $move);
 
@@ -108,25 +103,6 @@ class RepairAndWebFormValueCarriersTest extends TestCase {
 		$this->assertFalse($unbound->named);
 	}//end testWriteCheckKeepsQuestionsAndNamedFlag()
 
-	/**
-	 * A login run starts without an account, which later steps may fill in.
-	 *
-	 * @return void
-	 */
-	public function testPortalLoginRunStartsEmptyAndAcceptsAccount(): void {
-		$client = new PortalClient('iphash', 'uahash');
-		$run    = new PortalLoginRun('tenant-1', $client);
-
-		$this->assertSame('tenant-1', $run->tenantId);
-		$this->assertSame($client, $run->client);
-		$this->assertSame([], $run->account);
-		$this->assertSame('', $run->accountId);
-
-		$run->account   = ['failures' => 0];
-		$run->accountId = 'acc-9';
-		$this->assertSame(['failures' => 0], $run->account);
-		$this->assertSame('acc-9', $run->accountId);
-	}//end testPortalLoginRunStartsEmptyAndAcceptsAccount()
 
 	/**
 	 * A reminder window keeps its bounds and cannot be moved.

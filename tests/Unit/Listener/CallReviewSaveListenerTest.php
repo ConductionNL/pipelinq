@@ -74,7 +74,7 @@ class CallReviewSaveListenerTest extends TestCase {
 			]
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null) use ($scorecard, $scorecardReadable): ?ObjectEntity {
 				$_extend = $options?->extend ?? [];
@@ -90,7 +90,7 @@ class CallReviewSaveListenerTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '5',
@@ -104,7 +104,7 @@ class CallReviewSaveListenerTest extends TestCase {
 			objectService: $objects,
 			appConfig: $config,
 			rules: new CallReviewTotal(),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $config)
 		);
 	}//end listener()

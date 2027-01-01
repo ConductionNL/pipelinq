@@ -176,7 +176,7 @@ class SystemTagCrudServiceLifecycleTest extends TestCase {
 	public function testRenameKeepsTheAssignableFlag(): void {
 		$tag = $this->createMock(ISystemTag::class);
 		$tag->method('isUserAssignable')->willReturn(true);
-		$this->tagManager->method('getTagsByIds')->with(['5'])->willReturn(['5' => $tag]);
+		$this->tagManager->expects($this->once())->method('getTagsByIds')->with(['5'])->willReturn(['5' => $tag]);
 		$this->tagManager->expects($this->once())->method('updateTag')
 			->with('5', 'Renamed', true, true, null);
 

@@ -358,7 +358,7 @@ class PortalAssertionVerifierTest extends TestCase {
 	 * @return PortalAssertionVerifier
 	 */
 	private function asTheContainerBuildsIt(IAppConfig $appConfig, string $instanceSecret): PortalAssertionVerifier {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValue')->willReturn($instanceSecret);
 		$config->method('getSystemValueString')->willReturn($instanceSecret);
 		$arguments = [];
@@ -385,7 +385,7 @@ class PortalAssertionVerifierTest extends TestCase {
 	 */
 	private function appConfigReturning(string $value): IAppConfig {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')
+		$appConfig->expects($this->atLeastOnce())->method('getValueString')
 			->with('portaliq', 'jwt_signing_secret', '', false)
 			->willReturn($value);
 
@@ -452,7 +452,7 @@ class PortalAssertionVerifierTest extends TestCase {
 	 */
 	private function loggedReasons(string $secret, string $jwt): array {
 		$lines  = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(
 			static function (string $message, array $context) use (&$lines): void {
 				$lines[] = [$message, $context];

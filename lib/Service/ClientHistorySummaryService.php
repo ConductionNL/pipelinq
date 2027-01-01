@@ -299,7 +299,7 @@ class ClientHistorySummaryService implements ClientHistorySummaryServiceInterfac
 		}
 
 		if (is_numeric($lead['value'] ?? null) === true) {
-			$parts[] = 'value ' . $lead['value'];
+			$parts[] = 'value ' . (string)$lead['value'];
 		}
 
 		return implode('; ', $parts);

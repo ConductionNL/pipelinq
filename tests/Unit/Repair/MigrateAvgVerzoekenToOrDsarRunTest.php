@@ -182,7 +182,7 @@ final class MigrateAvgVerzoekenToOrDsarRunTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function recordingOutput(): IOutput {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {
@@ -202,12 +202,12 @@ final class MigrateAvgVerzoekenToOrDsarRunTest extends TestCase {
 	 * @return MigrateAvgVerzoekenToOrDsar
 	 */
 	private function step(array $ids = self::IDS): MigrateAvgVerzoekenToOrDsar {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $ids[$key] ?? $default
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config, bool $rbac = true, bool $multitenancy = true): array {
@@ -238,10 +238,10 @@ final class MigrateAvgVerzoekenToOrDsarRunTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {
