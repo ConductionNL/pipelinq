@@ -3,12 +3,10 @@
 /**
  * Pipelinq BookingFiguresService.
  *
- * How busy an appointment service or resource is: the figures the service and
- * resource pages show (REQ-SRG-003, REQ-SRG-004). A service's figure is its
- * bookings starting this week and its no-shows this month; a resource's figure
- * is its bookings this week and the share of its bookable time (working hours
- * this week minus vacations) those bookings fill. Each page gets its figures
- * from one call; all data is read from OpenRegister.
+ * How busy an appointment resource is (REQ-SRG-004): its bookings this week and
+ * the share of its bookable time (working hours this week minus vacations) those
+ * bookings fill. A service's figures (REQ-SRG-003) come from the report engine.
+ * All data is read from OpenRegister.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service
@@ -44,12 +42,12 @@ use Override;
 use Psr\Log\LoggerInterface;
 
 /**
- * Week and month figures for appointment services and resources.
+ * Week figures for appointment resources (a service's figures come from the report engine, see AppointmentFiguresReader).
  *
  * A booking that was cancelled or rescheduled did not take place, so it is
  * neither counted nor filling bookable time. A no-show did take its slot and is
- * counted. "This week" is the ISO week (Monday 00:00 up to the next Monday) and
- * "this month" the calendar month, both in the server's time zone.
+ * counted. "This week" is the ISO week (Monday 00:00 up to the next Monday) in
+ * the server's time zone.
  *
  * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-resource-page-shows-how-much-of-its-bookable-time-is-booked-req-srg-004
  */
@@ -102,56 +100,6 @@ class BookingFiguresService implements BookingFiguresServiceInterface {
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
-
-	/**
-	 * A service's bookings starting this week and its no-shows this month.
-	 *
-	 * @param string $serviceId The service id.
-	 *
-	 * @return array{bookingsThisWeek: int, noShowsThisMonth: int}
-	 *
-	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
-	 */
-	#[Override]
-	public function serviceFigures(string $serviceId): array {
-		$week       = $this->week();
-		$monthStart = $this->now()->modify('first day of this month')->setTime(0, 0);
-		$month      = [$monthStart, $monthStart->modify('+1 month')];
-
-		$thisWeek = 0;
-		$noShows  = 0;
-		foreach ($this->placedBookings(serviceId: $serviceId) as [$booking, $startAt]) {
-			if ($this->within(at: $startAt, range: $week) === true) {
-				$thisWeek++;
-			}
-
-			if (($booking['status'] ?? null) === 'no-show' && $this->within(at: $startAt, range: $month) === true) {
-				$noShows++;
-			}
-		}
-
-		return ['bookingsThisWeek' => $thisWeek, 'noShowsThisMonth' => $noShows];
-	}//end serviceFigures()
-
-	/**
-	 * The service's bookings that take place and have a start, each with that start.
-	 *
-	 * @param string $serviceId The service id.
-	 *
-	 * @return iterable<int, array{0: array<string, mixed>, 1: DateTimeImmutable}>
-	 */
-	private function placedBookings(string $serviceId): iterable {
-		foreach ($this->bookings(filters: ['serviceId' => $serviceId]) as $booking) {
-			if ((string)($booking['serviceId'] ?? '') !== $serviceId || $this->takesPlace(booking: $booking) === false) {
-				continue;
-			}
-
-			$startAt = $this->moment(value: ($booking['startAt'] ?? null));
-			if ($startAt !== null) {
-				yield [$booking, $startAt];
-			}
-		}
-	}//end placedBookings()
 
 	/**
 	 * Whether a moment lies in a half-open range.
