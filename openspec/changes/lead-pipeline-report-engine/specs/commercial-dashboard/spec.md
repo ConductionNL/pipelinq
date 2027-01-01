@@ -12,6 +12,8 @@ The lead analytics screen SHALL take its figures from OpenRegister's report engi
 
 #### Scenario: The old report code is gone
 
+This scenario holds once the second PR of the change (the removal of `RapportageService`) has merged.
+
 - **GIVEN** pipelinq main after this change
 - **WHEN** the tree is searched for `RapportageController`, `RapportageService` and the route `/api/rapportage/pipeline-stats`
 - **THEN** they no longer exist, and gate-119's count for the app is not higher
