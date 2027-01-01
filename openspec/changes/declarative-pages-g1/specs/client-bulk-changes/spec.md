@@ -12,7 +12,7 @@ The Bulk changes page SHALL be a declared manifest page over the app endpoint `G
 - **THEN** only their client and contact jobs are listed, newest first, with the fields changed, the record count and the undo window
 
 #### Scenario: Undo previews before it commits
-@e2e exclude covered by BulkChangesControllerTest::testPreviewSaysWhatTheUndoWouldChange and ::testUndoReversesThenCommitsWithTheReason (phpunit).
+@e2e exclude covers the endpoint half only: BulkChangesControllerTest::testPreviewSaysWhatTheUndoWouldChange and ::testUndoReversesThenCommitsWithTheReason (phpunit). The dialog is rendered by nextcloud-vue 2.313.0-dev.50 from the action's `preview` and `reason` keys; a Playwright scenario for it waits for a running stack (story 6510).
 
 - **GIVEN** a completed, reversible job inside its window
 - **WHEN** the caller chooses Undo

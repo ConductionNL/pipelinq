@@ -47,7 +47,7 @@ back only on confirmation. After the window the page SHALL show until when it
 could be undone and SHALL NOT offer Undo.
 
 #### Scenario: A sales manager undoes a mistaken change the next day
-@e2e exclude covered by BulkChangesControllerTest::testUndoReversesThenCommitsWithTheReason and ::testPreviewSaysWhatTheUndoWouldChange (phpunit): the undo previews what it would change, and only the commit reverses the job and commits the reversal with the reason.
+@e2e exclude covers the endpoint half only: BulkChangesControllerTest::testUndoReversesThenCommitsWithTheReason and ::testPreviewSaysWhatTheUndoWouldChange (phpunit) show that the preview changes nothing and that only the commit reverses the job and commits it with the reason. The dialog itself (preview text, reason field, commit button) is rendered by nextcloud-vue 2.313.0-dev.50 from the action's `preview` and `reason` keys (CnActionButtons `loadApiCallPreview`, actionsDispatcher `fetchApiCallPreview`); a Playwright scenario for it waits for a running stack (story 6510).
 
 - GIVEN yesterday's bulk change that set Industry to Healthcare on fifty clients
 - WHEN the sales manager opens Bulk changes and presses Undo on that row, then Confirm
