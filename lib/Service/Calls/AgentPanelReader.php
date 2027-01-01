@@ -43,6 +43,7 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 	 *
 	 * @param MirroredCallReader $mirror Reads the agent's open calls from the call mirror.
 	 * @param CallerResolver $resolver Looks the caller's number up in pipelinq.
+	 * @param AgentPanelRows $rows Builds the panel rows of the focused call.
 	 */
 	public function __construct(
 		private MirroredCallReader $mirror,
