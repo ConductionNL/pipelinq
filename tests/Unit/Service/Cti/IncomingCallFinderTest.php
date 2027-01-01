@@ -233,13 +233,13 @@ class IncomingCallFinderTest extends TestCase {
 	 */
 	public function testEachConfigurationReadIsRemembered(): void {
 		$this->mirrored = false;
-		$cti = $this->createMock(originalClassName: CtiService::class);
+		$cti = $this->createMock(type: CtiService::class);
 		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
-		$record = $this->createMock(originalClassName: ScreenPopRecord::class);
+		$record = $this->createMock(type: ScreenPopRecord::class);
 		$record->expects($this->exactly(2))->method('remember')->with(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
 		$finder = new IncomingCallFinder(
 			ctiService: $cti,
-			ticketService: $this->createMock(originalClassName: TicketService::class),
+			ticketService: $this->createMock(type: TicketService::class),
 			mirror: $this->mirror(),
 			record: $record
 		);
