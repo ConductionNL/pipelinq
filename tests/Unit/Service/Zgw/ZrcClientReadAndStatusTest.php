@@ -107,7 +107,7 @@ class ZrcClientReadAndStatusTest extends TestCase {
 	 * @return void
 	 */
 	private function clientResolves(): void {
-		$this->registers->method('findClientForEndpoint')->with($this->endpoint)->willReturn($this->client);
+		$this->registers->expects(self::atLeastOnce())->method('findClientForEndpoint')->with($this->endpoint)->willReturn($this->client);
 	}//end clientResolves()
 
 	/**

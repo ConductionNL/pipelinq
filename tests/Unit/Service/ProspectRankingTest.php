@@ -98,7 +98,7 @@ class ProspectRankingTest extends TestCase {
 	public function testWithoutClientsOnlyFiltersTheClients(): void {
 		$all      = [['tradeName' => 'Client'], ['tradeName' => 'Prospect']];
 		$clients  = $this->createMock(type: ExistingClientNames::class);
-		$clients->method('exclude')->with($all)->willReturn([['tradeName' => 'Prospect']]);
+		$clients->expects($this->once())->method('exclude')->with($all)->willReturn([['tradeName' => 'Prospect']]);
 		$scoring = $this->createMock(type: ProspectScoringService::class);
 		$scoring->expects($this->never())->method('scoreAll');
 
