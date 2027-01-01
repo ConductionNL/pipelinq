@@ -106,6 +106,7 @@ When an erasure request (AVG art. 17) for a client is carried out, pipelinq SHAL
 - AND the three receipts keep their amounts, VAT, dates and receipt numbers
 
 #### Scenario: A record under legal hold
+@e2e exclude covered by DataDeletionServiceTest::testHeldBookingRowSurvivesErasure (phpunit): of two matched bookings, the held one is not erased and the summary reports one erased and one held; OpenRegister's erase leaving the held row untouched is OpenRegister's to test
 - GIVEN one of her bookings is under a legal hold
 - WHEN the erasure runs
 - THEN that booking is left untouched and the summary reports it as held
