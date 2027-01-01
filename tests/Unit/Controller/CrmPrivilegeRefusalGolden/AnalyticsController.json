@@ -32,7 +32,48 @@
                 ]
             },
             {
-                "AnalyticsServiceInterface::getOverview": []
+                "Customer360ReportServiceInterface::overview": [
+                    "month"
+                ]
+            }
+        ]
+    },
+    "export no session": {
+        "class": "OCP\\AppFramework\\Http\\JSONResponse",
+        "status": 401,
+        "data": {
+            "message": "Unauthorized"
+        },
+        "trace": []
+    },
+    "export unprivileged": {
+        "class": "OCP\\AppFramework\\Http\\JSONResponse",
+        "status": 403,
+        "data": {
+            "message": "Forbidden"
+        },
+        "trace": [
+            {
+                "ObjectOwnerAccessPolicy::isPrivileged": [
+                    "intern"
+                ]
+            }
+        ]
+    },
+    "export privileged": {
+        "class": "OCP\\AppFramework\\Http\\DataDownloadResponse",
+        "status": 200,
+        "trace": [
+            {
+                "ObjectOwnerAccessPolicy::isPrivileged": [
+                    "crm-user"
+                ]
+            },
+            {
+                "Customer360ReportServiceInterface::export": [
+                    "month",
+                    "csv"
+                ]
             }
         ]
     },
@@ -61,7 +102,10 @@
     "commercial privileged": {
         "class": "OCP\\AppFramework\\Http\\JSONResponse",
         "status": 200,
-        "data": [],
+        "data": {
+            "period": "month",
+            "previousPeriod": []
+        },
         "trace": [
             {
                 "ObjectOwnerAccessPolicy::isPrivileged": [
@@ -69,7 +113,10 @@
                 ]
             },
             {
-                "AnalyticsServiceInterface::getCommercialOverview": []
+                "Customer360ReportServiceInterface::commercial": [
+                    "month",
+                    []
+                ]
             }
         ]
     },
@@ -145,7 +192,7 @@
                 ]
             },
             {
-                "AnalyticsServiceInterface::getFunnels": []
+                "Customer360ReportServiceInterface::funnels": []
             }
         ]
     }

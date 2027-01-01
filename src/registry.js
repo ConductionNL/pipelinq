@@ -581,10 +581,6 @@ const ServiceDetailView = lazyComponent(
 	() => import('./views/bookings/ServiceDetail.vue'),
 	'ServiceDetailView',
 )
-const BulkChangesView = lazyComponent(
-	() => import('./views/bulk/BulkChanges.vue'),
-	'BulkChangesView',
-)
 const KccAgentPanelView = lazyComponent(
 	() => import('./views/kcc/KccAgentPanel.vue'),
 	'KccAgentPanelView',
@@ -1560,11 +1556,6 @@ const registry = {
 		kind: 'page',
 		component: KccAgentPanelView,
 		_note: "The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent's own mirrored call (kcc-agent-panel task 2).",
-	},
-	BulkChangesView: {
-		kind: 'page',
-		component: BulkChangesView,
-		_note: 'The bulk changes this person made to clients and contacts, with Undo through the OpenRegister reversal while its window is open (clients-bulk-edit-and-undo D4).',
 	},
 	ExportRunsView: {
 		kind: 'page',
