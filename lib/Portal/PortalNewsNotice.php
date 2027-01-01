@@ -8,7 +8,7 @@
  * a resident who switched news on (portaliq a-resident-opts-in-to-news).
  *
  * @category  Service
- * @package   OCA\Pipelinq\Service\Portal
+ * @package   OCA\Pipelinq\Portal
  * @author    Conduction b.v. <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12

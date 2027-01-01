@@ -10,7 +10,7 @@
  * A name already on the ticket gets a number, so no file is ever replaced.
  *
  * @category Service
- * @package  OCA\Pipelinq\Service\Portal
+ * @package  OCA\Pipelinq\Service\Ticket
  *
  * @author    Conduction <info@conduction.nl>
  * @copyright 2026 Conduction B.V.

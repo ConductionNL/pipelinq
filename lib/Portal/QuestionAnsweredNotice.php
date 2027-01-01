@@ -18,7 +18,7 @@
  * the resident's language. It is never Dutch and English in one string.
  *
  * @category Service
- * @package  OCA\Pipelinq\Service\Portal
+ * @package  OCA\Pipelinq\Portal
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
