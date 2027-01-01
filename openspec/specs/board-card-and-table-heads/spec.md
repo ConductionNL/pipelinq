@@ -12,6 +12,7 @@ itself inside a card SHALL be 14px at 600 in the muted text colour on the board'
 the head. A dashboard row list that the board draws with a rule above its first row SHALL set `ruleAbove`.
 
 #### Scenario: PqSearchInsights card titles
+@e2e exclude covered by tests/vitest/boardCardAndTableHeads.spec.js 'PqSearchInsights card titles are 17px at 700 on the normal line' (vitest): the card title rule of SearchQueries.vue sets 17px, 700 and line-height normal (17px x 1.2 is the 20.4px line), and all four cards (Search queries, Keywords, Competitors, Connection audit; Dutch labels through l10n) use that class. Read as text from the component's style block and template.
 
 - **GIVEN** the search insight page in the board look
 - **THEN** "Zoekopdrachten", "Trefwoorden", "Concurrenten" and "Verbindingscontrole" are 17px/700 on a 20.4px line
