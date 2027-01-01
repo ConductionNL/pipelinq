@@ -46,6 +46,7 @@ use OCA\Pipelinq\Repair\Support\SystemRowSaver;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -96,7 +97,7 @@ class NormaliseTicketTitle implements IRepairStep {
 	 * @return string Name.
 	 * @spec openspec/specs/repair-steps/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Normalise ticket titles stored as translation maps into plain strings';
 	}//end getName()
@@ -110,7 +111,7 @@ class NormaliseTicketTitle implements IRepairStep {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-lossless-migration-of-existing-records
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->ticketService->isConfigured() === false) {
 			$output->info('Ticket surface not configured — skipping title normalisation.');

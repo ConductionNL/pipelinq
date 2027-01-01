@@ -33,6 +33,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -155,7 +156,7 @@ class FollowUpReminderJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md#requirement-follow-up-reminders-driven-by-the-calendar-leaf
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$register = $this->registerResolver->resolve();
 		if ($register === '') {
