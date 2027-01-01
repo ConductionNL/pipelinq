@@ -20,12 +20,12 @@ const page = manifest.pages.find((p) => p.id === 'MyWork')
 const widget = page.config.widgets.find((w) => w.id === 'my-meetings')
 
 describe('My work: Upcoming meetings', () => {
-	it('reads the linked meetings of the meetings route', () => {
+	it('reads the linked meetings from the shared My work overview', () => {
 		expect(widget.type).toBe('record-list')
 		expect(widget.title).toBe('Upcoming meetings')
 		expect(widget.content.endpointSource).toEqual({
-			url: '/apps/pipelinq/api/my-work/meetings',
-			responsePath: 'items',
+			url: '/apps/pipelinq/api/my-work/overview',
+			responsePath: 'meetings.items',
 		})
 	})
 
@@ -41,8 +41,8 @@ describe('My work: Upcoming meetings', () => {
 
 	it('is hidden when there are no meetings', () => {
 		expect(widget.visibleWhen).toEqual({
-			endpoint: '/apps/pipelinq/api/my-work/meetings',
-			field: 'items',
+			endpoint: '/apps/pipelinq/api/my-work/overview',
+			field: 'meetings.items',
 			op: 'notEmpty',
 		})
 	})
