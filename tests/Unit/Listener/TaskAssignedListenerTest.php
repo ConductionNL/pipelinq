@@ -53,22 +53,22 @@ class TaskAssignedListenerTest extends TestCase {
 	 */
 	private function create(array $data, string $schema = 's-task', mixed $client = null): array {
 		$this->sent = [];
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['task_schema' => 's-task', 'register' => 'r', 'client_schema' => 's-client'][$key] ?? $default
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notifyTaskAssigned')->willReturnCallback(
 			function (array $task, string $assigneeUserId, string $objectId, string $author): void {
 				$this->sent[] = [$task, $assigneeUserId, $objectId, $author];
 			}
 		);
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		if ($client instanceof \Throwable) {
 			$objects->method('find')->willThrowException($client);
 		} else {
@@ -79,7 +79,7 @@ class TaskAssignedListenerTest extends TestCase {
 		$entity->setUuid('t-1');
 		$entity->setSchema($schema);
 		$entity->setObject($data);
-		(new TaskAssignedListener($config, $session, $notifications, $objects, $this->createMock(LoggerInterface::class)))
+		(new TaskAssignedListener($config, $session, $notifications, $objects, $this->createStub(LoggerInterface::class)))
 			->handle(new ObjectCreatedEvent($entity));
 		return $this->sent;
 	}//end create()
