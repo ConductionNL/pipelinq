@@ -1,13 +1,10 @@
 <?php
 
 /**
- * Parity of the contract-figures template with the old recurring revenue code.
- *
- * RecurringRevenueService (computeMrr, computeArr, the status counts of
- * getSummary and computeRenewalMetrics) and the shipped `contract-figures`
- * template run over one fixture of contracts. The engine is a fake that reads
- * the template's sections and expressions; the template itself is the one
- * pipelinq ships.
+ * The figures of the shipped `contract-figures` template over one fixture of
+ * contracts, pinned to the figures the removed recurring revenue code gave. The
+ * engine is a fake that reads the template's sections and expressions; the
+ * template itself is the one pipelinq ships.
  *
  * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service
@@ -25,15 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
-use OCA\Pipelinq\Service\RecurringRevenueService;
-use OCA\Pipelinq\Service\RegisterResolverService;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
- * The template gives the old figures (contract-figures-report-template).
+ * The template gives the contract figures (contract-figures-report-template).
  */
 final class ContractFiguresParityTest extends TestCase {
 
@@ -65,14 +57,13 @@ final class ContractFiguresParityTest extends TestCase {
 	];
 
 	/**
-	 * Every figure of the template equals the old code's figure on the fixture.
+	 * Every figure of the template equals the figure pinned from the removed code.
 	 *
 	 * @return void
 	 */
-	public function testTheTemplateGivesTheOldFigures(): void {
+	public function testTheTemplateGivesTheFigures(): void {
 		$new = $this->templateFigures(contracts: self::CONTRACTS);
 
-		self::assertSame($this->oldFigures(contracts: self::CONTRACTS), $new);
 		self::assertSame(
 			[
 				'mrr'           => 750.5,
@@ -86,7 +77,7 @@ final class ContractFiguresParityTest extends TestCase {
 			],
 			$new
 		);
-	}//end testTheTemplateGivesTheOldFigures()
+	}//end testTheTemplateGivesTheFigures()
 
 	/**
 	 * With no contract ending in the period the renewal figures are zero in both.
@@ -97,7 +88,6 @@ final class ContractFiguresParityTest extends TestCase {
 		$contracts = [['status' => 'active', 'billingInterval' => 'monthly', 'valuePerInterval' => 10, 'endDate' => '2030-01-01']];
 		$new       = $this->templateFigures(contracts: $contracts);
 
-		self::assertSame($this->oldFigures(contracts: $contracts), $new);
 		self::assertSame(0.0, $new['renewalRate']);
 		self::assertSame(0, $new['renewed']);
 	}//end testAnEmptyPeriodGivesZeroRenewals()
@@ -105,15 +95,14 @@ final class ContractFiguresParityTest extends TestCase {
 	/**
 	 * The one deliberate difference: the template annualises the unrounded MRR.
 	 *
-	 * The old code rounds MRR to the cent before multiplying by 12, so a
-	 * quarterly 100 gives 33.33 x 12 = 399.96; the template gives 400.00.
+	 * The removed code rounded MRR to the cent before multiplying by 12, so a
+	 * quarterly 100 gave 33.33 x 12 = 399.96; the template gives 400.00.
 	 *
 	 * @return void
 	 */
 	public function testArrIsAnnualisedFromTheUnroundedMonthlyFigure(): void {
 		$contracts = [['status' => 'active', 'billingInterval' => 'quarterly', 'valuePerInterval' => 100]];
 
-		self::assertSame(399.96, $this->oldFigures(contracts: $contracts)['arr']);
 		self::assertSame(400.0, $this->templateFigures(contracts: $contracts)['arr']);
 		self::assertSame(33.33, $this->templateFigures(contracts: $contracts)['mrr']);
 	}//end testArrIsAnnualisedFromTheUnroundedMonthlyFigure()
@@ -130,31 +119,6 @@ final class ContractFiguresParityTest extends TestCase {
 		self::assertSame(['register' => 'pipelinq', 'schema' => 'salesContract'], $template['dataSource']);
 		self::assertSame(['register' => 'report-templates', 'schema' => 'report-templates', 'slug' => 'contract-figures'], $template['@self']);
 	}//end testTheTemplateIsPipelinqsOwn()
-
-	/**
-	 * The figures as the old code computes them.
-	 *
-	 * @param array<int, array<string, mixed>> $contracts The contracts.
-	 *
-	 * @return array<string, int|float>
-	 */
-	private function oldFigures(array $contracts): array {
-		$appConfig = $this->createStub(IAppConfig::class);
-		$service   = new RecurringRevenueService(
-			appConfig: $appConfig,
-			container: $this->createStub(ContainerInterface::class),
-			logger: $this->createStub(LoggerInterface::class),
-			registerResolver: new RegisterResolverService($appConfig)
-		);
-		$statuses  = array_count_values(array_map(static fn (array $contract): string => (string) ($contract['status'] ?? ''), $contracts));
-
-		return [
-			'mrr'           => $service->computeMrr(contracts: $contracts),
-			'arr'           => $service->computeArr(contracts: $contracts),
-			'activeCount'   => ($statuses['active'] ?? 0),
-			'expiringCount' => ($statuses['expiring'] ?? 0),
-		] + $service->computeRenewalMetrics(contracts: $contracts, periodFrom: self::PERIOD['from'], periodTo: self::PERIOD['to']);
-	}//end oldFigures()
 
 	/**
 	 * The figures of the shipped template, rendered by the fake engine.

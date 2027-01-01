@@ -8,7 +8,7 @@
  * (a period aggregate). Lifecycle moves run through OpenRegister's object
  * actions on the salesContract lifecycle, not through this controller.
  *
- * ContractService and RecurringRevenueService are the REAL classes; only the
+ * ContractService is the REAL class; only the
  * OpenRegister ObjectService is replaced by an in-memory double that mirrors
  * the upstream contract (see the docblocks on each double for the exact
  * behaviour reproduced).
@@ -37,8 +37,7 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ContractFiguresService;
 use OCA\Pipelinq\Service\ContractService;
-use OCA\Pipelinq\Service\RecurringRevenueService;
-use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Service\ContractFiguresReader;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -369,7 +368,7 @@ class ContractControllerTest extends TestCase {
 	 *
 	 * @return ContractController
 	 */
-	private function buildController(object $store, ?array $config = null): ContractController {
+	private function buildController(object $store, ?array $config = null, ?ContractFiguresReader $reader = null): ContractController {
 		$config ??= ['register' => 'pipelinq', 'contract_schema' => 'salesContract'];
 		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -398,12 +397,7 @@ class ContractControllerTest extends TestCase {
 				container: $container,
 				logger: $logger,
 			),
-			revenueService: new RecurringRevenueService(
-				appConfig: $appConfig,
-				container: $container,
-				logger: $logger,
-				registerResolver: new RegisterResolverService(appConfig: $appConfig),
-			),
+			revenueReader: ($reader ?? $this->createStub(ContractFiguresReader::class)),
 			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
 				groupManager: $this->groupManager,
 				appConfig: $this->createStub(IAppConfig::class)
@@ -414,9 +408,7 @@ class ContractControllerTest extends TestCase {
 			),
 			container: $container,
 			logger: $logger,
-			figuresService: new ContractFiguresService(
-				revenueService: new RecurringRevenueService(appConfig: $appConfig, container: $container, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
-			),
+			figuresService: new ContractFiguresService(),
 		);
 	}//end buildController()
 
@@ -509,95 +501,78 @@ class ContractControllerTest extends TestCase {
 	}//end testRenewalMetricsRequiresAuthentication()
 
 	/**
-	 * GET /api/contracts/metrics/renewal returns the aggregate computed over
-	 * the SEEDED contracts — not zeros.
-	 *
-	 * Two renewed and one churned contract close inside the window, so the
-	 * renewal rate is 2/3 and the churned MRR is the churned contract's
-	 * quarterly value normalised to a month.
+	 * GET /api/contracts/metrics/renewal answers the engine's renewal figures for the asked period.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
 	 */
-	public function testRenewalMetricsAggregatesTheSeededContracts(): void {
+	public function testRenewalMetricsAreTheEnginesFiguresForThePeriod(): void {
 		$this->signIn();
-		// See the sibling test: an instance-wide aggregate needs the privileged
-		// caller, because there is no single object whose ownership could grant
-		// access instead.
 		$this->groupManager->method('isInGroup')->willReturn(true);
-		$this->objects->seed(
-			'c-10',
-			'salesContract',
-			['status' => 'renewed', 'endDate' => '2026-06-01', 'billingInterval' => 'monthly', 'valuePerInterval' => 100]
-		);
-		$this->objects->seed(
-			'c-11',
-			'salesContract',
-			['status' => 'renewed', 'endDate' => '2026-06-15', 'billingInterval' => 'annual', 'valuePerInterval' => 1200]
-		);
-		$this->objects->seed(
-			'c-12',
-			'salesContract',
-			['status' => 'churned', 'endDate' => '2026-06-20', 'billingInterval' => 'quarterly', 'valuePerInterval' => 300]
-		);
-		// Outside the requested window — must not be counted.
-		$this->objects->seed(
-			'c-13',
-			'salesContract',
-			['status' => 'churned', 'endDate' => '2020-01-01', 'billingInterval' => 'monthly', 'valuePerInterval' => 999]
-		);
+		$figures = ['renewed' => 2, 'churned' => 1, 'renewalRate' => 66.7, 'churnedMrr' => 100.0];
+		$reader  = $this->createMock(ContractFiguresReader::class);
+		$reader->expects($this->once())->method('renewals')->with('2026-06-01', '2026-06-30')->willReturn($figures);
 		$this->withBody(['from' => '2026-06-01', 'to' => '2026-06-30']);
 
-		$response = $this->buildController($this->objects)->renewalMetrics();
+		$response = $this->buildController($this->objects, null, $reader)->renewalMetrics();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(
-			[
-				'renewed' => 2,
-				'churned' => 1,
-				'renewalRate' => 66.7,
-				'churnedMrr' => 100.0,
-			],
-			$response->getData()
-		);
-	}//end testRenewalMetricsAggregatesTheSeededContracts()
+		$this->assertSame($figures, $response->getData());
+	}//end testRenewalMetricsAreTheEnginesFiguresForThePeriod()
 
 	/**
-	 * A soft-deleted contract must not be counted by the aggregate.
+	 * GET /api/contracts/metrics/summary answers the engine's recurring revenue.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contract-figures-report-engine/specs/contract-renewal-tracking/spec.md
+	 */
+	public function testSummaryIsTheEnginesRecurringRevenue(): void {
+		$this->signIn();
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$figures = ['mrr' => 750.5, 'arr' => 9006.0, 'activeCount' => 3, 'expiringCount' => 1];
+		$reader  = $this->createStub(ContractFiguresReader::class);
+		$reader->method('summary')->willReturn($figures);
+
+		$response = $this->buildController($this->objects, null, $reader)->summary();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($figures, $response->getData());
+	}//end testSummaryIsTheEnginesRecurringRevenue()
+
+	/**
+	 * A caller who may not see company-wide figures is refused before the engine is asked.
 	 *
 	 * @return void
 	 */
-	public function testRenewalMetricsExcludesSoftDeletedContracts(): void {
+	public function testSummaryIsRefusedWithoutTheCrmPrivilege(): void {
 		$this->signIn();
-		// renewalMetrics aggregates the whole contract book, so it now asks
-		// isPrivileged() rather than per-contract ownership — there is no
-		// single contract to own. This test is about the aggregation, so it
-		// needs the caller that may see company-wide figures.
+		$this->groupManager->method('isInGroup')->willReturn(false);
+		$reader = $this->createMock(ContractFiguresReader::class);
+		$reader->expects($this->never())->method('summary');
+
+		$response = $this->buildController($this->objects, null, $reader)->summary();
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testSummaryIsRefusedWithoutTheCrmPrivilege()
+
+	/**
+	 * When the engine cannot render the report the route answers 503, not a fake zero.
+	 *
+	 * @return void
+	 */
+	public function testAnUnavailableEngineAnswers503(): void {
+		$this->signIn();
 		$this->groupManager->method('isInGroup')->willReturn(true);
-		$this->objects->seed(
-			'c-20',
-			'salesContract',
-			['status' => 'renewed', 'endDate' => '2026-06-01', 'billingInterval' => 'monthly', 'valuePerInterval' => 100]
-		);
-		$this->objects->seed(
-			'c-21',
-			'salesContract',
-			[
-				'status' => 'churned',
-				'endDate' => '2026-06-02',
-				'billingInterval' => 'monthly',
-				'valuePerInterval' => 500,
-				'_deleted' => ['deleted' => '2026-06-03T00:00:00+00:00'],
-			]
-		);
-		$this->withBody(['from' => '2026-06-01', 'to' => '2026-06-30']);
+		$reader = $this->createStub(ContractFiguresReader::class);
+		$reader->method('summary')->willThrowException(new \RuntimeException('The report template contract-figures is not installed'));
 
-		$response = $this->buildController($this->objects)->renewalMetrics();
+		$response = $this->buildController($this->objects, null, $reader)->summary();
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(1, $response->getData()['renewed']);
-		$this->assertSame(0, $response->getData()['churned']);
-		$this->assertSame(0.0, $response->getData()['churnedMrr']);
-	}//end testRenewalMetricsExcludesSoftDeletedContracts()
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['message' => 'The contract figures are not available'], $response->getData());
+	}//end testAnUnavailableEngineAnswers503()
 	/**
 	 * The figures endpoint answers the contract's figures to its owner.
 	 *
