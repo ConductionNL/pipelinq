@@ -445,7 +445,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 			return null;
 		}
 
-		return round(($rate * 100), 2);
+		return round(($rate * 100.0), 2);
 	}//end percentOf()
 
 	/**
