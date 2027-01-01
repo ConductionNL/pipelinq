@@ -109,8 +109,8 @@ class CallMirrorTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->store);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->store]]);
 		$logger = new NullLogger();
 
 		return new CallMirror(
