@@ -329,7 +329,7 @@ class BrpLookupGoldenTest extends TestCase {
 			$this->double(class: HaalCentraalClient::class, methods: ['lookupPersoon']),
 			$this->double(class: BsnAuditService::class, methods: ['recordLookup']),
 			$this->double(class: OptOutService::class, methods: ['recordFromBrpResponse']),
-			$this->createMock(BrpMutationWebhookListener::class),
+			$this->createStub(BrpMutationWebhookListener::class),
 			$this->double(class: LoggerInterface::class, methods: ['error', 'warning', 'info']),
 			objectService: $this->double(class: ObjectServiceInterface::class, methods: ['saveObject', 'find', 'findAll']),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),

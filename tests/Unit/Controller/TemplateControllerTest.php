@@ -160,9 +160,9 @@ class TemplateControllerTest extends TestCase {
 		$compliance = new ComplianceService(
 			$container,
 			$appConfig,
-			$this->createMock(SegmentService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(SegmentSignalService::class),
+			$this->createStub(SegmentService::class),
+			$this->createStub(LoggerInterface::class),
+			$this->createStub(SegmentSignalService::class),
 			new \OCA\Pipelinq\Service\IntegriqMarketingConsent(\OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq::client($appConfig), new \OCA\Pipelinq\Service\ContactAddressLookup($container, $appConfig, new \Psr\Log\NullLogger())),
 			new RegisterResolverService($appConfig),);
 

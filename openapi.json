@@ -448,6 +448,10 @@
             "description": "Answers the resident's view of one ticket."
         },
         {
+            "name": "retention-review",
+            "description": "The destruction lists that hold clients or contact persons."
+        },
+        {
             "name": "routing",
             "description": "Controller for routing suggestion API."
         },
@@ -9695,6 +9699,36 @@
                 }
             }
         },
+        "/my-work/overview": {
+            "get": {
+                "operationId": "my-work-overview",
+                "summary": "The team, the upcoming meetings and the recent activity of the signed-in user in one answer",
+                "description": "The three reads of `/my-work/team`, `/my-work/meetings` and `/my-work/recent-activity` combined as `{ team, meetings, recentActivity }`. The first read that does not succeed answers in place of the combination: 401 for a signed-out user, 500 for a failed team read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "my-work"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/my-work/recent-activity": {
             "get": {
                 "operationId": "my-work-recent-activity",
@@ -14915,6 +14949,39 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/retention-review": {
+            "get": {
+                "operationId": "retention-review-index",
+                "summary": "The destruction lists that hold clients or contact persons",
+                "description": "The destruction lists that hold clients or contact persons, newest first, as `{ results: [...], configured: bool }`. `configured` is false, with an empty list, when no destruction-list source is set up. Only an archivist with the CRM privilege may read it.",
+                "tags": [
+                    "retention-review"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }

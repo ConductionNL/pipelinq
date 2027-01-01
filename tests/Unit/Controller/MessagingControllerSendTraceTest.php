@@ -147,10 +147,10 @@ class MessagingControllerSendTraceTest extends TestCase {
 		$controller = new MessagingController(
 			$httpRequest,
 			$service,
-			$this->createMock(ChannelProviderRepository::class),
-			$this->createMock(ConsentService::class),
+			$this->createStub(ChannelProviderRepository::class),
+			$this->createStub(ConsentService::class),
 			new CrmPrivilegeCheck($session, $policy),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 		NextcloudDispatch::call(controller: $controller, method: 'send', params: $params);
 

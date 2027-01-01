@@ -75,9 +75,9 @@ class MarketingConnectorMatomoWindowTest extends TestCase {
 
 		return new MarketingConnectorController(
 			appName: 'pipelinq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			matomo: $matomo,
-			audit: $this->createMock(ConnectionAuditServiceInterface::class),
+			audit: $this->createStub(ConnectionAuditServiceInterface::class),
 			time: $time,
 			privilege: new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 		);

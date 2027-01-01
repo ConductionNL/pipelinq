@@ -61,7 +61,7 @@ class PosCustomerSettingsControllerTest extends TestCase {
 		return new PosCustomerSettingsController(
 			request: $request,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 	}//end controller()

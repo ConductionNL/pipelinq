@@ -41,7 +41,7 @@ class RequestFieldsTest extends TestCase {
 	 * @return RequestFields
 	 */
 	private function fields(array $params): RequestFields {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key) => ($params[$key] ?? null)
 		);

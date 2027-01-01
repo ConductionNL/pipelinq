@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadRelatedSummaryInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use OCP\IL10N;
 
 /**
@@ -75,7 +76,7 @@ class LeadRelatedSummary implements LeadRelatedSummaryInterface {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-the-related-card-names-earlier-deals-and-hours
 	 */
-	#[\Override]
+	#[Override]
 	public function forLead(array $lead): array {
 		return [
 			'earlier' => $this->earlierDeals(lead: $lead),
