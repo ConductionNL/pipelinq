@@ -47,14 +47,14 @@ back only on confirmation. After the window the page SHALL show until when it
 could be undone and SHALL NOT offer Undo.
 
 #### Scenario: A sales manager undoes a mistaken change the next day
-@e2e exclude covered by tests/vitest/bulkChangesMounted.spec.js 'previews the reversal on Undo, commits it on confirm and reloads' (vitest): Undo on a job row previews the reversal job, Confirm commits it and the page reloads
+@e2e exclude covered by BulkChangesControllerTest::testUndoReversesThenCommitsWithTheReason and ::testPreviewSaysWhatTheUndoWouldChange (phpunit): the undo previews what it would change, and only the commit reverses the job and commits the reversal with the reason.
 
 - GIVEN yesterday's bulk change that set Industry to Healthcare on fifty clients
 - WHEN the sales manager opens Bulk changes and presses Undo on that row, then Confirm
 - THEN the fifty clients show their earlier industries again on the Clients list
 
 #### Scenario: A change older than the window cannot be undone
-@e2e exclude covered by tests/vitest/bulkChangesPage.spec.js 'past the window shows the date and no Undo' (vitest): a job whose reversibleUntil has passed keeps that date and canUndo is false (mutation-checked on the window compare)
+@e2e exclude covered by BulkJobRowsTest::testNoUndoPastTheWindowButTheDateStaysVisible (phpunit): a job whose reversibleUntil has passed keeps that date and canUndo is false.
 
 - GIVEN a bulk change made ten days ago
 - WHEN the user opens Bulk changes

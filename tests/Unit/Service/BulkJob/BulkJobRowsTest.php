@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\BulkJob;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\BulkJob\BulkJobRows;
+use OCA\Pipelinq\Service\BulkJob\BulkScope;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -65,13 +66,13 @@ class BulkJobRowsTest extends TestCase {
 			$this->job(['id' => 5, 'reversesJobId' => 1]),
 		];
 
-		$rows = (new BulkJobRows())->rows($jobs, '3', ['11', '12', ''], $this->now());
+		$rows = (new BulkJobRows())->rows($jobs, new BulkScope('3', ['11', '12', ''], $this->now()));
 
 		$this->assertSame([2, 1], array_column($rows, 'id'));
 	}
 
 	public function testRowShowsFieldsAppliedCountAndUndo(): void {
-		$rows = (new BulkJobRows())->rows([$this->job()], '3', ['11'], $this->now());
+		$rows = (new BulkJobRows())->rows([$this->job()], new BulkScope('3', ['11'], $this->now()));
 
 		$this->assertSame('industry, city', $rows[0]['fields']);
 		$this->assertSame(2, $rows[0]['records']);
@@ -80,14 +81,14 @@ class BulkJobRowsTest extends TestCase {
 	}
 
 	public function testCountFallsBackToTotalBeforeTheJobCompletes(): void {
-		$rows = (new BulkJobRows())->rows([$this->job(['state' => 'running'])], '3', ['11'], $this->now());
+		$rows = (new BulkJobRows())->rows([$this->job(['state' => 'running'])], new BulkScope('3', ['11'], $this->now()));
 
 		$this->assertSame(3, $rows[0]['records']);
 		$this->assertFalse($rows[0]['canUndo']);
 	}
 
 	public function testNoUndoPastTheWindowButTheDateStaysVisible(): void {
-		$rows = (new BulkJobRows())->rows([$this->job(['reversibleUntil' => '2026-11-14T09:00:00+00:00'])], '3', ['11'], $this->now());
+		$rows = (new BulkJobRows())->rows([$this->job(['reversibleUntil' => '2026-11-14T09:00:00+00:00'])], new BulkScope('3', ['11'], $this->now()));
 
 		$this->assertFalse($rows[0]['canUndo']);
 		$this->assertSame('2026-11-14T09:00:00+00:00', $rows[0]['until']);
@@ -99,9 +100,7 @@ class BulkJobRowsTest extends TestCase {
 				$this->job(['id' => 1, 'reversedByJobId' => 9]),
 				$this->job(['id' => 2, 'reversible' => false, 'created' => '2026-11-12T09:00:00+00:00']),
 			],
-			'3',
-			['11'],
-			$this->now()
+			new BulkScope('3', ['11'], $this->now())
 		);
 
 		$this->assertTrue($rows[0]['undone']);

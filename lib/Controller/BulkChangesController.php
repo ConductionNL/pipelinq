@@ -30,6 +30,7 @@ use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\BulkJob\BulkChanges;
+use OCA\Pipelinq\Service\BulkJob\UndoRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -46,16 +47,16 @@ class BulkChangesController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest          $request   The request.
 	 * @param BulkChanges       $changes   The caller's bulk changes.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param IL10N             $l10n      The localization service.
+	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IRequest          $request   The request.
 	 */
 	public function __construct(
-		IRequest $request,
 		private BulkChanges $changes,
-		private CrmPrivilegeCheck $privilege,
 		private IL10N $l10n,
+		private CrmPrivilegeCheck $privilege,
+		IRequest $request,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -121,25 +122,43 @@ class BulkChangesController extends Controller {
 			return $refusal;
 		}
 
-		$reason = $this->request->getParam('reason');
-		if (is_string($reason) === false || trim($reason) === '') {
-			$reason = 'Undo of bulk change '.$id;
-		}
-
 		try {
-			$result = $this->changes->undo(uid: $this->privilege->actingUserId(), id: $id, reason: $reason);
+			$result = $this->changes->undo(request: new UndoRequest(uid: $this->privilege->actingUserId(), id: $id, reason: $this->reasonFor(id: $id)));
 		} catch (BulkJobRefusedException) {
 			return new JSONResponse(['error' => 'refused'], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
-		if (($result['error'] ?? null) === 'not_found') {
-			return new JSONResponse($result, Http::STATUS_NOT_FOUND);
-		}
-
-		if (($result['error'] ?? null) === 'not_undoable') {
-			return new JSONResponse($result, Http::STATUS_CONFLICT);
-		}
-
-		return new JSONResponse($result, Http::STATUS_ACCEPTED);
+		return new JSONResponse($result, $this->statusOf(result: $result));
 	}//end undo()
+
+	/**
+	 * The reason the caller typed, or a default naming the job.
+	 *
+	 * @param int $id The bulk job id.
+	 *
+	 * @return string The reason.
+	 */
+	private function reasonFor(int $id): string {
+		$reason = $this->request->getParam('reason');
+		if (is_string($reason) === true && trim($reason) !== '') {
+			return $reason;
+		}
+
+		return 'Undo of bulk change '.$id;
+	}//end reasonFor()
+
+	/**
+	 * The HTTP status of an undo result.
+	 *
+	 * @param array<string, mixed> $result The service's answer.
+	 *
+	 * @return int The status.
+	 */
+	private function statusOf(array $result): int {
+		return match ($result['error'] ?? null) {
+			'not_found' => Http::STATUS_NOT_FOUND,
+			'not_undoable' => Http::STATUS_CONFLICT,
+			default => Http::STATUS_ACCEPTED,
+		};
+	}//end statusOf()
 }//end class

@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\BulkJob;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
@@ -34,9 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobServiceInterface;
 use OCA\OpenRegister\Service\BulkJob\ReversalRequest;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\IAppConfig;
 
 /**
  * Lists a user's own bulk changes to clients and contacts and undoes them.
@@ -51,14 +48,14 @@ class BulkChanges {
 	 * @param BulkJobRows              $rows      Turns jobs into page rows.
 	 * @param BulkJobReversalInterface $reversal  Starts the reversal of a job.
 	 * @param BulkJobServiceInterface  $service   Commits a previewed job.
-	 * @param IAppConfig               $appConfig The app config holding the register and schema ids.
+	 * @param BulkScopeResolver        $scope     The register and schemas the page lists.
 	 */
 	public function __construct(
 		private BulkJobMapperInterface $jobs,
 		private BulkJobRows $rows,
 		private BulkJobReversalInterface $reversal,
 		private BulkJobServiceInterface $service,
-		private IAppConfig $appConfig,
+		private BulkScopeResolver $scope,
 	) {
 	}//end __construct()
 
@@ -88,20 +85,13 @@ class BulkChanges {
 	 * @spec openspec/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
 	 */
 	public function row(string $uid, int $id): ?array {
-		$job = $this->owned(uid: $uid, id: $id);
-		if ($job === null) {
-			return null;
-		}
-
-		return $this->rowsOf(jobs: [$job->jsonSerialize()])[0] ?? null;
+		return $this->rowOf(job: $this->owned(uid: $uid, id: $id));
 	}//end row()
 
 	/**
 	 * Reverse one of the user's own jobs and commit the reversal with the reason.
 	 *
-	 * @param string $uid    The user.
-	 * @param int    $id     The bulk job id.
-	 * @param string $reason The reason.
+	 * @param UndoRequest $request The user, the job and the reason.
 	 *
 	 * @return array<string, mixed> The committed reversal job, or `error` (`not_found`, `not_undoable`) with the row's `until`.
 	 *
@@ -109,13 +99,9 @@ class BulkChanges {
 	 *
 	 * @spec openspec/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
 	 */
-	public function undo(string $uid, int $id, string $reason): array {
-		$job = $this->owned(uid: $uid, id: $id);
-		$row = null;
-		if ($job !== null) {
-			$row = $this->rowsOf(jobs: [$job->jsonSerialize()])[0] ?? null;
-		}
-
+	public function undo(UndoRequest $request): array {
+		$job = $this->owned(uid: $request->uid, id: $request->id);
+		$row = $this->rowOf(job: $job);
 		if ($job === null || $row === null) {
 			return ['error' => 'not_found'];
 		}
@@ -124,10 +110,25 @@ class BulkChanges {
 			return ['error' => 'not_undoable', 'until' => $row['until']];
 		}
 
-		$reversal = $this->reversal->reverse(request: new ReversalRequest(original: $job, actorUid: $uid, justification: $reason));
+		$reversal = $this->reversal->reverse(request: new ReversalRequest(original: $job, actorUid: $request->uid, justification: $request->reason));
 
-		return $this->service->commit(job: $reversal, justification: $reason)->jsonSerialize();
+		return $this->service->commit(job: $reversal, justification: $request->reason)->jsonSerialize();
 	}//end undo()
+
+	/**
+	 * The page row of a job, or null.
+	 *
+	 * @param BulkJob|null $job The job.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private function rowOf(?BulkJob $job): ?array {
+		if ($job === null) {
+			return null;
+		}
+
+		return $this->rowsOf(jobs: [$job->jsonSerialize()])[0] ?? null;
+	}//end rowOf()
 
 	/**
 	 * A job the user started, or null.
@@ -159,14 +160,6 @@ class BulkChanges {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function rowsOf(array $jobs): array {
-		return $this->rows->rows(
-			jobs: $jobs,
-			register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-			schemas: [
-				$this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', ''),
-				$this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', ''),
-			],
-			now: new DateTimeImmutable()
-		);
+		return $this->rows->rows(jobs: $jobs, scope: $this->scope->current());
 	}//end rowsOf()
 }//end class

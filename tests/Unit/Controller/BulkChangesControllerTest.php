@@ -31,6 +31,7 @@ use OCA\Pipelinq\Controller\BulkChangesController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\BulkJob\BulkChanges;
 use OCA\Pipelinq\Service\BulkJob\BulkJobRows;
+use OCA\Pipelinq\Service\BulkJob\BulkScopeResolver;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -69,10 +70,10 @@ class BulkChangesControllerTest extends TestCase {
 		);
 
 		$this->controller = new BulkChangesController(
-			$this->request,
-			new BulkChanges($this->jobs, new BulkJobRows(), $this->reversal, $this->service, $appConfig),
+			new BulkChanges($this->jobs, new BulkJobRows(), $this->reversal, $this->service, new BulkScopeResolver($appConfig)),
+			$this->createMock(IL10N::class),
 			$this->privilege,
-			$this->createMock(IL10N::class)
+			$this->request
 		);
 	}
 

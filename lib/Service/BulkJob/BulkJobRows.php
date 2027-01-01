@@ -40,34 +40,44 @@ class BulkJobRows {
 	 *
 	 * A reversal job is left out: it is shown on the job it undid.
 	 *
-	 * @param array<int, array<string, mixed>> $jobs     The jobs, as OpenRegister serialises them.
-	 * @param string                           $register The register id.
-	 * @param array<int, string>               $schemas  The client and contact schema ids.
-	 * @param DateTimeInterface                $now      The moment the undo window is compared with.
+	 * @param array<int, array<string, mixed>> $jobs  The jobs, as OpenRegister serialises them.
+	 * @param BulkScope                        $scope The register, schemas and the moment to compare with.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, newest first.
 	 *
 	 * @spec openspec/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
 	 */
-	public function rows(array $jobs, string $register, array $schemas, DateTimeInterface $now): array {
-		$schemas = array_values(array_filter(array: array_map('strval', $schemas), callback: static fn (string $id): bool => $id !== ''));
-		$kept    = array_values(
-			array_filter(
-				array: $jobs,
-				callback: static fn (mixed $job): bool => is_array($job)
-					&& (string) ($job['registerId'] ?? '') === $register
-					&& in_array(needle: (string) ($job['schemaId'] ?? ''), haystack: $schemas, strict: true)
-					&& empty($job['reversesJobId'])
-			)
-		);
-
+	public function rows(array $jobs, BulkScope $scope): array {
+		$kept = $this->kept(jobs: $jobs, scope: $scope);
 		usort(
 			array: $kept,
 			callback: static fn (array $left, array $right): int => strcmp((string) ($right['created'] ?? ''), (string) ($left['created'] ?? ''))
 		);
 
-		return array_map(fn (array $job): array => $this->row(job: $job, now: $now), $kept);
+		return array_map(fn (array $job): array => $this->row(job: $job, now: $scope->now), $kept);
 	}//end rows()
+
+	/**
+	 * The jobs on the scope's register and schemas that are not reversals.
+	 *
+	 * @param array<int, array<string, mixed>> $jobs  The jobs.
+	 * @param BulkScope                        $scope The scope.
+	 *
+	 * @return array<int, array<string, mixed>> The kept jobs.
+	 */
+	private function kept(array $jobs, BulkScope $scope): array {
+		$schemas = array_filter(array: $scope->schemas, callback: static fn (string $id): bool => $id !== '');
+
+		return array_values(
+			array_filter(
+				array: $jobs,
+				callback: static fn (mixed $job): bool => is_array($job)
+					&& (string) ($job['registerId'] ?? '') === $scope->register
+					&& in_array(needle: (string) ($job['schemaId'] ?? ''), haystack: $schemas, strict: true)
+					&& empty($job['reversesJobId'])
+			)
+		);
+	}//end kept()
 
 	/**
 	 * One row.
@@ -78,28 +88,18 @@ class BulkJobRows {
 	 * @return array<string, mixed> The row.
 	 */
 	private function row(array $job, DateTimeInterface $now): array {
-		$properties = $job['parameters']['properties'] ?? [];
-		$fields     = [];
-		if (is_array($properties) === true && array_is_list($properties) === false) {
-			$fields = array_keys($properties);
-		}
-
-		$until = null;
-		if (is_string($job['reversibleUntil'] ?? null) === true && $job['reversibleUntil'] !== '') {
-			$until = $job['reversibleUntil'];
-		}
-
-		$undone     = empty($job['reversedByJobId']) === false;
+		$undone = empty($job['reversedByJobId']) === false;
+		$until  = $this->until(job: $job);
 
 		return [
-			'id'        => $job['id'] ?? null,
-			'created'   => $job['created'] ?? null,
-			'state'     => $this->stateOf(job: $job, undone: $undone),
-			'fields'    => implode(separator: ', ', array: $fields),
-			'records'   => $this->changedCount(job: $job),
-			'until'     => $until,
-			'undone'    => $undone,
-			'canUndo'   => $this->canUndo(job: $job, until: $until, undone: $undone, now: $now),
+			'id'      => $job['id'] ?? null,
+			'created' => $job['created'] ?? null,
+			'state'   => $this->stateOf(job: $job, undone: $undone),
+			'fields'  => implode(separator: ', ', array: $this->fields(job: $job)),
+			'records' => $this->changedCount(job: $job),
+			'until'   => $until,
+			'undone'  => $undone,
+			'canUndo' => $undone === false && $this->canUndo(job: $job, now: $now),
 		];
 	}//end row()
 
@@ -118,6 +118,38 @@ class BulkJobRows {
 
 		return $job['state'] ?? null;
 	}//end stateOf()
+
+	/**
+	 * The properties a job writes.
+	 *
+	 * @param array<string, mixed> $job The job.
+	 *
+	 * @return array<int, string> The property names.
+	 */
+	private function fields(array $job): array {
+		$properties = $job['parameters']['properties'] ?? [];
+		if (is_array($properties) === true && array_is_list($properties) === false) {
+			return array_keys($properties);
+		}
+
+		return [];
+	}//end fields()
+
+	/**
+	 * The end of the undo window, or null.
+	 *
+	 * @param array<string, mixed> $job The job.
+	 *
+	 * @return string|null The end of the window.
+	 */
+	private function until(array $job): ?string {
+		$until = $job['reversibleUntil'] ?? null;
+		if (is_string($until) === true && $until !== '') {
+			return $until;
+		}
+
+		return null;
+	}//end until()
 
 	/**
 	 * How many records a job changed: what it applied once it ran, else how many it holds.
@@ -140,17 +172,16 @@ class BulkJobRows {
 	}//end changedCount()
 
 	/**
-	 * Whether Undo is offered: completed, reversible, not yet undone and inside its window.
+	 * Whether the job is completed and reversible, and its window is still open.
 	 *
-	 * @param array<string, mixed> $job   The job.
-	 * @param string|null          $until The end of the undo window.
-	 * @param bool                 $undone Whether a reversal exists.
-	 * @param DateTimeInterface    $now   The moment to compare with.
+	 * @param array<string, mixed> $job The job.
+	 * @param DateTimeInterface    $now The moment to compare with.
 	 *
 	 * @return bool Whether Undo is offered.
 	 */
-	private function canUndo(array $job, ?string $until, bool $undone, DateTimeInterface $now): bool {
-		if (($job['reversible'] ?? false) !== true || ($job['state'] ?? null) !== 'completed' || $undone === true || $until === null) {
+	private function canUndo(array $job, DateTimeInterface $now): bool {
+		$until = $this->until(job: $job);
+		if (($job['reversible'] ?? false) !== true || ($job['state'] ?? null) !== 'completed' || $until === null) {
 			return false;
 		}
 
