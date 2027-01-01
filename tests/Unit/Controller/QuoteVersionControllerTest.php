@@ -41,19 +41,19 @@ class QuoteVersionControllerTest extends TestCase {
 	 * @return QuoteVersionController
 	 */
 	private function controller(array $objects, ?QuoteNewVersion $versions=null, bool $signedIn=true): QuoteVersionController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(($signedIn === true ? $user : null));
 
-		$reader = $this->createMock(CallerObjectReaderInterface::class);
+		$reader = $this->createStub(CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturnCallback(static fn (string $id, string $schemaKey): ?array => ($objects[$id] ?? null));
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('mayAccess')->willReturnCallback(
 			static fn (string $uid, array $object, string $ownerField): bool => ($object[$ownerField] ?? '') === $uid
 		);
 
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (string $route, array $args): string => '/'.$args['path']);
 
 		return new QuoteVersionController(

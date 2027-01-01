@@ -397,7 +397,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 		};
 
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Service\\FileService')->willReturn($fileService);
+		$container->method('get')->willReturnMap([['OCA\\OpenRegister\\Service\\FileService', $fileService]]);
 
 		return new PortalRequestAttachments(
 			requests: $requests,

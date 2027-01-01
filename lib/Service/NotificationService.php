@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NotificationServiceInterface;
 use OCP\IConfig;
 use OCP\Notification\IManager;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -154,7 +155,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function notifyTaskCompleted(
 		string $title,
 		string $resultText,
@@ -214,7 +215,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function notifyTaskReassigned(
 		string $title,
 		string $assigneeUserId,
@@ -375,7 +376,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-activity-notify/tasks.md#task-3
 	 */
-	#[\Override]
+	#[Override]
 	public function sendNotification(
 		string $userId,
 		string $subject,

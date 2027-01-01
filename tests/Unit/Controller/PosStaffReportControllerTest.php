@@ -72,7 +72,7 @@ class PosStaffReportControllerTest extends TestCase {
 		$this->policy = $this->createMock(PosAccessPolicy::class);
 		$this->session = $this->createMock(IUserSession::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosStaffReportController($this->createMock(IRequest::class),
@@ -92,7 +92,7 @@ class PosStaffReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'manager'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()

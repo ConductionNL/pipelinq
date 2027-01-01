@@ -56,6 +56,7 @@ use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCA\Pipelinq\Util\NullableRowIdOf;
 use OCA\Pipelinq\Util\RowsOrEmpty;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -172,7 +173,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function find(string $schemaSlug, string $id): ?array {
 		if ($id === '') {
 			return null;
@@ -215,7 +216,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function findAll(string $schemaSlug, array $filters = []): array {
 		$base = [
 			'register' => $this->registerId(),
@@ -265,7 +266,7 @@ class PortalObjectRepository implements PortalObjectRepositoryInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function save(string $schemaSlug, array $data, ?string $id = null): array {
 		// Never trust a client-derived self envelope.
 		unset($data['@self']);

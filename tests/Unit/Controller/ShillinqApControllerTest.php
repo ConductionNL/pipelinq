@@ -61,11 +61,11 @@ class ShillinqApControllerTest extends TestCase {
 	private object $objects;
 
 	/**
-	 * The logger.
+	 * The logger: a stub, or a mock in the tests that count its warnings.
 	 *
-	 * @var LoggerInterface&MockObject
+	 * @var LoggerInterface
 	 */
-	private LoggerInterface&MockObject $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * The app config values.
@@ -83,7 +83,7 @@ class ShillinqApControllerTest extends TestCase {
 		parent::setUp();
 		$this->ap = $this->createMock(ShillinqApService::class);
 		$this->ap->method('now')->willReturn('2026-11-13T10:00:00+00:00');
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createStub(type: LoggerInterface::class);
 		$this->objects = new class {
 			/**
 			 * The stored entry, or null; a Throwable is thrown.
@@ -186,15 +186,15 @@ class ShillinqApControllerTest extends TestCase {
 	 * @return ShillinqApController
 	 */
 	private function controller(): ShillinqApController {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$container = $this->createStub(type: ContainerInterface::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->objects]]);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default): string => ($this->config[$key] ?? $default)
 		);
 
 		return new ShillinqApController(
-			$this->createMock(IRequest::class),
+			$this->createStub(type: IRequest::class),
 			$this->ap,
 			$container,
 			$appConfig,
@@ -226,6 +226,7 @@ class ShillinqApControllerTest extends TestCase {
 	 */
 	public function testRefusesAnIncompleteConfiguration(): void {
 		$this->ap->method('shouldDispatch')->willReturn(true);
+		$this->ap->expects($this->never())->method('dispatchApEvent');
 
 		$this->config['register'] = '';
 		$noRegister = $this->controller()->retry('exp-1');
@@ -255,6 +256,7 @@ class ShillinqApControllerTest extends TestCase {
 		$this->assertSame([['id' => 'exp-1', 'register' => 'reg-1', 'schema' => 'sch-exp']], $this->objects->finds);
 
 		$this->objects->entry = new RuntimeException('db down');
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Pipelinq: failed to load expense for AP retry',
 			['exception' => 'db down', 'uuid' => 'exp-2']
@@ -337,6 +339,7 @@ class ShillinqApControllerTest extends TestCase {
 		$this->objects->entry = ['apSyncStatus' => 'failed'];
 		$this->objects->saveFails = true;
 		$this->ap->expects($this->once())->method('dispatchApEvent')->willReturn(true);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->logger->expects($this->exactly(2))->method('warning')->with(
 			'Pipelinq: failed to persist expense AP retry status',
 			['exception' => 'disk full', 'uuid' => 'exp-1']

@@ -46,17 +46,17 @@ class LoyaltyPaymentControllerTest extends TestCase {
 	 * @return LoyaltyPaymentController
 	 */
 	private function controller(LoyaltyPaymentService $service, bool $privileged, array $params): LoyaltyPaymentController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new LoyaltyPaymentController(

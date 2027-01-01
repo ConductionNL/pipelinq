@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -86,7 +87,7 @@ class SemanticHandoffService implements SemanticHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function hasImplementer(string $kindUri): bool {
 		if ($kindUri === '') {
 			return false;
@@ -125,7 +126,7 @@ class SemanticHandoffService implements SemanticHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
 	 */
-	#[\Override]
+	#[Override]
 	public function implementerLocation(string $kindUri): ?array {
 		if ($kindUri === '') {
 			return null;
@@ -202,7 +203,7 @@ class SemanticHandoffService implements SemanticHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function handoff(string $register, string $schema, string $id, string $handoffId): array {
 		return $this->handoffOf(source: ['register' => $register, 'schema' => $schema, 'id' => $id], handoffId: $handoffId);
 	}//end handoff()

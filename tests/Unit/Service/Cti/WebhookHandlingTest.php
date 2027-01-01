@@ -305,6 +305,7 @@ class WebhookHandlingTest extends TestCase {
 		$this->eventLog = &$eventLog->rows;
 		$this->account = new PassThroughSystemAccount();
 		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($eventLog): object {
 				if ($id === SystemServiceAccount::class) {

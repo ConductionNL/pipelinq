@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\FirstTicketServiceInterface;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -86,7 +87,7 @@ class FirstTicketService implements FirstTicketServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function firstFor(string $userId, ?DateTimeImmutable $now = null): ?array {
 		$nowTs = ($now ?? new DateTimeImmutable())->getTimestamp();
 

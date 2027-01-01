@@ -41,7 +41,7 @@ class WatcherRecipientsTest extends TestCase {
 	 * @return array<string, mixed> The configuration.
 	 */
 	private function merged(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService($appManager))->loadConfigurationFile();

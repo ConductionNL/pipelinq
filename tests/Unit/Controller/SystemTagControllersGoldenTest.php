@@ -192,11 +192,11 @@ class SystemTagControllersGoldenTest extends TestCase {
 	 * @return LeadSourceController|RequestChannelController
 	 */
 	private function controller(string $class, SystemTagService $tags, bool $user, array $params = [], ?LoggerInterface $logger = null): Controller {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user === true ? $this->createMock(IUser::class) : null);
 
 		return new $class($request, $tags, $session, $logger ?? $this->createMock(LoggerInterface::class));

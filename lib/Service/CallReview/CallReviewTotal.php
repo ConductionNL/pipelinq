@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\CallReview;
 
 use OCA\Pipelinq\Kernel\Contracts\CallReviewTotalInterface;
+use Override;
 
 /**
  * Pure rules of a call review (design D3): the total is the weighted mean of
@@ -48,7 +49,7 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-a-reviewer-scores-a-call-and-writes-coaching-points-req-crv-002
 	 */
-	#[\Override]
+	#[Override]
 	public function totalOf(array $criteria, array $scores): ?float {
 		$byKey = $this->scoresByKey(scores: $scores);
 		$weighted = 0.0;
@@ -89,7 +90,7 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-call-review/specs/call-review/spec.md#requirement-the-agent-agrees-the-coaching-points-req-crv-003
 	 */
-	#[\Override]
+	#[Override]
 	public function statusOf(string $status, array $coachingPoints): string {
 		if ($status !== 'shared' || $coachingPoints === []) {
 			return $status;

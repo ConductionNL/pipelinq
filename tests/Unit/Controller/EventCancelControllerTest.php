@@ -89,14 +89,14 @@ class EventCancelControllerTest extends TestCase {
 				],
 			]
 		);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 
-		$mailer = $this->createMock(IMailer::class);
+		$mailer = $this->createStub(IMailer::class);
 		$mailer->method('validateMailAddress')->willReturn(true);
 		$mailer->method('createMessage')->willReturnCallback(
 			function (): IMessage {
-				$message = $this->createMock(IMessage::class);
+				$message = $this->createStub(IMessage::class);
 				$message->method('setTo')->willReturnCallback(
 					function (array $to) use ($message): IMessage {
 						$this->mailedTo[] = $to;
@@ -107,11 +107,11 @@ class EventCancelControllerTest extends TestCase {
 			}
 		);
 		$mailer->method('send')->willReturn([]);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => ($key === 'event_link_secret' ? 's3cret' : $default));
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/apps/pipelinq/events/cancel');
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud.example/apps/pipelinq/events/cancel');
 

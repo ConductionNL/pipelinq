@@ -28,7 +28,7 @@ class TicketLifecycleMatchesSpecTest extends TestCase {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function transitions(): array {
-		$apps = $this->createMock(type: IAppManager::class);
+		$apps = $this->createStub(type: IAppManager::class);
 		$apps->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$configuration = (new ConfigFileLoaderService(appManager: $apps))->loadConfigurationFile();
 

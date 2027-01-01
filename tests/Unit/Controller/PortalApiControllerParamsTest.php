@@ -41,7 +41,7 @@ class PortalApiControllerParamsTest extends TestCase {
 	 * @return PortalApiController
 	 */
 	private function controller(array $body): PortalApiController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($body): mixed {
 				if (array_key_exists($key, $body) === true) {
@@ -51,8 +51,8 @@ class PortalApiControllerParamsTest extends TestCase {
 				return $default;
 			}
 		);
-		$guard  = $this->createMock(PortalRequestGuardInterface::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$guard  = $this->createStub(PortalRequestGuardInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		return new class ($request, $guard, $logger) extends PortalApiController {
 			/**

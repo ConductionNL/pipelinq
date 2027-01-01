@@ -136,6 +136,13 @@ class CtiServiceCoverageTest extends TestCase {
 	private ContainerInterface $container;
 
 	/**
+	 * Whether the container reports OpenRegister's object service.
+	 *
+	 * @var boolean
+	 */
+	private bool $openRegisterInstalled = true;
+
+	/**
 	 * Set up shared doubles.
 	 *
 	 * @return void
@@ -198,6 +205,7 @@ class CtiServiceCoverageTest extends TestCase {
 		};
 
 		$this->container = $this->createMock(ContainerInterface::class);
+		$this->container->method('has')->willReturnCallback(fn () => $this->openRegisterInstalled);
 		$this->container->method('get')->willReturnCallback(fn () => $this->store);
 
 		$this->tickets = $this->createMock(TicketService::class);
@@ -502,6 +510,31 @@ class CtiServiceCoverageTest extends TestCase {
 		$this->assertSame([], $this->service()->loadConfig());
 		$this->assertCount($calls, $this->store->findAllCalls);
 	}//end testLoadConfigFallbacks()
+
+	/**
+	 * Without OpenRegister the config reads as empty, with no lookup and no error.
+	 *
+	 * @return void
+	 */
+	public function testLoadConfigWithoutOpenRegisterReadsEmpty(): void {
+		$this->openRegisterInstalled = false;
+		$calls = count($this->store->findAllCalls);
+
+		$this->assertSame([], $this->service()->loadConfig());
+		$this->assertCount($calls, $this->store->findAllCalls);
+		$this->assertSame([], $this->logs);
+	}//end testLoadConfigWithoutOpenRegisterReadsEmpty()
+
+	/**
+	 * Without OpenRegister a write degrades through its own catch instead of reaching the container.
+	 *
+	 * @return void
+	 */
+	public function testSaveConfigWithoutOpenRegisterDoesNotThrow(): void {
+		$this->openRegisterInstalled = false;
+
+		$this->assertSame([], $this->service()->saveConfig(['platform' => 'x']));
+	}//end testSaveConfigWithoutOpenRegisterDoesNotThrow()
 
 	/**
 	 * Saving the config updates the existing singleton and returns what was saved.

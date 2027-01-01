@@ -105,11 +105,11 @@ class CallbackControllerTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(\OCP\IUser::class);
+		$user = $this->createStub(\OCP\IUser::class);
 		$user->method('getUID')->willReturn('test-agent');
 		$this->userSession->method('getUser')->willReturn($user);
-		$logger = $this->createMock(LoggerInterface::class);
-		$l10n = $this->createMock(IL10N::class);
+		$logger = $this->createStub(LoggerInterface::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new CallbackController($this->request,

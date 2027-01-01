@@ -74,11 +74,11 @@ class ProspectControllerTest extends TestCase {
 	 */
 	private function setUpController(IRequest $request): void {
 		$this->discoveryService = $this->createMock(ProspectDiscoveryService::class);
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$userSession->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new ProspectController($request,
@@ -151,7 +151,7 @@ class ProspectControllerTest extends TestCase {
 	 */
 	public function testIndexRefusesAMalformedLimit(): void {
 		foreach (['abc', '-5', ''] as $limit) {
-			$request = $this->createMock(IRequest::class);
+			$request = $this->createStub(IRequest::class);
 			$request->method('getParam')->willReturnCallback(
 				static fn (string $key, mixed $default = null): mixed => $key === 'limit' ? $limit : $default
 			);
