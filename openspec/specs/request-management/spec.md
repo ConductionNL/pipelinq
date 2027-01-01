@@ -106,14 +106,17 @@ The system MUST support creating, reading, updating, and deleting request record
 The system MUST enforce allowed status transitions as defined in the transition table. The frontend MUST present only valid transitions for the current status.
 
 #### Scenario: Valid transition from new to in_progress
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay (phpunit): the composed ticket lifecycle has a transition from new to in_progress, so OpenRegister lets the status change.
 - **WHEN** user changes a request's status from `new` to `in_progress`
 - **THEN** the system MUST update the status
 
 #### Scenario: Valid transition from in_progress to completed
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay and TicketLifecycleMatchesSpecTest::testCompletedAndRejectedAreTerminal (phpunit): the composed ticket lifecycle has a transition from in_progress to completed and none out of completed.
 - **WHEN** user changes a request's status from `in_progress` to `completed`
 - **THEN** the system MUST update the status to `completed` (terminal)
 
 #### Scenario: Valid transition from in_progress to rejected
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testTheTableTransitionsOfARequestInProgressStay and TicketLifecycleMatchesSpecTest::testCompletedAndRejectedAreTerminal (phpunit): the composed ticket lifecycle has a transition from in_progress to rejected and none out of rejected.
 - **WHEN** user changes a request's status from `in_progress` to `rejected`
 - **THEN** the system MUST update the status to `rejected` (terminal)
 
@@ -123,6 +126,7 @@ The system MUST enforce allowed status transitions as defined in the transition 
 - **THEN** the system MUST reject the transition with a validation error listing allowed transitions
 
 #### Scenario: Invalid transition from terminal status
+@e2e exclude covered by TicketLifecycleMatchesSpecTest::testCompletedAndRejectedAreTerminal (phpunit): no transition of the composed ticket lifecycle starts at completed, so completed to in_progress is refused.
 - **WHEN** user attempts to change a request's status from `completed` to `in_progress`
 - **THEN** the system MUST reject the transition indicating `completed` is terminal
 

@@ -87,4 +87,12 @@ class TicketLifecycleMatchesSpecTest extends TestCase {
 			}
 		}
 	}
+
+	public function testCompletedAndRejectedAreTerminal(): void {
+		foreach (['completed', 'rejected'] as $terminal) {
+			foreach (['new', 'in_progress', 'awaiting_customer', 'completed', 'rejected', 'converted'] as $to) {
+				$this->assertFalse($this->allows(from: $terminal, to: $to), "{$terminal} -> {$to}");
+			}
+		}
+	}
 }
