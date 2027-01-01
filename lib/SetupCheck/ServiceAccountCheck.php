@@ -55,6 +55,8 @@ abstract class ServiceAccountCheck implements ISetupCheck {
 	 * @param string $userId The account.
 	 *
 	 * @return string The sentence.
+	 *
+	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
 	abstract protected function usableText(string $userId): string;
 
@@ -62,6 +64,8 @@ abstract class ServiceAccountCheck implements ISetupCheck {
 	 * What stops working until an admin picks an account.
 	 *
 	 * @return string The sentence.
+	 *
+	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
 	abstract protected function consequenceText(): string;
 
