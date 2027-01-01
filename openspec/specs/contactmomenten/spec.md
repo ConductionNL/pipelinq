@@ -75,6 +75,7 @@ The system MUST allow creating contactmomenten via the OpenRegister API. The `ag
 
 #### Scenario: Create a contactmoment with channel metadata
 
+@e2e exclude covered by ContactmomentChannelMetadataSchemaTest::testChannelMetadataIsStoredAsGiven and ::testDurationTakesAnIso8601Duration (phpunit)
 - **WHEN** a user creates a contactmoment with channel "telefoon" and channelMetadata `{"gespreksduur": "PT4M23S", "richting": "inkomend"}`
 - **THEN** the channelMetadata object MUST be stored as-is on the contactmoment
 - AND the `duration` field MUST accept ISO 8601 duration format
