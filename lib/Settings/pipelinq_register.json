@@ -4283,6 +4283,34 @@
             }
           },
           {
+            "key": "settledRevenueByCategory",
+            "title": "Settled POS line revenue per product category",
+            "type": "grouped",
+            "groupBy": "product.category",
+            "metric": "sum",
+            "field": "lineTotal",
+            "register": "pipelinq",
+            "schema": "posTransactionLine",
+            "dateField": "transaction.settledAt",
+            "filters": {
+              "transaction.status": "settled"
+            }
+          },
+          {
+            "key": "confirmedRevenueByCategory",
+            "title": "Confirmed POS line revenue per product category",
+            "type": "grouped",
+            "groupBy": "product.category",
+            "metric": "sum",
+            "field": "lineTotal",
+            "register": "pipelinq",
+            "schema": "posTransactionLine",
+            "dateField": "transaction.confirmedAt",
+            "filters": {
+              "transaction.status": "confirmed"
+            }
+          },
+          {
             "key": "openLeadValue",
             "title": "Open pipeline value",
             "type": "grouped",
