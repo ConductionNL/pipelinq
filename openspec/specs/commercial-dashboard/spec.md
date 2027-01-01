@@ -22,7 +22,7 @@ figures for the preceding equal-length window. An unknown period
 SHALL raise `InvalidArgumentException`.
 
 #### Scenario: Commercial overview computes the six figures
-@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewComputesFigures (phpunit): revenue 4400, wonValue 4000, winRate 66.7, avgDealSize 2000, weightedForecast 2750 and openPipelineValue 7000 are returned with a previousPeriod block.
+@e2e exclude covered by Customer360CommercialFiguresTest::testTheSixFiguresOfTheOverview (phpunit): revenue 4400, wonValue 4000, winRate 66.7, avgDealSize 2000, weightedForecast 2750 and openPipelineValue 7000 are returned with a previousPeriod block.
 
 - **GIVEN** leads with mixed status/value/probability and settled
   POS transactions in the window
@@ -31,7 +31,7 @@ SHALL raise `InvalidArgumentException`.
   weightedForecast and openPipelineValue plus a previousPeriod block
 
 #### Scenario: Unknown period rejected
-@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewRejectsUnknownPeriod (phpunit): getCommercialOverview('decade') raises InvalidArgumentException.
+@e2e exclude covered by Customer360CommercialFiguresTest::testUnknownPeriodAndMissingRowsSectionAreRefused (phpunit): the commercial figures for the period 'decade' raise InvalidArgumentException ('Invalid period').
 
 - **GIVEN** an unsupported period string
 - **WHEN** `getCommercialOverview('decade')` is called
@@ -51,7 +51,7 @@ eight by value). Each SHALL return the established
 breakdown metrics carry the label in `date`.
 
 #### Scenario: Pipeline-by-stage sums open-lead value per stage
-@e2e exclude covered by CommercialAnalyticsServiceTest::testPipelineByStageSumsOpenValueOrdered (phpunit): the pipeline-by-stage series has one entry per stage with the summed open value, in stage order.
+@e2e exclude covered by Customer360ReportServiceTest::testPipelineByStageInStageOrder (phpunit): the pipeline-by-stage series has one entry per stage with the summed open value, in stage order.
 
 - **GIVEN** open leads across several pipeline stages
 - **WHEN** `getTrends('pipeline-by-stage', 'quarter')` is called
@@ -75,7 +75,7 @@ user, returning a static error envelope (never the raw exception)
 on invalid period (400) or OpenRegister outage (500).
 
 #### Scenario: Endpoint returns the commercial overview
-@e2e exclude covered by tests/Unit/Service/CommercialAnalyticsServiceTest.php::testCommercialOverviewComputesFigures (phpunit)
+@e2e exclude covered by tests/Unit/Service/Customer360ReportServiceTest.php::testRealisedCommercialFiguresForBothWindows (phpunit)
 
 - **GIVEN** an authenticated user
 - **WHEN** they GET `/api/analytics/commercial?period=month`
@@ -221,16 +221,16 @@ value in the reports SHALL use the same win chance. Lists that show a lead's
 chance SHALL label it "Win chance".
 
 #### Scenario: A scored tender adds to the forecast
-@e2e exclude covered by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): an open lead worth 250000 with qualification score 65 and no probability adds 162500 to the weighted forecast.
+@e2e exclude covered by Customer360CommercialFiguresTest::testAScoredTenderAddsItsWeightedValue (phpunit): an open lead worth 250000 with qualification score 65 and no probability adds 162500 to the weighted forecast.
 
 - GIVEN an open lead worth 250000 with qualification score 65 and no probability
 - WHEN the sales manager opens the dashboard
 - THEN the weighted forecast includes 162500 for that lead
 
 #### Scenario: A stray probability does not count
-@e2e exclude covered by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): an open lead worth 1000 with probability 90 and no qualification score adds 0 to the weighted forecast.
+@e2e exclude covered by Customer360CommercialFiguresTest::testAnUnscoredLeadWithoutAStageAddsNothing (phpunit): an open lead worth 1000 without a qualification score and without a pipeline stage adds 0 to the weighted forecast; the list the engine reads carries no probability field, so a stray one cannot count. A lead in a pipeline stage without a score is weighed by that stage's chance (testCommercialCombinesTheSections).
 
-- GIVEN an open lead worth 1000 with probability 90 and no qualification score
+- GIVEN an open lead worth 1000 with no qualification score and no pipeline stage
 - WHEN the forecast is computed
 - THEN that lead adds 0
 
@@ -302,7 +302,7 @@ The commercial overview SHALL return `wonCount` and `lostCount` for the window (
 the open value (null when nothing is open).
 
 #### Scenario: Two won, one lost, four open of which three scored
-@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewCountsTheDealsBehindItsFigures (phpunit): the overview returns wonCount 2, lostCount 1, openCount 4 and scoredOpenCount 3.
+@e2e exclude covered by Customer360CommercialFiguresTest::testOpenCountsTheDealsBehindItsFigures (phpunit): the overview returns wonCount 2, lostCount 1, openCount 4 and scoredOpenCount 3.
 
 - **WHEN** the window holds two won deals and one lost deal, and four leads are open, three with a qualification score
 - **THEN** the overview returns `wonCount` 2, `lostCount` 1, `openCount` 4 and `scoredOpenCount` 3
@@ -314,7 +314,7 @@ With a pipeline target set, the overview SHALL return `targetRemaining`, the tar
 null; with the target met `pipelineCover` SHALL be null.
 
 #### Scenario: Target 9000, won 4000, open 7000
-@e2e exclude covered by CommercialAnalyticsServiceTest::testCommercialOverviewGivesThePipelineCover (phpunit): with target 9000, won 4000 and open 7000, targetRemaining is 5000 and pipelineCover is 1.4.
+@e2e exclude covered by Customer360CommercialFiguresTest::testTheCoverAgainstATargetOf9000 (phpunit): with target 9000, won 4000 and open 7000, targetRemaining is 5000 and pipelineCover is 1.4.
 
 - **WHEN** the target is 9000, the window's won value 4000 and the open value 7000
 - **THEN** `targetRemaining` is 5000 and `pipelineCover` is 1.4
@@ -326,12 +326,15 @@ clamped) when it has one, else by the `probability` (0-100, clamped) of its stag
 in its pipeline's `stages`, else by 0.
 
 #### Scenario: an unscored lead in a stage with a chance
+@e2e exclude covered by CommercialAnalyticsServiceTest::testALeadWeighsByItsScoreElseByItsStagesWinChance (phpunit): an open lead of 10000 without a score in stage Voorstel (probability 50) adds 5000 to the weighted forecast.
 
 - **GIVEN** an open lead of 10000 without a qualification score, in stage "Voorstel" of a pipeline whose stage "Voorstel" has probability 50
 - **WHEN** the commercial overview computes the weighted forecast
 - **THEN** the lead adds 5000
 
 #### Scenario: a scored lead
+@e2e exclude covered by CommercialAnalyticsServiceTest::testALeadWeighsByItsScoreElseByItsStagesWinChance (phpunit): with qualification score 20 the lead adds 2000, not the stage's 5000.
+
 
 - **GIVEN** the same lead with qualification score 20
 - **WHEN** the forecast is computed
@@ -345,12 +348,14 @@ clear both. The stamps are declared on the lifecycle (`set-fields`, `@now`), so 
 run for every way the status changes.
 
 #### Scenario: a lead is won
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testWinningStampsBothDates (phpunit): the win transition declares a set-fields action that stamps wonAt and closedAt with @now; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** an open lead
 - **WHEN** it is closed as won
 - **THEN** `wonAt` and `closedAt` hold the moment it was won
 
 #### Scenario: a won lead is reopened
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testReopeningClearsTheDatesAndTheReason (phpunit): the reopen transition declares a set-fields action that sets wonAt and closedAt to null; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** a won lead with `wonAt` and `closedAt`
 - **WHEN** it is reopened
@@ -379,12 +384,14 @@ closes. `win` and `reopen` MUST clear both.
 - **THEN** the lead holds `lostReason` `competitor` and that note, and `closedAt` the moment it was lost
 
 #### Scenario: a lost lead is reopened
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testReopeningClearsTheDatesAndTheReason (phpunit): the reopen transition declares a set-fields action that sets lostReason and lostReasonNote to null; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** a lost lead with a lost reason
 - **WHEN** it is reopened
 - **THEN** `lostReason` and `lostReasonNote` are empty
 
 #### Scenario: a lead is lost without a reason
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testLosingStampsTheCloseDateAndRequiresNoReason (phpunit): the lose transition declares closedAt stamped with @now and asks for the reason and note as inputs that are not required; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** an open lead
 - **WHEN** it is marked lost and the reason is left empty

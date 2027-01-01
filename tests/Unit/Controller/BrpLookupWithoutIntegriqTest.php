@@ -45,7 +45,7 @@ class BrpLookupWithoutIntegriqTest extends TestCase {
 	private function answerTo(string $outcome, ?int $responseCode): JSONResponse {
 		$reflection = new ReflectionClass(objectOrClass: BrpController::class);
 		$controller = $reflection->newInstanceWithoutConstructor();
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$reflection->getProperty(name: 'l10n')->setValue($controller, $l10n);
 

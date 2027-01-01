@@ -21,6 +21,7 @@ use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -30,9 +31,9 @@ use RuntimeException;
  * schemas, outside RBAC and multitenancy; a missing sale is "not found".
  */
 #[CoversClass(\OCA\Pipelinq\Service\PosCart\PosCartObjects::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class PosCartObjectsTest extends TestCase {
 

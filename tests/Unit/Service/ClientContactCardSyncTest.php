@@ -69,10 +69,10 @@ class ClientContactCardSyncTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->contacts = $this->createMock(originalClassName: IContactsManager::class);
-		$this->objects  = $this->createMock(originalClassName: ContactObjectReader::class);
-		$this->props    = $this->createMock(originalClassName: ContactVcardPropertyBuilder::class);
-		$this->writer   = $this->createMock(originalClassName: ContactVcardWriterService::class);
+		$this->contacts = $this->createMock(type: IContactsManager::class);
+		$this->objects  = $this->createMock(type: ContactObjectReader::class);
+		$this->props    = $this->createMock(type: ContactVcardPropertyBuilder::class);
+		$this->writer   = $this->createMock(type: ContactVcardWriterService::class);
 
 		$this->contacts->method('isEnabled')->willReturn(true);
 		$this->props->method('buildProperties')->willReturnCallback(
@@ -182,7 +182,7 @@ class ClientContactCardSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesWithoutContacts(): void {
-		$this->contacts = $this->createMock(originalClassName: IContactsManager::class);
+		$this->contacts = $this->createMock(type: IContactsManager::class);
 		$this->contacts->method('isEnabled')->willReturn(false);
 		$this->objects->expects($this->never())->method('page');
 

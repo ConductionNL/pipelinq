@@ -39,7 +39,7 @@ class CallEventListenerIdentifiersTest extends TestCase {
 	 */
 	private function identifiersHandedFor(?array $caller): mixed {
 		$handed = null;
-		$mirror = $this->createMock(originalClassName: CallMirrorInterface::class);
+		$mirror = $this->createMock(type: CallMirrorInterface::class);
 		$mirror->method('mirror')->willReturnCallback(
 			function (array $call) use (&$handed): string {
 				$handed = $call;

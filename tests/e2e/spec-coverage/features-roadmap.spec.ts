@@ -6,10 +6,9 @@
  * (/features-roadmap). Maps to openspec/specs/notifications-activity/spec.md
  * (closest in-app surface) and to openspec/specs/features-roadmap/spec.md.
  *
- * The screen under test is manifest page `FeaturesRoadmap`, rendered by
- * `FeaturesRoadmapView` (src/views/FeaturesRoadmapView.vue). That component
- * wraps the library's product page and adds one link to the help desk
- * comparison on the docs site.
+ * The screen under test is manifest page `FeaturesRoadmap`, a `type: "roadmap"`
+ * page rendered by the library's CnFeaturesAndRoadmapPage, which also draws the
+ * link to the help desk comparison on the docs site (config.compareUrl).
  */
 
 import { expect, test } from '@playwright/test'
@@ -23,7 +22,7 @@ import {
 
 // @e2e openspec/specs/notifications-activity/spec.md
 // @e2e openspec/specs/features-roadmap/spec.md#features-page-renders-controls
-test('Features & roadmap (FeaturesRoadmapView): navigates from sidebar and shows the features surface', async ({
+test('Features & roadmap (roadmap page): navigates from sidebar and shows the features surface', async ({
 	page,
 }) => {
 	const errs = trackPipelinqErrors(page)

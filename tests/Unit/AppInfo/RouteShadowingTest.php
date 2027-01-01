@@ -99,7 +99,7 @@ class RouteShadowingTest extends TestCase {
 		$names = array_column($this->routes(), 'name');
 
 		$this->assertLessThan(
-			expected: array_search('notes#deleteAll', $names, true),
+			maximum: array_search('notes#deleteAll', $names, true),
 			actual: array_search('notes#deleteSingle', $names, true)
 		);
 	}//end testSingleNoteDeleteComesBeforeDeleteAll()

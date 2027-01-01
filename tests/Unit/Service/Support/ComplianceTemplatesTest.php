@@ -24,16 +24,18 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ComplianceTemplates;
 use OCA\Pipelinq\Service\Support\PageCount;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Campaign templates: the compliance check, paging, creating and patching.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ComplianceTemplates::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ComplianceTemplates::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\MailBlockRenderer::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ComplianceService::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\PageCount::class)]
 class ComplianceTemplatesTest extends TestCase {
 
 	private const TOKEN = '{{unsubscribe_link}}';

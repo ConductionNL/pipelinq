@@ -24,8 +24,9 @@ namespace OCA\Pipelinq\Tests\Unit\Listener\Support;
 
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,9 +34,9 @@ use Psr\Log\LoggerInterface;
 /**
  * SLA type from the ticket label; read/save failures log with the host name.
  */
-#[CoversClass(\OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore::class)]
+#[CoversTrait(\OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaTrackedObjectStoreTest extends TestCase {
 
 	/**

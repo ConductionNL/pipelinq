@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -42,7 +43,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Pipelinq\Repair\NormalisePartyFormFields::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class NormalisePartyFormFieldsTest extends TestCase {
 	/**
 	 * A stated language moves into correspondenceLanguage.

@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A last-contact signal read from the row, so a tree can mix a signal with stored properties.
@@ -85,11 +86,11 @@ class NarrowingSignals extends SegmentSignalService {
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SegmentRulePosition::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SegmentRuleLeaf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSignalService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentProperty::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleValidator::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSettings::class)]

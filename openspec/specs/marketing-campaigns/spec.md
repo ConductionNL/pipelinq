@@ -72,6 +72,7 @@ On success the campaign MUST record the returned `pageId`, `route`, `publicUrl` 
 
 - **WHEN** portaliq answers `duplicate_route`
 - **THEN** the response's `error` is `duplicate_route` and the campaign is not modified
+- @e2e exclude covered by CampaignControllerTest::testPortaliqErrorsReachTheCallerVerbatim (phpunit): the 'duplicate route' case answers 409 with `error` `duplicate_route` and saves nothing
 
 #### Scenario: Portaliq absent is its own answer
 - **WHEN** the action runs on an instance without portaliq

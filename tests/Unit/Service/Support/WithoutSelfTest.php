@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\WithoutSelf;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The @self block is dropped; everything else stays.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\WithoutSelf::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\WithoutSelf::class)]
 class WithoutSelfTest extends TestCase {
 
 	/**

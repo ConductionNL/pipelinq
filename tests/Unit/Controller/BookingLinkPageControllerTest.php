@@ -99,23 +99,23 @@ class BookingLinkPageControllerTest extends TestCase {
 	 * @return BookingLinkPageController The controller.
 	 */
 	private function controller(): BookingLinkPageController {
-		$this->bookings = $this->createMock(originalClassName: BookingLinkService::class);
+		$this->bookings = $this->createMock(type: BookingLinkService::class);
 		$this->bookings->method('week')->willReturnMap(
 			[['good', '', self::week()], ['good', '2026-11-16', self::week()], ['good', '2026-11-17', self::week()]]
 		);
 		$this->bookings->method('offered')->willReturnMap([['good', self::SLOT['start'], self::SLOT]]);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('l')->willReturnCallback(
 			static fn (string $type, \DateTime $date, array $options): string => $date->format(['full' => 'l j F Y', 'long' => 'j F Y'][$options['width']])
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => '/apps/pipelinq/' . $route . '/' . $parameters['token']
 		);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->posted[$key] ?? $default)
 		);

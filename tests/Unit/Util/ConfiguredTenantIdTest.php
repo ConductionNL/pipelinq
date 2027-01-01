@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\ConfiguredTenantId;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The configured tenant id wins; an empty one is 'default'.
  */
-#[CoversClass(\OCA\Pipelinq\Util\ConfiguredTenantId::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ConfiguredTenantId::class)]
 class ConfiguredTenantIdTest extends TestCase {
 
 	/**

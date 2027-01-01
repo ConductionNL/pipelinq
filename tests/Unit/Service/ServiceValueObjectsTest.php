@@ -24,8 +24,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Repair\RetiredPspKey;
 use OCA\Pipelinq\Service\CalendarYear;
-use OCA\Pipelinq\Service\ProductCategoryNames;
-use OCA\Pipelinq\Service\ReportingWindow;
 use OCA\Pipelinq\Service\SegmentRulePosition;
 use OCA\Pipelinq\Service\Sla\SlaHeat;
 use PHPUnit\Framework\TestCase;
@@ -34,38 +32,6 @@ use PHPUnit\Framework\TestCase;
  * The small value objects that carry a rule of their own.
  */
 class ServiceValueObjectsTest extends TestCase {
-
-	/**
-	 * A product's category name, the category ref itself, or "Other".
-	 *
-	 * @return void
-	 */
-	public function testProductCategoryNames(): void {
-		$names = new ProductCategoryNames(
-			categoryByProduct: ['p-1' => 'cat-a', 'p-2' => 'cat-unnamed', 'p-3' => ''],
-			categoryNames: ['cat-a' => 'Koffie']
-		);
-
-		self::assertSame('Koffie', $names->nameOf(productId: 'p-1'));
-		self::assertSame('cat-unnamed', $names->nameOf(productId: 'p-2'));
-		self::assertSame('Other', $names->nameOf(productId: 'p-3'));
-		self::assertSame('Other', $names->nameOf(productId: 'unknown'));
-	}//end testProductCategoryNames()
-
-	/**
-	 * A reporting window includes both ends and never a missing moment.
-	 *
-	 * @return void
-	 */
-	public function testReportingWindow(): void {
-		$window = new ReportingWindow(startTs: 100, lastTs: 200);
-
-		self::assertTrue($window->contains(timestamp: 100));
-		self::assertTrue($window->contains(timestamp: 200));
-		self::assertFalse($window->contains(timestamp: 99));
-		self::assertFalse($window->contains(timestamp: 201));
-		self::assertFalse($window->contains(timestamp: null));
-	}//end testReportingWindow()
 
 	/**
 	 * A calendar setting may name several calendars; blanks are dropped.

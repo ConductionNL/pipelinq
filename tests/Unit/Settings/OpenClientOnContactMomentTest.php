@@ -76,6 +76,15 @@ class OpenClientOnContactMomentTest extends TestCase {
 	}//end inboundRules()
 
 	/**
+	 * The inbound rule ids alone, for tests that need only the rule.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function inboundRuleIds(): array {
+		return array_map(static fn (array $row): array => [$row[0]], self::inboundRules());
+	}//end inboundRuleIds()
+
+	/**
 	 * Each rule fires on a created ticket of its channel, as pipelinq, in Nextcloud and as a web push.
 	 *
 	 * @param string $ruleId    The rule.
@@ -108,7 +117,7 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
-	#[DataProvider('inboundRules')]
+	#[DataProvider('inboundRuleIds')]
 	public function testTheRuleNotifiesTheHandlerAndTheSalesGroup(string $ruleId): void {
 		$this->assertSame(
 			[['kind' => 'field', 'field' => 'assignee'], ['kind' => 'groups', 'groups' => ['sales']]],
@@ -126,7 +135,7 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
-	#[DataProvider('inboundRules')]
+	#[DataProvider('inboundRuleIds')]
 	public function testTheRuleOpensTheRelatedClient(string $ruleId): void {
 		$this->assertSame(
 			[

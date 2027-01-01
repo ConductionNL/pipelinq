@@ -64,7 +64,7 @@ class LoyaltyEngineRuleSelectionTest extends TestCase {
 	private function process(array $rules, array $transaction, array $account = [], array $tiers = []): array {
 		$this->credits = [];
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'reg',
@@ -74,7 +74,7 @@ class LoyaltyEngineRuleSelectionTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			static fn (array $config = []): array => [
 				'programme' => [['uuid' => 'prog-1', 'status' => 'active']],
@@ -83,13 +83,13 @@ class LoyaltyEngineRuleSelectionTest extends TestCase {
 			][$config['filters']['schema'] ?? ''] ?? []
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$events = $this->createMock(type: IEventDispatcher::class);
 
-		$accounts = $this->createMock(originalClassName: LoyaltyAccountService::class);
+		$accounts = $this->createMock(type: LoyaltyAccountService::class);
 		$accounts->method('findAccountByKlantAndProgramme')->willReturn($account + ['uuid' => 'acc-1', 'status' => 'active']);
 
-		$ledger = $this->createMock(originalClassName: PointsLedgerService::class);
+		$ledger = $this->createMock(type: PointsLedgerService::class);
 		$ledger->method('forOperation')->willReturnSelf();
 		$ledger->method('getLedgerHistory')->willReturn([]);
 		$ledger->method('creditPoints')->willReturnCallback(

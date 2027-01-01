@@ -35,6 +35,7 @@ All fifteen `lib/Service/Avg/*.php` services MUST be removed and no pipelinq ser
 - **AND** no remaining pipelinq service MUST implement an AVG case-workflow engine
 
 #### Scenario: Jurisdiction values are data, not services
+@e2e exclude covered in part by AvgLocalSurfaceRetirementTest::testNoAvgJurisdictionValueIsHardCodedInTheApp (phpunit): no class under lib/ declares an AVG, DSAR, GDPR, deadline, denial or response-period constant (the one-off repair MigrateAvgVerzoekenToOrDsar, which translates retired records, is left out); mutation: a DSAR_DEADLINE_DAYS constant in BsnAuditService fails it. That OpenRegister resolves the values from the dsarPolicyPack is OpenRegister's to prove, not this app's.
 - **WHEN** pipelinq's code is searched for AVG deadline/denial/retention constants
 - **THEN** no such hard-coded jurisdiction value MUST remain in pipelinq code
 - **AND** those values MUST be resolved from the `dsarPolicyPack` data

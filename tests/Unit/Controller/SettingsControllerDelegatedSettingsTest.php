@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\SettingsController;
 use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -52,10 +53,9 @@ class SettingsControllerDelegatedSettingsTest extends TestCase
 	 * @param class-string $class  The controller class.
 	 * @param string       $method The endpoint method.
 	 *
-	 * @dataProvider endpoints
-	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testEndpointNamesTheDelegatedSettingsClass(string $class, string $method): void
 	{
 		$attributes = (new \ReflectionMethod($class, $method))->getAttributes(AuthorizedAdminSetting::class);

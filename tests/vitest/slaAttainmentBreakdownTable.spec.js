@@ -25,7 +25,9 @@ vi.mock('@nextcloud/vue', () => ({
 let Section
 
 beforeAll(async () => {
-	Section = (await import('../../src/components/sla/SlaAttainmentBreakdownSection.vue')).default
+	Section = (
+		await import('../../src/components/sla/SlaAttainmentBreakdownSection.vue')
+	).default
 })
 
 beforeEach(() => {
@@ -33,18 +35,35 @@ beforeEach(() => {
 })
 
 const global = {
-	mixins: [{
-		methods: {
-			t: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m)),
+	mixins: [
+		{
+			methods: {
+				t: (app, text, vars = {}) =>
+					text.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m)),
+			},
 		},
-	}],
+	],
 }
 
 const payload = {
 	details: {
 		byGroup: [
-			{ groupKey: 'gold', groupName: 'Gold support', total: 40, met: 38, breached: 2, attainment: 0.95 },
-			{ groupKey: 'basic', groupName: 'Basic support', total: 10, met: 5, breached: 5, attainment: 0.5 },
+			{
+				groupKey: 'gold',
+				groupName: 'Gold support',
+				total: 40,
+				met: 38,
+				breached: 2,
+				attainment: 0.95,
+			},
+			{
+				groupKey: 'basic',
+				groupName: 'Basic support',
+				total: 10,
+				met: 5,
+				breached: 5,
+				attainment: 0.5,
+			},
 		],
 	},
 }
@@ -56,16 +75,36 @@ describe('SlaAttainmentBreakdownSection table', () => {
 		await flushPromises()
 
 		expect(wrapper.find('h3').text()).toBe('Breakdown by Policy')
-		const rows = wrapper.findAll('tbody tr').map((row) => row.findAll('td').map((cell) => cell.text()))
+		const rows = wrapper
+			.findAll('tbody tr')
+			.map((row) => row.findAll('td').map((cell) => cell.text()))
 		expect(rows).toEqual([
 			['Gold support', '40', '38', '2', '95.0%'],
 			['Basic support', '10', '5', '5', '50.0%'],
 		])
-		expect(wrapper.findAll('thead th').map((cell) => cell.text())).toEqual(['Policy', 'Total', 'Met', 'Breached', 'Attainment'])
+		expect(wrapper.findAll('thead th').map((cell) => cell.text())).toEqual([
+			'Policy',
+			'Total',
+			'Met',
+			'Breached',
+			'Attainment',
+		])
 	})
 
 	it('names the grouping in the heading and the first column, and a missing attainment reads 0.0%', async () => {
-		lib.fetchEndpointSource.mockResolvedValue({ details: { byGroup: [{ groupKey: 'x', groupName: 'Team A', total: 0, met: 0, breached: 0 }] } })
+		lib.fetchEndpointSource.mockResolvedValue({
+			details: {
+				byGroup: [
+					{
+						groupKey: 'x',
+						groupName: 'Team A',
+						total: 0,
+						met: 0,
+						breached: 0,
+					},
+				],
+			},
+		})
 		const wrapper = mount(Section, { global, props: { groupBy: 'team' } })
 		await flushPromises()
 
@@ -88,7 +127,9 @@ describe('SlaAttainmentBreakdownSection table', () => {
 		const wrapper = mount(Section, { global })
 		await flushPromises()
 
-		expect(wrapper.find('.note').text()).toBe('Failed to load SLA attainment. Please try again.')
+		expect(wrapper.find('.note').text()).toBe(
+			'Failed to load SLA attainment. Please try again.',
+		)
 		expect(wrapper.find('table').exists()).toBe(false)
 		expect(wrapper.find('.loading').exists()).toBe(false)
 	})
@@ -103,7 +144,9 @@ describe('SlaAttainmentBreakdownSection table', () => {
 		await wrapper.setProps({ groupBy: 'tier' })
 		await flushPromises()
 
-		const params = lib.fetchEndpointSource.mock.calls.map(([source]) => source.params)
+		const params = lib.fetchEndpointSource.mock.calls.map(
+			([source]) => source.params,
+		)
 		expect(params).toEqual([
 			{ bucket: 'month', groupBy: 'policy' },
 			{ bucket: 'week', groupBy: 'policy' },
@@ -111,11 +154,21 @@ describe('SlaAttainmentBreakdownSection table', () => {
 		])
 
 		const inherited = mount(Section, {
-			global: { ...global, provide: { cnSectionContext: { workspace: { bucket: 'quarter', groupBy: 'customer' } } } },
+			global: {
+				...global,
+				provide: {
+					cnSectionContext: {
+						workspace: { bucket: 'quarter', groupBy: 'customer' },
+					},
+				},
+			},
 			props: { bucket: '', groupBy: '' },
 		})
 		await flushPromises()
-		expect(lib.fetchEndpointSource.mock.calls.at(-1)[0].params).toEqual({ bucket: 'quarter', groupBy: 'customer' })
+		expect(lib.fetchEndpointSource.mock.calls.at(-1)[0].params).toEqual({
+			bucket: 'quarter',
+			groupBy: 'customer',
+		})
 		expect(inherited.find('h3').text()).toBe('Breakdown by Customer')
 	})
 })

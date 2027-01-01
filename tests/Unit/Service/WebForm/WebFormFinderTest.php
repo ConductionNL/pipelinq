@@ -263,8 +263,6 @@ class WebFormFinderTest extends TestCase {
 	/**
 	 * Every published form, read in one bounded query without a key filter, drafts left out.
 	 *
-	 * @covers \OCA\Pipelinq\Service\WebForm\WebFormFinder
-	 *
 	 * @return void
 	 */
 	public function testAllPublishedListsEveryPublishedForm(): void {

@@ -57,14 +57,84 @@ class LeadPipelineDefault {
 	 * @param ContainerInterface $container Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface    $logger    Logs a pipeline read that failed.
 	 * @param LeadStagePlacer    $placer    Picks the default lead pipeline.
+	 * @param LeadOpeningPipelineChooser $chooser Chooses where a list opens from the open-lead counts.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly LeadStagePlacer $placer = new LeadStagePlacer(),
+		private readonly LeadOpeningPipelineChooser $chooser = new LeadOpeningPipelineChooser(),
 	) {
 	}//end __construct()
+
+	/**
+	 * The id of the lead pipeline a list opens on: where the open leads are
+	 * (REQ-RAF-021). With fewer than two lead pipelines no leads are counted.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/pipeline/spec.md#requirement-the-board-opens-where-the-open-leads-are-req-raf-021
+	 */
+	public function openingPipelineId(): string {
+		$leadPipelines = array_values(
+			array_filter(
+				$this->pipelines(),
+				fn (array $pipeline): bool => $this->placer->appliesToLeads(pipeline: $pipeline)
+			)
+		);
+		$openCounts    = $this->openCountsOf(pipelines: $leadPipelines);
+
+		return $this->chooser->choose(pipelines: $leadPipelines, openCounts: $openCounts);
+	}//end openingPipelineId()
+
+	/**
+	 * The open-lead count of each pipeline that has an id, by id; none are
+	 * counted with fewer than two lead pipelines.
+	 *
+	 * @param array<int, array<string, mixed>> $pipelines The lead pipelines.
+	 *
+	 * @return array<string, int>
+	 */
+	private function openCountsOf(array $pipelines): array {
+		$openCounts = [];
+		if (count($pipelines) < 2) {
+			return $openCounts;
+		}
+
+		foreach ($pipelines as $pipeline) {
+			$id = trim((string)($pipeline['id'] ?? ''));
+			if ($id !== '') {
+				$openCounts[$id] = $this->openLeadCount(pipelineId: $id);
+			}
+		}
+
+		return $openCounts;
+	}//end openCountsOf()
+
+	/**
+	 * How many open leads a pipeline holds; 0 when they cannot be counted.
+	 *
+	 * @param string $pipelineId The pipeline id.
+	 *
+	 * @return int
+	 */
+	private function openLeadCount(string $pipelineId): int {
+		$register = $this->resolvedRegisterId();
+		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
+		if ($register === '' || $schema === '') {
+			return 0;
+		}
+
+		try {
+			return (int)$this->container->get('OCA\OpenRegister\Service\ObjectService')->count(
+				config: ['filters' => ['register' => $register, 'schema' => $schema, 'status' => 'open', 'pipeline' => $pipelineId]],
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Pipelinq: could not count the open leads of a pipeline', ['exception' => $e->getMessage()]);
+			return 0;
+		}
+	}//end openLeadCount()
 
 	/**
 	 * The id of the default lead pipeline, or an empty string when there is none.

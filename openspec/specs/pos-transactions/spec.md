@@ -37,6 +37,7 @@ POST /api/loyalty/accounts/{accountId}/pay SHALL debit the points against the sa
 A sale's lines SHALL read as a table row each (product name, the line's description under it when it differs, quantity, unit price, discount, VAT, line total). A line SHALL open its inputs from a pencil button and close them from a check button; a new empty line SHALL open for editing.
 
 #### Scenario: A line reads and edits
+@e2e exclude covered by tests/vitest/posSaleLinesTable.spec.js 'reads as a table row: product name over its description, then the amounts' and 'keeps the editor: the pencil asks to edit, an editing row has the inputs' (vitest): the Parkeervergunning line shows its name over 'Zone Centrum, kenteken 12-ABC-3' and its amounts as text with no inputs; the pencil emits edit, and an editing row has the product, quantity, unit price, discount and VAT inputs
 - GIVEN a sale with a line for "Parkeervergunning bewoners, jaar" described "Zone Centrum, kenteken 12-ABC-3"
 - THEN the row shows the product name over the description and the amounts as text
 - WHEN the cashier presses the pencil
@@ -46,6 +47,7 @@ A sale's lines SHALL read as a table row each (product name, the line's descript
 The sale page header SHALL hold only Check out (no More menu). The barcode, register and notes fields SHALL carry a label above them, and the barcode field SHALL take the focus when the page opens.
 
 #### Scenario: Labelled fields
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'labels the barcode, register and notes fields above them' and 'labels the price display and tender pickers by their input label' (vitest): a new sale labels its barcode, register and notes fields above them, and its price display and tender pickers carry those labels
 - WHEN the cashier opens a new sale
 - THEN "Scan or type a barcode", "Register", "Price display", "Tender" and "Notes" label their fields
 
@@ -54,6 +56,7 @@ The sale page header SHALL hold only Check out (no More menu). The barcode, regi
 The till MUST show only figures the server worked out: each line's total, the VAT per rate, the totals, the amount to pay in the payment dialog, the receipt preview and the balance a sold gift card gets. A line change MUST be stored as a posTransactionLine and the sale priced by the server before its figures change on screen; a new sale MUST be stored as a draft at its first line. Check out MUST wait until the server priced the last change.
 
 #### Scenario: A product is scanned
+@e2e exclude covered by tests/vitest/posSaleBoardLook.spec.js 'shows the totals and line total the server worked out, and previews the receipt' (vitest): a 10,00 product at 21% on a new sale stores the line without its own total, calls recalculate, and the line total and the totals show the server's 12,10
 
 - GIVEN a new sale
 - WHEN the cashier scans a product of 10,00 excl. VAT at 21%

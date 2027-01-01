@@ -26,12 +26,12 @@ use JsonSerializable;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Arrays pass, JsonSerializable rows serialise, the rest is null.
  */
-#[CoversClass(\OCA\Pipelinq\Util\JsonSerializableToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\JsonSerializableToArray::class)]
 class JsonSerializableToArrayTest extends TestCase {
 
 	/**

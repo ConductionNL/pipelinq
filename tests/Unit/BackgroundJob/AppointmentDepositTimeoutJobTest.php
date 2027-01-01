@@ -54,10 +54,10 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 		ObjectServiceInterface $objectService,
 		AppointmentDepositService $depositService,
 	): AppointmentDepositTimeoutJob {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(time());
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($objectService) {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -68,7 +68,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				if ($key === 'register') {
@@ -83,7 +83,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new AppointmentDepositTimeoutJob(
 			time: $time,
@@ -118,7 +118,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 		// Long-expired.
 		$fresh = (new \DateTimeImmutable('-1 minute'))->format('Y-m-d\TH:i:sP');
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn(
 			[
 				['@self' => ['id' => 'b-expired', 'created' => $expired], 'status' => 'pending-deposit'],
@@ -126,7 +126,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 			]
 		);
 
-		$depositService = $this->createMock(originalClassName: AppointmentDepositService::class);
+		$depositService = $this->createMock(type: AppointmentDepositService::class);
 		$depositService->method('isDepositExpired')->willReturnCallback(
 			static function (string $createdAtIso, ?int $nowEpoch = null) use ($expired): bool {
 				return ($createdAtIso === $expired);
@@ -147,10 +147,10 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunNoopOnEmptyResult(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn([]);
 
-		$depositService = $this->createMock(originalClassName: AppointmentDepositService::class);
+		$depositService = $this->createMock(type: AppointmentDepositService::class);
 		$depositService->expects($this->never())->method('releaseExpiredDeposit');
 
 		$job = $this->buildJob(objectService: $objectService, depositService: $depositService);
@@ -164,7 +164,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunSkipsRowsWithoutIdOrCreatedAt(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn(
 			[
 				// No id field on this row.
@@ -175,7 +175,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 			]
 		);
 
-		$depositService = $this->createMock(originalClassName: AppointmentDepositService::class);
+		$depositService = $this->createMock(type: AppointmentDepositService::class);
 		$depositService->method('isDepositExpired')->willReturn(true);
 		$depositService->expects($this->once())
 			->method('releaseExpiredDeposit')
@@ -192,7 +192,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunContinuesAfterReleaseFailure(): void {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn(
 			[
 				['@self' => ['id' => 'b-1', 'created' => '2020-01-01T00:00:00+00:00']],
@@ -200,7 +200,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 			]
 		);
 
-		$depositService = $this->createMock(originalClassName: AppointmentDepositService::class);
+		$depositService = $this->createMock(type: AppointmentDepositService::class);
 		$depositService->method('isDepositExpired')->willReturn(true);
 
 		$depositService->expects($this->exactly(count: 2))
@@ -225,8 +225,8 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 	 */
 	public function testCreationMomentIsReadInThisOrder(): void {
 		$job = $this->buildJob(
-			$this->createMock(originalClassName: ObjectServiceInterface::class),
-			$this->createMock(originalClassName: AppointmentDepositService::class)
+			$this->createMock(type: ObjectServiceInterface::class),
+			$this->createMock(type: AppointmentDepositService::class)
 		);
 		$createdAt = new ReflectionMethod(objectOrMethod: $job, method: 'createdAt');
 		$cases = [
@@ -251,14 +251,14 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 	 */
 	public function testPendingDepositsAreReadExactly(): void {
 		$queries = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$queries): array {
 				$queries[] = $config;
 				return [['id' => 'b-1']];
 			}
 		);
-		$job = $this->buildJob($objects, $this->createMock(originalClassName: AppointmentDepositService::class));
+		$job = $this->buildJob($objects, $this->createMock(type: AppointmentDepositService::class));
 		$load = new ReflectionMethod(objectOrMethod: $job, method: 'loadPendingDeposits');
 
 		$this->assertSame([['id' => 'b-1']], $load->invoke($job));
@@ -268,7 +268,7 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 		);
 
 		$logs = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['debug', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message, array $context = []) use ($level, &$logs): void {
@@ -277,25 +277,25 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 			);
 		}
 
-		$failing = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$failing = $this->createMock(type: ObjectServiceInterface::class);
 		$failing->method('findAll')->willThrowException(new RuntimeException('query failed'));
 		foreach ([['pipelinq', $failing], ['', $failing], ['pipelinq', null]] as [$register, $service]) {
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			if ($service === null) {
 				$container->method('get')->willThrowException(new RuntimeException('no openregister'));
 			} else {
 				$container->method('get')->willReturn($service);
 			}
 
-			$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+			$appConfig = $this->createMock(type: IAppConfig::class);
 			$appConfig->method('getValueString')->willReturnCallback(
 				static fn (string $app, string $key, string $default = ''): string => (['register' => $register, 'booking_schema' => 'appointmentBooking'][$key] ?? $default)
 			);
 			$quiet = new AppointmentDepositTimeoutJob(
-				time: $this->createMock(originalClassName: ITimeFactory::class),
+				time: $this->createMock(type: ITimeFactory::class),
 				container: $container,
 				appConfig: $appConfig,
-				depositService: $this->createMock(originalClassName: AppointmentDepositService::class),
+				depositService: $this->createMock(type: AppointmentDepositService::class),
 				logger: $logger,
 				registerResolver: new RegisterResolverService(appConfig: $appConfig)
 			);

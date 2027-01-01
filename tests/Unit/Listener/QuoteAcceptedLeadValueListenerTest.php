@@ -18,6 +18,7 @@ use OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -27,10 +28,10 @@ use Psr\Log\LoggerInterface;
  * (product-catalog-quoting, Accept quote updates lead).
  */
 #[CoversClass(\OCA\Pipelinq\Listener\QuoteAcceptedLeadValueListener::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class QuoteAcceptedLeadValueListenerTest extends TestCase {
 
 	/**

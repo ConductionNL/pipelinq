@@ -111,4 +111,46 @@ class CallbackCitizenNotificationsTest extends TestCase {
 
 		$this->assertStringContainsString('{{preferredTimeSlot}}', $rules['callbackScheduledCitizen']['message']['nl']);
 	}//end testNoMessageCarriesInternalDetails()
+
+	/**
+	 * Every message names the request's reference, in Dutch and English, so the citizen sees one number throughout.
+	 *
+	 * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#requirement-citizen-status-notification
+	 *
+	 * @return void
+	 */
+	public function testEveryMessageCarriesTheReferenceNumber(): void {
+		$rules = $this->rules();
+		foreach (self::RULES as $name) {
+			foreach (['nl', 'en'] as $language) {
+				$this->assertStringContainsString('{{_reference}}', $rules[$name]['message'][$language], $name . ' ' . $language);
+			}
+		}
+	}//end testEveryMessageCarriesTheReferenceNumber()
+
+	/**
+	 * The fragment sorts last, so its crmTask version is the one the import keeps; it must not take the schema back.
+	 *
+	 * @spec openspec/changes/callback-citizen-notifications/specs/callback-management/spec.md#requirement-citizen-status-notification
+	 *
+	 * @return void
+	 */
+	public function testTheTaskSchemaVersionIsNotTakenBack(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
+		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
+		$merged   = (string) $register['components']['schemas']['crmTask']['version'];
+
+		$fragments = glob(dirname(__DIR__, 3).'/lib/Settings/register.d/*.json');
+		$this->assertNotEmpty($fragments);
+		foreach ($fragments as $file) {
+			$fragment = json_decode((string) file_get_contents($file), true);
+			$declared = ($fragment['components']['schemas']['crmTask']['version'] ?? null);
+			if ($declared === null) {
+				continue;
+			}
+
+			$this->assertTrue(version_compare($merged, (string) $declared, '>='), basename($file).' declares crmTask '.$declared.' above the merged '.$merged);
+		}
+	}//end testTheTaskSchemaVersionIsNotTakenBack()
 }//end class

@@ -29,10 +29,11 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Pipelinq\Service\SlaAttainmentService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SlaAttainmentFigures::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BreachTally::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SlaGrouping::class)]
 class SlaAttainmentServiceCoverageTest extends TestCase {

@@ -145,7 +145,7 @@ class ZuiddrechtChangesNameTheirObjectTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThanOrEqual(expected: 18, actual: $named);
+		$this->assertGreaterThanOrEqual(minimum: 18, actual: $named);
 	}//end testEveryNamedObjectIsDeclaredWithTheChangesSchema()
 
 	/**

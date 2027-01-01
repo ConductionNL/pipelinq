@@ -16,10 +16,12 @@ use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalContractSignature;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Lock\ILockingProvider;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,8 +36,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractSignature::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalContractAnswer::class)]
-#[UsesClass(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
-#[UsesClass(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
 class PortalContractControllerTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */
@@ -72,7 +74,7 @@ class PortalContractControllerTest extends TestCase {
 		return new PortalContractController(
 			$request,
 			$this->verifier,
-			new PortalContractSignature(contracts: $this->contracts, time: $time),
+			new PortalContractSignature(contracts: $this->contracts, time: $time, locking: $this->createMock(ILockingProvider::class)),
 			$this->throttler,
 			$this->createMock(LoggerInterface::class),
 		);

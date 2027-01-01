@@ -78,7 +78,7 @@ class ExportWorkerJobTest extends TestCase {
 	 */
 	private function pass(): void {
 		$job = new ExportWorkerJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			runs: $this->runs,
 			execution: $this->execution,
 			logger: $this->logger,
@@ -190,13 +190,13 @@ class ExportWorkerJobTest extends TestCase {
 	 * @return SystemServiceAccount The account.
 	 */
 	private function signedInAccount(): SystemServiceAccount {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
 
 		return new SystemServiceAccount(
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userManager: $this->createMock(type: IUserManager::class),
 			userSession: $session,
-			random: $this->createMock(originalClassName: ISecureRandom::class)
+			random: $this->createMock(type: ISecureRandom::class)
 		);
 	}//end signedInAccount()
 }//end class

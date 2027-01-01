@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\BerichtenboxTimedJob::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\BerichtenboxJobPass::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
 class BerichtenboxTimedJobTest extends TestCase {
 
 	/**

@@ -65,7 +65,7 @@ class SchemaChangeListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new SchemaChangeListener(evolution: new SchemaEvolutionService(), logger: $this->logger);
 	}//end setUp()
 
@@ -77,7 +77,7 @@ class SchemaChangeListenerTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(array|\Throwable $properties): Schema {
-		$schema = $this->createMock(originalClassName: Schema::class);
+		$schema = $this->createMock(type: Schema::class);
 		if ($properties instanceof \Throwable) {
 			$schema->method('getProperties')->willThrowException(exception: $properties);
 			return $schema;

@@ -25,7 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Pipelinq\Service\Support\ClientHistoryAccess;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * The status a caller gets when asking for a client's history.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ClientHistoryAccess::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ClientHistoryAccess::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
 class ClientHistoryAccessTest extends TestCase {
 

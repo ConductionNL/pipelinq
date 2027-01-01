@@ -8,3 +8,4 @@
 - [x] 1.5 The receivers read the `clientRole` claim of portaliq's assertion and answer 403 unless it is `administrator` (portaliq#5769).
 - [x] 1.6 salesContract 1.12.0: a signer item declares an optional `subjectRef` (pipelinq#6388), with a test on the merged register.
 - [x] 2.2 The step that makes a contract ready for signing fills each signer's `subjectRef` from the portal account of that name (after 2.1; pipelinq#6388).
+- [x] 1.7 The status check and the save run under one exclusive lock on the contract, so a second answer at the same moment is answered 409.

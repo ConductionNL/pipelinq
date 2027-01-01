@@ -57,9 +57,9 @@ class PortalQuoteSigningTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->quotes   = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->engine   = $this->createMock(originalClassName: TransitionEngine::class);
-		$this->document = $this->createMock(originalClassName: QuoteSigningDocument::class);
+		$this->quotes   = $this->createMock(type: MainRegisterReader::class);
+		$this->engine   = $this->createMock(type: TransitionEngine::class);
+		$this->document = $this->createMock(type: QuoteSigningDocument::class);
 	}//end setUp()
 
 	/**
@@ -68,14 +68,14 @@ class PortalQuoteSigningTest extends TestCase {
 	 * @return PortalQuoteSigning
 	 */
 	private function service(): PortalQuoteSigning {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: '2026-12-23T11:00:00+00:00'));
 		return new PortalQuoteSigning(
 			quotes: $this->quotes,
 			engine: $this->engine,
 			document: $this->document,
 			time: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end service()
 
@@ -184,7 +184,7 @@ class PortalQuoteSigningTest extends TestCase {
 				['salesQuote', 'q2', ['id' => 'q2', 'client' => 'c1', 'status' => 'sent']],
 			]
 		);
-		$pdf = $this->createMock(originalClassName: File::class);
+		$pdf = $this->createMock(type: File::class);
 		$pdf->method('getName')->willReturn('OFF-2026-0007.pdf');
 		$pdf->method('getContent')->willReturn('%PDF-1.7');
 		$this->document->method('quotePdf')->willReturnCallback(

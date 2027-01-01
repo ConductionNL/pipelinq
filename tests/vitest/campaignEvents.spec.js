@@ -99,7 +99,10 @@ describe('the event page', () => {
 			event: '@objectId',
 			status: 'waitlist',
 		})
-		expect([registered.label, waiting.label]).toEqual(['Registered', 'Waiting list'])
+		expect([registered.label, waiting.label]).toEqual([
+			'Registered',
+			'Waiting list',
+		])
 	})
 
 	it('has the Overview, Registrations, Registration form, Results and History tabs, with form, location and history beside them', () => {

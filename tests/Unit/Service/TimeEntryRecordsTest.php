@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\TimeEntryRecords;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -109,10 +110,10 @@ class TimeEntryRecordsFakeObjectService {
  */
 #[CoversClass(\OCA\Pipelinq\Service\TimeEntryRecords::class)]
 #[UsesClass(\OCA\Pipelinq\Service\PosRefundService::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class TimeEntryRecordsTest extends TestCase {
 
 	/**
@@ -137,7 +138,7 @@ class TimeEntryRecordsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->objects = new TimeEntryRecordsFakeObjectService();
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -149,7 +150,7 @@ class TimeEntryRecordsTest extends TestCase {
 	 * @return TimeEntryRecords
 	 */
 	private function records(bool $available = true, string $register = 'reg'): TimeEntryRecords {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'timeEntry_schema' => 'timeEntry',
@@ -157,7 +158,7 @@ class TimeEntryRecordsTest extends TestCase {
 				default => $default,
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($available): object {
 				if ($available === false) {
@@ -167,7 +168,7 @@ class TimeEntryRecordsTest extends TestCase {
 				return $this->objects;
 			}
 		);
-		$resolver = $this->createMock(originalClassName: RegisterResolverServiceInterface::class);
+		$resolver = $this->createMock(type: RegisterResolverServiceInterface::class);
 		$resolver->method('resolve')->willReturn($register);
 
 		return new TimeEntryRecords(appConfig: $config, container: $container, logger: $this->logger, registerResolver: $resolver);

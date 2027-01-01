@@ -35,6 +35,7 @@ use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -48,8 +49,8 @@ use ZipArchive;
 #[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\FullExportAttachedFiles::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\FullExportRows::class)]

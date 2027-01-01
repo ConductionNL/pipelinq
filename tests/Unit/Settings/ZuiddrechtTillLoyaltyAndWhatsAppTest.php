@@ -70,7 +70,7 @@ class ZuiddrechtTillLoyaltyAndWhatsAppTest extends TestCase {
 		$this->assertSame(expected: '{{object:contact-sanne-thuis.id}}', actual: $sale['customer']);
 		$this->assertSame(expected: $sale['customer'], actual: $account['customerId']);
 		$this->assertGreaterThan(
-			expected: array_search('contact-sanne-thuis', $keys, true),
+			minimum: array_search('contact-sanne-thuis', $keys, true),
 			actual: array_search('spaarpas-account-sanne', $keys, true)
 		);
 		$this->assertSame(expected: 340, actual: $account['currentBalance']);

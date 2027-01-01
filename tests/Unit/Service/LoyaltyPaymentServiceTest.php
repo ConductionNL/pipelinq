@@ -68,9 +68,9 @@ class LoyaltyPaymentServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->accounts   = $this->createMock(originalClassName: LoyaltyAccountService::class);
-		$this->programmes = $this->createMock(originalClassName: LoyaltyProgrammeService::class);
-		$this->ledger     = $this->createMock(originalClassName: PointsLedgerService::class);
+		$this->accounts   = $this->createMock(type: LoyaltyAccountService::class);
+		$this->programmes = $this->createMock(type: LoyaltyProgrammeService::class);
+		$this->ledger     = $this->createMock(type: PointsLedgerService::class);
 		$this->accounts->method('getAccount')->willReturn(['programmeId' => 'prog-1', 'currentBalance' => 340, 'status' => 'active']);
 		$this->programmes->method('getProgramme')->willReturn(['pointValue' => 0.05, 'currency' => 'EUR']);
 		$this->service = new LoyaltyPaymentService(
@@ -129,7 +129,7 @@ class LoyaltyPaymentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPayWithPointsNeedsAPointValue(): void {
-		$programmes = $this->createMock(originalClassName: LoyaltyProgrammeService::class);
+		$programmes = $this->createMock(type: LoyaltyProgrammeService::class);
 		$programmes->method('getProgramme')->willReturn(['pointValue' => 0]);
 		$service = new LoyaltyPaymentService(
 			accountService: $this->accounts,

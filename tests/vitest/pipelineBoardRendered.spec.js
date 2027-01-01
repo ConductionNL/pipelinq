@@ -268,7 +268,7 @@ describe('the pipeline board as drawn', () => {
 		const [newColumn, offerColumn] = wrapper.findAll('.kanban-column')
 		expect(
 			newColumn.find('.kanban-column__header').attributes('style'),
-		).toContain('border-top-color')
+		).toContain('--kanban-column-accent')
 		expect(newColumn.find('.column-dot').attributes('style')).toContain(
 			'background',
 		)

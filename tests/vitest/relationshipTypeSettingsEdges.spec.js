@@ -11,18 +11,33 @@
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const settings = vi.hoisted(() => ({ store: { error: null, saveSettings: vi.fn() } }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => settings.store }))
+const settings = vi.hoisted(() => ({
+	store: { error: null, saveSettings: vi.fn() },
+}))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => settings.store,
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnSettingsSection: {} }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
 
 let component
 
 beforeAll(async () => {
-	const fill = (text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	const fill = (text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 	globalThis.t = (app, text, vars) => fill(text, vars)
-	globalThis.n = (app, one, many, count, vars) => fill(count === 1 ? one : many, vars).replace('%n', String(count))
-	component = (await import('../../src/views/settings/RelationshipTypeSettings.vue')).default
+	globalThis.n = (app, one, many, count, vars) =>
+		fill(count === 1 ? one : many, vars).replace('%n', String(count))
+	component = (
+		await import('../../src/views/settings/RelationshipTypeSettings.vue')
+	).default
 }, 60000)
 
 beforeEach(() => {
@@ -54,7 +69,7 @@ function section(config = {}, usageCheck = null) {
 }
 
 describe('editing', () => {
-	it('starts an edit with the pair\'s labels and cancels it', () => {
+	it("starts an edit with the pair's labels and cancels it", () => {
 		const ctx = section()
 		const pair = ctx.pairs[0]
 		ctx.error = 'old'
@@ -62,7 +77,10 @@ describe('editing', () => {
 		ctx.startEdit(pair)
 
 		expect(ctx.editing).toBe(pair.type.value)
-		expect(ctx.editForm).toEqual({ label: pair.type.label, inverseLabel: pair.inverse.label })
+		expect(ctx.editForm).toEqual({
+			label: pair.type.label,
+			inverseLabel: pair.inverse.label,
+		})
 		expect(ctx.error).toBe('')
 
 		ctx.cancelEdit()
@@ -73,9 +91,18 @@ describe('editing', () => {
 		const ctx = section()
 		const first = ctx.pairs[0].type
 
-		expect(ctx.betweenLabel(first)).toBe(ctx.betweenOptions.find((o) => o.label === ctx.betweenLabel(first)).label)
+		expect(ctx.betweenLabel(first)).toBe(
+			ctx.betweenOptions.find((o) => o.label === ctx.betweenLabel(first))
+				.label,
+		)
 		expect(ctx.betweenLabel(first)).not.toBe('—')
-		expect(ctx.betweenLabel({ value: 'x', sourceType: 'other', targetType: 'other' })).toBe('—')
+		expect(
+			ctx.betweenLabel({
+				value: 'x',
+				sourceType: 'other',
+				targetType: 'other',
+			}),
+		).toBe('—')
 	})
 })
 
@@ -97,7 +124,10 @@ describe('add', () => {
 describe('remove', () => {
 	it('keeps the pair when the confirmation is declined', async () => {
 		const ctx = section({}, vi.fn().mockResolvedValue(0))
-		vi.stubGlobal('confirm', vi.fn(() => false))
+		vi.stubGlobal(
+			'confirm',
+			vi.fn(() => false),
+		)
 
 		await ctx.confirmRemove(ctx.pairs[0])
 
@@ -106,7 +136,9 @@ describe('remove', () => {
 	})
 
 	it('adds up the usage of both sides of a pair, in the singular and the plural', async () => {
-		const first = section().pairs.find((pair) => pair.type.value !== pair.inverse.value)
+		const first = section().pairs.find(
+			(pair) => pair.type.value !== pair.inverse.value,
+		)
 		const usage = vi.fn(async (value) => (value === first.type.value ? 1 : 0))
 		const ctx = section({}, usage)
 
@@ -114,7 +146,9 @@ describe('remove', () => {
 		expect(ctx.error).toContain('cannot be removed: 1 relationship uses it.')
 
 		const two = section({}, vi.fn().mockResolvedValue(1))
-		const distinct = two.pairs.find((pair) => pair.type.value !== pair.inverse.value)
+		const distinct = two.pairs.find(
+			(pair) => pair.type.value !== pair.inverse.value,
+		)
 		await two.confirmRemove(distinct)
 		expect(two.error).toContain('cannot be removed: 2 relationships use it.')
 	})

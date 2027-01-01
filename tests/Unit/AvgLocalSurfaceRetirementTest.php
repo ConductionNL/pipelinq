@@ -76,7 +76,7 @@ class AvgLocalSurfaceRetirementTest extends TestCase {
 	 */
 	public function testNoRouteTargetsARetiredAvgCaseController(): void {
 		$names = $this->routeNames();
-		$this->assertGreaterThan(expected: 100, actual: count($names), message: 'routes.php was read');
+		$this->assertGreaterThan(minimum: 100, actual: count($names), message: 'routes.php was read');
 
 		foreach ($names as $name) {
 			$controller = strtok($name, '#');
@@ -147,4 +147,43 @@ class AvgLocalSurfaceRetirementTest extends TestCase {
 			}
 		}
 	}//end testTheAvgViewsAndApiClientAreGone()
+
+	/**
+	 * Scenario: Jurisdiction values are data, not services.
+	 *
+	 * No class under lib/ declares a constant
+	 * that holds an AVG data-subject-request deadline, denial ground or
+	 * response period: those values come from OpenRegister's `dsarPolicyPack`.
+	 * The repair step `MigrateAvgVerzoekenToOrDsar` is left out on purpose: it
+	 * translates the retired records' stored codes into OpenRegister's
+	 * vocabulary once, and resolves nothing at runtime. A plain RETENTION
+	 * constant is not matched either, because the app keeps retention periods
+	 * that are not about data-subject requests (the BSN audit log, call
+	 * mirrors); one counts here only when its name says AVG, DSAR or GDPR.
+	 *
+	 * @spec openspec/specs/avg-local-surface-retirement/spec.md#scenario-jurisdiction-values-are-data-not-services
+	 *
+	 * @return void
+	 */
+	public function testNoAvgJurisdictionValueIsHardCodedInTheApp(): void {
+		$pattern = '/\bconst\s+([A-Z0-9_]*(?:AVG|DSAR|GDPR|INZAGE|DATA_SUBJECT|DEADLINE|DENIAL|RESPONSE_PERIOD)[A-Z0-9_]*)\s*=/';
+		$read    = 0;
+		$found   = [];
+		$iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root() . '/lib', \FilesystemIterator::SKIP_DOTS));
+		foreach ($iterator as $file) {
+			$relative = substr($file->getPathname(), strlen($this->root()) + 1);
+			if ($file->getExtension() !== 'php' || $relative === 'lib/Repair/MigrateAvgVerzoekenToOrDsar.php') {
+				continue;
+			}
+
+			$read++;
+			preg_match_all($pattern, (string) file_get_contents($file->getPathname()), $matches);
+			foreach ($matches[1] as $name) {
+				$found[] = $relative . ': ' . $name;
+			}
+		}
+
+		$this->assertGreaterThan(minimum: 100, actual: $read, message: 'the classes under lib/ were read');
+		$this->assertSame(expected: [], actual: $found, message: 'AVG jurisdiction values belong in the dsarPolicyPack data');
+	}//end testNoAvgJurisdictionValueIsHardCodedInTheApp()
 }//end class

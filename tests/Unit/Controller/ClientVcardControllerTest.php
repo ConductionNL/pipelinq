@@ -64,10 +64,10 @@ class ClientVcardControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
-		$this->builder = $this->createMock(originalClassName: ClientVcardBuilder::class);
+		$this->reader = $this->createMock(type: CallerObjectReaderInterface::class);
+		$this->builder = $this->createMock(type: ClientVcardBuilder::class);
 		$this->controller = new ClientVcardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			reader: $this->reader,
 			builder: $this->builder
 		);
@@ -122,6 +122,40 @@ class ClientVcardControllerTest extends TestCase {
 	}//end testTheVcardIsNamedAfterTheClient()
 
 	/**
+	 * Path separators, ampersands and quotes never reach the file name; dots are kept and the ends trimmed.
+	 *
+	 * @return void
+	 */
+	public function testUnsafeCharactersNeverReachTheFileName(): void {
+		$this->reader->method('read')->willReturn(['name' => '  ../Jan & "Piet"/ ']);
+		$this->builder->method('build')->willReturn('VCARD');
+
+		$response = $this->controller->export(id: 'c-4');
+
+		self::assertSame(
+			expected: 'attachment; filename=..-Jan-Piet.vcf',
+			actual: self::headers(response: $response)['Content-Disposition']
+		);
+	}//end testUnsafeCharactersNeverReachTheFileName()
+
+	/**
+	 * A path in the name cannot leave the file name: slashes become dashes, dots stay.
+	 *
+	 * @return void
+	 */
+	public function testAPathInTheNameStaysOneFileName(): void {
+		$this->reader->method('read')->willReturn(['name' => '../etc/passwd & co']);
+		$this->builder->method('build')->willReturn('VCARD');
+
+		$response = $this->controller->export(id: 'c-4');
+
+		self::assertSame(
+			expected: 'attachment; filename=..-etc-passwd-co.vcf',
+			actual: self::headers(response: $response)['Content-Disposition']
+		);
+	}//end testAPathInTheNameStaysOneFileName()
+
+	/**
 	 * A client without a usable name downloads as client.vcf.
 	 *
 	 * @return void
@@ -129,9 +163,9 @@ class ClientVcardControllerTest extends TestCase {
 	public function testANamelessClientDownloadsAsClient(): void {
 		foreach ([[], ['name' => ''], ['name' => ' / ']] as $client) {
 			$controller = new ClientVcardController(
-				request: $this->createMock(originalClassName: IRequest::class),
-				reader: $this->createConfiguredMock(originalClassName: CallerObjectReaderInterface::class, configuration: ['read' => $client]),
-				builder: $this->createConfiguredMock(originalClassName: ClientVcardBuilder::class, configuration: ['build' => 'VCARD'])
+				request: $this->createMock(type: IRequest::class),
+				reader: $this->createConfiguredMock(type: CallerObjectReaderInterface::class, configuration: ['read' => $client]),
+				builder: $this->createConfiguredMock(type: ClientVcardBuilder::class, configuration: ['build' => 'VCARD'])
 			);
 
 			$response = $controller->export(id: 'c-3');

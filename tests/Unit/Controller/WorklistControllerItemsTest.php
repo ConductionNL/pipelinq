@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Pipelinq\Controller\WorklistController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkFilters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkRequestCheck::class)]
 class WorklistControllerItemsTest extends TestCase {
 
 	/**
