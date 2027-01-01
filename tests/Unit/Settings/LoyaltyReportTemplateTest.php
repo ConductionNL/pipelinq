@@ -111,8 +111,8 @@ class LoyaltyReportTemplateTest extends TestCase {
 		};
 
 		$parameters = new ReportParameters();
-		self::assertSame('SUM(currentBalance, currentBalance>0) * 0.05', $liability($parameters->bind(template: $this->template(), values: ['programmeId' => 'p', 'pointValue' => 0.05])));
-		self::assertSame('SUM(currentBalance, currentBalance>0) * 0.01', $liability($parameters->bind(template: $this->template(), values: ['programmeId' => 'p'])));
+		self::assertSame('SUM(currentBalance) * 0.05', $liability($parameters->bind(template: $this->template(), values: ['programmeId' => 'p', 'pointValue' => 0.05])));
+		self::assertSame('SUM(currentBalance) * 0.01', $liability($parameters->bind(template: $this->template(), values: ['programmeId' => 'p'])));
 	}//end testThePointValueIsBoundIntoTheLiability()
 
 	/**

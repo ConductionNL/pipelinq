@@ -645,8 +645,8 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);
 		$document = json_decode($response->render(), true, 512, JSON_THROW_ON_ERROR);
 		$outstanding = array_values(array_filter($document['sections'], static fn (array $section): bool => $section['key'] === 'outstandingPoints'));
-		$this->assertEquals([100, 5], $outstanding[0]['table']['rows'][0]);
-		$this->assertSame(['Outstanding points', 'Estimated liability'], $outstanding[0]['table']['columns']);
+		$this->assertEquals(['prog-1', 100, 5], $outstanding[0]['table']['rows'][0]);
+		$this->assertSame(['programmeId', 'Outstanding points', 'Estimated liability'], $outstanding[0]['table']['columns']);
 	}//end testKpisDownloadTheEngineCsvWithTheLiability()
 
 	/**

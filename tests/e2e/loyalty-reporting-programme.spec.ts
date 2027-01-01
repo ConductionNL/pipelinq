@@ -289,9 +289,11 @@ test.describe('loyalty reporting over a seeded programme', () => {
 		const csv = await (
 			await import('fs')
 		).promises.readFile(await file.path(), 'utf8')
-		// The report engine's csv starts with a BOM so a spreadsheet reads it as UTF-8,
-		// and carries the whole report: the outstanding points and the liability at EUR 0.02.
-		expect(csv.startsWith('\uFEFF')).toBe(true)
+		// The report engine's csv holds one block per section, each opened by a
+		// `# Sheet:` line and a BOM so a spreadsheet reads it as UTF-8, and carries
+		// the whole report: the outstanding points and the liability at EUR 0.02.
+		expect(csv).toMatch(/^\s*# Sheet: Overview/)
+		expect(csv).toContain('\uFEFF')
 		expect(csv).toMatch(/\b5500\b/)
 		expect(csv).toMatch(/\b110\b/)
 	})

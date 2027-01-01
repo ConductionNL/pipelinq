@@ -4413,16 +4413,22 @@
           {
             "key": "outstandingPoints",
             "title": "Outstanding points",
-            "type": "total",
+            "type": "grouped",
+            "groupBy": "programmeId",
+            "filters": {
+              "currentBalance": {
+                "gt": 0
+              }
+            },
             "metrics": [
               {
-                "expression": "SUM(currentBalance, currentBalance>0)",
+                "expression": "SUM(currentBalance)",
                 "decimals": 0,
                 "as": "outstandingPoints",
                 "label": "Outstanding points"
               },
               {
-                "expression": "SUM(currentBalance, currentBalance>0) * $param.pointValue",
+                "expression": "SUM(currentBalance) * $param.pointValue",
                 "decimals": 2,
                 "as": "estimatedLiability",
                 "label": "Estimated liability"
@@ -4432,7 +4438,8 @@
           {
             "key": "points",
             "title": "Points in the period",
-            "type": "total",
+            "type": "grouped",
+            "groupBy": "programmeId",
             "register": "pipelinq",
             "schema": "pointsLedgerEntry",
             "filters": {
