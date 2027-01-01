@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Forecast;
 
 use OCA\Pipelinq\Kernel\Contracts\ForecastExportServiceInterface;
 use OCA\Pipelinq\Service\FiscalPeriodService;
+use OCA\Pipelinq\Service\Forecast\ForecastSlipReader;
 use OCA\Pipelinq\Service\Forecast\ForecastTrendMath;
 use OCA\Pipelinq\Service\Forecast\ForecastTrendService;
 use OCP\IUser;
@@ -72,7 +73,9 @@ class ForecastTrendServiceTest extends TestCase {
 		$users = $this->createStub(type: IUserManager::class);
 		$users->method(constraint: 'get')->willReturn(value: $user);
 
-		$service = new ForecastTrendService(export: $export, periods: $periods, math: new ForecastTrendMath(), users: $users);
+		$slips = $this->createStub(type: ForecastSlipReader::class);
+		$slips->method(constraint: 'slipped')->willReturn(value: [['id' => 'l1']]);
+		$service = new ForecastTrendService(export: $export, periods: $periods, math: new ForecastTrendMath(), users: $users, slips: $slips);
 		$answer = $service->trend(level: 'team', ownerId: null);
 
 		$this->assertSame(expected: $current, actual: $answer['periodId']);
@@ -81,6 +84,7 @@ class ForecastTrendServiceTest extends TestCase {
 		$this->assertSame(expected: 'Ann Jansen', actual: $answer['movements'][0]['name']);
 		$this->assertSame(expected: 60.0, actual: $answer['movements'][0]['amount']);
 		$this->assertSame(expected: 0.75, actual: $answer['accuracy'][0]['score']);
+		$this->assertSame(expected: [['id' => 'l1']], actual: $answer['slips']);
 
 	}//end testTheTrendNamesTheSellersAndScoresTheQuarterBefore()
 
@@ -99,7 +103,10 @@ class ForecastTrendServiceTest extends TestCase {
 		$users = $this->createStub(type: IUserManager::class);
 		$users->method(constraint: 'get')->willReturn(value: null);
 
-		$service = new ForecastTrendService(export: $export, periods: new FiscalPeriodService(), math: new ForecastTrendMath(), users: $users);
+		$slips = $this->createStub(type: ForecastSlipReader::class);
+		$slips->method(constraint: 'slipped')->willReturn(value: [['id' => 'l1']]);
+		$periods = new FiscalPeriodService();
+		$service = new ForecastTrendService(export: $export, periods: $periods, math: new ForecastTrendMath(), users: $users, slips: $slips);
 		$answer = $service->trend(level: 'rep', ownerId: 'gone');
 
 		$this->assertSame(expected: 'gone', actual: $answer['movements'][0]['name']);
