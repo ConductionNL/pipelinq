@@ -41,6 +41,7 @@ namespace OCA\Pipelinq\Service\Marketing\Transport;
 use OCA\Pipelinq\Service\UnsubscribeMail;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -89,7 +90,7 @@ final class InstanceMailerTransport implements TransportInterface {
 	 *
 	 * @spec openspec/changes/marketing-mail-transports/specs/marketing-mail-transports/spec.md#requirement-header-injection-on-the-instance-mailer-degrades-soft
 	 */
-	#[\Override]
+	#[Override]
 	public function send(RenderedMail $mail): SendResult {
 		$message = $this->newMessage();
 		if ($message === null) {

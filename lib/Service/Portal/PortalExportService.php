@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalExportServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 use OCP\IL10N;
 
 /**
@@ -84,7 +85,7 @@ class PortalExportService implements PortalExportServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function buildExport(array $account): array {
 		$accountId = (string)($account['@self']['id'] ?? $account['id'] ?? $account['uuid'] ?? '');
 
@@ -123,7 +124,7 @@ class PortalExportService implements PortalExportServiceInterface {
 	 * @return array{downloadUrl: string, expiresAt: int} The download descriptor.
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-downloads-everything-the-portal-holds-about-them
 	 */
-	#[\Override]
+	#[Override]
 	public function requestExport(array $account, string $tenantId): array {
 		$accountId = (string)($account['@self']['id'] ?? $account['id'] ?? $account['uuid'] ?? '');
 		$signed = $this->signing->generateUrl(

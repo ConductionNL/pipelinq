@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\Export;
 
 use OCA\Pipelinq\Kernel\Contracts\ExportRunServiceInterface;
 use OCP\AppFramework\OCS\OCSNotFoundException;
+use Override;
 
 /**
  * Lifecycle + audit management for export runs and schema snapshots.
@@ -69,7 +70,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-010
 	 */
-	#[\Override]
+	#[Override]
 	public function createPendingRun(array $job, ?string $watermarkFrom = null): array {
 		$datasets = ($job['sourceSchemas'] ?? []);
 		if (is_array($datasets) === false) {
@@ -98,7 +99,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 * @throws OCSNotFoundException When the run does not exist.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getRun(string $runId): array {
 		$run = $this->findObjectById(schemaKey: self::RUN_SCHEMA_KEY, id: $runId);
 		if ($run === null) {
@@ -117,7 +118,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-011-01
 	 */
-	#[\Override]
+	#[Override]
 	public function listRuns(array $filters = []): array {
 		$runs = $this->findAllObjects(schemaKey: self::RUN_SCHEMA_KEY, filters: $this->runFilters(filters: $filters));
 
@@ -258,7 +259,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 * @return array<int, array<string, mixed>> The snapshots.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function listSnapshots(string $runId): array {
 		return $this->findAllObjects(
 			schemaKey: self::SNAPSHOT_SCHEMA_KEY,
@@ -307,7 +308,7 @@ class ExportRunService extends AbstractExportService implements ExportRunService
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-006-01
 	 */
-	#[\Override]
+	#[Override]
 	public function lastSucceededRun(string $jobId): ?array {
 		$runs = $this->listRuns(filters: ['job_id' => $jobId, 'status' => 'succeeded']);
 		if ($runs === []) {
