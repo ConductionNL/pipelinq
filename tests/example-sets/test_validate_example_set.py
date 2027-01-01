@@ -9,6 +9,8 @@ import glob
 import importlib.util
 import json
 import os
+import subprocess
+import sys
 import unittest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -205,6 +207,31 @@ class ShippedSetTest(unittest.TestCase):
             for section in fragment:
                 fragment[section] += part.get(section, [])
         self.assertEqual([], validator.overridden_declarations(fragment))
+
+
+class ZuiddrechtFragmentTest(unittest.TestCase):
+    """The example-data scenario "The Zuiddrecht fragment validates statically".
+
+    The cast lives in OpenRegister, so the test needs a checkout of it: OPENREGISTER_ROOT,
+    or an `openregister` directory next to this app. Without one it is skipped, not passed.
+    """
+
+    def test_the_fragment_validates_clean(self):
+        app = os.path.abspath(os.path.join(_HERE, '..', '..'))
+        root = os.environ.get('OPENREGISTER_ROOT') or os.path.join(os.path.dirname(app), 'openregister')
+        cast = os.path.join(root, 'lib', 'Settings', 'example-sets', 'zuiddrecht.json')
+        if not os.path.isfile(cast):
+            self.skipTest('no OpenRegister cast at ' + cast + '; set OPENREGISTER_ROOT')
+        result = subprocess.run(
+            [sys.executable, '-I', os.path.join(_HERE, 'validate_example_set.py'),
+             '--fragment', os.path.join('lib', 'Settings', 'example-sets', 'zuiddrecht.json'),
+             '--cast', cast,
+             '--settings', os.path.join('lib', 'Settings'),
+             '--base', os.path.join('lib', 'Settings', 'pipelinq_register.json')],
+            cwd=app, capture_output=True, text=True, timeout=300,
+        )
+        self.assertEqual(0, result.returncode, result.stdout[-2000:] + result.stderr[-2000:])
+        self.assertIn('CLEAN', result.stdout)
 
 
 if __name__ == '__main__':
