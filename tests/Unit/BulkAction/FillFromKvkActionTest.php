@@ -79,14 +79,14 @@ class FillFromKvkActionTest extends TestCase {
 	 * @return FillFromKvkAction The action.
 	 */
 	private function action(array $answer, bool $writeFails = false): FillFromKvkAction {
-		$identifiers = $this->createMock(type: ClientIdentifierServiceInterface::class);
+		$identifiers = $this->createStub(type: ClientIdentifierServiceInterface::class);
 		$identifiers->method('kvkFacts')->willReturnCallback(
 			function (string $value) use ($answer): array {
 				$this->lookedUp[] = $value;
 				return $answer;
 			}
 		);
-		$objects = $this->createMock(type: ObjectServiceInterface::class);
+		$objects = $this->createStub(type: ObjectServiceInterface::class);
 		$objects->method('patchObject')->willReturnCallback(
 			function (ObjectPatch $patch) use ($writeFails) {
 				if ($writeFails === true) {
@@ -94,14 +94,14 @@ class FillFromKvkActionTest extends TestCase {
 				}
 
 				$this->patches[] = $patch;
-				return $this->createMock(type: ObjectEntityInterface::class);
+				return $this->createStub(type: ObjectEntityInterface::class);
 			}
 		);
 
 		return new FillFromKvkAction(
 			identifiers: $identifiers,
 			objectService: $objects,
-			logger: $this->createMock(type: \Psr\Log\LoggerInterface::class)
+			logger: $this->createStub(type: \Psr\Log\LoggerInterface::class)
 		);
 	}//end action()
 
@@ -137,7 +137,7 @@ class FillFromKvkActionTest extends TestCase {
 			'legalForm' => 'eenmanszaak',
 			'identifiers' => [['scheme' => 'kvk', 'value' => '1234 5678']],
 		]);
-		$actor = $this->createMock(type: IUser::class);
+		$actor = $this->createStub(type: IUser::class);
 
 		$preview = $action->apply(new BulkStep(object: $object, parameters: [], commit: false, actor: $actor));
 		$this->assertTrue(condition: $preview->isApplied());
@@ -255,7 +255,7 @@ class FillFromKvkActionTest extends TestCase {
 	 */
 	public function testTwentyClientsEightWithoutAnAddressGetTheirAddress(): void {
 		$action = $this->action(answer: ['checkStatus' => 'valid', 'facts' => self::FACTS]);
-		$actor = $this->createMock(type: IUser::class);
+		$actor = $this->createStub(type: IUser::class);
 
 		$applied = 0;
 		$skipped = [];
