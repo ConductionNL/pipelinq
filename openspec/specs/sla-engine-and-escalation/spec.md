@@ -472,6 +472,7 @@ The admin page's Algemeen tab SHALL show an SLA-beleid section (board PqAdmin), 
 - **THEN** nothing MUST be sent and the form MUST say "Een reden is verplicht om het SLA-beleid te wijzigen"
 
 #### Scenario: A saved change shows in the history
+@e2e exclude covered in part by tests/Unit/Service/Sla/SlaPolicyHistoryTest.php::testAppendAddsOneEntryAfterTheStoredHistory and ::testAChangedTargetIsNamedByItsKind (phpunit): saving a policy change with a reason appends one entry with the date, the admin's uid and name, the reason and the changed target (resolution from PT40H to PT32H) after the stored ones. Not asserted: that the history panel lists the newest first and renders the change as "Standaard: oplossing van 40 naar 32 werkuren"
 - **WHEN** the admin saves the change with a reason
 - **THEN** the history MUST show, first, today's date, the admin's name, "Standaard: oplossing van 40 naar 32 werkuren" and the reason
 
