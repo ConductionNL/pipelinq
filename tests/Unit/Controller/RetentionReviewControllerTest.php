@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\Pipelinq\Controller\RetentionReviewController;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Retention\RetentionLists;
 use OCP\AppFramework\Http;
@@ -57,9 +58,9 @@ class RetentionReviewControllerTest extends TestCase {
 		$this->lists     = $this->createMock(DestructionListRepositoryInterface::class);
 		$this->groups    = $this->createMock(IGroupManager::class);
 		$this->privilege = $this->createMock(CrmPrivilegeCheck::class);
-		$service         = new RetentionLists($this->lists, $this->createMock(DestructionReviewServiceInterface::class), $this->createMock(ObjectServiceInterface::class), $this->createMock(IAppConfig::class));
+		$service         = new RetentionLists($this->lists, $this->createMock(DestructionReviewServiceInterface::class), $this->createMock(ObjectServiceInterface::class), $this->createMock(IAppConfig::class), $this->createMock(RegisterResolverServiceInterface::class));
 
-		$this->controller = new RetentionReviewController($service, $this->groups, $this->createMock(IL10N::class), $this->privilege, $this->createMock(IRequest::class));
+		$this->controller = new RetentionReviewController($this->createMock(IRequest::class), $this->privilege, $this->createMock(IL10N::class), $this->groups, $service);
 	}
 
 	public function testRefusesACallerWithoutTheCrmPrivilege(): void {

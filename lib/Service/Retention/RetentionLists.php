@@ -27,9 +27,11 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Retention;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Throwable;
 
@@ -61,13 +63,15 @@ class RetentionLists {
 	 * @param DestructionListRepositoryInterface $lists   OpenRegister's destruction lists.
 	 * @param DestructionReviewServiceInterface  $reviews Reads a list's entries.
 	 * @param ObjectServiceInterface             $objects OpenRegister's object service, for the ticket and lead counts.
-	 * @param IAppConfig                         $config  The app config holding the client and contact schema ids.
+	 * @param IAppConfig                         $config   The app config holding the client, contact, ticket and lead schema ids.
+	 * @param RegisterResolverServiceInterface   $register Finds the app's register, which the ticket and lead counts read.
 	 */
 	public function __construct(
 		private DestructionListRepositoryInterface $lists,
 		private DestructionReviewServiceInterface $reviews,
 		private ObjectServiceInterface $objects,
 		private IAppConfig $config,
+		private RegisterResolverServiceInterface $register,
 	) {
 	}//end __construct()
 
@@ -92,29 +96,44 @@ class RetentionLists {
 	public function rows(): array {
 		$rows = [];
 		foreach ($this->lists->findLists(statuses: null) as $list) {
-			$data   = $list->getObject();
-			$counts = $this->countsOf(entries: $this->reviews->entries(listData: $data));
-			if ($counts['clients'] + $counts['contacts'] === 0) {
-				continue;
+			$row = $this->rowOf(list: $list);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
-
-			$status = (string) ($data['status'] ?? '');
-			$rows[] = [
-				'id'        => $list->getUuid(),
-				'created'   => $data['createdAt'] ?? null,
-				'status'    => $status,
-				'clients'   => $counts['clients'],
-				'contacts'  => $counts['contacts'],
-				'tickets'   => $counts['tickets'],
-				'leads'     => $counts['leads'],
-				'canDecide' => in_array($status, self::OPEN_STATUSES, true),
-			];
 		}
 
 		usort($rows, static fn (array $a, array $b): int => strcmp((string) ($b['created'] ?? ''), (string) ($a['created'] ?? '')));
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * The row of one destruction list, or null when it holds no client or contact person.
+	 *
+	 * @param ObjectEntity $list The destruction list object.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private function rowOf(ObjectEntity $list): ?array {
+		$data   = $list->getObject();
+		$counts = $this->countsOf(entries: $this->reviews->entries(listData: $data));
+		if ($counts['clients'] + $counts['contacts'] === 0) {
+			return null;
+		}
+
+		$status = (string) ($data['status'] ?? '');
+
+		return [
+			'id'        => $list->getUuid(),
+			'created'   => $data['createdAt'] ?? null,
+			'status'    => $status,
+			'clients'   => $counts['clients'],
+			'contacts'  => $counts['contacts'],
+			'tickets'   => $counts['tickets'],
+			'leads'     => $counts['leads'],
+			'canDecide' => in_array($status, self::OPEN_STATUSES, true),
+		];
+	}//end rowOf()
 
 	/**
 	 * How many clients and contact persons a list holds, and the tickets and leads that still point at its clients.
@@ -124,25 +143,55 @@ class RetentionLists {
 	 * @return array{clients: int, contacts: int, tickets: int, leads: int} The counts.
 	 */
 	private function countsOf(array $entries): array {
-		$counts  = ['clients' => 0, 'contacts' => 0, 'tickets' => 0, 'leads' => 0];
-		$clients = $this->identifiers(key: 'client_schema', slug: 'client');
-		$contact = $this->identifiers(key: 'contact_schema', slug: 'contact');
+		$counts = ['clients' => 0, 'contacts' => 0, 'tickets' => 0, 'leads' => 0];
 		foreach ($entries as $entry) {
-			$schema = (string) ($entry['schema'] ?? '');
-			if (in_array($schema, $contact, true) === true) {
+			$kind = $this->kindOf(schema: (string) ($entry['schema'] ?? ''));
+			if ($kind === 'contact') {
 				$counts['contacts']++;
-				continue;
 			}
 
-			if (in_array($schema, $clients, true) === true) {
-				$counts['clients']++;
-				$counts['tickets'] += $this->referencesTo(schema: 'ticket', clientId: (string) ($entry['uuid'] ?? ''));
-				$counts['leads']   += $this->referencesTo(schema: 'lead', clientId: (string) ($entry['uuid'] ?? ''));
+			if ($kind === 'client') {
+				$counts = $this->withClient(counts: $counts, clientId: (string) ($entry['uuid'] ?? ''));
 			}
 		}
 
 		return $counts;
 	}//end countsOf()
+
+	/**
+	 * The counts with one more client and the tickets and leads that point at it.
+	 *
+	 * @param array<string, int> $counts   The counts so far.
+	 * @param string             $clientId The client's uuid.
+	 *
+	 * @return array<string, int> The counts.
+	 */
+	private function withClient(array $counts, string $clientId): array {
+		$counts['clients']++;
+		$counts['tickets'] += $this->referencesTo(schemaKey: 'ticket_schema', clientId: $clientId);
+		$counts['leads']   += $this->referencesTo(schemaKey: 'lead_schema', clientId: $clientId);
+
+		return $counts;
+	}//end withClient()
+
+	/**
+	 * Whether an entry's schema is the client schema, the contact schema, or neither.
+	 *
+	 * @param string $schema The entry's schema id or slug.
+	 *
+	 * @return string `client`, `contact` or an empty string.
+	 */
+	private function kindOf(string $schema): string {
+		if (in_array($schema, $this->identifiers(key: 'contact_schema', slug: 'contact'), true) === true) {
+			return 'contact';
+		}
+
+		if (in_array($schema, $this->identifiers(key: 'client_schema', slug: 'client'), true) === true) {
+			return 'client';
+		}
+
+		return '';
+	}//end kindOf()
 
 	/**
 	 * The identifiers a schema goes by: its slug and the id the app config holds.
@@ -162,20 +211,26 @@ class RetentionLists {
 	}//end identifiers()
 
 	/**
-	 * How many objects of a schema point at a client; a failed read counts as 0.
+	 * How many objects of a schema point at a client; a failed read, or an unset register or schema, counts as 0.
 	 *
-	 * @param string $schema   The schema slug (ticket or lead).
-	 * @param string $clientId The client's uuid.
+	 * OpenRegister answers a listing without a register with nothing, so the read names the app's register and
+	 * the configured schema id.
+	 *
+	 * @param string $schemaKey The app config key of the schema (ticket_schema or lead_schema).
+	 * @param string $clientId  The client's uuid.
 	 *
 	 * @return int The number of objects.
 	 */
-	private function referencesTo(string $schema, string $clientId): int {
-		if ($clientId === '') {
+	private function referencesTo(string $schemaKey, string $clientId): int {
+		$register = $this->register->resolve();
+		$schema   = $this->config->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+		if ($clientId === '' || $register === '' || $schema === '') {
 			return 0;
 		}
 
 		try {
-			return count($this->objects->findAll(config: ['filters' => ['schema' => $schema, 'client' => $clientId], 'limit' => self::REFERENCE_LIMIT]));
+			$filters = ['register' => $register, 'schema' => $schema, 'client' => $clientId];
+			return count($this->objects->findAll(config: ['filters' => $filters, 'limit' => self::REFERENCE_LIMIT]));
 		} catch (Throwable) {
 			return 0;
 		}
