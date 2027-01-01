@@ -42,6 +42,7 @@ that decided it, the screens sampled, and the known issues with the change
 that fixes each. A criterion nobody evaluated SHALL say so.
 
 #### Scenario: A procurement officer checks a tender requirement
+@e2e exclude covered by tests/Unit/Docs/AccessibilityConformanceReportTest.php::testEveryCriterionStatesOneOfTheFiveLevels and ::testEveryPartialOrFailingRowNamesItsIssue (phpunit: the report in docs/compliance gives every criterion one of supported, partially supported, not supported, not applicable or not evaluated, and each partial or failing row links the issue that addresses it)
 
 - GIVEN a procurement officer who needs EN 301 549 with WCAG 2.1 AA
 - WHEN they open the Accessibility Conformance Report on the pipelinq docs site
