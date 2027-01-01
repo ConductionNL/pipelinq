@@ -65,7 +65,7 @@ interface Customer360ReportServiceInterface {
 	 * @throws \InvalidArgumentException When the period is not recognised.
 	 * @throws \RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function overview(string $period): array;
 
@@ -80,7 +80,7 @@ interface Customer360ReportServiceInterface {
 	 * @throws \InvalidArgumentException When the metric or the period is not recognised.
 	 * @throws \RuntimeException When the template is not installed or lacks the section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function trend(string $metric, string $period): array;
 
@@ -91,7 +91,7 @@ interface Customer360ReportServiceInterface {
 	 *
 	 * @throws \RuntimeException When the template is not installed or lacks a funnel section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function funnels(): array;
 	/**
@@ -105,7 +105,7 @@ interface Customer360ReportServiceInterface {
 	 * @throws \InvalidArgumentException When the period is not recognised.
 	 * @throws \RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function realisedCommercial(string $period): array;
 	/**
@@ -117,7 +117,7 @@ interface Customer360ReportServiceInterface {
 	 *
 	 * @throws \RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function openPipeline(array $leadFilter): array;
 	/**
@@ -132,7 +132,7 @@ interface Customer360ReportServiceInterface {
 	 * @throws \InvalidArgumentException When the period is not recognised.
 	 * @throws \RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function commercial(string $period, array $leadFilter): array;
 
@@ -147,7 +147,7 @@ interface Customer360ReportServiceInterface {
 	 * @throws \InvalidArgumentException When the period or the format is not recognised.
 	 * @throws \RuntimeException When the template is not installed.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function export(string $period, string $format): array;
 }//end interface

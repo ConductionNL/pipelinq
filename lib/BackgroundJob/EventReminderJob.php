@@ -32,6 +32,7 @@ use OCA\Pipelinq\Kernel\Contracts\EventEmailServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\EventRegistrationServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -93,7 +94,7 @@ class EventReminderJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$now = $this->time->getTime();
 		$events = $this->registrations->eventsStartingBetween(

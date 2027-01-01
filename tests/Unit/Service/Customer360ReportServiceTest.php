@@ -10,7 +10,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
  */
 
 declare(strict_types=1);
@@ -40,6 +40,13 @@ class Customer360ReportServiceTest extends TestCase {
 	 * @var array<int, array{0: string, 1: string}>
 	 */
 	private array $periods = [];
+
+	/**
+	 * The formats the fake engine was asked to write, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $formats = [];
 
 	/**
 	 * The templates the fake engine was asked to render, in order.
@@ -74,6 +81,7 @@ class Customer360ReportServiceTest extends TestCase {
 		$overview = $service->overview(period: 'month');
 
 		$this->assertSame([['2026-12-01', '2026-12-30'], ['2026-11-01', '2026-11-30']], $this->periods);
+		$this->assertSame(['json', 'json'], $this->formats);
 		$this->assertSame(
 			[
 				'leadConversionRate' => 33.3,
@@ -535,6 +543,7 @@ class Customer360ReportServiceTest extends TestCase {
 		$file = $this->service(template: self::template(), documents: [['sections' => []]])->export(period: 'week', format: 'csv');
 
 		$this->assertSame([['2026-12-24', '2026-12-30']], $this->periods);
+		$this->assertSame(['csv'], $this->formats);
 		$this->assertSame('application/json', $file['mime']);
 		$this->assertSame('r.json', $file['filename']);
 		$this->assertSame('{"sections":[]}', $file['bytes']);
@@ -604,18 +613,21 @@ class Customer360ReportServiceTest extends TestCase {
 
 		$periods = &$this->periods;
 		$templates = &$this->templates;
-		$engine = new class($documents, $periods, $templates) extends ReportTemplateGenerator {
+		$formats = &$this->formats;
+		$engine = new class($documents, $periods, $templates, $formats) extends ReportTemplateGenerator {
 			/**
 			 * Constructor.
 			 *
 			 * @param array<int, array<string, mixed>>        $documents The answers.
 			 * @param array<int, array{0: string, 1: string}> $periods   Collects the periods asked for.
 			 * @param array<int, array<string, mixed>>        $templates Collects the templates rendered.
+			 * @param array<int, string>                      $formats   Collects the formats asked for.
 			 */
 			public function __construct(
 				private array $documents,
 				private array &$periods,
 				private array &$templates,
+				private array &$formats,
 			) {
 			}
 
@@ -629,6 +641,7 @@ class Customer360ReportServiceTest extends TestCase {
 			public function generate(array $template, ReportPeriod $period, string $format): array {
 				$this->periods[] = [$period->from, $period->to];
 				$this->templates[] = $template;
+				$this->formats[] = $format;
 				return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => (string)json_encode(array_shift($this->documents))];
 			}
 		};

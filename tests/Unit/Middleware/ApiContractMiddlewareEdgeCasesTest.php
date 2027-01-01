@@ -58,7 +58,7 @@ class ApiContractMiddlewareEdgeCasesTest extends TestCase {
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn($uri);
 		$appManager = $this->createMock(type: IAppManager::class);
-		$appManager->method('getAppVersion')->with('pipelinq')->willReturn('4.5.6');
+		$appManager->method('getAppVersion')->willReturnMap([['pipelinq', '4.5.6']]);
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))
 			->afterController(controller: null, methodName: 'any', response: $response);

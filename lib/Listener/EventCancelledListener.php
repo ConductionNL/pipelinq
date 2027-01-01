@@ -37,6 +37,7 @@ use OCA\Pipelinq\Listener\Support\DefersObjectWork;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -93,7 +94,7 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/changes/marketing-events/tasks.md#3.1
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -147,7 +148,7 @@ class EventCancelledListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/changes/marketing-events/tasks.md#3.1
 	 */
-	#[\Override]
+	#[Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		if ($uuid === '') {

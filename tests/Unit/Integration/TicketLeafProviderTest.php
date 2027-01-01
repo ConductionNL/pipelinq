@@ -66,7 +66,7 @@ class TicketLeafProviderTest extends TestCase {
 	 * @return TicketLeafProvider The provider under test.
 	 */
 	private function provider(bool $configured = true): TicketLeafProvider {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($configured): string {
 				$values = [
@@ -90,7 +90,7 @@ class TicketLeafProviderTest extends TestCase {
 			['id' => 't4', 'reference' => 'PQ-2026-0377', 'title' => 'Vraag over huur van het buurthuis', 'ticketType' => 'request', 'status' => 'resolved', 'client' => 'c-slagerij', 'assignee' => 'gone', 'resolvedAt' => '2026-09-29T10:00:00+00:00'],
 		];
 
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createStub(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config, bool $_rbac=true, bool $_multitenancy=true) use ($clients, $tickets): array {
 				$this->queries[]  = $config;
@@ -112,7 +112,7 @@ class TicketLeafProviderTest extends TestCase {
 
 				return array_map(
 					function (array $data): ObjectEntityInterface {
-						$entity = $this->createMock(ObjectEntityInterface::class);
+						$entity = $this->createStub(ObjectEntityInterface::class);
 						$entity->method('jsonSerialize')->willReturn($data);
 						return $entity;
 					},
@@ -121,12 +121,12 @@ class TicketLeafProviderTest extends TestCase {
 			}
 		);
 
-		$userManager = $this->createMock(IUserManager::class);
+		$userManager = $this->createStub(IUserManager::class);
 		$userManager->method('getDisplayName')->willReturnCallback(
 			static fn (string $uid): ?string => (['pieter' => 'Pieter Jansen'][$uid] ?? null)
 		);
 
-		return new TicketLeafProvider($appConfig, $objectService, $userManager, $this->createMock(LoggerInterface::class), new RegisterResolverService($appConfig));
+		return new TicketLeafProvider($appConfig, $objectService, $userManager, $this->createStub(LoggerInterface::class), new RegisterResolverService($appConfig));
 	}//end provider()
 
 	/**

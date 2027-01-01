@@ -91,7 +91,7 @@ class ObjectEventListenerTicketTest extends TestCase {
 		);
 
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with(ObjectEventDispatcher::class)->willReturn($dispatcher);
+		$container->method('get')->willReturnMap([[ObjectEventDispatcher::class, $dispatcher]]);
 
 		return new ObjectEventListener(
 			handlerService: new ObjectEventHandlerService(

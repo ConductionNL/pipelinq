@@ -40,6 +40,7 @@ use OCA\Pipelinq\Kernel\Contracts\PartyReferenceMoverInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -83,7 +84,7 @@ class ClientMergeReferenceListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectsMergedEvent) === false) {
 			return;

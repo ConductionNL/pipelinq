@@ -56,7 +56,7 @@ class AnalyticsController extends Controller {
 	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function __construct(
 		IRequest $request,
@@ -78,7 +78,7 @@ class AnalyticsController extends Controller {
 	 * @return JSONResponse The overview payload, or an error envelope.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[NoAdminRequired]
 	public function overview(): JSONResponse {
@@ -104,7 +104,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The file, or an error envelope.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	#[NoAdminRequired]
 	public function export(): DataDownloadResponse|JSONResponse {
@@ -198,7 +198,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function leadFilter(): array {
 		$filter = $this->request->getParam('filter', []);
@@ -218,7 +218,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function withPeriod(array $overview, string $period): array {
 		$previous = ($overview['previousPeriod'] ?? []);
@@ -237,7 +237,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @throws InvalidArgumentException When the metric or the period is not recognised.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function trendPayload(string $metric, string $period): array {
 		return $this->customer360->trend(metric: $metric, period: $period);
@@ -278,7 +278,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function refusal(): ?JSONResponse {
 		return $this->privilege->refusalWith(['message' => 'Unauthorized'], ['message' => 'Forbidden']);
@@ -289,7 +289,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return string|JSONResponse
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function privilegedPeriod(): string|JSONResponse {
 		$refusal = $this->refusal();
@@ -308,7 +308,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function unavailable(string $action, \Throwable $error): JSONResponse {
 		$this->logger->warning(

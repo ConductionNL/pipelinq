@@ -34,7 +34,7 @@ class LeadProductQuoteLineSurfaceTest extends TestCase {
 	 * @return array<string, mixed> The schema.
 	 */
 	private function leadProductSchema(): array {
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$schemas = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile()['components']['schemas'];
