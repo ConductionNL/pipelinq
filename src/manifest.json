@@ -6739,10 +6739,6 @@
 						"qualificationScore"
 					],
 					"sumField": "value",
-					"sort": {
-						"field": "qualificationScore",
-						"order": "desc"
-					},
 					"hint": "One column per stage of the chosen pipeline. Drag a lead to move it to another stage."
 				},
 				"createModal": "LeadCreateDialog",
