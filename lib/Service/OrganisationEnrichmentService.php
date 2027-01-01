@@ -32,6 +32,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OrganisationEnrichmentServiceInterface;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -102,7 +103,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function propose(array $clientIds): array {
 		$proposals = [];
 		$notFound = [];
@@ -195,7 +196,7 @@ class OrganisationEnrichmentService implements OrganisationEnrichmentServiceInte
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function apply(array $changes): array {
 		$updated = 0;
 		foreach ($this->changesByClient(changes: $changes) as $clientId => $fields) {

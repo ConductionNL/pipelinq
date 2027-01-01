@@ -65,6 +65,7 @@ use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -156,7 +157,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *  by PosTenderController and the retry job; changing the signature is out of
 	 *  scope for this mechanical pass
 	 */
-	#[\Override]
+	#[Override]
 	public function listTenderTypes(bool $activeOnly = false): array {
 		[$register, $schema] = $this->config(schemaKey: 'posTenderType_schema');
 
@@ -213,7 +214,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getTenderTypeById(string $id): array {
 		if ($id === '') {
 			throw new TenderTypeNotFoundException('Tender type not found');
@@ -270,7 +271,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
-	#[\Override]
+	#[Override]
 	public function createTenderType(array $data): array {
 		$payload = $this->validateTenderTypePayload(data: $data, allowMissingCode: false);
 
@@ -301,7 +302,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
-	#[\Override]
+	#[Override]
 	public function updateTenderType(string $id, array $data): array {
 		$current = $this->getTenderTypeById(id: $id);
 		$merged = array_merge($current, $data);
@@ -323,7 +324,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-001
 	 */
-	#[\Override]
+	#[Override]
 	public function deleteTenderType(string $id): void {
 		// Resolve to confirm existence + carry a 404 when missing.
 		$this->getTenderTypeById(id: $id);
@@ -378,7 +379,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-002
 	 */
-	#[\Override]
+	#[Override]
 	public function getTendersForTransaction(string $transactionId): array {
 		if ($transactionId === '') {
 			return [];
@@ -416,7 +417,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-002
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-005
 	 */
-	#[\Override]
+	#[Override]
 	public function addTender(string $transactionId, array $payload): array {
 		$transaction = $this->fetchTransaction(id: $transactionId);
 		[$tenderTypeId, $type, $amount, $reference] = $this->validateTenderInput(transaction: $transaction, payload: $payload);
@@ -570,7 +571,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-003
 	 */
-	#[\Override]
+	#[Override]
 	public function removeTender(string $transactionId, string $tenderId): void {
 		$this->requireRemovableTender(transactionId: $transactionId, tenderId: $tenderId);
 
@@ -633,7 +634,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-004
 	 */
-	#[\Override]
+	#[Override]
 	public function validateTenderSum(string $transactionId): array {
 		$transaction = $this->fetchTransaction(id: $transactionId);
 		$total = round((float)($transaction['total'] ?? 0), 2);
@@ -834,7 +835,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-006
 	 */
-	#[\Override]
+	#[Override]
 	public function emitSingleTenderPosted(string $transactionUuid, string $transactionReference, array $tender): string {
 		$tenderId = $this->extractId(entity: $tender);
 		if ($tenderId === '') {
@@ -992,7 +993,7 @@ class PosTenderService implements PosTenderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-006
 	 */
-	#[\Override]
+	#[Override]
 	public function listUnpostedTenders(): array {
 		$results = $this->findAllTenders();
 		if ($results === null) {

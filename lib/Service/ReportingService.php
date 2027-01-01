@@ -98,7 +98,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function getKpis(string $from, string $to): array {
 		try {
 			return $this->kpisOf(contactmomenten: $this->fetchContactmomenten(from: $from, to: $to));
@@ -196,7 +196,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function getChannelDistribution(string $from, string $to): array {
 		try {
 			$contactmomenten = $this->fetchContactmomenten(from: $from, to: $to);
@@ -332,7 +332,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function getChannelTrend(string $from, string $to, string $granularity = 'daily'): array {
 		try {
 			$contactmomenten = $this->fetchContactmomenten(from: $from, to: $to);
@@ -409,7 +409,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-contactmomenten-rapportage/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function getAgentPerformance(string $from, string $to): array {
 		try {
 			$result = array_map(
@@ -583,7 +583,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-sla-configuration
 	 */
-	#[\Override]
+	#[Override]
 	public function getAllSlaTargets(): array {
 		$targets = [];
 
@@ -617,7 +617,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-sla-configuration
 	 */
-	#[\Override]
+	#[Override]
 	public function setSlaTarget(string $channel, string $metric, string $value): bool {
 		if (self::isKnownTarget(channel: $channel, metric: $metric) === false) {
 			return false;
@@ -640,7 +640,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-export-and-bi-integration
 	 */
-	#[\Override]
+	#[Override]
 	public function generateCsv(array $headers, array $rows): string {
 		$bom = "\xEF\xBB\xBF";
 		$output = $bom . implode(';', array_map($this->neutralizeCsvCell(...), $headers)) . "\n";

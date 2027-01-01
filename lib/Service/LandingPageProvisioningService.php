@@ -43,6 +43,7 @@ use OCA\Pipelinq\Service\Marketing\CampaignFormDestination;
 use OCA\Pipelinq\Service\Marketing\CampaignLandingForm;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -118,7 +119,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-creates-its-landing-page-in-portaliq
 	 */
-	#[\Override]
+	#[Override]
 	public function createFor(string $campaignId, string $portal = '', string $route = ''): array {
 		$campaign = $this->campaigns->find(id: $campaignId);
 		if ($campaign === null) {
