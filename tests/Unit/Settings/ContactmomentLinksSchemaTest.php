@@ -62,7 +62,7 @@ class ContactmomentLinksSchemaTest extends TestCase {
 	 * @return array<string, mixed> The schema.
 	 */
 	private function ticketSchema(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(self::root());
 
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

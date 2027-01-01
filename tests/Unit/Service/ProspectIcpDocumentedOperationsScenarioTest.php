@@ -58,7 +58,7 @@ final class ProspectIcpDocumentedOperationsScenarioTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appConfig = $this->createStub(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $this->stored[$key] ?? $default
 		);
