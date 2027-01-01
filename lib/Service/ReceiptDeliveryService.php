@@ -47,6 +47,7 @@ use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -122,7 +123,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#4.1
 	 */
-	#[\Override]
+	#[Override]
 	public function preview(string $transactionId, ?string $templateId = null, string $userId = ''): array {
 		$transaction = $this->loadTransactionWithLines(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
@@ -167,7 +168,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md#requirement-a-transaction-page-shows-its-receipt-history
 	 */
-	#[\Override]
+	#[Override]
 	public function receiptLog(string $transactionId, string $userId): array {
 		$transaction = $this->loadTransactionWithLines(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);
@@ -246,7 +247,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function emailReceipt(
 		string $transactionId,
 		?string $templateId,
@@ -366,7 +367,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-receipt-engine/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function printReceipt(string $transactionId, ?string $templateId, string $userId): array {
 		$transaction = $this->loadReceiptableTransaction(id: $transactionId);
 		$this->assertCanAccess(transaction: $transaction, userId: $userId);

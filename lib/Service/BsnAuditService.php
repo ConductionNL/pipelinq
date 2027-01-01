@@ -106,7 +106,7 @@ class BsnAuditService implements BsnAuditServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::mask is a pure stateless helper.
 	 */
-	#[\Override]
+	#[Override]
 	public function recordLookup(string $actor, LookupAudit $lookup): string {
 		$record = $this->auditRecord(actor: $actor, lookup: $lookup);
 

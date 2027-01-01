@@ -378,6 +378,7 @@ NOT require them, so a lead closed by a tool or a stage move without a reason st
 closes. `win` and `reopen` MUST clear both.
 
 #### Scenario: a lead is lost to a competitor
+@e2e exclude covered in part by LeadClosingStampsTest::testLosingStampsTheCloseDateAndRequiresNoReason (phpunit): the lose transition sets closedAt to the moment it runs and takes lostReason (with the competitor option) and lostReasonNote as optional inputs; the lifecycle engine that stores the supplied values is OpenRegister's and is not run here.
 
 - **GIVEN** an open lead
 - **WHEN** it is marked lost with reason `competitor` and the note "Koos voor een SaaS-pakket"

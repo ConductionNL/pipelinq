@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\EntityActivityServiceInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -127,7 +128,7 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-entity-notes/tasks.md#task-2
 	 */
-	#[\Override]
+	#[Override]
 	public function isAllowedEntityType(string $entityType): bool {
 		return in_array($entityType, self::ALLOWED_ENTITY_TYPES, true);
 	}//end isAllowedEntityType()
@@ -150,7 +151,7 @@ class EntityActivityService implements EntityActivityServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-entity-notes/tasks.md#task-2
 	 */
-	#[\Override]
+	#[Override]
 	public function getActivity(
 		string $entityType,
 		string $entityId,

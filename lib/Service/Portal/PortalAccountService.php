@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCP\AppFramework\Http;
+use Override;
 use OCP\IL10N;
 
 /**
@@ -87,7 +88,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function requestClosure(array $account, string $tenantId): void {
 		$accountId = (string)$this->repository->idOf(object: $account);
 		$token = $this->tokens->issue(self::TTL_MINUTES);
@@ -120,7 +121,7 @@ class PortalAccountService implements PortalAccountServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function close(string $token, string $tenantId): void {
 		$account = $this->accountForCloseToken(token: $token, tenantId: $tenantId);
 		$accountId = (string)$this->repository->idOf(object: $account);

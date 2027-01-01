@@ -150,6 +150,8 @@ final class FailingIdentityStore {
 #[UsesClass(\OCA\Pipelinq\Repair\IdentityContactMatcher::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\IdentityMomentRekeyer::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityLink::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\IdentityRecord::class)]
 #[UsesClass(IdentityCollection::class)]
 #[UsesClass(IdentityKind::class)]
 #[UsesClass(IdentityPass::class)]

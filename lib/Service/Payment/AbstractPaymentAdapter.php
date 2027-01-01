@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Payment;
 
 use OCA\Pipelinq\Service\Support\CentsAsDecimal;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -96,7 +97,7 @@ abstract class AbstractPaymentAdapter implements PaymentProviderInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
-	#[\Override]
+	#[Override]
 	abstract public function getName(): string;
 
 	/**
@@ -108,7 +109,7 @@ abstract class AbstractPaymentAdapter implements PaymentProviderInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
-	#[\Override]
+	#[Override]
 	public function setHttpTransport(?HttpTransport $transport): void {
 		$this->http = $transport;
 	}//end setHttpTransport()

@@ -41,6 +41,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -129,16 +130,16 @@ class PortalRequestControllerTest extends TestCase {
 	private ?array $tenantConfig = null;
 
 	/**
-	 * The main-register reader mock.
+	 * The main-register reader double; a mock only where a test counts its calls.
 	 *
-	 * @var MainRegisterReader&MockObject
+	 * @var (MainRegisterReader&MockObject)|(MainRegisterReader&Stub)
 	 */
 	private $reader;
 
 	/**
-	 * The guard mock.
+	 * The guard stub.
 	 *
-	 * @var PortalRequestGuard&MockObject
+	 * @var PortalRequestGuard&Stub
 	 */
 	private $guard;
 
@@ -150,16 +151,32 @@ class PortalRequestControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->params = [];
 		$this->saved = [];
-		$this->reader = $this->createMock(MainRegisterReader::class);
-		$this->guard = $this->createMock(PortalRequestGuard::class);
+		$this->reader = $this->readerDouble(counted: false);
+		$this->guard = $this->createStub(type: PortalRequestGuard::class);
+	}//end setUp()
 
-		$this->reader->method('save')->willReturnCallback(
+	/**
+	 * A main-register reader that records what is saved.
+	 *
+	 * @param bool $counted Whether the test counts calls on it (a mock) or only reads answers (a stub).
+	 *
+	 * @return (MainRegisterReader&MockObject)|(MainRegisterReader&Stub) The reader double.
+	 */
+	private function readerDouble(bool $counted): MainRegisterReader {
+		$reader = $this->createStub(type: MainRegisterReader::class);
+		if ($counted === true) {
+			$reader = $this->createMock(type: MainRegisterReader::class);
+		}
+
+		$reader->method('save')->willReturnCallback(
 			function (string $schemaKey, array $data, ?string $id = null): array {
 				$this->saved[] = [$id, $data];
 				return $data;
 			}
 		);
-	}//end setUp()
+
+		return $reader;
+	}//end readerDouble()
 
 	/**
 	 * Build the controller over the real request service.
@@ -167,15 +184,15 @@ class PortalRequestControllerTest extends TestCase {
 	 * @return PortalRequestController The controller.
 	 */
 	private function build(): PortalRequestController {
-		$repository = $this->createMock(PortalObjectRepository::class);
+		$repository = $this->createStub(type: PortalObjectRepository::class);
 		$repository->method('idOf')->willReturnCallback(
 			static fn (array $object): ?string => ($object['@self']['id'] ?? $object['id'] ?? null)
 		);
 
-		$delegations = $this->createMock(PortalDelegationService::class);
+		$delegations = $this->createStub(type: PortalDelegationService::class);
 		$delegations->method('getActiveScopes')->willReturn([]);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 		$time->method('getDateTime')->willReturnCallback(
 			static fn (): \DateTime => new \DateTime('@' . self::NOW)
@@ -183,23 +200,28 @@ class PortalRequestControllerTest extends TestCase {
 
 		$requests = new PortalRequestService($this->reader,
 			new PortalScopeResolver($repository, $delegations),
-			$this->createMock(PortalAuditService::class),
-			$this->createMock(IEventDispatcher::class),
+			$this->createStub(type: PortalAuditService::class),
+			$this->createStub(type: IEventDispatcher::class),
 			$time,
-			$this->createMock(LoggerInterface::class)
+			$this->createStub(type: LoggerInterface::class)
 		);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);
 
-		$tenant = $this->createMock(PortalTenantService::class);
-		$tenant->method('getConfig')->with('tenant-a')->willReturnCallback(fn (): ?array => $this->tenantConfig);
+		$tenant = $this->createStub(type: PortalTenantService::class);
+		$tenant->method('getConfig')->willReturnCallback(
+			function (string $tenantId): ?array {
+				$this->assertSame(expected: 'tenant-a', actual: $tenantId);
+				return $this->tenantConfig;
+			}
+		);
 
 		return new PortalRequestController($request,
 			$this->guard,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(type: LoggerInterface::class),
 			$requests,
 			$tenant
 		);
@@ -446,6 +468,7 @@ class PortalRequestControllerTest extends TestCase {
 		$this->guard->method('authenticate')->willThrowException(
 			new PortalException(Http::STATUS_UNAUTHORIZED, 'unauthenticated', 'Niet ingelogd.')
 		);
+		$this->reader = $this->readerDouble(counted: true);
 		$this->reader->expects($this->never())->method('find');
 		$this->params = ['message' => 'Serial number is SN-4711.'];
 
@@ -482,6 +505,7 @@ class PortalRequestControllerTest extends TestCase {
 	 */
 	public function testIndexReturnsUnauthorizedWithoutASession(): void {
 		$this->guard->method('authenticate')->willThrowException(new PortalException(Http::STATUS_UNAUTHORIZED, 'unauthenticated', 'Niet ingelogd.'));
+		$this->reader = $this->readerDouble(counted: true);
 		$this->reader->expects($this->never())->method('findAll');
 
 		$response = $this->build()->index();
@@ -579,7 +603,7 @@ class PortalRequestControllerTest extends TestCase {
 	 */
 	public function testCategoriesListsTheOpenCategories(): void {
 		$this->authenticate();
-		$this->reader->method('hasSchema')->with('ticketCategory')->willReturn(true);
+		$this->reader->method('hasSchema')->willReturnMap([['ticketCategory', true]]);
 		$this->reader->method('findAll')->willReturn(
 			[
 				['key' => 'parking', 'name' => 'Parkeren', 'exposeToCustomer' => true],

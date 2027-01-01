@@ -50,7 +50,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPageReturnsTemplateResponse(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$controller = new DashboardController(
 			$request,
 			$this->createMock(IInitialState::class),
@@ -76,7 +76,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testPageProvidesTheInstalledVersion(): void {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
@@ -108,7 +108,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testPageProvidesTheMenuStructureAndItsModules(): void {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
@@ -139,7 +139,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function caseTargetFor(?array $location): mixed {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
@@ -200,17 +200,17 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testPageCarriesTheWalkthroughPreferences(): void {
 		$lazy         = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
 			}
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getUserValue')->willReturnMap(
 			[
 				['anna', 'pipelinq', 'pref_walkthroughseenversion', '', '1'],
@@ -240,13 +240,13 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testNoUserCarriesNoWalkthroughPreferences(): void {
 		$lazy         = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
 			}
 		);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		$controller = new DashboardController(
@@ -286,17 +286,17 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function userPreferencesFor(array $stored): mixed {
 		$lazy         = [];
-		$initialState = $this->createMock(type: IInitialState::class);
+		$initialState = $this->createStub(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
 			}
 		);
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(type: IConfig::class);
+		$config = $this->createStub(type: IConfig::class);
 		$config->method('getUserKeys')->willReturn(array_keys($stored));
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, mixed $default=''): mixed => ($stored[$key] ?? $default)
@@ -376,7 +376,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function settingsStateWith(SettingsController $settings): mixed {
 		$lazy         = [];
-		$initialState = $this->createMock(type: IInitialState::class);
+		$initialState = $this->createStub(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
@@ -406,13 +406,13 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function manifestDeltaFor(string $stored): mixed {
 		$provided = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
 			}
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => ($key === 'manifest_delta' ? $stored : $default)
 		);
@@ -464,13 +464,13 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function supportNoteFor(?string $stored): mixed {
 		$provided     = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
 			}
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => ($key === 'show_support_note' && $stored !== null ? $stored : $default)
 		);
@@ -512,7 +512,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function lazyStatesWith(?PreferencesController $preferences): array {
 		$lazy         = [];
-		$initialState = $this->createMock(type: IInitialState::class);
+		$initialState = $this->createStub(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
@@ -570,21 +570,21 @@ class DashboardControllerTest extends TestCase {
 	private function setupStatusState(bool $isAdmin, DataResponse $status, bool $signedIn=true): mixed {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('sanne');
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$setup = $this->createMock(SetupController::class);
+		$setup = $this->createStub(SetupController::class);
 		$setup->method('status')->willReturn($status);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnMap([[IUserSession::class, $session], [IGroupManager::class, $groups], [SetupController::class, $setup]]);
 
 		$lazy         = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $fn) use (&$lazy): void {
 				$lazy[$key] = $fn;

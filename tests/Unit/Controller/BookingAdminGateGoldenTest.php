@@ -225,15 +225,15 @@ final class BookingAdminGateGoldenTest extends TestCase {
 	 * @return object The controller.
 	 */
 	private function controller(ReflectionClass $class, string $caller, array &$counters): object {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($caller !== 'no session') {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('u-1');
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($caller === 'crm user');
 		$args = [];
 		foreach ($class->getConstructor()->getParameters() as $parameter) {
@@ -256,7 +256,7 @@ final class BookingAdminGateGoldenTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function translator(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		return $l10n;
 	}//end translator()

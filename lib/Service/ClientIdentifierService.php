@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ClientIdentifierServiceInterface;
+use Override;
 use OCP\IL10N;
 
 /**
@@ -75,7 +76,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function validateFormat(string $scheme, string $value): ?string {
 		return $this->format->validateFormat(scheme: $scheme, value: $value);
 	}//end validateFormat()
@@ -89,7 +90,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function problemsIn(mixed $identifiers): array {
 		return $this->format->problemsIn(identifiers: $identifiers);
 	}//end problemsIn()
@@ -103,7 +104,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.2
 	 */
-	#[\Override]
+	#[Override]
 	public function checkKvk(string $value): array {
 		return $this->checks->checkKvk(value: $value);
 	}//end checkKvk()
@@ -117,7 +118,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.1
 	 */
-	#[\Override]
+	#[Override]
 	public function kvkFacts(string $value): array {
 		return $this->checks->kvkFacts(value: $value);
 	}//end kvkFacts()
@@ -131,7 +132,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.3
 	 */
-	#[\Override]
+	#[Override]
 	public function checkVat(string $value): array {
 		return $this->checks->checkVat(value: $value);
 	}//end checkVat()
@@ -145,7 +146,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.4
 	 */
-	#[\Override]
+	#[Override]
 	public function canAccessClient(string $clientId): bool {
 		return isset($this->store->read(clientId: $clientId)['data']) === true;
 	}//end canAccessClient()
@@ -165,7 +166,7 @@ class ClientIdentifierService implements ClientIdentifierServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.4
 	 */
-	#[\Override]
+	#[Override]
 	public function check(string $clientId, string $scheme, string $value): array {
 		if (in_array($scheme, self::CHECKABLE, true) === false) {
 			return ['status' => 400, 'message' => $this->l10n->t('Only a KvK number and a VAT number can be checked against a register.')];

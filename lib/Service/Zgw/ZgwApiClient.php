@@ -50,6 +50,7 @@ use OCA\Pipelinq\Kernel\Contracts\ZgwApiClientInterface;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -309,7 +310,7 @@ class ZgwApiClient implements ZgwApiClientInterface {
 	 * @return string The resolved secret (empty string when unresolvable).
 	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveClientSecret(string $reference): string {
 		if ($reference === '') {
 			return '';

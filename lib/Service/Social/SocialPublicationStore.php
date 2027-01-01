@@ -39,6 +39,7 @@ namespace OCA\Pipelinq\Service\Social;
 
 use OCA\Pipelinq\Kernel\Contracts\SocialPublicationStoreInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use Override;
 
 /**
  * The per-account publication rows.
@@ -139,7 +140,7 @@ class SocialPublicationStore implements SocialPublicationStoreInterface {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
-	#[\Override]
+	#[Override]
 	public function forPost(string $postId): array {
 		return $this->store->findAll(schemaSlug: $this->schema(), filters: ['postId' => $postId]);
 	}//end forPost()

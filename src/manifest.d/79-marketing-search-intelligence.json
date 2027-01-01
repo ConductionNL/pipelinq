@@ -7,13 +7,6 @@
 			"order": 130,
 			"children": [
 				{
-					"id": "KeywordIntelligence",
-					"label": "Keywords",
-					"icon": "KeyVariant",
-					"route": "KeywordIntelligence",
-					"order": 72
-				},
-				{
 					"id": "CompetitorWatches",
 					"label": "Competitors",
 					"icon": "AccountGroupOutline",
@@ -38,19 +31,6 @@
 		}
 	],
 	"pages": [
-		{
-			"id": "KeywordIntelligence",
-			"_note": "Keyword proposals (marketing-search-intelligence). Custom rather than a declarative type:index over keywordTarget, because what this page shows is not a collection at all: it is four DERIVATIONS computed over the searchQueryDaily rows at read time (position buckets, striking distance, cannibalisation, content gaps), served by one GET /api/marketing/keyword-proposals. The keywordTarget objects it can create are the OUTPUT, not the input. Missing primitive: a page backed by a computed report with a per-row create action.",
-			"route": "/marketing/keywords",
-			"type": "custom",
-			"title": "Keywords",
-			"component": "KeywordIntelligenceView",
-			"config": {
-				"register": "pipelinq",
-				"schema": "keywordTarget",
-				"documentationUrl": "https://pipelinq.conduction.nl"
-			}
-		},
 		{
 			"id": "CompetitorWatches",
 			"_note": "Competitor watches (marketing-search-intelligence). A declared index over the app's own endpoint (entitySource \"endpoint\", GET /api/marketing/watch-events, rows under `watches`). A watch's last outcome is its own column, so 'they published nothing' and 'we could not read it' never look the same. Run now calls the per-watch run route from the row. What the watches saw is the CompetitorWatchEvents page; the same two lists are still drawn as sections of the search insight page by the CompetitorWatches component.",

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ObjectEventHandlerServiceInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -95,7 +96,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
-	#[\Override]
+	#[Override]
 	public function handleCreated(object $objectEntity): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $objectEntity->getSchema());
 		if ($this->isRelevantEntityType(entityType: $entityType) === false) {
@@ -123,7 +124,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
-	#[\Override]
+	#[Override]
 	public function handleUpdated(object $newObject, ?object $oldObject): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $newObject->getSchema());
 		if ($this->isRelevantEntityType(entityType: $entityType) === false) {

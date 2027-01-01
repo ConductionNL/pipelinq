@@ -7987,6 +7987,7 @@
         "{shown} of {total} leads": "{shown} of {total} leads",
         "{shown} of {total} leads · win chance first": "{shown} of {total} leads · win chance first",
         "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in {days} days is called stale.": "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in {days} days is called stale.",
+        "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in @config.lead_stale_threshold_days days is called stale. Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.": "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in @config.lead_stale_threshold_days days is called stale. Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.",
         "Win percentage": "Win percentage",
         "Mine": "Mine",
         "Sort as before": "Sort as before",

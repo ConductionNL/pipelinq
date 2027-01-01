@@ -62,6 +62,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use OCP\Security\ICrypto;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -193,7 +194,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
-	#[\Override]
+	#[Override]
 	public function listProviders(): array {
 		$providers = [];
 		foreach (self::PROVIDERS as $name) {
@@ -215,7 +216,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-cashier-reads-the-payment-methods-of-the-active-providers
 	 */
-	#[\Override]
+	#[Override]
 	public function listPaymentMethods(): array {
 		$methods = [];
 		foreach (self::PROVIDERS as $name) {
@@ -269,7 +270,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *  fields are present at all (mask vs omit), not a behavioural branch
 	 *  worth splitting into two public methods.
 	 */
-	#[\Override]
+	#[Override]
 	public function getProviderConfig(string $name, bool $includeMaskedSecrets = true): array {
 		$this->assertKnownProvider(name: $name);
 
@@ -317,7 +318,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-002
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
-	#[\Override]
+	#[Override]
 	public function updateProvider(string $name, array $data): array {
 		$this->assertKnownProvider(name: $name);
 
@@ -567,7 +568,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-003
 	 */
-	#[\Override]
+	#[Override]
 	public function initiatePayment(string $transactionId, string $providerName, string $paymentMethod): array {
 		$transaction = $this->loadTransaction(id: $transactionId);
 		$status = (string)($transaction['status'] ?? '');
@@ -649,7 +650,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-004
 	 */
-	#[\Override]
+	#[Override]
 	public function capturePayment(string $transactionId): array {
 		$transaction = $this->loadTransaction(id: $transactionId);
 		$sessionId = (string)($transaction['paymentSessionId'] ?? '');
@@ -710,7 +711,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-005
 	 * @spec openspec/specs/pos-payment-methods/spec.md#requirement-a-payment-is-reversed-only-with-a-reason
 	 */
-	#[\Override]
+	#[Override]
 	public function refundPayment(string $transactionId, string $reason, string $userId): array {
 		$this->assertMayRefund(userId: $userId, reason: $reason);
 
@@ -851,7 +852,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
-	#[\Override]
+	#[Override]
 	public function handleWebhook(string $providerName, string $rawPayload, string $signature): array {
 		if (in_array(needle: $providerName, haystack: self::PROVIDERS, strict: true) === false) {
 			return $this->invalidWebhook(error: 'Unknown provider');
@@ -1106,7 +1107,7 @@ class PosPaymentService implements PosPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
-	#[\Override]
+	#[Override]
 	public function testConnection(string $name): array {
 		$this->assertKnownProvider(name: $name);
 

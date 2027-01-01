@@ -192,7 +192,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 	 * @return ObjectServiceInterface The store.
 	 */
 	private function objectService(): ObjectServiceInterface {
-		$service = $this->createMock(ObjectServiceInterface::class);
+		$service = $this->createStub(ObjectServiceInterface::class);
 
 		$service->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
@@ -285,7 +285,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 		unset($object['@schema']);
 		$object['@self'] = ['id' => $id, 'schema' => $schema];
 
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($object);
 		$entity->method('getUuid')->willReturn($id);
 		return $entity;
@@ -297,7 +297,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 	 * @return ITimeFactory The clock.
 	 */
 	private function clock(): ITimeFactory {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$time->method('getDateTime')->willReturnCallback(fn (): \DateTime => new \DateTime('@' . $this->now));
 		return $time;
@@ -310,11 +310,11 @@ class PortalPasswordResetFlowTest extends TestCase {
 	 */
 	private function mailer(): IMailer {
 		$drafts = [];
-		$mailer = $this->createMock(IMailer::class);
+		$mailer = $this->createStub(IMailer::class);
 		$mailer->method('validateMailAddress')->willReturn(true);
 		$mailer->method('createMessage')->willReturnCallback(
 			function () use (&$drafts): IMessage {
-				$message = $this->createMock(IMessage::class);
+				$message = $this->createStub(IMessage::class);
 				$key = spl_object_id($message);
 				$drafts[$key] = ['to' => [], 'body' => ''];
 				$message->method('setTo')->willReturnCallback(
@@ -351,7 +351,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 	 * @return IUser The account.
 	 */
 	private function user(string $uid, bool $enabled = true): IUser {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('isEnabled')->willReturn($enabled);
 		return $user;
@@ -365,17 +365,17 @@ class PortalPasswordResetFlowTest extends TestCase {
 	 * @return PortalServiceAccount The service account.
 	 */
 	private function serviceAccount(IAppConfig $appConfig): PortalServiceAccount {
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createStub(IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			fn (string $uid): ?IUser => ($uid === 'portal-service' ? $this->user(uid: $uid, enabled: $this->serviceEnabled) : null)
 		);
 
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			fn (string $uid, string $group): bool => $group === PortalServiceAccount::GROUP && in_array($uid, $this->members, true)
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->sessionUser);
 		$session->method('setVolatileActiveUser')->willReturnCallback(
 			function (?IUser $user): void {
@@ -411,30 +411,30 @@ class PortalPasswordResetFlowTest extends TestCase {
 	private function controller(): PortalAuthController {
 		$appConfig = InstalledAppConfig::wire(config: $this->createMock(IAppConfig::class));
 		$appConfig->setValueString('pipelinq', PortalServiceAccount::CONFIG_KEY, $this->serviceUid);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$repository = new PortalObjectRepository($appConfig, $logger, $this->objectService(), $this->serviceAccount(appConfig: $appConfig), new RegisterResolverService(appConfig: $appConfig));
 
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(static fn (int $length): string => random_bytes($length));
 		$tokens = new PortalTokenService($random, $this->clock());
 
-		$hasher = $this->createMock(IHasher::class);
+		$hasher = $this->createStub(IHasher::class);
 		$hasher->method('hash')->willReturnCallback(static fn (string $plain): string => 'hash:' . $plain);
 		$hasher->method('verify')->willReturnCallback(
 			static fn (string $plain, string $hash): bool => hash_equals($hash, 'hash:' . $plain)
 		);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://portal.example.nl' . $path);
 
 		$mail = new PortalMailService($this->mailer(), $urls, $l10n, $logger);
 		$sessions = new PortalSessionManager($repository, $tokens, $this->clock());
 		$audit = new PortalAuditService($repository, $this->clock(), $logger);
 
-		$tenant = $this->createMock(PortalTenantService::class);
+		$tenant = $this->createStub(PortalTenantService::class);
 		$tenant->method('sessionTtlHours')->willReturn(8);
 		$tenant->method('mfaEnforced')->willReturn(false);
 
@@ -449,11 +449,11 @@ class PortalPasswordResetFlowTest extends TestCase {
 		);
 		$reset = new PasswordResetService($repository, $tokens, $hasher, $mail, $sessions, $audit, $l10n);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);
-		$guard = $this->createMock(PortalRequestGuard::class);
+		$guard = $this->createStub(PortalRequestGuard::class);
 		$guard->method('resolveTenant')->willReturn('default');
 
 		return new PortalAuthController($request, $guard, $logger, $auth, $sessions, $this->createMock(PortalMfaService::class), $reset, $repository);

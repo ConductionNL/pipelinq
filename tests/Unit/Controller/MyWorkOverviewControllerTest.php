@@ -45,15 +45,15 @@ class MyWorkOverviewControllerTest extends TestCase {
 	 * @return MyWorkOverviewController The controller.
 	 */
 	private function controller(JSONResponse $team, JSONResponse $meetings, JSONResponse $activity): MyWorkOverviewController {
-		$teamRead = $this->createMock(type: MyWorkTeamController::class);
+		$teamRead = $this->createStub(type: MyWorkTeamController::class);
 		$teamRead->method('show')->willReturn($team);
-		$meetingsRead = $this->createMock(type: MyWorkMeetingsController::class);
+		$meetingsRead = $this->createStub(type: MyWorkMeetingsController::class);
 		$meetingsRead->method('upcoming')->willReturn($meetings);
-		$activityRead = $this->createMock(type: MyWorkActivityController::class);
+		$activityRead = $this->createStub(type: MyWorkActivityController::class);
 		$activityRead->method('index')->willReturn($activity);
 
 		return new MyWorkOverviewController(
-			request: $this->createMock(type: IRequest::class),
+			request: $this->createStub(type: IRequest::class),
 			team: $teamRead,
 			meetings: $meetingsRead,
 			activity: $activityRead,

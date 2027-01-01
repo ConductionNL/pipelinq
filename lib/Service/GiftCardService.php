@@ -43,6 +43,7 @@ use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SerialisedPayload;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -92,7 +93,7 @@ class GiftCardService implements GiftCardServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-006-01
 	 */
-	#[\Override]
+	#[Override]
 	public function issueGiftCard(
 		?string $programmeId,
 		float $initialBalance,
@@ -175,7 +176,7 @@ class GiftCardService implements GiftCardServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-006-03
 	 */
-	#[\Override]
+	#[Override]
 	public function activateGiftCard(string $giftCardId, ?string $posTransactionId = null): ?array {
 		$card = $this->getCard(giftCardId: $giftCardId);
 		if ($card === null) {
@@ -260,7 +261,7 @@ class GiftCardService implements GiftCardServiceInterface {
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-007-01
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-007-02
 	 */
-	#[\Override]
+	#[Override]
 	public function redeemGiftCard(
 		string $giftCardId,
 		string $pin,
@@ -466,7 +467,7 @@ class GiftCardService implements GiftCardServiceInterface {
 	 *
 	 * @spec exclude mechanical phpmd cleanup — no behaviour change
 	 */
-	#[\Override]
+	#[Override]
 	public function validateBySerial(string $serial, string $pin): array {
 		$card = $this->findBySerial(serial: $serial);
 		if ($card === null) {

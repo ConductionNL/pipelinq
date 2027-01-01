@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Social;
 
 use OCA\Pipelinq\Service\Social\Support\PostMetricsCall;
+use Override;
 
 /**
  * An Instagram business account, published in two steps.
@@ -66,7 +67,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
-	#[\Override]
+	#[Override]
 	public function network(): string {
 		return 'instagram';
 	}//end network()
@@ -78,7 +79,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 *
 	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
 	 */
-	#[\Override]
+	#[Override]
 	public function messagingPlatform(): string {
 		return 'instagram';
 	}//end messagingPlatform()
@@ -90,7 +91,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
-	#[\Override]
+	#[Override]
 	public function bodyLimit(): int {
 		return 2200;
 	}//end bodyLimit()
@@ -108,7 +109,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
-	#[\Override]
+	#[Override]
 	public function publishCall(SocialPublishRequest $request): SocialAdapterCall {
 		$media = $request->firstPublicMedia();
 
@@ -132,7 +133,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
-	#[\Override]
+	#[Override]
 	public function publishContainerCall(SocialPublishRequest $request, string $containerId): SocialAdapterCall {
 		return new SocialAdapterCall(
 			method: 'POST',
@@ -150,7 +151,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
-	#[\Override]
+	#[Override]
 	public function publish(SocialPublishRequest $request): SocialPublishOutcome {
 		$refusal = $this->refuseWhenNotConfigured();
 		if ($refusal !== null) {
@@ -184,7 +185,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) A media item is addressed
 	 *  by its own id.
 	 */
-	#[\Override]
+	#[Override]
 	public function metricsCall(string $externalId, array $account): ?SocialAdapterCall {
 		return $this->postMetricsGet(
 			externalId: $externalId,
@@ -206,7 +207,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Same as above.
 	 */
-	#[\Override]
+	#[Override]
 	public function normaliseMetrics(array $payload, string $externalId = ''): array {
 		$series = $this->seriesByName(payload: $payload);
 
@@ -232,7 +233,7 @@ class InstagramBusinessAdapter extends FacebookPageAdapter implements PublishesT
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Instagram accepts no
 	 *  prefilled text on any address it publishes.
 	 */
-	#[\Override]
+	#[Override]
 	public function composerUrl(SocialPublishRequest $request): string {
 		return 'https://www.instagram.com/';
 	}//end composerUrl()

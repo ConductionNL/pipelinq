@@ -110,7 +110,8 @@ describe('the Modules page as board PqModules', () => {
 		])
 		expect(
 			page.config.modules.find((module) => module.id === 'marketing').pages,
-		).toHaveLength(15)
+			'Keywords is a section of Search insight, not a page of its own',
+		).toHaveLength(14)
 		expect(
 			page.config.modules.find((module) => module.id === 'pos').pages,
 		).toHaveLength(4)

@@ -45,11 +45,11 @@ class CtiEscalationQueueControllerTest extends TestCase {
 	 * @return CtiEscalationQueueController The controller.
 	 */
 	private function controller(bool $privileged): CtiEscalationQueueController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('escalationQueues')->willReturn([['id' => 'vergunningen', 'label' => 'Vergunningen, tweede lijn']]);
 
 		return new CtiEscalationQueueController(

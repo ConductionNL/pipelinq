@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\Note\NoteTemplates;
 use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -457,7 +458,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
 	 */
-	#[\Override]
+	#[Override]
 	public function getSettings(): array {
 		$config = [];
 		foreach (self::CONFIG_KEYS as $key) {
@@ -498,7 +499,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
 	 */
-	#[\Override]
+	#[Override]
 	public function updateSettings(array $data): array {
 		(new SettingsValueGuard())->refuse(data: $data);
 
@@ -561,7 +562,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec                                        openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-16
 	 * @spec                                        openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
 	 */
-	#[\Override]
+	#[Override]
 	public function loadSettings(bool $force = false): array {
 		$result = $this->settingsLoadService->loadSettings(force: $force);
 
@@ -580,7 +581,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function createDefaultPipelines(): void {
 		$this->pipelineService->createDefaultPipelines();
 	}//end createDefaultPipelines()
@@ -593,7 +594,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @spec openspec/specs/skill-routing/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function createDefaultSkills(): void {
 		$this->skillService->createDefaultSkills();
 	}//end createDefaultSkills()
@@ -606,7 +607,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return array The user settings as key-boolean pairs.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-15
 	 */
-	#[\Override]
+	#[Override]
 	public function getUserSettings(string $userId): array {
 		$settings = [];
 		foreach (self::USER_SETTING_DEFAULTS as $key => $default) {
@@ -630,7 +631,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return array The updated user settings.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-17
 	 */
-	#[\Override]
+	#[Override]
 	public function updateUserSettings(string $userId, array $data): array {
 		foreach (array_keys(array: self::USER_SETTING_DEFAULTS) as $key) {
 			if (array_key_exists(key: $key, array: $data) === true) {

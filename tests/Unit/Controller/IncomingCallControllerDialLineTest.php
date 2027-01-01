@@ -45,7 +45,7 @@ class IncomingCallControllerDialLineTest extends TestCase {
 	 * @return IncomingCallController The controller.
 	 */
 	private function controller(DialLineReaderInterface $reader, ?string $uid, bool $privileged = true): IncomingCallController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		// A uid in the request must not be read: the line asked about is the session's.
 		$request->method('getParam')->willReturn('agent-2');
 
