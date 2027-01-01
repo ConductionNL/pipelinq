@@ -314,4 +314,23 @@ class LinkedTypesConformanceTest extends TestCase {
 			}
 		}
 	}//end testTheDealRoomIsTheTalkLeafAndNoSchemaKeepsARoom()
+
+	/**
+	 * The client page's Client room is the talk leaf's widget and a tab of its body strip.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/collaboration-leaves/spec.md#requirement-talk-rooms-on-client-and-lead-detail
+	 */
+	public function testTheClientRoomIsTheTalkLeafInTheClientBody(): void {
+		$client  = $this->pages()['ClientDetail'];
+		$widgets = array_column($client['config']['widgets'], null, 'id');
+		$this->assertSame(expected: 'integration', actual: ($widgets['client-talk']['type'] ?? null));
+		$this->assertSame(expected: 'talk', actual: ($widgets['client-talk']['integrationId'] ?? null));
+		$this->assertSame(expected: 'Client room', actual: ($widgets['client-talk']['title'] ?? null));
+
+		$tabs = array_column(($widgets['client-panels']['content']['tabs'] ?? []), 'widgetId', 'label');
+		$this->assertSame(expected: 'client-talk', actual: ($tabs['Client room'] ?? null));
+		$this->assertContains(needle: 'talk', haystack: $this->registerSchemas()['client']['configuration']['linkedTypes']);
+	}//end testTheClientRoomIsTheTalkLeafInTheClientBody()
 }//end class
