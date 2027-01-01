@@ -14071,6 +14071,145 @@
                 }
             }
         },
+        "/bulk-changes": {
+            "get": {
+                "operationId": "bulkChanges-index",
+                "summary": "The caller's bulk changes to clients and contacts, newest first",
+                "description": "The caller's bulk changes to clients and contacts, newest first. Needs a signed-in Nextcloud user with the CRM privilege.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/bulk-changes/{id}/undo-preview": {
+            "get": {
+                "operationId": "bulkChanges-undoPreview",
+                "summary": "What undoing one of the caller's bulk changes would do, without doing it",
+                "description": "What undoing one of the caller's bulk changes would do, without doing it. Needs a signed-in Nextcloud user with the CRM privilege who started the job.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The bulk job id.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/bulk-changes/{id}/undo": {
+            "post": {
+                "operationId": "bulkChanges-undo",
+                "summary": "Undo one of the caller's bulk changes: reverse it, then commit the reversal with the reason",
+                "description": "Undo one of the caller's bulk changes: reverse it, then commit the reversal with the reason. Needs a signed-in Nextcloud user with the CRM privilege who started the job.",
+                "tags": [
+                    "bulkChanges"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The bulk job id.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "The change is being undone.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/prospects": {
             "get": {
                 "operationId": "prospect-index",
