@@ -80,7 +80,7 @@ class ContactmomentDestroyGoldenTest extends TestCase {
 			);
 		}
 
-		$controller = new ContactmomentController($this->createMock(IRequest::class), $service, $session, $l10n, $logger);
+		$controller = new ContactmomentController($this->createStub(IRequest::class), $service, $session, $l10n, $logger);
 		try {
 			$response = $controller->destroy('cm-1');
 		} catch (Throwable $e) {

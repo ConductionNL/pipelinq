@@ -114,16 +114,24 @@ final class DispositionTaskCreationTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($objects);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => $id === 'OCA\\OpenRegister\\Service\\ObjectService'
+				? $objects
+				: throw new \LogicException('Unexpected service requested: '.$id)
+		);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->method('isConfigured')->willReturn(false);
-		$queues = $this->createMock(EscalationQueues::class);
-		$queues->method('find')->with('q-1')->willReturn(['id' => 'q-1', 'label' => 'Tweede lijn', 'groupId' => 'grp-2']);
+		$queues = $this->createStub(EscalationQueues::class);
+		$queues->method('find')->willReturnCallback(
+			static fn (string $id): ?array => $id === 'q-1'
+				? ['id' => 'q-1', 'label' => 'Tweede lijn', 'groupId' => 'grp-2']
+				: null
+		);
 
 		return new CtiDispositionService($container, $appConfig, $tickets, $queues, $this->logger);
 

@@ -200,8 +200,8 @@ class Customer360CommercialFigures {
 	private function realised(array $template, ReportPeriod $period): array {
 		$report = $this->render(template: $template, period: $period);
 		$counts = $report->values(key: 'closedLeadsByStatus') + ['won' => 0.0, 'lost' => 0.0];
-		$wonValue = round(($report->values(key: 'closedLeadValueByStatus')['won'] ?? 0.0), 2);
-		$sales = array_sum($report->values(key: 'settledSalesTotal')) + array_sum($report->values(key: 'confirmedSalesTotal'));
+		$wonValue = round((float)($report->values(key: 'closedLeadValueByStatus')['won'] ?? 0.0), 2);
+		$sales = (float)array_sum($report->values(key: 'settledSalesTotal')) + (float)array_sum($report->values(key: 'confirmedSalesTotal'));
 		[$won, $lost] = [(int)$counts['won'], (int)$counts['lost']];
 
 		return [

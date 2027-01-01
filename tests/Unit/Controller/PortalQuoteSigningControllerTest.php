@@ -118,7 +118,7 @@ class PortalQuoteSigningControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function client(): void {
-		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1', 'sub' => 's1']);
+		$this->verifier->method('verify')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['jwt-token'], array_slice($args, 0, count(['jwt-token']))) ?? ['audience' => 'client', 'clientId' => 'c1', 'sub' => 's1']));
 	}//end client()
 
 	/**
@@ -153,7 +153,7 @@ class PortalQuoteSigningControllerTest extends TestCase {
 	public function testSigningWithConsentIsOk(): void {
 		$this->client();
 		$this->params = ['quote' => ' q1 ', 'consent' => 'true', 'signedBy' => 'forged'];
-		$this->quotes->method('find')->with('salesQuote', 'q1')->willReturn(['id' => 'q1', 'client' => 'c1', 'status' => 'sent']);
+		$this->quotes->method('find')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['salesQuote', 'q1'], array_slice($args, 0, count(['salesQuote', 'q1']))) ?? ['id' => 'q1', 'client' => 'c1', 'status' => 'sent']));
 		$this->quotes->expects($this->once())->method('save')->with(
 			'salesQuote',
 			$this->callback(static fn (array $data): bool => $data['signedBy'] === 's1'),

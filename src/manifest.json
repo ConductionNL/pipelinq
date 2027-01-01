@@ -554,7 +554,8 @@
 			"id": "Pipeline",
 			"label": "Pipeline",
 			"icon": "ViewColumnOutline",
-			"route": "Pipeline",
+			"route": "Leads",
+			"query": { "_view": "board" },
 			"order": 100
 		},
 		{
@@ -1056,7 +1057,7 @@
 						},
 						"headerLink": {
 							"label": "Board",
-							"route": "Pipeline"
+							"route": "Leads"
 						}
 					},
 					{
@@ -1212,7 +1213,8 @@
 						"content": {
 							"label": "Pipeline cover",
 							"route": {
-								"name": "Pipeline"
+								"name": "Leads",
+								"query": { "_view": "board" }
 							},
 							"format": {
 								"style": "decimal",
@@ -6702,10 +6704,42 @@
 					"board",
 					"map"
 				],
-				"viewSwitchLinks": {
-					"board": {
-						"route": "Pipeline"
-					}
+				"board": {
+					"statusField": "stage",
+					"narrow": {
+						"field": "pipeline",
+						"label": "Pipeline",
+						"allLabel": "All pipelines",
+						"source": {
+							"schema": "pipeline",
+							"labelField": "title"
+						}
+					},
+					"columnFields": [
+						{
+							"field": "stage",
+							"source": {
+								"schema": "pipeline",
+								"itemsPath": "stages",
+								"keyField": "name",
+								"orderField": "order",
+								"colorField": "color",
+								"closedField": "isClosed",
+								"capacityField": "maxItems",
+								"narrowBy": {
+									"field": "_parent",
+									"rowField": "pipeline"
+								}
+							}
+						}
+					],
+					"cardFields": [
+						"client",
+						"value",
+						"qualificationScore"
+					],
+					"sumField": "value",
+					"hint": "One column per stage of the chosen pipeline. Drag a lead to move it to another stage."
 				},
 				"createModal": "LeadCreateDialog",
 				"headerButtons": [
@@ -13839,14 +13873,7 @@
 				]
 			}
 		},
-		{
-			"id": "Pipeline",
-			"_note": "PipelineBoard.vue is a bespoke drag-and-drop kanban of deals across pipeline stages, with a pipeline selector, search and list/board view toggle; the standard 'index' type renders a flat table and cannot provide the stage-column drag interaction.",
-			"route": "/pipeline",
-			"type": "custom",
-			"title": "Pipeline",
-			"component": "PipelineBoardView"
-		},
+
 		{
 			"id": "SavedReplies",
 			"route": "/saved-replies",
@@ -14097,14 +14124,41 @@
 		},
 		{
 			"id": "ExportRuns",
-			"_note": "ExportRuns.vue is a CnIndexPage specialised for the export run history with a re-run action in the header; kept as a host-app component while that re-run action lives outside the library.",
+			"_note": "The export run history is an index page over the exportRun schema. Retry is a row action that posts to the run's retry endpoint, shown for failed, partial and skipped runs (story pipelinq#6993).",
 			"route": "/export/runs",
-			"type": "custom",
+			"type": "index",
 			"title": "Export runs",
-			"component": "ExportRunsView",
 			"config": {
 				"register": "pipelinq",
-				"schema": "exportRun"
+				"schema": "exportRun",
+				"description": "History of scheduled and manual export runs",
+				"showAdd": false,
+				"showFormDialog": false,
+				"showEditAction": false,
+				"showCopyAction": false,
+				"showDeleteAction": false,
+				"rowRoute": "ExportRunDetail",
+				"sortKey": "startedAt",
+				"sortOrder": "desc",
+				"emptyText": "No export runs yet",
+				"pageTabs": [
+					{ "id": "jobs", "label": "Jobs", "route": "ExportJobs", "countFrom": { "register": "pipelinq", "schema": "exportJob" } },
+					{ "id": "destinations", "label": "Destinations", "route": "ExportDestinations", "countFrom": { "register": "pipelinq", "schema": "exportDestination" } },
+					{ "id": "runs", "label": "Runs", "route": "ExportRuns", "countFrom": { "register": "pipelinq", "schema": "exportRun" } }
+				],
+				"actions": [
+					{
+						"id": "retry",
+						"label": "Retry",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/export/runs/{objectId}/retry",
+						"successMessage": "A new run has been queued",
+						"errorMessage": "Could not retry the run",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["failed", "partial", "skipped_overlap"] }
+					}
+				],
+				"columns": ["jobId", "status", "rowCount", "byteCount", "startedAt", "endedAt"]
 			}
 		},
 		{

@@ -250,8 +250,16 @@ class WebChatServiceTest extends TestCase {
 				return array_shift($this->replies);
 			}
 		};
-		$this->container = $this->createMock(type: ContainerInterface::class);
-		$this->container->method('get')->with(ChatAssistant::ENTRY_POINT)->willReturn($entryPoint);
+		$this->container = $this->createStub(type: ContainerInterface::class);
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($entryPoint): object {
+				if ($id !== ChatAssistant::ENTRY_POINT) {
+					throw new RuntimeException('unexpected service ' . $id);
+				}
+
+				return $entryPoint;
+			}
+		);
 		return $entryPoint;
 	}//end withAssistant()
 

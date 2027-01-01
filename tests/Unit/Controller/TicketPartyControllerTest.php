@@ -46,7 +46,7 @@ class TicketPartyControllerTest extends TestCase {
 		);
 
 		return new TicketPartyController(
-			request: $this->createMock(type: IRequest::class),
+			request: $this->createStub(type: IRequest::class),
 			provider: $provider,
 			urlGenerator: $urls
 		);

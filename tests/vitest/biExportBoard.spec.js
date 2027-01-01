@@ -46,11 +46,13 @@ describe('the BI export pages (pl2 PqBiExport)', () => {
 			expect(schemas[tab.countFrom.schema], tab.countFrom.schema).toBeDefined()
 			expect(tab.countFrom.register).toBe('pipelinq')
 		}
-		for (const name of [
-			'ExportJobs.vue',
-			'ExportDestinations.vue',
-			'ExportRuns.vue',
-		]) {
+		const runs = manifest.pages.find((page) => page.id === 'ExportRuns')
+		expect(runs.config.pageTabs.map((tab) => [tab.label, tab.route])).toEqual([
+			['Jobs', 'ExportJobs'],
+			['Destinations', 'ExportDestinations'],
+			['Runs', 'ExportRuns'],
+		])
+		for (const name of ['ExportJobs.vue', 'ExportDestinations.vue']) {
 			expect(view(name), name).toContain(':pageTabs="pageTabs"')
 		}
 	})

@@ -1244,16 +1244,12 @@ export default {
 				return this.t(
 					'pipelinq',
 					'Variant B significantly higher (p<0.05).',
-					undefined,
-					undefined,
 					{ sanitize: false },
 				)
 			}
 			return this.t(
 				'pipelinq',
 				'Variant A significantly higher (p<0.05).',
-				undefined,
-				undefined,
 				{ sanitize: false },
 			)
 		},

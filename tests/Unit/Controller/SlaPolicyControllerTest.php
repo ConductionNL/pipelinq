@@ -254,8 +254,12 @@ class SlaPolicyControllerTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectService::class)->willReturn($this->objects);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => $id === ObjectService::class
+				? $this->objects
+				: throw new \LogicException('Unexpected service requested: '.$id)
+		);
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {

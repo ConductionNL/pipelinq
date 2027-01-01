@@ -197,7 +197,7 @@ class StoreControllerTest extends TestCase {
 		$authorizer = $this->createStub(type: StoreActionAuthorizer::class);
 		$authorizer->method('canPublish')->willReturn(true);
 		$assembler = $this->createMock(type: StoreTemplateAssembler::class);
-		$assembler->method('components')->with('pipeline', [['schema' => 'pipeline', 'id' => 'p-2']])
+		$assembler->expects($this->once())->method('components')->with('pipeline', [['schema' => 'pipeline', 'id' => 'p-2']])
 			->willReturn([['schema' => 'pipeline', 'object' => ['title' => 'Woo-vragen']]]);
 
 		$store = $this->createMock(type: GenericStoreService::class);

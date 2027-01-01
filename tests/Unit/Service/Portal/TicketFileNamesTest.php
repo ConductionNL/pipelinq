@@ -79,8 +79,7 @@ class TicketFileNamesTest extends TestCase {
 	private function names(object $fileService, ?LoggerInterface $logger=null): TicketFileNames {
 		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')
-			->with('OCA\\OpenRegister\\Service\\FileService')
-			->willReturn($fileService);
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['OCA\\OpenRegister\\Service\\FileService'], $args) ?? $fileService));
 
 		return new TicketFileNames(
 			container: $container,

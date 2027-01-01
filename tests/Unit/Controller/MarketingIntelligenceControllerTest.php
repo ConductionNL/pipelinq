@@ -349,7 +349,7 @@ class MarketingIntelligenceControllerTest extends TestCase {
 
 		return new CompetitorWatchController(
 			appName: 'pipelinq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			watches: $watches,
 			events: $events,
 			egress: $egress,
@@ -451,7 +451,7 @@ class MarketingIntelligenceControllerTest extends TestCase {
 
 		return new MarketingConnectorController(
 			appName: 'pipelinq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			matomo: $matomo,
 			audit: $audit,
 			time: $time,
@@ -518,9 +518,9 @@ class MarketingIntelligenceControllerTest extends TestCase {
 		$time->method('getTime')->willReturn(1788600000);
 		$controller = new MarketingConnectorController(
 			appName: 'pipelinq',
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			matomo: $matomo,
-			audit: $this->createMock(ConnectionAuditService::class),
+			audit: $this->createStub(ConnectionAuditService::class),
 			time: $time,
 			privilege: new CrmPrivilegeCheck($this->session(signedIn: true), $this->policy(privileged: true))
 		);

@@ -199,9 +199,9 @@ class SocialAccountServiceCoverageTest extends TestCase {
 
 	public function testAttachReportsAFailedSaveAndCopiesScopes(): void {
 		$this->seed('acc', []);
-		$this->credentials->method('read')->with('cred-1')->willReturn(
+		$this->credentials->method('read')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['cred-1'], array_slice($args, 0, count(['cred-1']))) ?? 
 			['id' => 'cred-1', 'owner' => 'ruben', 'scopes' => ['read', 7]]
-		);
+		));
 		$this->saveFails = true;
 
 		$this->assertSame(
@@ -276,7 +276,7 @@ class SocialAccountServiceCoverageTest extends TestCase {
 
 	public function testSyncStatusStampsAChangedBrokerStatus(): void {
 		$this->seed('acc', ['credentialRef' => 'cred-1', 'status' => 'active', 'statusReason' => 'old']);
-		$this->credentials->method('status')->with('cred-1')->willReturn('relink_needed');
+		$this->credentials->method('status')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['cred-1'], array_slice($args, 0, count(['cred-1']))) ?? 'relink_needed'));
 
 		$result = $this->service->syncStatus('acc');
 

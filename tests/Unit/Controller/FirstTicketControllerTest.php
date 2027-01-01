@@ -59,7 +59,7 @@ class FirstTicketControllerTest extends TestCase {
 		$service = $this->createStub(FirstTicketService::class);
 		$service->method('firstFor')->willReturnCallback(fn (string $userId) => ($userId === 'pieter' ? $row : null));
 
-		return new FirstTicketController($this->createMock(IRequest::class), $service, $session);
+		return new FirstTicketController($this->createStub(IRequest::class), $service, $session);
 	}//end controller()
 
 	/**
