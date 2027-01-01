@@ -43,7 +43,7 @@ class ContactsSyncDeletionScenarioTest extends TestCase {
 	public function testNoContactsServiceDeletesACard(): void {
 		$root  = dirname(path: __DIR__, levels: 3);
 		$files = array_merge(glob($root.'/lib/Service/Contact*.php'), [$root.'/lib/Service/ClientContactCardSync.php']);
-		$this->assertGreaterThan(expected: 5, actual: count($files));
+		$this->assertGreaterThan(minimum: 5, actual: count($files));
 
 		$deleting = [];
 		foreach ($files as $file) {

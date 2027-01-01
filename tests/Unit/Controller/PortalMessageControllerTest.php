@@ -65,9 +65,9 @@ class PortalMessageControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->replies   = $this->createMock(originalClassName: PortalMessageReply::class);
-		$this->starts    = $this->createMock(originalClassName: PortalMessageStart::class);
-		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
+		$this->replies   = $this->createMock(type: PortalMessageReply::class);
+		$this->starts    = $this->createMock(type: PortalMessageStart::class);
+		$this->throttler = $this->createMock(type: IThrottler::class);
 	}//end setUp()
 
 	/**
@@ -80,7 +80,7 @@ class PortalMessageControllerTest extends TestCase {
 	 * @return PortalMessageController
 	 */
 	private function controller(string $assertion, array $params, mixed $files = null): PortalMessageController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static function (string $name) use ($assertion): string {
 			if ($name === 'X-Portal-Subject') {
 				return $assertion;
@@ -101,7 +101,7 @@ class PortalMessageControllerTest extends TestCase {
 		return new PortalMessageController(
 			request: $request,
 			gate: new PortalAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			replies: $this->replies,
 			starts: $this->starts
 		);
@@ -408,7 +408,7 @@ class PortalMessageControllerTest extends TestCase {
 		)->replyToRequest();
 		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 
-		$replies = $this->createMock(originalClassName: PortalMessageReply::class);
+		$replies = $this->createMock(type: PortalMessageReply::class);
 		$replies->expects($this->never())->method('replyToRequest');
 		$this->replies = $replies;
 		$refused = $this->controller(

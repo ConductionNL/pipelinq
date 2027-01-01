@@ -53,14 +53,14 @@ class LeadLineVariantCheckTest extends TestCase {
 	 * @return LeadLineVariantCheck The check.
 	 */
 	private function check(): LeadLineVariantCheck {
-		$reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$reader = $this->createMock(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturnCallback(
 			fn (string $id, string $schemaKey): ?array => match ($schemaKey) {
 				'product_schema' => ($this->products[$id] ?? null),
 				default => null,
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args = []): string => vsprintf($text, $args));
 
 		return new LeadLineVariantCheck(reader: $reader, l10n: $l10n);

@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * MessagingService paths not reached by the existing tests.
@@ -45,10 +46,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\MessagingService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageRoute::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageContent::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ConfiguredSchemaSlug::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ConfiguredSchemaSlug::class)]
 class MessagingServiceCoverageTest extends TestCase {
 
 	/**

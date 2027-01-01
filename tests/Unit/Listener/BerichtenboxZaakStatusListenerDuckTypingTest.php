@@ -77,21 +77,21 @@ class BerichtenboxZaakStatusListenerDuckTypingTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->config = $this->createMock(type: IAppConfig::class);
 		$this->config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'zaak_schema' ? 'sch-case' : $default)
 		);
-		$this->berichtenbox = $this->createMock(originalClassName: BerichtenboxService::class);
+		$this->berichtenbox = $this->createMock(type: BerichtenboxService::class);
 
 		$this->listener = new BerichtenboxZaakStatusListener(
 			appConfig: $this->config,
 			container: new FakeContainer(
 				services: [
 					BerichtenboxServiceInterface::class => $this->berichtenbox,
-					TicketServiceInterface::class => $this->createMock(originalClassName: TicketService::class),
+					TicketServiceInterface::class => $this->createMock(type: TicketService::class),
 				]
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end setUp()
 

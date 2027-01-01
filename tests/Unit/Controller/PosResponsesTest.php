@@ -44,9 +44,9 @@ class PosResponsesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedTenderAnswersItsOwnStatus(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
-		$responses = new PosResponses(l10n: $this->createMock(originalClassName: IL10N::class), logger: $logger);
+		$responses = new PosResponses(l10n: $this->createMock(type: IL10N::class), logger: $logger);
 
 		$response = $responses->run(
 			respond: static function (): JSONResponse {

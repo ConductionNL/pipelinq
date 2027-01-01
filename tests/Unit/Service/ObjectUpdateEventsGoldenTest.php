@@ -148,10 +148,10 @@ class ObjectUpdateEventsGoldenTest extends TestCase {
 	 * @return ObjectEventHandlerService
 	 */
 	private function handler(?string $type): ObjectEventHandlerService {
-		$schemas = $this->createMock(originalClassName: SchemaMapService::class);
+		$schemas = $this->createMock(type: SchemaMapService::class);
 		$schemas->method('resolveEntityType')->willReturn($type);
 
-		$dispatcher = $this->createMock(originalClassName: ObjectEventDispatcher::class);
+		$dispatcher = $this->createMock(type: ObjectEventDispatcher::class);
 		$methods = [
 			'dispatchAssigneeChange' => ['entityType', 'title', 'objectId', 'assignee'],
 			'dispatchStageChange' => ['title', 'objectId', 'newStage', 'assignee'],
@@ -167,7 +167,7 @@ class ObjectUpdateEventsGoldenTest extends TestCase {
 			);
 		}
 
-		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container = $this->createMock(type: \Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn($dispatcher);
 
 		return new ObjectEventHandlerService(schemaMapService: $schemas, container: $container, diffService: new ObjectUpdateDiffService());

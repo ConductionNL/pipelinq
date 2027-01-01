@@ -66,7 +66,7 @@ class TaskRecurrenceTest extends TestCase {
 	 * @return TaskRecurrence
 	 */
 	private function recurrence(array $tasks): TaskRecurrence {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 		$this->objects->method('findAll')->willReturnCallback(
 			function (array $config) use ($tasks): array {
 				if (isset($config['filters']['previousOccurrence']) === true) {
@@ -79,15 +79,15 @@ class TaskRecurrenceTest extends TestCase {
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array $data, ObjectSaveOptions $options): ObjectEntityInterface {
 				$this->saves[] = [$data, $options->uuid];
-				$entity        = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity        = $this->createMock(type: ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn(['id' => ($options->uuid ?? 'new-'.count($this->saves))] + $data);
 				return $entity;
 			}
 		);
-		$store = $this->createMock(originalClassName: ScheduledTaskStore::class);
+		$store = $this->createMock(type: ScheduledTaskStore::class);
 		$store->method('location')->willReturn(['pipelinq', 'crmTask']);
 		$store->method('objects')->willReturn($this->objects);
-		$account = $this->createMock(originalClassName: SystemServiceAccount::class);
+		$account = $this->createMock(type: SystemServiceAccount::class);
 		$account->method('runAsCurrentOrSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
 		return new TaskRecurrence(store: $store, systemAccount: $account, logger: $this->logger());
@@ -99,7 +99,7 @@ class TaskRecurrenceTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message, array $context=[]): void {
 				$this->fail(message: $message.': '.json_encode($context));
@@ -188,7 +188,7 @@ class TaskRecurrenceTest extends TestCase {
 		$this->assertSame(expected: '2026-11-25T09:00:00+01:00', actual: $daily?->format(DATE_ATOM));
 
 		$monthly = $recurrence->nextDeadline(task: ['repeat' => 'monthly', 'deadline' => '2026-08-31T09:00:00+02:00'], now: $now);
-		$this->assertGreaterThanOrEqual(expected: '2026-11-25', actual: $monthly?->format('Y-m-d'));
+		$this->assertGreaterThanOrEqual(minimum: '2026-11-25', actual: $monthly?->format('Y-m-d'));
 
 		$this->assertNull(actual: $recurrence->nextDeadline(task: ['repeat' => 'yearly', 'deadline' => '2026-01-01'], now: $now));
 		$this->assertNull(actual: $recurrence->nextDeadline(task: ['repeat' => 'weekly'], now: $now));

@@ -133,7 +133,7 @@ class OpenRegisterSyncCharacterisationTest extends TestCase {
 	 */
 	public function testDemoteRecord(): void {
 		$saved = [];
-		$repo  = $this->createMock(originalClassName: MdmObjectRepository::class);
+		$repo  = $this->createMock(type: MdmObjectRepository::class);
 		$repo->method('find')->willReturnMap(
 			[
 				['client', 'o-1', ['name' => 'Acme', 'isMasterRecord' => true]],
@@ -146,7 +146,7 @@ class OpenRegisterSyncCharacterisationTest extends TestCase {
 				return $object;
 			}
 		);
-		$service = new OpenRegisterSyncService(repository: $repo, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new OpenRegisterSyncService(repository: $repo, logger: $this->createMock(type: LoggerInterface::class));
 
 		$service->demoteRecord('client', 'o-missing');
 		$service->demoteRecord('client', 'o-1');

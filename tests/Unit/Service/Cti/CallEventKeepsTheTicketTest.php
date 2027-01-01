@@ -94,23 +94,23 @@ class CallEventKeepsTheTicketTest extends TestCase {
 	 * @return CtiService
 	 */
 	private function service(CtiWebhookResult $event, ?array $stored): CtiService {
-		$adapter = $this->createMock(originalClassName: CtiAdapterInterface::class);
+		$adapter = $this->createMock(type: CtiAdapterInterface::class);
 		$adapter->method('verifyWebhookSignature')->willReturn(true);
 		$adapter->method('handleInboundWebhook')->willReturn($event);
-		$registry = $this->createMock(originalClassName: AdapterRegistry::class);
+		$registry = $this->createMock(type: AdapterRegistry::class);
 		$registry->method('get')->willReturn($adapter);
 
 		$entity = null;
 		if ($stored !== null) {
-			$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+			$entity = $this->createMock(type: ObjectEntityInterface::class);
 			$entity->method('jsonSerialize')->willReturn($stored + ['@self' => ['id' => 'cm-1'], 'id' => 'cm-1']);
 			$entity->method('getObject')->willReturn($stored);
 		}
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($entity);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createMock(type: TicketService::class);
 		$tickets->method('isConfigured')->willReturn(true);
 		$tickets->method('findByType')->willReturn([['id' => 'cm-1']]);
 		$tickets->method('getObjectService')->willReturn($objects);
@@ -123,19 +123,19 @@ class CallEventKeepsTheTicketTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn(new PassThroughSystemAccount());
 
 		return new CtiService(
 			container: $container,
 			appConfig: $appConfig,
 			adapterRegistry: $registry,
-			phoneNormaliser: new PhoneNormaliser(appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			contactMatcher: $this->createMock(originalClassName: CtiContactMatcher::class),
-			dispositionService: $this->createMock(originalClassName: CtiDispositionService::class),
+			phoneNormaliser: new PhoneNormaliser(appConfig: $appConfig, logger: $this->createMock(type: LoggerInterface::class)),
+			contactMatcher: $this->createMock(type: CtiContactMatcher::class),
+			dispositionService: $this->createMock(type: CtiDispositionService::class),
 			ticketService: $tickets,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 }//end class

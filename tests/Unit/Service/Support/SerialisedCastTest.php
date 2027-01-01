@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\SerialisedCast;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A serialisable row is cast from its serialisation; others as they are.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\SerialisedCast::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\SerialisedCast::class)]
 class SerialisedCastTest extends TestCase {
 
 	/**

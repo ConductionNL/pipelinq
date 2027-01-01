@@ -76,8 +76,8 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 			'programmeTask_schema' => 'sch-task',
 			'programmeWorkItem_schema' => 'sch-workitem',
 		];
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -86,7 +86,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	 * @return ProgrammePortfolioService The service under test.
 	 */
 	private function service(): ProgrammePortfolioService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				return ($this->config[$key] ?? $default);

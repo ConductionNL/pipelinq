@@ -190,7 +190,7 @@ class SlaAttainmentGoldenTest extends TestCase {
 			'callback_schema' => 'callbacks',
 		];
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -213,10 +213,10 @@ class SlaAttainmentGoldenTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$ticketService = $this->createMock(originalClassName: TicketService::class);
+		$ticketService = $this->createMock(type: TicketService::class);
 		$ticketService->method('findByType')->willReturnCallback(
 			static fn (string $type): array => ($tickets[$type] ?? [])
 		);
@@ -225,7 +225,7 @@ class SlaAttainmentGoldenTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			ticketService: $ticketService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 }//end class

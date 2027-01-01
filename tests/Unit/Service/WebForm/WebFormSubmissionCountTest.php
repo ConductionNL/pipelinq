@@ -74,7 +74,7 @@ class WebFormSubmissionCountTest extends TestCase {
 	 * @return IAppConfig The config.
 	 */
 	public static function configOver(WebFormSubmissionCountTest $test): IAppConfig {
-		$config = $test->createMock(originalClassName: IAppConfig::class);
+		$config = $test->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = '', bool $lazy = false): string => ($test->values[$key] ?? $default)
 		);
@@ -95,7 +95,7 @@ class WebFormSubmissionCountTest extends TestCase {
 	 * @return ITimeFactory The clock.
 	 */
 	private function clock(): ITimeFactory {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(fn (): DateTime => new DateTime($this->today));
 
 		return $time;

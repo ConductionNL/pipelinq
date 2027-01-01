@@ -798,7 +798,7 @@ class WhatsAppAdapterTest extends TestCase {
 				$this->equalTo('whatsapp'),
 				$this->equalTo('+31699990000'),
 				$this->equalTo('Hallo, wie is dit?'),
-				$this->isType('string'),
+				$this->isString(),
 			)
 			->willReturn('cm-1');
 

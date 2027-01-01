@@ -54,8 +54,8 @@ class ForecastOverrideDeskTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: ForecastOverrideService::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->service = $this->createMock(type: ForecastOverrideService::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
 		$this->desk    = new ForecastOverrideDesk(overrideService: $this->service, logger: $this->logger);
 	}//end setUp()
 
@@ -67,7 +67,7 @@ class ForecastOverrideDeskTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)
 		);

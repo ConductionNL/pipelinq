@@ -158,7 +158,6 @@ class ProductCatalogServiceTest extends TestCase {
 	/**
 	 * Removing the middle tier leaves two tiers, and the quantity it covered falls to the lower one.
 	 *
-	 * @covers \OCA\Pipelinq\Service\ProductCatalogService
 	 *
 	 * @return void
 	 */

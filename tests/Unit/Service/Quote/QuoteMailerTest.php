@@ -68,10 +68,10 @@ class QuoteMailerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->message = $this->createMock(originalClassName: IMessage::class);
-		$this->mailer  = $this->createMock(originalClassName: IMailer::class);
+		$this->message = $this->createMock(type: IMessage::class);
+		$this->mailer  = $this->createMock(type: IMailer::class);
 		$this->mailer->method('createMessage')->willReturn($this->message);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -80,7 +80,7 @@ class QuoteMailerTest extends TestCase {
 	 * @return QuoteMailer
 	 */
 	private function quoteMailer(): QuoteMailer {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
@@ -111,7 +111,7 @@ class QuoteMailerTest extends TestCase {
 	 * @return void
 	 */
 	public function testMailsThePdfToTheRecipient(): void {
-		$attachment = $this->createMock(originalClassName: IAttachment::class);
+		$attachment = $this->createMock(type: IAttachment::class);
 		$this->mailer->expects($this->once())->method('createAttachment')
 			->with('%PDF-1.7 quote', 'OFF-2026-0042 Nieuw kantoor.pdf', 'application/pdf')
 			->willReturn($attachment);

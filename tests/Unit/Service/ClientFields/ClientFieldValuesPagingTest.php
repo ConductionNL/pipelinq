@@ -36,7 +36,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\Pipelinq\Service\ClientFields\ClientFieldValues::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BookingFiguresService::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ClientFieldValuesPagingTest extends TestCase {
 	/**
 	 * A store that answers each findAll from a callback and counts the calls.

@@ -50,8 +50,8 @@ class LeadLinePricerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->catalog = $this->createMock(originalClassName: ProductCatalogServiceInterface::class);
-		$this->reader  = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$this->catalog = $this->createMock(type: ProductCatalogServiceInterface::class);
+		$this->reader  = $this->createMock(type: CallerObjectReaderInterface::class);
 		$this->reader->method('read')->willReturnCallback(
 			fn (string $id, string $schemaKey): ?array => $this->objects[$schemaKey][$id] ?? null
 		);

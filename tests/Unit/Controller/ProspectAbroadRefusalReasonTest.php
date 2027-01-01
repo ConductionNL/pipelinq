@@ -46,19 +46,19 @@ class ProspectAbroadRefusalReasonTest extends TestCase {
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-organisation-abroad-can-be-looked-up-in-an-international-company-register
 	 */
 	public function testARefusedSearchNamesItsReasonAndAsksNothing(): void {
-		$search = $this->createMock(originalClassName: CompanyAbroadSearchInterface::class);
+		$search = $this->createMock(type: CompanyAbroadSearchInterface::class);
 		$search->expects($this->never())->method('search');
 
-		$user = $this->createConfiguredMock(originalClassName: IUser::class, configuration: ['getUID' => 'agent-1']);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => 'agent-1']);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$controller = new ProspectAbroadController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			search: $search,
 			privilege: new CrmPrivilegeCheck(
-				userSession: $this->createConfiguredMock(originalClassName: IUserSession::class, configuration: ['getUser' => $user]),
-				policy: $this->createConfiguredMock(originalClassName: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true])
+				userSession: $this->createConfiguredMock(type: IUserSession::class, configuration: ['getUser' => $user]),
+				policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true])
 			),
 			l10n: $l10n,
 		);

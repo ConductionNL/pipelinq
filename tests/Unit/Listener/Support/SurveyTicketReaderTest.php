@@ -46,7 +46,7 @@ class SurveyTicketReaderTest extends TestCase {
 	 * @return SurveyTicketReader The reader.
 	 */
 	private function reader(ObjectEntity|RuntimeException|null $found, string $register = 'reg-1', int $warnings = 0): SurveyTicketReader {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $register,
@@ -55,7 +55,7 @@ class SurveyTicketReaderTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$find = $objects->method('find');
 		if ($found instanceof RuntimeException) {
 			$find->willThrowException(exception: $found);
@@ -63,7 +63,7 @@ class SurveyTicketReaderTest extends TestCase {
 			$find->willReturn(value: $found);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(count: $warnings))->method('warning');
 
 		return new SurveyTicketReader(objectService: $objects, appConfig: $config, logger: $logger);

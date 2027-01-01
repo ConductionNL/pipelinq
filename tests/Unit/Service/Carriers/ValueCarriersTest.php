@@ -64,7 +64,7 @@ class ValueCarriersTest extends TestCase {
 	public function testSlaBreachEventKeepsItsParts(): void {
 		$escalation = new SlaEscalation(
 			policy: ['id' => 'p1'],
-			object: $this->createMock(originalClassName: SlaTrackedObject::class),
+			object: $this->createMock(type: SlaTrackedObject::class),
 			step: [],
 			level: 2,
 		);

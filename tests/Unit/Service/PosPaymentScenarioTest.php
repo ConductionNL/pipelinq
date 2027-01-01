@@ -232,7 +232,7 @@ class PosPaymentScenarioTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($objects, $webhooks): object {
 				$this->resolved[] = $id;
@@ -244,7 +244,7 @@ class PosPaymentScenarioTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -255,22 +255,22 @@ class PosPaymentScenarioTest extends TestCase {
 			}
 		);
 
-		$crypto = $this->createMock(originalClassName: ICrypto::class);
+		$crypto = $this->createMock(type: ICrypto::class);
 		$crypto->method('encrypt')->willReturnCallback(static fn (string $plain): string => 'ENC:' . $plain);
 		$crypto->method('decrypt')->willReturnCallback(static fn (string $cipher): string => substr($cipher, 4));
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('cashier');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new PosPaymentService(
 			container: $container,
 			appConfig: $appConfig,
 			crypto: $crypto,
-			groupMgr: $this->createMock(originalClassName: IGroupManager::class),
+			groupMgr: $this->createMock(type: IGroupManager::class),
 			userSession: $session,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
 		);
 	}//end service()
 
@@ -435,15 +435,15 @@ class PosPaymentScenarioTest extends TestCase {
 	public function testAnUnknownProviderIsRefusedWith422AndTheTransactionStaysConfirmed(): void {
 		$this->rows['tx-4'] = ['status' => 'confirmed', 'total' => 50.0];
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (['providerName' => 'fake_provider', 'paymentMethod' => 'card'][$key] ?? $default)
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('cashier');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$controller = new PosPaymentController(
@@ -451,7 +451,7 @@ class PosPaymentScenarioTest extends TestCase {
 			service: $this->service(),
 			session: $session,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$response = $controller->initiate('tx-4');
 
@@ -495,7 +495,7 @@ class PosPaymentScenarioTest extends TestCase {
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#requirement-pipelinq-holds-no-psp-api-key
 	 */
 	public function testASubmittedApiKeyIsLoggedAsIgnored(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'a retired credential field was submitted and ignored'),
 			['provider' => 'mollie', 'field' => 'apiKey']

@@ -54,10 +54,10 @@ class ApiContractMiddlewareEdgeCasesTest extends TestCase {
 	 * @return Response The decorated response.
 	 */
 	private function decorate(mixed $path, string $uri, Response $response): Response {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn($uri);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->with('pipelinq')->willReturn('4.5.6');
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))

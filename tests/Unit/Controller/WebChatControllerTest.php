@@ -80,14 +80,14 @@ class WebChatControllerTest extends TestCase {
 	 * @return WebChatController
 	 */
 	private function controller(array $params=[]): WebChatController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
-		$this->chat ??= $this->createMock(originalClassName: WebChatService::class);
+		$this->chat ??= $this->createMock(type: WebChatService::class);
 
 		return new WebChatController(
 			request: $request,
 			chat: $this->chat,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -97,13 +97,13 @@ class WebChatControllerTest extends TestCase {
 	 * @return WebChatWindowController
 	 */
 	private function windowController(): WebChatWindowController {
-		$this->store ??= $this->createMock(originalClassName: WebChatStore::class);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->store ??= $this->createMock(type: WebChatStore::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(static fn (
 			string $route,
 			array $args,
 		): string => $route . ':' . ($args['channelToken'] ?? ''));
-		$state = $this->createMock(originalClassName: IInitialState::class);
+		$state = $this->createMock(type: IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $data): void {
 				$this->initial[$key] = $data;
@@ -111,8 +111,8 @@ class WebChatControllerTest extends TestCase {
 		);
 
 		return new WebChatWindowController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			frame: new WebChatFrame(store: $this->store, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			request: $this->createMock(type: IRequest::class),
+			frame: new WebChatFrame(store: $this->store, logger: $this->createMock(type: LoggerInterface::class)),
 			urls: $urls,
 			state: $state,
 		);
@@ -125,8 +125,8 @@ class WebChatControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->chat  = $this->createMock(originalClassName: WebChatService::class);
-		$this->store = $this->createMock(originalClassName: WebChatStore::class);
+		$this->chat  = $this->createMock(type: WebChatService::class);
+		$this->store = $this->createMock(type: WebChatStore::class);
 	}//end setUp()
 
 	/**
@@ -235,7 +235,7 @@ class WebChatControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownLocaleFallsBackToDutch(): void {
-		$this->chat = $this->createMock(originalClassName: WebChatService::class);
+		$this->chat = $this->createMock(type: WebChatService::class);
 		$this->chat->expects($this->exactly(2))->method('send')->with(
 			'abcdefghijklmnop1234',
 			'c-1',

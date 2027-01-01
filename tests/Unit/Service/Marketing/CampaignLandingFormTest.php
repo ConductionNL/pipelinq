@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\Marketing\CampaignLandingForm;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Pipelinq\Service\Marketing\CampaignLandingForm::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\CampaignFormDestination::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CampaignLandingFormTest extends TestCase {
 
 	/**
@@ -45,10 +46,10 @@ class CampaignLandingFormTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFormCreatesALeadInTheDefaultPipeline(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		$l10n->method('getLanguageCode')->willReturn('nl');
-		$pipelines = $this->createMock(originalClassName: LeadPipelineDefault::class);
+		$pipelines = $this->createMock(type: LeadPipelineDefault::class);
 		$pipelines->method('pipelineId')->willReturn('pipe-sales');
 
 		$forms = new CampaignLandingForm(l10n: $l10n, destinations: new CampaignFormDestination(pipelines: $pipelines));

@@ -186,7 +186,7 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 	 * @return PortalLedgerInvoicePdf The service.
 	 */
 	private function build(bool $installed = true): PortalLedgerInvoicePdf {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === PortalLedgerInvoicePdf::GENERATOR) {
@@ -197,8 +197,8 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);
 
 		return new class(container: $container, logger: $logger, apps: $apps, installed: $installed) extends PortalLedgerInvoicePdf {

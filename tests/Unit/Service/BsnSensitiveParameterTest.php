@@ -144,14 +144,14 @@ class BsnSensitiveParameterTest extends TestCase {
 	 * @return EncryptionService
 	 */
 	private function failingEncryption(): EncryptionService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(
 			static function (): never {
 				throw new RuntimeException('config unreadable');
 			}
 		);
 
-		return new EncryptionService(config: $config, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new EncryptionService(config: $config, logger: $this->createMock(type: LoggerInterface::class));
 	}//end failingEncryption()
 
 	/**
