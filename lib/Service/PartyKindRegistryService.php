@@ -45,6 +45,7 @@ use OCA\Pipelinq\Kernel\Contracts\PartyKindRegistryServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -89,7 +90,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
 	 */
-	#[\Override]
+	#[Override]
 	public function vocabulary(): array {
 		$byCode = [];
 		foreach ($this->read(schemaKey: 'partyKind_schema', filters: []) as $row) {
@@ -116,7 +117,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-the-picker-shall-offer-only-the-declared-kinds-in-the-declared-order-req-pkr-003
 	 */
-	#[\Override]
+	#[Override]
 	public function kindsFor(string $recordType): array {
 		$vocabulary = $this->vocabulary();
 		$declared = $this->acceptanceFor(recordType: $recordType);
@@ -158,7 +159,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	 *
 	 * @return array<int, string>|null The declared codes, or null.
 	 */
-	#[\Override]
+	#[Override]
 	public function acceptanceFor(string $recordType): ?array {
 		$recordType = trim($recordType);
 		if ($recordType === '') {

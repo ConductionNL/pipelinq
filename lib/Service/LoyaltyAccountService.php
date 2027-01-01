@@ -38,6 +38,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -125,7 +126,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	 * @spec exclude loyalty has no spec at all; the change that specified it was archived
 	 *   and nothing inherited it
 	 */
-	#[\Override]
+	#[Override]
 	public function getAccount(string $accountId): ?array {
 		[$register, $schema] = $this->config();
 		if ($register === '' || $schema === '' || $accountId === '') {
@@ -352,7 +353,7 @@ class LoyaltyAccountService implements LoyaltyAccountServiceInterface {
 	 * @return array<int, array<string, mixed>> The accounts.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
 	 */
-	#[\Override]
+	#[Override]
 	public function listAccountsForProgramme(string $programmeId, int $limit = 1000, int $offset = 0): array {
 		[$register, $schema] = $this->config();
 		if ($register === '' || $schema === '') {
