@@ -107,7 +107,7 @@ class ProspectController extends Controller {
 			}
 
 			if ($query['lens'] !== '') {
-				$result = $this->throughLens(result: $result, lens: $query['lens'], limit: $query['limit']);
+				$result = $this->throughLens(result: $result, query: $query);
 			}
 
 			return new JSONResponse(data: $result);
@@ -119,14 +119,14 @@ class ProspectController extends Controller {
 	/**
 	 * Narrow a full discovery result to a lens, count it, then cut it to the limit.
 	 *
-	 * @param array  $result The full discovery result, prospects sorted by score.
-	 * @param string $lens   The lens.
-	 * @param int    $limit  How many prospects to return; 0 returns all of them.
+	 * @param array                                          $result The full discovery result, prospects sorted by score.
+	 * @param array{refresh: bool, limit: int, lens: string} $query  The query: its lens, and its limit (0 returns all of them).
 	 *
 	 * @return array The result with `prospects`, `total` and `displayed` set for the lens.
 	 */
-	private function throughLens(array $result, string $lens, int $limit): array {
-		$lensed    = new ProspectLens(lens: $lens, now: new DateTimeImmutable());
+	private function throughLens(array $result, array $query): array {
+		$limit     = $query['limit'];
+		$lensed    = new ProspectLens(lens: $query['lens'], now: new DateTimeImmutable());
 		$prospects = $lensed->apply(prospects: (array)($result['prospects'] ?? []));
 
 		$result['total'] = count($prospects);
