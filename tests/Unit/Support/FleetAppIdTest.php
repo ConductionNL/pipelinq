@@ -29,9 +29,14 @@ class FleetAppIdTest extends TestCase {
 	 * @param array<int, string> $installed The installed app ids.
 	 * @param array<int, string> $broken    App ids whose check throws.
 	 * @param array<int, string> $asked     Filled with every id asked about.
+	 * @param bool               $mock      A mock, for a test that expects calls on it; a stub otherwise.
 	 */
-	private function apps(array $installed, array $broken = [], array &$asked = []): IAppManager {
-		$apps = $this->createMock(type: IAppManager::class);
+	private function apps(array $installed, array $broken = [], array &$asked = [], bool $mock = false): IAppManager {
+		$apps = $this->createStub(type: IAppManager::class);
+		if ($mock === true) {
+			$apps = $this->createMock(type: IAppManager::class);
+		}
+
 		$apps->method('isInstalled')->willReturnCallback(
 			static function (string $id) use ($installed, $broken, &$asked): bool {
 				$asked[] = $id;
@@ -75,14 +80,14 @@ class FleetAppIdTest extends TestCase {
 	}
 
 	public function testEnabledForUserAsksAboutTheResolvedId(): void {
-		$apps = $this->apps(installed: ['decidesk']);
+		$apps = $this->apps(installed: ['decidesk'], mock: true);
 		$apps->expects($this->once())->method('isEnabledForUser')->with('decidesk')->willReturn(true);
 
 		$this->assertTrue(FleetAppId::isEnabledForUser(appManager: $apps, canonical: 'decidiq'));
 	}
 
 	public function testEnabledForUserIsFalseWhenAbsentDisabledOrUnanswerable(): void {
-		$absent = $this->apps(installed: []);
+		$absent = $this->apps(installed: [], mock: true);
 		$absent->expects($this->never())->method('isEnabledForUser');
 		$this->assertFalse(FleetAppId::isEnabledForUser(appManager: $absent, canonical: 'decidiq'));
 
@@ -116,7 +121,7 @@ class FleetAppIdTest extends TestCase {
 	public function testGetServiceFallsBackToTheFormerNamespace(): void {
 		$service   = new stdClass();
 		$asked     = [];
-		$container = $this->createMock(type: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service, &$asked): mixed {
 				$asked[] = $id;
@@ -133,7 +138,7 @@ class FleetAppIdTest extends TestCase {
 	}
 
 	public function testGetServiceSkipsNonObjectsAndGivesUpWithNull(): void {
-		$container = $this->createMock(type: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id): mixed {
 				if ($id === 'OCA\Learniq\Service\Course') {
