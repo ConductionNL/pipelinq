@@ -45,64 +45,11 @@ function widget(pageId, widgetId) {
 	return page(pageId).config.widgets.find((w) => w.id === widgetId)
 }
 
-let card
-
 beforeAll(async () => {
 	globalThis.t = (app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (m, key) => vars[key] ?? m)
 	globalThis.n = (app, one, more, count) =>
 		(count === 1 ? one : more).replace('%n', count)
-	card = (await import('../../src/views/pipeline/PipelineCard.vue')).default
-})
-
-/**
- * The card's computed values over a lead in stage Voorstel (60%).
- *
- * @param {object} item The lead.
- * @return {object}
- */
-function cardFor(item) {
-	const ctx = {
-		item,
-		stages: [{ name: 'Voorstel', probability: 60 }],
-		columnProperty: 'stage',
-		entityType: 'lead',
-		ownerName: '',
-	}
-	ctx.cardStage = card.computed.cardStage.call(ctx)
-	return ctx
-}
-
-describe('the pipeline board card', () => {
-	it('shows the decayed win chance of a lead untouched for 45 days, not its stage chance', () => {
-		// probability 60, untouched 45 days: OpenRegister serves winProbability 30 (the 50% band).
-		expect(
-			card.computed.chance.call(
-				cardFor({ stage: 'Voorstel', probability: 60, winProbability: 30 }),
-			),
-		).toBe(30)
-	})
-
-	it('keeps a served win chance of zero', () => {
-		expect(
-			card.computed.chance.call(
-				cardFor({ stage: 'Voorstel', probability: 0, winProbability: 0 }),
-			),
-		).toBe(0)
-	})
-
-	it("falls back to the lead's own chance when the calculation is not served", () => {
-		expect(
-			card.computed.chance.call(
-				cardFor({ stage: 'Voorstel', probability: 45 }),
-			),
-		).toBe(45)
-		expect(
-			card.computed.chance.call(
-				cardFor({ stage: 'Voorstel', probability: 45, winProbability: '' }),
-			),
-		).toBe(45)
-	})
 })
 
 describe('the Leads list', () => {
