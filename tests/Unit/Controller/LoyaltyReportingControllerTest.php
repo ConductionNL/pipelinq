@@ -51,7 +51,6 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * Contract tests for every network-facing LoyaltyReportingController endpoint.
@@ -147,7 +146,6 @@ class LoyaltyReportingControllerTest extends TestCase {
 			accountService: $accountService,
 			ledgerService: $this->createMock(PointsLedgerService::class),
 			programmeService: $programmeService,
-			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			tierService: $this->createConfiguredMock(TierService::class, ['getTierRules' => $tierRules]),
 			kpiReader: new LoyaltyKpiReader(
@@ -336,12 +334,12 @@ class LoyaltyReportingControllerTest extends TestCase {
 
 	/**
 	 * When the OpenRegister aggregation runner is unavailable the endpoint
-	 * still answers 200 with the real per-tier counts from the PHP fallback,
-	 * not an empty list.
+	 * still answers 200 with the real per-tier counts, because they come from
+	 * the report engine's render of the loyalty template, not from the runner.
 	 *
 	 * @return void
 	 */
-	public function testTierDistributionFallsBackToRealCounts(): void {
+	public function testTierDistributionCountsWithoutTheAggregationRunner(): void {
 		// The runner is injected now (ADR-083), so "unavailable" can no longer
 		// be modelled by a container that refuses to resolve it. It is modelled
 		// where the service actually observes it: getTierReport() falls back
@@ -371,7 +369,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 		}
 
 		$this->assertSame(['gold' => 2, 'silver' => 1, 'unassigned' => 1], $byTier);
-	}//end testTierDistributionFallsBackToRealCounts()
+	}//end testTierDistributionCountsWithoutTheAggregationRunner()
 
 	/**
 	 * The tier report names each tier after its rule and lists every tier of

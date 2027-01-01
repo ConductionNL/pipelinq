@@ -172,7 +172,6 @@ class QueryPushdownBatch2Test extends TestCase {
 			accountService: $this->createMock(LoyaltyAccountService::class),
 			ledgerService: $this->createMock(PointsLedgerService::class),
 			programmeService: $this->createMock(LoyaltyProgrammeService::class),
-			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			tierService: $this->createMock(TierService::class),
 			kpiReader: new LoyaltyKpiReader(
