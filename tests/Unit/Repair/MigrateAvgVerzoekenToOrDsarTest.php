@@ -104,13 +104,13 @@ final class MigrateAvgVerzoekenToOrDsarTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->objectService = $this->createMock(ObjectServiceInterface::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
+		$this->objectService = $this->createStub(ObjectServiceInterface::class);
 		$this->store = [];
 		$this->savedCases = [];
 		$this->markedSources = [];
 
-		// runAsSystem MUST invoke its callable. A bare createMock() stubs it to
+		// runAsSystem MUST invoke its callable. A bare createStub() stubs it to
 		// return null without running anything, so the migration's whole body
 		// would silently not execute and every assertion would fail against an
 		// empty store — a fake that does not model the contract makes a correct
@@ -162,7 +162,7 @@ final class MigrateAvgVerzoekenToOrDsarTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objectService);
 
 		$this->step = new MigrateAvgVerzoekenToOrDsar(
@@ -551,9 +551,9 @@ final class MigrateAvgVerzoekenToOrDsarTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnprovisionedNoOp(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objectService);
 
 		$step = new MigrateAvgVerzoekenToOrDsar($appConfig, $container, new NullLogger());

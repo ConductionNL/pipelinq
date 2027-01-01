@@ -78,7 +78,7 @@ class RepairAndWebFormValueCarriersTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlugRenameRunKeepsOutputAndMove(): void {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$move   = new SlugMove('client', 'pipelinq-client');
 		$run    = new SlugRenameRun($output, $move);
 

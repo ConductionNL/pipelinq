@@ -259,7 +259,7 @@ final class DrainMdmSyncQueueTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function recordingOutput(\ArrayObject $lines): IOutput {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('info')->willReturnCallback(static function (string $message) use ($lines): void {
 			$lines[] = ['info', $message];
 		});
@@ -281,7 +281,7 @@ final class DrainMdmSyncQueueTest extends TestCase {
 		$this->seedRow('c', 'sending', 'erp');
 		$lines = new \ArrayObject();
 		$logged = new \ArrayObject();
-		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger = $this->createStub(\Psr\Log\LoggerInterface::class);
 		foreach (['info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(static function (string $message, array $context = []) use ($logged, $level): void {
 				$logged[] = [$level, $message, $context];
@@ -323,7 +323,7 @@ final class DrainMdmSyncQueueTest extends TestCase {
 		$this->buildStepOrAbsent()->run($this->recordingOutput(lines: $lines));
 		$this->assertSame([['warning', 'Pipelinq MDM sync-queue drain: OpenRegister WebhookService unavailable — rows left in place for a later run.']], $lines->getArrayCopy());
 
-		$repo = $this->createMock(\OCA\Pipelinq\Service\Mdm\MdmObjectRepository::class);
+		$repo = $this->createStub(\OCA\Pipelinq\Service\Mdm\MdmObjectRepository::class);
 		$repo->method('findAll')->willThrowException(new \RuntimeException('no such schema'));
 		$lines = new \ArrayObject();
 		(new DrainMdmSyncQueue($repo, $this->createStub(ContainerInterface::class), new NullLogger()))->run($this->recordingOutput(lines: $lines));
