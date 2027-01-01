@@ -89,7 +89,7 @@ class CtiControllerTest extends TestCase {
 	 * @return IRequest The stubbed request.
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => ($this->params[$key] ?? $default)
 		);
@@ -111,13 +111,13 @@ class CtiControllerTest extends TestCase {
 	 * @return IUserSession The stubbed session.
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 
@@ -365,10 +365,10 @@ class CtiControllerTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				$cfg = [
@@ -380,7 +380,7 @@ class CtiControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$normaliser = new PhoneNormaliser($appConfig, $logger);
 		$matcher = new CtiContactMatcher($container, $appConfig, $normaliser, $logger);
 
@@ -734,13 +734,13 @@ class CtiControllerTest extends TestCase {
 		$this->params = ['garbage' => true];
 		$this->headers = ['X-Pipelinq-Signature' => 'good'];
 
-		$adapter = $this->createMock(CtiAdapterInterface::class);
+		$adapter = $this->createStub(CtiAdapterInterface::class);
 		$adapter->method('verifyWebhookSignature')->willReturn(true);
 		$adapter->method('handleInboundWebhook')->willThrowException(
 			new \JsonException('unexpected payload')
 		);
 
-		$registry = $this->createMock(AdapterRegistry::class);
+		$registry = $this->createStub(AdapterRegistry::class);
 		$registry->method('get')->willReturn($adapter);
 
 		$service = $this->realService(
@@ -1034,17 +1034,17 @@ class CtiControllerTest extends TestCase {
 		?AdapterRegistry $registry = null,
 	): CtiService {
 		if ($registry === null) {
-			$adapter = $this->createMock(CtiAdapterInterface::class);
+			$adapter = $this->createStub(CtiAdapterInterface::class);
 			$adapter->method('verifyWebhookSignature')->willReturn($signatureAccepts);
 			$adapter->method('handleInboundWebhook')->willReturn($event);
 			$adapter->method('getPlatform')->willReturn('callvoip');
 			$adapter->method('originateCall')->willReturn(new CtiCallResult(success: true));
 
-			$registry = $this->createMock(AdapterRegistry::class);
+			$registry = $this->createStub(AdapterRegistry::class);
 			$registry->method('get')->willReturn($adapter);
 		}
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				// ctiEventLog_schema intentionally unset so logEvent() no-ops.
@@ -1053,7 +1053,7 @@ class CtiControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		return new CtiService($this->createMock(ContainerInterface::class),
 			$appConfig,

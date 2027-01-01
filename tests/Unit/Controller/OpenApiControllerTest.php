@@ -42,7 +42,7 @@ class OpenApiControllerTest extends TestCase {
 	 * @return OpenApiController The controller.
 	 */
 	private function controller(string $appPath): OpenApiController {
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 		$appManager->method('getAppVersion')->willReturn('9.8.7');
 

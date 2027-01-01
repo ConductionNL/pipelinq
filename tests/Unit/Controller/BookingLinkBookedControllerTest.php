@@ -51,11 +51,11 @@ class BookingLinkBookedControllerTest extends TestCase {
 	private function controller(?string $uid, BookingLinkLog $log): BookingLinkBookedController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(type: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new BookingLinkBookedController(request: $this->createMock(type: IRequest::class), session: $session, log: $log);

@@ -371,7 +371,7 @@ class ContractControllerTest extends TestCase {
 	 */
 	private function buildController(object $store, ?array $config = null): ContractController {
 		$config ??= ['register' => 'pipelinq', 'contract_schema' => 'salesContract'];
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($store): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -382,14 +382,14 @@ class ContractControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($config): string {
 				return ($config[$key] ?? $default);
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		return new ContractController(
 			request: $this->request,
@@ -428,7 +428,7 @@ class ContractControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid = 'owner-1'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()

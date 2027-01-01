@@ -193,8 +193,7 @@ class DemoSeedServiceTest extends TestCase {
 			->willReturnCallback(static fn (?array $payload): string => (string)($payload['id'] ?? ''));
 
 		$this->container->method('get')
-			->with('OCA\OpenRegister\Service\ObjectService')
-			->willReturn($this->objectService);
+			->willReturnCallback(fn (string $id): mixed => $id === 'OCA\OpenRegister\Service\ObjectService' ? $this->objectService : null);
 
 		// Contact-first provisioning succeeds by default with a stable NC uid.
 		$this->contactVcardService->method('provisionContactFromForm')

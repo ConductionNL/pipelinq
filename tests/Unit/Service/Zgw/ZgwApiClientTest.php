@@ -51,9 +51,9 @@ class ZgwApiClientTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$clientService = $this->createMock(IClientService::class);
-		$appConfig = $this->createMock(IAppConfig::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$clientService = $this->createStub(IClientService::class);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {

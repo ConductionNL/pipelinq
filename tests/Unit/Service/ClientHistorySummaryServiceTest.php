@@ -150,7 +150,7 @@ class ClientHistorySummaryServiceTest extends TestCase {
 					return $this->answer;
 				}
 			};
-			$container->method('get')->with(ClientHistorySummaryService::PROVIDER_CLASS)->willReturn($provider);
+			$container->method('get')->willReturnMap([[ClientHistorySummaryService::PROVIDER_CLASS, $provider]]);
 		} else {
 			$container->method('get')->willThrowException(new class('absent') extends RuntimeException implements NotFoundExceptionInterface {
 			});

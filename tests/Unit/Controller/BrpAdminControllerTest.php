@@ -45,7 +45,7 @@ final class BrpAdminControllerTest extends TestCase {
 	 */
 	private function save(array $body): array {
 		$this->events = [];
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (array_key_exists($key, $body) === true ? $body[$key] : $default)
 		);

@@ -50,12 +50,12 @@ class WebChatAgentControllerTest extends TestCase {
 	 * @return WebChatAgentController
 	 */
 	private function controller(WebChatService $chat, array $params=[], ?LoggerInterface $logger=null): WebChatAgentController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
 		$user->method('getDisplayName')->willReturn('Anna de Vries');
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return new WebChatAgentController(
 			request: $request,
