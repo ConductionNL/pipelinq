@@ -39,6 +39,7 @@ use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -149,7 +150,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -247,7 +248,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$schemaId = (string)($entry['schema'] ?? '');

@@ -46,7 +46,6 @@ function widget(pageId, widgetId) {
 }
 
 let card
-let leadList
 
 beforeAll(async () => {
 	globalThis.t = (app, text, vars = {}) =>
@@ -54,7 +53,6 @@ beforeAll(async () => {
 	globalThis.n = (app, one, more, count) =>
 		(count === 1 ? one : more).replace('%n', count)
 	card = (await import('../../src/views/pipeline/PipelineCard.vue')).default
-	leadList = (await import('../../src/views/leads/LeadList.vue')).default
 })
 
 /**
@@ -109,18 +107,14 @@ describe('the pipeline board card', () => {
 
 describe('the Leads list', () => {
 	it('reads the win chance from winProbability and asks for the calculations', () => {
-		const columns = leadList.data.call({}).columns
+		const columns = page('Leads').config.columns
 		const winChance = columns.find((column) => column.label === 'Win chance')
 		expect(winChance.key).toBe('winProbability')
-		const source = readFileSync(
-			resolve(__dirname, '../../src/views/leads/LeadList.vue'),
-			'utf8',
-		)
-		expect(source).toMatch(/:extend="\[[^\]]*'calculations'[^\]]*\]"/)
+		expect(page('Leads').config.extend).toContain('calculations')
 	})
 
 	it('does not call the lead score win chance', () => {
-		const columns = leadList.data.call({}).columns
+		const columns = page('Leads').config.columns
 		expect(
 			columns.find((column) => column.key === 'qualificationScore').label,
 		).toBe('Score')
@@ -128,7 +122,7 @@ describe('the Leads list', () => {
 			if (typeof column === 'object' && column.label === 'Win chance') {
 				expect(column).toMatchObject({
 					key: 'winProbability',
-					widget: 'lead-probability',
+					widget: 'progress',
 				})
 			}
 		}

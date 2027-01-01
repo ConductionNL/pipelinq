@@ -54,4 +54,18 @@ trait ConfiguredBlastDeliverySchemaSlug {
 
 		return self::DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG;
 	}//end getBlastDeliverySchemaSlug()
+
+	/**
+	 * Read one app-config string of this app.
+	 *
+	 * @param string $key     The config key.
+	 * @param string $default The value when none is set.
+	 *
+	 * @return string The configured value.
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+	 */
+	private function configuredAppValue(string $key, string $default): string {
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
+	}//end configuredAppValue()
 }//end trait

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * Assignee-or-staff authorization for picking up and rejecting a ticket.
@@ -78,7 +79,7 @@ class TicketAssigneeGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @spec openspec/specs/request-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function checkTransition(LifecycleGuardContext $context): GuardResult {
 		return $this->result(object: $context->storedData(), userId: $context->userId);
 	}//end checkTransition()
@@ -100,7 +101,7 @@ class TicketAssigneeGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) — $object and $action required by LifecycleGuardInterface; the payload's assignee is not trusted
 	 */
-	#[\Override]
+	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		return $this->result(object: [], userId: $userId);
 	}//end check()

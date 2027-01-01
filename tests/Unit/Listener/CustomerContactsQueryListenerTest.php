@@ -69,18 +69,18 @@ class CustomerContactsQueryListenerTest extends TestCase {
 	 * @return CustomerContactsQueryListener
 	 */
 	private function listener(?string $actingUser='anna', bool $configured=true): CustomerContactsQueryListener {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 
-		$tickets = $this->createMock(originalClassName: TicketServiceInterface::class);
+		$tickets = $this->createMock(type: TicketServiceInterface::class);
 		$tickets->method('isConfigured')->willReturn(value: $configured);
 		$tickets->method('getRegisterId')->willReturn(value: '7');
 		$tickets->method('getSchemaId')->willReturn(value: '12');
 		$tickets->method('getObjectService')->willReturn(value: $this->objects);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user    = null;
 		if ($actingUser !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn(value: $actingUser);
 		}
 
@@ -89,7 +89,7 @@ class CustomerContactsQueryListenerTest extends TestCase {
 		return new CustomerContactsQueryListener(
 			tickets: $tickets,
 			session: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end listener()
 
@@ -139,7 +139,7 @@ class CustomerContactsQueryListenerTest extends TestCase {
 	 */
 	public function testOneContactMomentByUuid(): void {
 		$listener = $this->listener();
-		$entity   = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity   = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(value: self::MOMENT);
 		$this->objects->method('find')->willReturn(value: $entity);
 		$this->objects->expects($this->never())->method('findAll');
@@ -158,7 +158,7 @@ class CustomerContactsQueryListenerTest extends TestCase {
 	 */
 	public function testAnotherTicketOrAnUnreadableOneIsNotAKlantcontact(): void {
 		$listener = $this->listener();
-		$request  = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$request  = $this->createMock(type: ObjectEntityInterface::class);
 		$request->method('jsonSerialize')->willReturn(value: ['id' => 'req', 'ticketType' => 'request']);
 		$this->objects->method('find')->willReturnOnConsecutiveCalls($request, null);
 

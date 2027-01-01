@@ -47,7 +47,7 @@ class ClientBusinessReaderTest extends TestCase {
 	 * @return ClientBusinessReader
 	 */
 	private function reader(array $client, array $rows, array $invoices = [], bool $shillinq = true): ClientBusinessReader {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$keys   = ['register' => 'pipelinq', 'client_schema' => 'client', 'lead_schema' => 'lead', 'contract_schema' => 'salesContract'];
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $keys[$key] ?? $default
@@ -100,14 +100,14 @@ class ClientBusinessReaderTest extends TestCase {
 				);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($store);
-		$shillinqReader = $this->createMock(originalClassName: ShillinqInvoiceReader::class);
+		$shillinqReader = $this->createMock(type: ShillinqInvoiceReader::class);
 		$shillinqReader->method('isAvailable')->willReturn($shillinq);
 		$shillinqReader->method('invoicesFor')->willReturn($invoices);
 		$shillinqReader->method('withCallerRights')->willReturnSelf();
 		$shillinqReader->method('callerMayRead')->willReturn($shillinq);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text, array $params = []): string => vsprintf($text, $params));
 		$l10n->method('n')->willReturnCallback(
 			function (string $one, string $many, int $count, array $params = []): string {
@@ -120,7 +120,7 @@ class ClientBusinessReaderTest extends TestCase {
 			}
 		);
 		$l10n->method('l')->willReturn('1 Jan 2027');
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(fn (string $path): string => 'https://cloud.example'.$path);
 
 		return new ClientBusinessReader(
@@ -129,7 +129,7 @@ class ClientBusinessReaderTest extends TestCase {
 			invoices: $shillinqReader,
 			l10n: $l10n,
 			urlGenerator: $urls,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $config),
 		);
 

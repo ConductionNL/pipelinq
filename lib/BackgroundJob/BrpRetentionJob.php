@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\BackgroundJob;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
@@ -34,6 +33,7 @@ use OCA\Pipelinq\Service\Support\BrpCacheTimes;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -82,7 +82,7 @@ class BrpRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$config = $this->retentionConfig();
@@ -98,7 +98,7 @@ class BrpRetentionJob extends TimedJob {
 				register: $register,
 				personSchema: $personSchema,
 				contactSchema: $contactSchema,
-				now: new DateTimeImmutable('now', new DateTimeZone('UTC'))
+				now: new DateTimeImmutable('now UTC')
 			);
 
 			$records = $objects->findAll(config: ['filters' => ['register' => $register, 'schema' => $personSchema]]);

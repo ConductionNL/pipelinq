@@ -65,7 +65,7 @@ final class DeferredJobDrain {
 			return;
 		}
 
-		$container = $test->getMockBuilder(ContainerInterface::class)->getMock();
+		$container = (new \PHPUnit\Framework\MockObject\MockBuilder($test, ContainerInterface::class))->getMock();
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($listener): object {
 				if ($id === $listener::class) {
@@ -77,12 +77,12 @@ final class DeferredJobDrain {
 		);
 
 		$job = new DeferredObjectListenerJob(
-			$test->getMockBuilder(ITimeFactory::class)->getMock(),
+			(new \PHPUnit\Framework\MockObject\MockBuilder($test, ITimeFactory::class))->getMock(),
 			new ActorForwardingServices(
-				userSession: $test->getMockBuilder(IUserSession::class)->getMock(),
-				userManager: $test->getMockBuilder(IUserManager::class)->getMock(),
-				organisation: $test->getMockBuilder(OrganisationServiceInterface::class)->getMock(),
-				logger: $test->getMockBuilder(LoggerInterface::class)->getMock(),
+				userSession: (new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserSession::class))->getMock(),
+				userManager: (new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserManager::class))->getMock(),
+				organisation: (new \PHPUnit\Framework\MockObject\MockBuilder($test, OrganisationServiceInterface::class))->getMock(),
+				logger: (new \PHPUnit\Framework\MockObject\MockBuilder($test, LoggerInterface::class))->getMock(),
 			),
 			$container,
 		);

@@ -53,9 +53,9 @@ class DocumentSigningKeyTest extends TestCase {
 	 */
 	public function testMissingKeyIsGeneratedAndStored(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->with('pipelinq', $this->anything(), '')->willReturn('');
+		$appConfig->method('getValueString')->willReturnMap([['pipelinq', $this->anything(), '', '']]);
 		$appConfig->expects($this->once())->method('setValueString')
-			->with('pipelinq', $this->isType('string'), 'generated-key', false, true);
+			->with('pipelinq', $this->isString(), 'generated-key', false, true);
 
 		$random = $this->createMock(ISecureRandom::class);
 		$random->expects($this->once())->method('generate')

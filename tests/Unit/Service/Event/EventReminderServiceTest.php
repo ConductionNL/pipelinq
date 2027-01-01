@@ -53,7 +53,7 @@ class EventReminderServiceTest extends TestCase
      */
     private function service(ObjectServiceInterface $objects, IMailer $mailer, ?array $event=self::EVENT): EventReminderService
     {
-        $reader = $this->createMock(originalClassName: CallerObjectReader::class);
+        $reader = $this->createMock(type: CallerObjectReader::class);
         $reader->method('read')->willReturn($event);
         $reader->method('register')->willReturn('7');
         $reader->method('schema')->willReturnCallback(
@@ -64,7 +64,7 @@ class EventReminderServiceTest extends TestCase
             }
         );
 
-        $l10n = $this->createMock(originalClassName: IL10N::class);
+        $l10n = $this->createMock(type: IL10N::class);
         $l10n->method('t')->willReturnCallback(static fn(string $text, array $params=[]): string => vsprintf($text, $params));
         $l10n->method('l')->willReturn('12 november 2026 19:30');
 
@@ -73,7 +73,7 @@ class EventReminderServiceTest extends TestCase
             reader: $reader,
             mailer: $mailer,
             l10n: $l10n,
-            logger: $this->createMock(originalClassName: LoggerInterface::class)
+            logger: $this->createMock(type: LoggerInterface::class)
         );
 
     }//end service()
@@ -87,7 +87,7 @@ class EventReminderServiceTest extends TestCase
     public function testEveryConfirmedRegistrationWithAnAddressIsReminded(): void
     {
         $order   = [];
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createMock(type: ObjectServiceInterface::class);
         $objects->expects($this->once())->method('saveObject')->willReturnCallback(
             function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$order) {
                 $extend = $options->extend;
@@ -98,7 +98,7 @@ class EventReminderServiceTest extends TestCase
                 $this->assertSame(expected: '21', actual: $schema);
                 $this->assertSame(expected: 'e1', actual: $uuid);
                 $this->assertArrayHasKey(key: 'reminderSentAt', array: $object);
-                return $this->createMock(originalClassName: \OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+                return $this->createMock(type: \OCA\OpenRegister\Contract\ObjectEntityInterface::class);
             }
         );
         $objects->expects($this->once())->method('findAll')->with(
@@ -115,9 +115,9 @@ class EventReminderServiceTest extends TestCase
             ]
         );
 
-        $mailer = $this->createMock(originalClassName: IMailer::class);
+        $mailer = $this->createMock(type: IMailer::class);
         $mailer->method('validateMailAddress')->willReturn(true);
-        $mailer->method('createMessage')->willReturnCallback(fn() => $this->createMock(originalClassName: IMessage::class));
+        $mailer->method('createMessage')->willReturnCallback(fn() => $this->createMock(type: IMessage::class));
         $mailer->expects($this->exactly(count: 2))->method('send')->willReturnCallback(
             function () use (&$order) {
                 $order[] = 'mail';
@@ -140,10 +140,10 @@ class EventReminderServiceTest extends TestCase
      */
     public function testNoMailGoesOutWhenTheEventMayNotBeChanged(): void
     {
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createMock(type: ObjectServiceInterface::class);
         $objects->method('saveObject')->willThrowException(new \Exception('forbidden'));
         $objects->expects($this->never())->method('findAll');
-        $mailer = $this->createMock(originalClassName: IMailer::class);
+        $mailer = $this->createMock(type: IMailer::class);
         $mailer->expects($this->never())->method('send');
 
         $this->expectException(exception: RuntimeException::class);
@@ -160,9 +160,9 @@ class EventReminderServiceTest extends TestCase
      */
     public function testAnUnreadableEventIsNotFound(): void
     {
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createMock(type: ObjectServiceInterface::class);
         $objects->expects($this->never())->method('saveObject');
-        $mailer = $this->createMock(originalClassName: IMailer::class);
+        $mailer = $this->createMock(type: IMailer::class);
         $mailer->expects($this->never())->method('send');
 
         $this->expectExceptionMessage(message: 'event_not_found');

@@ -208,11 +208,11 @@ class InvoiceSequenceServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNumbersDrawnInOneProcessNeverRepeatDespiteTheConfigCache(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$service   = new InMemoryInvoiceSequenceService(
-			$this->createMock(originalClassName: IDBConnection::class),
+			$this->createMock(type: IDBConnection::class),
 			$appConfig,
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(type: LoggerInterface::class)
 		);
 		// The per-process cache: filled on first read, updated only by setValueInt.
 		$cache = [];

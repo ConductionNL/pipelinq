@@ -83,17 +83,17 @@ class AvailabilityCacheInvalidationListenerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$this->availability = $this->createMock(type: AvailabilityService::class);
 		$this->deferral = new RecordingDeferralService();
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ([
 				'resource_schema' => '11',
 				'service_schema' => '12',
 			][$key] ?? $default)
 		);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->container->method('get')->with(AvailabilityServiceInterface::class)->willReturn($this->availability);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->container->method('get')->willReturnMap([[AvailabilityServiceInterface::class, $this->availability]]);
 		$this->listener = new AvailabilityCacheInvalidationListener(
 			container: $this->container,
 			appConfig: $appConfig,

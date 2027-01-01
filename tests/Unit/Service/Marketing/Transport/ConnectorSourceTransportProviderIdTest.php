@@ -33,8 +33,8 @@ class ConnectorSourceTransportProviderIdTest extends TestCase {
 	 */
 	private function providerId(mixed $result): ?string {
 		$transport = new ConnectorSourceTransport(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			connectorSourceId: 'oc-1',
 			provider: 'sendgrid'

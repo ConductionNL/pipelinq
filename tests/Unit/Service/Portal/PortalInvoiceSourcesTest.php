@@ -79,16 +79,16 @@ class PortalInvoiceSourcesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->portalRepo = new FakePortalObjectRepository(
-			appConfig: InstalledAppConfig::wire(config: $this->createMock(originalClassName: IAppConfig::class))
+			appConfig: InstalledAppConfig::wire(config: $this->createMock(type: IAppConfig::class))
 		);
 		$this->reader = new FakeMainRegisterReader(
-			appConfig: InstalledAppConfig::wire(config: $this->createMock(originalClassName: IAppConfig::class))
+			appConfig: InstalledAppConfig::wire(config: $this->createMock(type: IAppConfig::class))
 		);
 		$this->ledger = new FakeShillinqInvoiceReader();
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1000);
-		$audit = $this->createMock(originalClassName: PortalAuditService::class);
+		$audit = $this->createMock(type: PortalAuditService::class);
 
 		$delegations = new PortalDelegationService(repository: $this->portalRepo, audit: $audit, time: $time);
 		$this->scope = new PortalScopeResolver(repository: $this->portalRepo, delegations: $delegations);
@@ -264,7 +264,7 @@ class PortalInvoiceSourcesTest extends TestCase {
 	public function testABookkeepingInvoiceOfTheClientHasItsPdf(): void {
 		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedOrganisationId' => 'org-a']);
 		$this->ledger->invoices = ['cust-a' => [self::ledgerInvoice(id: 'ar-1', date: '2026-05-01', state: 'sent')]];
-		$ledgerPdf = $this->createMock(originalClassName: PortalLedgerInvoicePdf::class);
+		$ledgerPdf = $this->createMock(type: PortalLedgerInvoicePdf::class);
 		$ledgerPdf->expects($this->once())->method('pdfFor')->with('ar-1')
 			->willReturn(['filename' => 'invoice-F-ar-1.pdf', 'pdf' => '%PDF-1.7']);
 
@@ -288,7 +288,7 @@ class PortalInvoiceSourcesTest extends TestCase {
 			['client' => 'org-a', 'status' => 'confirmed', 'total' => 3, 'confirmedAt' => '2026-05-02T09:00:00Z']
 		);
 		$this->ledger->invoices = ['cust-x' => [self::ledgerInvoice(id: 'ar-x', date: '2026-05-01', state: 'sent')]];
-		$ledgerPdf = $this->createMock(originalClassName: PortalLedgerInvoicePdf::class);
+		$ledgerPdf = $this->createMock(type: PortalLedgerInvoicePdf::class);
 		$ledgerPdf->expects($this->never())->method('pdfFor');
 		$service = $this->serviceWithPdf(ledgerPdf: $ledgerPdf);
 

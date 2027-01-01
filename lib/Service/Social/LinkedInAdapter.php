@@ -38,6 +38,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Social;
 
+use Override;
+
 /**
  * LinkedIn, member and organisation.
  *
@@ -59,7 +61,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
-	#[\Override]
+	#[Override]
 	public function network(): string {
 		return 'linkedin';
 	}//end network()
@@ -71,7 +73,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
-	#[\Override]
+	#[Override]
 	public function brokerProvider(): string {
 		return 'linkedin';
 	}//end brokerProvider()
@@ -83,7 +85,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
-	#[\Override]
+	#[Override]
 	public function bodyLimit(): int {
 		return 3000;
 	}//end bodyLimit()
@@ -98,7 +100,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
-	#[\Override]
+	#[Override]
 	public function publishCall(SocialPublishRequest $request): SocialAdapterCall {
 		return new SocialAdapterCall(
 			method: 'POST',
@@ -156,7 +158,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
-	#[\Override]
+	#[Override]
 	protected function readPublishedId(array $payload): string {
 		foreach (['id', 'urn'] as $field) {
 			$value = ($payload[$field] ?? null);
@@ -181,7 +183,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
-	#[\Override]
+	#[Override]
 	protected function readPublishedUrl(array $payload, SocialPublishRequest $request): string {
 		$urn = $this->readPublishedId(payload: $payload);
 		if ($urn === '') {
@@ -205,7 +207,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) A social action is
 	 *  addressed by the post URN alone.
 	 */
-	#[\Override]
+	#[Override]
 	public function metricsCall(string $externalId, array $account): ?SocialAdapterCall {
 		if (trim($externalId) === '') {
 			return null;
@@ -233,7 +235,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Same as above.
 	 */
-	#[\Override]
+	#[Override]
 	public function normaliseMetrics(array $payload, string $externalId = ''): array {
 		return [
 			'views' => 0,
@@ -255,7 +257,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
-	#[\Override]
+	#[Override]
 	public function followersCall(array $account): ?SocialAdapterCall {
 		$id = trim((string)($account['externalAccountId'] ?? ''));
 		if ($id === '' || (string)($account['kind'] ?? '') !== 'organisation') {
@@ -284,7 +286,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
-	#[\Override]
+	#[Override]
 	public function readFollowers(array $payload): int {
 		$elements = ($payload['elements'] ?? []);
 		if (is_array($elements) === false) {
@@ -337,7 +339,7 @@ class LinkedInAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-an-account-no-application-may-post-to-asks-its-owner-to-share
 	 */
-	#[\Override]
+	#[Override]
 	public function composerUrl(SocialPublishRequest $request): string {
 		if ($request->link !== '') {
 			return 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode($request->link);

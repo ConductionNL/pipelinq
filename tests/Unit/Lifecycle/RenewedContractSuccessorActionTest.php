@@ -40,7 +40,7 @@ class RenewedContractSuccessorActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testDraftsFromTheIncomingContractWithTheStoredId(): void {
-		$service = $this->createMock(originalClassName: ContractSuccessorDrafter::class);
+		$service = $this->createMock(type: ContractSuccessorDrafter::class);
 		$service->expects($this->once())
 			->method('draftOnce')
 			->with(
@@ -67,7 +67,7 @@ class RenewedContractSuccessorActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadsTheIdFromSelf(): void {
-		$service = $this->createMock(originalClassName: ContractSuccessorDrafter::class);
+		$service = $this->createMock(type: ContractSuccessorDrafter::class);
 		$service->expects($this->once())
 			->method('draftOnce')
 			->with($this->callback(callback: static fn (array $c): bool => $c['id'] === 'k-2'))
@@ -84,7 +84,7 @@ class RenewedContractSuccessorActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedDraftFailsTheAction(): void {
-		$service = $this->createMock(originalClassName: ContractSuccessorDrafter::class);
+		$service = $this->createMock(type: ContractSuccessorDrafter::class);
 		$service->method('draftOnce')->willThrowException(exception: new RuntimeException(message: 'no save'));
 
 		$this->expectException(exception: RuntimeException::class);

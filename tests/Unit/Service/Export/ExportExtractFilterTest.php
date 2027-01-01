@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -44,15 +45,15 @@ use Psr\Container\ContainerInterface;
  */
 #[CoversClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\SchemaExtractRun::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Export\ExportSchemaFields::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
@@ -138,13 +139,13 @@ class ExportExtractFilterTest extends TestCase {
 		};
 
 		$config = ['register' => 'reg-1', 'lead_schema' => 'sch-lead'];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		return new ExportDataService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
 			appConfig: $appConfig,
 			objectService: $store,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),

@@ -35,7 +35,7 @@ class ClientBusinessControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexAnswersWithTheReadersStatus(): void {
-		$reader = $this->createMock(originalClassName: ClientBusinessReader::class);
+		$reader = $this->createStub(type: ClientBusinessReader::class);
 		$reader->method('businessOf')->willReturnMap(
 			[
 				['c1', ['status' => 200, 'projectsLine' => 'No projects.']],
@@ -43,7 +43,7 @@ class ClientBusinessControllerTest extends TestCase {
 			]
 		);
 		$controller = new ClientBusinessController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			reader: $reader
 		);
 

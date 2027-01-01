@@ -442,6 +442,7 @@ Every refund MUST have a complete audit trail recorded automatically by OpenRegi
 The trail MUST include creation, edits, confirmation, and rejection.
 
 #### Scenario 32: View refund audit trail
+@e2e exclude half covered by PosRefundServiceTest::testEveryRefundStepSavesThroughTheObjectService (phpunit): the recount, the confirm and the reject each save the refund through the object service, the write that OpenRegister's audit trail records, seen failing with the reject no longer saved; the audit tab listing the events in the detail view is not driven here
 
 - GIVEN a refund RET-2026-0001 that was:
   - Created on 2026-05-20 at 10:00 by emma.bakker (draft)

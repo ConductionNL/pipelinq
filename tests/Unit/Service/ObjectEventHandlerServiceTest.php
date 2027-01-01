@@ -68,8 +68,8 @@ class ObjectEventHandlerServiceTest extends TestCase {
 		$this->dispatcher = $this->createMock(ObjectEventDispatcher::class);
 		$diffService = new ObjectUpdateDiffService();
 
-		$this->container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
-		$this->container->method('get')->with(ObjectEventDispatcher::class)->willReturn($this->dispatcher);
+		$this->container = $this->createMock(type: \Psr\Container\ContainerInterface::class);
+		$this->container->method('get')->willReturnMap([[ObjectEventDispatcher::class, $this->dispatcher]]);
 
 		$this->service = new ObjectEventHandlerService($this->schemaMapService,
 			$this->container,
@@ -385,7 +385,7 @@ class ObjectEventHandlerServiceTest extends TestCase {
 		);
 		$schemaMap = $this->createMock(SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnMap([['contact-schema', 'contact'], ['lead-schema', 'lead']]);
-		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container = $this->createMock(type: \Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn($dispatcher);
 		$service = new ObjectEventHandlerService($schemaMap, $container, new ObjectUpdateDiffService());
 

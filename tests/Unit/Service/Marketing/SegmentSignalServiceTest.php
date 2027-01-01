@@ -97,6 +97,7 @@ class SegmentSignalServiceTest extends TestCase {
 		$signals = $this->service()->signalsFor(clientId: 'client-1');
 
 		$this->assertSame(expected: 28000.0, actual: $signals[SegmentSignalService::FIELD_REVENUE]);
+		$this->assertSame(expected: 'top', actual: $signals[SegmentSignalService::FIELD_VALUE_TIER], message: 'the unpaid 90,000 does not lift the tier');
 	}//end testRecognisedRevenueSumsPaidInvoicesInTheWindow()
 
 	/**
@@ -346,7 +347,7 @@ class SegmentSignalServiceTest extends TestCase {
 	 * @return SegmentSignalService The service.
 	 */
 	private function service(): SegmentSignalService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -354,7 +355,7 @@ class SegmentSignalServiceTest extends TestCase {
 			fn (string $app, string $key, int $default = 0): int => $default
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn((int)strtotime(self::NOW));
 
 		return new SegmentSignalService(

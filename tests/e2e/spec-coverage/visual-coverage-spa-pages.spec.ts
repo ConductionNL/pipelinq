@@ -111,8 +111,8 @@ test('MyWork: /my-work renders the grouped lists', async ({ page }) => {
 	).toBeVisible()
 })
 
-// ── src/views/leads/LeadList.vue — manifest page `Leads`, route `/leads` ─────
-test('LeadList: /leads mounts src/views/leads/LeadList.vue', async ({ page }) => {
+// manifest page `Leads` (declared index page), route `/leads`
+test('Leads: /leads mounts the declared index page', async ({ page }) => {
 	await openSpaRoute(page, '/leads')
 
 	const index = content(page).locator('[data-testid="cn-index-page"]').first()
@@ -202,14 +202,14 @@ test('KassakoppelingAuditDetail: the old /kassakoppeling/audit/:id address opens
 	).toBeVisible({ timeout: 15000 })
 })
 
-// ── src/views/admin/PosCustomerSettings.vue — `/admin/pos-customer-link` ──────
-test('PosCustomerSettings: /admin/pos-customer-link mounts src/views/admin/PosCustomerSettings.vue', async ({
+// ── settings page PosCustomerSettings (src/views/admin/posCustomerSettingsSection.js) — `/admin/pos-customer-link` ──
+test('PosCustomerSettings: /admin/pos-customer-link mounts the settings page with the lookup section', async ({
 	page,
 }) => {
 	await openSpaRoute(page, '/admin/pos-customer-link')
 
-	// The first NcSettingsSection's `name` prop is the
-	// section heading — rendered by the component before any fetch resolves.
+	// The lookup section's `name` is its card heading, drawn before the
+	// settings are read.
 	await expect(
 		content(page).getByRole('heading', { name: 'Customer lookup at the till' }),
 	).toBeVisible({ timeout: 15000 })

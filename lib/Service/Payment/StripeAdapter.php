@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Payment;
 
 use OCA\Pipelinq\Service\Payment\Support\PspReplies;
+use Override;
 
 /**
  * Stripe payment adapter.
@@ -62,7 +63,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'stripe';
 	}//end getName()
@@ -72,7 +73,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return string The display name.
 	 */
-	#[\Override]
+	#[Override]
 	protected function label(): string {
 		return 'Stripe';
 	}//end label()
@@ -82,7 +83,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return array<string, string> The bearer authorisation header with the secret key.
 	 */
-	#[\Override]
+	#[Override]
 	protected function authHeaders(): array {
 		return ['Authorization' => 'Bearer ' . $this->secretKey()];
 	}//end authHeaders()
@@ -92,7 +93,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @return string Stripe takes form-encoded bodies.
 	 */
-	#[\Override]
+	#[Override]
 	protected function bodyType(): string {
 		return 'application/x-www-form-urlencoded';
 	}//end bodyType()
@@ -108,7 +109,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-003
 	 */
-	#[\Override]
+	#[Override]
 	public function initiate(array $transactionData, float $amount, string $paymentMethod): array {
 		if ($this->secretKey() === '') {
 			return $this->failedInitiate(message: 'Stripe API secret not configured');
@@ -197,7 +198,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-004
 	 */
-	#[\Override]
+	#[Override]
 	public function capture(string $sessionId): array {
 		if ($this->secretKey() === '' || $sessionId === '') {
 			return $this->failedCapture(sessionId: $sessionId, message: 'Stripe API key or session missing');
@@ -224,7 +225,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-005
 	 */
-	#[\Override]
+	#[Override]
 	public function refund(string $sessionId, string $reason): array {
 		if ($this->secretKey() === '' || $sessionId === '') {
 			return $this->failedRefund(sessionId: $sessionId, message: 'Stripe API key or session missing');
@@ -250,7 +251,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
-	#[\Override]
+	#[Override]
 	public function validateWebhook(string $rawPayload, string $signature): bool {
 		$secret = $this->webhookSecret(rawPayload: $rawPayload, signature: $signature);
 		if ($secret === '') {
@@ -286,7 +287,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-006
 	 */
-	#[\Override]
+	#[Override]
 	public function parseWebhook(array $payload): array {
 		$eventId = (string)($payload['id'] ?? '');
 		$eventType = (string)($payload['type'] ?? '');
@@ -308,7 +309,7 @@ class StripeAdapter extends AbstractPaymentAdapter {
 	 *
 	 * @spec openspec/specs/pos-payment-provider-adapter/spec.md#REQ-PAY-007
 	 */
-	#[\Override]
+	#[Override]
 	public function testConnection(): array {
 		if ($this->secretKey() === '') {
 			return $this->notConfigured(message: 'API secret niet ingesteld');

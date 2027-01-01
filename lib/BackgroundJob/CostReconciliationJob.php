@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\CostReconciliationServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -68,7 +69,7 @@ class CostReconciliationJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		try {
 			$summary = $this->reconciler->reconcile();

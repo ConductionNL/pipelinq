@@ -30,6 +30,7 @@ use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,7 +41,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Pipelinq\Repair\SeedPartyKinds::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SeedPartyKindsTail2Test extends TestCase {
 	/**
 	 * @var ObjectServiceInterface&MockObject
@@ -129,7 +130,7 @@ class SeedPartyKindsTail2Test extends TestCase {
 		$step = $this->step(config: ['register' => 'reg-1', 'partyKind_schema' => 'sch-kind', 'partyKindAcceptance_schema' => 'sch-acc']);
 		$all = ['aanvrager', 'gemachtigde', 'belanghebbende', 'melder', 'contactpersoon', 'burger', 'bedrijf'];
 		$this->registry->method('vocabulary')->willReturn(array_fill_keys($all, []));
-		$this->registry->method('acceptanceFor')->with(SeedPartyKinds::CLIENT_KIND_RECORD_TYPE)->willReturn(null);
+		$this->registry->expects($this->atLeastOnce())->method('acceptanceFor')->with(SeedPartyKinds::CLIENT_KIND_RECORD_TYPE)->willReturn(null);
 		$this->objectService->expects($this->once())->method('saveObject')->willThrowException(new RuntimeException('no schema'));
 		$this->logger->expects($this->once())->method('error')->with(
 			'SeedPartyKinds: could not declare the kinds a client is offered',

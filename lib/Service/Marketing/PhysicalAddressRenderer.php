@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\PhysicalAddressRendererInterface;
+use Override;
 
 /**
  * Renders the template's physical address into an email body.
@@ -65,7 +66,7 @@ class PhysicalAddressRenderer implements PhysicalAddressRendererInterface {
 	 *
 	 * @spec openspec/specs/marketing-compliance/spec.md#requirement-unsubscribe-footer-enforced-on-email-templates
 	 */
-	#[\Override]
+	#[Override]
 	public function render(string $body, string $footerOverride, string $format): string {
 		$address = trim($footerOverride);
 		if ($address === '' || trim($body) === '') {

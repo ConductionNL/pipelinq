@@ -36,6 +36,7 @@ use OCA\Pipelinq\Util\ResolvesRegister;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -473,7 +474,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function runForUser(string $userId): array {
 		$settings = $this->getSettings(userId: $userId);
 		if ($this->mayRun(userId: $userId, settings: $settings) === false) {
@@ -558,7 +559,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getSettings(string $userId): array {
 		$decoded = $this->storedJson(key: $this->settingsKeyFor(userId: $userId));
 
@@ -582,7 +583,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function listAccounts(string $userId): array {
 		try {
 			$qb = $this->db->getQueryBuilder();
@@ -620,7 +621,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function ownsAccount(string $userId, int $accountId): bool {
 		foreach ($this->listAccounts(userId: $userId) as $account) {
 			if ($account['id'] === $accountId) {
@@ -642,7 +643,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function writeSettings(string $userId, array $settings): void {
 		$payload = [
 			'account' => (int)$settings['account'],
@@ -668,7 +669,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getStatus(string $userId): array {
 		$decoded = $this->storedJson(key: $this->statusKeyFor(userId: $userId));
 
@@ -719,7 +720,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function writeStatus(string $userId, int $linked, int $scanned, ?string $error = null): void {
 		$payload = ['lastRunAt' => gmdate('c'), 'linked' => $linked, 'scanned' => $scanned, 'error' => $error];
 

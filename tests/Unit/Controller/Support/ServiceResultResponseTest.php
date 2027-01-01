@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller\Support;
 use OCA\Pipelinq\Controller\Support\ServiceResultResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The 'status' key becomes the HTTP status and leaves the body.
  */
-#[CoversClass(\OCA\Pipelinq\Controller\Support\ServiceResultResponse::class)]
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\ServiceResultResponse::class)]
 class ServiceResultResponseTest extends TestCase {
 
 	/**

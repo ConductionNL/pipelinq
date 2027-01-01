@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\SegmentService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,10 +45,10 @@ use RuntimeException;
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\BlastSendRun::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\ListPage::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\ObjectSelection::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\BlastObjectStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BlastServiceCoverageTest extends TestCase {
@@ -635,6 +636,39 @@ class BlastServiceCoverageTest extends TestCase {
 		$this->assertSame(1, $summary['skippedNoConsent']);
 		$this->assertSame('draft-preview', $summary['status']);
 	}//end testSendBlastToListUsesSubscriptionAudience()
+
+	/**
+	 * A blast that targets a mailing list queues one delivery per confirmed
+	 * subscriber, each carrying the address stored on the subscription.
+	 *
+	 * @spec openspec/specs/marketing-blast/spec.md#scenario-a-blast-targeting-a-list-queues-its-confirmed-subscribers
+	 *
+	 * @return void
+	 */
+	public function testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber(): void {
+		$subscriptions = $this->createMock(SubscriptionQueryService::class);
+		$subscriptions->method('getBlastAudienceForList')->with('l1')->willReturn([
+			'members' => [
+				['contactId' => 'c1', 'email' => 'anna@example.org', 'unsubscribeUrl' => 'https://u/1'],
+				['contactId' => 'c2', 'email' => 'bram@example.org', 'unsubscribeUrl' => 'https://u/2'],
+			],
+			'skipped' => [],
+		]);
+		$this->services['OCA\\Pipelinq\\Service\\Marketing\\SubscriptionQueryService'] = $subscriptions;
+		$this->seed('blast', 'b1', ['uuid' => 'b1', 'status' => 'draft', 'listId' => 'l1', 'channel' => 'email']);
+
+		$summary = $this->service->sendBlast(blastId: 'b1', isDraft: false);
+
+		$this->assertSame(expected: 2, actual: $summary['queued']);
+		$deliveries = array_values(array_filter(
+			$this->objectService->saved,
+			static fn (array $call): bool => $call['schema'] === 'blastDelivery'
+		));
+		$this->assertCount(expectedCount: 2, haystack: $deliveries);
+		$addresses = array_map(static fn (array $call): string => (string)($call['object']['email'] ?? ''), $deliveries);
+		sort($addresses);
+		$this->assertSame(expected: ['anna@example.org', 'bram@example.org'], actual: $addresses);
+	}//end testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber()
 
 	/**
 	 * Every failure of the list audience fails closed to no recipients.

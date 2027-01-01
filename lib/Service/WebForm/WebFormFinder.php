@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
 use OCP\IAppConfig;
+use Override;
 use RuntimeException;
 
 /**
@@ -116,7 +117,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
 	 */
-	#[\Override]
+	#[Override]
 	public function publishedByFormsFormId(int $formsFormId): ?array {
 		if ($formsFormId <= 0) {
 			return null;
@@ -228,7 +229,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
-	#[\Override]
+	#[Override]
 	public function schemaId(): string {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::SCHEMA_KEY, '');
 

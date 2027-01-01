@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Cti\EventLogPurge;
 use OCA\Pipelinq\Service\Cti\EventLogQuery;
 use OCA\Pipelinq\Service\Cti\PendingCall;
 use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCA\Pipelinq\Service\Cti\Result\OriginateResult;
 use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
@@ -49,8 +50,10 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Core CTI orchestration service.
@@ -81,6 +84,11 @@ use Psr\Log\LoggerInterface;
 class CtiService implements CtiServiceInterface {
 	use ResolvesRegister;
 	use PayloadToArray;
+
+	/**
+	 * Container id of OpenRegister's object service.
+	 */
+	private const OBJECT_SERVICE_ID = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	/**
 	 * Constructor.
@@ -124,7 +132,7 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function handleWebhook(
 		string $platform,
 		array $payload,
@@ -196,6 +204,34 @@ class CtiService implements CtiServiceInterface {
 
 		return $account->runAsCurrentOrSystem($record);
 	}//end recordWebhook()
+
+	/**
+	 * Whether OpenRegister's object service is registered in the container.
+	 *
+	 * @return bool
+	 *
+	 * @spec exclude shared plumbing of the CTI adapter; it only guards the OpenRegister lookup
+	 */
+	private function isOpenRegisterAvailable(): bool {
+		return $this->container->has(self::OBJECT_SERVICE_ID);
+	}//end isOpenRegisterAvailable()
+
+	/**
+	 * OpenRegister's object service, only when OpenRegister is installed.
+	 *
+	 * @return object The object service.
+	 *
+	 * @throws RuntimeException When OpenRegister is not installed.
+	 *
+	 * @spec exclude shared plumbing of the CTI adapter; it only guards the OpenRegister lookup
+	 */
+	private function objectService(): object {
+		if ($this->isOpenRegisterAvailable() === false) {
+			throw new RuntimeException('OpenRegister is not installed');
+		}
+
+		return $this->container->get(self::OBJECT_SERVICE_ID);
+	}//end objectService()
 
 	/**
 	 * The pipelinq system account, read from the container this service
@@ -336,7 +372,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return ScreenPopResult The screen-pop result for the frontend.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function initiateScreenPop(string $fromNumber, ?string $orgId = null): ScreenPopResult {
 		$normalised = $this->phoneNormaliser->normaliseForOrg($fromNumber, $orgId);
 		$result = $this->contactMatcher->findByPhoneNumber($normalised['e164'], $orgId);
@@ -484,7 +520,7 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
-	#[\Override]
+	#[Override]
 	public function attachRecording(string $interactionId, string $recordingUrl, string $expiresAt): bool {
 		return $this->attachTo(interactionId: $interactionId, recording: new CallRecording(recordingUrl: $recordingUrl, expiresAt: $expiresAt));
 	}//end attachRecording()
@@ -597,7 +633,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return OriginateResult The outcome (success/failure, external call id, pre-created contactmoment id).
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function originateCall(string $userId, string $extension, string $targetNumber): OriginateResult {
 		$platform = $this->activePlatform();
 		if ($platform === '') {
@@ -706,7 +742,7 @@ class CtiService implements CtiServiceInterface {
 	private function savePresence(array $target, array $presence): void {
 		try {
 			[$register, $schema] = $target;
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = $this->objectService();
 			$uuid = $this->firstId(objectService: $objectService, filters: ['register' => $register, 'schema' => $schema, 'user_id' => $presence['user_id']]);
 			$objectService->saveObject(
 				$this->presencePayload(presence: $presence),
@@ -810,15 +846,15 @@ class CtiService implements CtiServiceInterface {
 	 * @return array<string,mixed>
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function loadConfig(): array {
 		$target = $this->schemaTarget(schemaKey: 'ctiAdapterConfig_schema');
-		if ($target === null) {
+		if ($target === null || $this->isOpenRegisterAvailable() === false) {
 			return [];
 		}
 
 		try {
-			return $this->configRecord(target: $target);
+			return $this->configRecord(objectService: $this->objectService(), target: $target);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'CTI loadConfig failed',
@@ -832,15 +868,15 @@ class CtiService implements CtiServiceInterface {
 	/**
 	 * The stored CTI config record, or an empty array when none exists.
 	 *
-	 * @param array{0: string, 1: string} $target The register and config schema.
+	 * @param object                      $objectService The OR ObjectService.
+	 * @param array{0: string, 1: string} $target        The register and config schema.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	private function configRecord(array $target): array {
+	private function configRecord(object $objectService, array $target): array {
 		[$register, $schema] = $target;
-		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		$found = $this->firstObject(objectService: $objectService, filters: ['register' => $register, 'schema' => $schema]);
 		if ($found === []) {
 			return [];
@@ -857,7 +893,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array<string,mixed>
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function saveConfig(array $config): array {
 		$target = $this->schemaTarget(schemaKey: 'ctiAdapterConfig_schema');
 		if ($target === null) {
@@ -865,7 +901,10 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			return $this->writeConfig(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, config: $config);
+			$saved = $this->writeConfig(objectService: $this->objectService(), target: $target, config: $config);
+			// The app page's record of the screen pop is stale now; the next read writes it again.
+			$this->appConfig->deleteKey(AppIdentity::APP_ID, ScreenPopRecord::KEY);
+			return $saved;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'CTI saveConfig failed',
@@ -903,7 +942,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array{ok: bool, platform: string, message: string}
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function testConnection(): array {
 		$platform = $this->activePlatform();
 		if ($platform === '') {
@@ -940,7 +979,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function listEventLog(array $filters = [], int $limit = 50, int $offset = 0): array {
 		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ctiEventLog_schema', '');
@@ -962,7 +1001,7 @@ class CtiService implements CtiServiceInterface {
 	 */
 	private function readEventLog(array $config): array {
 		try {
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = $this->objectService();
 			return $this->rowsToArrays(rows: $objectService->findAll($config));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -1000,7 +1039,7 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function purgeOldEventLog(): int {
 		$target = $this->schemaTarget(schemaKey: 'ctiEventLog_schema');
 		if ($target === null) {
@@ -1010,7 +1049,7 @@ class CtiService implements CtiServiceInterface {
 		$cutoff = gmdate('Y-m-d\TH:i:s\Z', (time() - (30 * 86400)));
 
 		try {
-			return $this->purgeBefore(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, cutoff: $cutoff);
+			return $this->purgeBefore(objectService: $this->objectService(), target: $target, cutoff: $cutoff);
 		} catch (\Throwable $e) {
 			$this->logger->warning('CTI purgeOldEventLog failed', ['exception' => $e->getMessage()]);
 			return 0;
@@ -1113,7 +1152,7 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$objectService = $this->objectService();
 			$objectService->saveObject(
 				$this->eventLogRow(event: $event, verdict: $verdict),
 				new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
@@ -1433,7 +1472,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array{outcome: string, interactionId: string, taskId: string|null}
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function processDisposition(string $interactionId, string $subject, string $outcome, string $notes, string $queue=''): array {
 		return $this->dispositionService->processDisposition(
 			interactionId: $interactionId,
@@ -1451,7 +1490,7 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up
 	 */
-	#[\Override]
+	#[Override]
 	public function escalationQueues(): array {
 		return $this->dispositionService->queueChoices();
 	}//end escalationQueues()

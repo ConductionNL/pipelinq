@@ -83,7 +83,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
-	#[\Override]
+	#[Override]
 	public function getOneForAccount(array $account, string $id): ?array {
 		$invoice = parent::getOneForAccount(account: $account, id: $id);
 		if ($invoice !== null || $this->ledger === null) {
@@ -131,7 +131,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
-	#[\Override]
+	#[Override]
 	protected function visibleRows(array $resolved): array {
 		$rows = parent::visibleRows(resolved: $resolved);
 		if ($this->ledger === null) {
@@ -152,7 +152,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
-	#[\Override]
+	#[Override]
 	protected function isListed(array $object): bool {
 		return in_array(strtolower(trim((string)($object['status'] ?? ''))), self::CART_STATES, true) === false;
 	}//end isListed()
@@ -167,7 +167,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
-	#[\Override]
+	#[Override]
 	protected function present(array $object, ?string $delegatedFrom): array {
 		return [
 			'id' => $this->objectId(object: $object),
@@ -187,7 +187,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return string The sort key.
 	 */
-	#[\Override]
+	#[Override]
 	protected function sortKey(array $object): string {
 		return (string)($object['confirmedAt'] ?? $object['settledAt'] ?? '');
 	}//end sortKey()

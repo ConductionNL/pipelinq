@@ -26,14 +26,14 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The trait answers the register the resolver reads from the app config, '' when none is set,
  * and reads it afresh on every call, so a changed register is seen at once.
  */
-#[CoversClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ResolvesRegisterTest extends TestCase {
 
@@ -85,7 +85,7 @@ class ResolvesRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnswersEmptyWhenUnconfigured(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 
 		$this->assertSame('', self::host($appConfig)->register());

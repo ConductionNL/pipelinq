@@ -56,7 +56,7 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$this->ticket = $config['components']['schemas']['ticket'];
@@ -74,6 +74,15 @@ class OpenClientOnContactMomentTest extends TestCase {
 			'email' => ['incomingEmail', 'email', 'Inkomende e-mail van {{client}}', 'Incoming email from {{client}}'],
 		];
 	}//end inboundRules()
+
+	/**
+	 * The inbound rule ids alone, for tests that need only the rule.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function inboundRuleIds(): array {
+		return array_map(static fn (array $row): array => [$row[0]], self::inboundRules());
+	}//end inboundRuleIds()
 
 	/**
 	 * Each rule fires on a created ticket of its channel, as pipelinq, in Nextcloud and as a web push.
@@ -108,7 +117,7 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
-	#[DataProvider('inboundRules')]
+	#[DataProvider('inboundRuleIds')]
 	public function testTheRuleNotifiesTheHandlerAndTheSalesGroup(string $ruleId): void {
 		$this->assertSame(
 			[['kind' => 'field', 'field' => 'assignee'], ['kind' => 'groups', 'groups' => ['sales']]],
@@ -126,7 +135,7 @@ class OpenClientOnContactMomentTest extends TestCase {
 	 *
 	 * @spec openspec/changes/pipelinq-open-client-on-contactmoment/specs/contactmomenten/spec.md
 	 */
-	#[DataProvider('inboundRules')]
+	#[DataProvider('inboundRuleIds')]
 	public function testTheRuleOpensTheRelatedClient(string $ruleId): void {
 		$this->assertSame(
 			[

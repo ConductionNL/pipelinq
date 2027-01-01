@@ -90,7 +90,7 @@ class BookingLinkAppointmentsTest extends TestCase {
 	 * @return IConfig The config.
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			function (string $uid, string $app, string $key, string $default = ''): string {
 				if ($this->readsBeforeRace === 0) {
@@ -117,7 +117,7 @@ class BookingLinkAppointmentsTest extends TestCase {
 	 * @return BookingLinkAppointments The appointments.
 	 */
 	private function appointments(): BookingLinkAppointments {
-		$bookings = $this->createMock(originalClassName: BookingLinkService::class);
+		$bookings = $this->createMock(type: BookingLinkService::class);
 		$bookings->method('owner')->willReturnCallback(
 			static fn (string $token): ?array => match ($token) {
 				self::TOKEN => ['uid' => 'daan', 'name' => 'Daan Verbeek', 'zone' => 'Europe/Amsterdam'],
@@ -125,7 +125,7 @@ class BookingLinkAppointmentsTest extends TestCase {
 			}
 		);
 
-		$confirmation = $this->createMock(originalClassName: BookingLinkConfirmation::class);
+		$confirmation = $this->createMock(type: BookingLinkConfirmation::class);
 		$confirmation->method('cancelled')->willReturnCallback(
 			function (string $owner, array $booking, DateTimeImmutable $stamp): bool {
 				$this->told[] = [$owner, $booking, $stamp->getTimestamp()];
@@ -133,7 +133,7 @@ class BookingLinkAppointmentsTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => (new DateTimeImmutable($this->now))->getTimestamp());
 
 		return new BookingLinkAppointments(

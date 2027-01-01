@@ -30,6 +30,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * ContactMomentLeafController::create called as Nextcloud dispatches it: the
@@ -42,7 +43,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @spec openspec/changes/contact-moments-on-pipelinq-schema/specs/contactmomenten/spec.md#requirement-contact-moments-are-a-data-provider-leaf-with-append-req-cmd-003
  */
 #[CoversClass(\OCA\Pipelinq\Controller\ContactMomentLeafController::class)]
-#[CoversClass(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
 class ContactMomentCreateGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ContactMomentCreateGolden.json';
 
@@ -130,13 +131,13 @@ class ContactMomentCreateGoldenTest extends TestCase {
 	private function runScenario(array $scenario): array {
 		$this->trace = [];
 		$params = ($scenario['params'] ?? []);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);
 		$request->method('getParams')->willReturn($params);
 
-		$provider = $this->createMock(ContactMomentLeafProvider::class);
+		$provider = $this->createStub(ContactMomentLeafProvider::class);
 		$provider->method('create')->willReturnCallback(
 			function (string $hostId, array $payload) use ($scenario): array {
 				$this->trace[] = ['create' => ['hostId' => $hostId, 'payload' => $payload]];

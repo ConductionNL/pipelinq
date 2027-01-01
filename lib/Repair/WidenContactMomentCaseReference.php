@@ -41,6 +41,7 @@ use OCA\Pipelinq\Repair\Support\SystemRowSaver;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -83,7 +84,7 @@ class WidenContactMomentCaseReference implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-references-a-case-semantically-req-cmd-002
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Widen a contact moment\'s single case reference into a one-element set';
 	}//end getName()
@@ -127,7 +128,7 @@ class WidenContactMomentCaseReference implements IRepairStep {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-references-a-case-semantically-req-cmd-002
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->ticketService->isConfigured() === false) {
 			$output->info('Ticket surface not configured — skipping the case reference widening.');

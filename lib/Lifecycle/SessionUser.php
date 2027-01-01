@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\Contracts\SessionUserInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Reads the user from the session and asks the group manager about admin
@@ -57,7 +58,7 @@ class SessionUser implements SessionUserInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-2
 	 */
-	#[\Override]
+	#[Override]
 	public function uid(): string {
 		$user = $this->userSession->getUser();
 		if ($user instanceof IUser) {
@@ -76,7 +77,7 @@ class SessionUser implements SessionUserInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-2
 	 */
-	#[\Override]
+	#[Override]
 	public function isAdmin(string $uid): bool {
 		return $this->groupManager->isAdmin($uid);
 	}//end isAdmin()

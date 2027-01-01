@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ReportingSlaMath;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,7 +60,7 @@ final class ReportingSlaMathProbe {
  *
  * @spec exclude shared plumbing of ReportingService, no spec surface of its own.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ReportingSlaMath::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ReportingSlaMath::class)]
 final class ReportingSlaMathTest extends TestCase {
 
 	/**

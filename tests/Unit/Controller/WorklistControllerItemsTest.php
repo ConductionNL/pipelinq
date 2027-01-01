@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Pipelinq\Controller\WorklistController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkFilters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkRequestCheck::class)]
 class WorklistControllerItemsTest extends TestCase {
 
 	/**
@@ -74,17 +75,17 @@ class WorklistControllerItemsTest extends TestCase {
 	 * @return WorklistController
 	 */
 	private function controller(array $params = [], bool $signed = true): WorklistController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 		$user = null;
 		if ($signed === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('agent');
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new WorklistController($request, $this->worklist, $session, $this->logger);

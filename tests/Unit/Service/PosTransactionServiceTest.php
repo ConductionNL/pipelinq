@@ -67,10 +67,10 @@ class PosTransactionServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$container = $this->createMock(ContainerInterface::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->groupManager = $this->createMock(IGroupManager::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
+		$this->groupManager = $this->createStub(IGroupManager::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$policy = new PosAccessPolicy(
 			appConfig: $this->appConfig,
@@ -81,7 +81,7 @@ class PosTransactionServiceTest extends TestCase {
 			$this->appConfig,
 			$policy,
 			$logger,
-			$this->createMock(IEventDispatcher::class),
+			$this->createStub(IEventDispatcher::class),
 		);
 	}//end setUp()
 

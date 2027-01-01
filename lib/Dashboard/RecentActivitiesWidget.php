@@ -19,6 +19,8 @@
 
 namespace OCA\Pipelinq\Dashboard;
 
+use Override;
+
 use OCP\IL10N;
 
 /**
@@ -44,7 +46,7 @@ class RecentActivitiesWidget extends AbstractPipelinqWidget {
 	 * @return string The widget ID
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
-	#[\Override]
+	#[Override]
 	public function getId(): string {
 		return 'pipelinq_recent_activities_widget';
 	}//end getId()
@@ -55,7 +57,7 @@ class RecentActivitiesWidget extends AbstractPipelinqWidget {
 	 * @return string The widget title
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
-	#[\Override]
+	#[Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Recent Activities');
 	}//end getTitle()
@@ -66,7 +68,7 @@ class RecentActivitiesWidget extends AbstractPipelinqWidget {
 	 * @return int The sort order
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
-	#[\Override]
+	#[Override]
 	public function getOrder(): int {
 		return 12;
 	}//end getOrder()
@@ -76,7 +78,7 @@ class RecentActivitiesWidget extends AbstractPipelinqWidget {
 	 *
 	 * @return string The entry name
 	 */
-	#[\Override]
+	#[Override]
 	protected function scriptEntry(): string {
 		return 'recentActivitiesWidget';
 	}//end scriptEntry()

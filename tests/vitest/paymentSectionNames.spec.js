@@ -28,7 +28,9 @@ const en = JSON.parse(read('l10n/source/en.json')).translations
 function sectionOf(file) {
 	const source = read(file)
 	const name = source.match(/:name="t\('pipelinq', '([^']+)'\)"/)?.[1]
-	const description = source.match(/:description="\s*t\(\s*'pipelinq',\s*'([^']+)'/)?.[1]
+	const description = source.match(
+		/:description="\s*t\(\s*'pipelinq',\s*'([^']+)'/,
+	)?.[1]
 	return { name, description }
 }
 
@@ -62,6 +64,8 @@ describe('the two payment sections of the admin page', () => {
 
 	it('say in their descriptions what each one is', () => {
 		expect(providers.description).toMatch(/^Who processes the money/)
-		expect(tillMethods.description).toMatch(/^How a customer can pay at the till/)
+		expect(tillMethods.description).toMatch(
+			/^How a customer can pay at the till/,
+		)
 	})
 })

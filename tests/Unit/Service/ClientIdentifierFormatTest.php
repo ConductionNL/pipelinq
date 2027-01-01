@@ -28,7 +28,7 @@ class ClientIdentifierFormatTest extends TestCase {
 	 * @return ClientIdentifierFormat
 	 */
 	private function format(): ClientIdentifierFormat {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array)$parameters)
 		);

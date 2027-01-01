@@ -170,7 +170,7 @@ class CampaignFormDestinationTest extends TestCase {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function testTheFormCarriesTheDefaultLeadPipeline(): void {
-		$pipelines = $this->createMock(originalClassName: LeadPipelineDefault::class);
+		$pipelines = $this->createMock(type: LeadPipelineDefault::class);
 		$pipelines->method('pipelineId')->willReturn('pipe-sales');
 
 		$destination = (new CampaignFormDestination(pipelines: $pipelines))->forCampaign(campaignId: 'camp-1', campaign: ['name' => 'Webinar']);
@@ -185,7 +185,7 @@ class CampaignFormDestinationTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoLeadPipelineNamesNone(): void {
-		$pipelines = $this->createMock(originalClassName: LeadPipelineDefault::class);
+		$pipelines = $this->createMock(type: LeadPipelineDefault::class);
 		$pipelines->method('pipelineId')->willReturn('');
 
 		$destination = (new CampaignFormDestination(pipelines: $pipelines))->forCampaign(campaignId: 'camp-1', campaign: []);

@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\NonEmptyString;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Null, non-scalar and empty values are null; scalars are strings.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\NonEmptyString::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\NonEmptyString::class)]
 class NonEmptyStringTest extends TestCase {
 
 	/**

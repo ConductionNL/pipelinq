@@ -58,7 +58,7 @@ class BookingLinkChoicesControllerTest extends TestCase {
 	 * @return BookingLinkChoicesController The controller.
 	 */
 	private function controller(?string $uid, array $body = []): BookingLinkChoicesController {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createStub(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, string $default = ''): string => ($this->prefs[$user . '/' . $key] ?? $default)
 		);
@@ -71,13 +71,13 @@ class BookingLinkChoicesControllerTest extends TestCase {
 
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default));
 
 		return new BookingLinkChoicesController(request: $request, choices: new BookingLinkChoices(config: $config), session: $session);

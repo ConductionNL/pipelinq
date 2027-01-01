@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyPaymentServiceInterface;
+use Override;
 use RuntimeException;
 
 /**
@@ -61,7 +62,7 @@ class LoyaltyPaymentService implements LoyaltyPaymentServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-transactions/spec.md#requirement-loyalty-points-can-pay-part-of-a-sale
 	 */
-	#[\Override]
+	#[Override]
 	public function payWithPoints(string $accountId, int $points, string $posTransactionId): array {
 		return $this->payFor(spend: ['accountId' => $accountId, 'points' => $points, 'posTransactionId' => $posTransactionId]);
 	}//end payWithPoints()

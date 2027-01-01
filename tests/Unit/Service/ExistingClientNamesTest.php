@@ -42,7 +42,7 @@ class ExistingClientNamesTest extends TestCase {
 	 * @return ExistingClientNames
 	 */
 	private function build(array $clients, bool $installed=true, bool $failing=false): ExistingClientNames {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(type: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnMap(
 			[
 				['register', 'pipelinq'],
@@ -76,9 +76,9 @@ class ExistingClientNamesTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$apps = [];
 		if ($installed === true) {
 			$apps = ['openregister'];
@@ -90,7 +90,7 @@ class ExistingClientNamesTest extends TestCase {
 			settings: $settings,
 			container: $container,
 			appManager: $appManager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end build()
 

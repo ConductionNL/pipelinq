@@ -1,0 +1,4 @@
+- [x] Add the open-portal header action to ClientDetail
+- [x] Pin it in tests/vitest/clientPortalAction.spec.js
+- [ ] Edit button bound to a schema action (needs a decision)
+- [ ] Side column cards and environment card (need data sources)

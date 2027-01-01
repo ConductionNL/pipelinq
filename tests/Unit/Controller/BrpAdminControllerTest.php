@@ -45,7 +45,7 @@ final class BrpAdminControllerTest extends TestCase {
 	 */
 	private function save(array $body): array {
 		$this->events = [];
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (array_key_exists($key, $body) === true ? $body[$key] : $default)
 		);
@@ -127,9 +127,9 @@ final class BrpAdminControllerTest extends TestCase {
 		);
 
 		return new BrpAdminController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			appConfig: $appConfig,
-			secureRandom: ($random ?? $this->createMock(originalClassName: ISecureRandom::class)),
+			secureRandom: ($random ?? $this->createMock(type: ISecureRandom::class)),
 		);
 	}//end controllerOver()
 

@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Adapter;
 
+use Override;
+
 /**
  * Google Cloud Storage export sink adapter.
  *
@@ -39,7 +41,7 @@ class GcsExportAdapter extends AbstractOpenConnectorSink {
 	 * @return string The type ('gcs').
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getType(): string {
 		return 'gcs';
 	}//end getType()
@@ -51,7 +53,7 @@ class GcsExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @return string The object metadata (or a generic ack when absent).
 	 */
-	#[\Override]
+	#[Override]
 	protected function acknowledge(array $result): string {
 		return (string)($result['generation'] ?? $result['md5Hash'] ?? ($result['path'] ?? ''));
 	}//end acknowledge()

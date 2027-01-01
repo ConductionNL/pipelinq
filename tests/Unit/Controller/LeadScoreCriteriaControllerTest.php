@@ -47,11 +47,11 @@ final class LeadScoreCriteriaControllerTest extends TestCase {
 	 * @return LeadScoreCriteriaController
 	 */
 	private function controller(LeadScoreCriteriaServiceInterface $service, array $params = []): LeadScoreCriteriaController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key) => ($params[$key] ?? null));
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new LeadScoreCriteriaController(request: $request, criteria: $service, userSession: $session);
@@ -63,7 +63,7 @@ final class LeadScoreCriteriaControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexAnswersTheCriteriaInForce(): void {
-		$service = $this->createMock(originalClassName: LeadScoreCriteriaServiceInterface::class);
+		$service = $this->createMock(type: LeadScoreCriteriaServiceInterface::class);
 		$service->method('current')->willReturn((new LeadScoreCriteria())->defaults());
 
 		$response = $this->controller(service: $service)->index();
@@ -79,7 +79,7 @@ final class LeadScoreCriteriaControllerTest extends TestCase {
 	 */
 	public function testUpdatePassesTheThreeFields(): void {
 		$params = (new LeadScoreCriteria())->defaults() + ['_route' => 'x', 'other' => 'ignored'];
-		$service = $this->createMock(originalClassName: LeadScoreCriteriaServiceInterface::class);
+		$service = $this->createMock(type: LeadScoreCriteriaServiceInterface::class);
 		$service->expects($this->once())->method('save')
 			->with((new LeadScoreCriteria())->defaults(), 'admin')
 			->willReturn((new LeadScoreCriteria())->defaults() + ['recalculation' => 'queued']);
@@ -96,7 +96,7 @@ final class LeadScoreCriteriaControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalAnswersWithItsStatus(): void {
-		$service = $this->createMock(originalClassName: LeadScoreCriteriaServiceInterface::class);
+		$service = $this->createMock(type: LeadScoreCriteriaServiceInterface::class);
 		$service->method('save')->willThrowException(new LeadScoreCriteriaException(message: 'Points are a whole number from 0 to 100.', httpStatus: 400));
 
 		$response = $this->controller(service: $service)->update();

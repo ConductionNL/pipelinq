@@ -22,7 +22,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ActivityTimelineServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\AnalyticsServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentEmailServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
@@ -190,6 +189,7 @@ use OCA\Pipelinq\Kernel\Contracts\PosPaymentServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosRefundServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosRoleServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosStaffReportServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\Customer360ReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosStaffServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosTenderServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosTransactionServiceInterface;
@@ -443,7 +443,6 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart1(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ActivityTimelineServiceInterface::class, ActivityTimelineService::class);
-		$context->registerServiceAlias(AnalyticsServiceInterface::class, AnalyticsService::class);
 		$context->registerServiceAlias(ApSyncNotifierInterface::class, ApSyncNotifier::class);
 		$context->registerServiceAlias(ArticleMoveServiceInterface::class, ArticleMoveService::class);
 		$context->registerServiceAlias(AppointmentDepositServiceInterface::class, AppointmentDepositService::class);
@@ -867,6 +866,7 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart18(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ZtcClientInterface::class, ZtcClient::class);
+		$context->registerServiceAlias(Customer360ReportServiceInterface::class, Customer360ReportService::class);
 	}//end registerAliasesPart18()
 
 

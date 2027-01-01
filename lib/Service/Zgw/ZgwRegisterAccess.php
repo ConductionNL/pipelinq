@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\Contracts\ZgwRegisterAccessInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -97,7 +98,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function find(string $schema, string $id): ?array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -124,7 +125,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function findAll(string $schema, array $filters = []): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
@@ -198,7 +199,7 @@ class ZgwRegisterAccess implements ZgwRegisterAccessInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function save(string $schema, array $data, ?string $uuid = null): ?array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {

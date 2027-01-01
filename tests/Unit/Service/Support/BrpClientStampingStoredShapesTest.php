@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\BrpClientStamping;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A stored client or person is read as an array whatever shape the object service returns it in.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\BrpClientStamping::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\BrpClientStamping::class)]
 class BrpClientStampingStoredShapesTest extends TestCase {
 
 	/**

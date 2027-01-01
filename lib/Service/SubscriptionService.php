@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Support\SubscriptionContactKey;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -179,7 +180,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-self-service-subscribe-creates-a-pending-subscription
 	 */
-	#[\Override]
+	#[Override]
 	public function subscribe(
 		string $listId,
 		string $email,
@@ -240,7 +241,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-confirmation-token-is-verified-before-a-subscription-is-confirmed
 	 */
-	#[\Override]
+	#[Override]
 	public function confirm(string $token, string $ipAddress = ''): array {
 		$payload = $this->tokens->verify(token: $token, purpose: ListTokenService::PURPOSE_CONFIRM);
 		if ($payload === null) {
@@ -332,7 +333,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-unsubscribe-is-first-party-and-takes-one-click
 	 */
-	#[\Override]
+	#[Override]
 	public function peekUnsubscribeToken(string $token): ?array {
 		$subscription = $this->subscriptionForUnsubscribeToken(token: $token);
 		if ($subscription === null) {
@@ -371,7 +372,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 *  one-click-everything mode the RFC 8058 header and the footer link both
 	 *  offer; it is the method's contract, not a toggle to split.
 	 */
-	#[\Override]
+	#[Override]
 	public function unsubscribeByToken(string $token, bool $global = false, string $reason = ''): array {
 		$subscription = $this->subscriptionForUnsubscribeToken(token: $token);
 		if ($subscription === null) {
@@ -402,7 +403,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-unsubscribe-is-first-party-and-takes-one-click
 	 */
-	#[\Override]
+	#[Override]
 	public function unsubscribeFromList(string $listId, string $contactId, string $reason = ''): bool {
 		foreach ($this->loadSubscriptions(filters: ['listId' => $listId, 'contactId' => $contactId]) as $subscription) {
 			if ($this->closeSubscription(subscription: $subscription, reason: $reason) === true) {
@@ -423,7 +424,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-unsubscribe-is-first-party-and-takes-one-click
 	 */
-	#[\Override]
+	#[Override]
 	public function globalUnsubscribe(string $contactId, string $reason = ''): int {
 		if ($contactId === '') {
 			return 0;
@@ -459,7 +460,7 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-soft-opt-in-records-its-ground-and-the-objection-offered
 	 */
-	#[\Override]
+	#[Override]
 	public function importSoftOptIn(string $listId, string $contactId, string $email, array $evidence): array {
 		$list = $this->lists->getMailingListById(listId: $listId);
 		$run = new ListSignupRun(listId: $listId, email: strtolower(trim($email)));

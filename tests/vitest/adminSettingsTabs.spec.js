@@ -198,7 +198,7 @@ describe('the admin page tabs', () => {
 	})
 
 	it('puts the till customer lookup on its own tab', () => {
-		expect(tab('pos-lookup')).toContain('<PosCustomerSettings')
+		expect(tab('pos-lookup')).toContain('<PosCustomerSettingsSection')
 		expect(source).toContain("return '#pos-lookup'")
 	})
 

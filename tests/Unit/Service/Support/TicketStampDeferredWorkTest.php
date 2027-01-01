@@ -28,7 +28,7 @@ use OCA\Pipelinq\Listener\DeferredObjectWork;
 use OCA\Pipelinq\Service\Support\TicketFirstResponseWork;
 use OCA\Pipelinq\Service\Support\TicketSatisfactionWork;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +37,9 @@ use RuntimeException;
 /**
  * The satisfaction rating and the first answer are written on the ticket once, from the deferred queue.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\TicketSatisfactionWork::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Support\TicketFirstResponseWork::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Support\StampsTicketOnce::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\TicketSatisfactionWork::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\TicketFirstResponseWork::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\StampsTicketOnce::class)]
 class TicketStampDeferredWorkTest extends TestCase {
 
 	/**
@@ -76,8 +76,8 @@ class TicketStampDeferredWorkTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array $object, $options): ObjectEntityInterface {
 				$this->saves[] = [$object, $options];
@@ -94,7 +94,7 @@ class TicketStampDeferredWorkTest extends TestCase {
 	 * @return ObjectEntityInterface&MockObject
 	 */
 	private function ticket(array $data): ObjectEntityInterface {
-		$ticket = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$ticket = $this->createMock(type: ObjectEntityInterface::class);
 		$ticket->method('getObject')->willReturn($data);
 		return $ticket;
 	}//end ticket()
@@ -128,7 +128,7 @@ class TicketStampDeferredWorkTest extends TestCase {
 	 * @return IAppConfig&MockObject
 	 */
 	private function config(string $register = 'reg-1', string $schema = 'ticket-1'): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $register,
@@ -334,7 +334,7 @@ class TicketStampDeferredWorkTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingFirstAnswerSaveIsLogged(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturn($this->ticket(data: []));
 		$objects->method('saveObject')->willThrowException(new RuntimeException('locked'));
 		$this->objects = $objects;

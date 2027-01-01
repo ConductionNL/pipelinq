@@ -47,6 +47,7 @@
         "Reset your portal password": "Wachtwoord voor het portaal herstellen",
         "Data": "Gegevens",
         "Date": "Datum",
+        "Day": "Dag",
         "Description": "Omschrijving",
         "Destination": "Bestemming",
         "Discount": "Korting",
@@ -111,6 +112,7 @@
         "Messages": "Berichten",
         "Missing objectType or objectId": "Ontbrekend objectType of objectId",
         "Missing uid parameter": "Ontbrekende uid parameter",
+        "Month": "Maand",
         "My Leads": "Mijn leads",
         "My requests": "Mijn verzoeken",
         "Name": "Naam",
@@ -706,6 +708,7 @@
         "Quote {title} accepted for %1$s": "Offerte {title} geaccepteerd voor %1$s",
         "This quote has already been converted": "Deze offerte is al omgezet",
         "Recipient": "Ontvanger",
-        "New customer ticket": "Nieuw klantticket"
+        "New customer ticket": "Nieuw klantticket",
+        "The decision could not be saved.": "De beslissing kon niet worden opgeslagen."
     }
 }

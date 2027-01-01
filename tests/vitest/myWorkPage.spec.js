@@ -43,15 +43,16 @@ describe('the My work page', () => {
 			'my-waiting-on-me',
 			'my-waiting-on-customer',
 		])
-		expect(widget('my-answer-today').content.endpointSource.url).toContain(
-			'bucket=answer-today',
-		)
-		expect(widget('my-waiting-on-me').content.endpointSource.url).toContain(
-			'bucket=waiting-on-me',
-		)
+		// The three lists share one grouped read, each its own bucket of it.
 		expect(
-			widget('my-waiting-on-customer').content.endpointSource.url,
-		).toContain('bucket=waiting-on-customer')
+			['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer'].map(
+				(id) => widget(id).content.endpointSource.responsePath,
+			),
+		).toEqual([
+			'buckets.answer-today',
+			'buckets.waiting-on-me',
+			'buckets.waiting-on-customer',
+		])
 	})
 
 	it('scopes every list and count to the signed-in user', () => {
@@ -171,11 +172,13 @@ describe('the My work page', () => {
 		expect(week.type).toBe('stats-block')
 		expect(week.content.layout).toBe('grid')
 		// REQ-MW-090: the four figures come from the server, scoped to the
-		// user (or the team they chose), not from per-tile list counts.
+		// user (or the team they chose), not from per-tile list counts. They
+		// ride on the grouped worklist read the lists already send.
 		for (const stat of week.content.stats) {
 			expect(stat.endpointSource.url, stat.label).toBe(
-				'/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope',
+				widget('my-answer-today').content.endpointSource.url,
 			)
+			expect(stat.endpointSource.responsePath, stat.label).toBe('week')
 		}
 		expect(week.content.stats.map((s) => s.valueField)).toEqual([
 			'answered',
@@ -253,9 +256,11 @@ describe('the My work page', () => {
 
 	it('heads the page with the date and a summary of the work', () => {
 		expect(page.config.greeting).toBe('date')
-		expect(page.config.descriptionSource.url).toBe(
-			'/apps/pipelinq/api/worklist/summary',
-		)
+		// The sentence is read from the grouped read the lists send, so the
+		// page needs no request of its own for it.
+		const source = page.config.descriptionSource
+		expect(source.path).toBe('text')
+		expect(source.url).toBe(widget('my-answer-today').content.endpointSource.url)
 	})
 
 	it('downloads what the page shows', () => {

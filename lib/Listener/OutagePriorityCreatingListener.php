@@ -29,13 +29,15 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\ContractReportPriorityCap;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Override;
 
 /**
- * Stamps priority `urgent` on a new request ticket of type `storing`.
+ * Stamps priority `urgent` on a new request ticket of type `storing`, or the
+ * lower ceiling the client's contract sets (`highestReportPriority`).
  *
  * @template-implements IEventListener<Event>
  *
@@ -60,10 +62,12 @@ class OutagePriorityCreatingListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig App config, source of the ticket schema id.
+	 * @param IAppConfig                $appConfig App config, source of the ticket schema id.
+	 * @param ContractReportPriorityCap $cap       The ceiling a client's contract sets on an outage's priority.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
+		private readonly ContractReportPriorityCap $cap,
 	) {
 	}//end __construct()
 
@@ -96,9 +100,23 @@ class OutagePriorityCreatingListener implements IEventListener {
 			return;
 		}
 
-		// Merge, never replace: another listener may already have modified the data.
-		$event->setModifiedData(array_merge($event->getModifiedData(), ['priority' => self::OUTAGE_PRIORITY]));
+		$this->stampPriority(event: $event, ticket: $ticket);
 	}//end handle()
+
+	/**
+	 * Store the outage priority, capped by the client's contract, on the event.
+	 *
+	 * Merge, never replace: another listener may already have modified the data.
+	 *
+	 * @param ObjectCreatingEvent  $event  The creating event.
+	 * @param array<string, mixed> $ticket The ticket data.
+	 *
+	 * @return void
+	 */
+	private function stampPriority(ObjectCreatingEvent $event, array $ticket): void {
+		$priority = $this->cap->capped(clientId: (string)($ticket['client'] ?? ''), wanted: self::OUTAGE_PRIORITY);
+		$event->setModifiedData(array_merge($event->getModifiedData(), ['priority' => $priority]));
+	}//end stampPriority()
 
 	/**
 	 * Whether the ticket is a request that reports an outage.

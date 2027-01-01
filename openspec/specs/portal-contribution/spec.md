@@ -45,6 +45,7 @@ pipelinq MUST expose exactly one portal contribution class at the convention FQC
 For a subject with `audience = 'client'`, `getContribution()` MUST return a manifest whose collections expose exactly `request`, `complaint`, and `contract` from the `pipelinq` register — scoped by `client`, `client`, and `clientRef` respectively, all via `scopeClaim: "clientId"` (the pipelinq `client` object UUID) — and whose actions whitelist exactly two `create` actions: `request` with fields `title`, `description`, `category` and `complaint` with fields `title`, `description`, `category`. No action may expose `status`, assignment, pipeline/queue, or SLA fields.
 
 #### Scenario: Client sees org-scoped read collections
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionProviderTest.php::testClientCollectionsAreOrgScoped (phpunit: the client request, complaint and contract collections are scoped by `clientId` on register `pipelinq`, each narrowed to its own kind). The scenario's last line is out of date: the provider now also offers a field-projected `clientContactmoments` collection, which the test expects
 
 - **GIVEN** a resolved subject with `audience = 'client'`
 - **WHEN** `getContribution($subject)` is called
@@ -982,6 +983,7 @@ because it references a stackiq object. The static app list SHALL stay declared 
 - AND it declares no extra options
 
 #### Scenario: The app follows the chosen environment
+@e2e exclude covered by tests/Unit/Portal/PortalRequestTypesTest.php::testTheAppFollowsTheChosenEnvironment (phpunit: `affectedApp` declares `optionsFrom` with list `apps`, dependsOn `environment`, name as value and label, and the extra options Anders and N.v.t. in that order)
 - GIVEN the client `createRequest` action
 - THEN `affectedApp` declares `optionsFrom` with list `apps`, dependsOn `environment`, value and label `name`
 - AND its extra options are Anders and N.v.t., in that order

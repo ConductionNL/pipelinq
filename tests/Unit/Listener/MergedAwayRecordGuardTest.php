@@ -43,7 +43,7 @@ class MergedAwayRecordGuardTest extends TestCase {
 	 * @return bool True when the update was refused.
 	 */
 	private function refused(array $old, array $new): bool {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$event = new ObjectUpdatingEvent(newObject: $this->record(data: $new), oldObject: $this->record(data: $old));
 

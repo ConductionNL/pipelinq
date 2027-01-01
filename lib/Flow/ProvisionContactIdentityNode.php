@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\Pipelinq\Kernel\Contracts\ContactVcardServiceInterface;
 use OCP\IURLGenerator;
+use Override;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -93,7 +94,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -105,7 +106,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getDisplayName(): string {
 		return 'Provision contact identity';
 	}//end getDisplayName()
@@ -117,7 +118,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getDescription(): string {
 		return 'Find or create the addressbook contact a client or contact object must point at, '
 			. 'and put its UID on the item.';
@@ -130,7 +131,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getIcon(): string {
 		return $this->urls->getAbsoluteURL($this->urls->imagePath('pipelinq', 'app.svg'));
 	}//end getIcon()
@@ -144,7 +145,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function isAvailableForScope(int $scope): bool {
 		unset($scope);
 
@@ -158,7 +159,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function configKeys(): array {
 		return ['objectType', 'nameFrom', 'emailFrom', 'phoneFrom', 'output'];
 	}//end configKeys()
@@ -174,7 +175,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function validateConfig(array $config): void {
 		$type = trim((string)($config['objectType'] ?? ''));
 		if (in_array($type, self::OBJECT_TYPES, true) === false) {
@@ -204,7 +205,7 @@ class ProvisionContactIdentityNode implements ICallFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
 		$config = $call->config;

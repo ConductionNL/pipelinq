@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\PageCount;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Pages round up; a non-positive total or limit is 0.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\PageCount::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\PageCount::class)]
 class PageCountTest extends TestCase {
 
 	/**

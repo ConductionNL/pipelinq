@@ -28,14 +28,14 @@ use OCA\Pipelinq\Service\HaalCentraalException;
 use OCA\Pipelinq\Service\PersonLookup\LookupLinks;
 use OCA\Pipelinq\Service\PersonLookup\LookupQuery;
 use OCA\Pipelinq\Service\Support\BrpRemoteFetch;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Fetching a person from the cache or the BRP and shaping the answer.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\BrpRemoteFetch::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\BrpRemoteFetch::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]

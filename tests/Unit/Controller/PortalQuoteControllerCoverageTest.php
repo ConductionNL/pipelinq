@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tests for the portal quote acceptance endpoint.
@@ -42,8 +43,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Controller\PortalQuoteController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
-#[UsesClass(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
-#[UsesClass(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
 class PortalQuoteControllerCoverageTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */
@@ -73,7 +74,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 	}
 
 	private function controller(): PortalQuoteController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => ($name === PortalAssertionVerifierInterface::HEADER ? 'jwt-token' : '')
 		);
@@ -82,7 +83,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-05T10:15:00+00:00'));
 
 		return new PortalQuoteController(

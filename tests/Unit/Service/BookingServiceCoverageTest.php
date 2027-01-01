@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * BookingService against an in-memory object store.
@@ -51,10 +52,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\BookingService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BookingReschedule::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BookingServiceCoverageTest extends TestCase {
 
@@ -461,8 +462,15 @@ class BookingServiceCoverageTest extends TestCase {
 			'b-1'   => self::booking(),
 			'svc-1' => ['cancellationPolicy' => 'always-charge', 'price' => 50.0],
 		];
-		$payment = $this->getMockBuilder(\stdClass::class)->addMethods(['chargeCancellationFee'])->getMock();
-		$payment->expects(self::never())->method('chargeCancellationFee');
+		// A provider that records every charge, so the test can assert none was made.
+		$payment = new class {
+			public int $charges = 0;
+
+			public function chargeCancellationFee(mixed ...$arguments): mixed {
+				$this->charges++;
+				return null;
+			}
+		};
 		$service = $this->service();
 		$service->setPaymentProvider(provider: $payment);
 
@@ -471,6 +479,7 @@ class BookingServiceCoverageTest extends TestCase {
 		$saved = $this->savedBooking(uuid: 'b-1');
 		self::assertSame('cancelled-by-business', $saved['status']);
 		self::assertSame('system', $saved['cancelledBy']);
+		self::assertSame(0, $payment->charges);
 	}//end testCancellationWithoutActorIsTheBusinessesBySystem()
 
 	/**
@@ -501,8 +510,15 @@ class BookingServiceCoverageTest extends TestCase {
 			'b-2'   => self::booking(['serviceId' => '']),
 			'svc-1' => ['cancellationPolicy' => 'always-charge', 'price' => 50.0],
 		];
-		$payment = $this->getMockBuilder(\stdClass::class)->addMethods(['chargeCancellationFee'])->getMock();
-		$payment->expects(self::never())->method('chargeCancellationFee');
+		// A provider that records every charge, so the test can assert none was made.
+		$payment = new class {
+			public int $charges = 0;
+
+			public function chargeCancellationFee(mixed ...$arguments): mixed {
+				$this->charges++;
+				return null;
+			}
+		};
 		$service = $this->service();
 		$service->setPaymentProvider(provider: $payment);
 
@@ -511,6 +527,7 @@ class BookingServiceCoverageTest extends TestCase {
 
 		self::assertSame('cancelled-by-customer', $this->savedBooking(uuid: 'b-1')['status']);
 		self::assertSame('cancelled-by-customer', $this->savedBooking(uuid: 'b-2')['status']);
+		self::assertSame(0, $payment->charges);
 	}//end testCancellationWithoutStartOrServiceIsFree()
 
 	/**
