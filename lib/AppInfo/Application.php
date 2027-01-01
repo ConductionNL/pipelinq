@@ -49,6 +49,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\Comments\ICommentsManager;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -91,7 +92,7 @@ class Application extends App implements IBootstrap {
 	 *  its own register() had run — the load-order hazard the prelude exists to
 	 *  avoid.
 	 */
-	#[\Override]
+	#[Override]
 	public function register(IRegistrationContext $context): void {
 		$this->registerContractsAndBindings(context: $context);
 		$this->registerOpenRegisterHost(context: $context);
@@ -338,7 +339,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function boot(IBootContext $context): void {
 		$server = $context->getServerContainer();
 
