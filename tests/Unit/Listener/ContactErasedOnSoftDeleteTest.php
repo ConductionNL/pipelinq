@@ -172,18 +172,18 @@ class ContactErasedOnSoftDeleteTest extends TestCase {
 	 * @spec openspec/specs/consent-in-integriq/spec.md#scenario-a-restore-does-not-erase-and-does-not-bring-the-evidence-back
 	 */
 	public function testARestoreAfterASoftDeleteBringsNothingBack(): void {
-		$this->listener->handle(new ObjectUpdatedEvent(newObject: $this->entity('c-1', '17', true), oldObject: $this->entity('c-1', '17', false)));
+		$this->listener->handle(new ObjectUpdatedEvent(newObject: $this->entity(uuid: 'c-1', schema: '17', trashed: true), oldObject: $this->entity(uuid: 'c-1', schema: '17', trashed: false)));
 		$eventsAfterSoftDelete = count($this->integriq->changeEvents);
 		$historyAfterSoftDelete = $this->store->ofSchema('messagingConsentRecord');
 
-		$this->listener->handle(new ObjectUpdatedEvent(newObject: $this->entity('c-1', '17', false), oldObject: $this->entity('c-1', '17', true)));
+		$this->listener->handle(new ObjectUpdatedEvent(newObject: $this->entity(uuid: 'c-1', schema: '17', trashed: false), oldObject: $this->entity(uuid: 'c-1', schema: '17', trashed: true)));
 
-		self::assertCount($eventsAfterSoftDelete, $this->integriq->changeEvents, 'the restore sends nothing to integriq');
-		self::assertSame($historyAfterSoftDelete, $this->store->ofSchema('messagingConsentRecord'), 'pipelinq erases nothing more');
+		self::assertCount(expectedCount: $eventsAfterSoftDelete, haystack: $this->integriq->changeEvents, message: 'the restore sends nothing to integriq');
+		self::assertSame(expected: $historyAfterSoftDelete, actual: $this->store->ofSchema('messagingConsentRecord'), message: 'pipelinq erases nothing more');
 		$row = $this->integriq->rowsFor('jan@example.nl')[0];
-		self::assertSame('opted-out', $row['state'], 'the opt-out stays');
-		self::assertSame('', $row['contactRef'], 'the contact link stays gone');
-		self::assertSame([], $row['evidence'], 'the evidence stays gone');
+		self::assertSame(expected: 'opted-out', actual: $row['state'], message: 'the opt-out stays');
+		self::assertSame(expected: '', actual: $row['contactRef'], message: 'the contact link stays gone');
+		self::assertSame(expected: [], actual: $row['evidence'], message: 'the evidence stays gone');
 	}//end testARestoreAfterASoftDeleteBringsNothingBack()
 
 	/**
