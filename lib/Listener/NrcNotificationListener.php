@@ -48,6 +48,7 @@ use OCA\Pipelinq\Kernel\Contracts\NrcNotificationListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\ZgwRegisterAccessInterface;
 use OCA\Pipelinq\Kernel\Contracts\ZrcClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\ZtcClientInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -88,7 +89,7 @@ class NrcNotificationListener implements NrcNotificationListenerInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-007
 	 */
-	#[\Override]
+	#[Override]
 	public function dispatch(array $abonnement, array $notification): void {
 		$start = microtime(true);
 

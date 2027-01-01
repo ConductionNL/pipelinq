@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\RegisterAccessSyncInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 
 /**
  * Apply a changed CRM group or CRM read group to the registers.
@@ -70,7 +71,7 @@ class SyncRegisterAccessJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$this->access->sync();
 	}//end run()

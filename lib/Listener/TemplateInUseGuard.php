@@ -36,6 +36,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -85,7 +86,7 @@ class TemplateInUseGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/marketing-mail-templates/spec.md#REQ-MMT-001
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectDeletingEvent) === false) {
 			return;

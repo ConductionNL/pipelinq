@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -64,7 +65,7 @@ class CallMirrorRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$removed = $this->mirror->purgeExpired();
 		$this->logger->info('Call mirror retention run completed', ['removed' => $removed]);
