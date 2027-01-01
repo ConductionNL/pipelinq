@@ -24,6 +24,9 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapperInterface;
+use OCA\OpenRegister\Exception\BulkJobRefusedException;
+use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
+use OCA\OpenRegister\Service\BulkJob\BulkJobServiceInterface;
 use OCA\Pipelinq\Controller\BulkChangesController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\BulkJob\BulkJobRows;
@@ -45,20 +48,31 @@ class BulkChangesControllerTest extends TestCase {
 
 	private CrmPrivilegeCheck&MockObject $privilege;
 
+	private BulkJobReversalInterface&MockObject $reversal;
+
+	private BulkJobServiceInterface&MockObject $service;
+
+	private IRequest&MockObject $request;
+
 	private BulkChangesController $controller;
 
 	protected function setUp(): void {
 		$this->jobs      = $this->createMock(BulkJobMapperInterface::class);
 		$this->privilege = $this->createMock(CrmPrivilegeCheck::class);
+		$this->reversal  = $this->createMock(BulkJobReversalInterface::class);
+		$this->service   = $this->createMock(BulkJobServiceInterface::class);
+		$this->request   = $this->createMock(IRequest::class);
 		$appConfig       = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '3', 'client_schema' => '11', 'contact_schema' => '12'][$key] ?? $default
 		);
 
 		$this->controller = new BulkChangesController(
-			$this->createMock(IRequest::class),
+			$this->request,
 			$this->jobs,
 			new BulkJobRows(),
+			$this->reversal,
+			$this->service,
 			$this->privilege,
 			$appConfig,
 			$this->createMock(IL10N::class)
@@ -88,5 +102,86 @@ class BulkChangesControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame([7], array_column($response->getData()['results'], 'id'));
+	}
+
+	private function ownJob(array $extra = []): BulkJob&MockObject {
+		$this->privilege->method('translatedRefusal')->willReturn(null);
+		$this->privilege->method('actingUserId')->willReturn('alice');
+		$job = $this->createMock(BulkJob::class);
+		$job->method('getStartedBy')->willReturn('alice');
+		$job->method('jsonSerialize')->willReturn(
+			array_merge(
+				[
+					'id'              => 7,
+					'registerId'      => 3,
+					'schemaId'        => 11,
+					'state'           => 'completed',
+					'created'         => '2026-11-13T09:00:00+00:00',
+					'parameters'      => ['properties' => ['industry' => 'Energy']],
+					'counts'          => ['applied' => 4],
+					'reversible'      => true,
+					'reversibleUntil' => '2999-01-01T00:00:00+00:00',
+				],
+				$extra
+			)
+		);
+		$this->jobs->method('find')->with(7)->willReturn($job);
+
+		return $job;
+	}
+
+	public function testPreviewSaysWhatTheUndoWouldChange(): void {
+		$this->ownJob();
+
+		$response = $this->controller->undoPreview(7);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(4, $response->getData()['records']);
+		$this->assertSame('industry', $response->getData()['fields']);
+	}
+
+	public function testPreviewOfAnotherUsersJobIsNotFound(): void {
+		$this->privilege->method('translatedRefusal')->willReturn(null);
+		$this->privilege->method('actingUserId')->willReturn('bob');
+		$job = $this->createMock(BulkJob::class);
+		$job->method('getStartedBy')->willReturn('alice');
+		$this->jobs->method('find')->willReturn($job);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->undoPreview(7)->getStatus());
+	}
+
+	public function testPreviewPastTheWindowIsAConflict(): void {
+		$this->ownJob(['reversibleUntil' => '2020-01-01T00:00:00+00:00']);
+
+		$this->assertSame(Http::STATUS_CONFLICT, $this->controller->undoPreview(7)->getStatus());
+	}
+
+	public function testUndoReversesThenCommitsWithTheReason(): void {
+		$this->ownJob();
+		$this->request->method('getParam')->with('reason')->willReturn('Wrong industry');
+		$reversal  = $this->createMock(BulkJob::class);
+		$committed = $this->createMock(BulkJob::class);
+		$committed->method('jsonSerialize')->willReturn(['id' => 8]);
+		$this->reversal->expects($this->once())->method('reverse')->willReturn($reversal);
+		$this->service->expects($this->once())->method('commit')->with($reversal, 'Wrong industry')->willReturn($committed);
+
+		$response = $this->controller->undo(7);
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		$this->assertSame(8, $response->getData()['id']);
+	}
+
+	public function testUndoOfAJobPastItsWindowCommitsNothing(): void {
+		$this->ownJob(['reversibleUntil' => '2020-01-01T00:00:00+00:00']);
+		$this->reversal->expects($this->never())->method('reverse');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $this->controller->undo(7)->getStatus());
+	}
+
+	public function testUndoRefusedByOpenRegisterIsUnprocessable(): void {
+		$this->ownJob();
+		$this->reversal->method('reverse')->willThrowException(new BulkJobRefusedException('no'));
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $this->controller->undo(7)->getStatus());
 	}
 }

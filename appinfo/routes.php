@@ -115,6 +115,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         // Bulk changes page: the caller's own bulk jobs on clients and contacts
         ['name' => 'bulkChanges#index', 'url' => '/api/bulk-changes', 'verb' => 'GET'],
+        ['name' => 'bulkChanges#undoPreview', 'url' => '/api/bulk-changes/{id}/undo-preview', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
+        ['name' => 'bulkChanges#undo', 'url' => '/api/bulk-changes/{id}/undo', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
 
         // Prospect discovery
         ['name' => 'prospect#index', 'url' => '/api/prospects', 'verb' => 'GET'],

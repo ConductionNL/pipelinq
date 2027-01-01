@@ -30,6 +30,15 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  */
 interface BulkJobMapperInterface {
 	/**
+	 * One job.
+	 *
+	 * @param int $id The job id.
+	 *
+	 * @return BulkJob The job.
+	 */
+	public function find(int $id): BulkJob;
+
+	/**
 	 * The jobs one user started.
 	 *
 	 * @param string    $startedBy The actor's uid.

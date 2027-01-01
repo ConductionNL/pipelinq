@@ -28,6 +28,15 @@ namespace OCA\OpenRegister\Db;
  */
 class BulkJob {
 	/**
+	 * The uid that started the job.
+	 *
+	 * @return string The uid.
+	 */
+	public function getStartedBy(): string {
+		return '';
+	}//end getStartedBy()
+
+	/**
 	 * The job as OpenRegister serialises it.
 	 *
 	 * @return array<string, mixed> The job.
