@@ -28,7 +28,6 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\BulkJob\BulkScope;
 use OCA\Pipelinq\Service\BulkJob\BulkScopeResolver;
 use OCA\Pipelinq\Service\RegisterResolverService;
-use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -41,7 +40,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BulkScopeResolver::class)]
 #[UsesClass(BulkScope::class)]
 #[UsesClass(RegisterResolverService::class)]
-#[UsesClass(ResolvesRegister::class)]
 class BulkScopeResolverTest extends TestCase {
 	/** @var IAppConfig&MockObject */
 	private IAppConfig $appConfig;
