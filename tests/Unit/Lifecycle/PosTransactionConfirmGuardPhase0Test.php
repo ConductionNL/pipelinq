@@ -159,18 +159,18 @@ class PosTransactionConfirmGuardPhase0Test extends TestCase {
 		ConfirmGuardFakeSchemaMapper $mapper,
 		array $config,
 	): PosTransactionConfirmGuard {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 		$groupManager->method('isInGroup')->willReturn(false);
 
 		$policy = new PosAccessPolicy(appConfig: $appConfig, groupManager: $groupManager);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects, $mapper) {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -189,7 +189,7 @@ class PosTransactionConfirmGuardPhase0Test extends TestCase {
 			policy: $policy,
 			container: $container,
 			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end guard()
