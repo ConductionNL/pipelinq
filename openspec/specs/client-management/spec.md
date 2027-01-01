@@ -579,6 +579,7 @@ The system MUST support exporting clients to CSV and vCard formats.
 - AND the export MUST respect the current filter and search criteria
 
 #### Scenario: Export client as vCard
+@e2e exclude covered by tests/Unit/Service/ClientVcardBuilderTest.php::testAFilledClientCarriesTheSpecifiedProperties (phpunit: a filled client becomes a vCard 4.0 with FN, EMAIL, TEL, ADR and URL, and the card opens with BEGIN:VCARD and ends with END:VCARD)
 
 - GIVEN a client "Gemeente Utrecht" with all fields populated
 - WHEN the user exports the client as vCard
