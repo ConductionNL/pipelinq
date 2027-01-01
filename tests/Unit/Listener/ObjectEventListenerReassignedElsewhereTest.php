@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -47,6 +48,8 @@ use Psr\Container\ContainerInterface;
 #[CoversClass(ObjectEventHandlerService::class)]
 #[CoversClass(ObjectUpdateDiffService::class)]
 #[CoversClass(ObjectEventDispatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ObjectEventTarget::class)]
 class ObjectEventListenerReassignedElsewhereTest extends TestCase {
 	/**
 	 * The notification service, mocked.
