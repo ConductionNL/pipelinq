@@ -27,6 +27,7 @@ use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -49,9 +50,9 @@ class ContactmomentServiceCoverageTest extends TestCase {
 	private ObjectServiceInterface $objectService;
 
 	/**
-	 * Mock unified ticket resolver.
+	 * Stub unified ticket resolver.
 	 *
-	 * @var TicketService&MockObject
+	 * @var TicketService&Stub
 	 */
 	private TicketService $ticketService;
 
@@ -83,13 +84,13 @@ class ContactmomentServiceCoverageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
-		$this->ticketService = $this->createMock(TicketService::class);
+		$this->ticketService = $this->createStub(TicketService::class);
 		$this->ticketService->method('isConfigured')->willReturn(true);
 		$this->ticketService->method('getRegisterId')->willReturn('reg-1');
 		$this->ticketService->method('getSchemaId')->willReturn('ticket-1');
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
@@ -302,7 +303,7 @@ class ContactmomentServiceCoverageTest extends TestCase {
 		$this->objectService->method('find')->willReturn(
 			$this->entity(['ticketType' => TicketService::TYPE_CONTACTMOMENT])
 		);
-		$this->groupManager->method('isAdmin')->with('')->willReturn(false);
+		$this->groupManager->expects($this->once())->method('isAdmin')->with('')->willReturn(false);
 		$this->objectService->expects($this->never())->method('deleteObject');
 
 		$this->expectException(NotPermittedException::class);
@@ -316,7 +317,7 @@ class ContactmomentServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeleteThrowsWhenUnconfigured(): void {
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('isConfigured')->willReturn(false);
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('find');
@@ -325,7 +326,7 @@ class ContactmomentServiceCoverageTest extends TestCase {
 			groupManager: $this->groupManager,
 			logger: $this->logger,
 			objectService: $objects,
-			l10n: $this->createMock(IL10N::class),
+			l10n: $this->createStub(IL10N::class),
 		);
 
 		$this->expectException(RuntimeException::class);
