@@ -43,8 +43,10 @@ api.fetchBookingLinkChoices.mockResolvedValue({
 })
 api.fetchBookedThroughLink.mockResolvedValue([])
 
-const { default: MyBookingLink } =
-	await import('../../src/views/bookings/MyBookingLink.vue')
+const { default: BookingLinkSection } =
+	await import('../../src/components/bookings/BookingLinkSection.vue')
+const { default: BookedThroughLinkSection } =
+	await import('../../src/components/bookings/BookedThroughLinkSection.vue')
 const { mailtoFor } = await import('../../src/services/bookingLinkApi.js')
 
 const root = resolve(__dirname, '../..')
@@ -79,8 +81,8 @@ function stub(name) {
 	}
 }
 
-function mountPage() {
-	return mount(MyBookingLink, {
+function mountPage(component = BookingLinkSection) {
+	return mount(component, {
 		global: {
 			stubs: {
 				NcSettingsSection: stub('NcSettingsSection'),
@@ -141,76 +143,23 @@ describe('My booking link', () => {
 			.attributes('data-href')
 		expect(mail.startsWith('mailto:?subject=')).toBe(true)
 		expect(decodeURIComponent(mail)).toContain(PAGE + 'T1')
-		expect(w.text()).toContain('never what is already in it')
 		expect(w.find('[data-testid="my-booking-link-in-reply"]').text()).toContain(
 			'{{agent.bookingLink}}',
 		)
 	})
 
-	it("shows the board's three choices with the saved ones ticked, and saves a change", async () => {
-		api.fetchBookingLink.mockReset()
-		api.saveBookingLinkChoices.mockReset()
-		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
-		api.fetchBookingLinkChoices.mockResolvedValue({
-			duration: 30,
-			window: 'working-hours',
-			how: 'phone-or-video',
+	it("declares the board's three choices as an endpoint section over the choices API", () => {
+		const page = fragment.pages.find((p) => p.id === 'MyBookingLink')
+		const section = page.config.sections.find((s) => s.id === 'choices')
+		expect(section.endpoint).toEqual({
+			load: '/apps/pipelinq/api/booking-link/choices',
+			save: '/apps/pipelinq/api/booking-link/choices',
 		})
-		api.saveBookingLinkChoices.mockResolvedValue({
-			duration: 60,
-			window: 'working-hours',
-			how: 'phone-or-video',
-		})
-
-		const w = mountPage()
-		await flushPromises()
-
-		const checked = (id) =>
-			w
-				.find('[data-testid="my-booking-link-' + id + '"]')
-				.attributes('data-checked')
-		expect(checked('duration-30')).toBe('true')
-		expect(checked('duration-15')).toBe('false')
-		expect(checked('window-working-hours')).toBe('true')
-		expect(checked('how-phone-or-video')).toBe('true')
-		expect(w.text()).toContain('9:00 to 16:00, not on Friday')
-		expect(w.text()).toContain('at the desk')
-
-		await w.find('[data-testid="my-booking-link-duration-60"]').trigger('click')
-		await flushPromises()
-
-		expect(api.saveBookingLinkChoices).toHaveBeenCalledWith({ duration: 60 })
-		expect(checked('duration-60')).toBe('true')
-		expect(checked('duration-30')).toBe('false')
-	})
-
-	it('keeps the previous choice when saving fails', async () => {
-		api.fetchBookingLink.mockReset()
-		api.saveBookingLinkChoices.mockReset()
-		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
-		api.fetchBookingLinkChoices.mockResolvedValue({
-			duration: 30,
-			window: 'working-hours',
-			how: 'phone',
-		})
-		api.saveBookingLinkChoices.mockRejectedValue(new Error('500'))
-
-		const w = mountPage()
-		await flushPromises()
-		await w.find('[data-testid="my-booking-link-how-desk"]').trigger('click')
-		await flushPromises()
-
-		expect(
-			w
-				.find('[data-testid="my-booking-link-how-phone"]')
-				.attributes('data-checked'),
-		).toBe('true')
-		expect(
-			w
-				.find('[data-testid="my-booking-link-how-desk"]')
-				.attributes('data-checked'),
-		).toBe('false')
-		expect(w.text()).toContain('Your choice could not be saved.')
+		const options = (key) => section.fields.find((f) => f.key === key).options.map((o) => o.value)
+		expect(options('duration')).toEqual([15, 30, 60])
+		expect(options('window')).toEqual(['working-hours', 'mornings-to-four-no-friday'])
+		expect(options('how')).toEqual(['phone-or-video', 'phone', 'desk'])
+		expect(section.fields.find((f) => f.key === 'private').text).toContain('never what is already in it')
 	})
 
 	it('switches the link off and shows the new one', async () => {
@@ -265,17 +214,17 @@ describe('My booking link', () => {
 			},
 		])
 
-		const w = mountPage()
+		const w = mountPage(BookedThroughLinkSection)
 		await flushPromises()
 
 		const rows = w.findAll('[data-testid="my-booking-link-booked"] li')
 		expect(rows).toHaveLength(2)
 		expect(rows[0].text()).toContain('Sanne Visser')
-		expect(rows[0].find('.my-booking-link__detail').text()).toBe(
+		expect(rows[0].find('.booked-through-link__detail').text()).toBe(
 			'phone call · Quote Kerkstraat 12',
 		)
 		expect(rows[1].text()).toContain('J. de Vries')
-		expect(rows[1].find('.my-booking-link__detail').exists()).toBe(false)
+		expect(rows[1].find('.booked-through-link__detail').exists()).toBe(false)
 		expect(w.find('[data-testid="my-booking-link-booked-none"]').exists()).toBe(
 			false,
 		)
@@ -303,19 +252,19 @@ describe('My booking link', () => {
 			},
 		])
 
-		const w = mountPage()
+		const w = mountPage(BookedThroughLinkSection)
 		await flushPromises()
 
 		const rows = w.findAll('[data-testid="my-booking-link-booked"] li')
 		expect(
 			rows[0].find('[data-testid="my-booking-link-cancelled"]').text(),
 		).toBe('cancelled by the booker')
-		expect(rows[0].classes()).toContain('my-booking-link__booking--cancelled')
+		expect(rows[0].classes()).toContain('booked-through-link__booking--cancelled')
 		expect(
 			rows[1].find('[data-testid="my-booking-link-cancelled"]').exists(),
 		).toBe(false)
 		expect(rows[1].classes()).not.toContain(
-			'my-booking-link__booking--cancelled',
+			'booked-through-link__booking--cancelled',
 		)
 	})
 
@@ -324,7 +273,7 @@ describe('My booking link', () => {
 		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
 		api.fetchBookedThroughLink.mockRejectedValueOnce(new Error('500'))
 
-		const w = mountPage()
+		const w = mountPage(BookedThroughLinkSection)
 		await flushPromises()
 
 		expect(w.find('[data-testid="my-booking-link-booked-none"]').text()).toBe(
@@ -342,12 +291,16 @@ describe('My booking link', () => {
 		const group = fragment.menu.find((m) => m.id === 'BookingsGroup')
 		expect(group.children.map((c) => c.id)).toContain('MyBookingLink')
 		const page = fragment.pages.find((p) => p.id === 'MyBookingLink')
-		expect(page).toMatchObject({
-			type: 'custom',
-			route: '/booking-link',
-			component: 'MyBookingLinkView',
-		})
-		expect(registry).toMatch(/MyBookingLinkView: \{\n\t\tkind: 'page',/)
+		expect(page).toMatchObject({ type: 'settings', route: '/booking-link' })
+		expect(page.component).toBeUndefined()
+		expect(page.config.sections.map((s) => s.component ?? s.id)).toEqual([
+			'BookingLinkSection',
+			'choices',
+			'BookedThroughLinkSection',
+		])
+		expect(registry).toMatch(/BookingLinkSection: \{\n\t\tkind: 'section',/)
+		expect(registry).toMatch(/BookedThroughLinkSection: \{\n\t\tkind: 'section',/)
+		expect(registry).not.toContain('MyBookingLinkView')
 		expect(routes).toContain(
 			"'name' => 'bookingLinkPage#show', 'url' => '/book/{token}', 'verb' => 'GET'",
 		)
