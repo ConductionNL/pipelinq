@@ -59,12 +59,12 @@ final class LoyaltyPosActionsGoldenTest extends TestCase {
 	 * @return LoyaltyController The controller.
 	 */
 	private function controller(array $query, array $answers): LoyaltyController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (array_key_exists($key, $query) === true ? $query[$key] : $default)
 		);
-		$redemptions = $this->createMock(RedemptionService::class);
-		$giftCards = $this->createMock(GiftCardService::class);
+		$redemptions = $this->createStub(RedemptionService::class);
+		$giftCards = $this->createStub(GiftCardService::class);
 		foreach ([[$redemptions, ['validateCode', 'markRedemptionUsed']], [$giftCards, ['redeemGiftCard', 'activateGiftCard', 'issueGiftCard']]] as [$mock, $methods]) {
 			foreach ($methods as $method) {
 				$mock->method($method)->willReturnCallback(
@@ -85,13 +85,13 @@ final class LoyaltyPosActionsGoldenTest extends TestCase {
 			}
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('cashier-1');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn(true);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new LoyaltyController(

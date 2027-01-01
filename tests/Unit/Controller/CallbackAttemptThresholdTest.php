@@ -50,12 +50,12 @@ class CallbackAttemptThresholdTest extends TestCase {
 	 * @return CallbackController
 	 */
 	private function controller(array $task): CallbackController {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('agent-7');
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(
 			[
 				['result', '', 'geen_gehoor'],
@@ -63,11 +63,11 @@ class CallbackAttemptThresholdTest extends TestCase {
 			]
 		);
 
-		$tasks = $this->createMock(type: ScheduledTaskService::class);
+		$tasks = $this->createStub(type: ScheduledTaskService::class);
 		$tasks->method('getScheduledTask')->willReturn($task);
 		$tasks->method('updateScheduledTask')->willReturnArgument(1);
 
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$service = new CallbackService(
@@ -149,9 +149,9 @@ class CallbackAttemptThresholdTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function controllerSession(): IUserSession {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('agent-7');
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end controllerSession()
