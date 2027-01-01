@@ -120,6 +120,59 @@ class RoutingSuggestionScenarioTest extends TestCase {
 	}//end testAnUnavailableAgentIsExcluded()
 
 	/**
+	 * An agent whose profile holds the skill of the request's category is
+	 * eligible, next to colleagues holding other skills.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/skill-routing/spec.md#scenario-assign-skills-to-an-agent
+	 */
+	public function testAnAgentWithTheAssignedSkillsIsEligibleForRouting(): void {
+		$this->openRequests = ['jan.devries' => 0];
+
+		$result = $this->suggest(
+			profiles: [
+				self::profile(userId: 'jan.devries', skills: ['skill-permits', 'skill-waste']),
+			]
+		);
+
+		$this->assertFalse(condition: $result['noMatch']);
+		$this->assertSame(expected: ['jan.devries'], actual: array_column($result['suggestions'], 'userId'));
+		$this->assertSame(expected: ['Vergunningen'], actual: array_column($result['suggestions'], 'matchedSkill'));
+	}//end testAnAgentWithTheAssignedSkillsIsEligibleForRouting()
+
+	/**
+	 * An agent whose skills array no longer holds the category's skill gets no
+	 * suggestion for it, while a colleague who still holds it does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/skill-routing/spec.md#scenario-remove-a-skill-from-an-agent
+	 */
+	public function testAnAgentWhoseSkillWasRemovedIsNoLongerSuggested(): void {
+		$this->openRequests = ['jan.devries' => 0, 'anna' => 2];
+
+		$result = $this->suggest(
+			profiles: [
+				self::profile(userId: 'jan.devries', skills: ['skill-waste']),
+				self::profile(userId: 'anna', skills: ['skill-permits']),
+			]
+		);
+
+		$this->assertSame(expected: ['anna'], actual: array_column($result['suggestions'], 'userId'));
+
+		$this->openRequests = ['jan.devries' => 0];
+		$alone = $this->suggest(
+			profiles: [
+				self::profile(userId: 'jan.devries', skills: ['skill-waste']),
+			]
+		);
+
+		$this->assertTrue(condition: $alone['noMatch']);
+		$this->assertSame(expected: [], actual: $alone['suggestions']);
+	}//end testAnAgentWhoseSkillWasRemovedIsNoLongerSuggested()
+
+	/**
 	 * Ask the real service for suggestions on request "req-1" (category
 	 * "vergunningen") over the given agent profiles.
 	 *
