@@ -201,7 +201,7 @@ class NotesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateRefusesABlankMessage(): void {
-		$this->request->method('getParam')->with('message', '')->willReturn("  \n ");
+		$this->request->expects($this->once())->method('getParam')->with('message', '')->willReturn("  \n ");
 		$this->notes->expects($this->never())->method('addNote');
 
 		$response = $this->controller()->create('pipelinq_client', 'c-1');
@@ -216,7 +216,7 @@ class NotesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateAddsTheNoteAndTriggersItsEvents(): void {
-		$this->request->method('getParam')->with('message', '')->willReturn('Called back');
+		$this->request->expects($this->once())->method('getParam')->with('message', '')->willReturn('Called back');
 		$this->notes->expects($this->once())->method('addNote')
 			->with(objectType: 'pipelinq_client', objectId: 'c-1', message: 'Called back')
 			->willReturn(['id' => 7, 'message' => 'Called back']);
@@ -337,7 +337,7 @@ class NotesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestIsReadFromAnArrayTicketOfThatSubtype(): void {
-		$this->notes->method('getNotes')->with(objectType: 'pipelinq_request', objectId: 'r-1')->willReturn([]);
+		$this->notes->expects($this->once())->method('getNotes')->with(objectType: 'pipelinq_request', objectId: 'r-1')->willReturn([]);
 
 		$this->found = ['ticketType' => 'request'];
 		$this->assertSame(200, $this->controller()->list('pipelinq_request', 'r-1')->getStatus());
