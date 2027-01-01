@@ -71,11 +71,11 @@ class ZuiddrechtStraatfeestAbTestTest extends TestCase {
 		$a       = $objects['nieuwsbrief-straatfeest']['totals'];
 		$b       = $objects['nieuwsbrief-straatfeest-variant-b']['totals'];
 		$this->assertSame(expected: 'Straatfeestseizoen: wat regel je', actual: $objects['nieuwsbrief-straatfeest']['name']);
-		$this->assertGreaterThanOrEqual(expected: self::MIN_DELIVERED, actual: $a['delivered']);
-		$this->assertGreaterThanOrEqual(expected: self::MIN_DELIVERED, actual: $b['delivered']);
-		$this->assertGreaterThan(expected: ($a['clicked'] / $a['delivered']), actual: ($b['clicked'] / $b['delivered']));
+		$this->assertGreaterThanOrEqual(minimum: self::MIN_DELIVERED, actual: $a['delivered']);
+		$this->assertGreaterThanOrEqual(minimum: self::MIN_DELIVERED, actual: $b['delivered']);
+		$this->assertGreaterThan(minimum: ($a['clicked'] / $a['delivered']), actual: ($b['clicked'] / $b['delivered']));
 		// Chi-square on the 2x2 click table, one degree of freedom: 3.841 is p = 0.05.
-		$this->assertGreaterThan(expected: 3.841, actual: $this->chiSquare(a: $a, b: $b));
+		$this->assertGreaterThan(minimum: 3.841, actual: $this->chiSquare(a: $a, b: $b));
 	}//end testBothArmsAreLargeEnoughAndBWins()
 
 	/**

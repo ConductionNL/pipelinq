@@ -168,20 +168,20 @@ class WebFormIntakeServiceTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($this->systemUser);
 		$this->activeUser = null;
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->activeUser);
 		$session->method('setVolatileActiveUser')->willReturnCallback(function (?IUser $user): void {
 			$this->activeUser = $user;
 		});
 		$this->submitter->activeUser = fn (): ?IUser => $this->activeUser;
-		$account = new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(originalClassName: ISecureRandom::class));
+		$account = new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(type: ISecureRandom::class));
 
 		return new WebFormIntakeService(
 			new WebFormFinder($config, $this->contractOver($this->store), registerResolver: new RegisterResolverService(appConfig: $config)),
 			$container,
 			$account,
 			$this->createMock(LoggerInterface::class),
-			new SubmitFollowUps(logger: $this->createMock(originalClassName: LoggerInterface::class), touches: $touches, counts: $counts)
+			new SubmitFollowUps(logger: $this->createMock(type: LoggerInterface::class), touches: $touches, counts: $counts)
 		);
 	}//end service()
 
@@ -241,6 +241,57 @@ class WebFormIntakeServiceTest extends TestCase {
 		$this->assertCount(1, $this->submitter->calls);
 		$this->assertSame(['lead'], array_column($this->submitter->calls[0]['writes'], 'schema'));
 	}//end testLeadFormCreatesALead()
+
+	/**
+	 * A demo access request is one lead: the person, the organisation and the reason ride on it, the source and
+	 * the demo are fixed, and the Idempotency-Key of a server-side submit reaches OpenRegister.
+	 *
+	 * @spec openspec/changes/demo-access-website-form/specs/website-enquiry-intake/spec.md#requirement-a-demo-access-request-becomes-a-lead
+	 *
+	 * @return void
+	 */
+	public function testADemoAccessRequestCreatesALead(): void {
+		$answer = $this->service()->submitByKey(
+			key: 'demo-access',
+			payload: [
+				'contactName' => 'Sanne de Wit',
+				'contactEmail' => 'sanne@zuiddrecht.example',
+				'organisation' => 'Gemeente Zuiddrecht',
+				'role' => 'Teamleider KCC',
+				'message' => 'We willen de demo met onze eigen collega\'s bekijken.',
+			],
+			idempotencyKey: 'demo-key-1'
+		);
+
+		$this->assertSame('LEAD-1', $answer['reference']);
+		$this->assertCount(1, $this->submitter->calls);
+		$call = $this->submitter->calls[0];
+		$this->assertSame(['lead'], array_column($call['writes'], 'schema'));
+		$this->assertSame('demo-key-1', $call['idempotencyKey']);
+		$mapping = $call['writes'][0]['mapping'];
+		$this->assertSame(['status' => 'open', 'source' => 'demo-access', 'category' => 'Zuiddrecht demo'], $mapping['fixed']);
+		$properties = array_column($mapping['fields'], 'property', 'field');
+		$this->assertSame('submitterEmail', $properties['contactEmail']);
+		$this->assertSame('submitterOrganisation', $properties['organisation']);
+		$this->assertSame('description', $properties['message']);
+		$this->assertSame('notes', $properties['role']);
+	}//end testADemoAccessRequestCreatesALead()
+
+	/**
+	 * A demo access request without an email address gives nobody anyone to give access to, so it is refused.
+	 *
+	 * @return void
+	 */
+	public function testADemoAccessRequestWithoutAnEmailAddressIsRefused(): void {
+		try {
+			$this->service()->submitByKey(key: 'demo-access', payload: ['contactName' => 'Sanne de Wit', 'message' => 'Hallo']);
+			$this->fail('A request without an email address must be refused');
+		} catch (WebFormSubmitException $e) {
+			$this->assertSame(400, $e->getStatus());
+		}
+
+		$this->assertSame([], $this->submitter->calls);
+	}//end testADemoAccessRequestWithoutAnEmailAddressIsRefused()
 
 	/**
 	 * A filled honeypot stores nothing and the answer carries no reference.
@@ -563,11 +614,11 @@ class WebFormIntakeServiceTest extends TestCase {
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testAStoredSubmitIsCountedForItsForm(): void {
-		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts = $this->createMock(type: WebFormSubmissionCount::class);
 		$counts->expects($this->once())->method('record')->with('form-0');
 		$this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
 
-		$refused = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$refused = $this->createMock(type: WebFormSubmissionCount::class);
 		$refused->expects($this->never())->method('record');
 		try {
 			$this->service(throw: new RuntimeException('down'), counts: $refused)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
@@ -585,7 +636,7 @@ class WebFormIntakeServiceTest extends TestCase {
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testAFailingCountKeepsTheSubmit(): void {
-		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts = $this->createMock(type: WebFormSubmissionCount::class);
 		$counts->method('record')->willThrowException(new RuntimeException('config table locked'));
 
 		$answer = $this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);

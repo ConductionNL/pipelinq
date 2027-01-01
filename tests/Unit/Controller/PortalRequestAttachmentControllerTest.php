@@ -57,7 +57,7 @@ class PortalRequestAttachmentControllerTest extends TestCase {
 	 */
 	public function testAStoredFileAnswersCreated(): void {
 		$upload      = ['name' => 'foto.png', 'tmp_name' => '/tmp/php123', 'error' => UPLOAD_ERR_OK, 'size' => 10];
-		$attachments = $this->createMock(originalClassName: PortalRequestAttachmentsInterface::class);
+		$attachments = $this->createMock(type: PortalRequestAttachmentsInterface::class);
 		$attachments->expects($this->once())->method('attach')
 			->with(self::ACCOUNT, 'req-own', $upload)
 			->willReturn(value: ['id' => '501', 'name' => 'foto.png', 'size' => 10, 'attachmentCount' => 1]);
@@ -77,7 +77,7 @@ class PortalRequestAttachmentControllerTest extends TestCase {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testWithoutAFileTheServicesRefusalIsAnswered(): void {
-		$attachments = $this->createMock(originalClassName: PortalRequestAttachmentsInterface::class);
+		$attachments = $this->createMock(type: PortalRequestAttachmentsInterface::class);
 		$attachments->method('attach')->with(self::ACCOUNT, 'req-own', [])
 			->willThrowException(
 				exception: new PortalException(status: Http::STATUS_BAD_REQUEST, errorCode: 'missingFile', message: 'Kies een bestand.')
@@ -97,7 +97,7 @@ class PortalRequestAttachmentControllerTest extends TestCase {
 	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testWithoutASessionNothingIsStored(): void {
-		$attachments = $this->createMock(originalClassName: PortalRequestAttachmentsInterface::class);
+		$attachments = $this->createMock(type: PortalRequestAttachmentsInterface::class);
 		$attachments->expects($this->never())->method('attach');
 
 		$response = $this->controller(upload: ['name' => 'a.pdf'], attachments: $attachments, signedIn: false)->attach(id: 'req-own');
@@ -115,10 +115,10 @@ class PortalRequestAttachmentControllerTest extends TestCase {
 	 * @return PortalRequestAttachmentController
 	 */
 	private function controller(?array $upload, PortalRequestAttachmentsInterface $attachments, bool $signedIn): PortalRequestAttachmentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getUploadedFile')->with('file')->willReturn(value: $upload);
 
-		$guard = $this->createMock(originalClassName: PortalRequestGuardInterface::class);
+		$guard = $this->createMock(type: PortalRequestGuardInterface::class);
 		if ($signedIn === true) {
 			$guard->method('authenticate')->willReturn(value: ['account' => self::ACCOUNT, 'tenantId' => 'tenant-a']);
 		}
@@ -132,7 +132,7 @@ class PortalRequestAttachmentControllerTest extends TestCase {
 		return new PortalRequestAttachmentController(
 			request: $request,
 			guard: $guard,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			attachments: $attachments
 		);
 	}//end controller()

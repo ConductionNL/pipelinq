@@ -32,15 +32,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A click and a won deal are recorded once, with the values a report can add up.
  */
 #[CoversClass(\OCA\Pipelinq\Service\AttributionService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AttributionServiceEdgesTest extends TestCase {
 

@@ -92,7 +92,7 @@ class EmailMatchScenarioTest extends TestCase {
 		};
 
 		$asked = $this->asked;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $name) use ($objectService, $asked) {
 				$asked[] = $name;
@@ -105,7 +105,7 @@ class EmailMatchScenarioTest extends TestCase {
 		);
 
 		$store = $this->store;
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($store[$key] ?? $default)
 		);
@@ -120,7 +120,7 @@ class EmailMatchScenarioTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			db: $db,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 
@@ -133,13 +133,13 @@ class EmailMatchScenarioTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function readOnlyDb(array $results): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(
 			function () use (&$results): IQueryBuilder {
 				$rows = (array_shift($results) ?? []);
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(type: IResult::class);
 				$result->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
-				$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+				$qb = $this->createMock(type: IQueryBuilder::class);
 				foreach (['select', 'from', 'join', 'where', 'andWhere', 'setMaxResults', 'orderBy'] as $method) {
 					$qb->method($method)->willReturnSelf();
 				}
@@ -148,7 +148,7 @@ class EmailMatchScenarioTest extends TestCase {
 					$qb->expects($this->never())->method($write);
 				}
 
-				$qb->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
+				$qb->method('expr')->willReturn($this->createMock(type: IExpressionBuilder::class));
 				$qb->method('executeQuery')->willReturn($result);
 				return $qb;
 			}
@@ -206,7 +206,7 @@ class EmailMatchScenarioTest extends TestCase {
 	 * @spec openspec/specs/email-calendar-sync/spec.md#requirement-crm-email-to-entity-matching-job
 	 */
 	public function testADisabledAccountLinksNothing(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('getQueryBuilder');
 		$this->store['email_match_settings.alice'] = (string)json_encode(['account' => 3, 'enabled' => false, 'excludedAddresses' => [], 'cursor' => 0]);
 

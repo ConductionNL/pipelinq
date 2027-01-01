@@ -161,7 +161,7 @@ class SnapshotGenerationServiceTest extends TestCase {
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-05
 	 */
 	public function testPoundDealsRollUpInTheReportingCurrency(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $a, string $k, string $d = ''): string => [
 				ExchangeRateService::REPORTING_CURRENCY_KEY => 'EUR',
@@ -170,17 +170,17 @@ class SnapshotGenerationServiceTest extends TestCase {
 			][$k] ?? $d
 		);
 		$exchange = new ExchangeRateService(appConfig: $appConfig);
-		$quota = $this->createMock(originalClassName: QuotaService::class);
+		$quota = $this->createMock(type: QuotaService::class);
 		$service = new SnapshotGenerationService(
 			appConfig: $appConfig,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 			rollup: new ForecastRollupService(exchangeRate: $exchange),
 			exchangeRate: $exchange,
 			period: new FiscalPeriodService(),
 			quotaService: $quota,
-			notifier: $this->createMock(originalClassName: NotificationService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			notifier: $this->createMock(type: NotificationService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 

@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\SurveyResponseService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,7 +45,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Pipelinq\Service\SurveyResponseService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterSchema::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SurveyResponseServiceCoverageTest extends TestCase {
 
 	/**

@@ -50,7 +50,7 @@ class TicketSchemaRegistrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheImportedTicketSchemaHoldsTheDiscriminatorAndTheUnionedFields(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 
@@ -96,7 +96,7 @@ class TicketSchemaRegistrationTest extends TestCase {
 			actual: (SettingsLoadService::SCHEMA_CONFIG_KEYS['ticket'] ?? 'ticket_schema')
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				if ($key === 'ticket_schema') {
@@ -106,7 +106,7 @@ class TicketSchemaRegistrationTest extends TestCase {
 				return $default;
 			}
 		);
-		$map = new SchemaMapService(appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$map = new SchemaMapService(appConfig: $appConfig, logger: $this->createMock(type: LoggerInterface::class));
 
 		self::assertSame(expected: 'ticket', actual: $map->resolveEntityType(schemaId: '417'));
 		self::assertNull(actual: $map->resolveEntityType(schemaId: '418'));

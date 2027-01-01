@@ -60,7 +60,7 @@ class MergedAwayCardLookupTest extends TestCase {
 	 * @return IAddressBook&MockObject
 	 */
 	private function book(string $name, array $hits): IAddressBook&MockObject {
-		$book = $this->createMock(originalClassName: IAddressBook::class);
+		$book = $this->createMock(type: IAddressBook::class);
 		$book->method('search')->willReturnCallback(
 			function (string $pattern, array $properties, array $options) use ($name, $hits): array {
 				$this->searches[] = [$name, $pattern, $properties, $options];
@@ -86,14 +86,14 @@ class MergedAwayCardLookupTest extends TestCase {
 	 * @return MergedAwayCard
 	 */
 	private function service(array $books): MergedAwayCard {
-		$contacts = $this->createMock(originalClassName: IContactsManager::class);
+		$contacts = $this->createMock(type: IContactsManager::class);
 		$contacts->method('isEnabled')->willReturn(true);
 		$contacts->method('getUserAddressBooks')->willReturn($books);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf($text, $parameters)
 		);
-		return new MergedAwayCard(contactsManager: $contacts, l10n: $l10n, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new MergedAwayCard(contactsManager: $contacts, l10n: $l10n, logger: $this->createMock(type: LoggerInterface::class));
 	}//end service()
 
 	/**

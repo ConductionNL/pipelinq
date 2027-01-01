@@ -35,6 +35,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Error paths and branches of the provider webhook processor: missing or
@@ -48,11 +49,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
  */
 #[CoversClass(\OCA\Pipelinq\Service\WebhookProcessorService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectServiceTarget::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectServiceTarget::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class WebhookProcessorServiceCoverageTest extends TestCase {
 

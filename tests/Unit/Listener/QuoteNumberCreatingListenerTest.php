@@ -43,11 +43,11 @@ class QuoteNumberCreatingListenerTest extends TestCase {
 	 * @return QuoteNumberCreatingListener The listener.
 	 */
 	private function listener(bool $allocates = true): QuoteNumberCreatingListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['salesQuote_schema' => '70'][$key] ?? $default)
 		);
-		$sequence = $this->createMock(originalClassName: QuoteNumberSequence::class);
+		$sequence = $this->createMock(type: QuoteNumberSequence::class);
 		$sequence->method('next')->willReturnCallback(
 			static function () use ($allocates): string {
 				if ($allocates === false) {

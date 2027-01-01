@@ -118,6 +118,50 @@
       ]
     },
     {
+      "name": "GET /api/analytics/export",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "OCS-APIRequest", "value": "true" }],
+        "url": "{{baseUrl}}/index.php/apps/pipelinq/api/analytics/export?period=month&format=csv"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Body is the engine csv download', function () {",
+              "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /api/analytics/export — unknown format",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "OCS-APIRequest", "value": "true" }],
+        "url": "{{baseUrl}}/index.php/apps/pipelinq/api/analytics/export?period=month&format=xlsx"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Body names the invalid format', function () {",
+              "  pm.expect(pm.response.json().message).to.eql('Invalid format');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "GET /api/analytics/overview — unauthenticated",
       "request": {
         "method": "GET",

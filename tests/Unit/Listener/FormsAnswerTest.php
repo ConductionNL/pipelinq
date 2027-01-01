@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\Pipelinq\Listener\FormsAnswer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FormsAnswer.
- *
- * @covers \OCA\Pipelinq\Listener\FormsAnswer
  */
+#[CoversClass(\OCA\Pipelinq\Listener\FormsAnswer::class)]
 class FormsAnswerTest extends TestCase {
 
 	/**

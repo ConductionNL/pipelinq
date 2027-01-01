@@ -494,7 +494,7 @@ class PartyKindRegistryServiceTest extends TestCase {
 	 * @return array<string, mixed> The service's answer.
 	 */
 	private function linkWithSaveFailing(Throwable $failure): array {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn([]);
 		$objectService->method('saveObject')->willThrowException(exception: $failure);
 
@@ -502,7 +502,7 @@ class PartyKindRegistryServiceTest extends TestCase {
 			appConfig: $this->appConfig(),
 			objectService: $objectService,
 			registry: $this->registry(objectService: $objectService),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		return $service->link(recordType: 'dossiq:zaak:subsidie', recordId: 'zaak-1', party: 'party-1', kind: 'aanvrager');

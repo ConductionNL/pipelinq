@@ -76,7 +76,7 @@ class AvgLocalSurfaceRetirementTest extends TestCase {
 	 */
 	public function testNoRouteTargetsARetiredAvgCaseController(): void {
 		$names = $this->routeNames();
-		$this->assertGreaterThan(expected: 100, actual: count($names), message: 'routes.php was read');
+		$this->assertGreaterThan(minimum: 100, actual: count($names), message: 'routes.php was read');
 
 		foreach ($names as $name) {
 			$controller = strtok($name, '#');
@@ -183,7 +183,7 @@ class AvgLocalSurfaceRetirementTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 100, actual: $read, message: 'the classes under lib/ were read');
+		$this->assertGreaterThan(minimum: 100, actual: $read, message: 'the classes under lib/ were read');
 		$this->assertSame(expected: [], actual: $found, message: 'AVG jurisdiction values belong in the dsarPolicyPack data');
 	}//end testNoAvgJurisdictionValueIsHardCodedInTheApp()
 

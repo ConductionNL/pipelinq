@@ -39,6 +39,7 @@ use RuntimeException;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tests for the BlastSendJob cycle.
@@ -46,10 +47,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/changes/marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#blastsendjob
  */
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\BlastSendJob::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SystemServiceAccount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BlastSendJobCycleTest extends TestCase {
@@ -150,9 +151,9 @@ class BlastSendJobCycleTest extends TestCase {
 	 * @return SystemServiceAccount The account.
 	 */
 	private function systemAccount(): SystemServiceAccount {
-		$this->system = $this->createMock(originalClassName: IUser::class);
+		$this->system = $this->createMock(type: IUser::class);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->active);
 		$session->method('setVolatileActiveUser')->willReturnCallback(
 			function (?IUser $user): void {
@@ -160,10 +161,10 @@ class BlastSendJobCycleTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn($this->system);
 
-		return new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(originalClassName: ISecureRandom::class));
+		return new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(type: ISecureRandom::class));
 	}//end systemAccount()
 
 	/**
@@ -242,7 +243,7 @@ class BlastSendJobCycleTest extends TestCase {
 	 */
 	public function testUnderCronTheCycleRunsAsTheSystemAccount(): void {
 		$actors = [];
-		$blasts = $this->createMock(originalClassName: BlastServiceInterface::class);
+		$blasts = $this->createMock(type: BlastServiceInterface::class);
 		$blasts->method('dispatchBlastDeliveries')->willReturnCallback(
 			function (string $blastId) use (&$actors): int {
 				$actors[] = $this->active;
@@ -256,7 +257,7 @@ class BlastSendJobCycleTest extends TestCase {
 		$this->assertSame(expected: [$this->system], actual: $actors);
 		$this->assertNull(actual: $this->active);
 
-		$caller       = $this->createMock(originalClassName: IUser::class);
+		$caller       = $this->createMock(type: IUser::class);
 		$this->active = $caller;
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 

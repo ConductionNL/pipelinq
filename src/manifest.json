@@ -10675,11 +10675,23 @@
 		},
 		{
 			"id": "PosCustomerSettings",
-			"_note": "PosCustomerSettings.vue is an in-app settings surface (NcSettingsSection with the POS customer-lookup configuration form); it edits app configuration rather than register objects, so no object-oriented page type applies.",
+			"_note": "The till's customer lookup settings (pos-customer-link, REQ-PCL-006): a settings page whose sections are the shared fields section PosCustomerSettingsSection (read with GET and saved with POST on /api/admin/pos-customer-settings) and the note with the till link. The pos-lookup admin tab mounts the same section.",
 			"route": "/admin/pos-customer-link",
-			"type": "custom",
+			"type": "settings",
 			"title": "POS customer lookup",
-			"component": "PosCustomerSettingsView"
+			"config": {
+				"saveMode": "section",
+				"sections": [
+					{
+						"id": "pos-customer-lookup",
+						"component": "PosCustomerSettingsSection"
+					},
+					{
+						"id": "pos-till-note",
+						"component": "PosTillNoteSection"
+					}
+				]
+			}
 		},
 		{
 			"id": "KassakoppelingAuditList",
@@ -13770,12 +13782,16 @@
 		{
 			"id": "FeaturesRoadmap",
 			"route": "/features-roadmap",
-			"type": "custom",
-			"component": "FeaturesRoadmapView",
+			"type": "roadmap",
 			"title": "Features & roadmap",
-			"_note": "Was type:\"roadmap\". The library's CnFeaturesAndRoadmapPage renders exactly two tabs and declares zero slots. FeaturesRoadmapView renders that library page unchanged and adds one link above it: how pipelinq compares, on pipelinq.conduction.nl/compare. The comparison itself left the app on 2026-10-07 (Ruben: how an app compares belongs on its public site, for every app); the docs page reads src/data/capabilityComparison.json, the same file the in-app section read. Revert to type:\"roadmap\" the day the library page can carry that link.",
+			"_note": "The library page draws the link to how pipelinq compares, on the public site in the reader's language (config.compareUrl), and reads the curated list's groups from the features_roadmap_categories initial state that lib/AppInfo/Application.php provisions (pipelinq#6509).",
 			"config": {
 				"documentationUrl": "https://pipelinq.conduction.nl",
+				"compareUrl": {
+					"default": "https://pipelinq.conduction.nl/compare",
+					"nl": "https://pipelinq.conduction.nl/nl/compare"
+				},
+				"compareLabel": "How pipelinq compares to other help desks",
 				"board": {
 					"subtitle": "What Pipelinq does now and what is coming, {count} features"
 				}

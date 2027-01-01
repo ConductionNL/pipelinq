@@ -67,8 +67,8 @@ class KassakoppelingSignatureServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
 
 		$this->appConfig->method('getValueString')->willReturn('unit-test-secret');
 
@@ -317,10 +317,10 @@ class KassakoppelingSignatureServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSecretKeyFallsBackToInstanceId(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValue')->willReturn('inst-abc');
 
 		$service = new KassakoppelingSignatureService(appConfig: $appConfig, config: $config);
@@ -337,10 +337,10 @@ class KassakoppelingSignatureServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSecretKeyThrowsWhenNoMaterialAvailable(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValue')->willReturn('');
 
 		$service = new KassakoppelingSignatureService(appConfig: $appConfig, config: $config);

@@ -68,9 +68,9 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->notificationManager = $this->createMock(originalClassName: IManager::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->notificationManager = $this->createMock(type: IManager::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new NotificationService(
 			notificationManager: $this->notificationManager,
@@ -102,7 +102,7 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotifyAssignmentSendsForLead(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -134,7 +134,7 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserWhoNeverChangedSettingsIsNotifiedByDefault(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -168,7 +168,7 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotifyAssignmentSendsForTicket(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -294,7 +294,7 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherUsersStatusChangeNotifiesTheAssignee(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -339,7 +339,7 @@ class NotificationServiceTest extends TestCase {
 	 * @spec openspec/changes/reverse-2026-05-26-be-activity-notify/tasks.md#task-2
 	 */
 	public function testNotifyDealLostSendsNotification(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -378,7 +378,7 @@ class NotificationServiceTest extends TestCase {
 	 * @spec openspec/changes/reverse-2026-05-26-be-activity-notify/tasks.md#task-3
 	 */
 	public function testSendNotificationDispatchesArbitrarySubject(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -416,7 +416,7 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotifyNoteAddedNotifiesTheAssigneeAboutTheEntity(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
 		$this->config->method('getUserValue')->willReturn('true');
@@ -449,7 +449,7 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotifyStageChangeNotifiesTheAssigneeWithTheNewStage(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
 		$this->config->method('getUserValue')->willReturn('true');
@@ -482,7 +482,7 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotifyDealWonNotifiesTheAssigneeWithTitleAndValue(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
 		$this->config->method('getUserValue')->willReturn('true');
@@ -513,7 +513,7 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotifyTaskAssignedSendsTheTaskToTheAssignee(): void {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
 		$notification->expects($this->once())->method('setUser')->with('anna')->willReturnSelf();

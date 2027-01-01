@@ -69,7 +69,7 @@ class KvkApiClientTest extends TestCase {
 	 * @return CompanyRegistryLeaf
 	 */
 	private function leaf(?array $rows = null): CompanyRegistryLeaf {
-		$leaf = $this->createMock(originalClassName: CompanyRegistryLeaf::class);
+		$leaf = $this->createMock(type: CompanyRegistryLeaf::class);
 		$leaf->method('kvkSearch')->willReturn($rows);
 		$leaf->method('kvkCompany')->willReturn($rows);
 		return $leaf;
@@ -105,14 +105,14 @@ class KvkApiClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchWithoutApiKeyUsesOpenRegisterAndSkipsTheDirectPath(): void {
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->expects($this->never())->method('newClient');
 
 		$leaf = $this->leaf(rows: [['kvkNummer' => '69599084', 'naam' => 'Conduction B.V.', 'type' => 'hoofdvestiging']]);
 		$client = new KvkApiClient(
 			clientService: $clientService,
 			appConfig: $this->appConfigMock(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			resultMapper: new KvkResultMapper(),
 			leaf: $leaf
 		);
@@ -129,13 +129,13 @@ class KvkApiClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchWithoutApiKeyAndWithoutOpenRegisterIsEmpty(): void {
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->expects($this->never())->method('newClient');
 
 		$client = new KvkApiClient(
 			clientService: $clientService,
 			appConfig: $this->appConfigMock(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			resultMapper: new KvkResultMapper(),
 			leaf: $this->leaf()
 		);
@@ -149,8 +149,8 @@ class KvkApiClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchReturnsEmptyForNoSbiCodes(): void {
-		$clientService = $this->createMock(originalClassName: IClientService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$clientService = $this->createMock(type: IClientService::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$resultMapper = new KvkResultMapper();
 
 		$client = new KvkApiClient(
@@ -182,10 +182,10 @@ class KvkApiClientTest extends TestCase {
 		$httpClient->method('get')
 			->willReturnCallback($this->legacyOnlyGetCallback($response, $capturedUrl));
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($httpClient);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$resultMapper = new KvkResultMapper();
 
 		$client = new KvkApiClient(
@@ -225,10 +225,10 @@ class KvkApiClientTest extends TestCase {
 		$httpClient->method('get')
 			->willReturnCallback($this->legacyOnlyGetCallback($response, $capturedUrl));
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($httpClient);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$resultMapper = new KvkResultMapper();
 
 		$client = new KvkApiClient(
@@ -267,10 +267,10 @@ class KvkApiClientTest extends TestCase {
 			'type' => 'hoofdvestiging',
 		];
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->expects($this->never())->method('newClient');
 
-		$leaf = $this->createMock(originalClassName: CompanyRegistryLeaf::class);
+		$leaf = $this->createMock(type: CompanyRegistryLeaf::class);
 		$leaf->expects($this->once())
 			->method('kvkSearch')
 			->with('', 50, 1, ['sbiHoofdActiviteit' => '6201', 'type' => 'hoofdvestiging'])
@@ -279,7 +279,7 @@ class KvkApiClientTest extends TestCase {
 		$client = new KvkApiClient(
 			clientService: $clientService,
 			appConfig: $this->appConfigMock(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			resultMapper: new KvkResultMapper(),
 			leaf: $leaf
 		);
@@ -317,13 +317,13 @@ class KvkApiClientTest extends TestCase {
 			}
 		);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($httpClient);
 
 		$client = new KvkApiClient(
 			clientService: $clientService,
 			appConfig: $this->appConfigMock(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			resultMapper: new KvkResultMapper(),
 			leaf: $this->leaf()
 		);

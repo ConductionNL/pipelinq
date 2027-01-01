@@ -45,7 +45,7 @@ class LoyaltyProgrammeServiceTest extends TestCase {
 	private function buildService(
 		?array $programme,
 	): LoyaltyProgrammeService {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 
 		// ADR-084: find()/saveObject() return an ObjectEntityInterface, not a row.
 		$objectService->method('find')->willReturn(
@@ -58,7 +58,7 @@ class LoyaltyProgrammeServiceTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static function (string $app, string $key, string $default = ''): string {
 				$values = [
@@ -71,7 +71,7 @@ class LoyaltyProgrammeServiceTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new LoyaltyProgrammeService(
 			appConfig: $appConfig,

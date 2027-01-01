@@ -28,7 +28,9 @@ use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Mcp\McpTransition;
 use OCA\Pipelinq\Service\LeadService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,8 +47,12 @@ use ReflectionMethod;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadService::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpRecordUpdate::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpTransition::class)]
 class LeadServiceTest extends TestCase {
 
 	/**
@@ -83,9 +89,9 @@ class LeadServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -127,7 +133,7 @@ class LeadServiceTest extends TestCase {
 	 * @return ObjectServiceInterface&MockObject
 	 */
 	private function mockObjectService(): ObjectServiceInterface {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$this->container->method('get')->willReturn($objectService);
 
 		return $objectService;
@@ -396,7 +402,7 @@ class LeadServiceTest extends TestCase {
 		$this->assertSame(expected: 'sch-lead', actual: $captured['schema']);
 		$this->assertSame(expected: 'proposal', actual: $captured['object']['stage']);
 		$this->assertSame(expected: 'Portal', actual: $captured['object']['title'], message: 'unchanged fields are kept');
-		$this->assertGreaterThanOrEqual(expected: $before, actual: strtotime($captured['object']['stageEnteredAt']));
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: strtotime($captured['object']['stageEnteredAt']));
 		$this->assertSame(expected: 'proposal', actual: $result['lead']['stage']);
 	}//end testUpdateLeadStageChangeStampsStageEnteredAt()
 
@@ -522,7 +528,7 @@ class LeadServiceTest extends TestCase {
 				return $moved;
 			}
 		};
-		$engines = $this->createMock(originalClassName: ContainerInterface::class);
+		$engines = $this->createMock(type: ContainerInterface::class);
 		$engines->method('get')->willReturn($engine);
 		$service = new LeadService(
 			container: $this->container,
@@ -575,10 +581,6 @@ class LeadServiceTest extends TestCase {
 	/**
 	 * updateLead() on an unconfigured install is not_configured and reads nothing.
 	 *
-	 * @covers \OCA\Pipelinq\Service\LeadService
-	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
-	 * @uses   \OCA\Pipelinq\Mcp\McpRecordUpdate
-	 *
 	 * @return void
 	 */
 	public function testUpdateLeadWithoutConfigIsNotConfigured(): void {
@@ -593,9 +595,6 @@ class LeadServiceTest extends TestCase {
 	/**
 	 * pipelineForecast() answers internal_error, and logs the operation, when
 	 * the lead read throws or OpenRegister cannot be resolved at all.
-	 *
-	 * @covers \OCA\Pipelinq\Service\LeadService
-	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
 	 *
 	 * @return void
 	 */

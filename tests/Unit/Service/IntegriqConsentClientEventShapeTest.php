@@ -17,6 +17,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -87,10 +88,10 @@ class IntegriqConsentClientEventShapeTest extends TestCase {
 	 */
 	public function testTheChangeEventGetsTheRequestInOrder(): void {
 		$client = new IntegriqConsentClient(
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			dispatcher: $this->createMock(type: IEventDispatcher::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			changeEvent: 'ShapeFixture\\CapturingChange'
 		);
 		$client->record(
@@ -164,8 +165,8 @@ class IntegriqConsentClientEventShapeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider unaskableDecisionEvents
 	 */
+	#[DataProvider('unaskableDecisionEvents')]
 	public function testAnUnaskableDecisionEventLeavesTheRecipientUnansweredWithItsReason(string $decisionEvent, string $reason): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');

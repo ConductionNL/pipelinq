@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\IngestVendorContacts;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Finding the contact behind a vendor by KvK, VAT or e-mail, and creating one when none matches.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\IngestVendorContacts::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\IngestVendorContacts::class)]
 class IngestVendorContactsTest extends TestCase {
 
 	/**

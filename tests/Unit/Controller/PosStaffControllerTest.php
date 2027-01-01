@@ -101,12 +101,12 @@ class PosStaffControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: PosStaffService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->service = $this->createMock(type: PosStaffService::class);
+		$this->session = $this->createMock(type: IUserSession::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosStaffController(
@@ -128,7 +128,7 @@ class PosStaffControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid, bool $admin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->with($uid)->willReturn($admin);

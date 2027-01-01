@@ -58,7 +58,7 @@ class IncomingCallControllerTest extends TestCase {
 			$request,
 			new CrmPrivilegeCheck($this->createConfiguredMock(IUserSession::class, ['getUser' => $user]), $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
 			$finder,
-			dialLines: $this->createMock(originalClassName: DialLineReaderInterface::class),
+			dialLines: $this->createMock(type: DialLineReaderInterface::class),
 		);
 	}//end controller()
 

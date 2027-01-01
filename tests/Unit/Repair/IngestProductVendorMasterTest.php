@@ -435,21 +435,21 @@ class IngestProductVendorMasterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingSupplierConfigReadIsLoggedAndSkipsTheVendor(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(exception: new \RuntimeException('config down'));
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn(new FakeIngestObjectService());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with('PVM ingest: vendor ingest failed', ['vendor' => 'Acme Supplies', 'exception' => 'config down']);
 
 		$repair = new IngestProductVendorMaster(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(type: IAppManager::class),
 			appConfig: $appConfig,
-			contactVcardService: $this->createMock(originalClassName: ContactVcardService::class),
+			contactVcardService: $this->createMock(type: ContactVcardService::class),
 			container: $container,
 			logger: $logger,
 		);
@@ -488,12 +488,12 @@ class IngestProductVendorMasterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingContactsLookupIsLogged(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string
 				=> (['register' => 'reg-1', 'supplier_schema' => 'supp-schema'][$key] ?? $default)
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) {
 				if ($id === 'OCP\Contacts\IManager') {
@@ -503,16 +503,16 @@ class IngestProductVendorMasterTest extends TestCase {
 				return new FakeIngestObjectService();
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('PVM ingest: contact resolution failed', ['exception' => 'contacts down']);
 		$logger->expects($this->atLeastOnce())->method('warning')
 			->with('PVM ingest: could not resolve/create contact', ['vendor' => 'Acme']);
 
 		$repair = new IngestProductVendorMaster(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(type: IAppManager::class),
 			appConfig: $appConfig,
-			contactVcardService: $this->createMock(originalClassName: ContactVcardService::class),
+			contactVcardService: $this->createMock(type: ContactVcardService::class),
 			container: $container,
 			logger: $logger,
 		);

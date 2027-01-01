@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Service;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
+use OCP\SystemTag\TagNotFoundException;
 
 /**
  * Low-level CRUD operations for SystemTag-based lists.
@@ -181,22 +182,35 @@ class SystemTagCrudService {
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-tags/tasks.md#task-4
 	 */
 	public function renameSystemTag(int $tagId, string $newName): void {
-		// Read existing flags so we do not clobber userAssignable on rename.
-		$existingTags = $this->tagManager->getTagsByIds([(string)$tagId]);
-		$userAssignable = false;
-		if (empty($existingTags) === false) {
-			$existingTag = reset($existingTags);
-			$userAssignable = $existingTag->isUserAssignable();
+		// A tag that is already gone is not an error: nothing is renamed or created.
+		try {
+			$this->updateKeepingAssignable(tagId: (string)$tagId, newName: $newName);
+		} catch (TagNotFoundException) {
+			return;
 		}
+	}//end renameSystemTag()
+
+	/**
+	 * Update a tag's name, keeping its userAssignable flag.
+	 *
+	 * @param string $tagId The tag ID.
+	 * @param string $newName The new name.
+	 *
+	 * @return void
+	 * @throws TagNotFoundException When the tag does not exist.
+	 */
+	private function updateKeepingAssignable(string $tagId, string $newName): void {
+		$existingTags = $this->tagManager->getTagsByIds([$tagId]);
+		$existingTag = reset($existingTags);
 
 		$this->tagManager->updateTag(
-			tagId: (string)$tagId,
+			tagId: $tagId,
 			newName: $newName,
 			userVisible: true,
-			userAssignable: $userAssignable,
+			userAssignable: ($existingTag !== false && $existingTag->isUserAssignable()),
 			color: null
 		);
-	}//end renameSystemTag()
+	}//end updateKeepingAssignable()
 
 	/**
 	 * Check if a tag is still used by other pipelinq object types.
@@ -218,7 +232,7 @@ class SystemTagCrudService {
 			);
 
 			if (empty($otherTagIds[$otherType]) === false
-				&& in_array($tagId, $otherTagIds[$otherType], true) === true
+				&& in_array((string)$tagId, array_map('strval', $otherTagIds[$otherType]), true) === true
 			) {
 				return true;
 			}

@@ -49,8 +49,8 @@ class LeadProductLineScenariosTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->catalog = $this->createMock(originalClassName: ProductCatalogServiceInterface::class);
-		$reader        = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$this->catalog = $this->createMock(type: ProductCatalogServiceInterface::class);
+		$reader        = $this->createMock(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturnCallback(
 			function (string $id, string $schemaKey): ?array {
 				if ($schemaKey === 'product_schema' && $id === 'p-1') {

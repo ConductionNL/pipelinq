@@ -56,11 +56,11 @@ class ObjectEventDispatcherStatusChangeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->notifyService = $this->createMock(originalClassName: NotificationService::class);
-		$this->activityService = $this->createMock(originalClassName: ActivityService::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$this->notifyService = $this->createMock(type: NotificationService::class);
+		$this->activityService = $this->createMock(type: ActivityService::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn(value: 'admin');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn(value: $user);
 
 		$this->dispatcher = new ObjectEventDispatcher(

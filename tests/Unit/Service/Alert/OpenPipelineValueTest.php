@@ -42,7 +42,7 @@ class OpenPipelineValueTest extends TestCase {
 	 * @return OpenPipelineValue
 	 */
 	private function reader(array $config, array $rows, array &$query = []): OpenPipelineValue {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -64,7 +64,7 @@ class OpenPipelineValueTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
 		return new OpenPipelineValue(container: $container, appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig));

@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\CentsAsDecimal;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Cents format as a signed two-decimal string.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\CentsAsDecimal::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\CentsAsDecimal::class)]
 class CentsAsDecimalTest extends TestCase {
 
 	/**

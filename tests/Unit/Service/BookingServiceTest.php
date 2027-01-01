@@ -116,11 +116,11 @@ class BookingServiceTest extends TestCase {
 		?IUserSession $userSession = null,
 		?IJobList $jobList = null,
 	): array {
-		$objectService = ($objectService ?? $this->createMock(originalClassName: ObjectServiceInterface::class));
-		$availability = ($availability ?? $this->createMock(originalClassName: AvailabilityService::class));
-		$eligibility = ($eligibility ?? $this->createMock(originalClassName: EligibilityService::class));
+		$objectService = ($objectService ?? $this->createMock(type: ObjectServiceInterface::class));
+		$availability = ($availability ?? $this->createMock(type: AvailabilityService::class));
+		$eligibility = ($eligibility ?? $this->createMock(type: EligibilityService::class));
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static function (string $app, string $key, string $default = ''): string {
 				$values = [
@@ -135,15 +135,15 @@ class BookingServiceTest extends TestCase {
 		);
 
 		if ($userSession === null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('admin');
 
-			$userSession = $this->createMock(originalClassName: IUserSession::class);
+			$userSession = $this->createMock(type: IUserSession::class);
 			$userSession->method('getUser')->willReturn($user);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$jobList = ($jobList ?? $this->createMock(originalClassName: IJobList::class));
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$jobList = ($jobList ?? $this->createMock(type: IJobList::class));
 
 		$service = new BookingService(
 			appConfig: $appConfig,
@@ -194,7 +194,7 @@ class BookingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateBookingCreatesConfirmedWhenNoDeposit(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::SERVICE_FREE_HAIRCUT));
 
 		$captured = null;
@@ -247,7 +247,7 @@ class BookingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateBookingCreatesPendingDepositWhenDepositRequired(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::SERVICE_DEPOSIT_REQUIRED));
 
 		$captured = null;
@@ -317,7 +317,7 @@ class BookingServiceTest extends TestCase {
 			'notes' => 'Graag iets korter',
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($original));
 
 		$saved = [];
@@ -390,7 +390,7 @@ class BookingServiceTest extends TestCase {
 			'depositAmount' => 0.0,
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			callback: function (string|int $id) use ($booking): ?ObjectEntityInterface {
 				if ($id === 'b-free') {
@@ -506,7 +506,7 @@ class BookingServiceTest extends TestCase {
 			'depositAmount' => 0.0,
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			callback: function (string|int $id) use ($booking, $alwaysChargeService): ?ObjectEntityInterface {
 				if ($id === 'b-late') {
@@ -589,7 +589,7 @@ class BookingServiceTest extends TestCase {
 			'depositAmount' => 20.0,
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			callback: function (string|int $id) use ($booking, $alwaysChargeService): ?ObjectEntityInterface {
 				if ($id === 'b-staff') {
@@ -684,7 +684,7 @@ class BookingServiceTest extends TestCase {
 			'depositAmount' => 20.0,
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			callback: function (string|int $id) use ($booking, $alwaysChargeService): ?ObjectEntityInterface {
 				if ($id === 'b-staff') {
@@ -776,7 +776,7 @@ class BookingServiceTest extends TestCase {
 		$customer = ['@self' => ['id' => 'cust-99'], 'noShowCount' => 2];
 
 		$saves = [];
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			callback: function (string|int $id) use ($booking, $customer): ?ObjectEntityInterface {
 				if ($id === 'b-shown') {
@@ -901,7 +901,7 @@ class BookingServiceTest extends TestCase {
 			'depositAmount' => 0.0,
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($booking));
 		$object->expects($this->never())->method('saveObject');
 
@@ -939,7 +939,7 @@ class BookingServiceTest extends TestCase {
 			'depositAmount' => 20.0,
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($booking));
 
 		$captured = null;
@@ -994,11 +994,11 @@ class BookingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateBookingInvalidatesAvailabilityCache(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::SERVICE_FREE_HAIRCUT));
 		$object->method('saveObject')->willReturn(self::entity(['@self' => ['id' => 'b-new']]));
 
-		$availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$availability = $this->createMock(type: AvailabilityService::class);
 		$availability->expects($this->exactly(count: 2))
 			->method('invalidateCache')
 			->willReturnCallback(
@@ -1042,10 +1042,10 @@ class BookingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetAvailableSlotsDelegatesToAvailabilityService(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::SERVICE_FREE_HAIRCUT));
 
-		$eligibility = $this->createMock(originalClassName: EligibilityService::class);
+		$eligibility = $this->createMock(type: EligibilityService::class);
 		$eligibility->method('getEligibleResources')->willReturn(
 			value: [
 				['@self' => ['id' => 'res-a'], 'type' => 'staff', 'status' => 'active', 'bookable' => true],
@@ -1054,7 +1054,7 @@ class BookingServiceTest extends TestCase {
 			]
 		);
 
-		$availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$availability = $this->createMock(type: AvailabilityService::class);
 		$availability->method('computeAvailability')->willReturnCallback(
 			callback: static function (string $resourceId, string $date, int $duration): array {
 				return [
@@ -1102,13 +1102,13 @@ class BookingServiceTest extends TestCase {
 		$offline = self::SERVICE_FREE_HAIRCUT;
 		$offline['bookableOnline'] = false;
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($offline));
 
-		$eligibility = $this->createMock(originalClassName: EligibilityService::class);
+		$eligibility = $this->createMock(type: EligibilityService::class);
 		$eligibility->expects($this->never())->method('getEligibleResources');
 
-		$availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$availability = $this->createMock(type: AvailabilityService::class);
 		$availability->expects($this->never())->method('computeAvailability');
 
 		[$service] = $this->buildService(
@@ -1134,7 +1134,7 @@ class BookingServiceTest extends TestCase {
 	 * @spec openspec/changes/appointment-booking-10-calendar-sync/specs/appointment-booking/spec.md#req-apt-018
 	 */
 	public function testCreateBookingFiresCalendarPushSeamWhenConfirmed(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::SERVICE_FREE_HAIRCUT));
 		$object->method('saveObject')->willReturn(self::entity(['@self' => ['id' => 'b-new']]));
 
@@ -1194,7 +1194,7 @@ class BookingServiceTest extends TestCase {
 	 * @spec openspec/changes/appointment-booking-10-calendar-sync/specs/appointment-booking/spec.md#req-apt-018
 	 */
 	public function testPendingDepositBookingSkipsCalendarPushSeam(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity(self::SERVICE_DEPOSIT_REQUIRED));
 		$object->method('saveObject')->willReturn(self::entity(['@self' => ['id' => 'b-pending']]));
 
@@ -1264,7 +1264,7 @@ class BookingServiceTest extends TestCase {
 			'depositAmount' => 20.0,
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($booking));
 		$object->method('saveObject')->willReturn(self::entity(['@self' => ['id' => 'b-pending']]));
 
@@ -1316,7 +1316,7 @@ class BookingServiceTest extends TestCase {
 			'depositAmount' => 0.0,
 		];
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($booking));
 		$object->expects($this->never())->method('saveObject');
 
@@ -1356,11 +1356,11 @@ class BookingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompleteBookingSchedulesWalkInQueueRebalanceJob(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($this->completableBooking()));
 		$object->method('saveObject')->willReturn(self::entity(['@self' => ['id' => 'b-finish']]));
 
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->expects($this->once())
 			->method('add')
 			->with(WalkInQueueRebalanceJob::class);
@@ -1389,7 +1389,7 @@ class BookingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompleteBookingWritesOnlyTheBookingItself(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($this->completableBooking()));
 		$object->expects($this->once())
 			->method('saveObject')
@@ -1410,11 +1410,11 @@ class BookingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompleteBookingSurvivesAnUnavailableJobList(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturn(self::entity($this->completableBooking()));
 		$object->method('saveObject')->willReturn(self::entity(['@self' => ['id' => 'b-finish']]));
 
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->method('add')->willThrowException(new \RuntimeException('job list down'));
 
 		[$service] = $this->buildService(objectService: $object, jobList: $jobList);

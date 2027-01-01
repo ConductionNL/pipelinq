@@ -167,7 +167,7 @@ class DemoRegisterImporterTest extends TestCase {
 			}
 		);
 
-		$logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger     = $this->createMock(type: LoggerInterface::class);
 		$userFields = new DemoUserFields(
 			userSession: $this->userSession(uid: $actingUid),
 			userManager: $this->userManager(),

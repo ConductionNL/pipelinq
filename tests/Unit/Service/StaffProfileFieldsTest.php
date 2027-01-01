@@ -48,7 +48,7 @@ class StaffProfileFieldsTest extends TestCase {
 	 * @return StaffProfileFields The service.
 	 */
 	private function fields(array $properties, array $hidden=[]): StaffProfileFields {
-		$account = $this->createMock(originalClassName: IAccount::class);
+		$account = $this->createMock(type: IAccount::class);
 		$account->method('getProperty')->willReturnCallback(
 			function (string $name) use ($properties) {
 				if (isset($properties[$name]) === false) {
@@ -58,9 +58,9 @@ class StaffProfileFieldsTest extends TestCase {
 				return $properties[$name];
 			}
 		);
-		$accounts = $this->createMock(originalClassName: IAccountManager::class);
+		$accounts = $this->createMock(type: IAccountManager::class);
 		$accounts->method('getAccount')->willReturn($account);
-		$profiles = $this->createMock(originalClassName: IProfileManager::class);
+		$profiles = $this->createMock(type: IProfileManager::class);
 		$profiles->method('isProfileFieldVisible')->willReturnCallback(
 			fn (string $field): bool => in_array(needle: $field, haystack: $hidden, strict: true) === false
 		);
@@ -77,7 +77,7 @@ class StaffProfileFieldsTest extends TestCase {
 	 * @return IAccountProperty The property.
 	 */
 	private function property(string $value, string $scope): IAccountProperty {
-		$property = $this->createMock(originalClassName: IAccountProperty::class);
+		$property = $this->createMock(type: IAccountProperty::class);
 		$property->method('getValue')->willReturn($value);
 		$property->method('getScope')->willReturn($scope);
 
@@ -99,7 +99,7 @@ class StaffProfileFieldsTest extends TestCase {
 
 		$this->assertSame(
 			['function' => 'Woo-adviseur', 'department' => 'Woo en informatie'],
-			$fields->visibleTo(target: $this->createMock(originalClassName: IUser::class), visitor: $this->createMock(originalClassName: IUser::class))
+			$fields->visibleTo(target: $this->createMock(type: IUser::class), visitor: $this->createMock(type: IUser::class))
 		);
 	}//end testVisibleFieldsReadAsTheirTrimmedValue()
 
@@ -112,7 +112,7 @@ class StaffProfileFieldsTest extends TestCase {
 		$private = $this->fields(
 			properties: [IAccountManager::PROPERTY_HEADLINE => $this->property(value: 'Secret', scope: IAccountManager::SCOPE_PRIVATE)]
 		);
-		$user    = $this->createMock(originalClassName: IUser::class);
+		$user    = $this->createMock(type: IUser::class);
 		$this->assertSame(['function' => '', 'department' => ''], $private->visibleTo(target: $user, visitor: $user));
 
 		$hidden = $this->fields(

@@ -51,7 +51,7 @@ class NaviServiceScopeTest extends TestCase {
 	 */
 	public function testEveryQueryRunsUnderTheStandardAccessContext(): void {
 		$calls = [];
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use (&$calls): array {
 				$calls[] = ['filters' => ($config['filters'] ?? []), 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
@@ -59,7 +59,7 @@ class NaviServiceScopeTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $appId, string $key, string $default = ''): string {
 				if ($key === 'register') {
@@ -69,16 +69,16 @@ class NaviServiceScopeTest extends TestCase {
 				return $key;
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$timeFactory = $this->createMock(originalClassName: ITimeFactory::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$timeFactory = $this->createMock(type: ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn(1000000);
 
 		$service = new NaviService(
 			appConfig: $appConfig,
 			logger: $logger,
-			ticketService: $this->createMock(originalClassName: TicketService::class),
+			ticketService: $this->createMock(type: TicketService::class),
 			conversationStore: new NaviConversationStore(
-				config: $this->createMock(originalClassName: IConfig::class),
+				config: $this->createMock(type: IConfig::class),
 				timeFactory: $timeFactory,
 				logger: $logger
 			),

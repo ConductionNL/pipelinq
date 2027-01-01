@@ -46,7 +46,7 @@ class ElsewhereResolverTest extends TestCase {
 	private function resolver(?IdentifierMatchInterface $seam): ElsewhereResolver {
 		// Like pipelinq's real app container: has() is false for another app's
 		// service, get() resolves it (measured live, NC 34 with OpenRegister).
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturn(false);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => ($seam ?? throw new \RuntimeException('No service ' . $id))
@@ -62,7 +62,7 @@ class ElsewhereResolverTest extends TestCase {
 	 * @return IdentifierMatchInterface
 	 */
 	private function seamAnswering(array $rows): IdentifierMatchInterface {
-		$seam = $this->createMock(originalClassName: IdentifierMatchInterface::class);
+		$seam = $this->createMock(type: IdentifierMatchInterface::class);
 		$seam->method('findByIdentifier')->willReturn($rows);
 		return $seam;
 	}//end seamAnswering()
@@ -74,7 +74,7 @@ class ElsewhereResolverTest extends TestCase {
 	 */
 	public function testThePhoneAndEveryIdentifierAreAskedForAcrossRequesterAndCustomer(): void {
 		$asked = [];
-		$seam  = $this->createMock(originalClassName: IdentifierMatchInterface::class);
+		$seam  = $this->createMock(type: IdentifierMatchInterface::class);
 		$seam->method('findByIdentifier')->willReturnCallback(
 			function (string $kind, string $value, array $kinds, string $callingApp='') use (&$asked): array {
 				$asked[] = [$kind, $value, $kinds, $callingApp];
@@ -209,7 +209,7 @@ class ElsewhereResolverTest extends TestCase {
 		$withoutSeam = $this->resolver(seam: null)->elsewhere(e164: self::PHONE, identifiers: [['kind' => 'bsn', 'value' => self::BSN]]);
 		$this->assertSame(expected: [], actual: $withoutSeam);
 
-		$seam = $this->createMock(originalClassName: IdentifierMatchInterface::class);
+		$seam = $this->createMock(type: IdentifierMatchInterface::class);
 		$seam->expects($this->never())->method('findByIdentifier');
 		$this->assertSame(expected: [], actual: $this->resolver(seam: $seam)->elsewhere(e164: '', identifiers: []));
 	}//end testWithoutTheSeamOrANumberNothingIsAsked()
@@ -220,7 +220,7 @@ class ElsewhereResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMatchAnswersNoMatchForThatNumber(): void {
-		$seam = $this->createMock(originalClassName: IdentifierMatchInterface::class);
+		$seam = $this->createMock(type: IdentifierMatchInterface::class);
 		$seam->method('findByIdentifier')->willReturnCallback(
 			static function (string $kind): array {
 				if ($kind === 'bsn') {
@@ -260,7 +260,7 @@ class ElsewhereResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAServiceWithoutTheMatchMethodMatchesNothing(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->atLeastOnce())->method('get')->willReturn(new \stdClass());
 		$resolver = new ElsewhereResolver(container: $container, logger: new NullLogger());
 

@@ -205,7 +205,7 @@ The system MUST provide stage-by-stage conversion rate metrics to identify pipel
 The system MUST provide weighted revenue forecasting based on pipeline stage probabilities.
 
 #### Scenario: Weighted pipeline value
-@e2e exclude covered in part by CommercialAnalyticsServiceTest::testWeightedForecastUsesQualificationScoreNotProbability (phpunit): the weighted forecast sums value times win chance over the open leads, with the win chance capped at 100 and a lead without a score counting 0 (the stage probability is only the fallback when the caller passes it). The weighting differs from this scenario: the win chance is the qualification score, not the stage probability (decision of 2026-10-06). Not asserted: that the widget shows the unweighted total beside the weighted one
+@e2e exclude covered in part by Customer360CommercialFiguresTest::testCommercialCombinesTheSections (phpunit): the weighted forecast sums value times win chance over the open leads, with the win chance capped at 100; a lead without a score is weighed by the chance of its pipeline stage and counts 0 without one (testAnUnscoredLeadWithoutAStageAddsNothing). The weighting differs from this scenario: the win chance is the qualification score, not the stage probability (decision of 2026-10-06). Not asserted: that the widget shows the unweighted total beside the weighted one
 - GIVEN a pipeline where stages have probability values:
   - Prospect: 10%, Qualified: 25%, Proposal: 50%, Negotiation: 75%, Won: 100%
 - WHEN the forecast widget is displayed
@@ -248,7 +248,7 @@ The system MUST provide dashboard widgets for pipeline performance metrics.
 - AND clicking it MUST navigate to the Pipeline view
 
 #### Scenario: Won deals trend widget
-@e2e exclude covered in part by CommercialAnalyticsServiceTest::testCommercialOverviewComputesFigures (phpunit: `wonValue`, and a `previousPeriod` block in the overview) and tests/vitest/commercialTilesComparison.spec.js 'declare a good direction and the no-earlier-period text' (vitest): the Sales overview has a "Won value" tile with the count of won deals as its caption and a comparison against the period before. The tile follows the period the user picks and is not named "Won This Month". Not asserted: the up or down indicator on the page
+@e2e exclude covered in part by Customer360ReportServiceTest::testRealisedCommercialFiguresForBothWindows (phpunit: `wonValue`, and a `previousPeriod` block in the overview) and tests/vitest/commercialTilesComparison.spec.js 'declare a good direction and the no-earlier-period text' (vitest): the Sales overview has a "Won value" tile with the count of won deals as its caption and a comparison against the period before. The tile follows the period the user picks and is not named "Won This Month". Not asserted: the up or down indicator on the page
 - GIVEN the dashboard
 - THEN a "Won This Month" widget SHOULD be available
 - AND it MUST show the count and total value of leads moved to Won stage this month
