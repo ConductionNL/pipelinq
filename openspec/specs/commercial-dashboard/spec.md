@@ -241,7 +241,6 @@ revenue" SHALL count won leads only. "Pipeline by stage" SHALL count open
 leads only.
 
 #### Scenario: An open tender is not revenue
-@e2e exclude covered by CommercialAnalyticsServiceTest::testAnOpenTenderIsNotRevenue (phpunit): an open lead of 120000 for Gemeente Rotterdam leaves that client out of the top customers, and the same lead once won puts it first; mutation: counting every lead that is not lost fails it.
 
 - GIVEN an open tender lead for Gemeente Rotterdam worth 120000
 - WHEN the sales manager reads "Top customers by revenue"
