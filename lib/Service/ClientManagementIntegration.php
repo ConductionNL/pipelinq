@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\ClientManagementIntegrationInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -66,7 +67,7 @@ class ClientManagementIntegration implements ClientManagementIntegrationInterfac
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
 	 */
-	#[\Override]
+	#[Override]
 	public function onContactDeleted(string $contactId): int {
 		if ($contactId === '') {
 			return 0;

@@ -32,6 +32,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -314,7 +315,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contactmoment-update-and-deletion
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
-	#[\Override]
+	#[Override]
 	public function delete(string $id, string $currentUserId): bool {
 		$objectService = $this->getObjectService();
 		$config = $this->getConfig();
