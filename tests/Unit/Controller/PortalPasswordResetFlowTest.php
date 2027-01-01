@@ -383,7 +383,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 			}
 		);
 
-		return new PortalServiceAccount($appConfig, $users, $groups, $session, $this->createMock(LoggerInterface::class));
+		return new PortalServiceAccount($appConfig, $users, $groups, $session, $this->createStub(LoggerInterface::class));
 	}//end serviceAccount()
 
 	/**
@@ -409,7 +409,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 	 * @return PortalAuthController The controller.
 	 */
 	private function controller(): PortalAuthController {
-		$appConfig = InstalledAppConfig::wire(config: $this->createMock(IAppConfig::class));
+		$appConfig = InstalledAppConfig::wire(config: $this->createStub(IAppConfig::class));
 		$appConfig->setValueString('pipelinq', PortalServiceAccount::CONFIG_KEY, $this->serviceUid);
 		$logger = $this->createStub(LoggerInterface::class);
 		$repository = new PortalObjectRepository($appConfig, $logger, $this->objectService(), $this->serviceAccount(appConfig: $appConfig), new RegisterResolverService(appConfig: $appConfig));
@@ -442,7 +442,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 			$repository,
 			$hasher,
 			$sessions,
-			$this->createMock(PortalMfaService::class),
+			$this->createStub(PortalMfaService::class),
 			$audit,
 			$tenant,
 			$this->clock()
@@ -456,7 +456,7 @@ class PortalPasswordResetFlowTest extends TestCase {
 		$guard = $this->createStub(PortalRequestGuard::class);
 		$guard->method('resolveTenant')->willReturn('default');
 
-		return new PortalAuthController($request, $guard, $logger, $auth, $sessions, $this->createMock(PortalMfaService::class), $reset, $repository);
+		return new PortalAuthController($request, $guard, $logger, $auth, $sessions, $this->createStub(PortalMfaService::class), $reset, $repository);
 	}//end controller()
 
 	/**

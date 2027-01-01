@@ -96,11 +96,11 @@ final class LoyaltyPosActionsGoldenTest extends TestCase {
 
 		return new LoyaltyController(
 			$request,
-			$this->createMock(LoyaltyAccountService::class),
-			$this->createMock(PointsLedgerService::class),
+			$this->createStub(LoyaltyAccountService::class),
+			$this->createStub(PointsLedgerService::class),
 			$redemptions,
 			$giftCards,
-			$this->createMock(LoyaltyProgrammeService::class),
+			$this->createStub(LoyaltyProgrammeService::class),
 			new CrmPrivilegeCheck($session, $policy),
 			$l10n
 		);

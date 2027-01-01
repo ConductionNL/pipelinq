@@ -47,7 +47,7 @@ class OpenApiControllerTest extends TestCase {
 		$appManager->method('getAppVersion')->willReturn('9.8.7');
 
 		return new OpenApiController(
-			request: $this->createMock(type: IRequest::class),
+			request: $this->createStub(type: IRequest::class),
 			appManager: $appManager
 		);
 	}//end controller()

@@ -109,9 +109,9 @@ class SetupControllerDismissTest extends TestCase {
 			'pipelinq',
 			$request,
 			$appConfig,
-			$this->createMock(SettingsService::class),
-			new DemoDataSetup($appConfig, $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
-			$this->createMock(IAppManager::class),
+			$this->createStub(SettingsService::class),
+			new DemoDataSetup($appConfig, $demoSeed, $this->createStub(DemoRegisterImporter::class), new NullLogger()),
+			$this->createStub(IAppManager::class),
 			new NullLogger()
 		);
 	}//end controller()

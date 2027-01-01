@@ -67,9 +67,9 @@ class RapportageControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(IRequest::class);
-		$this->service = $this->createMock(RapportageService::class);
-		$this->userSession = $this->createMock(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
+		$this->service = $this->createStub(RapportageService::class);
+		$this->userSession = $this->createStub(IUserSession::class);
 
 	}//end setUp()
 
