@@ -195,6 +195,7 @@ The system MUST automatically calculate the difference between expected cash (fl
 The system MUST allow shift managers to review and approve cash variances, and reject them if further investigation is needed.
 
 #### Scenario: Auto-approve variance within tolerance
+@e2e exclude covered in part by CashShiftServiceTest::testAVarianceWithinToleranceWaitsForAnExplicitApproval (phpunit): a 1.50 shortage on 300.00 expected is flagged withinTolerance, stays pending until a manager approves it, and approving it reconciles the shift; the manager's screen is not exercised here. The scenario allows explicit approval, and the code takes that alternative (no auto-approval).
 
 - GIVEN a variance of €1.50 (0.5% on €300 expected) is within the 2% tolerance
 - WHEN the manager opens the shift detail

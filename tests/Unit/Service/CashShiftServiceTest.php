@@ -724,6 +724,29 @@ class CashShiftServiceTest extends TestCase {
 	}//end testApproveDiffReconcilesAndEmitsEvent()
 
 	/**
+	 * A count within the tolerance is flagged as such but still waits for an
+	 * explicit approval; approving it reconciles the shift.
+	 *
+	 * @return void
+	 */
+	public function testAVarianceWithinToleranceWaitsForAnExplicitApproval(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 200.00);
+
+		$result = $this->service->recordCount('shift-1', 298.50, 'boss');
+		$diff   = $result['diff'];
+
+		$this->assertTrue(condition: $diff['withinTolerance']);
+		$this->assertSame(expected: -1.50, actual: $diff['diffAmount']);
+		$this->assertSame(expected: 'pending', actual: $diff['status']);
+
+		$approved = $this->service->approveDiff($diff['id'], 'boss');
+
+		$this->assertSame(expected: 'approved', actual: $approved['status']);
+		$this->assertSame(expected: 'reconciled', actual: $this->objects->store['cashShift_schema']['shift-1']['status']);
+	}//end testAVarianceWithinToleranceWaitsForAnExplicitApproval()
+
+	/**
 	 * The event names the approver and moment it was given, not ones the diff already carries.
 	 *
 	 * @return void
