@@ -64,6 +64,18 @@ class ForecastTrendService {
 	}//end __construct()
 
 	/**
+	 * The fiscal quarter the trend is about.
+	 *
+	 * @return string The current period id
+	 *
+	 * @spec openspec/changes/declarative-pages-g3-1-forecast-trend/specs/forecasting/spec.md
+	 */
+	public function currentPeriodId(): string {
+		return $this->periods->currentPeriodId();
+
+	}//end currentPeriodId()
+
+	/**
 	 * The trend for the current quarter at a level, for one seller when an owner is given.
 	 *
 	 * @param string      $level   The hierarchy level
