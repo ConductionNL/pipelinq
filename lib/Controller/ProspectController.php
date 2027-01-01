@@ -23,9 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ProspectDiscoveryServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Service\ProspectLens;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -77,23 +79,32 @@ class ProspectController extends Controller {
 			return new JSONResponse(['error' => 'invalid_limit'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->discover(refresh: $refresh, limit: (int)$limit);
+		// A lens of the list (`good-fit`, `new`); empty keeps every prospect.
+		$lens = (string)$this->request->getParam(key: 'lens', default: '');
+
+		return $this->discover(refresh: $refresh, limit: (int)$limit, lens: $lens);
 	}//end index()
 
 	/**
 	 * Run the discovery and answer with its results, a 400 for its own error or a 503 when it is down.
 	 *
-	 * @param bool $refresh Whether to bypass the cache.
-	 * @param int  $limit   How many prospects to return, 0 for every one.
+	 * @param bool   $refresh Whether to bypass the cache.
+	 * @param int    $limit   How many prospects to return, 0 for every one.
+	 * @param string $lens    The lens to narrow to, empty for every prospect.
 	 *
 	 * @return JSONResponse The prospect results.
 	 */
-	private function discover(bool $refresh, int $limit): JSONResponse {
+	private function discover(bool $refresh, int $limit, string $lens=''): JSONResponse {
 		try {
 			$result = $this->discoveryService->discover(refresh: $refresh, limit: $limit);
 
 			if (isset($result['error']) === true) {
 				return new JSONResponse(data: $result, statusCode: 400);
+			}
+
+			if ($lens !== '') {
+				$result['prospects'] = ProspectLens::apply(prospects: (array)($result['prospects'] ?? []), lens: $lens, now: new DateTimeImmutable());
+				$result['total']     = count($result['prospects']);
 			}
 
 			return new JSONResponse(data: $result);
