@@ -159,6 +159,7 @@ The system MUST render the tax breakdown prominently on the transaction detail v
 - AND rows MUST correspond to `taxBreakdown` entries sorted by rate
 
 #### Scenario: Render invoice breakdown for GL reference
+@e2e exclude covered by tests/vitest/posTotalsInvoiceSplit.spec.js 'shows one row per rate with the rate, base, VAT and description, lowest rate first' (vitest): a confirmed sale's invoice split lists each rate with its base, VAT and the rate's description; the table's VAT column is the spec's Tax column
 
 - GIVEN the transaction detail view includes the tax breakdown card
 - WHEN viewing a settled or confirmed transaction
