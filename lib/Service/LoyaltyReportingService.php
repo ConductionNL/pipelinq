@@ -40,6 +40,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -98,7 +99,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
-	#[\Override]
+	#[Override]
 	public function lastDaysWindow(int $days): array {
 		$today = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 
@@ -118,7 +119,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
-	#[\Override]
+	#[Override]
 	public function kpisToCsv(array $kpis): string {
 		$rows = [];
 		foreach ($kpis as $metric => $value) {
@@ -140,7 +141,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @spec exclude This app has no canonical loyalty spec; see
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
-	#[\Override]
+	#[Override]
 	public function tiersToCsv(array $tiers): string {
 		$rows = [];
 		foreach ($tiers as $tier) {
@@ -161,7 +162,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
 	 */
-	#[\Override]
+	#[Override]
 	public function getKpis(string $programmeId, ?string $from = null, ?string $to = null): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 		$totals = $this->accountTotals(accounts: $accounts);
@@ -306,7 +307,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-009-01
 	 */
-	#[\Override]
+	#[Override]
 	public function getLiabilitySnapshot(string $programmeId): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 
@@ -339,7 +340,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
-	#[\Override]
+	#[Override]
 	public function getTierReport(string $programmeId): array {
 		// Push the per-tier account COUNT down into OpenRegister: COUNT grouped
 		// by `currentTierId`, filtered to the programme. The prior PHP path
@@ -462,7 +463,7 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
-	#[\Override]
+	#[Override]
 	public function getExpiryForecast(string $programmeId, int $days = 30): array {
 		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
 

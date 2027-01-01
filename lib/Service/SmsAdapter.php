@@ -47,6 +47,7 @@ use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -391,7 +392,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
 	 */
-	#[\Override]
+	#[Override]
 	public function handleInboundWebhook(string $rawBody, string $signature, string $providerId): array {
 		// A PublicPage with no user: the provider lookup is a read without RBAC; after the
 		// signature check every write runs as the messaging service account.

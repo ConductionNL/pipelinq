@@ -36,6 +36,7 @@ use OCA\Pipelinq\Service\Support\BsnHashRows;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SensitiveParameter;
@@ -82,7 +83,7 @@ class BrpCacheService implements BrpCacheServiceInterface {
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-01
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-02
 	 */
-	#[\Override]
+	#[Override]
 	public function get(
 		#[SensitiveParameter]
 		string $rawBsn,
@@ -108,7 +109,7 @@ class BrpCacheService implements BrpCacheServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-04
 	 */
-	#[\Override]
+	#[Override]
 	public function set(array $person, ?int $ttlHours = null): array {
 		[$register, $schema] = $this->config();
 
@@ -134,7 +135,7 @@ class BrpCacheService implements BrpCacheServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash is a pure stateless helper.
 	 */
-	#[\Override]
+	#[Override]
 	public function invalidate(
 		#[SensitiveParameter]
 		string $rawBsn,
