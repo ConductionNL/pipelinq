@@ -434,6 +434,7 @@ The system MUST support notifying citizens about the status of their callback re
 **Source**: Merged from archived terugbel-taakbeheer spec (2026-05-24)
 
 #### Scenario: Notify citizen that callback is scheduled
+@e2e exclude partly covered by tests/Unit/Settings/CallbackCitizenNotificationsTest.php::testTheTriggersNameTheirMoment and ::testNoMessageCarriesInternalDetails (phpunit: the scheduled rule fires when a callback request is created, mails the client, names the preferred time slot, and no message carries the agent, department or priority). Not covered: the reference number in the message and delivery through MijnOverheid.
 
 - **GIVEN** a terugbelverzoek has been created for citizen "Jan de Vries" with a preferred callback time
 - **WHEN** the system is configured to send citizen notifications
@@ -442,6 +443,7 @@ The system MUST support notifying citizens about the status of their callback re
 - AND the notification MUST include a reference number (task UUID prefix) and expected callback window
 
 #### Scenario: Notify citizen that callback was attempted
+@e2e exclude partly covered by tests/Unit/Settings/CallbackCitizenNotificationsTest.php::testTheTriggersNameTheirMoment and tests/Unit/Service/CallbackServiceTest.php::testAddAttemptKeepsTheLatestAttemptAsPlainFields (phpunit: the attempted rule fires when the latest attempt changes to niet_bereikbaar, and the task keeps that attempt as plain fields for the rule to watch). Not covered: the contact instructions and office hours in the message.
 
 - **GIVEN** a backoffice agent attempted to call back but the citizen did not answer
 - **WHEN** the agent logs the attempt and selects "niet_bereikbaar"
@@ -449,6 +451,7 @@ The system MUST support notifying citizens about the status of their callback re
 - AND the notification SHOULD include instructions for how to reach the municipality and office hours
 
 #### Scenario: Notify citizen that callback is completed
+@e2e exclude partly covered by tests/Unit/Settings/CallbackCitizenNotificationsTest.php::testTheTriggersNameTheirMoment and ::testNoMessageCarriesInternalDetails (phpunit: the completed rule fires for a callback request that reaches completed, mails the client and carries no internal details). Not covered: the satisfaction survey link and the summary of the resolution.
 
 - **GIVEN** a callback was successfully completed
 - **WHEN** the agent marks the task as "Afgerond"
