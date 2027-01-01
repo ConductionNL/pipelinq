@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\Contracts\NoteEventServiceInterface;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -76,7 +77,7 @@ class NoteEventService implements NoteEventServiceInterface {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function triggerNoteEvents(string $objectType, string $objectId): void {
 		try {
 			$entityType = self::TYPE_MAP[$objectType] ?? null;
