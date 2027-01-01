@@ -35,6 +35,7 @@ use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -84,7 +85,7 @@ class LeadStageCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/lead-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
 			return;
