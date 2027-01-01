@@ -15,6 +15,7 @@ attribute.
 **Feature tier**: V1
 
 #### Scenario: A party states a preference
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testAPartyStatesAPreference (phpunit): setting en on a party with no preference saves the party record with correspondenceLanguage en and its other fields unchanged (mutation-checked: saving another tag fails it)
 
 - **GIVEN** a party with no correspondence language
 - **WHEN** an administrator sets it to `en`
@@ -22,6 +23,7 @@ attribute.
 - e2e: `tests/e2e/correspondence-language.spec.ts`
 
 #### Scenario: Nothing is guessed
+@e2e exclude covered by CorrespondenceLanguageServiceTest::testNothingIsInferred (phpunit): a party with a Dutch name, a Dutch address and nationality NL has an empty partyPreference and resolves by the instance default, so no rule fills the language in
 
 - **GIVEN** a party with a Dutch name, a Dutch address and no correspondence language
 - **WHEN** the party is read
