@@ -37,6 +37,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\WeeklyReviewServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * WeeklyReviewService: the numbers, in one read.
@@ -110,7 +111,7 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
-	#[\Override]
+	#[Override]
 	public function compose(string $weekStarting = ''): array {
 		$monday = $this->mondayOf(day: $weekStarting);
 		$sunday = date('Y-m-d', (strtotime($monday) + (6 * 86400)));
@@ -194,7 +195,7 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
-	#[\Override]
+	#[Override]
 	public function generate(string $weekStarting = ''): ?array {
 		$review = $this->compose(weekStarting: $weekStarting);
 		$existing = $this->findByWeek(weekStarting: (string)$review['weekStarting']);
@@ -213,7 +214,7 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
-	#[\Override]
+	#[Override]
 	public function latest(): ?array {
 		$latest = null;
 		foreach ($this->store->findAll(schemaSlug: $this->schema()) as $review) {
