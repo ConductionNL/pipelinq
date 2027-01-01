@@ -57,7 +57,7 @@ class ProspectLensTest extends TestCase {
 	private static function kept(string $lens): array {
 		$now = new DateTimeImmutable(datetime: '2027-01-02T12:00:00+00:00');
 
-		return array_column(array: ProspectLens::apply(prospects: self::prospects(), lens: $lens, now: $now), column_key: 'name');
+		return array_column(array: (new ProspectLens(lens: $lens, now: $now))->apply(prospects: self::prospects()), column_key: 'name');
 	}//end kept()
 
 	/**

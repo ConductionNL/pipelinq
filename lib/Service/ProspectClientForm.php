@@ -48,15 +48,7 @@ class ProspectClientForm {
 	 */
 	public static function fromProspect(array $prospect, string $unknownName): array {
 		$address = (array)($prospect['address'] ?? []);
-		$kvk     = trim((string)($prospect['kvkNumber'] ?? ''));
 		$name    = trim((string)($prospect['tradeName'] ?? ''));
-
-		$notes = [];
-		if ($kvk !== '') {
-			$notes[] = 'KVK: '.$kvk;
-		}
-
-		$notes[] = trim((string)($prospect['sbiDescription'] ?? ''));
 
 		if ($name === '') {
 			$name = $unknownName;
@@ -66,9 +58,28 @@ class ProspectClientForm {
 			'name'    => $name,
 			'type'    => 'organization',
 			'address' => self::joined(parts: [(string)($address['street'] ?? ''), (string)($address['city'] ?? '')], glue: ', '),
-			'notes'   => self::joined(parts: $notes, glue: ' | '),
+			'notes'   => self::notesOf(prospect: $prospect),
 		];
 	}//end fromProspect()
+
+	/**
+	 * The notes of the new client: its KVK number and industry.
+	 *
+	 * @param array<string, mixed> $prospect The prospect.
+	 *
+	 * @return string
+	 */
+	private static function notesOf(array $prospect): string {
+		$notes = [];
+		$kvk   = trim((string)($prospect['kvkNumber'] ?? ''));
+		if ($kvk !== '') {
+			$notes[] = 'KVK: '.$kvk;
+		}
+
+		$notes[] = trim((string)($prospect['sbiDescription'] ?? ''));
+
+		return self::joined(parts: $notes, glue: ' | ');
+	}//end notesOf()
 
 	/**
 	 * The non-empty parts, joined.

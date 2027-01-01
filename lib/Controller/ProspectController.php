@@ -82,30 +82,27 @@ class ProspectController extends Controller {
 		// A lens of the list (`good-fit`, `new`); empty keeps every prospect.
 		$lens = (string)$this->request->getParam(key: 'lens', default: '');
 
-		return $this->discover(refresh: $refresh, limit: (int)$limit, lens: $lens);
+		return $this->discover(query: ['refresh' => $refresh, 'limit' => (int)$limit, 'lens' => $lens]);
 	}//end index()
 
 	/**
 	 * Run the discovery and answer with its results, a 400 for its own error or a 503 when it is down.
 	 *
-	 * @param bool   $refresh Whether to bypass the cache.
-	 * @param int    $limit   How many prospects to return, 0 for every one.
-	 * @param string $lens    The lens to narrow to, empty for every prospect.
+	 * @param array{refresh: bool, limit: int, lens: string} $query The cache bypass, how many prospects (0 for all), and the lens.
 	 *
 	 * @return JSONResponse The prospect results.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ProspectLens::apply() is a pure filter of the result list.
 	 */
-	private function discover(bool $refresh, int $limit, string $lens=''): JSONResponse {
+	private function discover(array $query): JSONResponse {
 		try {
-			$result = $this->discoveryService->discover(refresh: $refresh, limit: $limit);
+			$result = $this->discoveryService->discover(refresh: $query['refresh'], limit: $query['limit']);
 
 			if (isset($result['error']) === true) {
 				return new JSONResponse(data: $result, statusCode: 400);
 			}
 
-			if ($lens !== '') {
-				$result['prospects'] = ProspectLens::apply(prospects: (array)($result['prospects'] ?? []), lens: $lens, now: new DateTimeImmutable());
+			if ($query['lens'] !== '') {
+				$lens                = new ProspectLens(lens: $query['lens'], now: new DateTimeImmutable());
+				$result['prospects'] = $lens->apply(prospects: (array)($result['prospects'] ?? []));
 				$result['total']     = count($result['prospects']);
 			}
 
