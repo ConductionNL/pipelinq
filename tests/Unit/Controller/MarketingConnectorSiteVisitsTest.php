@@ -65,11 +65,11 @@ class MarketingConnectorSiteVisitsTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(strtotime('2026-10-15T09:30:00Z'));
 
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('daan.verbeek');
 		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 
@@ -159,11 +159,11 @@ class MarketingConnectorSiteVisitsTest extends TestCase {
 	public function testAReversedMatomoWindowCollapsesToItsEndDay(): void {
 		$matomo = $this->createMock(MatomoReportServiceInterface::class);
 		$matomo->expects($this->once())->method('report')->with('2026-10-10', '2026-10-10')->willReturn(['connected' => true]);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(strtotime('2026-10-15T09:30:00Z'));
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('daan.verbeek');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$controller = new MarketingConnectorController(

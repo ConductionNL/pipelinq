@@ -82,7 +82,7 @@ class SetupControllerDismissTest extends TestCase {
 	 * @return SetupController
 	 */
 	private function controller(array $params = []): SetupController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(function (string $app, string $key, string $default = ''): string {
 				return ($this->config[$key] ?? $default);
@@ -95,14 +95,14 @@ class SetupControllerDismissTest extends TestCase {
 				return true;
 			});
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')
 			->willReturnCallback(static function (string $key, $default = null) use ($params) {
 				return ($params[$key] ?? $default);
 			});
 
-		$demoSeed = $this->createMock(DemoSeedService::class);
+		$demoSeed = $this->createStub(DemoSeedService::class);
 		$demoSeed->method('listChoices')->willReturn([]);
 
 		return new SetupController(

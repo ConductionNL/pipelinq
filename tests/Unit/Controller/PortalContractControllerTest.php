@@ -59,7 +59,7 @@ class PortalContractControllerTest extends TestCase {
 	}
 
 	private function controller(): PortalContractController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => ($name === PortalAssertionVerifierInterface::HEADER ? 'jwt-token' : '')
 		);
@@ -68,7 +68,7 @@ class PortalContractControllerTest extends TestCase {
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-26T22:40:00+00:00'));
 
 		return new PortalContractController(
@@ -98,7 +98,7 @@ class PortalContractControllerTest extends TestCase {
 
 	public function testAValidAssertionWithoutTheAdministratorRoleIsForbiddenAndNothingIsRecorded(): void {
 		foreach ([['audience' => 'client', 'clientId' => 'c1'], ['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'member']] as $claims) {
-			$verifier = $this->createMock(PortalAssertionVerifierInterface::class);
+			$verifier = $this->createStub(PortalAssertionVerifierInterface::class);
 			$verifier->method('verify')->willReturn($claims);
 			$this->verifier = $verifier;
 			$this->contracts = $this->createMock(MainRegisterReader::class);

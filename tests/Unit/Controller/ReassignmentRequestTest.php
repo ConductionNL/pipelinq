@@ -38,7 +38,7 @@ class ReassignmentRequestTest extends TestCase
 	 * @return ReassignmentRequest The subject.
 	 */
 	private function subject(array $params): ReassignmentRequest {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

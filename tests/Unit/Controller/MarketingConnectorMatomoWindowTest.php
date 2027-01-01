@@ -56,7 +56,7 @@ class MarketingConnectorMatomoWindowTest extends TestCase {
 	 * @return MarketingConnectorController
 	 */
 	private function controller(bool $signedIn = true): MarketingConnectorController {
-		$matomo = $this->createMock(MatomoReportServiceInterface::class);
+		$matomo = $this->createStub(MatomoReportServiceInterface::class);
 		$matomo->method('report')->willReturnCallback(
 			function (string $from, string $to): array {
 				$this->windows[] = [$from, $to];
@@ -65,11 +65,11 @@ class MarketingConnectorMatomoWindowTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(strtotime('2026-10-15T09:30:00Z'));
 
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('daan.verbeek');
 		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 

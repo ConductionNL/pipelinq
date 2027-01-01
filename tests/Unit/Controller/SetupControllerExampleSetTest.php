@@ -48,18 +48,18 @@ class SetupControllerExampleSetTest extends TestCase {
 	}
 
 	private function controller(array $params = [], bool $withSets = true): SetupController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->method('setValueString')
 			->willReturnCallback(function (string $app, string $key, string $value): bool {
 				$this->written[$key] = $value;
 				return true;
 			});
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')
 			->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
-		$importer = $this->createMock(DemoRegisterImporter::class);
+		$importer = $this->createStub(DemoRegisterImporter::class);
 
 		return new SetupController(
 			'pipelinq',

@@ -113,7 +113,7 @@ class RegisterAuthorizationActionsTest extends TestCase {
 	 * @return array<string, string[]>
 	 */
 	private function actionsBySchema(): array {
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$schemas = ((new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile()['components']['schemas'] ?? []);
 

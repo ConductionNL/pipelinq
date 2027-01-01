@@ -657,10 +657,6 @@ const CompetitorWatchesView = lazyComponent(
 	() => import('./views/marketing/CompetitorWatches.vue'),
 	'CompetitorWatchesView',
 )
-const KeywordIntelligenceView = lazyComponent(
-	() => import('./views/marketing/KeywordIntelligence.vue'),
-	'KeywordIntelligenceView',
-)
 const SearchQueriesView = lazyComponent(
 	() => import('./views/marketing/SearchQueries.vue'),
 	'SearchQueriesView',
@@ -1639,11 +1635,6 @@ const registry = {
 		kind: 'page',
 		component: CampaignReportView,
 		_note: 'The campaign report (marketing-campaigns, ADR-112): reach and clicks per channel, submissions, leads with the basis each one closed on, attributed value under first touch, last touch and linear, and the recorded cost, all from ONE GET /api/campaigns/{id}/report. Custom because the response joins four schemas plus shillinq AR invoices and carries three precomputed models, which no declarative index or dashboard primitive expresses; switching the model re-reads nothing.',
-	},
-	KeywordIntelligenceView: {
-		kind: 'page',
-		component: KeywordIntelligenceView,
-		_note: 'Keyword proposals (marketing-search-intelligence): position buckets, striking-distance queries, cannibalisation findings and content gaps, all derived at read time from the searchQueryDaily rows and served by ONE GET /api/marketing/keyword-proposals. Custom because none of the four is a collection: they are computations over rows, and the keywordTarget objects the page can create are the output rather than the input. Confirming a proposal opens KeywordTargetConfirmModal, which is the only path in the product that writes a keywordTarget.',
 	},
 	CompetitorWatchesView: {
 		kind: 'page',

@@ -75,7 +75,7 @@ class EntityActivityControllerTest extends TestCase
      */
     private function controller(array $params=[]): EntityActivityController
     {
-        $request = $this->createMock(IRequest::class);
+        $request = $this->createStub(IRequest::class);
         $request->method('getParam')->willReturnCallback(
             static fn (string $name, mixed $default=null): mixed => ($params[$name] ?? $default)
         );
