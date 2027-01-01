@@ -77,14 +77,14 @@ class SearchWatchReaderTest extends TestCase {
 	 * @return SearchWatchReader
 	 */
 	private function reader(?FakeWebSearchClient $client): SearchWatchReader {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($client === null) {
 			$container->method('get')->willThrowException(new RuntimeException('hermiq is not installed'));
 		} else {
 			$container->method('get')->willReturn($client);
 		}
 
-		return new SearchWatchReader(container: $container, logger: $this->createMock(LoggerInterface::class));
+		return new SearchWatchReader(container: $container, logger: $this->createStub(LoggerInterface::class));
 	}//end reader()
 
 	/**
@@ -197,9 +197,9 @@ class SearchWatchReaderTest extends TestCase {
 				return 'no results today';
 			}//end search()
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($client);
-		$reader = new SearchWatchReader(container: $container, logger: $this->createMock(LoggerInterface::class));
+		$reader = new SearchWatchReader(container: $container, logger: $this->createStub(LoggerInterface::class));
 
 		$outcome = $reader->read(query: 'voorbeeld');
 
@@ -221,7 +221,7 @@ class SearchWatchReaderTest extends TestCase {
 			->method('get')
 			->with(SearchWatchReader::CLIENT_CLASS)
 			->willReturn(new \stdClass());
-		$reader = new SearchWatchReader(container: $container, logger: $this->createMock(LoggerInterface::class));
+		$reader = new SearchWatchReader(container: $container, logger: $this->createStub(LoggerInterface::class));
 
 		$outcome = $reader->read(query: 'voorbeeld');
 
