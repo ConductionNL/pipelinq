@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ExchangeRateServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Currency normalization for forecast roll-ups (ISO 4217).
@@ -105,7 +106,7 @@ class ExchangeRateService implements ExchangeRateServiceInterface {
 	 *
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-an-administrator-can-override-a-rate-on-purpose-req-dxr-003
 	 */
-	#[\Override]
+	#[Override]
 	public function overrideStore(): RateOverrideStore {
 		$this->overrides ??= new RateOverrideStore(appConfig: $this->appConfig, timeFactory: $this->timeFactory);
 		return $this->overrides;
@@ -118,7 +119,7 @@ class ExchangeRateService implements ExchangeRateServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-05
 	 */
-	#[\Override]
+	#[Override]
 	public function getReportingCurrency(): string {
 		foreach ([self::REPORTING_CURRENCY_KEY, self::LEGACY_REPORTING_CURRENCY_KEY] as $key) {
 			$currency = strtoupper(trim($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '')));
@@ -157,7 +158,7 @@ class ExchangeRateService implements ExchangeRateServiceInterface {
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-rates-come-from-the-fleets-rate-store-before-the-hand-kept-table-req-dxr-001
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-a-stale-rate-is-shown-as-stale-req-dxr-002
 	 */
-	#[\Override]
+	#[Override]
 	public function convert(float $amount, ?string $currency): array {
 		$resolved = $this->resolve(currency: $currency);
 		return ['amount' => round($amount * $resolved['rate'], 2)] + $resolved;
@@ -203,7 +204,7 @@ class ExchangeRateService implements ExchangeRateServiceInterface {
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-a-stale-rate-is-shown-as-stale-req-dxr-002
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-an-administrator-can-override-a-rate-on-purpose-req-dxr-003
 	 */
-	#[\Override]
+	#[Override]
 	public function describeRates(array $extra = []): array {
 		$reporting = $this->getReportingCurrency();
 		$codes = array_merge(array_keys($this->getRates()), array_keys($this->overrideStore()->getOverrides()), $extra);
@@ -227,7 +228,7 @@ class ExchangeRateService implements ExchangeRateServiceInterface {
 	 *
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-a-stale-rate-is-shown-as-stale-req-dxr-002
 	 */
-	#[\Override]
+	#[Override]
 	public function getMaxRateAgeDays(): int {
 		$days = $this->appConfig->getValueInt(AppIdentity::APP_ID, self::MAX_RATE_AGE_KEY, self::MAX_RATE_AGE_DEFAULT);
 		if ($days < 1) {
@@ -244,7 +245,7 @@ class ExchangeRateService implements ExchangeRateServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-05
 	 */
-	#[\Override]
+	#[Override]
 	public function getRates(): array {
 		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::RATES_KEY, '');
 		$table = json_decode($raw, true);
@@ -274,7 +275,7 @@ class ExchangeRateService implements ExchangeRateServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-004-05
 	 */
-	#[\Override]
+	#[Override]
 	public function normaliseRates(array $input): array {
 		$rates = [];
 		foreach ($input as $code => $rate) {

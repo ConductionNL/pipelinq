@@ -35,6 +35,7 @@ use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Pipelinq\Kernel\Contracts\PartyReferenceMoverInterface;
+use Override;
 
 /**
  * Moves client and contact references for a merge and back for its reversal.
@@ -71,7 +72,7 @@ class PartyReferenceMover implements PartyReferenceMoverInterface {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function move(string $partyType, string $fromUuid, string $intoUuid): array {
 		$moved = [];
 		foreach ($this->referencesOf(partyType: $partyType) as $reference) {
@@ -98,7 +99,7 @@ class PartyReferenceMover implements PartyReferenceMoverInterface {
 	 *
 	 * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function restore(array $ledger, string $fromUuid, string $intoUuid): array {
 		$result = ['restored' => [], 'skipped' => []];
 		foreach ($ledger as $row) {

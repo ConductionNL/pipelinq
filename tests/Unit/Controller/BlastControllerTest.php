@@ -292,7 +292,7 @@ class BlastControllerTest extends TestCase {
 	 * @return BlastController
 	 */
 	private function buildController(bool $privileged = true, array $params = []): BlastController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -303,7 +303,7 @@ class BlastControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$map = [
@@ -317,8 +317,8 @@ class BlastControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
-		$segmentService = $this->createMock(SegmentService::class);
+		$logger = $this->createStub(LoggerInterface::class);
+		$segmentService = $this->createStub(SegmentService::class);
 		$segmentService->method('getSegmentSchemaSlugPublic')->willReturn('segment');
 		$blastService = new BlastService(
 			appConfig: $appConfig,
@@ -343,10 +343,10 @@ class BlastControllerTest extends TestCase {
 			logger: $logger,
 			container: $container,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1788516000);
 
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
@@ -377,7 +377,7 @@ class BlastControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('operator-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()

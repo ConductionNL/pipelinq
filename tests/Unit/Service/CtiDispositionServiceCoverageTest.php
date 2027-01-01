@@ -85,8 +85,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->container->method('get')
-			->with('OCA\\OpenRegister\\Service\\ObjectService')
-			->willReturn($this->objectService);
+			->willReturnMap([['OCA\\OpenRegister\\Service\\ObjectService', $this->objectService]]);
 		$this->ticketService = $this->createMock(TicketService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()

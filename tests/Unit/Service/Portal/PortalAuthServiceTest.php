@@ -297,4 +297,15 @@ class PortalAuthServiceTest extends TestCase {
 	public function testHashPasswordUsesTheHasher(): void {
 		$this->assertSame('h:nieuwwachtwoord456', $this->auth->hashPassword('nieuwwachtwoord456'));
 	}//end testHashPasswordUsesTheHasher()
+
+	/**
+	 * login() carries #[Override], so a signature that drifts from
+	 * PortalAuthServiceInterface fails at load time.
+	 *
+	 * @return void
+	 */
+	public function testLoginIsMarkedOverride(): void {
+		$reflection = new \ReflectionMethod(PortalAuthService::class, 'login');
+		$this->assertNotEmpty($reflection->getAttributes(\Override::class));
+	}//end testLoginIsMarkedOverride()
 }//end class

@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\WebForm;
 
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -155,7 +156,7 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
 	 */
-	#[\Override]
+	#[Override]
 	public function findings(array $form): array {
 		if (($form['status'] ?? null) !== WebFormFinder::PUBLISHED) {
 			return [];

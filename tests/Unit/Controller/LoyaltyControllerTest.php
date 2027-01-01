@@ -118,23 +118,23 @@ class LoyaltyControllerTest extends TestCase {
 		string $uid = 'mallory',
 		bool $privileged = true,
 	): LoyaltyController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($params) {
 				return ($params[$key] ?? $default);
 			}
 		);
 
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createStub(IUserSession::class);
 		if ($authenticated === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 		} else {
 			$userSession->method('getUser')->willReturn(null);
 		}
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new LoyaltyController($request,
@@ -159,7 +159,7 @@ class LoyaltyControllerTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				if ($key === 'register') {
@@ -181,7 +181,7 @@ class LoyaltyControllerTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function containerWithStore(ObjectServiceInterface $store): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($store) {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
@@ -211,7 +211,7 @@ class LoyaltyControllerTest extends TestCase {
 	): LoyaltyController {
 		$container = $this->containerWithStore($store);
 		$appConfig = $this->appConfig();
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$accountService = new LoyaltyAccountService($appConfig, $logger,
 			objectService: $store,
 		);

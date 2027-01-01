@@ -46,7 +46,7 @@ class CallbackCitizenNotificationsTest extends TestCase {
 	 * @return array<string, mixed> The rules by name.
 	 */
 	private function rules(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
@@ -136,7 +136,7 @@ class CallbackCitizenNotificationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTaskSchemaVersionIsNotTakenBack(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$merged   = (string) $register['components']['schemas']['crmTask']['version'];

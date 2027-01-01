@@ -76,7 +76,7 @@ class SlaAttainmentControllerFailureTest extends TestCase {
 		$this->privilege = $this->createMock(CrmPrivilegeCheck::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
 
 		$this->controller = new SlaAttainmentController($request, $this->attainment, $this->privilege, $this->logger);

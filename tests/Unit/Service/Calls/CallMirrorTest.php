@@ -105,12 +105,12 @@ class CallMirrorTest extends TestCase {
 	 * @return CallMirror The mirror.
 	 */
 	private function mirror(): CallMirror {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->store);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->store]]);
 		$logger = new NullLogger();
 
 		return new CallMirror(
@@ -172,7 +172,7 @@ class CallMirrorTest extends TestCase {
 	 * @return object The schema as a JSON Schema object.
 	 */
 	private function schema(): object {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$schema = ($register['components']['schemas']['mirroredCall'] ?? null);
@@ -342,11 +342,11 @@ class CallMirrorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingStoreIsNotPassedOn(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('OpenRegister is not installed'));
 		$logger = new NullLogger();
 		$mirror = new CallMirror($appConfig, $container, new CallerResolver($appConfig, $container, new PhoneNormaliser($appConfig, $logger), $logger), new MirroredCallRow(), $this->world->account, $logger, $this->installedApps());
@@ -467,7 +467,7 @@ class CallMirrorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSchemaGrantsOnlyTheBackgroundServiceGroup(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$schemas = (new ConfigFileLoaderService($appManager))->loadConfigurationFile()['components']['schemas'];
 		$group = \OCA\Pipelinq\Service\BackgroundServiceAccount::GROUP;
@@ -518,7 +518,7 @@ class CallMirrorTest extends TestCase {
 	#[DataProvider('hostileEvents')]
 	public function testAHostileEventStaysInsideTheRealSchema(array $overrides): void {
 		$this->seedParties();
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$fragment = (new ConfigFileLoaderService($appManager))->loadConfigurationFile()['components']['schemas']['mirroredCall'];
 		$schema = json_decode((string)json_encode(array_merge(array_intersect_key($fragment, array_flip(['type', 'required', 'properties'])), ['additionalProperties' => false])));
@@ -697,11 +697,11 @@ class CallMirrorTest extends TestCase {
 			}
 		};
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 		$logger   = new NullLogger();
 		$resolver = new CallerResolver($appConfig, $container, new PhoneNormaliser($appConfig, $logger), $logger);
@@ -712,7 +712,7 @@ class CallMirrorTest extends TestCase {
 	}//end testRetentionReadsEntityRowsAndSkipsUnreadableOnes()
 
 	private function installedApps(): \OCP\App\IAppManager {
-		$apps = $this->createMock(\OCP\App\IAppManager::class);
+		$apps = $this->createStub(\OCP\App\IAppManager::class);
 		$apps->method('isInstalled')->willReturn(true);
 
 		return $apps;
