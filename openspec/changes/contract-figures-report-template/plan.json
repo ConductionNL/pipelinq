@@ -9,7 +9,8 @@
   "tasks": [
     {"id": 1, "title": "1.1 Write the OpenSpec change.", "status": "done"},
     {"id": 2, "title": "2.1 The template contract-figures in the register configuration.", "status": "done"},
-    {"id": 3, "title": "3.1 Parity test old code against the template (contract figures; appointment figures with 4.1).", "status": "in-progress"},
-    {"id": 4, "title": "4.1 Appointment figures in engine form.", "status": "todo"}
+    {"id": 3, "title": "3.1 Parity test old code against the template.", "status": "done"},
+    {"id": 4, "title": "4.1 Appointment figures in engine form.", "status": "done"},
+    {"id": 5, "title": "5.1 Routes read the engine; old code removed.", "status": "todo"}
   ]
 }

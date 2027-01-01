@@ -63,18 +63,24 @@ final class ContractFiguresTemplateEngineFake {
 	/**
 	 * The figures of every section, keyed by each metric's `as`.
 	 *
-	 * @param array<string, mixed> $template The report template.
+	 * @param array<string, mixed>  $template   The report template.
+	 * @param array<string, string> $parameters The run-time parameters, by name.
 	 *
 	 * @return array<string, int|float> The figures.
 	 */
-	public function figures(array $template): array {
+	public function figures(array $template, array $parameters=[]): array {
+		$bound = [];
+		foreach (($template['dataSource']['filters'] ?? []) as $name => $value) {
+			$bound[$name] = (is_array($value) === true && isset($value['$param']) === true) ? $parameters[$value['$param']] : $value;
+		}
+
 		$figures = [];
 		foreach ($template['sections'] as $section) {
 			$field = (string) ($section['dateField'] ?? $template['dateField'] ?? '');
 			$rows  = array_values(
 				array_filter(
 					$this->rows,
-					fn (array $row): bool => $this->inWindow(row: $row, field: $field) === true && $this->kept(row: $row, filters: ($section['filters'] ?? []))
+					fn (array $row): bool => $this->inWindow(row: $row, field: $field) === true && $this->kept(row: $row, filters: array_merge($bound, ($section['filters'] ?? [])))
 				)
 			);
 			foreach ($section['metrics'] as $metric) {
