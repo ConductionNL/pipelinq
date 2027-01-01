@@ -59,11 +59,11 @@ class SetupControllerStatusContractTest extends TestCase {
 
 		$controller = new SetupController(
 			'pipelinq',
-			$this->createMock(IRequest::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(SettingsService::class),
-			new DemoDataSetup($this->createMock(IAppConfig::class), $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
-			$this->createMock(IAppManager::class),
+			$this->createStub(IRequest::class),
+			$this->createStub(IAppConfig::class),
+			$this->createStub(SettingsService::class),
+			new DemoDataSetup($this->createStub(IAppConfig::class), $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
+			$this->createStub(IAppManager::class),
 			new NullLogger()
 		);
 

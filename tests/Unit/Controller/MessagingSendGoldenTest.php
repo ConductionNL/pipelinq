@@ -190,8 +190,8 @@ class MessagingSendGoldenTest extends TestCase {
 		$controller = new MessagingController(
 			request: $request,
 			messagingService: $service,
-			providerRepo: $this->createMock(ChannelProviderRepository::class),
-			consentService: $this->createMock(ConsentService::class),
+			providerRepo: $this->createStub(ChannelProviderRepository::class),
+			consentService: $this->createStub(ConsentService::class),
 			privilege: new CrmPrivilegeCheck($session, $policy),
 		);
 
