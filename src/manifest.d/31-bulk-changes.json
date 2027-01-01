@@ -11,12 +11,91 @@
 	"pages": [
 		{
 			"id": "BulkChanges",
-			"_note": "clients-bulk-edit-and-undo D4. Custom because it lists OpenRegister bulk jobs (GET /apps/openregister/api/bulk-jobs, the caller's own), not register objects, and undoes one through POST .../reverse then .../commit; no declarative page type reads that endpoint or runs a two-step action with a preview.",
+			"_note": "clients-bulk-edit-and-undo D4. A declared index over the app's own endpoint (entitySource \"endpoint\", GET /api/bulk-changes): the caller's bulk changes to clients and contacts, newest first, from OpenRegister's bulk jobs. Undo previews what it would change (GET .../undo-preview), asks for a reason, and only then reverses and commits (POST .../undo). Undo is offered on a row only while its window is open.",
 			"route": "/bulk-changes",
-			"type": "custom",
+			"type": "index",
 			"title": "Bulk changes",
-			"component": "BulkChangesView",
-			"config": { "register": "pipelinq", "schema": "client" }
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/pipelinq/api/bulk-changes",
+					"rowsPath": "results"
+				},
+				"description": "Changes you made to several clients or contacts at once. You can undo a change within its undo window.",
+				"emptyText": "You have not changed clients or contacts in bulk yet.",
+				"countText": "{shown} of {total} · newest first",
+				"showAdd": false,
+				"showViewAction": false,
+				"showEditAction": false,
+				"showCopyAction": false,
+				"showDeleteAction": false,
+				"columns": [
+					{
+						"key": "created",
+						"label": "Changed on",
+						"formatter": "date"
+					},
+					{
+						"key": "fields",
+						"label": "Fields changed"
+					},
+					{
+						"key": "records",
+						"label": "Records",
+						"class": "num",
+						"cellClass": "num"
+					},
+					{
+						"key": "state",
+						"label": "State",
+						"enum": [
+							"completed",
+							"running",
+							"failed",
+							"cancelled"
+						],
+						"enumLabels": {
+							"completed": "Done",
+							"running": "Running",
+							"failed": "Failed",
+							"cancelled": "Cancelled"
+						}
+					},
+					{
+						"key": "until",
+						"label": "Undo possible until",
+						"formatter": "date"
+					}
+				],
+				"actions": [
+					{
+						"id": "undo",
+						"label": "Undo",
+						"icon": "Undo",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/bulk-changes/@objectId/undo",
+						"confirm": true,
+						"confirmTitle": "Undo this bulk change?",
+						"confirmMessage": "The records go back to the values they had before this change.",
+						"reason": {
+							"field": "reason",
+							"label": "Reason"
+						},
+						"preview": {
+							"url": "/apps/pipelinq/api/bulk-changes/@objectId/undo-preview",
+							"commitLabel": "Undo"
+						},
+						"successMessage": "The change is being undone.",
+						"errorMessage": "Could not undo this change.",
+						"visibleWhen": {
+							"field": "canUndo",
+							"op": "eq",
+							"value": true
+						}
+					}
+				]
+			}
 		}
 	]
 }
