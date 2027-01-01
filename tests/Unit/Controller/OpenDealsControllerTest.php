@@ -31,11 +31,18 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Counts and sums open deals, under the user's RBAC.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\OpenDealsController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class OpenDealsControllerTest extends TestCase {
 
 	/**
@@ -137,9 +144,6 @@ class OpenDealsControllerTest extends TestCase {
 	/**
 	 * Signed out answers 401; an unconfigured party schema or a lookup that
 	 * throws answers 404; a deals read that throws answers 503.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\OpenDealsController
-	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */
