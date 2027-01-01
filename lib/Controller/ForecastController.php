@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\ForecastAccessInterface;
 use OCA\Pipelinq\Kernel\Contracts\ForecastExportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ForecastOverrideDeskInterface;
 use OCA\Pipelinq\Service\ForecastSnapshotQuery;
+use OCA\Pipelinq\Service\ForecastSummaryService;
 use OCA\Pipelinq\Util\ReadsTypedRequestParameters;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -61,12 +62,14 @@ class ForecastController extends Controller {
 	 * @param ForecastAccessInterface $access The acting user and their forecast scope.
 	 * @param ForecastExportServiceInterface $exportService The snapshot export service.
 	 * @param ForecastOverrideDeskInterface $overrides The override requests.
+	 * @param ForecastSummaryService $summaries The period totals.
 	 */
 	public function __construct(
 		IRequest $request,
 		private ForecastAccessInterface $access,
 		private ForecastExportServiceInterface $exportService,
 		private ForecastOverrideDeskInterface $overrides,
+		private ForecastSummaryService $summaries,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -105,6 +108,40 @@ class ForecastController extends Controller {
 
 		return $this->exportResponse(query: $query);
 	}//end snapshots()
+
+	/**
+	 * The totals of a period and level: quota, closed won, commit, best case, projected and gap.
+	 *
+	 * Reads level and ownerId (optional) from the request, and periodId, which is the
+	 * current fiscal period when left out. The same scope check as the snapshots applies.
+	 *
+	 * @return Response The totals.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-010-01
+	 */
+	#[NoAdminRequired]
+	public function summary(): Response {
+		$values = $this->typedRequestParameters(spec: ForecastSnapshotQuery::PARAMETERS);
+		if ($values === null) {
+			return new Response(Http::STATUS_BAD_REQUEST);
+		}
+
+		$uid = $this->access->actingUserId();
+		if ($uid === '') {
+			return new JSONResponse(['error' => 'Unauthenticated.'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$query = $this->summaries->queryFor(values: $values);
+		if ($query->isComplete() === false) {
+			return new JSONResponse(['error' => 'A valid level is required.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($this->access->mayRead(uid: $uid, query: $query) === false) {
+			return new JSONResponse(['error' => 'You may not read forecasts at this scope.'], Http::STATUS_FORBIDDEN);
+		}
+
+		return new JSONResponse($this->summaries->summarise(query: $query));
+	}//end summary()
 
 	/**
 	 * Create a forecast override.

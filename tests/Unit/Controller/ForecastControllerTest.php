@@ -211,6 +211,98 @@ class ForecastControllerTest extends TestCase {
 	}//end testSnapshotsForbiddenOutsideScope()
 
 	/**
+	 * Call summary() as Nextcloud dispatches it, with these request parameters.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return mixed The response.
+	 */
+	private function summary(array $params): mixed {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
+		);
+		return NextcloudDispatch::call(controller: $this->controller, method: 'summary', params: $params);
+	}//end summary()
+
+	/**
+	 * An unauthenticated caller cannot read the totals.
+	 *
+	 * @return void
+	 */
+	public function testSummaryRequiresAuthentication(): void {
+		$this->authenticate(null);
+		$this->exportService->expects($this->never())->method('exportSnapshots');
+
+		$response = $this->summary(params: ['level' => 'team']);
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testSummaryRequiresAuthentication()
+
+	/**
+	 * A caller outside the requested scope gets 403 and no totals.
+	 *
+	 * @return void
+	 */
+	public function testSummaryForbiddenOutsideScope(): void {
+		$this->authenticate('rep-bob');
+		$this->accessPolicy->method('canRead')->willReturn(false);
+		$this->exportService->expects($this->never())->method('exportSnapshots');
+
+		$response = $this->summary(params: ['level' => 'division']);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testSummaryForbiddenOutsideScope()
+
+	/**
+	 * An unknown level is a 400, without a period in the request.
+	 *
+	 * @return void
+	 */
+	public function testSummaryRejectsUnknownLevel(): void {
+		$this->authenticate('alice');
+		$this->accessPolicy->expects($this->never())->method('canRead');
+
+		$response = $this->summary(params: ['level' => 'galaxy']);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}//end testSummaryRejectsUnknownLevel()
+
+	/**
+	 * Without a period the totals are of the current fiscal period, summed from the newest snapshots.
+	 *
+	 * @return void
+	 */
+	public function testSummaryReadsTheCurrentPeriodWhenNoneIsGiven(): void {
+		$this->authenticate('manager');
+		$this->accessPolicy->method('canRead')->willReturn(true);
+		$this->exportService->expects($this->once())
+			->method('exportSnapshots')
+			->with(
+				periodId: $this->matchesRegularExpression('/^Q[1-4]-\d{4}$/'),
+				level: 'team',
+				ownerId: null,
+				limit: 200,
+				offset: 0
+			)
+			->willReturn(
+				[
+					'snapshots' => [['as_of_date' => '2026-04-13', 'owner_id' => 'rep-bob', 'commit' => 100, 'best_case' => 0, 'closed_won' => 50, 'quota' => 400]],
+					'total' => 1,
+					'limit' => 200,
+					'offset' => 0,
+				]
+			);
+
+		$response = $this->summary(params: ['level' => 'team']);
+		$data = $response->getData();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertEqualsWithDelta(400.0, $data['quota'], 0.001);
+		$this->assertEqualsWithDelta(150.0, $data['projected'], 0.001);
+		$this->assertEqualsWithDelta(250.0, $data['gap'], 0.001);
+	}//end testSummaryReadsTheCurrentPeriodWhenNoneIsGiven()
+
+	/**
 	 * The JSON variant returns the full pagination envelope.
 	 *
 	 * @return void
