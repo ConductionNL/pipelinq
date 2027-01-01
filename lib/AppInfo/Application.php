@@ -52,7 +52,6 @@ use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use Override;
 use Psr\Container\ContainerInterface;
-use Override;
 
 /**
  * Main application class for the Pipelinq client and request management app.
