@@ -42,6 +42,7 @@ The adapter MUST track the WhatsApp 24-hour customer-service window per contact 
 - THEN the send MUST succeed and `windowExpiresAt` on the new message MUST be 10:00 next day.
 
 #### Scenario: 24-hour session-message window enforcement, case 2
+@e2e exclude covered in part by tests/Unit/Service/WhatsAppAdapterTest.php::testAFreeFormSendThirtyHoursAfterTheLastInboundIsRefusedWithoutReachingAProvider (phpunit): a free-form send 30 hours after the last inbound is refused as `sessionWindowExpired` and no provider is asked to send. Not asserted: the 409 status and the one-click template flow; MessagingService passes the refusal on as `template-required`, not as a 409 (a wording gap for the spec or the API)
 
 - GIVEN the last inbound from a contact was 30 hours ago
 - WHEN the adapter sends a free-form message

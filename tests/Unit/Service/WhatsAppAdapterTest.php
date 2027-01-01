@@ -549,6 +549,36 @@ class WhatsAppAdapterTest extends TestCase {
 	}//end testSendFreeFormOutsideSessionWindow()
 
 	/**
+	 * The last inbound from a contact was 30 hours ago: the free-form send is
+	 * refused as sessionWindowExpired and no provider is asked to send.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md#scenario-24-hour-session-message-window-enforcement-case-2
+	 */
+	public function testAFreeFormSendThirtyHoursAfterTheLastInboundIsRefusedWithoutReachingAProvider(): void {
+		$this->objectService->inboundMessages = [
+			[
+				'uuid' => 'msg-1',
+				'channel' => 'whatsapp',
+				'direction' => 'inbound',
+				'sentAt' => gmdate('Y-m-d\TH:i:s\Z', (time() - (30 * 3600))),
+			],
+		];
+
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->providerClient->expects($this->never())->method('sendFreeForm');
+
+		$result = $this->adapter->send(
+			contact: ['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			body: 'Hi there',
+		);
+
+		$this->assertSame(expected: 'sessionWindowExpired', actual: $result['status']);
+		$this->assertArrayNotHasKey(key: 'externalMessageId', array: $result);
+	}//end testAFreeFormSendThirtyHoursAfterTheLastInboundIsRefusedWithoutReachingAProvider()
+
+	/**
 	 * Free-form send with no prior inbound (no session) is refused.
 	 *
 	 * @return void
