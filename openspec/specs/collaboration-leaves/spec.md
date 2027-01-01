@@ -44,6 +44,7 @@ The system SHALL link per-record Talk conversations to clients and leads through
 - **AND** no pipelinq object SHALL gain a room or conversation property
 
 #### Scenario: Client room on a client
+@e2e exclude covered in part by tests/Unit/LinkedTypesConformanceTest.php::testTheClientRoomIsTheTalkLeafInTheClientBody (phpunit): the client schema declares talk, and the client page's Client room is the talk leaf's integration widget, placed as a tab of its body strip. Rendering a linked conversation through the leaf is not asserted
 
 - **GIVEN** a client with a leaf-linked Talk conversation
 - **WHEN** an agent opens the client detail page
