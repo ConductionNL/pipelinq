@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\QuoteNumberSequenceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Throwable;
 
 /**
@@ -64,7 +65,7 @@ class QuoteNumberCreatingListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false || $this->needsNumber(event: $event) === false) {
 			return;

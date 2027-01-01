@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -73,7 +74,7 @@ class ClientIdentifierFormatGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->refuseWhenMalformed(event: $event, object: $event->getObject());

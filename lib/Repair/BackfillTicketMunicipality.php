@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Service\TicketMunicipalityBackfillService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Fills in the municipality of existing tickets from their client.
@@ -53,7 +54,7 @@ class BackfillTicketMunicipality implements IRepairStep {
 	 *
 	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Give existing tickets their client\'s municipality, without notifying anyone';
 	}//end getName()
@@ -67,7 +68,7 @@ class BackfillTicketMunicipality implements IRepairStep {
 	 *
 	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$result = $this->service->backfill();
 		$reason = match ($result['status']) {

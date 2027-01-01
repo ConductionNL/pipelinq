@@ -45,6 +45,7 @@ use OCA\Pipelinq\Kernel\Contracts\PosPaymentServiceInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -72,7 +73,7 @@ class RemoveLegacyPspKeys implements IRepairStep {
 	 * @return string
 	 * @spec openspec/specs/repair-steps/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Remove the legacy app-held PSP API keys (they live in the credential broker now)';
 	}//end getName()
@@ -86,7 +87,7 @@ class RemoveLegacyPspKeys implements IRepairStep {
 	 *
 	 * @spec openspec/changes/pos-psp-keys-via-broker/tasks.md#task-4-delete-the-legacy-keys
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$removed = 0;
 		foreach (PosPaymentServiceInterface::PROVIDERS as $provider) {

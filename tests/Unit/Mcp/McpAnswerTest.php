@@ -38,7 +38,7 @@ class McpAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnErrorNamesItsCode(): void {
-		$answer = new McpAnswer($this->createMock(LoggerInterface::class));
+		$answer = new McpAnswer($this->createStub(LoggerInterface::class));
 
 		$this->assertSame(
 			['error' => ['code' => 'invalid_arguments', 'message' => 'Required argument title is missing.']],
@@ -75,7 +75,7 @@ class McpAnswerTest extends TestCase {
 	 */
 	public function testAnyOtherFailureIsLoggedAndGeneralised(): void {
 		$logged = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []) use (&$logged): void {
 				$logged[] = [(string)$message, $context];
@@ -100,7 +100,7 @@ class McpAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryStoreShapeBecomesAnArray(): void {
-		$answer = new McpAnswer($this->createMock(LoggerInterface::class));
+		$answer = new McpAnswer($this->createStub(LoggerInterface::class));
 
 		$serialisable = new class implements JsonSerializable {
 			/**
