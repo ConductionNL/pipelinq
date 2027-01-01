@@ -819,7 +819,8 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			return $this->configRecord(target: $target);
+			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			return $this->configRecord(objectService: $objectService, target: $target);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'CTI loadConfig failed',
@@ -833,15 +834,15 @@ class CtiService implements CtiServiceInterface {
 	/**
 	 * The stored CTI config record, or an empty array when none exists.
 	 *
-	 * @param array{0: string, 1: string} $target The register and config schema.
+	 * @param object                      $objectService The OpenRegister object service.
+	 * @param array{0: string, 1: string} $target        The register and config schema.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	private function configRecord(array $target): array {
+	private function configRecord(object $objectService, array $target): array {
 		[$register, $schema] = $target;
-		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		$found = $this->firstObject(objectService: $objectService, filters: ['register' => $register, 'schema' => $schema]);
 		if ($found === []) {
 			return [];
