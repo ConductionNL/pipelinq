@@ -44,7 +44,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Repair\Support\IndexesDsarSatellites;
 use OCA\Pipelinq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Pipelinq\Repair\Support\WritesDsarSourceMarker;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
@@ -54,6 +53,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -66,7 +66,6 @@ use Psr\Log\LoggerInterface;
 class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	use ResolvesRegister;
 	use \OCA\Pipelinq\Service\Support\AvgRequestMapping;
-	use IndexesDsarSatellites;
 	use RunsUnderSystemIdentity;
 	use WritesDsarSourceMarker;
 	use JsonSerializableToArray;
@@ -291,7 +290,7 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-017--migration-of-existing-avgverzoek-data-to-or
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Migrate pipelinq avgVerzoek objects to OpenRegister dataSubjectRequest cases (consume-or-dsar)';
 	}//end getName()
@@ -305,7 +304,7 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-017-migration-of-existing-avgverzoek-data-to-or
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$registerId = $this->resolvedRegisterId();
 		$requestSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'avgVerzoek_schema', '');
@@ -351,7 +350,7 @@ class MigrateAvgVerzoekenToOrDsar implements IRepairStep {
 
 		$run = new DsarMigrationRun(
 			source: $source,
-			satellites: $this->loadSatellites(source: $source),
+			satellites: (new DsarSatelliteReader(appConfig: $this->appConfig))->read(source: $source),
 			migrated: $this->alreadyMigrated(objectService: $source->objectService),
 		);
 		$counts = $this->migrateAll(run: $run, verzoeken: $verzoeken);

@@ -1,10 +1,12 @@
 <?php
 
 /**
- * Pipelinq AVG to DSAR satellite indexing.
+ * Pipelinq DsarSatelliteReader.
+ *
+ * Reads the satellites of the AVG verzoeken for the AVG to DSAR migration.
  *
  * @category Repair
- * @package  OCA\Pipelinq\Repair\Support
+ * @package  OCA\Pipelinq\Repair
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -15,24 +17,37 @@
  *
  * @version GIT: <git-id>
  *
- * @link https://conduction.nl
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-017-migration-of-existing-avgverzoek-data-to-or
  */
 
 declare(strict_types=1);
 
-namespace OCA\Pipelinq\Repair\Support;
+namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Repair\DsarMigrationSource;
-use OCA\Pipelinq\Repair\DsarSatelliteSchema;
+use OCA\Pipelinq\Util\JsonSerializableToArray;
+use OCP\IAppConfig;
 
 /**
- * Loads each satellite schema's rows and indexes them by the verzoek they belong to.
- * The host class provides `toArray()` and the IAppConfig `$appConfig` property.
+ * Reads the bewijsItem, redactieActie and weigering satellites of the AVG
+ * verzoeken and indexes them by their parent, for the AVG to DSAR migration.
  *
- * @spec exclude shared plumbing of the repair step that uses it, no spec surface of its own.
+ * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-017-migration-of-existing-avgverzoek-data-to-or
  */
-trait IndexesDsarSatellites {
+final class DsarSatelliteReader {
+	use JsonSerializableToArray;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig $appConfig The app config (satellite schema ids).
+	 */
+	public function __construct(
+		private readonly IAppConfig $appConfig,
+	) {
+	}//end __construct()
 
 	/**
 	 * Load bewijsItem / weigering / redactieActie satellites indexed by verzoekId.
@@ -40,8 +55,10 @@ trait IndexesDsarSatellites {
 	 * @param DsarMigrationSource $source Where the satellites are read from.
 	 *
 	 * @return array<string, array<int|string, mixed>> Indexed satellite store.
+	 *
+	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-017-migration-of-existing-avgverzoek-data-to-or
 	 */
-	private function loadSatellites(DsarMigrationSource $source): array {
+	public function read(DsarMigrationSource $source): array {
 		return [
 			'bewijs' => $this->indexByRequest(source: $source, satellite: new DsarSatelliteSchema(schemaKey: 'bewijsItem_schema', parentField: 'requestId')),
 			// A redactieActie hangs off a bewijsItem, NOT off the verzoek: its
@@ -59,7 +76,7 @@ trait IndexesDsarSatellites {
 				satellite: new DsarSatelliteSchema(schemaKey: 'weigering_schema', parentField: 'requestId')
 			),
 		];
-	}//end loadSatellites()
+	}//end read()
 
 	/**
 	 * Group a satellite schema's objects into lists keyed by their parent verzoekId.
@@ -155,4 +172,4 @@ trait IndexesDsarSatellites {
 
 		return [];
 	}//end findSchemaRows()
-}//end trait
+}//end class

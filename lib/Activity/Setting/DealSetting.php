@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Activity\Setting;
 
 use OCP\IL10N;
+use Override;
 
 /**
  * Activity setting for deal won/lost events.
@@ -45,7 +46,7 @@ class DealSetting extends PipelinqActivitySetting {
 	 * @return string The setting identifier.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function getIdentifier(): string {
 		return 'pipelinq_deals';
 	}//end getIdentifier()
@@ -56,7 +57,7 @@ class DealSetting extends PipelinqActivitySetting {
 	 * @return string The setting name.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return $this->l->t('Deal won & lost');
 	}//end getName()
@@ -67,7 +68,7 @@ class DealSetting extends PipelinqActivitySetting {
 	 * @return int The priority.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function getPriority(): int {
 		return 51;
 	}//end getPriority()
@@ -78,7 +79,7 @@ class DealSetting extends PipelinqActivitySetting {
 	 * @return bool True if enabled by default.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function isDefaultEnabledMail(): bool {
 		return true;
 	}//end isDefaultEnabledMail()
@@ -88,7 +89,7 @@ class DealSetting extends PipelinqActivitySetting {
 	 *
 	 * @return IL10N The localization service.
 	 */
-	#[\Override]
+	#[Override]
 	protected function l10n(): IL10N {
 		return $this->l;
 	}//end l10n()

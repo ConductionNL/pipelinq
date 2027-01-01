@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Cti\EventLogPurge;
 use OCA\Pipelinq\Service\Cti\EventLogQuery;
 use OCA\Pipelinq\Service\Cti\PendingCall;
 use OCA\Pipelinq\Service\Cti\Result\CtiCallResult;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult;
 use OCA\Pipelinq\Service\Cti\Result\OriginateResult;
 use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
@@ -818,7 +819,7 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			return $this->configRecord(target: $target);
+			return $this->configRecord(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'CTI loadConfig failed',
@@ -832,15 +833,15 @@ class CtiService implements CtiServiceInterface {
 	/**
 	 * The stored CTI config record, or an empty array when none exists.
 	 *
-	 * @param array{0: string, 1: string} $target The register and config schema.
+	 * @param object                      $objectService The OR ObjectService.
+	 * @param array{0: string, 1: string} $target        The register and config schema.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	private function configRecord(array $target): array {
+	private function configRecord(object $objectService, array $target): array {
 		[$register, $schema] = $target;
-		$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 		$found = $this->firstObject(objectService: $objectService, filters: ['register' => $register, 'schema' => $schema]);
 		if ($found === []) {
 			return [];
@@ -865,7 +866,10 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			return $this->writeConfig(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, config: $config);
+			$saved = $this->writeConfig(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target, config: $config);
+			// The app page's record of the screen pop is stale now; the next read writes it again.
+			$this->appConfig->deleteKey(AppIdentity::APP_ID, ScreenPopRecord::KEY);
+			return $saved;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'CTI saveConfig failed',

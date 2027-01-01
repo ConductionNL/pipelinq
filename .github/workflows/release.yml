@@ -26,12 +26,16 @@ jobs:
       contents: write
       pull-requests: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/release.yml@c6b21f7aeec01771a25e7064637a48944216d382
+    uses: ConductionNL/.github/.github/workflows/release.yml@9e6be4bf703d79849681d450db3e4b4ba29b3170
     with:
       release-type: unstable
       branch-model: main
       app-name: pipelinq
-    secrets: inherit
+    secrets:
+      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
+      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
+      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
+      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
 
   release:
     if: github.event_name == 'release'
@@ -39,7 +43,7 @@ jobs:
       contents: write
       pull-requests: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/release.yml@c6b21f7aeec01771a25e7064637a48944216d382
+    uses: ConductionNL/.github/.github/workflows/release.yml@9e6be4bf703d79849681d450db3e4b4ba29b3170
     with:
       release-type: >-
         ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
@@ -47,4 +51,8 @@ jobs:
         || 'stable' }}
       branch-model: main
       app-name: pipelinq
-    secrets: inherit
+    secrets:
+      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
+      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
+      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
+      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}

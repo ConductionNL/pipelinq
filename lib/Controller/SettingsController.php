@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
@@ -95,17 +96,40 @@ class SettingsController extends Controller {
 	/**
 	 * The settings answer the app page carries as initial state.
 	 *
-	 * The same answer as index(), without `screenPopPossible`: that one reads
-	 * an OpenRegister object, and the page must not wait on OpenRegister to
-	 * render. Without it the incoming-call card asks the server itself.
+	 * The same answer as index(), except that `screenPopPossible` comes only
+	 * from the record the last configuration read left in app config: the
+	 * live check reads an OpenRegister object, and the page must not wait on
+	 * OpenRegister to render. With no record the key is left out and the
+	 * incoming-call card asks the server itself.
 	 *
 	 * @return array<string, mixed> The settings answer.
 	 *
 	 * @spec openspec/changes/page-renders-without-openregister-reads/specs/admin-settings/spec.md#requirement-the-app-page-renders-without-waiting-on-openregister
 	 */
 	public function pageAnswer(): array {
-		return $this->answer();
+		$answer   = $this->answer();
+		$possible = $this->recordedScreenPop();
+		if ($possible !== null) {
+			$answer['screenPopPossible'] = $possible;
+		}
+
+		return $answer;
 	}//end pageAnswer()
+
+	/**
+	 * Whether the screen pop can be on, from the app-config record only, or null when none.
+	 *
+	 * @return bool|null The recorded answer, or null.
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	private function recordedScreenPop(): ?bool {
+		try {
+			return $this->container->get(ScreenPopRecord::class)->possible();
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end recordedScreenPop()
 
 	/**
 	 * The settings answer from app config and the current user only.

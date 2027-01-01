@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -90,7 +91,7 @@ class AvailabilityCacheInvalidationListener implements IEventListener, DeferredO
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md#requirement-the-server-expires-cached-availability-when-a-resource-or-service-changes
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		[$entity, $previous] = $this->entitiesOf(event: $event);
 		if ($entity === null) {
@@ -158,7 +159,7 @@ class AvailabilityCacheInvalidationListener implements IEventListener, DeferredO
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md#requirement-the-server-expires-cached-availability-when-a-resource-or-service-changes
 	 */
-	#[\Override]
+	#[Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$availability = $this->container->get(AvailabilityServiceInterface::class);

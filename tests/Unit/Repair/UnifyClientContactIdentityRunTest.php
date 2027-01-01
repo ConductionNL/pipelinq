@@ -160,7 +160,7 @@ final class UnifyClientContactIdentityRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testSkipsWhenTheObjectServiceCannotBeResolved(): void {
-		$this->container->method('get')->with('OCA\OpenRegister\Service\ObjectService')
+		$this->container->expects($this->once())->method('get')->with('OCA\OpenRegister\Service\ObjectService')
 			->willThrowException(new \RuntimeException('no container entry'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('Identity unify: OpenRegister ObjectService not resolvable', ['exception' => 'no container entry']);

@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Util\CastingPayloadToArray;
+use Override;
 
 /**
  * Periodic re-raise job for pending POS-day journal entries.
@@ -67,7 +68,7 @@ class PosRetryBackoffJob extends PosBookkeepingTimedJob {
 	 *
 	 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		if ($this->service->shouldDispatch() === false) {
 			// No configured shillinq journal integration — nothing to retry.

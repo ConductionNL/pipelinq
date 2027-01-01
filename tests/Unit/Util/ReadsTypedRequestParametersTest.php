@@ -69,7 +69,7 @@ class ReadsTypedRequestParametersTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testReadsOrRefuses(array $params, ?array $expected): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);

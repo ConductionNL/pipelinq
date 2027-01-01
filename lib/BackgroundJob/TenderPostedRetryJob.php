@@ -38,6 +38,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\PosTenderServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -81,7 +82,7 @@ class TenderPostedRetryJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-006
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$unposted = $this->unpostedTendersOrNull();
 		if (($unposted ?? []) === []) {

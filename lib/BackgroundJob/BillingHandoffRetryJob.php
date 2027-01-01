@@ -44,6 +44,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\TimeBillingHandoffServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -90,7 +91,7 @@ class BillingHandoffRetryJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		try {
 			$batchIds = $this->handoffService->notifyPendingFailures();

@@ -20,6 +20,8 @@
 
 namespace OCA\Pipelinq\Dashboard;
 
+use Override;
+
 use OCP\IL10N;
 
 /**
@@ -45,7 +47,7 @@ class DealsOverviewWidget extends AbstractPipelinqWidget {
 	 * @return string The widget ID
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
-	#[\Override]
+	#[Override]
 	public function getId(): string {
 		return 'pipelinq_deals_overview_widget';
 	}//end getId()
@@ -56,7 +58,7 @@ class DealsOverviewWidget extends AbstractPipelinqWidget {
 	 * @return string The widget title
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
-	#[\Override]
+	#[Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Deals overview');
 	}//end getTitle()
@@ -67,7 +69,7 @@ class DealsOverviewWidget extends AbstractPipelinqWidget {
 	 * @return int The sort order
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 */
-	#[\Override]
+	#[Override]
 	public function getOrder(): int {
 		return 10;
 	}//end getOrder()
@@ -77,7 +79,7 @@ class DealsOverviewWidget extends AbstractPipelinqWidget {
 	 *
 	 * @return string The entry name
 	 */
-	#[\Override]
+	#[Override]
 	protected function scriptEntry(): string {
 		return 'dealsOverviewWidget';
 	}//end scriptEntry()

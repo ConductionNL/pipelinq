@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\Command;
 
 use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConnectorEgressInterface;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -68,7 +69,7 @@ class CompetitorWatchRunCommand extends Command {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:marketing:competitor-watch:run')
 			->setDescription('Run the competitor watches that are due, the same pass the scheduled flow runs.')
@@ -86,7 +87,7 @@ class CompetitorWatchRunCommand extends Command {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($this->egress->isConfigured(configKey: CompetitorWatchServiceInterface::SOURCE_KEY) === false) {
 			$output->writeln('<error>No egress source is configured (' . CompetitorWatchServiceInterface::SOURCE_KEY . ').</error>');
