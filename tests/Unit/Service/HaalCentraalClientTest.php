@@ -101,6 +101,7 @@ class HaalCentraalClientTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/pipelinq-brp-via-or-leaf/specs/brp-lookup/spec.md
+	 * @spec openspec/specs/brp-lookup/spec.md#scenario-a-lookup-reaches-the-brp-through-integriq
 	 */
 	public function testLookupUsesOpenRegisterLeafWithMeta(): void {
 		$rawPerson = $this->sampleRawPerson();

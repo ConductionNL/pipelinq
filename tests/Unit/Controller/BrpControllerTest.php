@@ -171,6 +171,7 @@ class BrpControllerTest extends TestCase {
 	 * purpose binding and a hashed BSN, and never the raw BSN.
 	 *
 	 * @spec openspec/specs/request-management/spec.md#scenario-a-resident-not-yet-a-client
+	 * @spec openspec/specs/brp-lookup/spec.md#scenario-a-lookup-reaches-the-brp-through-integriq
 	 *
 	 * @return void
 	 */
