@@ -27,6 +27,7 @@ use OCA\Pipelinq\Kernel\Contracts\ObjectEventHandlerServiceInterface;
 use OCA\Pipelinq\Listener\Support\QuietWrite;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Listener for OpenRegister object create/update events.
@@ -54,7 +55,7 @@ class ObjectEventListener implements IEventListener {
 	 * @return void
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-events/tasks.md#task-2
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		// A lead or ticket a resync re-imports notifies nobody and adds no activity.
 		if ((new QuietWrite())->silences(event: $event) === true) {

@@ -40,6 +40,7 @@ use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyInvitationSenderInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -124,7 +125,7 @@ class SurveyInvitationDispatchJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		$now = new DateTimeImmutable();
 		$scheduled = $this->dispatchService->read(filters: ['status' => 'scheduled']);

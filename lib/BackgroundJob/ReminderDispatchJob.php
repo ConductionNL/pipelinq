@@ -39,6 +39,7 @@ use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -111,7 +112,7 @@ class ReminderDispatchJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, BookingServiceInterface::BOOKING_SCHEMA_KEY, '');
