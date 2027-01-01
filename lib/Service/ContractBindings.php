@@ -209,7 +209,6 @@ use OCA\Pipelinq\Kernel\Contracts\QuoteNumberSequenceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RapportageServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ReceiptDeliveryServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RecentActivityServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RecurringRevenueServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterAccessSyncInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
@@ -731,7 +730,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(QuoteNumberSequenceInterface::class, QuoteNumberSequence::class);
 		$context->registerServiceAlias(RapportageServiceInterface::class, RapportageService::class);
 		$context->registerServiceAlias(ReceiptDeliveryServiceInterface::class, ReceiptDeliveryService::class);
-		$context->registerServiceAlias(RecurringRevenueServiceInterface::class, RecurringRevenueService::class);
 		$context->registerServiceAlias(RedemptionServiceInterface::class, RedemptionService::class);
 		$context->registerServiceAlias(RegisterAccessSyncInterface::class, RegisterAccessSync::class);
 		$context->registerServiceAlias(RegisterResolverServiceInterface::class, RegisterResolverService::class);
