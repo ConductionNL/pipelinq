@@ -42,7 +42,6 @@ trait WinChanceWeightedValue {
 	 * it (Ruben, 14 Dec 2026, commercial dashboard), else it counts as 0
 	 * (Ruben, 2026-10-06). The `probability` field is hidden on the lead form
 	 * and empty on real installs, so it never feeds a forecast.
-	 * RapportageService applies the same rule; keep the two in step.
 	 *
 	 * @param array<string, mixed> $lead        The lead row.
 	 * @param float|int|null       $stageChance The win chance of the lead's stage, 0-100, if known.
