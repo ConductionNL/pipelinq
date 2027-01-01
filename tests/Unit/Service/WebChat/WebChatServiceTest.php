@@ -251,7 +251,7 @@ class WebChatServiceTest extends TestCase {
 			}
 		};
 		$this->container = $this->createMock(type: ContainerInterface::class);
-		$this->container->method('get')->with(ChatAssistant::ENTRY_POINT)->willReturn($entryPoint);
+		$this->container->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([ChatAssistant::ENTRY_POINT], array_slice($args, 0, count([ChatAssistant::ENTRY_POINT]))) ?? $entryPoint));
 		return $entryPoint;
 	}//end withAssistant()
 

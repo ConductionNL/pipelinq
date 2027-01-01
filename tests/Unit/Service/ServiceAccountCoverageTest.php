@@ -89,7 +89,7 @@ class ServiceAccountCoverageTest extends TestCase {
 	public function testEnsureGroupReturnsTheExistingGroup(): void {
 		$group = $this->createMock(IGroup::class);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('pipelinq-test-service')->willReturn($group);
+		$groups->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['pipelinq-test-service'], array_slice($args, 0, count(['pipelinq-test-service']))) ?? $group));
 		$groups->expects($this->never())->method('createGroup');
 
 		$this->assertSame($group, $this->account(groups: $groups, logger: $this->createMock(LoggerInterface::class))->ensureGroup());
@@ -113,7 +113,7 @@ class ServiceAccountCoverageTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('isEnabled')->willReturn(true);
 		$users = $this->createMock(IUserManager::class);
-		$users->method('get')->with('svc')->willReturn($user);
+		$users->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['svc'], array_slice($args, 0, count(['svc']))) ?? $user));
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->never())->method('setValueString');
 
