@@ -52,6 +52,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Core CTI orchestration service.
@@ -219,13 +220,13 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @return object The object service.
 	 *
-	 * @throws \RuntimeException When OpenRegister is not installed.
+	 * @throws RuntimeException When OpenRegister is not installed.
 	 *
 	 * @spec exclude shared plumbing of the CTI adapter; it only guards the OpenRegister lookup
 	 */
 	private function objectService(): object {
 		if ($this->isOpenRegisterAvailable() === false) {
-			throw new \RuntimeException('OpenRegister is not installed');
+			throw new RuntimeException('OpenRegister is not installed');
 		}
 
 		return $this->container->get(self::OBJECT_SERVICE_ID);
