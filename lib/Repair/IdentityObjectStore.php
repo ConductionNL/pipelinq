@@ -114,4 +114,30 @@ final class IdentityObjectStore {
 				->saveObject(object: $object, options: $options)
 		);
 	}//end save()
+
+	/**
+	 * Save an object whose contactsUid was just resolved, keeping every other
+	 * identity field in place as the mirror. A failed save is logged, never thrown.
+	 *
+	 * @param IdentityCollection  $collection The collection the object belongs to.
+	 * @param array<string,mixed> $object     The object carrying its resolved contactsUid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/unify-client-contact/spec.md
+	 */
+	public function saveContactsUid(IdentityCollection $collection, array $object): void {
+		$objectId = (string)($object['id'] ?? $object['uuid'] ?? '');
+		$payload  = $object;
+		unset($payload['@self']);
+
+		try {
+			$this->save(collection: $collection, record: new IdentityRecord(object: $payload, uuid: $objectId));
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Identity unify: failed to persist contactsUid on object',
+				['objectId' => $objectId, 'exceptionClass' => get_class($e), 'exception' => $e->getMessage()]
+			);
+		}
+	}//end saveContactsUid()
 }//end class
