@@ -36,7 +36,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Marketing\BlastObjectStore;
@@ -952,7 +951,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return string Schema slug.
 	 */
 	private function getMailingListSchemaSlug(): string {
-		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'mailing_list_schema', '');
+		$slug = $this->configuredAppValue(key: 'mailing_list_schema', default: '');
 		if ($slug !== '') {
 			return $slug;
 		}
@@ -1714,10 +1713,9 @@ class BlastService implements BlastServiceInterface {
 	 * @return int Batch size.
 	 */
 	private function resolveBatchSize(): int {
-		$configured = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'blast.dispatch_batch_size',
-			(string)self::DEFAULT_DISPATCH_BATCH_SIZE,
+		$configured = $this->configuredAppValue(
+			key: 'blast.dispatch_batch_size',
+			default: (string)self::DEFAULT_DISPATCH_BATCH_SIZE,
 		);
 		if ($configured === '' || is_numeric($configured) === false) {
 			return self::DEFAULT_DISPATCH_BATCH_SIZE;
@@ -2041,7 +2039,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return string Slug.
 	 */
 	private function getBlastSchemaSlug(): string {
-		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'blast_schema', '');
+		$slug = $this->configuredAppValue(key: 'blast_schema', default: '');
 		if ($slug !== '') {
 			return $slug;
 		}
@@ -2055,7 +2053,7 @@ class BlastService implements BlastServiceInterface {
 	 * @return string Slug.
 	 */
 	private function getCampaignTemplateSchemaSlug(): string {
-		$slug = $this->appConfig->getValueString(AppIdentity::APP_ID, 'campaignTemplate_schema', '');
+		$slug = $this->configuredAppValue(key: 'campaignTemplate_schema', default: '');
 		if ($slug !== '') {
 			return $slug;
 		}

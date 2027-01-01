@@ -208,18 +208,21 @@ The system MUST track which products appear most frequently across leads to supp
 The system MUST support lead scoring adjustments based on product interest patterns.
 
 #### Scenario: High-value product interest
+@e2e exclude not built: no value tier indicator exists on the pipeline board, the list, My Work or the dashboard
 - GIVEN a lead with product line items totaling more than EUR 10,000
 - WHEN the lead is displayed on the pipeline board or list
 - THEN the lead SHOULD be visually distinguished (e.g., with a value tier indicator)
 - AND the system SHOULD surface high-value leads in the "My Work" and dashboard views
 
 #### Scenario: Product category scoring
+@e2e exclude not built: lead scoring does not look at product categories and the admin settings have no such rule
 - GIVEN product categories exist (e.g., "Implementatie", "Training", "Support")
 - WHEN a lead has products from the "Implementatie" category
 - THEN the lead MAY receive a higher priority score
 - AND the scoring rules SHOULD be configurable via admin settings
 
 #### Scenario: Cross-sell recommendation
+@e2e exclude not built: the add-product dialog suggests nothing, there is no together-bought analysis
 - GIVEN a lead has "OpenRegister Implementatie" as a line item
 - WHEN the user views the lead's "Product toevoegen" (Add Product) dialog
 - THEN the system SHOULD suggest complementary products (e.g., "Training beheerders", "Support pakket")
@@ -232,6 +235,7 @@ The system MUST support lead scoring adjustments based on product interest patte
 The system MUST support efficient product management across multiple leads.
 
 #### Scenario: Copy products from another lead
+@e2e exclude not built: the products section has no Copy from lead action
 - GIVEN a lead with no line items
 - WHEN the user clicks "Copy from lead" in the Products section
 - THEN a dialog MUST appear allowing selection of an existing lead
@@ -239,12 +243,14 @@ The system MUST support efficient product management across multiple leads.
 - AND the copied items MUST be new objects (not references to originals)
 
 #### Scenario: Add product to multiple leads
+@e2e exclude not built: the product detail has no Add to leads action
 - GIVEN a product "Support pakket" at EUR 500/month
 - WHEN the user views the product detail and clicks "Add to leads"
 - THEN the user SHOULD be able to select multiple leads
 - AND a LeadProduct MUST be created for each selected lead with default quantity and price
 
 #### Scenario: Bulk price update
+@e2e exclude not built: no notice about leads that reference the old price is sent when a product price changes
 - GIVEN a product's catalog price changes from EUR 500 to EUR 600
 - WHEN the admin updates the product price
 - THEN existing LeadProduct line items MUST NOT be affected (they store their own unitPrice)

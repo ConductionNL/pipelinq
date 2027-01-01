@@ -15,7 +15,7 @@ The getting-started tour SHALL ask the user to create a client first, then a con
 - WHEN the user saves a client in the create client dialog
 - THEN the tour SHALL move on to the Contacts step
 
-@e2e exclude a tour run needs a fresh walkthrough state per test; checked live on the review instance.
+@e2e exclude covered by walkthroughClientCreated.spec.js::the tour on the create client step moves on when a client is saved in the New client dialog (vitest): saving a client in the New client dialog signals cn-walkthrough:object-created with register pipelinq and schema client, the event the tour's create client step waits for; a save that returns no client signals nothing. A full tour run needs a fresh walkthrough state per test and is checked live on the review instance.
 
 ### Requirement: The tour says how to reach the modules page
 The getting-started tour's last step MUST tell the user how to reach "Modules and more" from the menu as the menu is drawn. When the item sits in the Advanced foldout at the bottom of the navigation, the step MUST say to open Advanced first.

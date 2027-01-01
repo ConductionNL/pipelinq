@@ -329,6 +329,7 @@ class WorklistService implements WorklistServiceInterface {
 	 */
 	private function leadRow(array $lead, int $nowTs): array {
 		$stage = (string)($lead['stage'] ?? '');
+		$priority = (string)($lead['priority'] ?? '');
 		$dueDate = $this->normalizeDate(value: ($lead['expectedCloseDate'] ?? null));
 		$dueTs = $this->toTimestamp(value: $dueDate);
 
@@ -336,8 +337,14 @@ class WorklistService implements WorklistServiceInterface {
 			'entityType' => 'lead',
 			'id' => (string)($lead['id'] ?? ''),
 			'title' => (string)($lead['title'] ?? ''),
-			'stageOrStatus' => $this->orDefault(value: $stage, default: '-'),
-			'priority' => $this->orDefault(value: (string)($lead['priority'] ?? ''), default: 'normal'),
+			'stageOrStatus' => match ($stage) {
+				'' => '-',
+				default => $stage,
+			},
+			'priority' => match ($priority) {
+				'' => 'normal',
+				default => $priority,
+			},
 			'dueDate' => $dueDate,
 			// Lead overdue = expectedCloseDate strictly before now (MyWorkWidget.vue:85).
 			'isOverdue' => ($dueTs !== null && $dueTs < $nowTs),
@@ -345,22 +352,6 @@ class WorklistService implements WorklistServiceInterface {
 			'dueTimestamp' => $dueTs,
 		];
 	}//end leadRow()
-
-	/**
-	 * The value, or the default when it is empty.
-	 *
-	 * @param string $value   The value.
-	 * @param string $default The default.
-	 *
-	 * @return string The value or the default.
-	 */
-	private function orDefault(string $value, string $default): string {
-		if ($value === '') {
-			return $default;
-		}
-
-		return $value;
-	}//end orDefault()
 
 	/**
 	 * Normalize the user's requests into worklist rows.
@@ -399,6 +390,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @return array<string, mixed> The row.
 	 */
 	private function requestRow(array $request, int $nowTs): array {
+		$priority = (string)($request['priority'] ?? '');
 		$dueDate = $this->normalizeDate(value: ($request['occurredAt'] ?? null));
 		$dueTs = $this->toTimestamp(value: $dueDate);
 
@@ -408,7 +400,10 @@ class WorklistService implements WorklistServiceInterface {
 			'id' => (string)($request['id'] ?? ''),
 			'title' => (string)($request['title'] ?? ''),
 			'stageOrStatus' => $this->statusLabel(status: (string)($request['status'] ?? '')),
-			'priority' => $this->orDefault(value: (string)($request['priority'] ?? ''), default: 'normal'),
+			'priority' => match ($priority) {
+				'' => 'normal',
+				default => $priority,
+			},
 			'dueDate' => $dueDate,
 			// Request overdue = occurredAt older than 30 days (MyWorkWidget.vue:99).
 			'isOverdue' => ($dueTs !== null && ($nowTs - $dueTs) > self::REQUEST_OVERDUE_AGE_SECONDS),
@@ -481,7 +476,7 @@ class WorklistService implements WorklistServiceInterface {
 
 		$result = ['items' => $items, 'total' => count($items)];
 		if ($grouped === true) {
-			$result['buckets'] = WorkBuckets::grouped(items: $items);
+			$result['buckets'] = (new WorkBuckets())->grouped(items: $items);
 			// The week figures of the scope too, so My work's tiles send no request of their own (REQ-MW-090).
 			$result['week'] = $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE));
 			// And the header sentence, so My work's description needs no request of its own either.

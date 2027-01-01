@@ -42,6 +42,8 @@ The system SHALL resolve whether a BSN has a Berichtenbox mailbox through Logius
 
 #### Scenario: BSN → Mailbox Resolution with TTL Cache
 
+@e2e exclude covered by MailboxResolverTest::testCacheMissCallsLogius, MailboxResolverTest::testCacheHitSkipsLogius, MailboxResolverTest::testExpiredCacheFallsThrough and MailboxResolverCacheRowTest::testTheStoredAnswerExpiresAfterTwentyFourHours (phpunit): a fresh cache row is used without a Logius call, an expired one is not, a miss calls Logius and stores the answer for 24 hours, and the cache is searched by the keyed hash only (MailboxResolverCacheRowTest::testTheCacheIsSearchedByHashNotByPlaintextBsn). The opted-out handling of step 5 is not covered here.
+
 **GIVEN** a BerichtenboxMessage queued for BSN 123456789
 
 **WHEN** the bridge needs to know whether the mailbox exists
@@ -215,6 +217,7 @@ The system SHALL include Berichtenbox messages and their audit records in AVG re
 The system SHALL store the resident's BSN encrypted at rest and use only a keyed hash for lookups.
 
 #### Scenario: BSN Encryption at Rest
+@e2e exclude covered in part by EncryptionServiceAtRestTest::testTheStoredBsnHidesTheNumberAndDiffersPerMessage, EncryptionServiceTest::testEncryptDecryptRoundTrip, EncryptionServiceTest::testHashIsDeterministic and EncryptionServiceTest::testHashTenantIsolation (phpunit): a stored BSN is AES-256-GCM output that does not contain the number and differs for every message, the keyed HMAC-SHA256 hash is the same for the same tenant and differs per tenant. Not covered: that the vault is openregister's key-vault service, that logs never carry the plain BSN, and the decrypt-only moments (dispatch, audit export, erasure)
 
 **GIVEN** any BerichtenboxMessage, BerichtenboxReply, or MailboxResolution row containing a BSN
 
@@ -229,6 +232,8 @@ The system SHALL store the resident's BSN encrypted at rest and use only a keyed
    - Burger erasure (to implement crypto-shredding)
 4. For index lookups (e.g., "find all messages for BSN X"), a separate `bsnHash` column (HMAC-SHA256 of BSN with a per-tenant key) is used; queries never use plaintext BSN in WHERE clauses
 5. The encryption key rotation is handled via openregister key-vault; old encrypted values remain valid until manual re-encryption or expiration per retention policy
+
+@e2e exclude covered by EncryptionAtRestScenarioTest::testTheStoredValueIsIvCiphertextAndTagWithoutThePlainBsn (phpunit): the stored BSN is a 12-byte IV, ciphertext and 16-byte tag with no plain BSN, a tampered value is refused without the BSN in the log, and the lookup hash is a keyed 64-character HMAC-SHA256.
 
 ### Requirement: Append-Only Audit Log Retained per Archiefwet (REQ-AUDIT-009)
 
@@ -250,6 +255,8 @@ The system SHALL keep an append-only delivery audit log retained for the Archief
    - `payloadHash`: SHA-256 hash of the message body at the time of the event (for integrity verification)
    - `retentionUntil`: calculated from the zaak's archiefwet selectielijst retention class (typically 5, 10, or 20 years from zaak closure)
 3. At the end of retention, the row is eligible for export/archival; application code MUST NOT delete audit logs before `retentionUntil`
+
+@e2e exclude covered by DeliveryAuditLoggerTest::testEveryStateChangeAppendsARowWithTheAuditFields and DeliveryAuditLoggerTest::testRetentionUsesSelectielijstConfig (phpunit): each of queued, sent, read, failed, fallback, opted-out, reply-received and processing-error saves a new row without an id, with messageId, event, a UTC eventAt, actor system, its payloadHash and a retentionUntil in the future; for case type paspoort with a 20-year selectielijst period the retention ends 20 years after the event.
 
 ### Requirement: Logius Berichtenbox-Koppelvlak BBK 1.7 Conformance (REQ-BBK-010)
 
@@ -296,8 +303,10 @@ The system SHALL route a message for a resident who opted out of the Berichtenbo
 1. The bridge treats the burger as having no mailbox (`mailboxAvailable: true` internally, but `optedOut: true` flag set)
 2. No message is sent to Berichtenbox
 3. If an email address is known, the message is immediately sent as email (same as REQ-MAILBOX-003)
-4. If no email is known, the message remains in `"queued"` state; operator intervention is required to handle (flag in admin UI or log alert)
+4. If no email is known, the message is saved in `"opted-out"` state and a warning is logged with reason "opted-out", so an operator can handle it
 5. A DeliveryAuditLog entry records the opted-out status with reason "opted-out"
+
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testDispatchOneOptedOutWithoutEmailMarksOptedOut and BerichtenboxServiceCoverageTest::testDispatchOneOptedOutWithEmailSendsFallback (phpunit): an opted-out burger is never sent to Logius; with an email the fallback goes to that address, the message is saved as fallback-emailed and the audit logs a fallback with reason opted-out; without an email the message is saved once as opted-out, a warning names reason opted-out and the audit logs the opt-out.
 
 ### Requirement: Failed Message Retry Strategy (REQ-RETRY-012)
 
@@ -310,12 +319,13 @@ The system SHALL retry a failed delivery with backoff up to a configured maximum
 **WHEN** LogiusConnector.sendMessage() throws an exception
 
 **THEN**
-1. `deliveryStatus` is set to `"failed"`
-2. `failureReason` is set to a human-readable error message
-3. The message is re-queued for retry with exponential backoff: 1 min, 5 min, 15 min, 60 min, 4 hrs (total 5 retries over ~24 hrs)
-4. After the 5th retry, the message remains in `"failed"` state; no further automatic retry occurs
-5. An operator must review the `failureReason` and manually retry or escalate
-6. The audit log records each attempt and failure reason; total attempts are counted for SLA monitoring
+1. `failureReason` is set to a human-readable error message
+2. Below the retry limit the message stays `"queued"` and is re-queued for retry with exponential backoff: 1 min, 5 min, 15 min, 60 min, 4 hrs (total 5 retries over ~24 hrs), by setting `retryCount` and `nextRetryAt`
+3. After the 5th retry, `deliveryStatus` is set to `"failed"`; no further automatic retry occurs
+4. An operator must review the `failureReason` and manually retry or escalate
+5. The audit log records each attempt and failure reason; total attempts are counted for SLA monitoring
+
+@e2e exclude covered by BerichtenboxServiceCoverageTest::testDispatchOneRequeuesWithBackoff and BerichtenboxServiceCoverageTest::testDispatchOneHardFailsAfterMaxRetries (phpunit): a Logius failure on the third attempt saves the message as queued with failureReason timeout, retryCount 3 and nextRetryAt 15 minutes out, and audits "timeout (retry 3/5)"; at the limit of 5 it saves the message as failed with failureReason logius 503 and audits the failure once.
 
 ### Requirement: Template Management and Rendering (REQ-TEMPLATE-013)
 
@@ -366,6 +376,7 @@ The system SHALL include a deep link to the resident's case in the burgerportaal
 The system SHALL keep the encryption keys outside the database and support key rotation.
 
 #### Scenario: Encryption Key Management
+@e2e exclude covered in part by EncryptionServiceAtRestTest::testAValueSealedWithTheOldKeyOpensAfterARotation, EncryptionServiceAtRestTest::testAValueNoKeyOpensIsLoggedAsAnErrorAndRefused, EncryptionServiceTest::testVaultProviderPrecedence and EncryptionServiceTest::testTenantIsolation (phpunit): the key comes from the vault per tenant, a value sealed with the old key still opens after a rotation and not once the old key is gone, every message has its own IV, and a failed decryption is logged as an error and refused. Not covered: crypto-shredding on erasure and flagging the message for manual review
 
 **GIVEN** a tenant needs to encrypt/decrypt BSNs
 

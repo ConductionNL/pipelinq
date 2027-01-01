@@ -57,6 +57,7 @@ The point of sale SHALL let the cashier search for and select a customer from a 
 - The modal remains open so the cashier can refine the search
 
 #### Scenario: Search Debounce
+@e2e exclude covered by tests/vitest/customerLookupModalSearch.spec.js 'searches after a pause, once, and lists the matches' (vitest): typing 'an' then 'ann ' 200 ms apart makes no request until 300 ms after the last key, then exactly one request for 'ann'; the earlier timer is cleared, and without that clearTimeout the test fails; and tests/vitest/customerLookupModalSearch.spec.js 'aborts the running search when a newer one starts and never shows its answer' and 'shows only the newer answer when the older one arrives last' (vitest): the request for 'ma' is aborted when 'mar' starts, and its answer is never listed, whatever order the answers arrive in
 
 **GIVEN** a cashier is typing in the search field  
 **WHEN** they type "M-a-r-i-a" rapidly (within 300ms intervals)  
@@ -165,6 +166,7 @@ The point of sale SHALL show the selected customer's recent purchases, to a conf
 **AND** the panel is still collapsible
 
 #### Scenario: History Depth Configuration
+@e2e exclude covered by PosCustomerLinkServiceTest::testAnAdminHistoryDepthOfTwentyReturnsTwentySales (phpunit): with customerHistoryDepth 20, a history lookup that names no limit answers the 20 newest sales instead of the default 10. The checkout sends limit 0 and the server applies the configured depth, and the panel shows the count as its subtitle ("latest 20 transactions"), so the limit=20 request and the "Aankoopgeschiedenis (20)" header in the Then are not literal
 
 **GIVEN** an admin has configured history depth to "Last 20 transactions"  
 **WHEN** a customer is selected  

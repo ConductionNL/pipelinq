@@ -83,6 +83,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Controller\KvkSearchController::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\ContactReportController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ContactReport\ContactReportFilter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SearchConsole\SearchReportWindow::class)]
 class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	use ComparesGolden;
 

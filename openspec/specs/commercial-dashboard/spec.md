@@ -326,12 +326,15 @@ clamped) when it has one, else by the `probability` (0-100, clamped) of its stag
 in its pipeline's `stages`, else by 0.
 
 #### Scenario: an unscored lead in a stage with a chance
+@e2e exclude covered by CommercialAnalyticsServiceTest::testALeadWeighsByItsScoreElseByItsStagesWinChance (phpunit): an open lead of 10000 without a score in stage Voorstel (probability 50) adds 5000 to the weighted forecast.
 
 - **GIVEN** an open lead of 10000 without a qualification score, in stage "Voorstel" of a pipeline whose stage "Voorstel" has probability 50
 - **WHEN** the commercial overview computes the weighted forecast
 - **THEN** the lead adds 5000
 
 #### Scenario: a scored lead
+@e2e exclude covered by CommercialAnalyticsServiceTest::testALeadWeighsByItsScoreElseByItsStagesWinChance (phpunit): with qualification score 20 the lead adds 2000, not the stage's 5000.
+
 
 - **GIVEN** the same lead with qualification score 20
 - **WHEN** the forecast is computed
@@ -345,12 +348,14 @@ clear both. The stamps are declared on the lifecycle (`set-fields`, `@now`), so 
 run for every way the status changes.
 
 #### Scenario: a lead is won
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testWinningStampsBothDates (phpunit): the win transition declares a set-fields action that stamps wonAt and closedAt with @now; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** an open lead
 - **WHEN** it is closed as won
 - **THEN** `wonAt` and `closedAt` hold the moment it was won
 
 #### Scenario: a won lead is reopened
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testReopeningClearsTheDatesAndTheReason (phpunit): the reopen transition declares a set-fields action that sets wonAt and closedAt to null; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** a won lead with `wonAt` and `closedAt`
 - **WHEN** it is reopened
@@ -379,12 +384,14 @@ closes. `win` and `reopen` MUST clear both.
 - **THEN** the lead holds `lostReason` `competitor` and that note, and `closedAt` the moment it was lost
 
 #### Scenario: a lost lead is reopened
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testReopeningClearsTheDatesAndTheReason (phpunit): the reopen transition declares a set-fields action that sets lostReason and lostReasonNote to null; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** a lost lead with a lost reason
 - **WHEN** it is reopened
 - **THEN** `lostReason` and `lostReasonNote` are empty
 
 #### Scenario: a lead is lost without a reason
+@e2e exclude covered in part by tests/Unit/Settings/LeadClosingStampsTest.php::testLosingStampsTheCloseDateAndRequiresNoReason (phpunit): the lose transition declares closedAt stamped with @now and asks for the reason and note as inputs that are not required; the lifecycle engine that runs the declaration is OpenRegister's and is not run here
 
 - **GIVEN** an open lead
 - **WHEN** it is marked lost and the reason is left empty

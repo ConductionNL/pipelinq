@@ -186,6 +186,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-client-sees-org-scoped-read-collections
 	 */
 	public function testClientCollectionsAreOrgScoped(): void {
 		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);

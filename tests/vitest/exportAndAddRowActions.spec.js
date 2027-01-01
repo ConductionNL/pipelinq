@@ -20,36 +20,66 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['disabled', 'variant'],
 		emits: ['click'],
 		render() {
-			return h('button', { disabled: this.disabled, 'data-variant': this.variant, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{
+					disabled: this.disabled,
+					'data-variant': this.variant,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
 		},
 	}),
 }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnFlowSidebar: defineComponent({ name: 'CnFlowSidebar', render: () => h('aside', { class: 'flow-sidebar' }) }) }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnFlowSidebar: defineComponent({
+		name: 'CnFlowSidebar',
+		render: () => h('aside', { class: 'flow-sidebar' }),
+	}),
+}))
 
-const { default: ExportFormActions } = await import('../../src/components/export/ExportFormActions.vue')
-const { default: AddRowActions } = await import('../../src/components/settings/AddRowActions.vue')
-const { default: FlowDetailSidebar } = await import('../../src/views/flows/FlowDetailSidebar.vue')
+const { default: ExportFormActions } =
+	await import('../../src/components/export/ExportFormActions.vue')
+const { default: AddRowActions } =
+	await import('../../src/components/settings/AddRowActions.vue')
+const { default: FlowDetailSidebar } =
+	await import('../../src/views/flows/FlowDetailSidebar.vue')
 
 const translate = { mixins: [{ methods: { t: (app, text) => text } }] }
 
-const exportBar = (props = {}) => mount(ExportFormActions, { props, global: translate })
+function exportBar(props = {}) {
+	return mount(ExportFormActions, { props, global: translate })
+}
 const addRow = (props = {}) => mount(AddRowActions, { props, global: translate })
 const labels = (wrapper) => wrapper.findAll('button').map((button) => button.text())
 
 describe('ExportFormActions', () => {
 	it('offers Save and Cancel, and the test button only when it has a label', () => {
 		expect(labels(exportBar())).toEqual(['Save', 'Cancel'])
-		expect(labels(exportBar({ testLabel: 'Send a test' }))).toEqual(['Send a test', 'Save', 'Cancel'])
+		expect(labels(exportBar({ testLabel: 'Send a test' }))).toEqual([
+			'Send a test',
+			'Save',
+			'Cancel',
+		])
 	})
 
 	it('locks Save and the test button while busy, and Save while a required field is missing', () => {
 		const busy = exportBar({ testLabel: 'Test', busy: true })
-		expect(busy.findAll('button').map((button) => button.element.disabled)).toEqual([true, true, false])
+		expect(
+			busy.findAll('button').map((button) => button.element.disabled),
+		).toEqual([true, true, false])
 
 		const missing = exportBar({ testLabel: 'Test', missingRequired: true })
-		expect(missing.findAll('button').map((button) => button.element.disabled)).toEqual([false, true, false])
+		expect(
+			missing.findAll('button').map((button) => button.element.disabled),
+		).toEqual([false, true, false])
 
-		expect(exportBar().findAll('button').map((button) => button.element.disabled)).toEqual([false, false])
+		expect(
+			exportBar()
+				.findAll('button')
+				.map((button) => button.element.disabled),
+		).toEqual([false, false])
 	})
 
 	it('emits test, save and cancel from their own buttons', async () => {
@@ -72,12 +102,22 @@ describe('AddRowActions', () => {
 		const wrapper = addRow()
 
 		expect(labels(wrapper)).toEqual(['Add', 'Cancel'])
-		expect(wrapper.findAll('button').map((button) => button.element.disabled)).toEqual([false, false])
+		expect(
+			wrapper.findAll('button').map((button) => button.element.disabled),
+		).toEqual([false, false])
 	})
 
 	it('disables Add for an incomplete row and both buttons while saving', () => {
-		expect(addRow({ canAdd: false }).findAll('button').map((button) => button.element.disabled)).toEqual([true, false])
-		expect(addRow({ saving: true }).findAll('button').map((button) => button.element.disabled)).toEqual([true, true])
+		expect(
+			addRow({ canAdd: false })
+				.findAll('button')
+				.map((button) => button.element.disabled),
+		).toEqual([true, false])
+		expect(
+			addRow({ saving: true })
+				.findAll('button')
+				.map((button) => button.element.disabled),
+		).toEqual([true, true])
 	})
 
 	it('emits add and cancel', async () => {

@@ -7,8 +7,8 @@
  * fields opens the page's own create dialog prefilled, and nothing is saved
  * before Save.
  *
- *   @e2e clients-contact-capture::a-sales-rep-pastes-an-email-signature
- *   @e2e clients-contact-capture::no-recognition-provider
+ *   @e2e client-contact-capture::a-sales-rep-pastes-an-email-signature
+ *   @e2e client-contact-capture::no-recognition-provider
  *
  * The signature carries a run stamp in the name, so "nothing was saved" is a
  * positive read: a search of the register for the stamp finds no contact and

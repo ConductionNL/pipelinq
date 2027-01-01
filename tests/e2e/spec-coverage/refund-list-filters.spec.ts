@@ -16,7 +16,9 @@ import { expect, test } from '@playwright/test'
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/pipelinq'
 const AUTH = {
-	Authorization: 'Basic ' + Buffer.from(
+	Authorization:
+		'Basic '
+		+ Buffer.from(
 			`admin:${process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin'}`,
 		).toString('base64'),
 	'OCS-APIRequest': 'true',
@@ -70,13 +72,15 @@ async function makeRefund(
 	return id
 }
 
-function mine (rows: Array<Record<string, any>>) {
-  return rows.filter((r) => String(r.reference).startsWith(PREFIX))
+function mine(rows: Array<Record<string, any>>) {
+	return rows.filter((r) => String(r.reference).startsWith(PREFIX))
 }
 
 // @e2e pos-refund-return::21-filter-refunds-by-status
 // @e2e pos-refund-return::23-filter-by-date-range
-test('the refund list filters by status, reason and date range', async ({ request }) => {
+test('the refund list filters by status, reason and date range', async ({
+	request,
+}) => {
 	const original = (await list(request, 'posTransaction')).find(
 		(t) => t.reference === 'TXN-2026-0001',
 	)!.id as string
@@ -90,7 +94,9 @@ test('the refund list filters by status, reason and date range', async ({ reques
 		ids.push(await makeRefund(request, 'B', 'rejected', unwanted, original))
 		ids.push(await makeRefund(request, 'C', 'pending', other, original))
 		const refs = (rows: Array<Record<string, any>>) =>
-			mine(rows).map((r) => r.reference).sort()
+			mine(rows)
+				.map((r) => r.reference)
+				.sort()
 
 		expect(refs(await list(request, 'posRefund', '&status=pending'))).toEqual([
 			`${PREFIX}A`,

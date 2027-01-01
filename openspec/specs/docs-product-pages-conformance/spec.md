@@ -66,6 +66,7 @@ The docs site SHALL declare `nl` as a supported locale in `docusaurus.config.js`
 All markdown files under `docs/` SHALL be free of em-dash characters (Unicode U+2014).
 
 #### Scenario: Em-dash gate passes
+@e2e exclude covered by tests/vitest/docsClaimsConformance.spec.js (vitest): no markdown file under docs/ holds an em-dash. The scenario's git grep reads every file type, the test reads the markdown files.
 - **WHEN** `git grep -E '—' docs/` is executed after all changes
 - **THEN** the command returns no output (exit code 1 = no matches)
 
@@ -127,6 +128,7 @@ README.md and appinfo/info.xml SHALL contain no feature claim without implementi
 **Feature tier**: MVP
 
 #### Scenario: Overlay reflects outbound reality
+@e2e exclude covered by tests/vitest/docsClaimsConformance.spec.js (vitest): the omnichannel-registratie entry stays beta and its status reason names the live-gate run that is still pending. The test does not read the summaries.
 
 - WHEN `features.overlay.json` is read
 - THEN the `omnichannel-registratie` entry MUST carry `status: beta` and a reason naming the pending live-gate run
