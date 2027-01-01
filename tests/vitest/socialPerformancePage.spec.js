@@ -9,7 +9,7 @@
  * sorting on every column (the publication date and the follower count
  * included), the network scope and the empty text.
  *
- * @spec openspec/changes/declarative-pages-g3-2-social-performance/specs/social-metrics/spec.md#requirement-posts-are-ranked-by-engagement-rate-per-network
+ * @spec openspec/changes/declarative-pages-g3-2-social-performance/specs/social-metrics/spec.md#requirement-the-social-performance-page-is-manifest-config
  */
 
 import fs from 'fs'
