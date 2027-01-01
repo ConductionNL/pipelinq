@@ -685,9 +685,9 @@ const PosTransactionFormView = lazyComponent(
 	() => import('./views/pos/PosTransactionForm.vue'),
 	'PosTransactionFormView',
 )
-const ProspectsView = lazyComponent(
-	() => import('./views/prospects/ProspectsView.vue'),
-	'ProspectsView',
+const CompanyAbroadLookup = lazyComponent(
+	() => import('./views/prospects/CompanyAbroadLookup.vue'),
+	'CompanyAbroadLookup',
 )
 const LeadAgingWidget = lazyComponent(
 	() => import('./views/rapportage/LeadAgingWidget.vue'),
@@ -774,10 +774,10 @@ const SIDEBAR_TAB_META = {
  * @type {Record<string, { kind: string, component: object, _note?: string }>}
  */
 const registry = {
-	ProspectsView: {
+	CompanyAbroadLookup: {
 		kind: 'page',
-		component: ProspectsView,
-		_note: 'Full-page expansion of ProspectWidget (refactor-pipelinq-ia-alignment): scored-prospect list with sortable columns + convert-to-lead action over the prospect Pinia store; lib has no declarative type for scored external-source enrichment.',
+		component: CompanyAbroadLookup,
+		_note: 'The lookup of a company outside the KVK register, opened from the declared Prospects page.',
 	},
 
 	// --- Dashboard widgets (rendered as #widget-{id} slots inside

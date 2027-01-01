@@ -19,11 +19,8 @@ const { abTemplateIds, chiSquarePValue, variantStats } =
 	await import('../../src/services/abTest.js')
 const { cloneTree, tally } = await import('../../src/services/segmentRules.js')
 const { linkPlan } = await import('../../src/utils/submissionLink.js')
-const { matchesProspectLens, prospectMatches } =
-	await import('../../src/services/prospectLenses.js')
 const { currentTariffs, productWeight } =
 	await import('../../src/services/productTariffs.js')
-const { icpFacts } = await import('../../src/services/icpFacts.js')
 const { blastNote } = await import('../../src/services/blastNote.js')
 
 afterEach(() => {
@@ -227,62 +224,6 @@ describe('submissionLink.linkPlan', () => {
 	})
 })
 
-describe('prospectLenses', () => {
-	const now = new Date('2026-01-10T12:00:00Z')
-
-	it('matches each lens', () => {
-		expect(matchesProspectLens({ fitScore: 71 }, 1, now)).toBe(true)
-		expect(matchesProspectLens({ fitScore: '70' }, 1, now)).toBe(false)
-		expect(matchesProspectLens({ registrationDate: '2026-01-05' }, 2, now)).toBe(
-			true,
-		)
-		expect(
-			matchesProspectLens(
-				{ registrationDate: '2026-01-03T12:00:00Z' },
-				2,
-				now,
-			),
-		).toBe(true)
-		expect(matchesProspectLens({ registrationDate: '2026-01-01' }, 2, now)).toBe(
-			false,
-		)
-		expect(matchesProspectLens({ registrationDate: '2026-02-01' }, 2, now)).toBe(
-			false,
-		)
-		expect(matchesProspectLens({ registrationDate: 'nope' }, 2, now)).toBe(false)
-		expect(matchesProspectLens({}, 2, now)).toBe(false)
-		expect(matchesProspectLens({}, 0, now)).toBe(true)
-		expect(matchesProspectLens({}, 7, now)).toBe(true)
-	})
-
-	it('matches the filters and the search', () => {
-		const prospect = {
-			tradeName: 'Acme BV',
-			sbiCode: '6201',
-			sbiDescription: 'Software',
-			address: { city: 'Utrecht' },
-		}
-		expect(prospectMatches(prospect, '', null)).toBe(true)
-		expect(
-			prospectMatches(prospect, '  ', { 'address.city': [], x: 'no-list' }),
-		).toBe(true)
-		expect(prospectMatches(prospect, '', { 'address.city': ['Utrecht'] })).toBe(
-			true,
-		)
-		expect(prospectMatches(prospect, '', { 'address.city': ['Delft'] })).toBe(
-			false,
-		)
-		expect(prospectMatches(prospect, '', { 'missing.deep': [''] })).toBe(true)
-		expect(prospectMatches(prospect, '', { 'missing.deep': ['x'] })).toBe(false)
-		expect(prospectMatches(prospect, ' ACME ', {})).toBe(true)
-		expect(prospectMatches(prospect, '6201', {})).toBe(true)
-		expect(prospectMatches(prospect, 'soft', {})).toBe(true)
-		expect(prospectMatches(prospect, 'utr', {})).toBe(true)
-		expect(prospectMatches(prospect, 'nothing', {})).toBe(false)
-		expect(prospectMatches({}, 'x', {})).toBe(false)
-	})
-})
-
 describe('productTariffs', () => {
 	it('keeps per label the latest tariff in force', () => {
 		const tariffs = [
@@ -314,64 +255,6 @@ describe('productTariffs', () => {
 		expect(productWeight({ weightGrams: 1500 })).toBe('1,5 kg')
 		globalThis.OC = {}
 		expect(productWeight({ weightGrams: 1500 })).toBe('1.5 kg')
-	})
-})
-
-describe('icpFacts', () => {
-	const translate = (text) => `T:${text}`
-
-	it('lists the filled-in facts, translated', () => {
-		expect(
-			icpFacts(
-				{
-					sbiCodes: ['62', '', '63'],
-					employeeCountMin: 5,
-					employeeCountMax: '0',
-					provinces: [],
-					legalForms: ['BV'],
-					excludeInactive: false,
-					keywords: ['cloud'],
-				},
-				translate,
-			),
-		).toEqual([
-			{ key: 'sbiCodes', label: 'T:SBI codes', value: '62, 63' },
-			{ key: 'employeeCountMin', label: 'T:Min. employees', value: '5' },
-			{ key: 'legalForms', label: 'T:Legal forms', value: 'BV' },
-			{
-				key: 'excludeInactive',
-				label: 'T:Exclude inactive companies',
-				value: 'T:No',
-			},
-			{ key: 'keywords', label: 'T:Keywords', value: 'cloud' },
-		])
-		expect(
-			icpFacts(
-				{ employeeCountMax: 9, excludeInactive: true, keywords: [] },
-				translate,
-			),
-		).toEqual([
-			{ key: 'employeeCountMax', label: 'T:Max. employees', value: '9' },
-			{
-				key: 'excludeInactive',
-				label: 'T:Exclude inactive companies',
-				value: 'T:Yes',
-			},
-		])
-	})
-
-	it('says nothing without a filled-in base fact', () => {
-		expect(icpFacts(null, translate)).toEqual([])
-		expect(icpFacts('x', translate)).toEqual([])
-		expect(
-			icpFacts(
-				{ excludeInactive: true, keywords: ['a'], sbiCodes: 'not-a-list' },
-				translate,
-			),
-		).toEqual([])
-		expect(
-			icpFacts({ provinces: ['Utrecht'], excludeInactive: 'yes' }, translate),
-		).toEqual([{ key: 'provinces', label: 'T:Provinces', value: 'Utrecht' }])
 	})
 })
 

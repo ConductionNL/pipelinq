@@ -43,7 +43,7 @@
  *
  *   ⚠️ And it could never have fired anyway: NOTHING imports ProspectWidget,
  *   so it and ProspectCard are tree-shaken out — `prospect-widget` appears
- *   zero times in the built bundle. `/prospects` is served by ProspectsView,
+ *   zero times in the built bundle. `/prospects` is a declared index page (it was ProspectsView),
  *   which does not use ProspectCard at all. Both components are orphaned,
  *   which is a larger cleanup than removing one button and is left alone here.
  * - `validateLeaf` / `searchContacts` live in components nothing imports, so
