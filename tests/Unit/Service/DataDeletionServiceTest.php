@@ -221,6 +221,8 @@ class DataDeletionServiceTest extends TestCase {
 	 * PII is removed. This is the legal floor that must hold.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#scenario-a-record-under-legal-hold
 	 */
 	public function testHeldBookingRowSurvivesErasure(): void {
 		$this->erase->matchedUuids = ['b1', 'b2-held'];
