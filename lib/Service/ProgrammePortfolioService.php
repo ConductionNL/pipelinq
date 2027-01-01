@@ -55,6 +55,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCA\Pipelinq\Service\Support\ValidationRefusal;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -225,7 +226,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
-	#[\Override]
+	#[Override]
 	public function presentWorkItem(array $workItem, array $resolvedTitles = [], array $installedApps = []): array {
 		$type = (string)($workItem['domainObjectType'] ?? '');
 		$ref = (string)($workItem['domainObjectRef'] ?? '');
@@ -272,7 +273,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-progress-shall-declare-which-mode-produced-it-req-prj-003
 	 */
-	#[\Override]
+	#[Override]
 	public function progressFor(array $programme, array $tasks = [], ?array $effort = null): array {
 		$mode = $this->modeFor(programme: $programme);
 
@@ -381,7 +382,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The work items.
 	 */
-	#[\Override]
+	#[Override]
 	public function workItemsOf(string $programmeId): array {
 		return $this->read(
 			schemaKey: 'programmeWorkItem_schema',
@@ -414,7 +415,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The tasks.
 	 */
-	#[\Override]
+	#[Override]
 	public function tasksOf(string $programmeId): array {
 		return $this->read(
 			schemaKey: 'programmeTask_schema',
@@ -434,7 +435,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
-	#[\Override]
+	#[Override]
 	public function linkWork(
 		string $programmeId,
 		string $domainObjectType,
@@ -494,7 +495,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
-	#[\Override]
+	#[Override]
 	public function read(string $schemaKey, array $filters): array {
 		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');

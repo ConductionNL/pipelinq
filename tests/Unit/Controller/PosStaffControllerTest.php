@@ -131,7 +131,7 @@ class PosStaffControllerTest extends TestCase {
 		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
-		$this->groupManager->method('isAdmin')->with($uid)->willReturn($admin);
+		$this->groupManager->method('isAdmin')->willReturnCallback(static fn (string $checked): bool => $checked === $uid && $admin);
 	}//end signIn()
 
 	/**
@@ -179,7 +179,7 @@ class PosStaffControllerTest extends TestCase {
 		$this->signIn(uid: 'admin', admin: true);
 		$this->service->method('listStaff')->willReturn([['id' => 's1']]);
 		$this->service->expects(self::once())->method('authorizeStaff')->with('s1', 'admin');
-		$this->service->method('getStaff')->with('s1')->willReturn(['id' => 's1', 'displayName' => 'Sam']);
+		$this->service->method('getStaff')->willReturnCallback(static fn (string $id): array => ['id' => $id, 'displayName' => 'Sam']);
 
 		self::assertSame(expected: ['staff' => [['id' => 's1']]], actual: $this->controller->index()->getData());
 		self::assertSame(

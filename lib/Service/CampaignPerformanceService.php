@@ -38,6 +38,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Pipelinq\Kernel\Contracts\CampaignPerformanceServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * CampaignPerformanceService: one blast, mailbox and site numbers together.
@@ -109,7 +110,7 @@ class CampaignPerformanceService implements CampaignPerformanceServiceInterface 
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-campaign-performance-joins-site-sessions-to-a-blast
 	 */
-	#[\Override]
+	#[Override]
 	public function forBlast(string $blastId, ?string $from=null, ?string $to=null): ?array {
 		return $this->performanceOf(blastId: $blastId, requested: ['from' => $from, 'to' => $to]);
 	}//end forBlast()

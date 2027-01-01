@@ -102,10 +102,10 @@ class DashboardWidgetLoadTest extends TestCase {
 
 		if ($this->savedServer === null) {
 			$factory = $this->createStub(IFactory::class);
-			$factory->method('findLanguage')->willReturn('nl');
+			$factory->method('findLanguage')->willReturnCallback(static fn (string $app = ''): string => $app === 'pipelinq' ? 'nl' : 'en');
 
 			$container = $this->createStub(ContainerInterface::class);
-			$container->method('get')->willReturn($factory);
+			$container->method('get')->willReturnCallback(static fn (string $id) => $id === IFactory::class ? $factory : null);
 
 			\OC::$server = $container;
 		}
