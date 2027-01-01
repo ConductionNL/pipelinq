@@ -107,6 +107,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#requirement-a-retried-movement-is-written-once-req-loy-011
 	 */
+	#[\Override]
 	public function forOperation(string $operationId): static {
 		$ledger = clone $this;
 		$ledger->operationId = $operationId;
@@ -216,6 +217,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-005-01
 	 */
+	#[\Override]
 	public function expirePoints(string $accountId, int $amount, string $reason): array {
 		self::assertPositive(amount: $amount, message: 'Expiry amount must be positive.');
 
@@ -329,6 +331,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
+	#[\Override]
 	public function getLedgerHistory(string $accountId, ?string $from = null, ?string $to = null): array {
 		return $this->historyIn(accountId: $accountId, window: ['from' => $from, 'to' => $to]);
 	}//end getLedgerHistory()
@@ -679,6 +682,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 		$entry = [
 			'accountId' => $movement->accountId,
 			'customerId' => $account['customerId'] ?? null,
+			'programmeId' => $account['programmeId'] ?? null,
 			'type' => $movement->type,
 			'count' => $movement->signedCount,
 			'balanceAfter' => (int)($account['currentBalance'] ?? 0) + $movement->signedCount,

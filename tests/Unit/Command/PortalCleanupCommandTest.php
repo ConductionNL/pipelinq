@@ -25,12 +25,12 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Prints how many contacts were pseudonymised, or the failure.
- *
- * @covers \OCA\Pipelinq\Command\PortalCleanupCommand
  */
+#[CoversClass(\OCA\Pipelinq\Command\PortalCleanupCommand::class)]
 class PortalCleanupCommandTest extends TestCase {
 
 	/**

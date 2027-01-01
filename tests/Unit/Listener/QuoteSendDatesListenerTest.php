@@ -17,15 +17,16 @@ use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A quote sent to the client is dated: sent today, expiring after the admin's
  * quote days (product-catalog-quoting, Send quote to client).
- *
- * @covers \OCA\Pipelinq\Listener\QuoteSendDatesListener
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
- * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\QuoteSendDatesListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ObjectSave::class)]
 class QuoteSendDatesListenerTest extends TestCase {
 
 	/**

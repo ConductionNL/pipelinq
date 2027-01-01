@@ -33,13 +33,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The per-user settings endpoints, a 400 for a refused admin value, and an
  * import result whose rejection list is not the shape expected.
- *
- * @covers \OCA\Pipelinq\Controller\SettingsController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SettingsController::class)]
 class SettingsControllerUserTest extends TestCase {
 
 	/**

@@ -25,15 +25,16 @@ use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Request URIs without the path info, subdirectory installs, success bodies,
  * the detail precedence and the title of every error status.
- *
- * @covers \OCA\Pipelinq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Middleware\ApiContractMiddleware::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiContractMiddlewareEdgeCasesTest extends TestCase {
 
 	/**

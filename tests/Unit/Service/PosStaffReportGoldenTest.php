@@ -98,19 +98,49 @@ class PosStaffReportGoldenTest extends TestCase {
 	}//end testMissingTemplateIsRefused()
 
 	/**
-	 * A template that lost one of the five sections is refused.
+	 * A template that lost its grouped section is refused.
 	 *
 	 * @return void
 	 */
-	public function testTemplateWithoutASectionIsRefused(): void {
+	public function testTemplateWithoutTheSectionIsRefused(): void {
 		$template = self::shippedTemplate();
-		array_pop($template['sections']);
+		$template['sections'] = [];
 
 		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('lacks the sections refundedTax');
+		$this->expectExceptionMessage('lacks the section staffSales');
 
 		$this->service(engine: $this->engine(), template: $template)->staffSalesReport();
-	}//end testTemplateWithoutASectionIsRefused()
+	}//end testTemplateWithoutTheSectionIsRefused()
+
+	/**
+	 * A section that lost a calculated column is refused.
+	 *
+	 * @return void
+	 */
+	public function testTemplateWithoutAColumnIsRefused(): void {
+		$template = self::shippedTemplate();
+		array_pop($template['sections'][0]['metrics']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('lacks the columns totalTax');
+
+		$this->service(engine: $this->engine(), template: $template)->staffSalesReport();
+	}//end testTemplateWithoutAColumnIsRefused()
+
+	/**
+	 * The shipped template is one grouped section with the engine's own net columns, no separate refund sums.
+	 *
+	 * @return void
+	 */
+	public function testTheTemplateNetsTheRefundsItself(): void {
+		$sections = self::shippedTemplate()['sections'];
+
+		$this->assertCount(1, $sections);
+		$this->assertSame('grouped', $sections[0]['type']);
+		$this->assertSame(['transactionCount', 'total', 'totalTax'], array_column($sections[0]['metrics'], 'as'));
+		$this->assertSame("SUM(total, status!='refunded') - SUM(total, status='refunded')", $sections[0]['metrics'][1]['expression']);
+		$this->assertSame(2, $sections[0]['metrics'][1]['decimals']);
+	}//end testTheTemplateNetsTheRefundsItself()
 
 	/**
 	 * The template as pipelinq ships it in its register configuration.
@@ -203,35 +233,93 @@ class PosStaffReportGoldenTest extends TestCase {
 				$this->period = $period;
 				$sections = [];
 				foreach ($template['sections'] as $section) {
-					$sections[] = ['title' => $section['title'], 'type' => $section['type'], 'groups' => $this->groups(section: $section)];
+					$sections[] = $this->rendered(section: $section);
 				}
 
 				return ['mime' => 'application/json', 'filename' => 'r.json', 'bytes' => json_encode(['sections' => $sections], JSON_THROW_ON_ERROR)];
 			}
 
 			/**
+			 * A section as OpenRegister's JsonReportWriter writes a multi-column grouped section:
+			 * `groups` with only the first column's `value`, and a `table` with one row per group,
+			 * the key first and then one cell per column.
+			 *
 			 * @param array<string, mixed> $section The section.
 			 *
-			 * @return array<int, array{key: mixed, value: float|int}>
+			 * @return array<string, mixed>
+			 */
+			private function rendered(array $section): array {
+				$groups = $this->groups(section: $section);
+				$first = (string)$section['metrics'][0]['as'];
+				$columns = [$section['groupBy']];
+				foreach ($section['metrics'] as $metric) {
+					$columns[] = $metric['label'];
+				}
+
+				$rows = [];
+				$firstValues = [];
+				foreach ($groups as $group) {
+					$row = [$group['key']];
+					foreach ($section['metrics'] as $metric) {
+						$row[] = $group['values'][$metric['as']];
+					}
+
+					$rows[] = $row;
+					$firstValues[] = ['key' => $group['key'], 'value' => $group['values'][$first]];
+				}
+
+				return [
+					'title' => $section['title'],
+					'type' => $section['type'],
+					'groups' => $firstValues,
+					'table' => ['columns' => $columns, 'rows' => $rows],
+				];
+			}
+
+			/**
+			 * The section's groups: one `values` map by column, each column as the engine computes it.
+			 *
+			 * @param array<string, mixed> $section The section.
+			 *
+			 * @return array<int, array{key: string, values: array<string, float|int>}>
 			 */
 			private function groups(array $section): array {
-				$values = [];
+				$groups = [];
 				foreach ($this->rows as $row) {
 					if ($this->kept(row: $row, filters: ($section['filters'] ?? [])) === false) {
 						continue;
 					}
 
 					$key = (string)$row[$section['groupBy']];
-					$add = (($section['metric'] ?? 'count') === 'count') ? 1 : (float)$row[$section['field']];
-					$values[$key] = (($values[$key] ?? 0) + $add);
+					$groups[$key] ??= ['key' => $key, 'values' => []];
+					foreach ($section['metrics'] as $metric) {
+						$column = (string)$metric['as'];
+						$groups[$key]['values'][$column] = (($groups[$key]['values'][$column] ?? 0) + $this->contribution(metric: $metric, row: $row));
+					}
 				}
 
-				$groups = [];
-				foreach ($values as $key => $value) {
-					$groups[] = ['key' => $key, 'value' => $value];
+				return array_values($groups);
+			}
+
+			/**
+			 * What one row adds to a column: 1 for a count, and for the net expression the signed field.
+			 *
+			 * @param array<string, mixed> $metric The column.
+			 * @param array<string, mixed> $row The row.
+			 *
+			 * @return float|int
+			 */
+			private function contribution(array $metric, array $row): float|int {
+				if (($metric['metric'] ?? '') === 'count') {
+					return 1;
 				}
 
-				return $groups;
+				$matched = preg_match("/^SUM\\((\\w+), status!='refunded'\\) - SUM\\(\\1, status='refunded'\\)$/", (string)$metric['expression'], $found);
+				if ($matched !== 1) {
+					throw new \LogicException('The fake engine does not know ' . $metric['expression']);
+				}
+
+				return ((($row['status'] === 'refunded') ? -1.0 : 1.0) * (float)$row[$found[1]]);
 			}
 
 			/**

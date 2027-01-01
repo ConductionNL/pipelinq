@@ -28,13 +28,14 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\DefaultSkillService
- */
+#[CoversClass(\OCA\Pipelinq\Service\DefaultSkillService::class)]
 class DefaultSkillServiceTest extends TestCase {
 	/**
 	 * A fresh install gets generic skills only, never the example ones.
+	 *
+	 * @spec openspec/specs/example-data/spec.md
 	 *
 	 * @return void
 	 */

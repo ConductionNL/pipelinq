@@ -193,6 +193,7 @@ class ForecastDealService implements ForecastDealServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-001-01
 	 */
+	#[\Override]
 	public function applyDefaultCategory(array $data): ?array {
 		$current = $data['forecast_category'] ?? null;
 		if (is_string($current) === true && $current !== '') {
@@ -219,6 +220,7 @@ class ForecastDealService implements ForecastDealServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-002-01, REQ-FRC-003-01
 	 */
+	#[\Override]
 	public function validateTransition(array $oldData, array $newData): ?string {
 		if ($this->reopensClosedDeal(oldData: $oldData, newData: $newData) === true) {
 			return 'forecast.error.closed_deal_locked';
@@ -296,6 +298,7 @@ class ForecastDealService implements ForecastDealServiceInterface {
 	 *
 	 * @spec openspec/changes/forecast-slip-reason/proposal.md
 	 */
+	#[\Override]
 	public function slips(array $oldData, array $newData): bool {
 		return $this->slipRule->slips(oldData: $oldData, newData: $newData);
 	}//end slips()
@@ -312,6 +315,7 @@ class ForecastDealService implements ForecastDealServiceInterface {
 	 *
 	 * @spec openspec/changes/forecast-slip-reason/proposal.md
 	 */
+	#[\Override]
 	public function applySlip(array $oldData, array $newData, ?DateTimeInterface $now = null): ?array {
 		if ($this->slips(oldData: $oldData, newData: $newData) === false
 			|| $this->validateTransition(oldData: $oldData, newData: $newData) !== null
@@ -381,6 +385,7 @@ class ForecastDealService implements ForecastDealServiceInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-002-03
 	 */
+	#[\Override]
 	public function applyReopenReset(array $oldData, array $newData): ?array {
 		$newCategory = $newData['forecast_category'] ?? null;
 		if ($this->isClosedCategory(category: $newCategory) === false) {

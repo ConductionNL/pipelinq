@@ -31,6 +31,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\UnknownNotificationException;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every setter call prepare() makes on a notification (translation key and
@@ -39,10 +40,10 @@ use PHPUnit\Framework\TestCase;
  * NotifierSubjectGolden.json. Set NOTIFIER_SUBJECT_GOLDEN_RECORD=1 to rewrite
  * the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Notification\Notifier
  *
  * @spec openspec/specs/notifications-activity/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierSubjectGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/NotifierSubjectGolden.json';
 

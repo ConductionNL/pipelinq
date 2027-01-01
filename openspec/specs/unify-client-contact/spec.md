@@ -16,6 +16,7 @@ The system SHALL make `contactsUid` a REQUIRED property on the existing `client`
 @e2e exclude schema-fragment + identity-source change; register.d metadata and mirror flags. Covered by PHPUnit: tests/Unit/Repair/UnifyClientContactIdentityTest.php::testThePassLinksSkipsAndRekeys (identity link and re-key).
 
 #### Scenario: Client identity is sourced from the Nextcloud Contact
+@e2e exclude covered by UnifyClientContactIdentityTest::testClientAndContactRequireTheContactsUidAndFlagTheirMirrors (phpunit): in the composed register client requires contactsUid, name, email, phone, address and website carry the denormalised flag, type, industry and notes carry none, and no party, customer or person schema exists; removing a flag fails it. The 'read-only' wording no longer holds for name, email and phone, which a later scenario makes writable and writes back; the test asserts the flag, not readOnly.
 - GIVEN the existing `client` schema with `name`, `email`, `phone`, `address`, `website`, `industry`, `contactsUid`
 - WHEN the `15-unify-client-contact.json` fragment is loaded
 - THEN `contactsUid` MUST be required and reference a Nextcloud addressbook contact
@@ -25,6 +26,7 @@ The system SHALL make `contactsUid` a REQUIRED property on the existing `client`
 - AND no second `client` register and no new party/customer schema MUST exist
 
 #### Scenario: Client gains CRM relationship attributes
+@e2e exclude covered by UnifyClientContactIdentityTest::testClientExposesTheAccountRelationshipAttributes (phpunit): the composed client schema exposes lifecycleStage, segment, accountOwner (a user) and accountStatus with active, inactive and blocked. That the relationship schema is unchanged is not asserted here.
 - GIVEN a `client` object
 - WHEN it is saved after the fragment loads
 - THEN it MUST expose `lifecycleStage`, `segment`, `accountOwner`, `accountStatus` as the account/relationship attributes
@@ -37,6 +39,7 @@ The system SHALL make `contactsUid` a REQUIRED property on the existing `contact
 @e2e exclude schema-fragment + identity-source change; register.d metadata. Covered by PHPUnit: tests/Unit/Repair/UnifyClientContactIdentityTest.php::testThePassLinksSkipsAndRekeys.
 
 #### Scenario: Contact identity is sourced from the Nextcloud Contact, governance flags stay local
+@e2e exclude covered by UnifyClientContactIdentityTest::testClientAndContactRequireTheContactsUidAndFlagTheirMirrors (phpunit): contact requires contactsUid, name, email and phone are flagged as mirrors, and role, client, marketingConsent, doNotContact and verifiedBSN stay unflagged on the contact. brpPersoonId and geheimhouding are not on the contact schema today and are not asserted.
 - GIVEN the existing `contact` schema with `name`, `email`, `phone`, `role`, `client`, `marketingConsent`, `verifiedBSN`
 - WHEN the fragment is loaded
 - THEN `contactsUid` MUST be required and reference a Nextcloud addressbook contact
@@ -74,10 +77,13 @@ The system SHALL keep the Nextcloud Contact authoritative for `name`/`email`/`ph
 - AND the system SHALL write it back to the linked Nextcloud Contact
 
 #### Scenario: An existing contact is matched, not duplicated, via the registry
+@e2e exclude covered in part by ContactVcardReuseTest::testAMatchingContactIsReusedAndNoDuplicateIsWritten (phpunit): a form whose email matches an addressbook contact reuses its uid and writes no second vCard; the code resolves the match through the contacts manager and not the `contacts-actions` provider, which is not asserted
 - GIVEN a `client`/`contact` whose email already matches a Nextcloud addressbook contact
 - WHEN the sync resolves its identity
 - THEN it MUST resolve that existing contact through the `contacts-actions` integration provider and reuse its `contactsUid`
 - AND it MUST NOT create a duplicate contact and MUST NOT issue a hard-coded HTTP call
+
+@e2e exclude covered by IdentityResolverTest::testAnExistingContactIsMatchedAndNeverDuplicated (phpunit): a client whose email matches an addressbook contact takes that contact's UID from the Contacts manager, stores it on the client with its email kept, and the vCard sync that would make a contact is never called; skipping the match makes it fail. The 'no hard-coded HTTP call' clause is not asserted.
 
 ### Requirement: REQ-PUCC-005 — The system SHALL migrate existing `client`/`contact` objects to Nextcloud Contacts idempotently and non-destructively
 

@@ -25,7 +25,9 @@ use OCA\Pipelinq\Service\Marketing\Transport\MailAddressing;
 use OCA\Pipelinq\Service\Marketing\Transport\MailContent;
 use OCA\Pipelinq\Service\Marketing\Transport\RenderedMail;
 use OCA\Pipelinq\Service\Marketing\Transport\SendResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,14 +36,14 @@ use Psr\Log\LoggerInterface;
  * Runs in its own process: the Mail app service names are aliased onto
  * local stand-ins here and must not leak into other tests. The
  * LocalMessage entity is deliberately left undefined.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\Transport\MailAccountTransport
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailAddressing
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\MailContent
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\RenderedMail
- * @uses   \OCA\Pipelinq\Service\Marketing\Transport\SendResult
  */
 #[RunTestsInSeparateProcesses]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAccountTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAddressing::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\SendResult::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class MailAccountTransportWithoutLocalMessageTest extends TestCase {
 
 	/**

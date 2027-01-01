@@ -68,6 +68,7 @@ class BudgetPeriodResetJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$reset = $this->budgetService->resetPeriods();

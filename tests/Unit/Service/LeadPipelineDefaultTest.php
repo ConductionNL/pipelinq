@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\LeadPipelineDefault;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,11 +33,12 @@ use RuntimeException;
 
 /**
  * The default lead pipeline, read from the stored pipelines.
- *
- * @covers \OCA\Pipelinq\Service\LeadPipelineDefault
- * @uses   \OCA\Pipelinq\Service\LeadStagePlacer
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\LeadPipelineDefault::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadOpeningPipelineChooser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class LeadPipelineDefaultTest extends TestCase {
 
 	/**
@@ -44,23 +47,36 @@ class LeadPipelineDefaultTest extends TestCase {
 	 * @param array<string, string> $config  App config values by key.
 	 * @param callable              $findAll What ObjectService::findAll does.
 	 * @param LoggerInterface|null  $logger  The logger.
+	 * @param callable|null         $count   What ObjectService::count does.
 	 *
 	 * @return LeadPipelineDefault
 	 */
-	private function lookup(array $config, callable $findAll, ?LoggerInterface $logger = null): LeadPipelineDefault {
+	private function lookup(array $config, callable $findAll, ?LoggerInterface $logger = null, ?callable $count = null): LeadPipelineDefault {
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$objectService = new class ($findAll) {
+		$objectService = new class ($findAll, ($count ?? static fn (array $config): int => 0)) {
 			/**
 			 * Constructor.
 			 *
 			 * @param callable $findAll The answer.
+			 * @param callable $count   The count.
 			 */
-			public function __construct(private $findAll) {
+			public function __construct(private $findAll, private $count) {
 			}//end __construct()
+
+			/**
+			 * Count objects.
+			 *
+			 * @param array $config The query.
+			 *
+			 * @return int
+			 */
+			public function count(array $config): int {
+				return ($this->count)($config);
+			}//end count()
 
 			/**
 			 * Find objects.
@@ -149,4 +165,58 @@ class LeadPipelineDefaultTest extends TestCase {
 		);
 		$this->assertSame(expected: '', actual: $failing->pipelineId());
 	}//end testNoConfigOrAFailedReadGivesNone()
+
+	/**
+	 * With two lead pipelines the list opens where the open leads are: the
+	 * shipped Sales default without leads loses to the demo default with leads.
+	 *
+	 * @return void
+	 */
+	public function testTheOpeningPipelineIsWhereTheOpenLeadsAre(): void {
+		$counted = [];
+		$lookup  = $this->lookup(
+			config: ['register' => '27', 'pipeline_schema' => '45', 'lead_schema' => '46'],
+			findAll: static fn (array $config): array => [
+				['id' => 'p-requests', 'isDefault' => true, 'propertyMappings' => [['schemaSlug' => 'request']]],
+				['id' => 'p-sales', 'isDefault' => true, 'propertyMappings' => [['schemaSlug' => 'lead']]],
+				['id' => 'p-demo', 'isDefault' => true, 'propertyMappings' => [['schemaSlug' => 'lead']]],
+			],
+			count: static function (array $config) use (&$counted): int {
+				$counted[] = $config['filters'];
+				if ($config['filters']['pipeline'] === 'p-demo') {
+					return 5;
+				}
+
+				return 0;
+			}
+		);
+
+		$this->assertSame(expected: 'p-demo', actual: $lookup->openingPipelineId());
+		$this->assertSame(
+			expected: [
+				['register' => '27', 'schema' => '46', 'status' => 'open', 'pipeline' => 'p-sales'],
+				['register' => '27', 'schema' => '46', 'status' => 'open', 'pipeline' => 'p-demo'],
+			],
+			actual: $counted
+		);
+	}//end testTheOpeningPipelineIsWhereTheOpenLeadsAre()
+
+	/**
+	 * With one lead pipeline no leads are counted.
+	 *
+	 * @return void
+	 */
+	public function testOneLeadPipelineCountsNothing(): void {
+		$lookup = $this->lookup(
+			config: ['register' => '27', 'pipeline_schema' => '45', 'lead_schema' => '46'],
+			findAll: static fn (array $config): array => [
+				['id' => 'p-only', 'propertyMappings' => [['schemaSlug' => 'lead']]],
+			],
+			count: function (array $config): int {
+				$this->fail(message: 'No leads are counted for a single lead pipeline.');
+			}
+		);
+
+		$this->assertSame(expected: 'p-only', actual: $lookup->openingPipelineId());
+	}//end testOneLeadPipelineCountsNothing()
 }//end class

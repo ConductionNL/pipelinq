@@ -37,6 +37,7 @@ Pipelinq MUST resolve whether an inbound Nextcloud contact already corresponds t
 When a client (person type) or contact is created or updated in Pipelinq, the system MUST sync the data to a Nextcloud addressbook as a vCard.
 
 #### Scenario: Create new contact syncs to Nextcloud
+@e2e exclude covered by ContactsSyncWriteBackScenarioTest::testANewClientCreatesAVcardAndStoresItsUid (phpunit): a new person client creates a card without a URI carrying FN, EMAIL and TEL, and the UID the addressbook returns is stored back as contactsUid.
 - WHEN a user saves a new client (type: person) or contact in Pipelinq
 - THEN the system MUST create a vCard in the user's "Pipelinq CRM" addressbook via IManager
 - AND the vCard MUST include: FN (name), EMAIL (email), TEL (phone), ROLE (role for contacts), ORG (client name for contacts)
@@ -196,6 +197,7 @@ The system MUST define clear trigger points for when sync operations occur, ensu
 - AND the contact detail view MUST call the same `/api/contacts-sync/write-back` endpoint with `objectType=contact`
 
 #### Scenario: No automatic background sync
+@e2e exclude covered by ContactsSyncWriteBackScenarioTest::testNoBackgroundJobPullsFromContacts (phpunit): no background job class and no job in info.xml touches Nextcloud Contacts, so only the explicit endpoints reach it.
 - GIVEN the current architecture uses on-save sync only
 - WHEN a contact is modified directly in Nextcloud Contacts
 - THEN Pipelinq MUST NOT automatically detect or pull those changes
@@ -230,6 +232,7 @@ The system MUST handle conflicts between Pipelinq and Nextcloud Contacts data gr
 The system MUST handle deletion of contacts on either side without causing data loss or orphaned references.
 
 #### Scenario: Deleting a Pipelinq client does not delete the Nextcloud contact
+@e2e exclude covered in part by ContactsSyncDeletionScenarioTest::testNoContactsServiceDeletesACard (phpunit): none of the services that reach Nextcloud Contacts calls an addressbook delete, so no client deletion can remove a card; the client delete itself runs in OpenRegister.
 - GIVEN a Pipelinq client linked to a Nextcloud contact via `contactsUid`
 - WHEN the Pipelinq client is deleted
 - THEN the linked Nextcloud contact MUST NOT be deleted
@@ -313,6 +316,7 @@ The system SHALL support syncing profile photos between Pipelinq and Nextcloud C
 The system MUST handle sync failures gracefully without interrupting the user's workflow.
 
 #### Scenario: Write-back failure does not block save
+@e2e exclude covered by ContactsSyncWriteBackScenarioTest::testAFailingWriteBackIsLoggedAndDoesNotThrow (phpunit): a throwing backend is logged at error level with its message, the sync answers null without throwing and nothing is stored back.
 - GIVEN the Nextcloud Contacts backend is temporarily unavailable or throws an exception
 - WHEN the user saves a client or contact in Pipelinq
 - THEN the Pipelinq object MUST be saved successfully regardless of sync outcome
@@ -362,6 +366,7 @@ Each user's sync operations MUST be scoped to their own Nextcloud addressbooks, 
 - AND User B's addressbooks MUST NOT be modified
 
 #### Scenario: Search results are scoped to the current user
+@e2e exclude covered by ContactsSyncWriteBackScenarioTest::testSearchReturnsOnlyWhatTheUsersContactsManagerAnswers (phpunit): the search goes through the contacts manager only, and what it returns for own and shared addressbooks is all that comes back.
 - GIVEN User A searches for contacts to import
 - WHEN the search query is executed via `IContactsManager::search()`
 - THEN results MUST only include contacts from User A's accessible addressbooks

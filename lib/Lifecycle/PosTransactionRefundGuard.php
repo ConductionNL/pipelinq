@@ -66,6 +66,7 @@ class PosTransactionRefundGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#2.4
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->policy->isManager(userId: $userId) === false) {
 			return GuardResult::deny('Alleen een beheerder mag een transactie terugboeken.');

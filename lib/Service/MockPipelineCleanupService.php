@@ -114,6 +114,7 @@ class MockPipelineCleanupService implements MockPipelineCleanupServiceInterface 
 	 *
 	 * @spec openspec/specs/pipeline/spec.md#requirement-mock-pipelines-can-be-removed-when-nothing-is-on-them
 	 */
+	#[\Override]
 	public function run(bool $dryRun=false): array {
 		return $this->systemAccount->runAsCurrentOrSystem(fn (): array => $this->runAsCaller(dryRun: $dryRun));
 	}//end run()

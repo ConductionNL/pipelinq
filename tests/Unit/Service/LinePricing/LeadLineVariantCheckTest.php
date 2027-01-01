@@ -17,15 +17,16 @@ use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A lead line that names a variant code its product lacks is refused, naming
  * the code; a known code, no code and an unreadable product pass.
  *
- * @covers \OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck
  *
  * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
+#[CoversClass(\OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck::class)]
 class LeadLineVariantCheckTest extends TestCase {
 	/**
 	 * The products the caller may read, by id: the shirt in S and M, and coffee without variants.

@@ -412,6 +412,77 @@
           "message",
           "contactEmail"
         ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "webForm",
+          "slug": "web-form-demo-access"
+        },
+        "title": "Request for access to the Zuiddrecht demo",
+        "key": "demo-access",
+        "status": "published",
+        "audience": "public",
+        "destination": {
+          "register": "pipelinq",
+          "schema": "lead"
+        },
+        "mapping": {
+          "fields": [
+            {
+              "field": "title",
+              "property": "title",
+              "type": "text",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            {
+              "field": "message",
+              "property": "description",
+              "type": "textarea",
+              "maxLength": 20000
+            },
+            {
+              "field": "role",
+              "property": "notes",
+              "type": "text",
+              "maxLength": 255
+            },
+            {
+              "field": "contactName",
+              "property": "submitterName",
+              "type": "text",
+              "maxLength": 255
+            },
+            {
+              "field": "contactEmail",
+              "property": "submitterEmail",
+              "type": "email",
+              "maxLength": 255
+            },
+            {
+              "field": "organisation",
+              "property": "submitterOrganisation",
+              "type": "text",
+              "maxLength": 255
+            }
+          ],
+          "fixed": {
+            "status": "open",
+            "source": "demo-access",
+            "category": "Zuiddrecht demo"
+          }
+        },
+        "fieldFallbacks": {
+          "title": [
+            "organisation",
+            "contactName",
+            "contactEmail"
+          ]
+        },
+        "requireAnyOf": [
+          "contactEmail"
+        ]
       }
     ]
   }

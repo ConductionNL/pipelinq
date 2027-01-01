@@ -24,14 +24,15 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The daily recompute runs every client once and logs what it wrote.
  *
- * @covers \OCA\Pipelinq\BackgroundJob\ClientRiskJob
  *
  * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ClientRiskJob::class)]
 class ClientRiskJobTest extends TestCase {
 
 	/**

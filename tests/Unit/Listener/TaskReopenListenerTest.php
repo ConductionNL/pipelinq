@@ -21,16 +21,17 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A reopened task gets a new deadline and a "heropend" attempt
  * (callback-management, Reopen a completed task).
- *
- * @covers \OCA\Pipelinq\Listener\TaskReopenListener
- * @uses   \OCA\Pipelinq\Service\CallbackService
- * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
- * @uses   \OCA\Pipelinq\Listener\ObjectSave
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TaskReopenListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallbackService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ObjectSave::class)]
 class TaskReopenListenerTest extends TestCase {
 
 	/**
@@ -53,8 +54,7 @@ class TaskReopenListenerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$callbacks = new CallbackService(
 			$this->createMock(IGroupManager::class),
-			$session,
-			$this->createMock(LoggerInterface::class)
+			$session
 		);
 
 		return new TaskReopenListener($config, $tasks, $callbacks);

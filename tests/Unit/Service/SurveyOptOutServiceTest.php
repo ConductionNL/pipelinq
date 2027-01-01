@@ -27,6 +27,8 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SurveyOptOutService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,6 +36,8 @@ use RuntimeException;
 /**
  * Tests for the standing survey opt-out.
  */
+#[CoversClass(\OCA\Pipelinq\Service\SurveyOptOutService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SurveyOptOutServiceTest extends TestCase {
 	/**
 	 * Every object written through the double.
@@ -164,9 +168,6 @@ class SurveyOptOutServiceTest extends TestCase {
 	/**
 	 * Entity rows are serialised before flagging, non-array rows are dropped,
 	 * and a save that throws is logged rather than propagated.
-	 *
-	 * @covers \OCA\Pipelinq\Service\SurveyOptOutService
-	 * @uses \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */

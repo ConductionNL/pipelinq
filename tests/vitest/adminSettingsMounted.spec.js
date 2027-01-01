@@ -86,8 +86,8 @@ vi.mock('../../src/components/admin/PortalSettings.vue', async () => ({
 vi.mock('../../src/components/admin/SkillSettings.vue', async () => ({
 	default: named('SkillSettings', (await import('vue')).h),
 }))
-vi.mock('../../src/views/admin/PosCustomerSettings.vue', async () => ({
-	default: named('PosCustomerSettings', (await import('vue')).h),
+vi.mock('../../src/views/admin/posCustomerSettingsSection.js', async () => ({
+	PosCustomerSettingsSection: named('PosCustomerSettingsSection', (await import('vue')).h),
 }))
 vi.mock('../../src/views/settings/CtiEventLog.vue', async () => ({
 	default: named('CtiEventLog', (await import('vue')).h),

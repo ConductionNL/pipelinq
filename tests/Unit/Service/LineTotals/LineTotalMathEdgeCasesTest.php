@@ -11,13 +11,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LineTotals;
 
 use OCA\Pipelinq\Service\LineTotals\LineTotalMath;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The line arithmetic with missing fields, rounding and the rules for when a
  * lead's value follows its lines.
- *
- * @covers \OCA\Pipelinq\Service\LineTotals\LineTotalMath
  */
+#[CoversClass(\OCA\Pipelinq\Service\LineTotals\LineTotalMath::class)]
 class LineTotalMathEdgeCasesTest extends TestCase {
 	private LineTotalMath $math;
 

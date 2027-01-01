@@ -28,25 +28,26 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Controller\CallReviewController;
 use OCA\Pipelinq\Service\CallReview\CoachingPointAgreement;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The agent agrees a coaching point of a review of their call.
- *
- * @covers \OCA\Pipelinq\Controller\CallReviewController
- * @uses   \OCA\Pipelinq\Service\CallReview\CoachingPointAgreement
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Controller\CallReviewController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallReview\CoachingPointAgreement::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class CallReviewControllerTest extends TestCase {
 
 	private const NOW = '2026-11-14T10:00:00+00:00';
@@ -134,7 +135,7 @@ class CallReviewControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAgentAgreesAPoint(): void {
-		$controller = $this->controller(uid: 'sanne', review: self::review());
+		$controller = $this->controller(uid: 'sanne', review: (self::review() + ['@self' => ['id' => 'r1']]));
 		$stored = new ObjectEntity();
 		$stored->setUuid('r1');
 		$stored->setObject(['status' => 'shared']);
@@ -158,6 +159,32 @@ class CallReviewControllerTest extends TestCase {
 		$this->assertSame('shared', $response->getData()['status']);
 		$this->assertSame('r1', $response->getData()['id']);
 	}//end testTheAgentAgreesAPoint()
+
+	/**
+	 * The point at the given position is the one agreed, not the first.
+	 *
+	 * @return void
+	 */
+	public function testTheSecondPointIsTheOneAgreed(): void {
+		$controller = $this->controller(uid: 'sanne', review: self::review());
+		$stored = new ObjectEntity();
+		$stored->setUuid('r1');
+		$stored->setObject(['status' => 'shared']);
+		$this->objects->expects($this->once())->method('saveObject')
+			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
+				'object' => $this->callback(static function (array $object): bool {
+					return $object['coachingPoints'][0] === ['text' => 'Name the next step']
+						&& $object['coachingPoints'][1] === ['text' => 'Close warmly', 'agreedAt' => self::NOW];
+				}),
+				'extend' => $this->anything(),
+				'register' => '7',
+				'schema' => '42',
+				'uuid' => 'r1',
+			]))
+			->willReturn($stored);
+
+		$this->assertSame(200, $controller->agree(id: 'r1', index: 1)->getStatus());
+	}//end testTheSecondPointIsTheOneAgreed()
 
 	/**
 	 * Another agent is refused with 403 and nothing is written.

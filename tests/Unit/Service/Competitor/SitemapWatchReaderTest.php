@@ -25,14 +25,14 @@ use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use OCA\Pipelinq\Service\Egress\EgressResult;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Competitor\SitemapWatchReader
- * @uses \OCA\Pipelinq\Service\Competitor\WatchOutcome
- * @uses \OCA\Pipelinq\Service\Competitor\QuietXmlParser
- * @uses \OCA\Pipelinq\Service\Egress\EgressResult
- * @uses \OCA\Pipelinq\Service\Competitor\SitemapHop
- */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\SitemapWatchReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\QuietXmlParser::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Egress\EgressResult::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Competitor\SitemapHop::class)]
 class SitemapWatchReaderTest extends TestCase {
 
 	/**

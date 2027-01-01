@@ -23,14 +23,14 @@ use OCA\Pipelinq\Service\Competitor\MastodonAccount;
 use OCA\Pipelinq\Service\Competitor\SitemapHop;
 use OCA\Pipelinq\Service\Competitor\WatchOutcome;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * WatchOutcome factories, the Mastodon instance base and the sitemap hop depth.
- *
- * @covers \OCA\Pipelinq\Service\Competitor\WatchOutcome
- * @covers \OCA\Pipelinq\Service\Competitor\MastodonAccount
- * @covers \OCA\Pipelinq\Service\Competitor\SitemapHop
  */
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\WatchOutcome::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\MastodonAccount::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Competitor\SitemapHop::class)]
 class CompetitorValuesTest extends TestCase {
 
 	/**

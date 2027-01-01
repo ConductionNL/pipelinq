@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Portal;
 
 use OCA\Pipelinq\Portal\PortalContractSigning;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The sign and refuse actions are offered only on a waiting contract, only to a client administrator.
  *
- * @covers \OCA\Pipelinq\Portal\PortalContractSigning
  *
  * @spec openspec/changes/portal-contract-signing/specs/portal-contribution/spec.md#requirement-a-client-administrator-signs-or-refuses-their-own-contract-in-the-portal
  */
+#[CoversClass(\OCA\Pipelinq\Portal\PortalContractSigning::class)]
 class PortalContractSigningTest extends TestCase {
 
 	/**

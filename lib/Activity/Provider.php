@@ -29,6 +29,7 @@ use OCP\Activity\IEvent;
 use OCP\Activity\IProvider;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use Override;
 
 /**
  * Activity provider for parsing Pipelinq events.
@@ -84,6 +85,7 @@ class Provider implements IProvider {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
+	#[Override]
 	public function parse($language, IEvent $event, ?IEvent $previousEvent = null): IEvent {
 		return $this->render(event: self::handled(event: $event), language: $language);
 	}//end parse()

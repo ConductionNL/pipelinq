@@ -84,6 +84,8 @@ final class RenameTimeEntrySchemaSlugTest extends TestCase {
 	 * schema would leave every existing billing line behind a slug nothing reads.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-an-existing-install-is-renamed-in-place
 	 */
 	public function testRenamesTheOldSlugInPlace(): void {
 		$this->queueLookups(old: [495], new: []);
@@ -123,6 +125,8 @@ final class RenameTimeEntrySchemaSlugTest extends TestCase {
 	 * to abandon, so the step declines and says so rather than picking silently.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/time-entry-core/spec.md#scenario-both-slugs-present-is-refused
 	 */
 	public function testRefusesWhenBothSlugsExist(): void {
 		$this->queueLookups(old: [495], new: [512]);

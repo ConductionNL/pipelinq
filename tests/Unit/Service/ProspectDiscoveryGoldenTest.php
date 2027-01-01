@@ -37,17 +37,17 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Runs discover() over scripted sources, clients and cache states, and
  * compares the result and every collaborator call with
  * ProspectDiscoveryGolden.json. Set PROSPECT_GOLDEN_RECORD=1 to rewrite it.
- *
- * @covers \OCA\Pipelinq\Service\ProspectDiscoveryService
- * @covers \OCA\Pipelinq\Service\ProspectSources
- * @covers \OCA\Pipelinq\Service\ExistingClientNames
- * @covers \OCA\Pipelinq\Service\ProspectRanking
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProspectDiscoveryService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ProspectSources::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ExistingClientNames::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ProspectRanking::class)]
 class ProspectDiscoveryGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/ProspectDiscoveryGolden.json';

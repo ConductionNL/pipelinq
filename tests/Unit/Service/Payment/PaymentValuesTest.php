@@ -25,14 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Payment;
 use OCA\Pipelinq\Service\Payment\PspPayment;
 use OCA\Pipelinq\Service\Payment\SettlementUpdate;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins the PSP payment description and when a status update settles or
  * refunds a transaction.
- *
- * @covers \OCA\Pipelinq\Service\Payment\PspPayment
- * @covers \OCA\Pipelinq\Service\Payment\SettlementUpdate
  */
+#[CoversClass(\OCA\Pipelinq\Service\Payment\PspPayment::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Payment\SettlementUpdate::class)]
 class PaymentValuesTest extends TestCase {
 
 	/**

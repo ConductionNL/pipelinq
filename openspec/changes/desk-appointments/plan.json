@@ -1,0 +1,17 @@
+{
+  "change": "desk-appointments",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": "ConductionNL/.github#1436",
+  "feature_branch": "feature/1436/balie-appointments-research",
+  "created": "2026-12-31",
+  "tasks": [
+    {"id": 1, "title": "Research: inventory, municipal systems, decision note, this change", "status": "done"},
+    {"id": 2, "title": "Register: appointmentLocation and the new optional properties", "status": "todo"},
+    {"id": 3, "title": "Availability per location and per number of persons", "status": "todo"},
+    {"id": 4, "title": "Public booking flow: office, persons, confirmation", "status": "todo"},
+    {"id": 5, "title": "Staff side: agenda and walk-in queue per location", "status": "todo"},
+    {"id": 6, "title": "Zuiddrecht example set", "status": "todo"}
+  ]
+}

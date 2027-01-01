@@ -46,6 +46,7 @@ use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use OCA\Pipelinq\Util\FirstAdminUser;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
@@ -62,6 +63,7 @@ use Throwable;
  * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
  */
 class BackfillLeadCloseDates implements IRepairStep {
+	use ResolvesRegister;
 	use ReadsSchemaRows;
 	use ResolvesObjectService;
 	use FirstAdminUser;
@@ -111,8 +113,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 * @spec openspec/specs/commercial-dashboard/spec.md#requirement-a-lead-records-when-it-was-won-and-when-it-closed
 	 */
 	public static function missingDates(array $lead): array {
-		$status = $lead['status'] ?? null;
-		if ($status !== 'won' && $status !== 'lost') {
+		if (in_array(($lead['status'] ?? null), ['won', 'lost'], true) === false) {
 			return [];
 		}
 
@@ -121,17 +122,29 @@ class BackfillLeadCloseDates implements IRepairStep {
 			return [];
 		}
 
+		return self::blankDates(lead: $lead, moment: $moment);
+	}//end missingDates()
+
+	/**
+	 * The close dates a closed lead lacks, each set to the close moment: `closedAt`, and `wonAt` for a won lead.
+	 *
+	 * @param array<string, mixed> $lead   The closed lead.
+	 * @param string               $moment The moment it closed.
+	 *
+	 * @return array<string, string> The missing dates.
+	 */
+	private static function blankDates(array $lead, string $moment): array {
 		$patch = [];
 		if (self::isBlank(value: $lead['closedAt'] ?? null) === true) {
 			$patch['closedAt'] = $moment;
 		}
 
-		if ($status === 'won' && self::isBlank(value: $lead['wonAt'] ?? null) === true) {
+		if (($lead['status'] ?? null) === 'won' && self::isBlank(value: $lead['wonAt'] ?? null) === true) {
 			$patch['wonAt'] = $moment;
 		}
 
 		return $patch;
-	}//end missingDates()
+	}//end blankDates()
 
 	/**
 	 * When a closed lead closed: its stage entry, else its last update.
@@ -179,7 +192,7 @@ class BackfillLeadCloseDates implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $leadSchema === '') {
 			$output->info('BackfillLeadCloseDates: pipelinq register or lead schema not configured, skipping');
