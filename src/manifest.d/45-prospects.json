@@ -102,7 +102,7 @@
 					{
 						"id": "add-as-client",
 						"label": "Add as client",
-						"icon": "AccountPlus",
+						"icon": "AccountPlusOutline",
 						"type": "api-call",
 						"method": "POST",
 						"url": "/apps/pipelinq/api/prospects/@objectId/client",
@@ -125,7 +125,7 @@
 					{
 						"id": "company-abroad",
 						"label": "Look up a company abroad",
-						"icon": "EarthBox",
+						"icon": "Earth",
 						"type": "navigate",
 						"target": "/prospects/abroad"
 					}
@@ -138,6 +138,7 @@
 			"type": "custom",
 			"title": "Company abroad",
 			"component": "CompanyAbroadLookup",
+			"config": {},
 			"_note": "The lookup of a company outside the KVK register (GET /api/prospects/abroad) keeps its own component: its result is a one-off card, not a list."
 		}
 	]

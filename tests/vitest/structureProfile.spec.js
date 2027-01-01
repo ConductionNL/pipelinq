@@ -151,7 +151,7 @@ describe('the full profile', () => {
 		})
 	})
 
-	it('still counts 58 entries: 45 main, 3 footer, 10 settings, 0 integrations', () => {
+	it('still counts 57 entries: 44 main, 3 footer, 10 settings, 0 integrations', () => {
 		const menu = build(fullFile).menu
 		const count = (name) =>
 			flat(menu.filter((entry) => (entry.section || 'main') === name)).length
@@ -172,10 +172,10 @@ describe('the full profile', () => {
 		// (time-entry-mobile-offline 2.1, board PqMobile) is a main entry of its own.
 		// Quotes (product-catalog-quoting, Quote list view) sits under the Dashboard
 		// group after Leads; the simple menu reaches it from the Sales module card.
-		// Keywords left the Marketing group: it is a section of Search insight
-		// (declarative-pages-g1).
-		expect(flat(menu)).toHaveLength(58)
-		expect(count('main')).toBe(45)
+		// Keywords and Competitors left the Marketing group: they are sections of
+		// Search insight (declarative-pages-g1).
+		expect(flat(menu)).toHaveLength(57)
+		expect(count('main')).toBe(44)
 		expect(count('footer')).toBe(3)
 		expect(count('settings')).toBe(10)
 		expect(count('integrations')).toBe(0)

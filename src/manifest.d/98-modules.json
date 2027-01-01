@@ -106,10 +106,6 @@
 								"route": "SocialPerformance"
 							},
 							{
-								"label": "Competitors",
-								"route": "CompetitorWatches"
-							},
-							{
 								"label": "Connection audit",
 								"route": "ConnectionAudit"
 							},

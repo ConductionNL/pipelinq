@@ -282,6 +282,8 @@ function routesFromManifest(manifest) {
 	}
 	// The Keywords page is a section of Search insight (declarative-pages-g1); old links still land.
 	routes.push({ path: '/marketing/keywords', redirect: '/marketing/search-queries' })
+	// Competitors are a section of Search insight too (declarative-pages-g1).
+	routes.push({ path: '/marketing/competitors', redirect: '/marketing/search-queries' })
 	// The cash register audit log moved from /kassakoppeling/audit; old links still land.
 	routes.push({ path: '/kassakoppeling/audit', redirect: '/cash-register-audit' })
 	routes.push({

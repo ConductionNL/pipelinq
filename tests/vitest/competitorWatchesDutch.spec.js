@@ -308,7 +308,7 @@ describe('the competitors section of the search insight page', () => {
 		expect(firstRow[1]).toBe('Feed')
 		expect(wrapper.find('h3').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="competitors-events"]').exists()).toBe(
-			false,
+			true,
 		)
 		const changed = wrapper
 			.get('[data-testid="competitors-changed"]')

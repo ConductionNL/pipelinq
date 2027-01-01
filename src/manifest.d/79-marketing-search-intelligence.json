@@ -7,13 +7,6 @@
 			"order": 130,
 			"children": [
 				{
-					"id": "CompetitorWatches",
-					"label": "Competitors",
-					"icon": "AccountGroupOutline",
-					"route": "CompetitorWatches",
-					"order": 74
-				},
-				{
 					"id": "ConnectionAudit",
 					"label": "Connection audit",
 					"icon": "AccountArrowRightOutline",
@@ -24,19 +17,6 @@
 		}
 	],
 	"pages": [
-		{
-			"id": "CompetitorWatches",
-			"_note": "Competitor watches and what they saw (marketing-search-intelligence). Custom rather than a declarative type:index over watchEvent, because the page has to join three schemas in one read (competitor, competitorWatch, watchEvent) and, more importantly, because a watch's LAST OUTCOME is what tells 'they published nothing' apart from 'we could not read it'. A plain event list would render both as an empty table. It also carries a per-watch run action, which the declarative grammar has no verb for.",
-			"route": "/marketing/competitors",
-			"type": "custom",
-			"title": "Competitors",
-			"component": "CompetitorWatchesView",
-			"config": {
-				"register": "pipelinq",
-				"schema": "watchEvent",
-				"documentationUrl": "https://pipelinq.conduction.nl"
-			}
-		},
 		{
 			"id": "ConnectionAudit",
 			"_note": "The follow audit (marketing-search-intelligence), board PqConnectionCheck: per client and network, whether we follow them and whether they follow us, and WHY an answer is unknown. A board-look index over the stored socialConnection rows: the reason is its own column, so the third answer (the network will not say) is never shown as a no. The verdict columns go through the `auditVerdict` formatter, which prints an empty or unknown verdict as Cannot be checked. Check again re-runs the audit through GET /api/marketing/connection-audit?refresh=true (`rerunConnectionAudit`); the rows it writes reach the page through the collection's live update.",
