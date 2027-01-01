@@ -94,20 +94,15 @@ class ProspectController extends Controller {
 	 */
 	private function discover(array $query): JSONResponse {
 		try {
-			// A lens looks at every prospect, so its count is not that of the first page only.
-			$limit = $query['limit'];
-			if ($query['lens'] !== '') {
-				$limit = 0;
-			}
-
-			$result = $this->discoveryService->discover(refresh: $query['refresh'], limit: $limit);
+			$result = $this->discoveryService->discover(refresh: $query['refresh'], limit: self::fetchLimit(query: $query));
 
 			if (isset($result['error']) === true) {
 				return new JSONResponse(data: $result, statusCode: 400);
 			}
 
 			if ($query['lens'] !== '') {
-				$result = $this->throughLens(result: $result, query: $query);
+				$lens   = new ProspectLens(lens: $query['lens'], now: new DateTimeImmutable());
+				$result = $lens->narrow(result: $result, limit: $query['limit']);
 			}
 
 			return new JSONResponse(data: $result);
@@ -117,28 +112,19 @@ class ProspectController extends Controller {
 	}//end discover()
 
 	/**
-	 * Narrow a full discovery result to a lens, count it, then cut it to the limit.
+	 * How many prospects discovery is asked for: all of them under a lens, so the lens counts beyond the first page.
 	 *
-	 * @param array                                          $result The full discovery result, prospects sorted by score.
-	 * @param array{refresh: bool, limit: int, lens: string} $query  The query: its lens, and its limit (0 returns all of them).
+	 * @param array{refresh: bool, limit: int, lens: string} $query The query.
 	 *
-	 * @return array The result with `prospects`, `total` and `displayed` set for the lens.
+	 * @return int
 	 */
-	private function throughLens(array $result, array $query): array {
-		$limit     = $query['limit'];
-		$lensed    = new ProspectLens(lens: $query['lens'], now: new DateTimeImmutable());
-		$prospects = $lensed->apply(prospects: (array)($result['prospects'] ?? []));
-
-		$result['total'] = count($prospects);
-		if ($limit > 0) {
-			$prospects = array_slice(array: $prospects, offset: 0, length: $limit);
+	private static function fetchLimit(array $query): int {
+		if ($query['lens'] !== '') {
+			return 0;
 		}
 
-		$result['prospects'] = $prospects;
-		$result['displayed'] = count($prospects);
-
-		return $result;
-	}//end throughLens()
+		return $query['limit'];
+	}//end fetchLimit()
 
 	/**
 	 * The 503 answer for a discovery service that is down.
