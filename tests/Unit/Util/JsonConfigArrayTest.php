@@ -37,7 +37,7 @@ class JsonConfigArrayTest extends TestCase {
 	 * @return void
 	 */
 	public function testDecodesOnlyAnArray(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => match ($key) {
 				'list' => '[{"a":1}]',
