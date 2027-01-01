@@ -49,7 +49,7 @@ class RemoteFileDeliveryTest extends TestCase {
 	 * @return RemoteFileDelivery
 	 */
 	private function delivery(?string $registerSlug, mixed $source): RemoteFileDelivery {
-		$register = $this->createMock(ConnectorSourceRegister::class);
+		$register = $this->createStub(ConnectorSourceRegister::class);
 		$register->method('slugOrNull')->willReturn($registerSlug);
 
 		$objects = new class ($source) {
@@ -108,7 +108,7 @@ class RemoteFileDeliveryTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($register, $objects, $client): object {
 				if ($id === ConnectorSourceRegister::class) {

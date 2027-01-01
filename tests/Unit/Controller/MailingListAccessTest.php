@@ -56,13 +56,13 @@ class MailingListAccessTest extends TestCase {
 	 * @return IUserSession The stubbed session.
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 		return $session;
@@ -76,7 +76,7 @@ class MailingListAccessTest extends TestCase {
 	 * @return ObjectOwnerAccessPolicy The stubbed policy.
 	 */
 	private function policy(bool $privileged): ObjectOwnerAccessPolicy {
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 		return $policy;
 	}//end policy()
@@ -89,7 +89,7 @@ class MailingListAccessTest extends TestCase {
 	 * @return IRequest The stubbed request.
 	 */
 	private function request(array $params = []): IRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
@@ -215,9 +215,9 @@ class MailingListAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testPreferenceLinkMintsAUrlAndRefusesAnEmptyContact(): void {
-		$preferences = $this->createMock(PreferenceCentreService::class);
+		$preferences = $this->createStub(PreferenceCentreService::class);
 		$preferences->method('preferencesUrlFor')->willReturn('https://crm.test/prefs/token');
-		$contacts = $this->createMock(MessagingServiceInterface::class);
+		$contacts = $this->createStub(MessagingServiceInterface::class);
 		$contacts->method('loadContact')->willReturn(['id' => 'contact-1']);
 
 		$controller = new SubscriptionController(

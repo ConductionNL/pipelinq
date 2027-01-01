@@ -106,7 +106,7 @@ class PosStaffControllerTest extends TestCase {
 		$this->session = $this->createMock(type: IUserSession::class);
 		$this->groupManager = $this->createMock(type: IGroupManager::class);
 		$this->logger = $this->createMock(type: LoggerInterface::class);
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosStaffController(
@@ -128,7 +128,7 @@ class PosStaffControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid, bool $admin): void {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->with($uid)->willReturn($admin);

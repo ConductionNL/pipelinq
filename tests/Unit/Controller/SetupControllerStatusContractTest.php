@@ -54,7 +54,7 @@ class SetupControllerStatusContractTest extends TestCase {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
 		$declared = array_column($manifest['setup']['steps'], 'id');
 
-		$demoSeed = $this->createMock(DemoSeedService::class);
+		$demoSeed = $this->createStub(DemoSeedService::class);
 		$demoSeed->method('listChoices')->willReturn([]);
 
 		$controller = new SetupController(

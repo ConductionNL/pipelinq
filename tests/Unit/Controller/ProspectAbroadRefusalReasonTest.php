@@ -50,7 +50,7 @@ class ProspectAbroadRefusalReasonTest extends TestCase {
 		$search->expects($this->never())->method('search');
 
 		$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => 'agent-1']);
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$controller = new ProspectAbroadController(

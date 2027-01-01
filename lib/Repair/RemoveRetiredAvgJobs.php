@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Repair;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -73,7 +74,7 @@ class RemoveRetiredAvgJobs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-local-surface-retirement/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Unregister retired AVG/DSAR background jobs from oc_jobs (ADR-047 Phase-3)';
 	}//end getName()
@@ -87,7 +88,7 @@ class RemoveRetiredAvgJobs implements IRepairStep {
 	 *
 	 * @spec openspec/specs/avg-local-surface-retirement/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		foreach (self::RETIRED_JOBS as $jobClass) {
 			try {

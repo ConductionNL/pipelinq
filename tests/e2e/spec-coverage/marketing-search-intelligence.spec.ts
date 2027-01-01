@@ -93,7 +93,7 @@ async function landOnApp(page: Page): Promise<void> {
 
 /**
  * Deep-link to an app route. The app is PATH-routed, so a deep link is
- * /index.php/apps/pipelinq/marketing/keywords and never a hash route.
+ * /index.php/apps/pipelinq/marketing/search-queries and never a hash route.
  */
 async function gotoRoute(page: Page, route: string): Promise<void> {
 	await page.goto(`/apps/pipelinq${route}`)
@@ -120,7 +120,8 @@ async function keywordTargetCount(page: Page): Promise<number> {
 test.describe('Search intelligence pages', () => {
 	// @e2e marketing-keyword-intelligence::the-page-renders-its-empty-state-before-anything-is-imported
 	// @e2e marketing-keyword-intelligence::the-buckets-are-shown-on-the-keywords-page
-	test('the Keywords page is reachable and says why it is empty', async ({
+	// @e2e marketing-keyword-intelligence::the-keywords-section-is-on-search-insight
+	test('the Keywords section of Search insight is reachable and says why it is empty', async ({
 		page,
 	}) => {
 		await landOnApp(page)
@@ -128,7 +129,9 @@ test.describe('Search intelligence pages', () => {
 		// The Marketing group renders COLLAPSED, and `nav, [role=navigation]`
 		// would match Nextcloud's own app menu first, so the entry is reached
 		// through the helper rather than by a raw locator.
-		const entry = await revealNavEntry(page, 'Keywords')
+		// The keyword proposals are a section of Search insight
+		// (declarative-pages-g1); the old Keywords page is gone from the menu.
+		const entry = await revealNavEntry(page, 'Search insight')
 		await expect(entry).toBeVisible({ timeout: 15000 })
 
 		// One proposals request serves the whole page: four sections, one read.
@@ -140,6 +143,9 @@ test.describe('Search intelligence pages', () => {
 		})
 
 		await entry.click()
+		await expect(page.getByTestId('search-insight-keywords')).toBeVisible({
+			timeout: 15000,
+		})
 		await expect(page.getByRole('heading', { name: 'Keywords' })).toBeVisible({
 			timeout: 15000,
 		})

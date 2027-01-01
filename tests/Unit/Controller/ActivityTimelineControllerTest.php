@@ -116,7 +116,7 @@ class ActivityTimelineControllerTest extends TestCase {
 	 * @return ActivityTimelineController
 	 */
 	private function buildController(): ActivityTimelineController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -143,7 +143,7 @@ class ActivityTimelineControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -493,7 +493,7 @@ class ActivityTimelineControllerTest extends TestCase {
 			)
 			->willReturn(false);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -583,7 +583,7 @@ class ActivityTimelineControllerTest extends TestCase {
 				};
 			}//end find()
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
 		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
 		$policy->expects($this->once())->method('mayAccess')

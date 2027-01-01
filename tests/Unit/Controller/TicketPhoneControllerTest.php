@@ -45,7 +45,7 @@ class TicketPhoneControllerTest extends TestCase {
 	 * @return TicketPhoneController
 	 */
 	private function controller(PhoneHistoryService $history, bool $signedIn = true): TicketPhoneController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 
 		return new TicketPhoneController($this->createMock(IRequest::class), $history, $session);

@@ -50,7 +50,7 @@ class ServiceAccountCheckTest extends TestCase {
 	 * @return IL10N The translator.
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
@@ -149,8 +149,8 @@ class ServiceAccountCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testNameAndCategory(): void {
-		$portal    = new PortalServiceAccountCheck($this->createMock(PortalServiceAccount::class), $this->l10n());
-		$messaging = new MessagingServiceAccountCheck($this->createMock(MessagingServiceAccount::class), $this->l10n());
+		$portal    = new PortalServiceAccountCheck($this->createStub(PortalServiceAccount::class), $this->l10n());
+		$messaging = new MessagingServiceAccountCheck($this->createStub(MessagingServiceAccount::class), $this->l10n());
 
 		$this->assertSame('Pipelinq customer portal service account', $portal->getName());
 		$this->assertSame('system', $portal->getCategory());

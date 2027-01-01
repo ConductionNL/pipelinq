@@ -37,6 +37,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\SocialPostServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -78,7 +79,7 @@ class SocialPublishJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		try {
 			$attempted = $this->posts->publishDuePosts();

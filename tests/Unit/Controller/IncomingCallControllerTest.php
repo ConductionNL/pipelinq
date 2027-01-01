@@ -45,7 +45,7 @@ class IncomingCallControllerTest extends TestCase {
 	 * @return IncomingCallController The controller.
 	 */
 	private function controller(IncomingCallFinder $finder, ?string $uid, bool $privileged = true): IncomingCallController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		// A uid in the request must not be read: the line asked about is the session's.
 		$request->method('getParam')->willReturn('agent-2');
 

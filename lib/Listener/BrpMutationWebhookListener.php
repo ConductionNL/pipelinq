@@ -37,6 +37,7 @@ use OCA\Pipelinq\Service\BsnAudit\LookupSubject;
 use OCA\Pipelinq\Service\BsnValidationService;
 use DateTimeImmutable;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -87,7 +88,7 @@ class BrpMutationWebhookListener implements BrpMutationWebhookListenerInterface 
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(string $rawBody, string $signature): array {
 		if ($this->isSignatureAccepted(rawBody: $rawBody, signature: $signature) === false) {
 			return $this->outcome(result: self::RESULT_FORBIDDEN, invalidated: 0);

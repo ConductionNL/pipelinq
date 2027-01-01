@@ -41,6 +41,7 @@ use OCA\Pipelinq\Service\Marketing\SubmittedLeadEventSignup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -91,7 +92,7 @@ class SubmittedLeadListener implements IEventListener {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 * @spec openspec/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		$entity = $this->leadOf(event: $event);
 		if ($entity === null) {
