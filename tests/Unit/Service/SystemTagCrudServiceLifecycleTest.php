@@ -197,16 +197,17 @@ class SystemTagCrudServiceLifecycleTest extends TestCase {
 	}//end testRenameOfAnUnknownTagIsNotAssignable()
 
 	/**
-	 * Renaming a tag that no longer exists neither throws nor creates anything.
+	 * Renaming a tag that no longer exists reports it to the caller and creates nothing.
 	 *
 	 * @return void
 	 */
-	public function testRenameOfAMissingTagIsQuietAndCreatesNothing(): void {
+	public function testRenameOfAMissingTagThrowsAndCreatesNothing(): void {
 		$this->tagManager->method('getTagsByIds')->willReturn([]);
 		$this->tagManager->expects($this->once())->method('updateTag')
 			->willThrowException(new TagNotFoundException('gone'));
 		$this->tagManager->expects($this->never())->method('createTag');
 
+		$this->expectException(TagNotFoundException::class);
 		$this->service->renameSystemTag(99, 'Renamed');
-	}//end testRenameOfAMissingTagIsQuietAndCreatesNothing()
+	}//end testRenameOfAMissingTagThrowsAndCreatesNothing()
 }//end class
