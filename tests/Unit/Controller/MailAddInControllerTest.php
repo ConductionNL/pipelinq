@@ -99,7 +99,9 @@ class MailAddInControllerTest extends TestCase {
 
 		$this->openMail = $this->createMock(OpenMailService::class);
 		$this->policy = $this->createMock(ObjectOwnerAccessPolicy::class);
-		$this->policy->method('isPrivileged')->with('anna')->willReturn($privileged);
+		$this->policy->method('isPrivileged')->willReturnCallback(
+			static fn (string $uid): bool => $uid === 'anna' && $privileged
+		);
 
 		$this->addIn = $this->createMock(AddInManifest::class);
 		$this->initialState = $this->createMock(IInitialState::class);
