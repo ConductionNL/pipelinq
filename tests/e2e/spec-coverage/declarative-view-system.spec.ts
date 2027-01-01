@@ -1063,14 +1063,17 @@ test('Agent performance: a body-hosted leaderboard + team summary driven by peri
 })
 
 // @e2e openspec/specs/declarative-view-system/spec.md#lead-analytics-renders-the-four-lead-widgets-from-one-fetch
-test('Lead analytics: four widgets from ONE pipeline-stats fetch, re-fetched on range change', async ({
+test('Lead analytics: four widgets from ONE engine render, re-rendered on range change', async ({
 	page,
 }) => {
-	// Every request the page makes to the lead-analytics endpoint, so "ONE
-	// fetch" is MEASURED rather than assumed.
+	// Every render of the lead-pipeline template the page asks the report
+	// engine for, so "ONE fetch" is MEASURED rather than assumed.
+	const isLeadPipelineRender = (req) =>
+		req.url().includes('/api/reports/generate')
+		&& (req.postDataJSON() || {}).templateId === 'lead-pipeline'
 	const statsCalls: string[] = []
 	page.on('request', (req) => {
-		if (req.url().includes('/api/rapportage/pipeline-stats'))
+		if (isLeadPipelineRender(req))
 			statsCalls.push(req.url())
 	})
 
@@ -1103,13 +1106,13 @@ test('Lead analytics: four widgets from ONE pipeline-stats fetch, re-fetched on 
 	// once.
 	statsCalls.length = 0
 
-	// The win/loss date-range selector re-fetches the whole section with
-	// dateFrom/dateTo (that from/to pair is exactly what a static period select
+	// The win/loss date-range selector re-renders the whole section over a
+	// from/to period (that from/to pair is exactly what a static period select
 	// cannot emit, which is why this page has no page-level period filter).
 	const refetch = page.waitForRequest(
 		(req) =>
-			req.url().includes('/api/rapportage/pipeline-stats')
-			&& req.url().includes('dateFrom='),
+			isLeadPipelineRender(req)
+			&& (req.postDataJSON() || {}).from !== '1970-01-01',
 		{ timeout: 20000 },
 	)
 	await content.locator('.win-loss-widget__filters').first().click()

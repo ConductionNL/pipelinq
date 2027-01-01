@@ -104,7 +104,7 @@ class XAdapterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnfiledNetworkIsRefusedBeforeTheBroker(): void {
-		$this->gateway->method('readiness')
+		$this->gateway->expects($this->once())->method('readiness')
 			->with('x')
 			->willReturn(['state' => SocialBrokerGateway::NOT_CONFIGURED, 'reason' => 'no developer account']);
 		$this->gateway->expects($this->never())->method('request');
