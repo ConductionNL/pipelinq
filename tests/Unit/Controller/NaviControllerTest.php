@@ -94,7 +94,7 @@ class NaviControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testQueryReturnsOkOnSuccess(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -130,7 +130,7 @@ class NaviControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testQueryMintsConversationIdWhenClientSendsNone(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -173,7 +173,7 @@ class NaviControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testQueryRejectsMalformedConversationId(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -213,7 +213,7 @@ class NaviControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testQueryReturnsBadRequestOnMissingQuery(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -248,7 +248,7 @@ class NaviControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testQueryReturnsServerErrorOnServiceFailure(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 

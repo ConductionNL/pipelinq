@@ -40,6 +40,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -86,7 +87,7 @@ class PosTransactionConfirmGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#2.3
 	 */
-	#[\Override]
+	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		return ($this->refusal(object: $object, userId: $userId) ?? GuardResult::allow());
 	}//end check()

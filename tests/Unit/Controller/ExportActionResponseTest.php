@@ -45,7 +45,7 @@ class ExportActionResponseTest extends TestCase {
 	 * @return ExportActionResponse
 	 */
 	private function responder(LoggerInterface $logger): ExportActionResponse {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ExportActionResponse(l10n: $l10n, logger: $logger);
@@ -57,7 +57,7 @@ class ExportActionResponseTest extends TestCase {
 	 * @return void
 	 */
 	public function testASuccessfulActionAnswersItsData(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$response = $this->responder(logger: $logger)->respond(action: static fn (): array => ['sinks' => []], label: 'ExportController::list');
@@ -72,7 +72,7 @@ class ExportActionResponseTest extends TestCase {
 	 * @return void
 	 */
 	public function testOcsRefusalsKeepTheirStatusAndMessage(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$cases = [
@@ -99,7 +99,7 @@ class ExportActionResponseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnexpectedFailureIsLoggedAndAnsweredGenerically(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'ExportController::run failed',
 			['exception' => 'secret connection string']

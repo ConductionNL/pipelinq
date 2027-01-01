@@ -33,6 +33,7 @@ use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -91,7 +92,7 @@ class TimeApprovalListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pipelinq-time-to-shillinq-wip/specs/pipelinq-time-to-shillinq-wip/spec.md#REQ-WIP-001
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof TimeEntryApprovedEvent) === false) {
 			return;

@@ -185,7 +185,7 @@ class ConnectionsDeclarationTest extends TestCase {
 
 			$this->assertNotSame(expected: '', actual: trim((string)($connection['title'] ?? '')), message: $key . ' has no title');
 			$this->assertIsInt(actual: $connection['order']);
-			$this->assertGreaterThan(expected: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
+			$this->assertGreaterThan(minimum: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
 			$previousOrder = $connection['order'];
 
 			if (array_key_exists('settingsUrl', $connection) === true) {
@@ -246,6 +246,27 @@ class ConnectionsDeclarationTest extends TestCase {
 	}//end testOnlyCtiIsReportedOnly()
 
 	/**
+	 * Scenario: CTI waits for pipelinq's own check.
+	 *
+	 * The telephony row is reported-only and names no app config key to read,
+	 * so integriq has nothing from which to read Simulated or Configured; its
+	 * answer before any report is Not configured, with a message that tells the
+	 * admin to pick a platform and test it.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-cti-waits-for-pipelinqs-own-check
+	 *
+	 * @return void
+	 */
+	public function testCtiWaitsForPipelinqsOwnCheck(): void {
+		$cti = $this->connectionsByKey()['cti'];
+
+		$this->assertTrue(condition: $cti['reportedOnly'] ?? false);
+		$this->assertSame(expected: [], actual: array_intersect(array_keys($cti), ['requiredConfig', 'configKeys', 'simulatedWhen', 'configuredWhen']));
+		$this->assertStringContainsString(needle: 'Pick a platform', haystack: $cti['unconfiguredMessage']);
+		$this->assertStringContainsString(needle: 'Test connection', haystack: $cti['unconfiguredMessage']);
+	}//end testCtiWaitsForPipelinqsOwnCheck()
+
+	/**
 	 * No text a reader sees carries an em-dash (voice rule 8).
 	 *
 	 * @return void
@@ -284,9 +305,10 @@ class ConnectionsDeclarationTest extends TestCase {
 
 			if (str_starts_with($url, '/apps/pipelinq/') === true) {
 				$route = substr($url, strlen('/apps/pipelinq'));
-				$this->assertStringContainsString(
-					needle: '"route": "' . $route . '"',
-					haystack: $socialFragment,
+				// A page whose route ends in an optional parameter (`/social-accounts/:id?`) also serves the bare path.
+				$this->assertMatchesRegularExpression(
+					pattern: '#"route": "' . preg_quote($route, '#') . '(/:\w+\?)?"#',
+					string: $socialFragment,
 					message: $connection['key'] . ' links to a route no page declares'
 				);
 				continue;

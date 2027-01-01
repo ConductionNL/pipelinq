@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\ScheduledTaskServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TaskRecurrenceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -78,7 +79,7 @@ class ScheduledTaskJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		try {
 			$this->scheduledTaskService->processScheduledTasks();

@@ -66,6 +66,7 @@ use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -142,7 +143,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function handoffAvailable(): bool {
 		$flag = $this->appConfig->getValueString(AppIdentity::APP_ID, 'shillinq_time_intake_enabled', 'false');
 		if ($flag !== 'true') {
@@ -249,7 +250,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function sendToBilling(string $clientId, string $periodStart, string $periodEnd): array {
 		if ($this->handoffAvailable() === false) {
 			return ['status' => 'not-available'];
@@ -279,7 +280,7 @@ class TimeBillingHandoffService implements TimeBillingHandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/time-approval-workflow/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function notifyPendingFailures(): array {
 		$rows = $this->records->readRows(failureMessage: 'TimeBillingHandoffService: failed to read failed batches');
 		if ($rows === null) {

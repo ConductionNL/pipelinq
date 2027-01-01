@@ -33,16 +33,16 @@ class CrmCallerGateTest extends TestCase {
 	 * @return CrmCallerGate
 	 */
 	private function gate(?string $uid, bool $privileged=false): CrmCallerGate {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		return new CrmCallerGate(userSession: $session, policy: $policy);

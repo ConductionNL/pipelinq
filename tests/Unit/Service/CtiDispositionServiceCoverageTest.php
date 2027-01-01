@@ -28,6 +28,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,7 +42,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Pipelinq\Service\Cti\EscalationQueues::class)]
 #[UsesClass(\OCA\Pipelinq\Service\CallDisposition::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CtiDispositionServiceCoverageTest extends TestCase {
 
 	private const QUEUES = '[{"id":"vergunningen","label":"Vergunningen","groupId":"grp-vergunningen"},'
@@ -84,8 +85,7 @@ class CtiDispositionServiceCoverageTest extends TestCase {
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->container->method('get')
-			->with('OCA\\OpenRegister\\Service\\ObjectService')
-			->willReturn($this->objectService);
+			->willReturnMap([['OCA\\OpenRegister\\Service\\ObjectService', $this->objectService]]);
 		$this->ticketService = $this->createMock(TicketService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()

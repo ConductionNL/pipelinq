@@ -32,6 +32,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\WooRequestConversionServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -97,7 +98,7 @@ class WooRequestConversionService implements WooRequestConversionServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
-	#[\Override]
+	#[Override]
 	public function availability(array $ticket): array {
 		$available = ($this->intake() !== null);
 
@@ -122,7 +123,7 @@ class WooRequestConversionService implements WooRequestConversionServiceInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
-	#[\Override]
+	#[Override]
 	public function convert(string $ticketId, array $ticket): array {
 		$intake = $this->intake();
 		if ($intake === null) {

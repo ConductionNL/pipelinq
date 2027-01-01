@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Provider;
 
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -85,7 +86,7 @@ abstract class LeafSmsClient implements SmsProviderClientInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-21-pipelinq-messaging-via-or-leaf/tasks.md#1.1
 	 */
-	#[\Override]
+	#[Override]
 	public function send(string $toNumber, string $body): array {
 		$result = $this->dispatchViaLeaf(
 			source: (string)($this->sourceId ?? ''),
@@ -110,7 +111,7 @@ abstract class LeafSmsClient implements SmsProviderClientInterface {
 	 * @return bool True when authentic.
 	 * @spec openspec/specs/outbound-messaging/spec.md#REQ-OM-004
 	 */
-	#[\Override]
+	#[Override]
 	public function verifySignature(string $rawBody, string $signature): bool {
 		if ($this->webhookSecret === '' || $signature === '') {
 			return false;

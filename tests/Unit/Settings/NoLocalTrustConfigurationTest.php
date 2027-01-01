@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ConfigFileLoaderService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class NoLocalTrustConfigurationTest extends TestCase {
 
 	/**
@@ -31,7 +32,7 @@ class NoLocalTrustConfigurationTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function register(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService($appManager))->loadConfigurationFile();

@@ -70,12 +70,12 @@ class CampaignEventControllerTest extends TestCase
      */
     private function controller(array $params, bool $signedIn=true, bool $writeFails=false): CampaignEventController
     {
-        $request = $this->createMock(originalClassName: IRequest::class);
+        $request = $this->createStub(type: IRequest::class);
         $request->method('getParam')->willReturnCallback(
             static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)
         );
 
-        $objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+        $objects = $this->createStub(type: ObjectServiceInterface::class);
         $objects->method('saveObject')->willReturnCallback(
             function (array $object) use ($writeFails): ObjectEntityInterface {
                 $this->writes++;
@@ -83,35 +83,35 @@ class CampaignEventControllerTest extends TestCase
                     throw new RuntimeException('not allowed');
                 }
 
-                $entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+                $entity = $this->createStub(type: ObjectEntityInterface::class);
                 $entity->method('getUuid')->willReturn('ev-new');
                 $entity->method('getObject')->willReturn($object);
                 return $entity;
             }
         );
 
-        $reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+        $reader = $this->createStub(type: CallerObjectReaderInterface::class);
         $reader->method('register')->willReturn('pipelinq');
         $reader->method('read')->willReturnCallback(
             static fn (string $id, string $schemaKey): ?array => ($id === 'camp-1' && $schemaKey === 'campaign_schema') ? ['id' => 'camp-1'] : null
         );
 
-        $config = $this->createMock(originalClassName: IAppConfig::class);
+        $config = $this->createStub(type: IAppConfig::class);
         $config->method('getValueString')->willReturnCallback(
             static fn (string $app, string $key, string $default=''): string => ($key === 'campaignEvent_schema') ? 'campaignEvent' : $default
         );
 
-        $zone = $this->createMock(originalClassName: IDateTimeZone::class);
+        $zone = $this->createStub(type: IDateTimeZone::class);
         $zone->method('getTimeZone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
 
-        $session = $this->createMock(originalClassName: IUserSession::class);
-        $session->method('getUser')->willReturn($signedIn === true ? $this->createMock(originalClassName: IUser::class) : null);
+        $session = $this->createStub(type: IUserSession::class);
+        $session->method('getUser')->willReturn($signedIn === true ? $this->createMock(type: IUser::class) : null);
 
         return new CampaignEventController(
             request: $request,
             creator: new CampaignEventCreator(objectService: $objects, reader: $reader, appConfig: $config, timeZone: $zone),
             userSession: $session,
-            logger: $this->createMock(originalClassName: LoggerInterface::class)
+            logger: $this->createMock(type: LoggerInterface::class)
         );
 
     }//end controller()

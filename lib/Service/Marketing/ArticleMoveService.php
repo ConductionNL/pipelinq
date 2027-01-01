@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\ArticleMoveServiceInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -103,7 +104,7 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
-	#[\Override]
+	#[Override]
 	public function run(): array {
 		$result = ['status' => 'portaliq-missing', 'moved' => 0, 'alreadyMoved' => 0, 'failed' => 0, 'references' => 0, 'renamedSlugs' => []];
 		if ($this->portaliq->isReady() === false) {

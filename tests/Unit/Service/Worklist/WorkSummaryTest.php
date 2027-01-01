@@ -121,7 +121,7 @@ class WorkSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testCoversOnlyTheOwnUnfilteredOpenWork(): void {
-		$summary = new WorkSummary(l10n: $this->createMock(originalClassName: \OCP\IL10N::class));
+		$summary = new WorkSummary(l10n: $this->createMock(type: \OCP\IL10N::class));
 		self::assertTrue(condition: $summary->coversView(view: []));
 		self::assertTrue(
 			condition: $summary->coversView(view: ['bucket' => 'grouped', 'sort' => 'newest', 'scope' => 'mine', 'lens' => 'all', 'done' => false])

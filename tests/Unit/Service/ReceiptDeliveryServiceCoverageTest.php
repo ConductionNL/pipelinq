@@ -43,6 +43,7 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -57,9 +58,9 @@ use RuntimeException;
 #[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ReceiptAction::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ReceiptLayout::class)]
@@ -219,25 +220,25 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 		];
 		$this->lines = [['transaction' => 'tx-1', 'description' => 'Koffie', 'quantity' => 1, 'unitPrice' => 42.5, 'lineTotal' => 42.5]];
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default
 		);
 
-		$this->l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->l10n = $this->createMock(type: IL10N::class);
 		$this->l10n->method('t')->willReturnCallback(fn (string $text, $params = []): string => vsprintf($text, (array) $params));
 
-		$this->message = $this->createMock(originalClassName: IMessage::class);
-		$this->mailer = $this->createMock(originalClassName: IMailer::class);
+		$this->message = $this->createMock(type: IMessage::class);
+		$this->mailer = $this->createMock(type: IMailer::class);
 		$this->mailer->method('createMessage')->willReturn($this->message);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => $uid === 'admin');
 		$groups->method('isInGroup')->willReturn(false);
 
-		$this->sequence = $this->createMock(originalClassName: InvoiceSequenceService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->sequence = $this->createMock(type: InvoiceSequenceService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireObjectService();
 
 		$this->service = new ReceiptDeliveryService(
@@ -667,8 +668,8 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 		$this->assertNull(actual: $log['errorMessage']);
 		$this->assertSame(expected: 'pieter', actual: $log['actor']);
 		$printedAt = (new DateTimeImmutable($log['printedAt']))->getTimestamp();
-		$this->assertGreaterThanOrEqual(expected: $before - 1, actual: $printedAt);
-		$this->assertLessThanOrEqual(expected: time() + 1, actual: $printedAt);
+		$this->assertGreaterThanOrEqual(minimum: $before - 1, actual: $printedAt);
+		$this->assertLessThanOrEqual(maximum: time() + 1, actual: $printedAt);
 	}//end testEmailReceiptSendsToTheCustomerAndLogsIt()
 
 	/**

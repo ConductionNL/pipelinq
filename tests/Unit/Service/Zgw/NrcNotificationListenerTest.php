@@ -95,7 +95,7 @@ class NrcNotificationListenerTest extends TestCase {
 		$zrc->method('getStatus')->willReturn(['statustype' => $statustypeUrl]);
 
 		$ztc = $this->createMock(ZtcClient::class);
-		$ztc->method('resolveOmschrijvingFromUrl')->with($endpoint, $statustypeUrl)->willReturn('In behandeling');
+		$ztc->method('resolveOmschrijvingFromUrl')->willReturnMap([[$endpoint, $statustypeUrl, 'In behandeling']]);
 
 		$listener = new NrcNotificationListener($registers,
 			$zrc,

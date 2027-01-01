@@ -53,12 +53,12 @@ class EmptyVariableCounterTest extends TestCase {
 	 * @return EmptyVariableCounter The counter.
 	 */
 	private function counter(array $names = []): EmptyVariableCounter {
-		$reader = $this->createMock(originalClassName: RecipientNameReader::class);
+		$reader = $this->createMock(type: RecipientNameReader::class);
 		$reader->method('greetingName')->willReturnCallback(
 			static fn (string $recipientId): string => ($names[$recipientId] ?? '')
 		);
-		$this->templates = $this->createMock(originalClassName: ComplianceServiceInterface::class);
-		$this->audiences = $this->createMock(originalClassName: BlastServiceInterface::class);
+		$this->templates = $this->createMock(type: ComplianceServiceInterface::class);
+		$this->audiences = $this->createMock(type: BlastServiceInterface::class);
 
 		return new EmptyVariableCounter(templates: $this->templates, audiences: $this->audiences, recipientNames: $reader);
 	}//end counter()
@@ -150,7 +150,7 @@ class EmptyVariableCounterTest extends TestCase {
 	 */
 	public function testTheReportResolvesTheAudienceOnTheTemplatesChannel(): void {
 		$counter = $this->counter(names: ['c-1' => 'Anna']);
-		$this->templates->method('getTemplateById')->with('welcome')->willReturn(
+		$this->templates->expects(self::once())->method('getTemplateById')->with('welcome')->willReturn(
 			['subject' => 'Dear {{preferredName}}', 'bodyText' => '{{city}}', 'channel' => 'sms']
 		);
 		$this->audiences->expects(self::once())->method('audienceRecipients')

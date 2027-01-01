@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TeamLoadServiceInterface;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -83,7 +84,7 @@ class TeamLoadService implements TeamLoadServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-11-skill-routing/tasks.md#task-1.3
 	 * @spec openspec/specs/skill-routing/spec.md#requirement-team-today-shows-each-colleague-once-by-name
 	 */
-	#[\Override]
+	#[Override]
 	public function getTeamLoad(): array {
 		$rows = [];
 		foreach ($this->loadProfiles() as $profile) {

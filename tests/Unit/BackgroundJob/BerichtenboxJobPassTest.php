@@ -42,7 +42,7 @@ class BerichtenboxJobPassTest extends TestCase {
 	public function testTheWorkRunsWithTheService(): void {
 		$service = $this->createMock(BerichtenboxServiceInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(BerichtenboxServiceInterface::class)->willReturn($service);
+		$container->expects($this->atLeastOnce())->method('get')->with(BerichtenboxServiceInterface::class)->willReturn($service);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method(self::anything());
 

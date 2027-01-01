@@ -57,20 +57,20 @@ class BookingLinkControllerTest extends TestCase {
 	 * @return BookingLinkController The controller.
 	 */
 	private function own(?string $uid, BookingLinkTokens $tokens): BookingLinkController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => 'https://cloud.example/' . $route . '/' . $parameters['token']
 		);
 
-		return new BookingLinkController(request: $this->createMock(originalClassName: IRequest::class), tokens: $tokens, session: $session, urls: $urls);
+		return new BookingLinkController(request: $this->createMock(type: IRequest::class), tokens: $tokens, session: $session, urls: $urls);
 	}//end own()
 
 	/**
@@ -79,7 +79,7 @@ class BookingLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUserReadsTheirOwnLink(): void {
-		$tokens = $this->createMock(originalClassName: BookingLinkTokens::class);
+		$tokens = $this->createMock(type: BookingLinkTokens::class);
 		$tokens->expects($this->once())->method('tokenFor')->with('daan')->willReturn('T0K3N');
 
 		$response = $this->own(uid: 'daan', tokens: $tokens)->show();
@@ -101,7 +101,7 @@ class BookingLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUserRevokesTheirOwnLink(): void {
-		$tokens = $this->createMock(originalClassName: BookingLinkTokens::class);
+		$tokens = $this->createMock(type: BookingLinkTokens::class);
 		$tokens->expects($this->once())->method('revoke')->with('daan');
 
 		$response = $this->own(uid: 'daan', tokens: $tokens)->revoke();
@@ -115,7 +115,7 @@ class BookingLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSessionIsUnauthorized(): void {
-		$tokens = $this->createMock(originalClassName: BookingLinkTokens::class);
+		$tokens = $this->createMock(type: BookingLinkTokens::class);
 		$tokens->expects($this->never())->method('tokenFor');
 		$tokens->expects($this->never())->method('revoke');
 		$controller = $this->own(uid: null, tokens: $tokens);
@@ -150,9 +150,9 @@ class BookingLinkControllerTest extends TestCase {
 	 */
 	public function testSlotsOrNotFound(): void {
 		$slot = ['start' => '2026-11-24T10:00:00+01:00', 'end' => '2026-11-24T10:30:00+01:00'];
-		$bookings = $this->createMock(originalClassName: BookingLinkService::class);
+		$bookings = $this->createMock(type: BookingLinkService::class);
 		$bookings->method('slots')->willReturnMap([['good', '2026-11-24', [$slot]], ['bad', '2026-11-24', null]]);
-		$controller = new PublicBookingLinkController(request: $this->createMock(originalClassName: IRequest::class), bookings: $bookings);
+		$controller = new PublicBookingLinkController(request: $this->createMock(type: IRequest::class), bookings: $bookings);
 
 		$found = $controller->slots(token: 'good', date: '2026-11-24');
 		$missing = $controller->slots(token: 'bad', date: '2026-11-24');
@@ -190,11 +190,11 @@ class BookingLinkControllerTest extends TestCase {
 	 */
 	#[DataProvider('outcomes')]
 	public function testABookingAnswersItsOutcome(string $outcome, int $status): void {
-		$bookings = $this->createMock(originalClassName: BookingLinkService::class);
+		$bookings = $this->createMock(type: BookingLinkService::class);
 		$bookings->expects($this->once())->method('book')
 			->with('good', '2026-11-24T10:00:00+01:00', ['name' => 'Anna', 'email' => 'anna@example.org'])
 			->willReturn($outcome);
-		$controller = new PublicBookingLinkController(request: $this->createMock(originalClassName: IRequest::class), bookings: $bookings);
+		$controller = new PublicBookingLinkController(request: $this->createMock(type: IRequest::class), bookings: $bookings);
 
 		$response = $controller->book(token: 'good', start: '2026-11-24T10:00:00+01:00', name: 'Anna', email: 'anna@example.org');
 

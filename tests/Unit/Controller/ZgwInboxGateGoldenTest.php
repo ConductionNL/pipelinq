@@ -44,12 +44,12 @@ class ZgwInboxGateGoldenTest extends TestCase {
 	 */
 	private function outcome(string $header, string $body): array {
 		$calls   = [];
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => $name === 'Authorization' ? $header : ''
 		);
 		$request->method('getRemoteAddress')->willReturn('198.51.100.7');
-		$registers = $this->createMock(ZgwRegisterAccess::class);
+		$registers = $this->createStub(ZgwRegisterAccess::class);
 		$registers->method('findAll')->willReturnCallback(
 			function (...$args) use (&$calls): array {
 				$calls[] = ['findAll', $args];
@@ -61,20 +61,20 @@ class ZgwInboxGateGoldenTest extends TestCase {
 				];
 			}
 		);
-		$api = $this->createMock(ZgwApiClient::class);
+		$api = $this->createStub(ZgwApiClient::class);
 		$api->method('resolveClientSecret')->willReturnCallback(
 			function (string $stored) use (&$calls): string {
 				$calls[] = ['resolve', $stored];
 				return $stored === 'vault:x' ? 'vault-ok' : '';
 			}
 		);
-		$listener = $this->createMock(NrcNotificationListener::class);
+		$listener = $this->createStub(NrcNotificationListener::class);
 		$listener->method('dispatch')->willReturnCallback(
 			function (array $abonnement, array $payload) use (&$calls): void {
 				$calls[] = ['dispatch', $abonnement['id'], $payload];
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['warning', 'error', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use (&$calls, $level): void {

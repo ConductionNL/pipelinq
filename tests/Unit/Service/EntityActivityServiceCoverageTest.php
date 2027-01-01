@@ -20,11 +20,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Pipelinq\Service\EntityActivityService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ActivityPage::class)]
 #[UsesClass(\OCA\Pipelinq\Service\EntityActivityQuery::class)]
-#[UsesClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
 class EntityActivityServiceCoverageTest extends TestCase {
 
 	/**

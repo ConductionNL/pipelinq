@@ -12,7 +12,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\MessagingServiceAccount;
 use OCA\Pipelinq\Service\ServiceAccountUnavailableException;
 use OCA\Pipelinq\Service\WritesAsMessagingAccount;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -22,7 +22,7 @@ use RuntimeException;
 /**
  * The messaging-account runner and the contact lookup by phone number.
  */
-#[CoversClass(\OCA\Pipelinq\Service\WritesAsMessagingAccount::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\WritesAsMessagingAccount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\PhoneNeedles::class)]
 class WritesAsMessagingAccountTest extends TestCase {
 	private function host(ContainerInterface $container, ?object $objectService = null, ?LoggerInterface $logger = null): object {
@@ -85,9 +85,9 @@ class WritesAsMessagingAccountTest extends TestCase {
 	}
 
 	public function testTheWritesRunAsTheMessagingAccount(): void {
-		$account = $this->createMock(originalClassName: MessagingServiceAccount::class);
+		$account = $this->createMock(type: MessagingServiceAccount::class);
 		$account->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(MessagingServiceAccount::class)->willReturn($account);
 
 		$result = $this->host(container: $container)->run(writes: static fn (): array => ['status' => 'ok']);
@@ -96,9 +96,9 @@ class WritesAsMessagingAccountTest extends TestCase {
 	}
 
 	public function testNoAccountMeansServiceUnavailableAndAnErrorInTheLog(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('nope'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$result = $this->host(container: $container, logger: $logger)->run(writes: static fn (): array => ['status' => 'ok']);
@@ -107,9 +107,9 @@ class WritesAsMessagingAccountTest extends TestCase {
 	}
 
 	public function testAnUnavailableAccountMeansServiceUnavailable(): void {
-		$account = $this->createMock(originalClassName: MessagingServiceAccount::class);
+		$account = $this->createMock(type: MessagingServiceAccount::class);
 		$account->method('runAs')->willThrowException(new ServiceAccountUnavailableException('down'));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($account);
 
 		$result = $this->host(container: $container)->run(writes: static fn (): array => ['status' => 'ok']);
@@ -118,14 +118,14 @@ class WritesAsMessagingAccountTest extends TestCase {
 	}
 
 	public function testWithoutAnObjectServiceNoContactIsFound(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 
 		$this->assertSame('', $this->host(container: $container)->find(phone: '+31786123341'));
 	}
 
 	public function testAnExactPhoneMatchWinsWithoutTheTailScan(): void {
 		$objectService = $this->objectServiceReturning(byCall: [[['id' => 'c-1']]]);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 
 		$id = $this->host(container: $container, objectService: $objectService)->find(phone: '+31786123341');
 
@@ -141,7 +141,7 @@ class WritesAsMessagingAccountTest extends TestCase {
 			[],
 			[['id' => 'c-9', 'phone' => '020 111 22 33'], ['id' => 'c-2', 'phone' => '078 612 33 41']],
 		]);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 
 		$id = $this->host(container: $container, objectService: $objectService)->find(phone: '+31786123341');
 
@@ -153,14 +153,14 @@ class WritesAsMessagingAccountTest extends TestCase {
 
 	public function testNoContactMatchesAnUnknownNumber(): void {
 		$objectService = $this->objectServiceReturning(byCall: [[], [['id' => 'c-9', 'phone' => '020 111 22 33']]]);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 
 		$this->assertSame('', $this->host(container: $container, objectService: $objectService)->find(phone: '+31786123341'));
 	}
 
 	public function testANumberTooShortForATailFindsNothingAfterTheExactLookup(): void {
 		$objectService = $this->objectServiceReturning(byCall: [[]]);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 
 		$this->assertSame('', $this->host(container: $container, objectService: $objectService)->find(phone: '12345'));
 		$this->assertCount(1, $objectService->configs);

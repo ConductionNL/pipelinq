@@ -246,9 +246,11 @@ final class RenameDutchColumnsTest extends TestCase {
 		);
 		$this->db->method('prepare')->willReturnOnConsecutiveCalls($tables, $columns);
 
-		$platform = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['quoteSingleIdentifier'])->getMock();
-		$platform->method('quoteSingleIdentifier')->willReturnArgument(0);
+		$platform = new class {
+			public function quoteSingleIdentifier(string $identifier): string {
+				return $identifier;
+			}
+		};
 		$this->db->method('getDatabasePlatform')->willReturn($platform);
 
 		$statements = [];
@@ -312,9 +314,11 @@ final class RenameDutchColumnsTest extends TestCase {
 		$columns43->method('fetch')->willReturnOnConsecutiveCalls(['column_name' => 'actie'], false);
 		$this->db->method('prepare')->willReturnOnConsecutiveCalls($tables, $columns42, $columns43);
 
-		$platform = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['quoteSingleIdentifier'])->getMock();
-		$platform->method('quoteSingleIdentifier')->willReturnCallback(static fn (string $id): string => '"'.$id.'"');
+		$platform = new class {
+			public function quoteSingleIdentifier(string $identifier): string {
+				return '"'.$identifier.'"';
+			}
+		};
 		$this->db->method('getDatabasePlatform')->willReturn($platform);
 
 		$statements = [];

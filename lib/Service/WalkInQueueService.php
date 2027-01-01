@@ -45,6 +45,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Service\Support\WithoutSelf;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -369,7 +370,7 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function rebalance(): int {
 		$waiting = $this->listByStatus(status: 'waiting');
 		if ($waiting === []) {

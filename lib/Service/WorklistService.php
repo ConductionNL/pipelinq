@@ -59,6 +59,7 @@ use OCA\Pipelinq\Service\Worklist\WorkTicketReads;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -230,7 +231,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/my-work/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
-	#[\Override]
+	#[Override]
 	public function getMine(string $userId, ?int $limit=null, string $scope=WorkScope::MINE, string $member=''): array {
 		$leads    = [];
 		$requests = [];
@@ -447,7 +448,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
 	 */
-	#[\Override]
+	#[Override]
 	public function items(string $userId, array $view=[]): array {
 		$list = [
 			'now'      => new DateTimeImmutable(),
@@ -648,7 +649,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
-	#[\Override]
+	#[Override]
 	public function getWeekStats(string $userId, string $scope='mine'): array {
 		$tickets = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope) as $filter) {
@@ -672,7 +673,7 @@ class WorklistService implements WorklistServiceInterface {
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
-	#[\Override]
+	#[Override]
 	public function summary(string $userId): string {
 		$items = $this->items(userId: $userId, view: ['clientNames' => false])['items'];
 		$counts = (new WorkBuckets())->countsByLens(items: $items);
@@ -954,8 +955,7 @@ class WorklistService implements WorklistServiceInterface {
 	/**
 	 * Query objects of a configured schema via OpenRegister ObjectService.
 	 *
-	 * Same access pattern as AnalyticsService::findObjects, extended
-	 * with equality filters (assignee scoping) and a row limit pushed
+	 * Reads through ObjectService, with equality filters (assignee scoping) and a row limit pushed
 	 * into the OR query. Empty register/schema config is treated as
 	 * "no data" (logged); OR failures surface as RuntimeException so
 	 * the controller can map them to a 500.

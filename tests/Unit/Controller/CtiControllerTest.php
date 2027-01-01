@@ -89,7 +89,7 @@ class CtiControllerTest extends TestCase {
 	 * @return IRequest The stubbed request.
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => ($this->params[$key] ?? $default)
 		);
@@ -111,13 +111,13 @@ class CtiControllerTest extends TestCase {
 	 * @return IUserSession The stubbed session.
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 
@@ -143,9 +143,9 @@ class CtiControllerTest extends TestCase {
 		return new CtiController($this->request(),
 			$service,
 			new CrmPrivilegeCheck($this->session($uid), $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
-			$groupManager ?? $this->createMock(originalClassName: IGroupManager::class),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			$reports ?? $this->createMock(originalClassName: ConnectionReportService::class),
+			$groupManager ?? $this->createMock(type: IGroupManager::class),
+			$this->createMock(type: LoggerInterface::class),
+			$reports ?? $this->createMock(type: ConnectionReportService::class),
 		);
 	}//end controller()
 
@@ -155,7 +155,7 @@ class CtiControllerTest extends TestCase {
 	 * @return IGroupManager The stubbed group manager.
 	 */
 	private function adminGroupManager(): IGroupManager {
-		return $this->createConfiguredMock(originalClassName: IGroupManager::class, configuration: ['isAdmin' => true]);
+		return $this->createConfiguredMock(type: IGroupManager::class, configuration: ['isAdmin' => true]);
 	}//end adminGroupManager()
 
 	// ------------------------------------------------------------------
@@ -171,9 +171,9 @@ class CtiControllerTest extends TestCase {
 	 */
 	public function testTestConnectionReportsTheOutcomeAndAnswersItUnchanged(): void {
 		$outcome = ['ok' => false, 'platform' => '', 'message' => 'No CTI platform configured.'];
-		$service = $this->createMock(originalClassName: CtiService::class);
+		$service = $this->createMock(type: CtiService::class);
 		$service->method('testConnection')->willReturn($outcome);
-		$reports = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reports = $this->createMock(type: ConnectionReportService::class);
 		$reports->expects($this->once())->method('reportCtiCheck')->with($outcome)->willReturn(true);
 
 		$response = $this->controller(service: $service, uid: 'admin', reports: $reports, groupManager: $this->adminGroupManager())->testConnection();
@@ -190,14 +190,14 @@ class CtiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonAdminTestConnectionReportsNothing(): void {
-		$service = $this->createMock(originalClassName: CtiService::class);
+		$service = $this->createMock(type: CtiService::class);
 		$service->expects($this->never())->method('testConnection');
-		$reports = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reports = $this->createMock(type: ConnectionReportService::class);
 		$reports->expects($this->never())->method('reportCtiCheck');
 
 		// The isAdmin() method declares no return type, so a bare double answers
 		// null, which the guard's `=== false` lets through. Say false, as the real class does.
-		$notAdmin = $this->createConfiguredMock(originalClassName: IGroupManager::class, configuration: ['isAdmin' => false]);
+		$notAdmin = $this->createConfiguredMock(type: IGroupManager::class, configuration: ['isAdmin' => false]);
 
 		$response = $this->controller(service: $service, uid: 'agent-1', reports: $reports, groupManager: $notAdmin)->testConnection();
 
@@ -214,10 +214,10 @@ class CtiControllerTest extends TestCase {
 	public function testASavedConfigReportsTheCheck(): void {
 		$this->params = ['platform' => 'asterisk', 'webhook_secret' => 's3cret'];
 		$outcome = ['ok' => true, 'platform' => 'asterisk', 'message' => 'Adapter resolved and configuration present.'];
-		$service = $this->createMock(originalClassName: CtiService::class);
+		$service = $this->createMock(type: CtiService::class);
 		$service->method('saveConfig')->willReturn(['platform' => 'asterisk', 'webhook_secret' => 's3cret']);
 		$service->expects($this->once())->method('testConnection')->willReturn($outcome);
-		$reports = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reports = $this->createMock(type: ConnectionReportService::class);
 		$reports->expects($this->once())->method('reportCtiCheck')->with($outcome)->willReturn(true);
 
 		$response = $this->controller(service: $service, uid: 'admin', reports: $reports, groupManager: $this->adminGroupManager())->updateConfig();
@@ -236,10 +236,10 @@ class CtiControllerTest extends TestCase {
 	 */
 	public function testAFailedSaveReportsNothing(): void {
 		$this->params = ['platform' => 'asterisk'];
-		$service = $this->createMock(originalClassName: CtiService::class);
+		$service = $this->createMock(type: CtiService::class);
 		$service->method('saveConfig')->willReturn([]);
 		$service->expects($this->never())->method('testConnection');
-		$reports = $this->createMock(originalClassName: ConnectionReportService::class);
+		$reports = $this->createMock(type: ConnectionReportService::class);
 		$reports->expects($this->never())->method('reportCtiCheck');
 
 		$response = $this->controller(service: $service, uid: 'admin', reports: $reports, groupManager: $this->adminGroupManager())->updateConfig();
@@ -365,10 +365,10 @@ class CtiControllerTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				$cfg = [
@@ -380,7 +380,7 @@ class CtiControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$normaliser = new PhoneNormaliser($appConfig, $logger);
 		$matcher = new CtiContactMatcher($container, $appConfig, $normaliser, $logger);
 
@@ -734,13 +734,13 @@ class CtiControllerTest extends TestCase {
 		$this->params = ['garbage' => true];
 		$this->headers = ['X-Pipelinq-Signature' => 'good'];
 
-		$adapter = $this->createMock(CtiAdapterInterface::class);
+		$adapter = $this->createStub(CtiAdapterInterface::class);
 		$adapter->method('verifyWebhookSignature')->willReturn(true);
 		$adapter->method('handleInboundWebhook')->willThrowException(
 			new \JsonException('unexpected payload')
 		);
 
-		$registry = $this->createMock(AdapterRegistry::class);
+		$registry = $this->createStub(AdapterRegistry::class);
 		$registry->method('get')->willReturn($adapter);
 
 		$service = $this->realService(
@@ -1034,17 +1034,17 @@ class CtiControllerTest extends TestCase {
 		?AdapterRegistry $registry = null,
 	): CtiService {
 		if ($registry === null) {
-			$adapter = $this->createMock(CtiAdapterInterface::class);
+			$adapter = $this->createStub(CtiAdapterInterface::class);
 			$adapter->method('verifyWebhookSignature')->willReturn($signatureAccepts);
 			$adapter->method('handleInboundWebhook')->willReturn($event);
 			$adapter->method('getPlatform')->willReturn('callvoip');
 			$adapter->method('originateCall')->willReturn(new CtiCallResult(success: true));
 
-			$registry = $this->createMock(AdapterRegistry::class);
+			$registry = $this->createStub(AdapterRegistry::class);
 			$registry->method('get')->willReturn($adapter);
 		}
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				// ctiEventLog_schema intentionally unset so logEvent() no-ops.
@@ -1053,7 +1053,7 @@ class CtiControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		return new CtiService($this->createMock(ContainerInterface::class),
 			$appConfig,

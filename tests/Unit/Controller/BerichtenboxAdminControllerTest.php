@@ -32,6 +32,9 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -41,6 +44,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for BerichtenboxAdminController.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BerichtenboxAdminController::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BerichtenboxAdminControllerTest extends TestCase {
 
 	/**
@@ -83,7 +91,7 @@ class BerichtenboxAdminControllerTest extends TestCase {
 	 * @return BerichtenboxAdminController
 	 */
 	private function controller(string $register = 'reg-1', string $schema = 'msg-schema'): BerichtenboxAdminController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => match ($key) {
 				'register' => $register,
@@ -108,7 +116,7 @@ class BerichtenboxAdminControllerTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function message(array $data): ObjectEntityInterface {
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 
 		return $entity;
@@ -399,12 +407,6 @@ class BerichtenboxAdminControllerTest extends TestCase {
 
 	/**
 	 * A row that is neither an array nor an entity is skipped, not counted.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\BerichtenboxAdminController
-	 * @uses   \OCA\Pipelinq\Util\OptionalPayloadToArray
-	 * @uses   \OCA\Pipelinq\Util\EntityPayload
-	 * @uses   \OCA\Pipelinq\Util\SerialisedPayload
-	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
 	 *
 	 * @return void
 	 */

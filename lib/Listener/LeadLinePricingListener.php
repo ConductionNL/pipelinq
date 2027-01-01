@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -72,7 +73,7 @@ class LeadLinePricingListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent) {
 			$this->priceLine(event: $event, entity: $event->getNewObject(), old: $event->getOldObject()?->getObject());

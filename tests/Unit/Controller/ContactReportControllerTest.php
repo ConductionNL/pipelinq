@@ -74,14 +74,14 @@ final class ContactReportControllerTest extends TestCase {
 	 * @return CrmPrivilegeCheck The check.
 	 */
 	private function privilege(?string $caller): CrmPrivilegeCheck {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($caller !== null) {
 			$user = $this->createConfiguredMock(IUser::class, ['getUID' => $caller]);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(static fn (string $uid): bool => $uid === 'crm-user');
 		return new CrmPrivilegeCheck($session, $policy);
 	}//end privilege()
@@ -94,7 +94,7 @@ final class ContactReportControllerTest extends TestCase {
 	 * @return IRequest The request.
 	 */
 	private function request(array $query): IRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (array_key_exists($key, $query) === true) ? $query[$key] : $default
 		);

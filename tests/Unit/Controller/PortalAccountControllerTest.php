@@ -133,7 +133,7 @@ class PortalAccountControllerTest extends TestCase {
 	 * @return ITimeFactory&MockObject The time factory.
 	 */
 	private function timeFactory() {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 		$time->method('getDateTime')->willReturnCallback(
 			static fn (): \DateTime => new \DateTime('@' . self::NOW)
@@ -148,7 +148,7 @@ class PortalAccountControllerTest extends TestCase {
 	 * @return PortalObjectRepository&MockObject The repository.
 	 */
 	private function statefulRepository() {
-		$repository = $this->createMock(PortalObjectRepository::class);
+		$repository = $this->createStub(PortalObjectRepository::class);
 		$repository->method('idOf')->willReturn('acct-1');
 		$repository->method('find')->willReturnCallback(fn (): array => $this->store);
 		$repository->method('findOneBy')->willReturnCallback(
@@ -181,7 +181,7 @@ class PortalAccountControllerTest extends TestCase {
 	 * @return PortalMailService&MockObject The mail service.
 	 */
 	private function mailService() {
-		$mail = $this->createMock(PortalMailService::class);
+		$mail = $this->createStub(PortalMailService::class);
 		$mail->method('sendTokenLink')->willReturnCallback(
 			function (string $recipient, string $route, string $token): bool {
 				$this->mails[] = [$recipient, $token];
@@ -201,12 +201,12 @@ class PortalAccountControllerTest extends TestCase {
 		$repository = $this->statefulRepository();
 		$tokens = new PortalTokenService($this->secureRandom(), $this->timeFactory());
 		$mail = $this->mailService();
-		$audit = $this->createMock(PortalAuditService::class);
+		$audit = $this->createStub(PortalAuditService::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);
@@ -228,7 +228,7 @@ class PortalAccountControllerTest extends TestCase {
 	 */
 	private function secureRandom() {
 		$counter = 0;
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(
 			static function (int $length) use (&$counter): string {
 				$counter++;

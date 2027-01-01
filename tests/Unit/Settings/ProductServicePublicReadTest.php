@@ -54,7 +54,7 @@ class ProductServicePublicReadTest extends TestCase {
 	 * @return array<string, list<mixed>> The authorization block.
 	 */
 	private function authorization(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

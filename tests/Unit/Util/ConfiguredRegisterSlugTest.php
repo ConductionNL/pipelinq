@@ -27,13 +27,13 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A configured slug wins; an empty value falls back to the host's default.
  */
-#[CoversClass(\OCA\Pipelinq\Util\ConfiguredRegisterSlug::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ConfiguredRegisterSlug::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ConfiguredRegisterSlugTest extends TestCase {
 
@@ -45,7 +45,7 @@ class ConfiguredRegisterSlugTest extends TestCase {
 	 * @return object The host.
 	 */
 	private function host(string $value): object {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => ($app === 'pipelinq' ? $value : 'wrong-app')
 		);

@@ -88,13 +88,13 @@ class AdapterRegistrarTest extends TestCase {
 	public function testTheFactoryRegistersEveryAdapterUnderItsType(): void {
 		$doubles = [];
 		foreach (self::ADAPTERS as $class => $type) {
-			$double = $this->createMock($class);
+			$double = $this->createStub($class);
 			$double->method('getType')->willReturn($type);
 			$doubles[$class] = $double;
 		}
 
 		$asked = [];
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($doubles, &$asked): object {
 				$asked[] = $id;

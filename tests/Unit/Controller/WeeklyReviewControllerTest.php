@@ -61,7 +61,7 @@ class WeeklyReviewControllerTest extends TestCase {
 		$this->reviews = $this->createMock(WeeklyReviewService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('marketeer');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()

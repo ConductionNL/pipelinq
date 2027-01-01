@@ -79,7 +79,7 @@ class PosReceiptControllerTest extends TestCase {
 		$this->service = $this->createMock(ReceiptDeliveryService::class);
 		$this->session = $this->createMock(IUserSession::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosReceiptController($this->request,
@@ -98,7 +98,7 @@ class PosReceiptControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()

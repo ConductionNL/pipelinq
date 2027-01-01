@@ -46,7 +46,7 @@ class SlaPolicyHistorySchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWrittenHistoryIsValidForTheDeclaredProperty(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

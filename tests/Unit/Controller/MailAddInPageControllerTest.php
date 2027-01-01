@@ -58,7 +58,7 @@ class MailAddInPageControllerTest extends TestCase
      */
     public function testManifestIsInlineXml(): void
     {
-        $addIn = $this->createMock(AddInManifest::class);
+        $addIn = $this->createStub(AddInManifest::class);
         $addIn->method('xml')->willReturn('<OfficeApp/>');
 
         $response = $this->controller($addIn, $this->createMock(IInitialState::class), $this->createMock(IURLGenerator::class))
@@ -80,7 +80,7 @@ class MailAddInPageControllerTest extends TestCase
      */
     public function testTaskpaneGetsItsUrlsAndAFramingPolicy(): void
     {
-        $urls = $this->createMock(IURLGenerator::class);
+        $urls = $this->createStub(IURLGenerator::class);
         $urls->method('linkToRouteAbsolute')->willReturnCallback(
             static fn (string $route, array $args = []): string => 'https://nc.example/'.$route.($args === [] ? '' : '?'.http_build_query($args))
         );

@@ -184,7 +184,7 @@ final class IdentityResolver {
 			return ['status' => 'unresolved', 'contactsUid' => null];
 		}
 
-		$this->sources->write(pass: $pass, object: $object, currentMasterEntity: $contactsUid);
+		$this->sources->write(pass: $pass, link: new IdentityLink(object: $object, contactsUid: $contactsUid));
 
 		return ['status' => 'linked', 'contactsUid' => $contactsUid];
 	}//end resolveObject()
@@ -229,7 +229,7 @@ final class IdentityResolver {
 		unset($payload['@self']);
 
 		try {
-			$this->store->save(collection: $collection, object: $payload, uuid: $objectId);
+			$this->store->save(collection: $collection, record: new IdentityRecord(object: $payload, uuid: $objectId));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Identity unify: failed to persist contactsUid on object',

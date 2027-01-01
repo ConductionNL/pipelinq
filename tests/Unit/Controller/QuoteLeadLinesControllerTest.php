@@ -40,15 +40,15 @@ class QuoteLeadLinesControllerTest extends TestCase {
 	private QuoteLeadLines&MockObject $lines;
 
 	protected function setUp(): void {
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
-		$this->policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
-		$this->lines = $this->createMock(originalClassName: QuoteLeadLines::class);
+		$this->session = $this->createMock(type: IUserSession::class);
+		$this->reader = $this->createMock(type: CallerObjectReaderInterface::class);
+		$this->policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
+		$this->lines = $this->createMock(type: QuoteLeadLines::class);
 	}
 
 	private function controller(): QuoteLeadLinesController {
 		return new QuoteLeadLinesController(
-			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(type: IRequest::class),
 			$this->session,
 			$this->reader,
 			$this->policy,
@@ -57,7 +57,7 @@ class QuoteLeadLinesControllerTest extends TestCase {
 	}
 
 	private function signedIn(string $uid = 'alice'): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}

@@ -39,6 +39,7 @@ use OCA\Pipelinq\Middleware\ApiContractMiddleware;
 use OCA\Pipelinq\Middleware\ParameterRangeMiddleware;
 use OCA\Pipelinq\Notification\NotificationRegistrar;
 use OCA\Pipelinq\Portal\PortalRegistrar;
+use OCA\Pipelinq\Service\LeadListConfig;
 use OCA\Pipelinq\Service\ServiceRegistrar;
 use OCP\App\IAppManager;
 use OCP\AppFramework\App;
@@ -49,6 +50,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\Comments\ICommentsManager;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -91,7 +93,7 @@ class Application extends App implements IBootstrap {
 	 *  its own register() had run — the load-order hazard the prelude exists to
 	 *  avoid.
 	 */
-	#[\Override]
+	#[Override]
 	public function register(IRegistrationContext $context): void {
 		$this->registerContractsAndBindings(context: $context);
 		$this->registerOpenRegisterHost(context: $context);
@@ -338,7 +340,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function boot(IBootContext $context): void {
 		$server = $context->getServerContainer();
 
@@ -381,7 +383,8 @@ class Application extends App implements IBootstrap {
 			$initialState->provideInitialState('dependency_statuses', $dependencyStatus);
 
 			// Reporting currency and open-pipeline target (0 = none) seed the
-			// SPA's `config` state: `@config.currency`, `@config.pipelineTarget`.
+			// SPA's `config` state: `@config.currency`, `@config.pipelineTarget`,
+			// and the Leads list's `@config.lead_stale_threshold_days`.
 			$appConfig = $this->getContainer()->get(IAppConfig::class);
 			// `vat_rates` labels the product form's VAT class options with
 			// the configured rate (pipelinq-forms-review).
@@ -391,13 +394,28 @@ class Application extends App implements IBootstrap {
 					'currency' => $appConfig->getValueString(self::APP_ID, 'currency', 'EUR'),
 					'vat_rates' => $this->getContainer()->get(VatRatesInterface::class)->rates(),
 					'pipelineTarget' => $appConfig->getValueInt(self::APP_ID, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0),
-				]
+				] + $this->getContainer()->get(LeadListConfig::class)->valuesForPath(path: $this->requestPath(server: $context->getServerContainer()))
 			);
 		} catch (\Exception $e) {
 			// Initial state unavailable — Features tab will fall back to [].
 		}//end try
 
 	}//end provideInitialStates()
+
+	/**
+	 * The request path, or '' when it cannot be read.
+	 *
+	 * @param mixed $server The server container.
+	 *
+	 * @return string
+	 */
+	private function requestPath($server): string {
+		try {
+			return (string)$server->get(\OCP\IRequest::class)->getPathInfo();
+		} catch (\Throwable) {
+			return '';
+		}
+	}//end requestPath()
 
 	/**
 	 * Whether this request will render a page that can read initial state.

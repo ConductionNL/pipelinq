@@ -52,30 +52,30 @@ class SettingsReadContractTest extends TestCase {
 	 * @return SettingsController The controller.
 	 */
 	private function controller(bool $isAdmin, array $installedApps): SettingsController {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($installedApps);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createStub(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			static fn (string $uid): bool => $uid === 'anna' && $isAdmin === true
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createStub(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createStub(type: SettingsService::class);
 		$settings->method('getSettings')->willReturn(['register' => '18', 'lead_schema' => '47']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException(message: 'not registered'));
 
 		return new SettingsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			container: $container,
 			appManager: $appManager,
 			groupManager: $groupManager,
 			settingsService: $settings,
 			userSession: $userSession,
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			l10n: $this->createMock(type: IL10N::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end controller()
 

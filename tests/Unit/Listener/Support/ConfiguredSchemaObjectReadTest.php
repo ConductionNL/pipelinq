@@ -27,8 +27,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCP\IAppConfig;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,10 +38,10 @@ use RuntimeException;
 /**
  * Reads and saves against the configured register and the host's schema key.
  */
-#[CoversClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[CoversTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ConfiguredSchemaObjectReadTest extends TestCase {
 
 	/**

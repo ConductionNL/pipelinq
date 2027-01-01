@@ -51,7 +51,9 @@ use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\L10N\IFactory;
+use Override;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -118,7 +120,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-selectable-languages-are-the-ones-the-instance-can-render-req-pcl-002
 	 */
-	#[\Override]
+	#[Override]
 	public function available(): array {
 		$tags = $this->languageTags(languages: $this->availableLanguages());
 
@@ -209,7 +211,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @return string The tag.
 	 */
-	#[\Override]
+	#[Override]
 	public function instanceDefault(): string {
 		return trim((string)$this->config->getSystemValue('default_language', ''));
 	}//end instanceDefault()
@@ -264,7 +266,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-resolver-is-published-and-no-caller-reads-the-property-directly-req-pcl-005
 	 */
-	#[\Override]
+	#[Override]
 	public function resolve(string $partyId): array {
 		$party = $this->readParty(partyId: $partyId);
 		if ($party === null) {
@@ -284,7 +286,7 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 *
 	 * @spec openspec/specs/parties/spec.md#requirement-the-selectable-languages-are-the-ones-the-instance-can-render-req-pcl-002
 	 */
-	#[\Override]
+	#[Override]
 	public function setPreference(string $partyId, string $tag): array {
 		$party = $this->readParty(partyId: $partyId);
 		if ($party === null) {
@@ -335,12 +337,19 @@ class CorrespondenceLanguageService implements CorrespondenceLanguageServiceInte
 	 * @param string               $partyId The party record's uuid, when the record carries none.
 	 *
 	 * @return ObjectSaveOptions The save options.
+	 *
+	 * @throws RuntimeException When the client schema is not configured.
 	 */
 	private function partySaveOptions(array $party, string $partyId): ObjectSaveOptions {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($schema === '') {
+			throw new RuntimeException('The client schema is not configured.');
+		}
+
 		return new ObjectSaveOptions(
 			target: new ObjectFindTarget(
 				register: $this->resolvedRegisterId(),
-				schema: $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '')
+				schema: $schema
 			),
 			uuid: (string)($party['id'] ?? $party['uuid'] ?? $partyId)
 		);

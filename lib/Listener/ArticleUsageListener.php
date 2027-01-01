@@ -41,6 +41,7 @@ use OCA\Pipelinq\Service\Marketing\ObjectIdentities;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IURLGenerator;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -85,7 +86,7 @@ class ArticleUsageListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-tells-portaliq-where-an-article-is-used
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($this->isUsageQuestion(event: $event) === false) {
 			return;

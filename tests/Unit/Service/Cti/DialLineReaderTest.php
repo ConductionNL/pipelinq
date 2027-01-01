@@ -22,6 +22,7 @@ use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -38,13 +39,13 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ServiceAccountUnavailableException::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DialLineReaderTest extends TestCase {
 	/**
 	 * The store.
@@ -99,15 +100,15 @@ class DialLineReaderTest extends TestCase {
 	}//end installedApps()
 
 	private function reader(): DialLineReader {
-		$cti = $this->createMock(originalClassName: CtiService::class);
+		$cti = $this->createMock(type: CtiService::class);
 		$cti->method('loadConfig')->willReturnCallback(fn (): array => $this->cti);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->appValues[$key] ?? $default)
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->store);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->store]]);
 
 		return new DialLineReader(
 			ctiService: $cti,

@@ -42,9 +42,9 @@ class SubmitterIdentityTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->vcards = $this->createMock(originalClassName: ContactVcardService::class);
-		$this->account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->vcards = $this->createMock(type: ContactVcardService::class);
+		$this->account = $this->createMock(type: BackgroundServiceAccount::class);
+		$this->session = $this->createMock(type: IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -99,7 +99,7 @@ class SubmitterIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedInSubmitterWritesAsThemselves(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(type: IUser::class));
 		$this->account->expects($this->never())->method('runAs');
 		$this->vcards->method('provisionContactFromForm')->willReturn(['contactsUid' => 'uid-2', 'name' => 'Acme', 'email' => '', 'phone' => '']);
 
@@ -118,7 +118,7 @@ class SubmitterIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsSavedWithoutAContact(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(type: IUser::class));
 		$this->vcards->method('provisionContactFromForm')->willReturn(null);
 
 		$saved = $this->identity()->save(

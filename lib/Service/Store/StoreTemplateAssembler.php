@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\StoreTemplateAssemblerInterface;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Settings\SchemaSlugMap;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Offers local configuration for a store item and assembles its components.
@@ -92,7 +93,7 @@ class StoreTemplateAssembler implements StoreTemplateAssemblerInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function publishable(string $kind): array {
 		$offered = [];
 		foreach ((self::KIND_SCHEMAS[$kind] ?? []) as $slug) {
@@ -125,7 +126,7 @@ class StoreTemplateAssembler implements StoreTemplateAssemblerInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function components(string $kind, array $chosen): array {
 		$allowed    = (self::KIND_SCHEMAS[$kind] ?? []);
 		$components = [];

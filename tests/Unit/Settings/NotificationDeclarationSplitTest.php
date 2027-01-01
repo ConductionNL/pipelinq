@@ -69,7 +69,7 @@ class NotificationDeclarationSplitTest extends TestCase {
 	 * @spec openspec/specs/notifications-activity/spec.md#scenario-representable-notifications-are-declarative
 	 */
 	public function testRepresentableNotificationsAreDeclared(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 

@@ -25,12 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Calls\MirroredCallReader;
 use OCA\Pipelinq\Service\Cti\IncomingCallFinder;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Which call is on an agent's line, and when the answer is "none".
@@ -47,19 +49,19 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Cti\IncomingCallFinder::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Calls\MirroredCallReader::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Cti\IncomingCallScope::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class IncomingCallFinderTest extends TestCase {
 	/**
 	 * A fixed "now": 12 October 2026, 14:00:00 UTC.
@@ -101,7 +103,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return MirroredCallReader The reader.
 	 */
 	private function mirror(): MirroredCallReader {
-		$mirror = $this->createMock(MirroredCallReader::class);
+		$mirror = $this->createStub(MirroredCallReader::class);
 		$mirror->method('isActive')->willReturn($this->mirrored !== false);
 		$mirror->method('openCallFor')->willReturnCallback(
 			function (string $agentId, ?int $now = null): ?array {
@@ -115,10 +117,10 @@ class IncomingCallFinderTest extends TestCase {
 	}//end mirror()
 
 	private function finder(array $config, array $rows): IncomingCallFinder {
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn($config);
 
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('findByType')->willReturnCallback(
 			function (string $ticketType, array $extraFilters = [], int $limit = 10000, array $sort = []) use ($rows): array {
 				$this->assertSame(TicketService::TYPE_CONTACTMOMENT, $ticketType);
@@ -164,7 +166,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTelephonyPlatformReadsNothing(): void {
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn([]);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');
@@ -180,7 +182,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testScreenPopSwitchedOffReadsNothing(): void {
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');
@@ -208,9 +210,9 @@ class IncomingCallFinderTest extends TestCase {
 		];
 		foreach ($cases as $name => [$config, $mirrored, $expected]) {
 			$this->mirrored = $mirrored;
-			$tickets = $this->createMock(originalClassName: TicketService::class);
+			$tickets = $this->createMock(type: TicketService::class);
 			$tickets->expects($this->never())->method('findByType');
-			$cti = $this->createMock(originalClassName: CtiService::class);
+			$cti = $this->createStub(type: CtiService::class);
 			$cti->method('loadConfig')->willReturn($config);
 			$finder = new IncomingCallFinder(ctiService: $cti, ticketService: $tickets, mirror: $this->mirror());
 
@@ -221,6 +223,30 @@ class IncomingCallFinderTest extends TestCase {
 			);
 		}
 	}//end testTheScreenPopIsPossibleOnlyWithAPlatformOrTheMirror()
+
+	/**
+	 * Every read of the configuration leaves its answer for the app page, in isPossible() and forAgent() alike.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testEachConfigurationReadIsRemembered(): void {
+		$this->mirrored = false;
+		$cti = $this->createStub(type: CtiService::class);
+		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
+		$record = $this->createMock(type: ScreenPopRecord::class);
+		$record->expects($this->exactly(2))->method('remember')->with(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
+		$finder = new IncomingCallFinder(
+			ctiService: $cti,
+			ticketService: $this->createStub(type: TicketService::class),
+			mirror: $this->mirror(),
+			record: $record
+		);
+
+		$this->assertFalse($finder->isPossible());
+		$this->assertFalse($finder->forAgent(userId: 'agent-1', now: self::NOW)['enabled']);
+	}//end testEachConfigurationReadIsRemembered()
 
 	/**
 	 * A ringing call on the agent's line is returned with what the card shows.
@@ -328,7 +354,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUidAsksNothing(): void {
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk']);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');
@@ -344,7 +370,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFieldsReadExistOnTheTicketSchema(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$properties = ($register['components']['schemas']['ticket']['properties'] ?? []);
@@ -375,7 +401,7 @@ class IncomingCallFinderTest extends TestCase {
 			'startedAt' => gmdate('Y-m-d\TH:i:s\Z', (self::NOW - 5)),
 			'answeredAt' => '',
 		];
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn([]);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');
@@ -419,7 +445,7 @@ class IncomingCallFinderTest extends TestCase {
 
 		// Screen pop off: the mirror is active, and still nothing is read.
 		$this->mirrored = ['id' => 'mirror-row-1', 'fromNumber' => '+31201234567', 'startedAt' => $stamp(3), 'answeredAt' => ''];
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn(['platform' => 'voys', 'screen_pop_enabled' => false]);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');

@@ -25,14 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Repair\Support\TicketBackfillRows;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Reading one batch of tickets and saving one ticket for a repair step.
  */
-#[CoversClass(\OCA\Pipelinq\Repair\Support\TicketBackfillRows::class)]
+#[CoversTrait(\OCA\Pipelinq\Repair\Support\TicketBackfillRows::class)]
 class TicketBackfillRowsTest extends TestCase {
 
 	/**
@@ -228,7 +228,7 @@ class TicketBackfillRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testATicketIsSavedAsTheFirstAdmin(): void {
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin = $this->createMock(type: IUser::class);
 		$host  = $this->host(admin: $admin);
 
 		$host->call('saveTicket', ['@self' => ['id' => 'x'], 'phone' => '+31201234567'], 't-9');

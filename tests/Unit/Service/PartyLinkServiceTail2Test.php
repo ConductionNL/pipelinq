@@ -33,13 +33,14 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The refusals and the end() path of the party link writer.
  */
 #[CoversClass(\OCA\Pipelinq\Service\PartyLinkService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\ValidationRefusal::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyLinkServiceTail2Test extends TestCase {
 

@@ -41,6 +41,7 @@ use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -158,7 +159,7 @@ class SeedPartyKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Seed the party kinds the fleet already uses';
 	}//end getName()
@@ -192,7 +193,7 @@ class SeedPartyKinds implements IRepairStep {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-pipelinq-shall-hold-the-vocabulary-of-party-kinds-req-pkr-001
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyKind_schema', '');

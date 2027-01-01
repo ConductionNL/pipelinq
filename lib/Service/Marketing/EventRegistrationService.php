@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 use OCA\Pipelinq\Kernel\Contracts\EventRegistrationServiceInterface;
 use OCA\Pipelinq\Service\TouchpointService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Registrations for a campaign event: register, cancel, mark attendance.
@@ -93,7 +94,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
-	#[\Override]
+	#[Override]
 	public function eventForCampaign(string $campaignId): ?array {
 		if (trim($campaignId) === '') {
 			return null;
@@ -129,7 +130,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	#[\Override]
+	#[Override]
 	public function eventsStartingBetween(int $from, int $to): array {
 		$out = [];
 		foreach ($this->store->findAll(schemaSlug: $this->eventSlug()) as $event) {
@@ -155,7 +156,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	#[\Override]
+	#[Override]
 	public function event(string $eventId): ?array {
 		return $this->store->find(schemaSlug: $this->eventSlug(), id: $eventId);
 	}//end event()
@@ -169,7 +170,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	#[\Override]
+	#[Override]
 	public function registration(string $registrationId): ?array {
 		return $this->store->find(schemaSlug: $this->registrationSlug(), id: $registrationId);
 	}//end registration()
@@ -203,7 +204,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
-	#[\Override]
+	#[Override]
 	public function register(array $event, array $person): EventRegistrationOutcome {
 		$eventId = $this->store->idOf(payload: $event);
 		$refusal = $this->closedOrDuplicate(event: $event, email: $this->emailOf(person: $person));
@@ -250,7 +251,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	#[\Override]
+	#[Override]
 	public function cancel(string $registrationId): EventRegistrationOutcome {
 		$registration = $this->registration(registrationId: $registrationId);
 		if ($registration === null) {
@@ -282,7 +283,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-the-team-keeps-the-attendee-list-and-who-came-req-mev-004
 	 */
-	#[\Override]
+	#[Override]
 	public function markAttendance(string $registrationId, bool $attended): ?array {
 		$registration = $this->registration(registrationId: $registrationId);
 		if ($registration === null) {
@@ -317,7 +318,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 	 */
-	#[\Override]
+	#[Override]
 	public function stamp(array $registration, string $field): void {
 		$id = $this->store->idOf(payload: $registration);
 		if ($id === '') {
@@ -338,7 +339,7 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
-	#[\Override]
+	#[Override]
 	public function registrationsWithStatus(string $eventId, string $status): array {
 		$rows = $this->store->findAll(
 			schemaSlug: $this->registrationSlug(),

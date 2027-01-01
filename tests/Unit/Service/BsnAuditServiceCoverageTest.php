@@ -38,6 +38,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Coverage tests for BsnAuditService record writing and RTBF pseudonymisation.
@@ -48,7 +49,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupReason::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupResult::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnAudit\LookupSubject::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityAccessorTrait::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityAccessorTrait::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BsnAuditServiceCoverageTest extends TestCase {
 

@@ -42,6 +42,7 @@ use OCA\Pipelinq\Repair\Support\ResolvesObjectService;
 use OCA\Pipelinq\Repair\Support\SystemRunner;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -87,7 +88,7 @@ class InitSlaStatus implements IRepairStep {
 	 *
 	 * @spec exclude repair-step display name accessor, no behavioural spec surface.
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Initialise SLA tracking (slaStatus) on existing tracked objects';
 	}//end getName()
@@ -101,7 +102,7 @@ class InitSlaStatus implements IRepairStep {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$register = $this->source->register();
 		if ($register === '') {

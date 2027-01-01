@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\Contracts\ServiceAccountInterface;
 use OCP\IL10N;
 use OCP\SetupCheck\ISetupCheck;
 use OCP\SetupCheck\SetupResult;
+use Override;
 
 /**
  * Warns while a service account is unset, unknown, disabled or outside its group.
@@ -54,6 +55,8 @@ abstract class ServiceAccountCheck implements ISetupCheck {
 	 * @param string $userId The account.
 	 *
 	 * @return string The sentence.
+	 *
+	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
 	abstract protected function usableText(string $userId): string;
 
@@ -61,6 +64,8 @@ abstract class ServiceAccountCheck implements ISetupCheck {
 	 * What stops working until an admin picks an account.
 	 *
 	 * @return string The sentence.
+	 *
+	 * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
 	abstract protected function consequenceText(): string;
 
@@ -70,7 +75,7 @@ abstract class ServiceAccountCheck implements ISetupCheck {
 	 * @return string The category.
  * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
-	#[\Override]
+	#[Override]
 	public function getCategory(): string {
 		return 'system';
 	}//end getCategory()
@@ -83,7 +88,7 @@ abstract class ServiceAccountCheck implements ISetupCheck {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SetupResult's named constructors are the only way OCP offers to build one.
  * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
-	#[\Override]
+	#[Override]
 	public function run(): SetupResult {
 		$status = $this->serviceAccount->status();
 		if ($status['usable'] === true) {

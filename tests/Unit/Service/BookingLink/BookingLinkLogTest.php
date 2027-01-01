@@ -47,7 +47,7 @@ class BookingLinkLogTest extends TestCase {
 	 * @return BookingLinkLog The log.
 	 */
 	private function log(): BookingLinkLog {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $uid, string $app, string $key, string $default = ''): string => ($this->prefs[$uid] ?? $default)
 		);

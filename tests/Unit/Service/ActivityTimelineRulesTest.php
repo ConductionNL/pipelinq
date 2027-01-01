@@ -60,13 +60,13 @@ class ActivityTimelineRulesTest extends TestCase {
 	 */
 	private function call(string $method, array $arguments): mixed {
 		$service = new ActivityTimelineService(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			ticketService: $this->createMock(originalClassName: TicketService::class),
-			reader: $this->createMock(originalClassName: ActivityTimelineReader::class),
-			itemNormalizer: $this->createMock(originalClassName: ActivityItemNormalizer::class),
-			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			userSession: $this->createMock(type: IUserSession::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			ticketService: $this->createMock(type: TicketService::class),
+			reader: $this->createMock(type: ActivityTimelineReader::class),
+			itemNormalizer: $this->createMock(type: ActivityItemNormalizer::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(type: IAppConfig::class)),
 		);
 
 		$reflection = new ReflectionMethod($service, $method);

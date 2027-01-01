@@ -28,6 +28,7 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,13 +41,13 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-05-31-pos-refund-return/tasks.md#8.9
  */
 #[CoversClass(\OCA\Pipelinq\Service\PosRefundService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
-#[UsesClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PosObjectFetch::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PosObjectFetch::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\PosRefundTransitionErrors::class)]
 class PosRefundAuditWritesTest extends TestCase {
@@ -75,7 +76,7 @@ class PosRefundAuditWritesTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->writes = [];
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 		$this->objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ObjectEntity {
 				return self::entity(uuid: (string)$id, payload: ['status' => 'pending', 'originalTransaction' => 't1', 'quantity' => 2, 'taxAmount' => 2.0, 'lineTotal' => 12.0]);
@@ -87,14 +88,14 @@ class PosRefundAuditWritesTest extends TestCase {
 				return self::entity(uuid: (string)$options->uuid, payload: $object);
 			}
 		);
-		$this->engine = $this->createMock(originalClassName: TransitionEngine::class);
+		$this->engine = $this->createMock(type: TransitionEngine::class);
 		$this->engine->method('transition')->willReturnCallback(
 			function (string $objectId, string $action): ObjectEntity {
 				$this->writes[] = 'transition:' . $objectId . ':' . $action;
 				return self::entity(uuid: $objectId, payload: ['status' => ($action === 'complete') ? 'completed' : 'rejected']);
 			}
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -113,7 +114,7 @@ class PosRefundAuditWritesTest extends TestCase {
 	}//end entity()
 
 	private function service(): PosRefundService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = '') => ($key === 'register') ? 'reg' : $key
 		);
@@ -121,7 +122,7 @@ class PosRefundAuditWritesTest extends TestCase {
 		return new PosRefundService(
 			appConfig: $appConfig,
 			logger: $this->logger,
-			webhookService: $this->createMock(originalClassName: WebhookService::class),
+			webhookService: $this->createMock(type: WebhookService::class),
 			objectService: $this->objects,
 			transitionEngine: $this->engine,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
@@ -140,7 +141,7 @@ class PosRefundAuditWritesTest extends TestCase {
 
 	public function testRejectingStampsTheTimeAndTheTrimmedReasonOnTheSavedObject(): void {
 		$payloads = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			fn (int|string $id, ?ObjectFindOptions $options = null): ObjectEntity => self::entity(uuid: (string)$id, payload: ['status' => 'pending'])
 		);

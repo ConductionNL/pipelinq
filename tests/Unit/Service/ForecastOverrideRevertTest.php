@@ -44,7 +44,7 @@ class ForecastOverrideRevertTest extends TestCase {
 	public function testDeletingTheOverrideRestoresTheCalculatedAmount(): void {
 		$store = [['uuid' => 'ov-1', 'override_amount' => 60000, 'reason' => 'Deal slipped']];
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $a, string $k, string $d = ''): string {
 				return in_array($k, ['register', 'forecastOverride_schema'], true) === true ? 'configured' : $d;
@@ -62,10 +62,10 @@ class ForecastOverrideRevertTest extends TestCase {
 				return true;
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$forecast = new ForecastService(
 			appConfig: $appConfig,
-			quotaService: $this->createMock(QuotaService::class),
+			quotaService: $this->createStub(QuotaService::class),
 			rollup: new ForecastRollupService(exchangeRate: new ExchangeRateService(appConfig: $appConfig)),
 			logger: $logger,
 			objectService: $objects,

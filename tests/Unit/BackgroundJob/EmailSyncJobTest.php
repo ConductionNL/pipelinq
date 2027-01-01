@@ -69,10 +69,10 @@ class EmailSyncJobTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->timeFactory = $this->createMock(originalClassName: ITimeFactory::class);
-		$this->emailSyncService = $this->createMock(originalClassName: EmailSyncService::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->timeFactory = $this->createMock(type: ITimeFactory::class);
+		$this->emailSyncService = $this->createMock(type: EmailSyncService::class);
+		$this->userManager = $this->createMock(type: IUserManager::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -95,7 +95,7 @@ class EmailSyncJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testSkipsUsersWithSyncDisabled(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('user1');
 
 		$this->userManager->method('callForAllUsers')
@@ -105,7 +105,8 @@ class EmailSyncJobTest extends TestCase {
 				}
 			);
 
-		$this->emailSyncService->method('isSyncEnabled')
+		$this->emailSyncService->expects($this->once())
+			->method('isSyncEnabled')
 			->with('user1')
 			->willReturn(false);
 
@@ -124,7 +125,7 @@ class EmailSyncJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testSkipsUsersWithNoAccounts(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('user1');
 
 		$this->userManager->method('callForAllUsers')
@@ -134,11 +135,13 @@ class EmailSyncJobTest extends TestCase {
 				}
 			);
 
-		$this->emailSyncService->method('isSyncEnabled')
+		$this->emailSyncService->expects($this->once())
+			->method('isSyncEnabled')
 			->with('user1')
 			->willReturn(true);
 
-		$this->emailSyncService->method('getSyncAccounts')
+		$this->emailSyncService->expects($this->once())
+			->method('getSyncAccounts')
 			->with('user1')
 			->willReturn([]);
 
@@ -155,7 +158,7 @@ class EmailSyncJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdatesSyncTimeForEnabledUser(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('user1');
 
 		$this->userManager->method('callForAllUsers')
@@ -165,11 +168,13 @@ class EmailSyncJobTest extends TestCase {
 				}
 			);
 
-		$this->emailSyncService->method('isSyncEnabled')
+		$this->emailSyncService->expects($this->once())
+			->method('isSyncEnabled')
 			->with('user1')
 			->willReturn(true);
 
-		$this->emailSyncService->method('getSyncAccounts')
+		$this->emailSyncService->expects($this->once())
+			->method('getSyncAccounts')
 			->with('user1')
 			->willReturn([1, 2]);
 
@@ -217,7 +222,7 @@ class EmailSyncJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testACompletedRunIsLogged(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('user1');
 		$this->userManager->method('callForAllUsers')
 			->willReturnCallback(

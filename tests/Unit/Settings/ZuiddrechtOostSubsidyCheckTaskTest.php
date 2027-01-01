@@ -63,6 +63,6 @@ class ZuiddrechtOostSubsidyCheckTaskTest extends TestCase {
 		$mail = json_decode((string)file_get_contents($dir.'79-oost-linked-mail.json'), true)['emailLinks'][0]['data'];
 		$task = json_decode((string)file_get_contents($dir.'82-oost-subsidy-check-task.json'), true)['objects'][0]['data'];
 		$this->assertSame(expected: '{{datetime:-1 16:05}}', actual: $mail['mailDate']);
-		$this->assertLessThan(expected: '16:05', actual: substr(string: $task['deadline'], offset: -7, length: 5));
+		$this->assertLessThan(maximum: '16:05', actual: substr(string: $task['deadline'], offset: -7, length: 5));
 	}//end testTheTaskSortsBelowTheLinkedMail()
 }//end class

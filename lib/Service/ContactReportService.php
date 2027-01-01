@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\ContactReport\ReportCalendar;
 use OCA\Pipelinq\Service\Document\PdfDocument;
 use OCA\Pipelinq\Service\Document\XlsxWorkbook;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Builds the contact report's figures from the contact moments, every one
@@ -97,7 +98,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-lists-the-top-10-subjects
 	 */
-	#[\Override]
+	#[Override]
 	public function topSubjects(string $from, string $to, ContactReportFilter $filter): array {
 		return ['subjects' => $this->rankedSubjects(moments: $this->moments->between(from: $from, to: $to, filter: $filter))];
 	}//end topSubjects()
@@ -117,7 +118,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-shows-occupancy-per-employee-and-hour
 	 */
-	#[\Override]
+	#[Override]
 	public function occupancy(string $from, string $to, ContactReportFilter $filter): array {
 		$busy = [];
 		foreach ($this->moments->between(from: $from, to: $to, filter: $filter) as $moment) {
@@ -147,7 +148,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-forecasts-the-coming-week
 	 */
-	#[\Override]
+	#[Override]
 	public function forecast(ContactReportFilter $filter): array {
 		$today = $this->clock->now()->setTime(0, 0);
 		$yesterday = $today->modify('-1 day');
@@ -176,7 +177,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-exports-to-excel-and-pdf
 	 */
-	#[\Override]
+	#[Override]
 	public function workbook(string $from, string $to, ContactReportFilter $filter): string {
 		$moments = $this->moments->between(from: $from, to: $to, filter: $filter);
 		$contacts = [['Date', 'Channel', 'Employee', 'Subject', 'Outcome', 'Duration (seconds)']];
@@ -211,7 +212,7 @@ class ContactReportService implements ContactReportServiceInterface {
 	 *
 	 * @spec openspec/changes/kcc-report-top-occupancy-forecast-export/specs/contactmomenten-rapportage/spec.md#requirement-the-report-exports-to-excel-and-pdf
 	 */
-	#[\Override]
+	#[Override]
 	public function document(string $from, string $to, ContactReportFilter $filter): string {
 		$moments = $this->moments->between(from: $from, to: $to, filter: $filter);
 		$subjects = [];

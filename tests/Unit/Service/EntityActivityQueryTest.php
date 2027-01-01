@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\EntityActivityQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the feed query keeps and how it scopes a source's filters.
- *
- * @covers \OCA\Pipelinq\Service\EntityActivityQuery
  */
+#[CoversClass(\OCA\Pipelinq\Service\EntityActivityQuery::class)]
 class EntityActivityQueryTest extends TestCase {
 
 	/**

@@ -51,14 +51,14 @@ class BookingLinkBookedControllerTest extends TestCase {
 	private function controller(?string $uid, BookingLinkLog $log): BookingLinkBookedController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new BookingLinkBookedController(request: $this->createMock(originalClassName: IRequest::class), session: $session, log: $log);
+		return new BookingLinkBookedController(request: $this->createMock(type: IRequest::class), session: $session, log: $log);
 	}//end controller()
 
 	/**
@@ -76,7 +76,7 @@ class BookingLinkBookedControllerTest extends TestCase {
 			'channel' => 'phone',
 			'subject' => 'Quote Kerkstraat 12',
 		];
-		$log = $this->createMock(originalClassName: BookingLinkLog::class);
+		$log = $this->createMock(type: BookingLinkLog::class);
 		$log->expects($this->once())->method('recent')->with('daan')->willReturn([$booking]);
 
 		$response = $this->controller(uid: 'daan', log: $log)->index();
@@ -93,7 +93,7 @@ class BookingLinkBookedControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testNoSessionIsUnauthorized(): void {
-		$log = $this->createMock(originalClassName: BookingLinkLog::class);
+		$log = $this->createMock(type: BookingLinkLog::class);
 		$log->expects($this->never())->method('recent');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(uid: null, log: $log)->index()->getStatus());

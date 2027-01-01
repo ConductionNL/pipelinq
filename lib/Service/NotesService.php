@@ -28,6 +28,7 @@ use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use Override;
 use RuntimeException;
 
 /**
@@ -61,7 +62,7 @@ class NotesService implements NotesServiceInterface {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getNotes(string $objectType, string $objectId): array {
 		$currentUserId = $this->userSession->getUser()?->getUID();
 		$comments = $this->commentsManager->getForObject(objectType: $objectType, objectId: $objectId, limit: 200, offset: 0);
@@ -107,7 +108,7 @@ class NotesService implements NotesServiceInterface {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function addNote(string $objectType, string $objectId, string $message): array {
 		$userId = $this->authenticatedUserId();
 
@@ -183,7 +184,7 @@ class NotesService implements NotesServiceInterface {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function deleteNote(int $noteId): void {
 		$userId = $this->authenticatedUserId();
 
@@ -205,7 +206,7 @@ class NotesService implements NotesServiceInterface {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function deleteAllNotes(string $objectType, string $objectId): void {
 		$this->commentsManager->deleteCommentsAtObject(
 			objectType: $objectType,

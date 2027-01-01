@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Guard and degrade paths of the survey dispatch.
@@ -41,7 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\SurveyDispatchService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\CompletedInteraction::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SurveyInvitationOccasion::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\JsonSerializableRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\JsonSerializableRows::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SurveyDispatchServiceCoverageTest extends TestCase {
 

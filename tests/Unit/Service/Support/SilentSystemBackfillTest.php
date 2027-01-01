@@ -25,13 +25,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ObjectEventSilence;
 use OCA\Pipelinq\Service\Support\SilentSystemBackfill;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A backfill runs as the system only when a silent path exists, and says why it did not.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\SilentSystemBackfill::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\SilentSystemBackfill::class)]
 class SilentSystemBackfillTest extends TestCase {
 
 	/**
@@ -44,9 +44,9 @@ class SilentSystemBackfillTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function backfill(bool $supported, mixed $result, int $asked): array {
-		$silence = $this->createMock(originalClassName: ObjectEventSilence::class);
+		$silence = $this->createMock(type: ObjectEventSilence::class);
 		$silence->method('isSupported')->willReturn($supported);
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 		$service->expects($this->exactly(count: $asked))->method('runAsSystem')->willReturn($result);
 
 		$host = new class($silence, $service) {

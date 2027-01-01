@@ -22,6 +22,13 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  */
 final class ListQuery {
 	/**
+	 * The limit of a listing without a page size.
+	 *
+	 * @var int
+	 */
+	public const UNBOUNDED = PHP_INT_MAX;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param int                 $limit   The page size.

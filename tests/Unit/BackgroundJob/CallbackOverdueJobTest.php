@@ -90,8 +90,8 @@ class CallbackOverdueJobTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->notificationService = $this->createMock(NotificationService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->groupManager = $this->createMock(type: IGroupManager::class);
 
 		$this->timeFactory->method('getTime')->willReturn(time());
 	}//end setUp()
@@ -238,14 +238,14 @@ class CallbackOverdueJobTest extends TestCase {
 	public function testAnOverdueCallbackOfAGroupNotifiesItsMembers(): void {
 		$members = [];
 		foreach (['kcc-1', 'kcc-2'] as $uid) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$members[] = $user;
 		}
 
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn($members);
-		$this->groupManager->method('get')->with('kcc')->willReturn($group);
+		$this->groupManager->expects($this->atLeastOnce())->method('get')->with('kcc')->willReturn($group);
 
 		$sent = [];
 		$this->notificationService->method('sendNotification')->willReturnCallback(

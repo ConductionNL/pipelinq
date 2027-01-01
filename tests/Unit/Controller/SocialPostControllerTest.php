@@ -46,6 +46,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -54,6 +56,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/social-publishing/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SocialPostController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CrmUserGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\SocialAdvocacyController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\RequestFields::class)]
 class SocialPostControllerTest extends TestCase {
 	/**
 	 * Mock request.
@@ -156,7 +162,7 @@ class SocialPostControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}
@@ -415,11 +421,6 @@ class SocialPostControllerTest extends TestCase {
 	/**
 	 * GET /api/social-posts/{id} answers the post, or 404 when it is not there.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\SocialPostController
-	 * @uses   \OCA\Pipelinq\Controller\CrmUserGuard
-	 * @uses   \OCA\Pipelinq\Controller\SocialAdvocacyController
-	 * @uses   \OCA\Pipelinq\Controller\Support\RequestFields
-	 *
 	 * @return void
 	 */
 	public function testShowAnswersThePostOrNotFound(): void {
@@ -439,18 +440,13 @@ class SocialPostControllerTest extends TestCase {
 	/**
 	 * POST /api/social-posts answers 201 with the draft, or 400 with the service's error.
 	 *
-	 * @covers \OCA\Pipelinq\Controller\SocialPostController
-	 * @uses   \OCA\Pipelinq\Controller\CrmUserGuard
-	 * @uses   \OCA\Pipelinq\Controller\SocialAdvocacyController
-	 * @uses   \OCA\Pipelinq\Controller\Support\RequestFields
-	 *
 	 * @return void
 	 */
 	public function testCreateAnswersCreatedOrTheError(): void {
 		$this->signIn(uid: 'marieke');
 		$this->policy->method('isPrivileged')->willReturn(true);
 		$this->posts->expects($this->exactly(2))->method('createPost')
-			->with($this->isType('array'), 'marieke')
+			->with($this->isArray(), 'marieke')
 			->willReturnOnConsecutiveCalls(['post' => ['id' => 'post-9']], ['error' => 'Text is required']);
 
 		$created = $this->controller->create();
