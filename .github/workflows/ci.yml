@@ -59,7 +59,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@9e6be4bf703d79849681d450db3e4b4ba29b3170
+    uses: ConductionNL/.github/.github/workflows/quality.yml@4572c9ca6e45ad43c3a0921f8bdef336b1818ecb
     with:
       app-name: pipelinq
       php-version: '8.4'
