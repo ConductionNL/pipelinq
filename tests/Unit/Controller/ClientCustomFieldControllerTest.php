@@ -110,7 +110,7 @@ final class ClientCustomFieldControllerTest extends TestCase {
 	 */
 	public function testUsageAnswersTheCount(): void {
 		$service = $this->createMock(type: ClientCustomFieldServiceInterface::class);
-		$service->method('usage')->with('oudId')->willReturn(30);
+		$service->expects($this->once())->method('usage')->with('oudId')->willReturn(30);
 
 		$response = $this->controller(service: $service)->usage(key: 'oudId');
 
