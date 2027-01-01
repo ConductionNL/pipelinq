@@ -41,9 +41,9 @@ trait PortaliqArticleFixture {
 	 */
 	private function portaliqArticleService(?InMemoryRegisters $registers = null, bool $installed = true): ArticleService {
 		$registers = ($registers ?? new InMemoryRegisters());
-		$apps      = $this->createMock(IAppManager::class);
+		$apps      = $this->createStub(IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $installed === true && $app === 'portaliq');
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($registers);
 
 		return new ArticleService(new PortaliqArticleStore($container, $apps, new NullLogger()), new NullLogger());
