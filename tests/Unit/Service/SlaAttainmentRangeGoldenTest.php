@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The range (or the error) of every bucket for given and malformed values,
@@ -41,10 +42,10 @@ use Throwable;
  * compared with the current day, ISO week, month and quarter. Set
  * SLA_RANGE_GOLDEN_RECORD=1 to rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\SlaAttainmentService
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaAttainmentService::class)]
 class SlaAttainmentRangeGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/SlaAttainmentRangeGolden.json';
 
@@ -132,10 +133,10 @@ class SlaAttainmentRangeGoldenTest extends TestCase {
 	 */
 	private function service(): SlaAttainmentService {
 		return new SlaAttainmentService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			ticketService: $this->createMock(originalClassName: TicketService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			ticketService: $this->createMock(type: TicketService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 }//end class

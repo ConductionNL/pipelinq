@@ -21,12 +21,18 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ForecastDealService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the forecast-category lifecycle decision engine.
  */
+#[CoversClass(\OCA\Pipelinq\Service\ForecastDealService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ForecastSlipRule::class)]
+#[UsesClass(\OCA\Pipelinq\Service\FiscalPeriodService::class)]
 class ForecastDealServiceTest extends TestCase {
 	/**
 	 * The app config mock.
@@ -286,10 +292,6 @@ class ForecastDealServiceTest extends TestCase {
 	/**
 	 * A zero or negative configured threshold falls back to the default.
 	 *
-	 * @covers \OCA\Pipelinq\Service\ForecastDealService
-	 * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
-	 * @uses   \OCA\Pipelinq\Service\ForecastSlipRule
-	 *
 	 * @return void
 	 */
 	public function testANonPositiveThresholdFallsBackToTheDefault(): void {
@@ -310,10 +312,6 @@ class ForecastDealServiceTest extends TestCase {
 
 	/**
 	 * A reopened deal whose category is already open needs no reset.
-	 *
-	 * @covers \OCA\Pipelinq\Service\ForecastDealService
-	 * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
-	 * @uses   \OCA\Pipelinq\Service\ForecastSlipRule
 	 *
 	 * @return void
 	 */

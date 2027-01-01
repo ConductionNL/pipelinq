@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\SoftOptInCheck;
 use OCP\Mail\IMailer;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for SoftOptInCheck: why a list or an import cannot take a soft opt-in.
- *
- * @covers \OCA\Pipelinq\Service\SoftOptInCheck
  */
+#[CoversClass(\OCA\Pipelinq\Service\SoftOptInCheck::class)]
 class SoftOptInCheckTest extends TestCase {
 
 	/**
@@ -53,7 +53,7 @@ class SoftOptInCheckTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mailer = $this->createMock(originalClassName: IMailer::class);
+		$this->mailer = $this->createMock(type: IMailer::class);
 		$this->check  = new SoftOptInCheck(mailer: $this->mailer);
 	}//end setUp()
 

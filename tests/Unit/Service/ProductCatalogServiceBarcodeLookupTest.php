@@ -32,17 +32,19 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The barcode lookup end to end, against a mocked object service.
- *
- * @covers \OCA\Pipelinq\Service\ProductCatalogService
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\InjectedObjectService
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ProductCatalogServiceBarcodeLookupTest extends TestCase {
 
 	/**

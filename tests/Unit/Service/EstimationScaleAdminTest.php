@@ -24,7 +24,6 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\EstimationScaleAdmin;
 use OCA\Pipelinq\Service\ProgrammeEstimationService;
 use OCA\Pipelinq\Service\ProgrammePortfolioService;
-use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -53,11 +52,10 @@ class EstimationScaleAdminTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->portfolio = $this->createMock(originalClassName: ProgrammePortfolioService::class);
+		$this->portfolio = $this->createMock(type: ProgrammePortfolioService::class);
 		$estimation = new ProgrammeEstimationService(
 			portfolio: $this->portfolio,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 		$this->admin = new EstimationScaleAdmin(portfolio: $this->portfolio, estimation: $estimation);
 	}//end setUp()

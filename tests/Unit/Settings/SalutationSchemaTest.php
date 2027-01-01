@@ -25,15 +25,16 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reads the register as the import composes it and checks the salutation a
  * letter template prints: optional, plain text, with no default that would
  * fill it for someone who never stated one.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class SalutationSchemaTest extends TestCase {
 	/**
 	 * A schema as the import composes it.
@@ -43,7 +44,7 @@ class SalutationSchemaTest extends TestCase {
 	 * @return array<string, mixed> The schema.
 	 */
 	private function schema(string $key): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

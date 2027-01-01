@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The pane's three calls: who may make them, and what each refusal says.
@@ -54,12 +55,12 @@ use RuntimeException;
  * for it is that a call must carry its own credentials, which a request started
  * by another site cannot. A call on a browser session alone must do nothing.
  *
- * @covers \OCA\Pipelinq\Controller\MailAddInController
- * @covers \OCA\Pipelinq\Controller\MailAddInCallerGate
- * @covers \OCA\Pipelinq\Controller\MailAddInPageController
  *
  * @spec openspec/changes/contact-moments-mail-add-in/specs/mail-add-in/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Controller\MailAddInController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\MailAddInCallerGate::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\MailAddInPageController::class)]
 class MailAddInControllerTest extends TestCase {
 	private OpenMailService&MockObject $openMail;
 	private ObjectOwnerAccessPolicy&MockObject $policy;

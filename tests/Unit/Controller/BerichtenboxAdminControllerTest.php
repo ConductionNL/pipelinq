@@ -28,9 +28,13 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Controller\BerichtenboxAdminController;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -40,6 +44,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Tests for BerichtenboxAdminController.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BerichtenboxAdminController::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BerichtenboxAdminControllerTest extends TestCase {
 
 	/**
@@ -94,7 +103,8 @@ class BerichtenboxAdminControllerTest extends TestCase {
 		return new BerichtenboxAdminController(
 			$this->createMock(IRequest::class),
 			$appConfig,
-			$this->objectService
+			$this->objectService,
+			new RegisterResolverService($appConfig)
 		);
 	}//end controller()
 
@@ -397,11 +407,6 @@ class BerichtenboxAdminControllerTest extends TestCase {
 
 	/**
 	 * A row that is neither an array nor an entity is skipped, not counted.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\BerichtenboxAdminController
-	 * @uses   \OCA\Pipelinq\Util\OptionalPayloadToArray
-	 * @uses   \OCA\Pipelinq\Util\EntityPayload
-	 * @uses   \OCA\Pipelinq\Util\SerialisedPayload
 	 *
 	 * @return void
 	 */

@@ -16,10 +16,9 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\SchemaMapService
- */
+#[CoversClass(\OCA\Pipelinq\Service\SchemaMapService::class)]
 class SchemaMapServiceCoverageTest extends TestCase {
 
 	/**
@@ -28,9 +27,9 @@ class SchemaMapServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableSettingsResolveNothing(): void {
-		$settings = $this->createMock(originalClassName: IAppConfig::class);
+		$settings = $this->createMock(type: IAppConfig::class);
 		$settings->expects($this->once())->method('getValueString')->willThrowException(new RuntimeException('no config'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Failed to build Pipelinq schema map', ['exception' => 'no config']);
 
 		$service = new SchemaMapService(appConfig: $settings, logger: $logger);

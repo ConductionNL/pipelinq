@@ -19,16 +19,20 @@ use OCA\Pipelinq\Service\NotificationService;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A task planned for a colleague notifies them with subject, deadline and client.
- *
- * @covers \OCA\Pipelinq\Listener\TaskAssignedListener
- * @uses   \OCA\Pipelinq\Service\Support\CastingSerialisedToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversClass(\OCA\Pipelinq\Listener\TaskAssignedListener::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class TaskAssignedListenerTest extends TestCase {
 
 	/**

@@ -1,0 +1,10 @@
+{
+	"change": "declarative-pages",
+	"tracking_issue": 6508,
+	"feature_branch": "feature/6508/declarative-pages",
+	"tasks": [
+		{ "id": 1, "title": "PosCustomerSettings: declare as settings page (CnSettingsPage) with a fields section", "status": "done" },
+		{ "id": 2, "title": "Delete the components and CSS that are no longer used, and update or remove their specs", "status": "done" },
+		{ "id": 3, "title": "Spec delta and tests", "status": "done" }
+	]
+}

@@ -40,11 +40,11 @@ class ObjectEventHandlerUpdatedRoutingTest extends TestCase {
 	 * @return ObjectEventHandlerService
 	 */
 	private function buildService(string $entityType, ObjectUpdateDiffService $diffService): ObjectEventHandlerService {
-		$schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
+		$schemaMap = $this->createMock(type: SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturn($entityType);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willReturn($this->createMock(originalClassName: ObjectEventDispatcher::class));
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willReturn($this->createMock(type: ObjectEventDispatcher::class));
 
 		return new ObjectEventHandlerService(
 			schemaMapService: $schemaMap,
@@ -100,12 +100,12 @@ class ObjectEventHandlerUpdatedRoutingTest extends TestCase {
 	}//end oldEntity()
 
 	/**
-	 * A lead update checks assignee and stage, never request status.
+	 * A lead update checks assignee and stage, never ticket status.
 	 *
 	 * @return void
 	 */
 	public function testLeadUpdateChecksAssigneeAndStage(): void {
-		$diff = $this->createMock(originalClassName: ObjectUpdateDiffService::class);
+		$diff = $this->createMock(type: ObjectUpdateDiffService::class);
 		$diff->expects($this->once())->method('dispatchAssigneeChangeIfNeeded');
 		$diff->expects($this->once())->method('dispatchStageChangeIfNeeded');
 		$diff->expects($this->never())->method('dispatchStatusChangeIfNeeded');
@@ -117,19 +117,19 @@ class ObjectEventHandlerUpdatedRoutingTest extends TestCase {
 	}//end testLeadUpdateChecksAssigneeAndStage()
 
 	/**
-	 * A request update checks assignee and status, never lead stage.
+	 * A ticket update checks assignee and status, never lead stage.
 	 *
 	 * @return void
 	 */
-	public function testRequestUpdateChecksAssigneeAndStatus(): void {
-		$diff = $this->createMock(originalClassName: ObjectUpdateDiffService::class);
+	public function testTicketUpdateChecksAssigneeAndStatus(): void {
+		$diff = $this->createMock(type: ObjectUpdateDiffService::class);
 		$diff->expects($this->once())->method('dispatchAssigneeChangeIfNeeded');
 		$diff->expects($this->never())->method('dispatchStageChangeIfNeeded');
 		$diff->expects($this->once())->method('dispatchStatusChangeIfNeeded');
 
-		$this->buildService(entityType: 'request', diffService: $diff)->handleUpdated(
+		$this->buildService(entityType: 'ticket', diffService: $diff)->handleUpdated(
 			newObject: $this->newEntity(),
 			oldObject: $this->oldEntity()
 		);
-	}//end testRequestUpdateChecksAssigneeAndStatus()
+	}//end testTicketUpdateChecksAssigneeAndStatus()
 }//end class

@@ -43,6 +43,9 @@ use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Fake OR ObjectService for the payment coverage tests.
@@ -188,23 +191,22 @@ class PayCovWebhooks {
 /**
  * Coverage tests for PosPaymentService: provider resolution, capture,
  * connection test, storage failure paths and the manager check.
- *
- * @covers \OCA\Pipelinq\Service\PosPaymentService
- * @uses \OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter
- * @uses \OCA\Pipelinq\Service\Payment\MollieAdapter
- * @uses \OCA\Pipelinq\Service\Payment\CcvAdapter
- * @uses \OCA\Pipelinq\Service\Payment\AdyenAdapter
- * @uses \OCA\Pipelinq\Service\Payment\StripeAdapter
- * @uses \OCA\Pipelinq\Service\Payment\BrokerHttpTransport
- * @uses \OCA\Pipelinq\Service\Payment\PaymentWebhook
- * @uses \OCA\Pipelinq\Service\Payment\PaymentRefund
- * @uses \OCA\Pipelinq\Service\Payment\SettlementUpdate
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\Payment\PosTransactionStore
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\PosPaymentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\AbstractPaymentAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\MollieAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\CcvAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\AdyenAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\StripeAdapter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\BrokerHttpTransport::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\PaymentWebhook::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\PaymentRefund::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\SettlementUpdate::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Payment\PosTransactionStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosPaymentServiceCoverageTest extends TestCase {
 
 	/**

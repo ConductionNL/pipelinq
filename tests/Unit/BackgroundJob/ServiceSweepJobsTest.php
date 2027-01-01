@@ -41,6 +41,9 @@ use OCA\Pipelinq\Service\SocialPostService;
 use OCA\Pipelinq\Service\TemplateApprovalSyncService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -49,16 +52,17 @@ use RuntimeException;
 /**
  * Pins each job's interval, the service call it makes, what it logs on success
  * and that a failure is logged instead of escaping the cron run.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\BudgetPeriodResetJob
- * @covers \OCA\Pipelinq\BackgroundJob\CostReconciliationJob
- * @covers \OCA\Pipelinq\BackgroundJob\CtiEventLogCleanupJob
- * @covers \OCA\Pipelinq\BackgroundJob\ScheduledTaskJob
- * @covers \OCA\Pipelinq\BackgroundJob\SearchConsoleImportJob
- * @covers \OCA\Pipelinq\BackgroundJob\SocialMetricsPullJob
- * @covers \OCA\Pipelinq\BackgroundJob\SocialPublishJob
- * @covers \OCA\Pipelinq\BackgroundJob\TemplateApprovalSyncJob
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\BudgetPeriodResetJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\CostReconciliationJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\CtiEventLogCleanupJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ScheduledTaskJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SearchConsoleImportJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SocialMetricsPullJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\SocialPublishJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\TemplateApprovalSyncJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ServiceSweepJobsTest extends TestCase {
 
 	/**
@@ -178,7 +182,7 @@ class ServiceSweepJobsTest extends TestCase {
 	public function testScheduledTasksRunAndAFailureKeepsTheException(): void {
 		$service = $this->createMock(ScheduledTaskService::class);
 		$service->expects($this->once())->method('processScheduledTasks');
-		$job = $this->scheduledTaskJob(service: $service, recurrence: $this->createMock(originalClassName: TaskRecurrenceInterface::class));
+		$job = $this->scheduledTaskJob(service: $service, recurrence: $this->createMock(type: TaskRecurrenceInterface::class));
 
 		$this->runJob($job);
 
@@ -189,7 +193,7 @@ class ServiceSweepJobsTest extends TestCase {
 		$failure = new RuntimeException('boom');
 		$service = $this->createMock(ScheduledTaskService::class);
 		$service->method('processScheduledTasks')->willThrowException($failure);
-		$this->runJob(job: $this->scheduledTaskJob(service: $service, recurrence: $this->createMock(originalClassName: TaskRecurrenceInterface::class)));
+		$this->runJob(job: $this->scheduledTaskJob(service: $service, recurrence: $this->createMock(type: TaskRecurrenceInterface::class)));
 		$this->assertSame([['error', 'ScheduledTaskJob failed', ['exception' => $failure]]], $this->logs);
 	}//end testScheduledTasksRunAndAFailureKeepsTheException()
 
@@ -202,15 +206,15 @@ class ServiceSweepJobsTest extends TestCase {
 	 * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
 	 */
 	public function testScheduledTasksAlsoBringRepeatingTasksBack(): void {
-		$recurrence = $this->createMock(originalClassName: TaskRecurrenceInterface::class);
+		$recurrence = $this->createMock(type: TaskRecurrenceInterface::class);
 		$recurrence->expects($this->once())->method('run');
-		$this->runJob(job: $this->scheduledTaskJob(service: $this->createMock(originalClassName: ScheduledTaskService::class), recurrence: $recurrence));
+		$this->runJob(job: $this->scheduledTaskJob(service: $this->createMock(type: ScheduledTaskService::class), recurrence: $recurrence));
 		$this->assertSame(expected: [], actual: $this->logs);
 
 		$failure    = new RuntimeException('boom');
-		$recurrence = $this->createMock(originalClassName: TaskRecurrenceInterface::class);
+		$recurrence = $this->createMock(type: TaskRecurrenceInterface::class);
 		$recurrence->method('run')->willThrowException($failure);
-		$this->runJob(job: $this->scheduledTaskJob(service: $this->createMock(originalClassName: ScheduledTaskService::class), recurrence: $recurrence));
+		$this->runJob(job: $this->scheduledTaskJob(service: $this->createMock(type: ScheduledTaskService::class), recurrence: $recurrence));
 		$this->assertSame(expected: [['error', 'ScheduledTaskJob: repeating tasks failed', ['exception' => $failure]]], actual: $this->logs);
 	}//end testScheduledTasksAlsoBringRepeatingTasksBack()
 
@@ -224,7 +228,7 @@ class ServiceSweepJobsTest extends TestCase {
 	 */
 	private function scheduledTaskJob(ScheduledTaskService $service, TaskRecurrenceInterface $recurrence): ScheduledTaskJob {
 		return new ScheduledTaskJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			scheduledTaskService: $service,
 			logger: $this->logger(),
 			recurrence: $recurrence,

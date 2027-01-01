@@ -33,14 +33,18 @@ use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tests for the portal quote acceptance endpoint.
- *
- * @covers \OCA\Pipelinq\Controller\PortalQuoteController
- * @uses   \OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance
- * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  */
+#[CoversClass(\OCA\Pipelinq\Controller\PortalQuoteController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
 class PortalQuoteControllerCoverageTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */

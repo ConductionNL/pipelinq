@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\SerialisedEntity;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * An entity serialising to an array is that array; anything else is null.
- *
- * @covers \OCA\Pipelinq\Util\SerialisedEntity
  */
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
 class SerialisedEntityTest extends TestCase {
 
 	/**

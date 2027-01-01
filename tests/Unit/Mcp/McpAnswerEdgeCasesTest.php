@@ -16,13 +16,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Which failures read as forbidden, what the generic failure says and logs,
  * and the store shapes the existing tests leave out.
- *
- * @covers \OCA\Pipelinq\Mcp\McpAnswer
  */
+#[CoversClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
 class McpAnswerEdgeCasesTest extends TestCase {
 	/**
 	 * @return array<string, array{0: string}>
@@ -36,7 +36,7 @@ class McpAnswerEdgeCasesTest extends TestCase {
 
 	#[DataProvider('refusals')]
 	public function testARefusalInAnyCaseIsForbiddenAndNotLogged(string $message): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$this->assertSame(
@@ -46,7 +46,7 @@ class McpAnswerEdgeCasesTest extends TestCase {
 	}
 
 	public function testTheGenericFailureNamesTheOperationAndLogsTheCause(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('Pipelinq MCP: failed to list leads', ['exception' => 'authorisation server down']);
 
@@ -69,7 +69,7 @@ class McpAnswerEdgeCasesTest extends TestCase {
 			}
 		};
 
-		$answer = new McpAnswer(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$answer = new McpAnswer(logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertSame(['id' => 'lead-7', 'title' => 'Acme'], $answer->toArray(item: $entity));
 	}
@@ -79,7 +79,7 @@ class McpAnswerEdgeCasesTest extends TestCase {
 		$plain->id    = 'lead-1';
 		$plain->value = 10;
 
-		$answer = new McpAnswer(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$answer = new McpAnswer(logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertSame(['id' => 'lead-1', 'value' => 10], $answer->toArray(item: $plain));
 		$this->assertSame(['lead-1'], $answer->toArray(item: 'lead-1'));

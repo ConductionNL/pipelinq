@@ -22,22 +22,26 @@ use OCA\Pipelinq\Service\MailIntake\MailIntakeService;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCA\Pipelinq\Service\Support\TicketSenderParties;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
-use Psr\Log\LoggerInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 
 /**
  * Tests for {@see MailIntakeService}.
- *
- * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeService
- * @covers \OCA\Pipelinq\Service\MailIntake\MailIntakeSender
- * @uses   \OCA\Pipelinq\Service\FetchedMailMessage
- * @uses   \OCA\Pipelinq\Service\MailMessageKey
- * @uses   \OCA\Pipelinq\Service\Support\TicketSenderParties
  */
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\MailIntake\MailIntakeSender::class)]
+#[UsesClass(\OCA\Pipelinq\Service\FetchedMailMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\TicketSenderParties::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class MailIntakeServiceTest extends TestCase {
 
 	/** @var MailIntakeAccounts&MockObject */
@@ -65,11 +69,11 @@ final class MailIntakeServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->accounts = $this->createMock(originalClassName: MailIntakeAccounts::class);
-		$this->reader = $this->createMock(originalClassName: MailIntakeReader::class);
-		$this->matcher = $this->createMock(originalClassName: EmailMatchService::class);
-		$this->intake = $this->createMock(originalClassName: InboundTicketService::class);
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->accounts = $this->createMock(type: MailIntakeAccounts::class);
+		$this->reader = $this->createMock(type: MailIntakeReader::class);
+		$this->matcher = $this->createMock(type: EmailMatchService::class);
+		$this->intake = $this->createMock(type: InboundTicketService::class);
+		$this->config = $this->createMock(type: IAppConfig::class);
 		$this->accounts->method('mailboxes')->willReturn([
 			['id' => 3, 'address' => 'Service@Gemeente.nl', 'name' => 'Service', 'owner' => 'functional'],
 		]);
@@ -173,7 +177,7 @@ final class MailIntakeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedIntakeLinksNothingAndAnEmptyInboxWritesNoCursor(): void {
-		$intake = $this->createMock(originalClassName: InboundTicketService::class);
+		$intake = $this->createMock(type: InboundTicketService::class);
 		$intake->method('tryReceive')->willReturn('');
 		$this->reader->method('inboxSince')->willReturnOnConsecutiveCalls([self::row(id: 31, thread: 'x', subject: 'S')], []);
 		$this->reader->method('senderOf')->willReturn('a@b.nl');

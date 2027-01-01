@@ -26,12 +26,20 @@ use DateTimeImmutable;
 use OCA\Pipelinq\Service\BusinessHoursCalculator;
 use OCA\Pipelinq\Service\HolidayCalendarService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Verify 24x7 / business-hours / extended-business-hours arithmetic.
  */
+#[CoversClass(\OCA\Pipelinq\Service\BusinessHoursCalculator::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BusinessCalendar::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DaySpan::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RemainingMinutes::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CalendarYear::class)]
+#[UsesClass(\OCA\Pipelinq\Service\HolidayCalendarService::class)]
 class BusinessHoursCalculatorTest extends TestCase {
 	private IAppConfig $appConfig;
 
@@ -224,8 +232,6 @@ class BusinessHoursCalculatorTest extends TestCase {
 	/**
 	 * A malformed configured window falls back to 09:00-17:00.
 	 *
-	 * @covers \OCA\Pipelinq\Service\BusinessHoursCalculator
-	 *
 	 * @return void
 	 */
 	public function testMalformedBusinessHoursWindowFallsBackToDefaults(): void {
@@ -242,9 +248,6 @@ class BusinessHoursCalculatorTest extends TestCase {
 	/**
 	 * When no day within a year is open, the search for an opening gives up and the
 	 * working-day walk runs to its five-year bound instead of looping forever.
-	 *
-	 * @covers \OCA\Pipelinq\Service\BusinessHoursCalculator
-	 * @uses   \OCA\Pipelinq\Service\BusinessCalendar
 	 *
 	 * @return void
 	 */

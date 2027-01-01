@@ -64,6 +64,7 @@ class CallMirrorRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$removed = $this->mirror->purgeExpired();
 		$this->logger->info('Call mirror retention run completed', ['removed' => $removed]);

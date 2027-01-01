@@ -40,6 +40,7 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCA\Pipelinq\Service\Support\SchemaRowArrays;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -60,6 +61,7 @@ use Throwable;
  * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Budget gating spans many period/threshold branches; complexity is inherent.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The budget row, its alert and the cost it counts are its whole job.
  */
 class BudgetService implements BudgetServiceInterface {
 	use PayloadToArray;
@@ -126,16 +128,24 @@ class BudgetService implements BudgetServiceInterface {
 		$maxCostEur = (float)($budget['maxCostEur'] ?? 0);
 		$currentEur = (float)($budget['currentPeriodCostEur'] ?? 0);
 
-		if ($maxMessages > 0 && ($currentMsgs + 1) > $maxMessages) {
+		if (self::exceeds(limit: $maxMessages, after: ($currentMsgs + 1)) === true) {
 			return false;
 		}
 
-		if ($maxCostEur > 0 && ($currentEur + $estimatedCostEur) > $maxCostEur) {
-			return false;
-		}
-
-		return true;
+		return self::exceeds(limit: $maxCostEur, after: ($currentEur + $estimatedCostEur)) === false;
 	}//end canSend()
+
+	/**
+	 * Whether an amount after sending goes over a limit; a limit of zero or less means no limit.
+	 *
+	 * @param int|float $limit The limit for the period.
+	 * @param int|float $after The amount for the period after this message.
+	 *
+	 * @return bool True when the limit is set and would be exceeded.
+	 */
+	private static function exceeds(int|float $limit, int|float $after): bool {
+		return $limit > 0 && $after > $limit;
+	}//end exceeds()
 
 	/**
 	 * Record a successful send against the budget.
@@ -174,6 +184,49 @@ class BudgetService implements BudgetServiceInterface {
 	}//end recordSend()
 
 	/**
+	 * Add a delivered message's realised cost to the provider's budget.
+	 *
+	 * The message itself was counted when it was sent, so only
+	 * `currentPeriodCostEur` grows here. The soft-alert fires once per period,
+	 * as for a send.
+	 *
+	 * @param ProviderCost $charge The tenant, provider and EUR cost.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
+	 */
+	public function recordCost(ProviderCost $charge): void {
+		$budget = $this->loadBudget(tenantId: $charge->tenantId, providerId: $charge->providerId);
+		if ($budget === null || $charge->costEur <= 0.0) {
+			return;
+		}
+
+		$payload = $budget;
+		$payload['currentPeriodCostEur'] = (((float)($budget['currentPeriodCostEur'] ?? 0)) + $charge->costEur);
+		$this->saveObject(payload: $this->withAlert(charge: $charge, payload: $payload), id: $this->extractId(payload: $budget));
+	}//end recordCost()
+
+	/**
+	 * The budget row, stamped as alerted (and the alert fired) when its cost crosses the threshold.
+	 *
+	 * @param ProviderCost         $charge  The cost just added.
+	 * @param array<string, mixed> $payload The budget row with the cost added.
+	 *
+	 * @return array<string, mixed> The row to save.
+	 */
+	private function withAlert(ProviderCost $charge, array $payload): array {
+		$messages = (int)($payload['currentPeriodMessages'] ?? 0);
+		if ($this->crossesAlertThreshold(budget: $payload, newMessages: $messages, newCost: (float)$payload['currentPeriodCostEur']) === false) {
+			return $payload;
+		}
+
+		$payload['alertedAtPeriodStart'] = $this->nowIso();
+		$this->fireAlert(tenantId: $charge->tenantId, providerId: $charge->providerId, budget: $payload);
+		return $payload;
+	}//end withAlert()
+
+	/**
 	 * Whether this send crosses the alert threshold (messages or cost) for the first time this period.
 	 *
 	 * Soft-alert: fire exactly once per period when crossing the
@@ -194,7 +247,7 @@ class BudgetService implements BudgetServiceInterface {
 			return false;
 		}
 
-		if ($maxMessages > 0 && $newMessages >= (int)ceil($maxMessages * $thresholdPct)) {
+		if ($maxMessages > 0 && $newMessages >= (int)ceil((float)$maxMessages * $thresholdPct)) {
 			return true;
 		}
 
@@ -212,6 +265,7 @@ class BudgetService implements BudgetServiceInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
+	#[Override]
 	public function resetPeriods(): int {
 		$rows = $this->loadAllBudgets();
 		if ($rows === []) {
@@ -307,6 +361,25 @@ class BudgetService implements BudgetServiceInterface {
 	}//end loadAllBudgets()
 
 	/**
+	 * The save options for the budget schema, targeting an existing row when an id is given.
+	 *
+	 * @param string $id Existing id or empty.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(string $id): ObjectSaveOptions {
+		$saveUuid = null;
+		if ($id !== '') {
+			$saveUuid = $id;
+		}
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
+			uuid: $saveUuid
+		);
+	}//end saveOptions()
+
+	/**
 	 * Persist a budget payload.
 	 *
 	 * Return value is available for callers that need the saved row (e.g. to
@@ -327,18 +400,7 @@ class BudgetService implements BudgetServiceInterface {
 		}
 
 		try {
-			$saveUuid = null;
-			if ($id !== '') {
-				$saveUuid = $id;
-			}
-
-			$saved = $objectService->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $this->getRegisterSlug(), schema: $this->getSchemaSlug()),
-					uuid: $saveUuid
-				)
-			);
+			$saved = $objectService->saveObject(object: $payload, options: $this->saveOptions(id: $id));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'BudgetService.saveObject: save failed',

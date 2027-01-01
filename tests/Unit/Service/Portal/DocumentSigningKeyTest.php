@@ -27,13 +27,13 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The signing key is generated and stored once when absent, and a correctly
  * signed token with an unusable payload is refused.
- *
- * @covers \OCA\Pipelinq\Service\Portal\DocumentSigningService
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\DocumentSigningService::class)]
 class DocumentSigningKeyTest extends TestCase {
 	/**
 	 * Base64url without padding, as the service encodes.
@@ -55,7 +55,7 @@ class DocumentSigningKeyTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->with('pipelinq', $this->anything(), '')->willReturn('');
 		$appConfig->expects($this->once())->method('setValueString')
-			->with('pipelinq', $this->isType('string'), 'generated-key', false, true);
+			->with('pipelinq', $this->isString(), 'generated-key', false, true);
 
 		$random = $this->createMock(ISecureRandom::class);
 		$random->expects($this->once())->method('generate')

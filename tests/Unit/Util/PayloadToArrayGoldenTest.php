@@ -23,7 +23,10 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use JsonSerializable;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -34,17 +37,18 @@ use Throwable;
  * Runs each class's private toArray() on the same representative inputs and
  * compares the result with PayloadToArrayGolden.json. Set
  * PAYLOAD_TO_ARRAY_GOLDEN_RECORD=1 to rewrite the golden file.
- *
- * @covers \OCA\Pipelinq\Util\PayloadToArray
- * @covers \OCA\Pipelinq\Util\SerialisedToArray
- * @covers \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @covers \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
  */
+#[CoversTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class PayloadToArrayGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/PayloadToArrayGolden.json';

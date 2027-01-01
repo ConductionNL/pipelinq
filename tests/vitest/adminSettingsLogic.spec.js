@@ -58,7 +58,9 @@ vi.mock('@nextcloud/initial-state', () => ({
 vi.mock('../../src/components/admin/AgentProfileSettings.vue', () => stub('A'))
 vi.mock('../../src/components/admin/ForecastSettings.vue', () => stub('B'))
 vi.mock('../../src/components/admin/SkillSettings.vue', () => stub('D'))
-vi.mock('../../src/views/admin/PosCustomerSettings.vue', () => stub('E'))
+vi.mock('../../src/views/admin/posCustomerSettingsSection.js', () => ({
+	PosCustomerSettingsSection: stub('E').default,
+}))
 vi.mock('../../src/views/settings/CtiEventLog.vue', () => stub('F'))
 vi.mock('../../src/views/settings/BackgroundServiceAccountSettings.vue', () =>
 	stub('BackgroundServiceAccountSettings'),
@@ -341,7 +343,7 @@ describe('tabs', () => {
 			'GeneralTab',
 			'IntegrationsTab',
 			'MarketingTab',
-			'PosCustomerSettings',
+			'PosCustomerSettingsSection',
 			'PosTab',
 		])
 		for (const tab of [GeneralTab, ConnectionsTab, PosTab, MarketingTab]) {

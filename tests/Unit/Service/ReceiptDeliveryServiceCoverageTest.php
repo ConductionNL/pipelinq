@@ -26,6 +26,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\InvoiceSequenceService;
 use OCA\Pipelinq\Service\ReceiptDeliveryService;
@@ -39,31 +41,32 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Receipt delivery over a mocked register, mailer and invoice sequence.
- *
- * @covers \OCA\Pipelinq\Service\ReceiptDeliveryService
- * @uses   \OCA\Pipelinq\Service\ReceiptService
- * @uses   \OCA\Pipelinq\Service\ReceiptLines
- * @uses   \OCA\Pipelinq\Lifecycle\PosAccessPolicy
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroup
- * @uses   \OCA\Pipelinq\Lifecycle\ConfiguredGroupGate
- * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Service\ReceiptAction
- * @uses   \OCA\Pipelinq\Service\ReceiptLayout
- * @uses   \OCA\Pipelinq\Service\Quote\QuoteDocumentData
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ReceiptDeliveryService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptLines::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptAction::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptLayout::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteDocumentData::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReceiptLogHistory::class)]
 class ReceiptDeliveryServiceCoverageTest extends TestCase {
 
 	/**
@@ -217,25 +220,25 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 		];
 		$this->lines = [['transaction' => 'tx-1', 'description' => 'Koffie', 'quantity' => 1, 'unitPrice' => 42.5, 'lineTotal' => 42.5]];
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default
 		);
 
-		$this->l10n = $this->createMock(originalClassName: IL10N::class);
+		$this->l10n = $this->createMock(type: IL10N::class);
 		$this->l10n->method('t')->willReturnCallback(fn (string $text, $params = []): string => vsprintf($text, (array) $params));
 
-		$this->message = $this->createMock(originalClassName: IMessage::class);
-		$this->mailer = $this->createMock(originalClassName: IMailer::class);
+		$this->message = $this->createMock(type: IMessage::class);
+		$this->mailer = $this->createMock(type: IMailer::class);
 		$this->mailer->method('createMessage')->willReturn($this->message);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => $uid === 'admin');
 		$groups->method('isInGroup')->willReturn(false);
 
-		$this->sequence = $this->createMock(originalClassName: InvoiceSequenceService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->sequence = $this->createMock(type: InvoiceSequenceService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireObjectService();
 
 		$this->service = new ReceiptDeliveryService(
@@ -665,8 +668,8 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 		$this->assertNull(actual: $log['errorMessage']);
 		$this->assertSame(expected: 'pieter', actual: $log['actor']);
 		$printedAt = (new DateTimeImmutable($log['printedAt']))->getTimestamp();
-		$this->assertGreaterThanOrEqual(expected: $before - 1, actual: $printedAt);
-		$this->assertLessThanOrEqual(expected: time() + 1, actual: $printedAt);
+		$this->assertGreaterThanOrEqual(minimum: $before - 1, actual: $printedAt);
+		$this->assertLessThanOrEqual(maximum: time() + 1, actual: $printedAt);
 	}//end testEmailReceiptSendsToTheCustomerAndLogsIt()
 
 	/**

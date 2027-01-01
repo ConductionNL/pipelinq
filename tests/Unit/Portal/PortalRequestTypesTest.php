@@ -41,6 +41,22 @@ class PortalRequestTypesTest extends TestCase {
 	}//end testTheRequestActionOffersTheFourTypes()
 
 	/**
+	 * Each type is a card with the board's label and a line under it.
+	 *
+	 * @return void
+	 */
+	public function testEachTypeIsACardWithItsLine(): void {
+		$options = PortalRequestTypes::optionsProviders()['requestType']['options'];
+
+		$this->assertSame(
+			expected: ['Bug melden', 'Storing melden', 'Vraag stellen', 'App of omgeving aanvragen'],
+			actual: array_column(array: $options, column_key: 'label')
+		);
+		$this->assertSame(expected: 'Iets werkt anders dan het hoort.', actual: $options[0]['description']);
+		$this->assertSame(expected: 'Een app erbij, een omgeving of meer ruimte.', actual: $options[3]['description']);
+	}//end testEachTypeIsACardWithItsLine()
+
+	/**
 	 * Every per-type choice list ends with Anders and N.v.t.
 	 *
 	 * @return void
@@ -142,12 +158,18 @@ class PortalRequestTypesTest extends TestCase {
 		$this->assertSame(expected: 'Soort ticket', actual: $configs['requestType']['label']);
 		$this->assertSame(expected: 'Waar gebeurde het?', actual: $configs['environment']['label']);
 		$this->assertSame(expected: 'In welke app?', actual: $configs['affectedApp']['label']);
+		$this->assertSame(
+			expected: [['when' => ['field' => 'requestType', 'op' => 'in', 'value' => ['bug', 'storing']], 'label' => 'Wat ging er mis?']],
+			actual: PortalRequestTypes::descriptionLabels()
+		);
 	}//end testTheFieldsAskInTheBoardsWords()
 
 	/**
 	 * The app follows the chosen environment's apps, then anders and nvt.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-the-app-follows-the-chosen-environment
 	 */
 	public function testTheAppFollowsTheChosenEnvironment(): void {
 		$from = PortalRequestTypes::fieldConfigs()['affectedApp']['optionsFrom'];

@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\ReceiptLines;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for ReceiptLines: the VAT lines and item lines a receipt prints.
- *
- * @covers \OCA\Pipelinq\Service\ReceiptLines
  */
+#[CoversClass(\OCA\Pipelinq\Service\ReceiptLines::class)]
 class ReceiptLinesTest extends TestCase {
 
 	/**
@@ -39,7 +39,7 @@ class ReceiptLinesTest extends TestCase {
 	 * @return ReceiptLines
 	 */
 	private function lines(): ReceiptLines {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(callback: static fn (string $text): string => 'tr:'.$text);
 
 		return new ReceiptLines(l10n: $l10n);

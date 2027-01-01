@@ -29,10 +29,20 @@ those two. The static app list SHALL stay declared as the fallback.
 
 ### Requirement: The first step of a client request asks in the words of board PtTicketNew
 The client `createRequest` action SHALL label `requestType` "Soort ticket", `environment` "Waar gebeurde het?" and
-`affectedApp` "In welke app?".
+`affectedApp` "In welke app?", and SHALL declare for `description` a `labelWhen` "Wat ging er mis?" while the type is
+bug or storing; for the other types it stays "Omschrijving". Each request type SHALL be offered as a card with the
+board's label and a line under it.
 
 #### Scenario: The fields ask in the board's words
 @e2e exclude covered by PortalRequestTypesTest::testTheFieldsAskInTheBoardsWords (phpunit): the three labels of the first step
 - GIVEN the client `createRequest` action (board conduction/PtTicketNew)
 - WHEN the portal reads the field configs of `requestType`, `environment` and `affectedApp`
 - THEN their labels are "Soort ticket", "Waar gebeurde het?" and "In welke app?"
+- AND `description` declares `labelWhen` "Wat ging er mis?" for `requestType` in bug and storing
+
+#### Scenario: Each type is a card with its line
+@e2e exclude covered by PortalRequestTypesTest::testEachTypeIsACardWithItsLine (phpunit): the four type options carry the board's labels and descriptions
+- GIVEN the client `createRequest` action (board conduction/PtTicketNew)
+- WHEN the portal reads the options of `requestType`
+- THEN they are "Bug melden", "Storing melden", "Vraag stellen" and "App of omgeving aanvragen"
+- AND each has its line, such as "Iets werkt anders dan het hoort." under "Bug melden"

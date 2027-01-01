@@ -76,10 +76,10 @@ class RecentActivityServiceTest extends TestCase {
 	 * @return RecentActivityService The service.
 	 */
 	private function service(array $items, array $trails, array &$read=[]): RecentActivityService {
-		$worklist = $this->createMock(originalClassName: WorklistService::class);
+		$worklist = $this->createMock(type: WorklistService::class);
 		$worklist->expects($this->once())->method('items')->with('daan', ['clientNames' => false])->willReturn(['items' => $items, 'total' => count($items)]);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('getLogs')->willReturnCallback(
 			static function (string $uuid) use ($trails, &$read): array {
 				$read[] = $uuid;
@@ -95,7 +95,7 @@ class RecentActivityServiceTest extends TestCase {
 		return new RecentActivityService(
 			worklist: $worklist,
 			objectService: $objects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 
@@ -335,15 +335,15 @@ class RecentActivityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableWorkIsNoActivity(): void {
-		$worklist = $this->createMock(originalClassName: WorklistService::class);
+		$worklist = $this->createMock(type: WorklistService::class);
 		$worklist->method('items')->willThrowException(exception: new RuntimeException('register down'));
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('getLogs');
 
 		$service = new RecentActivityService(
 			worklist: $worklist,
 			objectService: $objects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$this->assertSame(expected: [], actual: $service->forUser(userId: 'daan'));
@@ -359,10 +359,10 @@ class RecentActivityServiceTest extends TestCase {
 		$scoped['record']['@self'] += ['register' => 12, 'schema' => '34'];
 		$bare = self::item(uuid: 't2', kind: 'request', title: 'Bin', updated: '2026-11-20T07:00:00+00:00');
 
-		$worklist = $this->createMock(originalClassName: WorklistService::class);
+		$worklist = $this->createMock(type: WorklistService::class);
 		$worklist->method('items')->willReturn(['items' => [$scoped, $bare], 'total' => 2]);
 		$filters = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('getLogs')->willReturnCallback(
 			static function (string $uuid, array $given=[]) use (&$filters): array {
 				$filters[$uuid] = $given;
@@ -373,7 +373,7 @@ class RecentActivityServiceTest extends TestCase {
 		(new RecentActivityService(
 			worklist: $worklist,
 			objectService: $objects,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		))->forUser(userId: 'daan');
 
 		$this->assertSame(expected: ['t1' => ['register' => '12', 'schema' => '34'], 't2' => []], actual: $filters);
@@ -388,7 +388,7 @@ class RecentActivityServiceTest extends TestCase {
 	 */
 	public function testABareItemAndAScalarRow(): void {
 		$filters = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('getLogs')->willReturnCallback(
 			static function (string $uuid, array $given=[]) use (&$filters): array {
 				$filters[$uuid] = $given;
@@ -396,7 +396,7 @@ class RecentActivityServiceTest extends TestCase {
 			}
 		);
 
-		$trail   = new ActivityTrail(objectService: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$trail   = new ActivityTrail(objectService: $objects, logger: $this->createMock(type: LoggerInterface::class));
 		$dated   = self::item(uuid: 't1', kind: 'request', title: 'Dated', updated: '2026-11-21T07:00:00+00:00');
 		$entries = $trail->latest(items: [['id' => 't3', 'title' => 'Bare', 'kind' => 'request'], $dated]);
 

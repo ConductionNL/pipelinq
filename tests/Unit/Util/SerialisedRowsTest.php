@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Tests\Unit\Service\Support\JsonSerializableRowsTest;
 use OCA\Pipelinq\Util\SerialisedRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Rows with jsonSerialize() are serialised, arrays kept, the rest dropped.
- *
- * @covers \OCA\Pipelinq\Util\SerialisedRows
  */
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedRows::class)]
 class SerialisedRowsTest extends TestCase {
 
 	/**

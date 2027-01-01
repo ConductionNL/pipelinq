@@ -27,12 +27,12 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The first admin is the acting user; no group or no members is null.
- *
- * @covers \OCA\Pipelinq\Util\FirstAdminUser
  */
+#[CoversTrait(\OCA\Pipelinq\Util\FirstAdminUser::class)]
 class FirstAdminUserTest extends TestCase {
 
 	/**

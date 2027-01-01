@@ -22,28 +22,32 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
-use Psr\Container\ContainerInterface;
-use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
-use OCA\Pipelinq\Kernel\Contracts\LoyaltyEngineServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\Pipelinq\Kernel\Contracts\LoyaltyEngineServiceInterface;
 use OCA\Pipelinq\Listener\PosTransactionCompletedListener;
 use OCA\Pipelinq\Service\LoyaltyEngineService;
 use OCA\Pipelinq\Service\SchemaMapService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * A deleted transaction and an object without a schema award nothing and
  * never reach the schema map; the configured posTransaction_schema still
  * identifies a transaction the schema map does not know.
- *
- * @covers \OCA\Pipelinq\Listener\PosTransactionCompletedListener
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Listener\PosTransactionCompletedListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class PosTransactionCompletedListenerGuardsTest extends TestCase {
 	/**
 	 * The loyalty engine.
@@ -72,9 +76,9 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->engine = $this->createMock(originalClassName: LoyaltyEngineService::class);
-		$this->schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->engine = $this->createMock(type: LoyaltyEngineService::class);
+		$this->schemaMap = $this->createMock(type: SchemaMapService::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'posTransaction_schema' ? 's-pos' : $default)
 		);
@@ -83,7 +87,7 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 			container: new FakeContainer(services: [LoyaltyEngineServiceInterface::class => $this->engine]),
 			schemaMapService: $this->schemaMap,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -136,9 +140,9 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEngineIsOnlyBuiltForATransaction(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'posTransaction_schema' ? 's-pos' : $default)
 		);
@@ -146,7 +150,7 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 			container: $container,
 			schemaMapService: $this->schemaMap,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$listener->handle(event: new ObjectCreatedEvent(object: $this->transaction(schema: 's-client')));

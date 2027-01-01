@@ -32,6 +32,8 @@ use OCA\Pipelinq\Service\Portal\PortalMessageReply;
 use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +42,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalMessageReply::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
 class PortalMessageReplyTest extends TestCase {
 
 	private const NOW = '2026-12-05T10:15:00+00:00';
@@ -60,8 +65,8 @@ class PortalMessageReplyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader      = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->attachments = $this->createMock(originalClassName: PortalRequestAttachments::class);
+		$this->reader      = $this->createMock(type: MainRegisterReader::class);
+		$this->attachments = $this->createMock(type: PortalRequestAttachments::class);
 	}//end setUp()
 
 	/**
@@ -70,7 +75,7 @@ class PortalMessageReplyTest extends TestCase {
 	 * @return PortalMessageReply
 	 */
 	private function service(): PortalMessageReply {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: self::NOW));
 		return new PortalMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
 	}//end service()
@@ -272,9 +277,6 @@ class PortalMessageReplyTest extends TestCase {
 
 	/**
 	 * A saved reply without any id cannot carry files: none is stored and the id is empty.
-	 *
-	 * @covers \OCA\Pipelinq\Service\Portal\PortalMessageReply
-	 * @uses   \OCA\Pipelinq\Service\Portal\PortalAnswer
 	 *
 	 * @return void
 	 */

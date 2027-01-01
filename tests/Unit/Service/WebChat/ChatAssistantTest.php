@@ -27,12 +27,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * REQ-WCH-003: the assistant answers only with hermiq present and the channel's assistant on.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\ChatAssistant
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\ChatAssistant::class)]
 class ChatAssistantTest extends TestCase {
 
 	/**
@@ -43,14 +43,14 @@ class ChatAssistantTest extends TestCase {
 	 * @return ChatAssistant
 	 */
 	private function assistant(?object $entryPoint): ChatAssistant {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		if ($entryPoint === null) {
 			$container->method('get')->willThrowException(new RuntimeException('not installed'));
 		} else {
 			$container->method('get')->with(ChatAssistant::ENTRY_POINT)->willReturn($entryPoint);
 		}
 
-		return new ChatAssistant(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ChatAssistant(container: $container, logger: $this->createMock(type: LoggerInterface::class));
 	}//end assistant()
 
 	/**

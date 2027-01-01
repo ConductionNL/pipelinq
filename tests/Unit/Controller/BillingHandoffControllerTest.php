@@ -37,12 +37,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for BillingHandoffController.
- *
- * @covers \OCA\Pipelinq\Controller\BillingHandoffController
  */
+#[CoversClass(\OCA\Pipelinq\Controller\BillingHandoffController::class)]
 class BillingHandoffControllerTest extends TestCase {
 
 	/**
@@ -87,13 +87,13 @@ class BillingHandoffControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->handoff = $this->createMock(originalClassName: TimeBillingHandoffService::class);
-		$this->policy = $this->createMock(originalClassName: BillingHandoffAccessPolicy::class);
-		$this->integrations = $this->createMock(originalClassName: IntegrationDetector::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->handoff = $this->createMock(type: TimeBillingHandoffService::class);
+		$this->policy = $this->createMock(type: BillingHandoffAccessPolicy::class);
+		$this->integrations = $this->createMock(type: IntegrationDetector::class);
+		$this->session = $this->createMock(type: IUserSession::class);
 
 		$this->controller = new BillingHandoffController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			handoffService: $this->handoff,
 			accessPolicy: $this->policy,
 			integrations: $this->integrations,
@@ -109,7 +109,7 @@ class BillingHandoffControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $manager): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('jan');
 		$this->session->method('getUser')->willReturn($user);
 		$this->policy->method('isManager')->with('jan')->willReturn($manager);

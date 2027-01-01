@@ -33,6 +33,9 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * On a cache miss: the answer, the cache row written (its timestamps as
@@ -41,23 +44,23 @@ use RuntimeException;
  * AvailabilityCacheGolden.json. Set AVAILABILITY_CACHE_GOLDEN_RECORD=1 to
  * rewrite the file, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Service\AvailabilityService
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\RowIdOf
- * @uses \OCA\Pipelinq\Util\RowIdentity
- * @uses \OCA\Pipelinq\Util\EntityIdOf
- * @uses \OCA\Pipelinq\Util\NullableRowIdOf
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\AvailabilityService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullableRowIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AvailabilityCacheGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/AvailabilityCacheGolden.json';
 
@@ -156,7 +159,7 @@ class AvailabilityCacheGoldenTest extends TestCase {
 			],
 			$config
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
@@ -174,7 +177,7 @@ class AvailabilityCacheGoldenTest extends TestCase {
 			]
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($resource);
 		$objects->method('findAll')->willReturn([]);
 		$objects->method('saveObject')->willReturnCallback(
@@ -188,7 +191,7 @@ class AvailabilityCacheGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
 				$this->events[] = ['warning' => (string)$message, 'context' => $context];
@@ -197,7 +200,7 @@ class AvailabilityCacheGoldenTest extends TestCase {
 
 		return new AvailabilityService(
 			appConfig: $appConfig,
-			cacheFactory: $this->createMock(originalClassName: ICacheFactory::class),
+			cacheFactory: $this->createMock(type: ICacheFactory::class),
 			logger: $logger,
 			objectService: $objects,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),);

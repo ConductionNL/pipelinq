@@ -26,12 +26,12 @@ use OCA\Pipelinq\Kernel\Contracts\ListObjectStoreInterface;
 use OCA\Pipelinq\Service\Marketing\SubmitterIdentity;
 use OCA\Pipelinq\Service\Marketing\SubmitterParties;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A match by the first address that finds one wins; otherwise the record is created.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\SubmitterParties
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\SubmitterParties::class)]
 class SubmitterPartiesTest extends TestCase {
 
 	/**
@@ -81,13 +81,13 @@ class SubmitterPartiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreatedPartiesAreSavedThroughTheIdentity(): void {
-		$store = $this->createMock(originalClassName: ListObjectStoreInterface::class);
+		$store = $this->createMock(type: ListObjectStoreInterface::class);
 		$store->method('findAll')->willReturn([]);
 		$store->method('idOf')->willReturnCallback(static fn (?array $payload): string => (string)($payload['id'] ?? ''));
 		$store->method('save')->willReturnCallback(
 			static fn (string $schemaSlug, array $payload): array => ['id' => $schemaSlug . '-' . ($payload['contactsUid'] ?? 'none')]
 		);
-		$identity = $this->createMock(originalClassName: SubmitterIdentity::class);
+		$identity = $this->createMock(type: SubmitterIdentity::class);
 		$identity->expects($this->exactly(count: 2))->method('save')->willReturnCallback(
 			static fn (string $objectType, array $payload, callable $save): ?array => $save($payload + ['contactsUid' => 'uid'])
 		);
@@ -103,11 +103,11 @@ class SubmitterPartiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoIdWhenTheIdentitySavesNothing(): void {
-		$store = $this->createMock(originalClassName: ListObjectStoreInterface::class);
+		$store = $this->createMock(type: ListObjectStoreInterface::class);
 		$store->method('findAll')->willReturn([]);
 		$store->method('idOf')->willReturnCallback(static fn (?array $payload): string => (string)($payload['id'] ?? ''));
 		$store->expects($this->never())->method('save');
-		$identity = $this->createMock(originalClassName: SubmitterIdentity::class);
+		$identity = $this->createMock(type: SubmitterIdentity::class);
 		$identity->method('save')->willReturn(null);
 
 		$parties = new SubmitterParties(store: $store, identity: $identity);

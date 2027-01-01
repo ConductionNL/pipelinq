@@ -74,15 +74,28 @@ trait BookingMinutes {
 				continue;
 			}
 
-			$open = $this->minutesOfClock(time: (string)($entry['openTime'] ?? ''));
-			$close = $this->minutesOfClock(time: (string)($entry['closeTime'] ?? ''));
-			if ($open !== null && $close !== null && $close > $open) {
-				$total += ($close - $open);
-			}
+			$total += $this->entryMinutes(entry: $entry);
 		}
 
 		return $total;
 	}//end openMinutesOnDay()
+
+	/**
+	 * The minutes one working-hours entry is open: 0 when a time is unreadable or it closes before it opens.
+	 *
+	 * @param array<string, mixed> $entry The working-hours entry.
+	 *
+	 * @return int
+	 */
+	private function entryMinutes(array $entry): int {
+		$open  = $this->minutesOfClock(time: (string)($entry['openTime'] ?? ''));
+		$close = $this->minutesOfClock(time: (string)($entry['closeTime'] ?? ''));
+		if ($open === null || $close === null || $close <= $open) {
+			return 0;
+		}
+
+		return ($close - $open);
+	}//end entryMinutes()
 
 	/**
 	 * Whether one of the resource's vacations covers the date, both ends

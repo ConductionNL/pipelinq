@@ -60,7 +60,7 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 		$entity->setUuid('prog-1');
 		$entity->setObject($programme);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($entity);
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config = []) use ($rules, $options): array {
@@ -83,7 +83,7 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'pipelinq',
@@ -95,7 +95,7 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 
 		return new LoyaltyProgrammeService(
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objects,
 			lifecycleGraph: new SchemaLifecycleGraph(settingsDir: __DIR__.'/../../../lib/Settings'),
 			registerResolver: new RegisterResolverService(appConfig: $config),
@@ -151,4 +151,25 @@ class LoyaltyProgrammeActivationRefusalTest extends TestCase {
 		$this->assertSame(expected: 'Cannot activate: einddatum must be after startdatum', actual: $message);
 		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testAnEndDateBeforeTheStartDateIsRefused()
+
+	/**
+	 * A programme with a points rule, a redemption option and a consistent date
+	 * range activates: it is saved as active and the activation is logged with
+	 * the programme and who triggered it.
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#req-loy-001-01
+	 *
+	 * @return void
+	 */
+	public function testAValidProgrammeIsSavedAsActive(): void {
+		$programme = ['status' => 'draft', 'startDate' => '2026-01-01', 'endDate' => '2026-12-31'];
+		$service   = $this->service(programme: $programme, rules: 1, options: 1);
+
+		$this->assertSame(expected: [], actual: $service->validateForActivation(programmeId: 'prog-1'));
+
+		$service->activate(programmeId: 'prog-1', activatedBy: 'admin');
+
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'active', actual: $this->saved[0]['status'] ?? ($this->saved[0]['object']['status'] ?? null));
+	}//end testAValidProgrammeIsSavedAsActive()
 }//end class

@@ -25,21 +25,24 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Follow-up task creation on disposition.
- *
- * @covers \OCA\Pipelinq\Service\CtiDispositionService
- * @uses \OCA\Pipelinq\Service\CallDisposition
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\CtiDispositionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CallDisposition::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class DispositionTaskCreationTest extends TestCase {
 
 	/**

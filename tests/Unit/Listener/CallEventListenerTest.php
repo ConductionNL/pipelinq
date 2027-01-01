@@ -19,6 +19,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 // Declares nothing when integriq's real class is there; needed under the bare bootstrap.
 require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
@@ -30,37 +32,36 @@ require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
  * built the way `CtiEventIntake::dispatchFor()` builds it. The first test is
  * the wiring: a listener nobody registers has a green suite and never runs.
  *
- * @covers \OCA\Pipelinq\Listener\CallEventListener
- * @uses   \OCA\Pipelinq\AppInfo\Application
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Adapter\AdapterRegistrar
- * @uses   \OCA\Pipelinq\BackgroundJob\JobRegistrar
- * @uses   \OCA\Pipelinq\Dashboard\DashboardRegistrar
- * @uses   \OCA\Pipelinq\Integration\IntegrationRegistrar
- * @uses   \OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar
- * @uses   \OCA\Pipelinq\Lifecycle\LifecycleRegistrar
- * @uses   \OCA\Pipelinq\Listener\ListenerRegistrar
- * @uses   \OCA\Pipelinq\Notification\NotificationRegistrar
- * @uses   \OCA\Pipelinq\Portal\PortalRegistrar
- * @uses   \OCA\Pipelinq\Service\ContractBindings
- * @uses   \OCA\Pipelinq\Service\ServiceRegistrar
- * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
- * @uses \OCA\Pipelinq\Listener\ErasureAndMergeListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\FollowUpListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\IntakeListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\IntegrationListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\LinePricingListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\QuoteAndClientListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\QuoteContractListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\QuoteLifecycleListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\RecordListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\StandaloneListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\TicketListenerRegistrar
- * @uses \OCA\Pipelinq\Listener\TicketHandlingListenerRegistrar
- * @uses \OCA\Pipelinq\Service\GdprSeamProviders
  */
+#[CoversClass(\OCA\Pipelinq\Listener\CallEventListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Adapter\AdapterRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\JobRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Dashboard\DashboardRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Integration\IntegrationRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\LifecycleRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Notification\NotificationRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Portal\PortalRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContractBindings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentServiceFactories::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\ErasureAndMergeListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\FollowUpListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\IntakeListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\IntegrationListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\LinePricingListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\QuoteAndClientListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\QuoteContractListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\QuoteLifecycleListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\RecordListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\StandaloneListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\TicketListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\TicketHandlingListenerRegistrar::class)]
+#[UsesClass(\OCA\Pipelinq\Service\GdprSeamProviders::class)]
 class CallEventListenerTest extends TestCase {
 	/**
 	 * The application registers the listener for integriq's event class.

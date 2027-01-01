@@ -109,7 +109,7 @@ class SegmentControllerTest extends TestCase {
 			$this->segmentService,
 			$this->userSession,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(originalClassName: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class)
 		);
 	}//end setUp()
 
@@ -249,7 +249,7 @@ class SegmentControllerTest extends TestCase {
 			$service,
 			$session,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(originalClassName: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class)
 		);
 	}//end wiredController()
 
@@ -562,7 +562,7 @@ class SegmentControllerTest extends TestCase {
 			$this->segmentService,
 			$this->userSession,
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(originalClassName: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class)
 		);
 
 		$response = $controller->preview();
@@ -700,7 +700,7 @@ class SegmentControllerTest extends TestCase {
 			$this->getWiredService($objects),
 			$this->wiredSession(),
 			$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]),
-			$this->createMock(originalClassName: ComplianceService::class)
+			$this->createMock(type: ComplianceService::class)
 		);
 
 		$response = $controller->update('seg-1');
@@ -805,7 +805,7 @@ class SegmentControllerTest extends TestCase {
 	 */
 	public function testComplianceNamesTheMembersWithoutConsent(): void {
 		$this->authenticate(uid: 'marketeer');
-		$compliance = $this->createMock(originalClassName: ComplianceService::class);
+		$compliance = $this->createMock(type: ComplianceService::class);
 		$compliance->method('checkSegmentCompliance')->willReturn(['missingConsent' => ['c-2'], 'suppressed' => ['c-9']]);
 		$this->segmentService->method('getMembersForBlast')->willReturn([
 			['contactId' => 'c-1', 'firstName' => 'Joke', 'lastName' => 'Smit', 'email' => 'joke@example.nl'],
@@ -815,7 +815,7 @@ class SegmentControllerTest extends TestCase {
 			$this->request,
 			$this->segmentService,
 			$this->userSession,
-			$this->createConfiguredMock(originalClassName: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true, 'mayAccess' => true]),
+			$this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true, 'mayAccess' => true]),
 			$compliance
 		);
 
@@ -841,7 +841,7 @@ class SegmentControllerTest extends TestCase {
 	 * @return SegmentController
 	 */
 	private function controllerWithPolicy(bool $privileged, array &$askedUids): SegmentController {
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(
 			static function (string $uid) use ($privileged, &$askedUids): bool {
 				$askedUids[] = $uid;
@@ -854,7 +854,7 @@ class SegmentControllerTest extends TestCase {
 			segmentService: $this->segmentService,
 			userSession: $this->userSession,
 			policy: $policy,
-			complianceService: $this->createMock(originalClassName: ComplianceService::class)
+			complianceService: $this->createMock(type: ComplianceService::class)
 		);
 	}//end controllerWithPolicy()
 

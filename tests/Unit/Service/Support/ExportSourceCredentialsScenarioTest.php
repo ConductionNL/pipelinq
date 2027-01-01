@@ -30,13 +30,13 @@ use OCA\Pipelinq\Service\Export\ExportDestinationService;
 use OCA\Pipelinq\Service\Support\ExportSourceCredentials;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Drives the trait through a host that carries ExportDestinationService's own
  * legacy secret field list.
- *
- * @covers \OCA\Pipelinq\Service\Support\ExportSourceCredentials
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ExportSourceCredentials::class)]
 class ExportSourceCredentialsScenarioTest extends TestCase {
 
 	/**
@@ -47,12 +47,12 @@ class ExportSourceCredentialsScenarioTest extends TestCase {
 	 * @return ExportSourceCredentialsScenarioHost
 	 */
 	private function host(array $source): ExportSourceCredentialsScenarioHost {
-		$register = $this->createStub(originalClassName: ConnectorSourceRegister::class);
+		$register = $this->createStub(type: ConnectorSourceRegister::class);
 		$register->method('slugOrNull')->willReturn('openconnector');
 
 		return new ExportSourceCredentialsScenarioHost(
 			connectorRegister: $register,
-			logger: $this->createStub(originalClassName: LoggerInterface::class),
+			logger: $this->createStub(type: LoggerInterface::class),
 			source: $source
 		);
 	}//end host()

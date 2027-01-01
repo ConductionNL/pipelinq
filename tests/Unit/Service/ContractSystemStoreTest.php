@@ -22,6 +22,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\ContractSystemStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -29,9 +32,10 @@ use RuntimeException;
 
 /**
  * The store against a scripted object service.
- *
- * @covers \OCA\Pipelinq\Service\ContractSystemStore
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContractSystemStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ContractSystemStoreTest extends TestCase {
 
 	/**

@@ -19,6 +19,7 @@ pipelinq SHALL expose a `provision-register` setup action (`POST /apps/pipelinq/
 
 
 #### Scenario: Provision blocked without OpenRegister
+@e2e exclude covered by SetupControllerProvisionTest::testProvisioningWithoutOpenRegisterIsAPreconditionFailure (phpunit): the action answers 412 with the install-OpenRegister message and provisions nothing.
 
 
 - GIVEN OpenRegister is not installed
@@ -106,6 +107,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 
 
 #### Scenario: Declining example data means no example data
+@e2e exclude covered by RegisterCarriesNoExampleDataTest::testTheRegisterSeedsReferenceDataOnly and testTheExampleDescriptorIsOnDemand (phpunit): every record the register imports belongs to a reference schema, and the example descriptor is a mock OpenRegister never imports by itself.
 
 - GIVEN a clean install
 - WHEN the administrator picks "None" at the example data step and completes setup
@@ -245,6 +247,7 @@ pipelinq SHALL declare a `setup` block whose `currency` step is `required: true`
 pipelinq SHALL source the dashboard/report currency from the `currency` app-config value (exposed via initial-state) instead of a hard-coded literal, so commercial `stat`/`chart` widgets format amounts in the chosen currency.
 
 #### Scenario: Dashboard formats amounts in the chosen currency
+@e2e exclude covered by tests/vitest/dashboardCurrencyFromConfig.spec.js (vitest, over the manifest the dashboards render from) and tests/vitest/reportingCurrency.spec.js: the setup step stores the `currency` app config, every amount on the commercial and operational dashboards is formatted with `@config.currency` and none with a literal code, and the formatters follow that setting; a literal currency on a dashboard, or another config key in setup, fails the first.
 
 - **GIVEN** an admin set `currency` to a non-EUR value
 - **WHEN** the commercial dashboard renders revenue/forecast widgets

@@ -30,6 +30,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The whole attainment payload for every grouping, with and without a policy
@@ -38,13 +40,13 @@ use Psr\Log\LoggerInterface;
  * SLA_ATTAINMENT_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\SlaAttainmentService
- * @uses \OCA\Pipelinq\Service\BreachTally
- * @uses \OCA\Pipelinq\Service\SlaAttainmentFigures
- * @uses \OCA\Pipelinq\Service\SlaGrouping
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaAttainmentService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BreachTally::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SlaAttainmentFigures::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SlaGrouping::class)]
 class SlaAttainmentGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/SlaAttainmentGolden.json';
 
@@ -188,7 +190,7 @@ class SlaAttainmentGoldenTest extends TestCase {
 			'callback_schema' => 'callbacks',
 		];
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -211,10 +213,10 @@ class SlaAttainmentGoldenTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$ticketService = $this->createMock(originalClassName: TicketService::class);
+		$ticketService = $this->createMock(type: TicketService::class);
 		$ticketService->method('findByType')->willReturnCallback(
 			static fn (string $type): array => ($tickets[$type] ?? [])
 		);
@@ -223,7 +225,7 @@ class SlaAttainmentGoldenTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			ticketService: $ticketService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 }//end class

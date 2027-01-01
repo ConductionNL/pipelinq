@@ -31,14 +31,16 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * No user is 401, a non-admin is 403, an admin passes.
- *
- * @covers \OCA\Pipelinq\Controller\Support\AdminOnlyResponse
- * @uses \OCA\Pipelinq\Controller\PosResponses
- * @uses \OCA\Pipelinq\Controller\Support\PosControllerResponses
  */
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\AdminOnlyResponse::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\PosControllerResponses::class)]
 class AdminOnlyResponseTest extends TestCase {
 
 	/**

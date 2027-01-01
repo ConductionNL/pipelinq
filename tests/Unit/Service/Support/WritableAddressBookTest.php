@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Support\WritableAddressBook;
 use OCP\IAddressBook;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * System books are never writable; others when they grant updates.
- *
- * @covers \OCA\Pipelinq\Service\Support\WritableAddressBook
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\WritableAddressBook::class)]
 class WritableAddressBookTest extends TestCase {
 
 	/**

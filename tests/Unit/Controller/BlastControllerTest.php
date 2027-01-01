@@ -331,10 +331,12 @@ class BlastControllerTest extends TestCase {
 				connectorRegister: FakeSlugResolver::connectorRegister(),
 				logger: $logger,
 				addressRenderer: new PhysicalAddressRenderer(),
-				recipientNames: new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()),
-				registerResolver: new RegisterResolverService(appConfig: $appConfig),),
+				recipientNames: new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger(), new \OCA\Pipelinq\Service\RegisterResolverService($appConfig)),
+				registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			),
 			logger: $logger,
 			container: $container,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 		$attributionService = new AttributionService(
 			appConfig: $appConfig,
@@ -344,7 +346,7 @@ class BlastControllerTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1788516000);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);

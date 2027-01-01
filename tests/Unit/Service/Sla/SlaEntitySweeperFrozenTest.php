@@ -31,18 +31,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A locked record is skipped: not escalated, not written, and the run goes on.
  *
- * @covers \OCA\Pipelinq\Service\Sla\SlaEntitySweeper
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepRun
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepSurface
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweptObject
- * @uses   \OCA\Pipelinq\Service\Sla\MergesBreachEvents
  *
  * @spec openspec/changes/platform-record-lock/specs/record-locking/spec.md#requirement-a-user-can-lock-a-client-a-finished-lead-or-a-finished-ticket-req-prl-001
  */
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaEntitySweeper::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepSurface::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweptObject::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
 class SlaEntitySweeperFrozenTest extends TestCase {
 
 	/**

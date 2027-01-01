@@ -44,6 +44,7 @@ use OCA\Pipelinq\Service\Demo\DemoSocialSeeder;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\Marketing\JourneyService;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -223,7 +224,7 @@ class DemoSeedServiceTest extends TestCase {
 		$values = new DemoSeedValues();
 
 		return new DemoSeedService(
-			context: new DemoSeedContext(appConfig: $this->appConfig, container: $container, ticketService: $this->ticketService, logger: $logger),
+			context: new DemoSeedContext(appConfig: $this->appConfig, registerResolver: new RegisterResolverService(appConfig: $this->appConfig), container: $container, ticketService: $this->ticketService, logger: $logger),
 			writer: new DemoSeedWriter(ticketService: $this->ticketService, contactVcardService: $contactVcardService),
 			marketingSeeder: new DemoMarketingSeeder(
 				journeySeeder: new DemoJourneySeeder(

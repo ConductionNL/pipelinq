@@ -20,14 +20,15 @@ namespace OCA\Pipelinq\Tests\Unit\Middleware\Support;
 use OCA\Pipelinq\Middleware\Support\ApiPathAliases;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every unversioned API route is also served under `/api/v1/`, the old paths
  * keep working, and no alias takes a request meant for another route.
- *
- * @covers \OCA\Pipelinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class ApiPathAliasesTest extends TestCase {
 
 	/**
@@ -145,7 +146,7 @@ class ApiPathAliasesTest extends TestCase {
 			$twins++;
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $twins);
+		$this->assertGreaterThan(minimum: 0, actual: $twins);
 		$this->assertSame(expected: count($names), actual: count(array_unique($names)), message: 'a route name is registered twice');
 	}//end testEveryDeprecatedRouteHasAReachableTwin()
 

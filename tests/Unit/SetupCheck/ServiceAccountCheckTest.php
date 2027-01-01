@@ -29,15 +29,15 @@ use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The exact wording, severity and category each service account check gives
  * for every state of its account.
- *
- * @covers \OCA\Pipelinq\SetupCheck\ServiceAccountCheck
- * @covers \OCA\Pipelinq\SetupCheck\PortalServiceAccountCheck
- * @covers \OCA\Pipelinq\SetupCheck\MessagingServiceAccountCheck
  */
+#[CoversClass(\OCA\Pipelinq\SetupCheck\ServiceAccountCheck::class)]
+#[CoversClass(\OCA\Pipelinq\SetupCheck\PortalServiceAccountCheck::class)]
+#[CoversClass(\OCA\Pipelinq\SetupCheck\MessagingServiceAccountCheck::class)]
 class ServiceAccountCheckTest extends TestCase {
 
 	private const PORTAL_CONSEQUENCE = 'Until you choose one in the Pipelinq settings, the customer portal cannot save anything: residents cannot log in or reset their password.';

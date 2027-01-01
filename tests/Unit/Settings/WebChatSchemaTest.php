@@ -25,13 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WCH-001 and REQ-WCH-004 against the register as the import composes it.
- *
- * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
- * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
+#[CoversClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 class WebChatSchemaTest extends TestCase {
 
 	/**
@@ -40,7 +41,7 @@ class WebChatSchemaTest extends TestCase {
 	 * @return array<string, mixed> The register file with every fragment merged on.
 	 */
 	private function register(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 	}//end register()

@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\ObjectServiceTarget;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Both slugs and a service make a target; any gap is null.
- *
- * @covers \OCA\Pipelinq\Util\ObjectServiceTarget
  */
+#[CoversTrait(\OCA\Pipelinq\Util\ObjectServiceTarget::class)]
 class ObjectServiceTargetTest extends TestCase {
 
 	/**

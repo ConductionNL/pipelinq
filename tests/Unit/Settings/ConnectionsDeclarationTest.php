@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConnectionReportService;
 use OCA\Pipelinq\Service\LogiusConnector;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Guards lib/Settings/connections.json against design D2 of connection-registry.
@@ -38,9 +39,8 @@ use PHPUnit\Framework\TestCase;
  * The rules below mirror integriq's `lib/Settings/connections.schema.json`
  * (integriq#1996) field for field, because that schema is not a dependency of
  * this repo and a validator library for one file is not worth the weight.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**
@@ -185,7 +185,7 @@ class ConnectionsDeclarationTest extends TestCase {
 
 			$this->assertNotSame(expected: '', actual: trim((string)($connection['title'] ?? '')), message: $key . ' has no title');
 			$this->assertIsInt(actual: $connection['order']);
-			$this->assertGreaterThan(expected: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
+			$this->assertGreaterThan(minimum: $previousOrder, actual: $connection['order'], message: $key . ' breaks the page order');
 			$previousOrder = $connection['order'];
 
 			if (array_key_exists('settingsUrl', $connection) === true) {
@@ -284,9 +284,10 @@ class ConnectionsDeclarationTest extends TestCase {
 
 			if (str_starts_with($url, '/apps/pipelinq/') === true) {
 				$route = substr($url, strlen('/apps/pipelinq'));
-				$this->assertStringContainsString(
-					needle: '"route": "' . $route . '"',
-					haystack: $socialFragment,
+				// A page whose route ends in an optional parameter (`/social-accounts/:id?`) also serves the bare path.
+				$this->assertMatchesRegularExpression(
+					pattern: '#"route": "' . preg_quote($route, '#') . '(/:\w+\?)?"#',
+					string: $socialFragment,
 					message: $connection['key'] . ' links to a route no page declares'
 				);
 				continue;

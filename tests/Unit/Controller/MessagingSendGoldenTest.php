@@ -35,6 +35,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * MessagingController::send called as Nextcloud dispatches it: the session
@@ -44,14 +47,14 @@ use Throwable;
  * Compared with MessagingSendGolden.json; set MESSAGING_SEND_GOLDEN_RECORD=1
  * to rewrite it, then run once more without it.
  *
- * @covers \OCA\Pipelinq\Controller\MessagingController
- * @covers \OCA\Pipelinq\Util\ReadsTypedRequestParameters
- * @uses   \OCA\Pipelinq\Service\Messaging\MessageContent
- * @uses   \OCA\Pipelinq\Service\Messaging\MessageRoute
  *
  * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
- * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
  */
+#[CoversClass(\OCA\Pipelinq\Controller\MessagingController::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageContent::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageRoute::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
 class MessagingSendGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/MessagingSendGolden.json';
 

@@ -18,15 +18,17 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Every admin is told when a Shillinq dispatch permanently failed.
- *
- * @covers \OCA\Pipelinq\Service\WipSyncNotifier
- * @covers \OCA\Pipelinq\Service\ApSyncNotifier
- * @uses \OCA\Pipelinq\Service\Support\AdminNotice
- * @uses \OCA\Pipelinq\Service\NoticedObject
  */
+#[CoversClass(\OCA\Pipelinq\Service\WipSyncNotifier::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ApSyncNotifier::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\AdminNotice::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NoticedObject::class)]
 class WipSyncNotifierTest extends TestCase {
 
 	/**

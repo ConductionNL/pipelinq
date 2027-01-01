@@ -19,6 +19,10 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use JsonSerializable;
 use OCA\Pipelinq\Tests\Unit\Support\ComparesGolden;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -32,91 +36,93 @@ use Throwable;
  * helper is called by reflection on an instance built without its constructor.
  * Compared with RowHelpersGolden.json; set GOLDEN_RECORD=1 to rewrite it, then
  * run once more without it.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\AppointmentDepositTimeoutJob
- * @covers \OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob
- * @covers \OCA\Pipelinq\BackgroundJob\GenerateZReportJob
- * @covers \OCA\Pipelinq\BackgroundJob\PointsExpiryBatchJob
- * @covers \OCA\Pipelinq\BackgroundJob\PosRetryBackoffJob
- * @covers \OCA\Pipelinq\BackgroundJob\ReminderDispatchJob
- * @covers \OCA\Pipelinq\Controller\BerichtenboxAdminController
- * @covers \OCA\Pipelinq\Controller\OpenDealsController
- * @covers \OCA\Pipelinq\Controller\PortalController
- * @covers \OCA\Pipelinq\Controller\SemanticHandoffController
- * @covers \OCA\Pipelinq\Lifecycle\PosRefundManagerGuard
- * @covers \OCA\Pipelinq\Repair\MigratePosBookkeepingToShillinq
- * @covers \OCA\Pipelinq\Repair\UnifyClientContactIdentity
- * @covers \OCA\Pipelinq\Service\AppointmentCalendarLeafProvider
- * @covers \OCA\Pipelinq\Service\AppointmentDepositService
- * @covers \OCA\Pipelinq\Service\AppointmentEmailService
- * @covers \OCA\Pipelinq\Service\AppointmentPaymentProvider
- * @covers \OCA\Pipelinq\Service\AvailabilityService
- * @covers \OCA\Pipelinq\Service\BerichtenboxService
- * @covers \OCA\Pipelinq\Service\BlastService
- * @covers \OCA\Pipelinq\Service\BookingService
- * @covers \OCA\Pipelinq\Service\BudgetService
- * @covers \OCA\Pipelinq\Service\CashShiftService
- * @covers \OCA\Pipelinq\Service\ComplianceService
- * @covers \OCA\Pipelinq\Service\ConsentService
- * @covers \OCA\Pipelinq\Service\ContactAddressLookup
- * @covers \OCA\Pipelinq\Service\CostReconciliationService
- * @covers \OCA\Pipelinq\Service\CtiContactMatcher
- * @covers \OCA\Pipelinq\Service\CtiService
- * @covers \OCA\Pipelinq\Service\Cti\IncomingCallFinder
- * @covers \OCA\Pipelinq\Service\EligibilityService
- * @covers \OCA\Pipelinq\Service\EmailMatchService
- * @covers \OCA\Pipelinq\Service\Export\AbstractExportService
- * @covers \OCA\Pipelinq\Service\GiftCardService
- * @covers \OCA\Pipelinq\Service\KassakoppelingAuditService
- * @covers \OCA\Pipelinq\Service\Labels\LabelRenameService
- * @covers \OCA\Pipelinq\Service\LinkedContactRecords
- * @covers \OCA\Pipelinq\Service\LoyaltyAccountService
- * @covers \OCA\Pipelinq\Service\LoyaltyEngineService
- * @covers \OCA\Pipelinq\Service\LoyaltyProgrammeService
- * @covers \OCA\Pipelinq\Service\LoyaltyReportingService
- * @covers \OCA\Pipelinq\Service\MailboxResolver
- * @covers \OCA\Pipelinq\Service\MessagingService
- * @covers \OCA\Pipelinq\Service\NoteEventService
- * @covers \OCA\Pipelinq\Service\PointsLedgerService
- * @covers \OCA\Pipelinq\Service\PointsRuleEngine
- * @covers \OCA\Pipelinq\Service\Portal\MainRegisterReader
- * @covers \OCA\Pipelinq\Service\Portal\PortalObjectRepository
- * @covers \OCA\Pipelinq\Service\Portal\PortalRequestService
- * @covers \OCA\Pipelinq\Service\PosBookkeepingService
- * @covers \OCA\Pipelinq\Service\PosCustomerLinkService
- * @covers \OCA\Pipelinq\Service\PosPaymentService
- * @covers \OCA\Pipelinq\Service\PosRefundService
- * @covers \OCA\Pipelinq\Service\PosRoleService
- * @covers \OCA\Pipelinq\Service\PosStaffReportService
- * @covers \OCA\Pipelinq\Service\PosStaffService
- * @covers \OCA\Pipelinq\Service\PosTransactionService
- * @covers \OCA\Pipelinq\Service\ProductCatalogService
- * @covers \OCA\Pipelinq\Service\ReceiptDeliveryService
- * @covers \OCA\Pipelinq\Service\RedemptionService
- * @covers \OCA\Pipelinq\Service\ShillinqFxRateReader
- * @covers \OCA\Pipelinq\Service\ShillinqInvoiceReader
- * @covers \OCA\Pipelinq\Service\SmsAdapter
- * @covers \OCA\Pipelinq\Service\SnapshotGenerationService
- * @covers \OCA\Pipelinq\Service\TierService
- * @covers \OCA\Pipelinq\Service\TimeBillingHandoffService
- * @covers \OCA\Pipelinq\Service\WalkInQueueService
- * @covers \OCA\Pipelinq\Service\WebhookProcessorService
- * @covers \OCA\Pipelinq\Service\WhatsAppAdapter
- * @covers \OCA\Pipelinq\Service\Portal\AbstractPortalReadFacade
- * @covers \OCA\Pipelinq\Util\AnyPayloadToArray
- * @covers \OCA\Pipelinq\Util\ObjectToPlainArray
- * @covers \OCA\Pipelinq\Util\CastingPayloadToArray
- * @covers \OCA\Pipelinq\Util\EntityIdOf
- * @covers \OCA\Pipelinq\Util\EntityPayload
- * @covers \OCA\Pipelinq\Util\NullablePayloadToArray
- * @covers \OCA\Pipelinq\Util\NullableRowIdOf
- * @covers \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @covers \OCA\Pipelinq\Util\PayloadToArray
- * @covers \OCA\Pipelinq\Util\RowIdOf
- * @covers \OCA\Pipelinq\Util\RowIdentity
- * @covers \OCA\Pipelinq\Util\SerialisedPayload
- * @covers \OCA\Pipelinq\Util\SerialisedToArray
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\AppointmentDepositTimeoutJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\GenerateZReportJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\PointsExpiryBatchJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\PosRetryBackoffJob::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ReminderDispatchJob::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\BerichtenboxAdminController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\OpenDealsController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\PortalController::class)]
+#[CoversClass(\OCA\Pipelinq\Controller\SemanticHandoffController::class)]
+#[CoversClass(\OCA\Pipelinq\Lifecycle\PosRefundManagerGuard::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\MigratePosBookkeepingToShillinq::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\UnifyClientContactIdentity::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentCalendarLeafProvider::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentDepositService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentEmailService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentPaymentProvider::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AvailabilityService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\BerichtenboxService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\BlastService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\BookingService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\BudgetService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\CashShiftService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ComplianceService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ConsentService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ContactAddressLookup::class)]
+#[CoversClass(\OCA\Pipelinq\Service\CostReconciliationService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\CtiContactMatcher::class)]
+#[CoversClass(\OCA\Pipelinq\Service\CtiService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Cti\IncomingCallFinder::class)]
+#[CoversClass(\OCA\Pipelinq\Service\EligibilityService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\EmailMatchService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\GiftCardService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\KassakoppelingAuditService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Labels\LabelRenameService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LinkedContactRecords::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LoyaltyAccountService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LoyaltyEngineService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LoyaltyProgrammeService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\LoyaltyReportingService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\MailboxResolver::class)]
+#[CoversClass(\OCA\Pipelinq\Service\MessagingService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\NoteEventService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PointsLedgerService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PointsRuleEngine::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\MainRegisterReader::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalObjectRepository::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalRequestService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PosBookkeepingService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PosCustomerLinkService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PosPaymentService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PosRefundService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PosRoleService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PosStaffReportService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PosStaffService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\PosTransactionService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ReceiptDeliveryService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\RedemptionService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ShillinqFxRateReader::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ShillinqInvoiceReader::class)]
+#[CoversClass(\OCA\Pipelinq\Service\SmsAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\SnapshotGenerationService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\TierService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\TimeBillingHandoffService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\WalkInQueueService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\WebhookProcessorService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\WhatsAppAdapter::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\AbstractPortalReadFacade::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\EntityIdOf::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\NullableRowIdOf::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[CoversClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class RowHelpersGoldenTest extends TestCase {
 	use ComparesGolden;
 
@@ -140,7 +146,7 @@ class RowHelpersGoldenTest extends TestCase {
 		['OCA\\Pipelinq\\Controller\\PortalController', 'OCA\\Pipelinq\\Controller\\PortalController', 'toArray'],
 		['OCA\\Pipelinq\\Lifecycle\\PosRefundManagerGuard', 'OCA\\Pipelinq\\Lifecycle\\PosRefundManagerGuard', 'toArray'],
 		['OCA\\Pipelinq\\Repair\\MigratePosBookkeepingToShillinq', 'OCA\\Pipelinq\\Repair\\MigratePosBookkeepingToShillinq', 'toArray'],
-		['OCA\\Pipelinq\\Repair\\UnifyClientContactIdentity', 'OCA\\Pipelinq\\Repair\\UnifyClientContactIdentity', 'toArray'],
+		['OCA\\Pipelinq\\Repair\\IdentityObjectStore', 'OCA\\Pipelinq\\Repair\\IdentityObjectStore', 'toArray'],
 		['OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'idOf'],
 		['OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'OCA\\Pipelinq\\Service\\AppointmentCalendarLeafProvider', 'toArray'],
 		['OCA\\Pipelinq\\Service\\AppointmentDepositService', 'OCA\\Pipelinq\\Service\\AppointmentDepositService', 'toArray'],

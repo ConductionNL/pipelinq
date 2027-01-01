@@ -46,22 +46,23 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * REQ-WCH-002 to REQ-WCH-005 on the service.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatService
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatAssistantTurn
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatVisitorWrites
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRecords
- * @uses   \OCA\Pipelinq\Service\WebChat\ChatAssistant
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatStore
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatAccess
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatHandover
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatMessages
- * @uses   \OCA\Pipelinq\Service\WebChat\WebChatWindow
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatAssistantTurn::class)]
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatVisitorWrites::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRecords::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\ChatAssistant::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatRefusal::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatAccess::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatHandover::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatMessages::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebChat\WebChatWindow::class)]
 class WebChatServiceTest extends TestCase {
 
 	/**
@@ -145,17 +146,17 @@ class WebChatServiceTest extends TestCase {
 			'waitSeconds'  => 180,
 		];
 
-		$this->inbound = $this->createMock(originalClassName: InboundTicketService::class);
+		$this->inbound = $this->createMock(type: InboundTicketService::class);
 		$this->inbound->method('receive')->willReturnCallback(
 			function (array $message): array {
 				$this->received[] = $message;
 				return ['ticket' => 'ticket-1', 'created' => count($this->received) === 1, 'status' => 'new'];
 			}
 		);
-		$this->tickets   = $this->createMock(originalClassName: TicketServiceInterface::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->tickets   = $this->createMock(type: TicketServiceInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 		$this->container->method('get')->willThrowException(new RuntimeException('hermiq is not installed'));
-		$this->account = $this->createMock(originalClassName: MessagingServiceAccount::class);
+		$this->account = $this->createMock(type: MessagingServiceAccount::class);
 		$this->account->method('runAs')->willReturnCallback(
 			function (callable $operation): mixed {
 				$this->runAs++;
@@ -170,13 +171,13 @@ class WebChatServiceTest extends TestCase {
 	 * @return WebChatService
 	 */
 	private function service(): WebChatService {
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(type: ISecureRandom::class);
 		$random->method('generate')->willReturn('the-visitor-secret');
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$time->method('getDateTime')->willReturnCallback(fn (): \DateTime => (new \DateTime())->setTimestamp($this->now));
 
-		$routing = $this->createMock(originalClassName: RoutingService::class);
+		$routing = $this->createMock(type: RoutingService::class);
 		$routing->method('filterByAvailability')->willReturnCallback(
 			static fn (array $profiles): array => array_values(array_filter(
 				$profiles,
@@ -184,7 +185,7 @@ class WebChatServiceTest extends TestCase {
 			))
 		);
 
-		$logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger    = $this->createMock(type: LoggerInterface::class);
 		$assistant = new ChatAssistant(container: $this->container, logger: $logger);
 		$messages  = new WebChatMessages(store: $this->store, time: $time);
 
@@ -249,7 +250,7 @@ class WebChatServiceTest extends TestCase {
 				return array_shift($this->replies);
 			}
 		};
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 		$this->container->method('get')->with(ChatAssistant::ENTRY_POINT)->willReturn($entryPoint);
 		return $entryPoint;
 	}//end withAssistant()
@@ -612,9 +613,9 @@ class WebChatServiceTest extends TestCase {
 		$service->send(token: self::TOKEN, conversationId: $id, secret: 'the-visitor-secret', turn: ['text' => 'Hallo']);
 		$this->store->readable = [$id];
 
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getObject')->willReturn(['id' => 'ticket-1', 'ticketType' => 'request', 'title' => 'Hallo', 'status' => 'new']);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('find')->with('ticket-1', $this->anything(), true, true)->willReturn($entity);
 		$this->tickets->method('getObjectService')->willReturn($objects);
 		$this->tickets->expects($this->once())->method('save')->with(
@@ -687,7 +688,7 @@ class WebChatServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheMessagingAccountTheChatIsUnavailable(): void {
-		$this->account = $this->createMock(originalClassName: MessagingServiceAccount::class);
+		$this->account = $this->createMock(type: MessagingServiceAccount::class);
 		$this->account->method('runAs')->willThrowException(new ServiceAccountUnavailableException(message: 'no account'));
 
 		try {

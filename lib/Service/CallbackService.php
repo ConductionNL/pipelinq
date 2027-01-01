@@ -28,7 +28,6 @@ use OCA\Pipelinq\Kernel\Contracts\CallbackServiceInterface;
 use OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph;
 use OCP\IGroupManager;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * Service for callback request operations.
@@ -87,13 +86,11 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @param IGroupManager $groupManager The group manager.
 	 * @param IUserSession $userSession The user session.
-	 * @param LoggerInterface $logger The logger.
 	 * @param SchemaLifecycleGraph $lifecycleGraph Reads the Task status graph from its schema.
 	 */
 	public function __construct(
 		private IGroupManager $groupManager,
 		private IUserSession $userSession,
-		private LoggerInterface $logger,
 		private SchemaLifecycleGraph $lifecycleGraph = new SchemaLifecycleGraph(),
 	) {
 	}//end __construct()
@@ -132,6 +129,7 @@ class CallbackService implements CallbackServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-1.1
 	 * @spec openspec/changes/callback-citizen-notifications/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function addAttempt(array $taskData, string $result, string $notes = ''): array {
 		$attempt = $this->attempt(result: $result, notes: $notes);
 		$attempts = $taskData['attempts'] ?? [];
@@ -177,6 +175,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function isAttemptThresholdReached(array $taskData): bool {
 		$attempts = $taskData['attempts'] ?? [];
 		$unsuccessfulCount = 0;
@@ -199,6 +198,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function validateClaim(array $taskData): array {
 		$reason = $this->claimRefusal(taskData: $taskData);
 		return [
@@ -246,6 +246,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function validateStatusTransition(string $currentStatus, string $targetStatus): array {
 		$graph = $this->transitionGraph();
 		$allowed = $graph[$currentStatus] ?? [];
@@ -272,6 +273,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function applyClaim(array $taskData): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -295,6 +297,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function applyCompletion(array $taskData, string $resultText): array {
 		$taskData['status'] = 'completed';
 		$taskData['completedAt'] = (new DateTime())->format(DateTime::ATOM);
@@ -314,6 +317,7 @@ class CallbackService implements CallbackServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-callback-management/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function applyReassignment(array $taskData, string $assignee, string $assigneeType): array {
 		return array_replace($taskData, self::assigneeFields(assignee: $assignee, assigneeType: $assigneeType));
 	}//end applyReassignment()

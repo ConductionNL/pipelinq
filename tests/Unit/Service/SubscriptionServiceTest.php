@@ -27,6 +27,7 @@ use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\SubscriptionService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -149,7 +150,7 @@ class SubscriptionServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$names = $this->createMock(originalClassName: RecipientNameReader::class);
+		$names = $this->createMock(type: RecipientNameReader::class);
 		$names->method('fullName')->willReturnCallback(
 			fn (string $id): string => (['contact-1' => 'Bakkerij De Graaf'][$id] ?? '')
 		);
@@ -735,6 +736,7 @@ class SubscriptionServiceTest extends TestCase {
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(IAppConfig::class)),
 		) extends ListObjectStore {
 			/** @var array<string, array<string, array<string, mixed>>> */
 			public array $rows = [];

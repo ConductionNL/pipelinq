@@ -30,9 +30,13 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\Pipelinq\Listener\SurveyDispatchListener;
+use OCA\Pipelinq\Listener\Support\SurveyTicketReader;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCA\Pipelinq\Service\SurveyDispatchService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,10 +45,13 @@ use Psr\Log\LoggerInterface;
  * A deleted event is ignored, a failing deferral is logged and swallowed,
  * and the deferred work falls back to only the ticket's client when the
  * contact is absent, gone or unreadable, and reads nothing without a register.
- *
- * @covers \OCA\Pipelinq\Listener\SurveyDispatchListener
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SurveyDispatchListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\SurveyTicketReader::class)]
 class SurveyDispatchListenerEdgesTest extends TestCase {
 	/**
 	 * The dispatch service.
@@ -87,11 +94,11 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatch = $this->createMock(originalClassName: SurveyDispatchService::class);
-		$this->schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatch = $this->createMock(type: SurveyDispatchService::class);
+		$this->schemaMap = $this->createMock(type: SchemaMapService::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->deferral = $this->createMock(type: ListenerDeferralService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -102,7 +109,7 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 	 * @return SurveyDispatchListener The listener.
 	 */
 	private function listener(string $register = 'reg-1'): SurveyDispatchListener {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $register,
@@ -114,8 +121,7 @@ class SurveyDispatchListenerEdgesTest extends TestCase {
 		return new SurveyDispatchListener(
 			dispatchService: $this->dispatch,
 			schemaMapService: $this->schemaMap,
-			objectService: $this->objects,
-			appConfig: $config,
+			tickets: new SurveyTicketReader(objectService: $this->objects, appConfig: $config, logger: $this->logger),
 			deferral: $this->deferral,
 			logger: $this->logger,
 		);

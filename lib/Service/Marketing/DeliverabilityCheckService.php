@@ -60,11 +60,6 @@ class DeliverabilityCheckService implements DeliverabilityCheckServiceInterface 
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default MailTransport schema slug used when no `mailTransport_schema`
-	 * app config value is set.
-	 */
-	private const DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG = 'mailTransport';
 
 	/**
 	 * How long a cached verdict stays fresh before a reopened panel
@@ -104,6 +99,7 @@ class DeliverabilityCheckService implements DeliverabilityCheckServiceInterface 
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $forceRefresh is the documented
 	 *  cache-bypass request, not a behaviour switch.
 	 */
+	#[\Override]
 	public function checkTransportById(string $id, bool $forceRefresh = false): ?array {
 		$transport = $this->loadOne(id: $id);
 		if ($transport === null) {

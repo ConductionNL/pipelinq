@@ -15,13 +15,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Resolving a fleet app by its canonical id when it may still be installed
  * under its former id, and finding its services under either namespace.
- *
- * @covers \OCA\Pipelinq\Support\FleetAppId
  */
+#[CoversClass(\OCA\Pipelinq\Support\FleetAppId::class)]
 class FleetAppIdTest extends TestCase {
 	/**
 	 * An app manager with these apps installed; any app in $broken throws.
@@ -31,7 +31,7 @@ class FleetAppIdTest extends TestCase {
 	 * @param array<int, string> $asked     Filled with every id asked about.
 	 */
 	private function apps(array $installed, array $broken = [], array &$asked = []): IAppManager {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(
 			static function (string $id) use ($installed, $broken, &$asked): bool {
 				$asked[] = $id;
@@ -116,7 +116,7 @@ class FleetAppIdTest extends TestCase {
 	public function testGetServiceFallsBackToTheFormerNamespace(): void {
 		$service   = new stdClass();
 		$asked     = [];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service, &$asked): mixed {
 				$asked[] = $id;
@@ -133,7 +133,7 @@ class FleetAppIdTest extends TestCase {
 	}
 
 	public function testGetServiceSkipsNonObjectsAndGivesUpWithNull(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id): mixed {
 				if ($id === 'OCA\Learniq\Service\Course') {
@@ -146,7 +146,7 @@ class FleetAppIdTest extends TestCase {
 
 		$this->assertNull(FleetAppId::getService(container: $container, canonical: 'learniq', relative: 'Service\Course'));
 
-		$never = $this->createMock(originalClassName: ContainerInterface::class);
+		$never = $this->createMock(type: ContainerInterface::class);
 		$never->expects($this->never())->method('get');
 		$this->assertNull(FleetAppId::getService(container: $never, canonical: 'openregister', relative: 'Service\ObjectService'));
 	}

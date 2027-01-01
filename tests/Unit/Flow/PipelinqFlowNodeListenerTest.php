@@ -33,13 +33,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every node the app ships is fetched from the container and registered in
  * order; one that cannot be built is logged and skipped.
- *
- * @covers \OCA\Pipelinq\Flow\PipelinqFlowNodeListener
  */
+#[CoversClass(\OCA\Pipelinq\Flow\PipelinqFlowNodeListener::class)]
 class PipelinqFlowNodeListenerTest extends TestCase {
 	/**
 	 * The nodes the listener registered on the event.
@@ -57,7 +57,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 	 */
 	private function recordingEvent(): RegisterFlowNodesEvent {
 		$this->registered = [];
-		$event = $this->createMock(originalClassName: RegisterFlowNodesEvent::class);
+		$event = $this->createMock(type: RegisterFlowNodesEvent::class);
 		$event->method('registerNode')->willReturnCallback(function (IFlowNode $node): void {
 			$this->registered[] = $node;
 		});

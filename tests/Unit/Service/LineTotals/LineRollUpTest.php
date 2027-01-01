@@ -14,6 +14,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\LineTotals;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\LineTotals\LineRollUp;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -36,7 +37,7 @@ class LineRollUpTest extends TestCase {
 	 * @param array $lines The lines findAll returns.
 	 */
 	private function rollUp(array $lines): LineRollUp {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config) use ($lines): array {
 				$this->asked = $config['filters'];
@@ -53,10 +54,10 @@ class LineRollUpTest extends TestCase {
 				return new ObjectEntity();
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => (self::KEYS[$key] ?? $default));
 
-		return new LineRollUp(objects: $objects, appConfig: $config);
+		return new LineRollUp(objects: $objects, appConfig: $config, registerResolver: new RegisterResolverService(appConfig: $config));
 	}
 
 	/**

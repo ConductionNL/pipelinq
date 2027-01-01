@@ -47,6 +47,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 if (class_exists('OCA\\Integriq\\Event\\ConsentDecisionGoldenNotAnEvent') === false) {
 	class_alias(ConsentDecisionGoldenNotAnEvent::class, 'OCA\\Integriq\\Event\\ConsentDecisionGoldenNotAnEvent');
@@ -60,34 +63,34 @@ if (class_exists('OCA\\Integriq\\Event\\ConsentDecisionGoldenNotAnEvent') === fa
  * set CONSENT_DECISION_GOLDEN_RECORD=1 to rewrite it, then run once more
  * without it.
  *
- * @covers \OCA\Pipelinq\Service\IntegriqConsentClient
- * @covers \OCA\Pipelinq\Service\ConsentService
- * @covers \OCA\Pipelinq\Service\IntegriqMarketingConsent
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Controller\MessagingController
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentAsk
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentQuestion
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentSubject
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentWish
- * @uses   \OCA\Pipelinq\Service\ContactAddressLookup
- * @uses   \OCA\Pipelinq\Support\FleetAppId
- * @uses \OCA\Pipelinq\Util\EntityPayload
- * @uses \OCA\Pipelinq\Util\PayloadToArray
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses \OCA\Pipelinq\Util\SerialisedToArray
- * @uses \OCA\Pipelinq\Util\AnyPayloadToArray
- * @uses \OCA\Pipelinq\Util\CastingPayloadToArray
- * @uses \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses \OCA\Pipelinq\Util\OptionalPayloadToArray
  *
  * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md
- * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
- * @uses   \OCA\Pipelinq\Util\ContainerObjectServiceLookup
- * @uses   \OCA\Pipelinq\Util\SchemaRowQuery
- * @uses   \OCA\Pipelinq\Service\Messaging\ConsentChange
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\IntegriqConsentClient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\ConsentService::class)]
+#[CoversClass(\OCA\Pipelinq\Service\IntegriqMarketingConsent::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\MessagingController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentQuestion::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentSubject::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentWish::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContactAddressLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Support\FleetAppId::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SchemaRowQuery::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Messaging\ConsentChange::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ConsentDecisionGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/ConsentDecisionGolden.json';
 

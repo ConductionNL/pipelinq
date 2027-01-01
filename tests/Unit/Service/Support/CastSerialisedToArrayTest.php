@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use JsonSerializable;
 use OCA\Pipelinq\Service\Support\CastSerialisedToArray;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Arrays pass, jsonSerialize() then getObject() results are cast, the rest is [].
- *
- * @covers \OCA\Pipelinq\Service\Support\CastSerialisedToArray
  */
+#[CoversTrait(\OCA\Pipelinq\Service\Support\CastSerialisedToArray::class)]
 class CastSerialisedToArrayTest extends TestCase {
 
 	/**

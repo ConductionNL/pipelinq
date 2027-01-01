@@ -25,30 +25,34 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalServiceAccount;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The repository pins every read and write to the portal register and the
  * asked-for schema, reads without per-user RBAC, and writes only as a usable
  * portal service account, restoring the previous session user afterwards.
- *
- * @covers \OCA\Pipelinq\Service\Portal\PortalObjectRepository
- * @uses   \OCA\Pipelinq\Service\Portal\PortalServiceAccount
- * @uses   \OCA\Pipelinq\Service\ServiceAccount
- * @uses   \OCA\Pipelinq\Service\Portal\PortalException
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\RowIdentity
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalObjectRepository::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PortalObjectRepositoryBehaviourTest extends TestCase {
 
 	/**
@@ -139,7 +143,7 @@ class PortalObjectRepositoryBehaviourTest extends TestCase {
 
 		$account = new PortalServiceAccount($appConfig, $users, $groups, $session, $this->logger);
 
-		return new PortalObjectRepository($appConfig, $this->logger, $this->objectService, $account);
+		return new PortalObjectRepository($appConfig, $this->logger, $this->objectService, $account, new RegisterResolverService(appConfig: $appConfig));
 	}//end repository()
 
 	/**

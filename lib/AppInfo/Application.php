@@ -39,6 +39,7 @@ use OCA\Pipelinq\Middleware\ApiContractMiddleware;
 use OCA\Pipelinq\Middleware\ParameterRangeMiddleware;
 use OCA\Pipelinq\Notification\NotificationRegistrar;
 use OCA\Pipelinq\Portal\PortalRegistrar;
+use OCA\Pipelinq\Service\LeadListConfig;
 use OCA\Pipelinq\Service\ServiceRegistrar;
 use OCP\App\IAppManager;
 use OCP\AppFramework\App;
@@ -49,6 +50,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\Comments\ICommentsManager;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use Override;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -91,6 +93,7 @@ class Application extends App implements IBootstrap {
 	 *  its own register() had run — the load-order hazard the prelude exists to
 	 *  avoid.
 	 */
+	#[Override]
 	public function register(IRegistrationContext $context): void {
 		$this->registerContractsAndBindings(context: $context);
 		$this->registerOpenRegisterHost(context: $context);
@@ -317,9 +320,14 @@ class Application extends App implements IBootstrap {
 			'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener',
 			$deepLinkFactory
 		);
+		// The listener is a service alias with no class of its own, so its name is
+		// typed as the class-string the registration context expects.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- phpstan reads the @var.
+		/** @var class-string<\OCP\EventDispatcher\IEventListener<\OCP\EventDispatcher\Event>> $deepLinkListener */
+		$deepLinkListener = 'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener';
 		$context->registerEventListener(
 			'OCA\\OpenRegister\\Event\\DeepLinkRegistrationEvent',
-			'OCA\\Pipelinq\\Listener\\DeepLinkRegistrationListener'
+			$deepLinkListener
 		);
 	}//end registerAppHost()
 
@@ -332,6 +340,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
+	#[Override]
 	public function boot(IBootContext $context): void {
 		$server = $context->getServerContainer();
 
@@ -374,7 +383,8 @@ class Application extends App implements IBootstrap {
 			$initialState->provideInitialState('dependency_statuses', $dependencyStatus);
 
 			// Reporting currency and open-pipeline target (0 = none) seed the
-			// SPA's `config` state: `@config.currency`, `@config.pipelineTarget`.
+			// SPA's `config` state: `@config.currency`, `@config.pipelineTarget`,
+			// and the Leads list's `@config.lead_stale_threshold_days`.
 			$appConfig = $this->getContainer()->get(IAppConfig::class);
 			// `vat_rates` labels the product form's VAT class options with
 			// the configured rate (pipelinq-forms-review).
@@ -384,13 +394,50 @@ class Application extends App implements IBootstrap {
 					'currency' => $appConfig->getValueString(self::APP_ID, 'currency', 'EUR'),
 					'vat_rates' => $this->getContainer()->get(VatRatesInterface::class)->rates(),
 					'pipelineTarget' => $appConfig->getValueInt(self::APP_ID, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0),
-				]
+				] + $this->leadListValues(path: $this->requestPath(server: $context->getServerContainer()))
 			);
 		} catch (\Exception $e) {
 			// Initial state unavailable — Features tab will fall back to [].
 		}//end try
 
 	}//end provideInitialStates()
+
+	/**
+	 * The Leads list's `config` values, only on a page of this app.
+	 *
+	 * Finding the pipeline the list opens on reads the pipelines and counts
+	 * open leads per pipeline. boot() runs on every page Nextcloud renders,
+	 * Files and Talk included, so elsewhere the values are left out.
+	 *
+	 * @param string $path The request path.
+	 *
+	 * @return array<string, int|string> The values, or none.
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#requirement-stale-lead-detection-v1
+	 */
+	private function leadListValues(string $path): array {
+		$leadList = $this->getContainer()->get(LeadListConfig::class);
+		if ($leadList->servesPath(path: $path) === false) {
+			return [];
+		}
+
+		return $leadList->values();
+	}//end leadListValues()
+
+	/**
+	 * The request path, or '' when it cannot be read.
+	 *
+	 * @param mixed $server The server container.
+	 *
+	 * @return string
+	 */
+	private function requestPath($server): string {
+		try {
+			return (string)$server->get(\OCP\IRequest::class)->getPathInfo();
+		} catch (\Throwable) {
+			return '';
+		}
+	}//end requestPath()
 
 	/**
 	 * Whether this request will render a page that can read initial state.
@@ -523,7 +570,10 @@ class Application extends App implements IBootstrap {
 		$server = $context->getServerContainer();
 		$appStoreLookup = [];
 		try {
-			$appFetcher = $server->get(\OC\App\AppStore\Fetcher\AppFetcher::class);
+			// A server-internal class that the nextcloud/ocp stubs do not ship, so it is
+			// named by string instead of ::class.
+			$fetcherClass = 'OC\\App\\AppStore\\Fetcher\\AppFetcher';
+			$appFetcher   = $server->get($fetcherClass);
 			foreach ($appFetcher->get() as $storeApp) {
 				if (empty($storeApp['id']) === false && empty($storeApp['categories']) === false) {
 					$appStoreLookup[$storeApp['id']] = (array)$storeApp['categories'];

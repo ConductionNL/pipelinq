@@ -61,6 +61,18 @@ class MessagingService implements MessagingServiceInterface {
 	use ConfiguredSchemaSlug;
 
 	/**
+	 * Messaging outcomes that are passed on as a status alone, by the status they become.
+	 *
+	 * @var array<string, string>
+	 */
+	private const PLAIN_OUTCOMES = [
+		'consentMissing' => 'consent-missing',
+		'budgetExceeded' => 'budget-exceeded',
+		'sessionWindowExpired' => 'template-required',
+		'noProviderAvailable' => 'no-provider',
+	];
+
+	/**
 	 * FQCN of the OpenRegister dispatch leaf used for connectivity tests.
 	 *
 	 * @var string
@@ -115,6 +127,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
 	 */
+	#[\Override]
 	public function loadContact(string $contactId): ?array {
 		if ($contactId === '') {
 			return null;
@@ -193,6 +206,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
 	 */
+	#[\Override]
 	public function preflight(string $contactId): array {
 		return [
 			'channels' => $this->availableChannels(),
@@ -216,6 +230,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
 	 */
+	#[\Override]
 	public function send(MessageRoute $route, MessageContent $content, string $actor): array {
 		$context = $route->adapterContext(agent: $actor);
 
@@ -252,6 +267,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/messaging-saved-replies/spec.md#requirement-an-agent-sends-a-failed-message-again-req-msr-006
 	 */
+	#[\Override]
 	public function loadMessage(string $messageId): ?array {
 		$objectService = $this->objectService();
 		if ($messageId === '' || $objectService === null) {
@@ -283,6 +299,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/messaging-saved-replies/spec.md#requirement-an-agent-sends-a-failed-message-again-req-msr-006
 	 */
+	#[\Override]
 	public function resendRefusal(array $message): ?string {
 		if (($message['direction'] ?? '') !== 'outbound') {
 			return 'inbound';
@@ -316,6 +333,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/messaging-saved-replies/spec.md#requirement-an-agent-sends-a-failed-message-again-req-msr-006
 	 */
+	#[\Override]
 	public function resend(array $message, array $contact, string $actor): array {
 		$channel = (string)($message['channel'] ?? '');
 
@@ -452,6 +470,7 @@ class MessagingService implements MessagingServiceInterface {
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-002-zero-cost-provider-connectivity-test
 	 */
+	#[\Override]
 	public function runProviderTest(array $provider): array {
 		$source = (string)($provider['sourceId'] ?? '');
 		if ($source === '') {
@@ -574,43 +593,53 @@ class MessagingService implements MessagingServiceInterface {
 	 * @return array<int, array<string, mixed>> Approved templates.
 	 */
 	private function approvedTemplates(): array {
-		$objectService = $this->objectService();
-		if ($objectService === null) {
-			return [];
-		}
+		return array_values(array_map(
+			function (mixed $row): array {
+				$arr = $this->toArray(value: $row);
+				return [
+					'id' => (string)($arr['uuid'] ?? ($arr['id'] ?? '')),
+					'externalId' => (string)($arr['externalId'] ?? ''),
+					'language' => (string)($arr['language'] ?? ''),
+					'body' => (string)($arr['body'] ?? ''),
+				];
+			},
+			[...$this->approvedTemplateRows()]
+		));
+	}//end approvedTemplates()
 
+	/**
+	 * The approved messageTemplate rows as the store returns them, none when the store is not there.
+	 *
+	 * @return iterable<int|string, mixed> The rows.
+	 */
+	private function approvedTemplateRows(): iterable {
+		$objectService = $this->objectService();
 		$register = $this->registerSlug();
-		if ($register === '') {
+		if ($objectService === null || $register === '') {
 			return [];
 		}
 
 		try {
-			$rows = $objectService->findAll(
-				config: [
-					'filters' => [
-						'status' => 'approved',
-						'register' => $register,
-						'schema' => $this->resolveSchemaSlug(key: 'messageTemplate_schema', default: 'messageTemplate'),
-					],
-				]
-			);
+			return ($objectService->findAll(config: ['filters' => $this->approvedTemplateFilters(register: $register)]) ?? []);
 		} catch (Throwable $e) {
 			return [];
 		}
+	}//end approvedTemplateRows()
 
-		$out = [];
-		foreach (($rows ?? []) as $row) {
-			$arr = $this->toArray(value: $row);
-			$out[] = [
-				'id' => (string)($arr['uuid'] ?? ($arr['id'] ?? '')),
-				'externalId' => (string)($arr['externalId'] ?? ''),
-				'language' => (string)($arr['language'] ?? ''),
-				'body' => (string)($arr['body'] ?? ''),
-			];
-		}
-
-		return $out;
-	}//end approvedTemplates()
+	/**
+	 * The filters that select the approved templates of a register.
+	 *
+	 * @param string $register The register slug.
+	 *
+	 * @return array<string, string> The filters.
+	 */
+	private function approvedTemplateFilters(string $register): array {
+		return [
+			'status' => 'approved',
+			'register' => $register,
+			'schema' => $this->resolveSchemaSlug(key: 'messageTemplate_schema', default: 'messageTemplate'),
+		];
+	}//end approvedTemplateFilters()
 
 	/**
 	 * Map a raw adapter outcome onto a client-safe envelope (no vendor text).
@@ -626,20 +655,8 @@ class MessagingService implements MessagingServiceInterface {
 			return ['status' => 'sent', 'messageId' => (string)($outcome['messageId'] ?? '')];
 		}
 
-		if ($status === 'consentMissing') {
-			return ['status' => 'consent-missing'];
-		}
-
-		if ($status === 'budgetExceeded') {
-			return ['status' => 'budget-exceeded'];
-		}
-
-		if ($status === 'sessionWindowExpired') {
-			return ['status' => 'template-required'];
-		}
-
-		if ($status === 'noProviderAvailable') {
-			return ['status' => 'no-provider'];
+		if (isset(self::PLAIN_OUTCOMES[$status]) === true) {
+			return ['status' => self::PLAIN_OUTCOMES[$status]];
 		}
 
 		if (in_array($status, ['templateNotFound', 'templateNotApproved', 'templateParameterMismatch'], true) === true) {

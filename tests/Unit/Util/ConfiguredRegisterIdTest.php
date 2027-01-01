@@ -29,13 +29,14 @@ use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The configured register id is returned; an empty one is logged.
- *
- * @covers \OCA\Pipelinq\Util\ConfiguredRegisterId
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversTrait(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ConfiguredRegisterIdTest extends TestCase {
 
 	/**

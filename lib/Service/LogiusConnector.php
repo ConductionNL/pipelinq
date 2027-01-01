@@ -36,7 +36,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DOMDocument;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LogiusConnectorInterface;
 use OCP\Http\Client\IClientService;
@@ -385,76 +384,8 @@ class LogiusConnector implements LogiusConnectorInterface {
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-BBK-010
 	 */
 	public function validateOutboundPayload(array $message): void {
-		$subject = (string)($message['subject'] ?? '');
-		if ($subject === '' || mb_strlen($subject) > self::MAX_SUBJECT_CHARS) {
-			throw new RuntimeException('subject must be 1.. ' . self::MAX_SUBJECT_CHARS . ' chars.');
-		}
-
-		$body = (string)($message['body'] ?? '');
-		if ($body === '') {
-			throw new RuntimeException('body must be non-empty XHTML strict.');
-		}
-
-		$this->assertWellFormedXhtml(body: $body);
-		$this->validateAttachments(attachments: ($message['attachments'] ?? []));
+		(new LogiusOutboundValidator())->validate(message: $message);
 	}//end validateOutboundPayload()
-
-	/**
-	 * Assert a message body is well-formed XHTML strict.
-	 *
-	 * @param string $body The message body.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the body does not parse as well-formed XML.
-	 */
-	private function assertWellFormedXhtml(string $body): void {
-		// XHTML strict validation: must parse as well-formed XML.
-		$previous = libxml_use_internal_errors(true);
-		try {
-			$doc = new DOMDocument();
-			$wrapped = '<?xml version="1.0" encoding="UTF-8"?><root>' . $body . '</root>';
-			if ($doc->loadXML($wrapped) === false) {
-				throw new RuntimeException('body is not valid XHTML strict.');
-			}
-		} finally {
-			libxml_clear_errors();
-			libxml_use_internal_errors($previous);
-		}
-	}//end assertWellFormedXhtml()
-
-	/**
-	 * Validate the outbound attachments list (shape, mime allow-list, total size).
-	 *
-	 * @param mixed $attachments The candidate attachments value.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException On any validation failure (with reason).
-	 */
-	private function validateAttachments(mixed $attachments): void {
-		if (is_array($attachments) === false) {
-			throw new RuntimeException('attachments must be an array.');
-		}
-
-		$totalSize = 0;
-		foreach ($attachments as $att) {
-			if (is_array($att) === false) {
-				throw new RuntimeException('attachment entries must be arrays.');
-			}
-
-			$mime = (string)($att['mime'] ?? '');
-			if (in_array($mime, self::ALLOWED_MIME, true) === false) {
-				throw new RuntimeException('attachment mime must be PDF/PNG/JPG.');
-			}
-
-			$totalSize += (int)($att['sizeBytes'] ?? 0);
-		}
-
-		if ($totalSize > self::MAX_ATTACHMENT_BYTES) {
-			throw new RuntimeException('attachments total size exceeds 25 MB.');
-		}
-	}//end validateAttachments()
 
 	/**
 	 * Sign a request body with the tenant's PKI-overheid private key.
@@ -532,26 +463,26 @@ class LogiusConnector implements LogiusConnectorInterface {
 		#[SensitiveParameter]
 		string $bsn,
 	): bool {
-		$baseUrl = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			self::CONFIG_BASE_URL,
-			self::DEFAULT_BASE_URL
-		);
-		$endpoint = rtrim($baseUrl, '/') . '/mailbox/check';
+		$payload = $this->decodeJson(response: $this->postMailboxCheck(bsn: $bsn));
+		return (bool)($payload['available'] ?? false);
+	}//end checkMailboxExists()
 
+	/**
+	 * Post the mailbox check to Logius.
+	 *
+	 * @param string $bsn Plaintext BSN.
+	 *
+	 * @return IResponse The response.
+	 *
+	 * @throws RuntimeException On transport or auth failure.
+	 */
+	private function postMailboxCheck(
+		#[SensitiveParameter]
+		string $bsn,
+	): IResponse {
 		$client = $this->clientService->newClient();
 		try {
-			$response = $client->post(
-				$endpoint,
-				[
-					'headers' => [
-						'Authorization' => 'Bearer ' . $this->authenticate(),
-						'Content-Type' => 'application/json',
-					],
-					'body' => json_encode(['bsn' => $bsn]),
-					'timeout' => 30,
-				]
-			);
+			return $client->post($this->mailboxEndpoint(), $this->mailboxRequest(bsn: $bsn));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Logius mailbox-check failed.',
@@ -559,10 +490,45 @@ class LogiusConnector implements LogiusConnectorInterface {
 			);
 			throw new RuntimeException('Logius mailbox-check failed: ' . $e->getMessage(), 0, $e);
 		}
+	}//end postMailboxCheck()
 
-		$payload = $this->decodeJson(response: $response);
-		return (bool)($payload['available'] ?? false);
-	}//end checkMailboxExists()
+	/**
+	 * The address of Logius' mailbox check.
+	 *
+	 * @return string The endpoint.
+	 */
+	private function mailboxEndpoint(): string {
+		$baseUrl = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			self::CONFIG_BASE_URL,
+			self::DEFAULT_BASE_URL
+		);
+
+		return rtrim($baseUrl, '/') . '/mailbox/check';
+	}//end mailboxEndpoint()
+
+	/**
+	 * The request options of the mailbox check: bearer token, JSON body and timeout.
+	 *
+	 * @param string $bsn Plaintext BSN.
+	 *
+	 * @return array<string, mixed> The request options.
+	 *
+	 * @throws RuntimeException On auth failure.
+	 */
+	private function mailboxRequest(
+		#[SensitiveParameter]
+		string $bsn,
+	): array {
+		return [
+			'headers' => [
+				'Authorization' => 'Bearer ' . $this->authenticate(),
+				'Content-Type' => 'application/json',
+			],
+			'body' => json_encode(['bsn' => $bsn]),
+			'timeout' => 30,
+		];
+	}//end mailboxRequest()
 
 	/**
 	 * Verify a Logius webhook signature per BBK 1.7 (HMAC-SHA256 of the
@@ -576,6 +542,7 @@ class LogiusConnector implements LogiusConnectorInterface {
 	 * @return bool True iff the signature is valid.
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-BBK-010
 	 */
+	#[\Override]
 	public function handleWebhookSignature(IRequest $request, string $rawBody): bool {
 		$secret = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,

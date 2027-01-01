@@ -331,6 +331,8 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * returns future deadlines.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-auto-expire-tasks-overdue-beyond-the-expiry-cut
 	 */
 	public function testProcessScheduledTasksTransitionsOverdueTaskToVerlopen(): void {
 		// Task with a deadline 24 hours in the past — well past the expiryCut of 4 h.
@@ -374,6 +376,8 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * separately-registered TaskExpiryJob only logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-expired-task-escalation
 	 */
 	public function testExpiredTaskEscalatesToAssignee(): void {
 		$pastDeadline = (new \DateTimeImmutable('-24 hours'))->format(\DateTimeInterface::ATOM);
@@ -451,9 +455,32 @@ class ScheduledTaskServiceTest extends TestCase {
 	}//end testOverdueQueryIncludesInProgressTasks()
 
 	/**
+	 * The overdue query takes the oldest deadlines first and at most 100 rows.
+	 *
+	 * @return void
+	 */
+	public function testOverdueQueryTakesTheOldestHundredFirst(): void {
+		$stub = $this->overdueStub(task: []);
+		$seen = null;
+		$stub->findAllCallback = static function (array $config) use (&$seen): array {
+			if (isset($config['filters']['deadline']['<']) === true) {
+				$seen = [$config['order'], $config['limit']];
+			}
+
+			return [];
+		};
+
+		$this->makeService(objectService: $stub)->processScheduledTasks();
+
+		$this->assertSame(expected: [['deadline' => 'ASC'], 100], actual: $seen);
+	}//end testOverdueQueryTakesTheOldestHundredFirst()
+
+	/**
 	 * An in-progress task past the expiry cut expires.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-auto-expire-tasks-overdue-beyond-the-expiry-cut
 	 */
 	public function testInProgressTaskPastTheCutExpires(): void {
 		$stub = $this->overdueStub(
@@ -477,6 +504,8 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * notification, no save.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-leave-an-in-progress-task-alone-until-it-passes-the-cut
 	 */
 	public function testInProgressTaskWithinTheCutIsLeftAlone(): void {
 		$stub = $this->overdueStub(
@@ -494,6 +523,38 @@ class ScheduledTaskServiceTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $stub->lastSaveArgs);
 	}//end testInProgressTaskWithinTheCutIsLeftAlone()
+
+	/**
+	 * An open task past its deadline but within the expiry cut moves to in progress, gets a notified
+	 * attempt, and its assignee is reminded once with the task's subject.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-warn-on-tasks-due-within-the-expiry-cut
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-approaching-deadline-warning
+	 */
+	public function testAnOpenTaskWithinTheCutIsMarkedInProgressAndItsAssigneeIsReminded(): void {
+		$stub = $this->overdueStub(
+			task: [
+				'id' => 'task-warn',
+				'status' => 'open',
+				'subject' => 'Call the applicant',
+				'deadline' => (new \DateTimeImmutable('-1 hour'))->format(\DateTimeInterface::ATOM),
+				'assigneeUserId' => 'alice',
+				'attempts' => [],
+			]
+		);
+		$this->notificationService->expects($this->once())
+			->method('notifyAssignment')
+			->with('task', 'Call the applicant', 'alice', 'task-warn', 'system');
+		$this->notificationService->expects($this->never())->method('notifyTaskExpired');
+
+		$this->makeService(objectService: $stub)->processScheduledTasks();
+
+		$this->assertSame(expected: 'in_progress', actual: $stub->lastSaveArgs['object']['status']);
+		$this->assertCount(expectedCount: 1, haystack: $stub->lastSaveArgs['object']['attempts']);
+		$this->assertSame(expected: 'notified', actual: $stub->lastSaveArgs['object']['attempts'][0]['result']);
+	}//end testAnOpenTaskWithinTheCutIsMarkedInProgressAndItsAssigneeIsReminded()
 
 	/**
 	 * An open task without a deadline, or with one that does not parse, is never treated as due.
@@ -539,14 +600,16 @@ class ScheduledTaskServiceTest extends TestCase {
 	 * escalation group, the assignee once.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-background-jobs/spec.md#scenario-expired-task-escalation
 	 */
 	public function testExpiredTaskAlsoEscalatesToTheEscalationGroup(): void {
 		$this->config['task_expiry.escalation_group'] = 'teamleads';
-		$lead = $this->createMock(originalClassName: IUser::class);
+		$lead = $this->createMock(type: IUser::class);
 		$lead->method('getUID')->willReturn('marleen');
-		$alice = $this->createMock(originalClassName: IUser::class);
+		$alice = $this->createMock(type: IUser::class);
 		$alice->method('getUID')->willReturn('alice');
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn([$lead, $alice]);
 		$this->groupManager->method('get')->with('teamleads')->willReturn($group);
 

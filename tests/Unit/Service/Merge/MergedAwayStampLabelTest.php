@@ -28,15 +28,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\Pipelinq\Service\Merge\MergedAwayStamp;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A contact is stamped like a client; the label drops a missing number or name;
  * an unset schema setting never matches a record without a schema.
  *
- * @covers \OCA\Pipelinq\Service\Merge\MergedAwayStamp
  *
  * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-013-mdm-steward-ui-deep-linked-to-openregister
  */
+#[CoversClass(\OCA\Pipelinq\Service\Merge\MergedAwayStamp::class)]
 class MergedAwayStampLabelTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class MergedAwayStampLabelTest extends TestCase {
 	 * @return MergedAwayStamp
 	 */
 	private function stamp(array $records, array $settings=['client_schema' => '10', 'contact_schema' => '20']): MergedAwayStamp {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function (int|string $id) use ($records): ?ObjectEntity {
 				if (isset($records[$id]) === false) {
@@ -74,7 +75,7 @@ class MergedAwayStampLabelTest extends TestCase {
 				return new ObjectEntity();
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($settings): string {
 				self::assertSame(expected: 'pipelinq', actual: $app);
@@ -116,7 +117,7 @@ class MergedAwayStampLabelTest extends TestCase {
 		$this->assertSame(expected: 'Jan de Vries', actual: $data['mergedIntoLabel']);
 		$at = DateTimeImmutable::createFromFormat(DATE_ATOM, $data['mergedAt']);
 		$this->assertInstanceOf(expected: DateTimeImmutable::class, actual: $at);
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $at->getTimestamp());
+		$this->assertGreaterThanOrEqual(minimum: $before->getTimestamp(), actual: $at->getTimestamp());
 	}//end testAContactIsStampedWithTheNameAlone()
 
 	/**

@@ -25,14 +25,15 @@ use OCA\Pipelinq\Tests\Unit\Service\PosCart\PosSaleStore;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The listener prices lead lines before they are written, and nothing else.
- *
- * @covers \OCA\Pipelinq\Listener\LeadLinePricingListener
- * @uses   \OCA\Pipelinq\Service\LinePricing\LeadLinePricer
- * @uses   \OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck
  */
+#[CoversClass(\OCA\Pipelinq\Listener\LeadLinePricingListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LinePricing\LeadLinePricer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck::class)]
 class LeadLinePricingListenerTest extends TestCase {
 	/**
 	 * The container the listener resolves its services from.
@@ -150,16 +151,16 @@ class LeadLinePricingListenerTest extends TestCase {
 	 * @return LeadLinePricingListener
 	 */
 	private function listener(bool $resolves): LeadLinePricingListener {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key): string => match ($key) {
 				'leadProduct_schema' => 'lp',
 				default => '',
 			}
 		);
-		$reader = $this->createMock(originalClassName: CallerObjectReaderInterface::class);
+		$reader = $this->createMock(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturn(['id' => 'x', 'variants' => [['sku' => 'WS-M']]]);
-		$catalog = $this->createMock(originalClassName: ProductCatalogServiceInterface::class);
+		$catalog = $this->createMock(type: ProductCatalogServiceInterface::class);
 		$expectation = $this->never();
 		if ($resolves === true) {
 			$expectation = $this->once();
@@ -168,7 +169,7 @@ class LeadLinePricingListenerTest extends TestCase {
 		$catalog->expects($expectation)->method('resolveEffectivePrice')
 			->willReturn(['unitPrice' => 95.0, 'source' => 'price-list', 'priceListTitle' => 'Overheid 2027']);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args = []): string => vsprintf($text, $args));
 
 		return new LeadLinePricingListener(

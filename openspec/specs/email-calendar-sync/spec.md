@@ -444,6 +444,7 @@ The sync settings UI MUST display the last matching-job run timestamp, count of 
 - **THEN** the status MUST show "Last synced: [date] at 14:30" (formatted per user locale)
 
 #### Scenario: Status shows error when run failed
+@e2e exclude covered by EmailMatchJobTest::testContinuesOnPerUserFailure and EmailMatchServiceCoverageTest::testStatusReadBack (phpunit), and emailCalendarSettings.spec.js::shows the stored error of a failed run as the last error (vitest): a failed run stores the fixed message 'Match run failed' (no exception text, path or SQL), getStatus returns it as the error, and the settings section shows it under Last error.
 
 - **GIVEN** the last run produced an error (e.g., mail account unreachable)
 - **WHEN** the user views sync settings
@@ -566,6 +567,7 @@ The `task` schema SHALL gain optional `leadId` and `contactId` relation properti
 **Feature tier**: V1 (follow-up reminders)
 
 #### Scenario: Follow-up task created from a lead is linked to it
+@e2e exclude covered in part by tests/Unit/BackgroundJob/FollowUpReminderJobTest.php::testAFollowUpTaskDueSoonIsRemindedOnceLinkedToItsLead (phpunit: a follow-up task due soon reminds its assignee once, and the reminder links to the task's lead when it has one, to the task otherwise). Not asserted: that the task appears in the lead's related tasks
 
 - **GIVEN** an agent creates a `followUpTask` for a lead
 - **WHEN** the task is saved with `leadId` set to that lead

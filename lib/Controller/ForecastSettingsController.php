@@ -27,11 +27,9 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ExchangeRateServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\ForecastAccessPolicyInterface;
-use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\ForecastServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\QuotaServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\SnapshotGenerationServiceInterface;
+use OCA\Pipelinq\Service\Support\ForecastGroupFields;
+use OCA\Pipelinq\Service\Support\ForecastSettingsFields;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,71 +46,6 @@ use OCP\IRequest;
  *   scenario to admin-settings, which never grew one
  */
 class ForecastSettingsController extends Controller {
-	/**
-	 * The plain forecast fields update() saves first, in save order: the
-	 * config key, the cast and, for integers, the accepted bounds and the
-	 * error for a value outside them.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const FORECAST_FIELDS = [
-		'commit_threshold' => [
-			'type' => 'int',
-			'key' => ForecastDealServiceInterface::COMMIT_THRESHOLD_KEY,
-			'min' => 0,
-			'max' => PHP_INT_MAX,
-			'error' => 'commit_threshold must be non-negative.',
-		],
-		'pipeline_target' => [
-			'type' => 'int',
-			'key' => ForecastServiceInterface::PIPELINE_TARGET_KEY,
-			'min' => 0,
-			'max' => PHP_INT_MAX,
-			'error' => 'pipeline_target must be non-negative.',
-		],
-		'generation_timezone' => ['type' => 'string', 'key' => 'forecast_generation_timezone'],
-		'generation_day' => [
-			'type' => 'int',
-			'key' => 'forecast_generation_day',
-			'min' => 1,
-			'max' => 7,
-			'error' => 'generation_day must be 1-7.',
-		],
-		'generation_hour' => [
-			'type' => 'int',
-			'key' => 'forecast_generation_hour',
-			'min' => 0,
-			'max' => 23,
-			'error' => 'generation_hour must be 0-23.',
-		],
-		'accuracy_green' => ['type' => 'float', 'key' => ForecastServiceInterface::ACCURACY_GREEN_KEY],
-		'accuracy_amber' => ['type' => 'float', 'key' => ForecastServiceInterface::ACCURACY_AMBER_KEY],
-		'at_risk_percent' => [
-			'type' => 'int',
-			'key' => QuotaServiceInterface::AT_RISK_PERCENT_KEY,
-			'min' => PHP_INT_MIN,
-			'max' => PHP_INT_MAX,
-			'error' => '',
-		],
-		'at_risk_days' => [
-			'type' => 'int',
-			'key' => QuotaServiceInterface::AT_RISK_DAYS_KEY,
-			'min' => PHP_INT_MIN,
-			'max' => PHP_INT_MAX,
-			'error' => '',
-		],
-	];
-
-	/**
-	 * The access-group fields update() saves last, in save order.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const GROUP_FIELDS = [
-		'manager_group' => ['type' => 'string', 'key' => ForecastAccessPolicyInterface::MANAGER_GROUP_KEY],
-		'team_groups' => ['type' => 'string', 'key' => SnapshotGenerationServiceInterface::TEAMS_KEY],
-	];
-
 	/**
 	 * Constructor.
 	 *
@@ -137,37 +70,38 @@ class ForecastSettingsController extends Controller {
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-an-administrator-can-override-a-rate-on-purpose-req-dxr-003
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function index(): JSONResponse {
 		$app = AppIdentity::APP_ID;
-		$greenDefault = (string)ForecastServiceInterface::ACCURACY_GREEN_DEFAULT;
-		$amberDefault = (string)ForecastServiceInterface::ACCURACY_AMBER_DEFAULT;
-		$thresholdKey = ForecastDealServiceInterface::COMMIT_THRESHOLD_KEY;
-		$thresholdValue = ForecastDealServiceInterface::COMMIT_THRESHOLD_DEFAULT;
-		$atRiskPctKey = QuotaServiceInterface::AT_RISK_PERCENT_KEY;
-		$atRiskPctValue = QuotaServiceInterface::AT_RISK_PERCENT_DEFAULT;
+		$fields = new ForecastSettingsFields(appConfig: $this->appConfig);
 
 		return new JSONResponse(
 			[
-				'commit_threshold' => $this->appConfig->getValueInt($app, $thresholdKey, $thresholdValue),
-				'pipeline_target' => $this->appConfig->getValueInt($app, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0),
-				'generation_timezone' => $this->appConfig->getValueString($app, 'forecast_generation_timezone', 'UTC'),
-				'generation_day' => $this->appConfig->getValueInt($app, 'forecast_generation_day', 1),
-				'generation_hour' => $this->appConfig->getValueInt($app, 'forecast_generation_hour', 6),
-				'accuracy_green' => $this->appConfig->getValueString($app, ForecastServiceInterface::ACCURACY_GREEN_KEY, $greenDefault),
-				'accuracy_amber' => $this->appConfig->getValueString($app, ForecastServiceInterface::ACCURACY_AMBER_KEY, $amberDefault),
-				'at_risk_percent' => $this->appConfig->getValueInt($app, $atRiskPctKey, $atRiskPctValue),
-				'at_risk_days' => $this->appConfig->getValueInt($app, QuotaServiceInterface::AT_RISK_DAYS_KEY, QuotaServiceInterface::AT_RISK_DAYS_DEFAULT),
-				'reporting_currency' => $this->exchangeRate->getReportingCurrency(),
-				'exchange_rates' => (object)$this->exchangeRate->getRates(),
-				'rate_overrides' => (object)$this->exchangeRate->overrideStore()->getOverrides(),
-				'rate_sources' => (object)$this->exchangeRate->describeRates(),
-				'max_rate_age_days' => $this->exchangeRate->getMaxRateAgeDays(),
-				'manager_group' => $this->appConfig->getValueString($app, ForecastAccessPolicyInterface::MANAGER_GROUP_KEY, ''),
-				'team_groups' => $this->appConfig->getValueString($app, SnapshotGenerationServiceInterface::TEAMS_KEY, ''),
+				...$fields->schedule(),
+				...$fields->accuracy(),
+				...$this->rateSettings(),
+				...array_map(
+					fn (array $field): string => $this->appConfig->getValueString($app, $field['key'], ''),
+					ForecastGroupFields::FIELDS
+				),
 			]
 		);
 	}//end index()
+
+	/**
+	 * The reporting currency, its exchange rates, their overrides and sources, and their maximum age.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rateSettings(): array {
+		return [
+			'reporting_currency' => $this->exchangeRate->getReportingCurrency(),
+			'exchange_rates' => (object)$this->exchangeRate->getRates(),
+			'rate_overrides' => (object)$this->exchangeRate->overrideStore()->getOverrides(),
+			'rate_sources' => (object)$this->exchangeRate->describeRates(),
+			'max_rate_age_days' => $this->exchangeRate->getMaxRateAgeDays(),
+		];
+	}//end rateSettings()
 
 	/**
 	 * Persist forecast configuration changes.
@@ -182,7 +116,7 @@ class ForecastSettingsController extends Controller {
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-an-administrator-can-override-a-rate-on-purpose-req-dxr-003
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(): JSONResponse {
 		$params = $this->request->getParams();
 
@@ -206,12 +140,12 @@ class ForecastSettingsController extends Controller {
 	 */
 	private function saveSteps(): array {
 		return [
-			fn (array $params): ?string => $this->saveFields(params: $params, fields: self::FORECAST_FIELDS),
+			fn (array $params): ?string => $this->saveFields(params: $params, fields: ForecastSettingsFields::FIELDS),
 			$this->saveReportingCurrency(...),
 			$this->saveExchangeRates(...),
 			$this->saveMaxRateAge(...),
 			$this->saveRateOverrides(...),
-			fn (array $params): ?string => $this->saveFields(params: $params, fields: self::GROUP_FIELDS),
+			fn (array $params): ?string => $this->saveFields(params: $params, fields: ForecastGroupFields::FIELDS),
 		];
 	}//end saveSteps()
 

@@ -20,13 +20,13 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\ReadsTypedRequestParameters;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every type the trait knows, with a fitting, a missing and a wrong value.
- *
- * @covers \OCA\Pipelinq\Util\ReadsTypedRequestParameters
  */
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
 class ReadsTypedRequestParametersTest extends TestCase {
 	private const SPEC = [
 		'name' => ['string', 'anon'],

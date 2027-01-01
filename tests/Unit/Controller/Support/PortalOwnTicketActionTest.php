@@ -33,17 +33,19 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The paths of PortalOwnTicketAction the controller tests do not reach: a
  * refused caller, a step that fails, a request id that is no text and a
  * throttle that fails while counting a refusal.
  *
- * @covers \OCA\Pipelinq\Controller\Support\PortalOwnTicketAction
- * @uses   \OCA\Pipelinq\Controller\Support\PortalAssertionGate
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-approves-a-request-that-waits-for-it
  */
+#[CoversClass(\OCA\Pipelinq\Controller\Support\PortalOwnTicketAction::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
 class PortalOwnTicketActionTest extends TestCase {
 
 	/**
@@ -67,8 +69,8 @@ class PortalOwnTicketActionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->throttler = $this->createMock(type: IThrottler::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -80,12 +82,12 @@ class PortalOwnTicketActionTest extends TestCase {
 	 * @return PortalOwnTicketAction
 	 */
 	private function action(?array $claims, mixed $sent='r-1'): PortalOwnTicketAction {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnMap([['request', null, $sent]]);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn($claims);
 
 		return new PortalOwnTicketAction(request: $request, verifier: $verifier, throttler: $this->throttler, logger: $this->logger);
@@ -149,6 +151,27 @@ class PortalOwnTicketActionTest extends TestCase {
 		$this->assertSame(expected: ['org-1', ''], actual: $seen);
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 	}//end testARequestIdThatIsNoTextIsEmpty()
+
+	/**
+	 * The portal subject reference of the assertion reaches the step as its third argument,
+	 * and as empty when the assertion carries none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/approval-names-the-person/specs/portal-contribution/spec.md#scenario-the-agreement-names-the-person
+	 */
+	public function testTheSubjectReferenceReachesTheStep(): void {
+		$seen = [];
+		$step = static function (string $client, string $request, string $subject) use (&$seen): array {
+			$seen[] = $subject;
+			return ['status' => 'approved', 'id' => $request];
+		};
+
+		$this->action(claims: ['audience' => 'client', 'clientId' => 'org-1', 'sub' => 'sub-fatima'])->run(action: 'approve', step: $step);
+		$this->action(claims: ['audience' => 'client', 'clientId' => 'org-1'])->run(action: 'approve', step: $step);
+
+		$this->assertSame(expected: ['sub-fatima', ''], actual: $seen);
+	}//end testTheSubjectReferenceReachesTheStep()
 
 	/**
 	 * A not-found refusal stays 404 when the throttle fails to count it.

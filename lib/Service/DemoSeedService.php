@@ -56,6 +56,8 @@ use OCA\Pipelinq\Service\Demo\DemoSeedContext;
 use OCA\Pipelinq\Service\Demo\DemoSeedTarget;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
+use OCA\Pipelinq\Service\Support\IndexesDemoLookups;
+use OCA\Pipelinq\Service\Support\MapsDemoTickets;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 
 /**
@@ -65,7 +67,9 @@ use OCA\Pipelinq\Util\JsonSerializableToArray;
  * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
  */
 class DemoSeedService implements DemoSeedServiceInterface {
+	use IndexesDemoLookups;
 	use JsonSerializableToArray;
+	use MapsDemoTickets;
 
 	/**
 	 * Marker prefix carried by every seeded object's lookup field.
@@ -207,6 +211,37 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	];
 
 	/**
+	 * The datasets the setup wizard offers: none, or the example data.
+	 */
+	private const CHOICES = [
+		[
+			'id'          => self::NONE_DATASET,
+			'label'       => 'None, I will set this up myself',
+			'description' => 'Nothing is seeded. You start with an empty app and add your own data.',
+			'objectCount' => 0,
+			'icon'        => 'CloseCircleOutline',
+		],
+		[
+			'id'    => self::DEMO_DATASET,
+			'label' => 'Example data',
+			// 🔴 NAMES WHAT IT CREATES. The sections below are the ones
+			// SECTIONS declares, so the sentence and the seeder cannot
+			// drift apart without this list changing too.
+			'description' => (
+				'A worked CRM: clients and contacts, pipelines, products and leads, requests, '
+				. 'complaints and contact moments, tasks and contracts, point of sale, '
+				. 'bookable services and resources with this week\'s bookings, marketing journeys that are not switched on, published social '
+				. 'posts with their numbers, and search queries for the keyword pages. '
+				. 'It shows the lists, '
+				. 'detail pages and dashboards working. Safe to run more than once, and '
+				. '`occ pipelinq:demo:seed --remove` takes it away again.'
+			),
+			'objectCount' => 0,
+			'icon'        => 'DatabaseOutline',
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DemoSeedContext     $context         Register, schemas, store and seed definitions.
@@ -237,35 +272,9 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec exclude Demo-data choice list; ADR-111 rule 1 has no per-app behavioural spec.
 	 */
+	#[\Override]
 	public function listChoices(): array {
-		return [
-			[
-				'id'          => self::NONE_DATASET,
-				'label'       => 'None, I will set this up myself',
-				'description' => 'Nothing is seeded. You start with an empty app and add your own data.',
-				'objectCount' => 0,
-				'icon'        => 'CloseCircleOutline',
-			],
-			[
-				'id'    => self::DEMO_DATASET,
-				'label' => 'Example data',
-				// 🔴 NAMES WHAT IT CREATES. The sections below are the ones
-				// SECTIONS declares, so the sentence and the seeder cannot
-				// drift apart without this list changing too.
-				'description' => (
-					'A worked CRM: clients and contacts, pipelines, products and leads, requests, '
-					. 'complaints and contact moments, tasks and contracts, point of sale, '
-					. 'bookable services and resources with this week\'s bookings, marketing journeys that are not switched on, published social '
-					. 'posts with their numbers, and search queries for the keyword pages. '
-					. 'It shows the lists, '
-					. 'detail pages and dashboards working. Safe to run more than once, and '
-					. '`occ pipelinq:demo:seed --remove` takes it away again.'
-				),
-				'objectCount' => 0,
-				'icon'        => 'DatabaseOutline',
-			],
-		];
-
+		return self::CHOICES;
 	}//end listChoices()
 
 	/**
@@ -275,6 +284,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	public function seed(): array {
 		$context = $this->resolveContext();
 		if ($context === null) {
@@ -367,36 +377,90 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 * @return array<string, mixed> The run, with a `failure` answer when Contacts is unavailable.
 	 */
 	private function seedDefinition(array $definition, array $scope): array {
-		['section' => $section, 'run' => $run] = $scope;
-		$name = $section['name'];
-		$target = $section['target'];
-		$data = $this->values->resolvePlaceholders(data: $definition['data']);
-		$data = $this->linkReferences(data: $data, seed: ['definition' => $definition, 'uuids' => $run['uuids'], 'ticketType' => $target->ticketType]);
+		$section = $scope['section'];
+		$data = $this->seedData(definition: $definition, scope: $scope);
 
 		$existingUuid = $section['index'][(string)$data[$section['lookupField']]][0] ?? null;
 		if ($existingUuid !== null) {
 			return $this->reuseExisting(found: ['uuid' => $existingUuid, 'key' => $definition['key'], 'data' => $data], scope: $scope);
 		}
 
-		$identityType = (self::CONTACT_FIRST_SECTIONS[$name] ?? null);
-		if ($identityType !== null) {
-			$data = $this->withProvisionedIdentity(data: $data, objectType: $identityType);
-			if ($data === null) {
-				$run['failure'] = [
-					'success' => false,
-					'message' => 'Nextcloud Contacts is unavailable — cannot provision demo ' . $identityType . ' identities.',
-					'created' => $run['created'],
-					'skipped' => $run['skipped'],
-				];
-				return $run;
-			}
+		$data = $this->withSectionIdentity(data: $data, section: $section['name']);
+		if ($data === null) {
+			return $this->identityFailure(run: $scope['run'], section: $section['name']);
 		}
 
-		$saved = $this->writer->save(target: $target, data: $data);
-		$run['uuids'][$name . ':' . $definition['key']] = (string)$saved->getUuid();
+		$saved = $this->writer->save(target: $section['target'], data: $data);
+		return $this->recordSaved(scope: $scope, created: ['key' => $definition['key'], 'saved' => $saved]);
+	}//end seedDefinition()
+
+	/**
+	 * The definition's data with its placeholders resolved and its references linked.
+	 *
+	 * @param array<string, mixed> $definition The seed definition.
+	 * @param array<string, mixed> $scope      The section and the run so far.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function seedData(array $definition, array $scope): array {
+		$data = $this->values->resolvePlaceholders(data: $definition['data']);
+
+		return $this->linkReferences(
+			data: $data,
+			seed: ['definition' => $definition, 'uuids' => $scope['run']['uuids'], 'ticketType' => $scope['section']['target']->ticketType]
+		);
+	}//end seedData()
+
+	/**
+	 * The data with a provisioned Contacts identity, for a section whose records start from a contact.
+	 *
+	 * @param array<string, mixed> $data    The record data.
+	 * @param string               $section The section name.
+	 *
+	 * @return array<string, mixed>|null Null when Contacts cannot provision the identity.
+	 */
+	private function withSectionIdentity(array $data, string $section): ?array {
+		$identityType = (self::CONTACT_FIRST_SECTIONS[$section] ?? null);
+		if ($identityType === null) {
+			return $data;
+		}
+
+		return $this->withProvisionedIdentity(data: $data, objectType: $identityType);
+	}//end withSectionIdentity()
+
+	/**
+	 * The run, stopped because Contacts could not provision a section's identities.
+	 *
+	 * @param array<string, mixed> $run     The run so far.
+	 * @param string               $section The section name.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function identityFailure(array $run, string $section): array {
+		$run['failure'] = [
+			'success' => false,
+			'message' => 'Nextcloud Contacts is unavailable — cannot provision demo ' . self::CONTACT_FIRST_SECTIONS[$section] . ' identities.',
+			'created' => $run['created'],
+			'skipped' => $run['skipped'],
+		];
+		return $run;
+	}//end identityFailure()
+
+	/**
+	 * The run with a newly saved record counted and its uuid remembered under its seed key.
+	 *
+	 * @param array<string, mixed> $scope   The section and the run so far.
+	 * @param array<string, mixed> $created The seed `key` and the `saved` entity.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function recordSaved(array $scope, array $created): array {
+		$run = $scope['run'];
+		$name = $scope['section']['name'];
+		$run['uuids'][$name . ':' . $created['key']] = (string)$created['saved']->getUuid();
 		$run['created'][$name]++;
 		return $run;
-	}//end seedDefinition()
+	}//end recordSaved()
 
 	/**
 	 * Count an existing demo object as skipped, remember its uuid, and relink it.
@@ -478,6 +542,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
+	#[\Override]
 	public function remove(): array {
 		$context = $this->resolveContext();
 		if ($context === null) {
@@ -588,136 +653,6 @@ class DemoSeedService implements DemoSeedServiceInterface {
 		$context[3] = $this->mapDefinitionsToTickets(definitions: $context[3]);
 		return $context;
 	}//end resolveContext()
-
-	/**
-	 * Scan a schema once and index it by exact lookup-field value.
-	 *
-	 * Deliberately scans and matches in PHP instead of pushing an equality
-	 * filter down: magic-table filterability is schema-dependent (e.g.
-	 * lead.title equality filters silently match nothing on a live install),
-	 * and a false negative here would break idempotency. For the same reason
-	 * the `ticketType` narrowing is applied in PHP over the scanned rows.
-	 *
-	 * @param DemoSeedTarget $target The store, register, schema and ticket subtype (null for own-schema sections).
-	 * @param string $lookupField Field used as the stable demo identifier.
-	 *
-	 * @return array{index: array<string, array<int, string>>, rows: array<string, array<string, mixed>>}
-	 *         Map of lookup value => uuids, and the scanned rows by uuid.
-	 */
-	private function buildLookupIndex(DemoSeedTarget $target, string $lookupField): array {
-		$existing = $target->objectService->findAll(
-			[
-				'filters' => [
-					'register' => $target->registerId,
-					'schema' => $target->schemaId,
-				],
-				'limit' => 2000,
-			]
-		);
-
-		$index = [];
-		$rows = [];
-		if (is_array($existing) === false) {
-			return ['index' => $index, 'rows' => $rows];
-		}
-
-		$lookup = ['field' => $lookupField, 'ticketType' => $target->ticketType];
-		foreach ($existing as $row) {
-			$entry = $this->lookupEntry(row: $row, lookup: $lookup);
-			if ($entry !== null) {
-				$index[$entry['value']][] = $entry['uuid'];
-				$rows[$entry['uuid']] = $entry['data'];
-			}
-		}
-
-		return ['index' => $index, 'rows' => $rows];
-	}//end buildLookupIndex()
-
-	/**
-	 * The lookup value, uuid and data of one scanned row, or null when the row
-	 * is unreadable, of another ticket subtype, or lacks a value or a uuid.
-	 *
-	 * @param mixed $row The scanned row.
-	 * @param array{field: string, ticketType: string|null} $lookup The lookup field and the ticket subtype.
-	 *
-	 * @return array{value: string, uuid: string, data: array<string, mixed>}|null
-	 */
-	private function lookupEntry(mixed $row, array $lookup): ?array {
-		$data = $this->toArray(row: $row);
-		if ($data === null) {
-			return null;
-		}
-
-		if ($lookup['ticketType'] !== null && ($data['ticketType'] ?? null) !== $lookup['ticketType']) {
-			return null;
-		}
-
-		$value = (string)($data[$lookup['field']] ?? '');
-		$uuid = (string)($data['id'] ?? ($data['uuid'] ?? ''));
-		if ($value === '' || $uuid === '') {
-			return null;
-		}
-
-		return ['value' => $value, 'uuid' => $uuid, 'data' => $data];
-	}//end lookupEntry()
-
-	/**
-	 * Rewrite the ticket sections of the seed definitions onto ticket fields.
-	 *
-	 * The shipped seed file still carries the pre-unification field names; this
-	 * renames them (self::TICKET_FIELD_MAP), derives the contactmoment `status`
-	 * from its `outcome`, and stamps the `ticketType` discriminator so both the
-	 * seed and the removal lookup see one ticket-shaped payload.
-	 *
-	 * @param array<string, array<int, array<string, mixed>>> $definitions Raw seed definitions.
-	 *
-	 * @return array<string, array<int, array<string, mixed>>> Ticket-shaped definitions.
-	 */
-	private function mapDefinitionsToTickets(array $definitions): array {
-		foreach (self::SECTIONS as $section => [, , $ticketType]) {
-			if ($ticketType === null || isset($definitions[$section]) === false) {
-				continue;
-			}
-
-			foreach ($definitions[$section] as $i => $definition) {
-				$definitions[$section][$i]['data'] = $this->toTicketData(
-					data: ($definition['data'] ?? []),
-					ticketType: $ticketType,
-				);
-			}
-		}
-
-		return $definitions;
-	}//end mapDefinitionsToTickets()
-
-	/**
-	 * Map one legacy seed payload onto the ticket supertype fields.
-	 *
-	 * @param array<string, mixed> $data Raw definition data (legacy field names).
-	 * @param string $ticketType One of the TicketService TYPE_* values.
-	 *
-	 * @return array<string, mixed> Ticket-shaped payload.
-	 */
-	private function toTicketData(array $data, string $ticketType): array {
-		foreach ((self::TICKET_FIELD_MAP[$ticketType] ?? []) as $legacy => $field) {
-			if (array_key_exists($legacy, $data) === false) {
-				continue;
-			}
-
-			$data[$field] = $data[$legacy];
-			unset($data[$legacy]);
-		}
-
-		// The legacy contactmoment had no status; the ticket supertype does.
-		if ($ticketType === TicketService::TYPE_CONTACTMOMENT && isset($data['status']) === false) {
-			$outcome = (string)($data['outcome'] ?? '');
-			$data['status'] = (self::OUTCOME_STATUS[$outcome] ?? 'new');
-		}
-
-		$data['ticketType'] = $ticketType;
-
-		return $data;
-	}//end toTicketData()
 
 	/**
 	 * Resolve the contact-first identity for a client/contact payload.

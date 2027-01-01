@@ -39,16 +39,21 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Queueing SLA initialisation for a new request or complaint ticket, and the
  * deferred pass that resolves the policy and stores the SLA envelope.
  *
- * @covers \OCA\Pipelinq\Listener\SlaObjectCreatedListener
- * @uses   \OCA\Pipelinq\Listener\DeferredWorkGuard
  *
  * @spec openspec/specs/sla-engine-and-escalation/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Listener\SlaObjectCreatedListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaObjectCreatedListenerTest extends TestCase {
 	/**
 	 * The container the listener resolves its services from.
@@ -102,7 +107,7 @@ class SlaObjectCreatedListenerTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(methods: ['resolvePolicyForObject', 'initialiseStatus'])
 			->getMock();
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->deferral = new RecordingDeferralService();
 		$this->objects  = new class {
 			/**
@@ -200,14 +205,14 @@ class SlaObjectCreatedListenerTest extends TestCase {
 	 * @return SlaObjectCreatedListener
 	 */
 	private function listener(): SlaObjectCreatedListener {
-		$map = $this->createMock(originalClassName: SchemaMapService::class);
+		$map = $this->createMock(type: SchemaMapService::class);
 		$map->method('resolveEntityType')->willReturnCallback(
 			static fn (string $schemaId): ?string => match ($schemaId) {
 				'schema-ticket' => 'ticket',
 				default => 'lead',
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $this->register,

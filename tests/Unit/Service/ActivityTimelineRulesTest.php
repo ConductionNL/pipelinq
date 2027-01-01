@@ -39,14 +39,15 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The small private rules the timeline and worklog are built from.
- *
- * @covers \OCA\Pipelinq\Service\ActivityTimelineService
- * @uses \OCA\Pipelinq\Service\DateBounds
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ActivityTimelineService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DateBounds::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ActivityTimelineRulesTest extends TestCase {
 
 	/**
@@ -59,13 +60,13 @@ class ActivityTimelineRulesTest extends TestCase {
 	 */
 	private function call(string $method, array $arguments): mixed {
 		$service = new ActivityTimelineService(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			ticketService: $this->createMock(originalClassName: TicketService::class),
-			reader: $this->createMock(originalClassName: ActivityTimelineReader::class),
-			itemNormalizer: $this->createMock(originalClassName: ActivityItemNormalizer::class),
-			registerResolver: new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			userSession: $this->createMock(type: IUserSession::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			ticketService: $this->createMock(type: TicketService::class),
+			reader: $this->createMock(type: ActivityTimelineReader::class),
+			itemNormalizer: $this->createMock(type: ActivityItemNormalizer::class),
+			registerResolver: new RegisterResolverService(appConfig: $this->createMock(type: IAppConfig::class)),
 		);
 
 		$reflection = new ReflectionMethod($service, $method);
@@ -194,6 +195,7 @@ class ActivityTimelineRulesTest extends TestCase {
 	public function testUndatedAndUnparseableItemsAreExcluded(): void {
 		foreach ([new DateBounds(from: '2026-05-01', to: null), new DateBounds(from: null, to: '2026-05-31')] as $bounds) {
 			$this->assertFalse(condition: $this->call(method: 'withinDateRange', arguments: [null, $bounds]));
+			$this->assertFalse(condition: $this->call(method: 'withinDateRange', arguments: ['', $bounds]));
 			$this->assertFalse(condition: $this->call(method: 'withinDateRange', arguments: ['not-a-date', $bounds]));
 		}
 	}//end testUndatedAndUnparseableItemsAreExcluded()
@@ -219,5 +221,7 @@ class ActivityTimelineRulesTest extends TestCase {
 		$this->assertSame(expected: 'PT0S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [0]));
 		$this->assertSame(expected: 'PT0S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [-5]));
 		$this->assertSame(expected: 'PT45S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [45]));
+		$this->assertSame(expected: 'PT1H5S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [3605]));
+		$this->assertSame(expected: 'PT1M1S', actual: $this->call(method: 'secondsToIsoDuration', arguments: [61]));
 	}//end testSecondsFormatAsDurations()
 }//end class

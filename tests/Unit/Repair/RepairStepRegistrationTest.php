@@ -28,13 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Repair;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads lib/Repair/ and appinfo/info.xml as text, the way Nextcloud and gate-98 do.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RepairStepRegistrationTest extends TestCase {
 
 	/**
@@ -204,7 +204,7 @@ class RepairStepRegistrationTest extends TestCase {
 		$this->assertNotFalse(condition: $seed, message: 'SeedPartyKinds does not run on a fresh install.');
 		$this->assertNotFalse(condition: $import, message: 'InitializeSettings does not run on a fresh install.');
 		$this->assertGreaterThan(
-			expected: $import,
+			minimum: $import,
 			actual: $seed,
 			message: 'SeedPartyKinds must run after the register is imported.'
 		);

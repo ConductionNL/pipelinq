@@ -86,10 +86,10 @@ class SubmittedLeadEventSignupTest extends TestCase {
 				'campaignEvent' => [array_merge(['uuid' => 'ev-1', 'campaign' => 'camp-1', 'signupStatus' => 'open', 'capacity' => 100], $event)],
 			]
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1793527200);
-		$this->mails  = $this->createMock(originalClassName: EventEmailService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mails  = $this->createMock(type: EventEmailService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$mails = null;
 		if ($withMailer === true) {
@@ -211,7 +211,7 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 * @return void
 	 */
 	public function testALeadWithoutAnAddressOrACampaignRegistersNobody(): void {
-		$registrations = $this->createMock(originalClassName: EventRegistrationService::class);
+		$registrations = $this->createMock(type: EventRegistrationService::class);
 		$registrations->expects($this->never())->method('eventForCampaign');
 		$signup = $this->build(registrations: $registrations);
 		$this->mails->expects($this->never())->method($this->anything());
@@ -255,7 +255,7 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegistrationlessOutcomeIsNotMailedAndAFailedMailIsNotStamped(): void {
-		$registrations = $this->createMock(originalClassName: EventRegistrationService::class);
+		$registrations = $this->createMock(type: EventRegistrationService::class);
 		$registrations->method('eventForCampaign')->willReturn(['uuid' => 'ev-1']);
 		$registrations->method('register')->willReturnOnConsecutiveCalls(
 			new EventRegistrationOutcome(status: EventRegistrationOutcome::REGISTERED, registration: null),
@@ -275,7 +275,7 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRegistrationIsLogged(): void {
-		$registrations = $this->createMock(originalClassName: EventRegistrationService::class);
+		$registrations = $this->createMock(type: EventRegistrationService::class);
 		$registrations->method('eventForCampaign')->willThrowException(new RuntimeException('store down'));
 		$signup = $this->build(registrations: $registrations);
 		$this->logger->expects($this->once())->method('warning')->with(

@@ -30,6 +30,9 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Listener\LeadStageCreatingListener;
 use OCA\Pipelinq\Service\LeadStagePlacer;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,10 +40,11 @@ use Psr\Log\LoggerInterface;
 /**
  * Any event other than ObjectCreatingEvent reads no config, and a new lead
  * that no pipeline can place keeps exactly the data earlier hooks set.
- *
- * @covers \OCA\Pipelinq\Listener\LeadStageCreatingListener
- * @uses   \OCA\Pipelinq\Service\LeadStagePlacer
  */
+#[CoversClass(\OCA\Pipelinq\Listener\LeadStageCreatingListener::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class LeadStageCreatingListenerEdgesTest extends TestCase {
 
 	/**

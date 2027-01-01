@@ -64,6 +64,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	public function network(): string {
 		return 'bluesky';
 	}//end network()
@@ -75,6 +76,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
+	#[\Override]
 	public function brokerProvider(): string {
 		return 'bluesky';
 	}//end brokerProvider()
@@ -86,6 +88,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[\Override]
 	public function bodyLimit(): int {
 		return 300;
 	}//end bodyLimit()
@@ -97,6 +100,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
 	 */
+	#[\Override]
 	public function maxMedia(): int {
 		return 4;
 	}//end maxMedia()
@@ -111,6 +115,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	public function publishCall(SocialPublishRequest $request): SocialAdapterCall {
 		return new SocialAdapterCall(
 			method: 'POST',
@@ -137,6 +142,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	protected function readPublishedId(array $payload): string {
 		return (string)($payload['uri'] ?? '');
 	}//end readPublishedId()
@@ -152,6 +158,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-each-networks-request-is-shaped-as-that-network-documents-it
 	 */
+	#[\Override]
 	protected function readPublishedUrl(array $payload, SocialPublishRequest $request): string {
 		$uri = (string)($payload['uri'] ?? '');
 		$handle = ltrim($request->handle, '@');
@@ -180,6 +187,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[\Override]
 	public function metricsCall(string $externalId, array $account): ?SocialAdapterCall {
 		$actor = trim((string)($account['externalAccountId'] ?? ''));
 		if ($actor === '' || trim($externalId) === '') {
@@ -204,6 +212,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[\Override]
 	public function normaliseMetrics(array $payload, string $externalId = ''): array {
 		$feed = ($payload['feed'] ?? []);
 		if (is_array($feed) === false || $externalId === '') {
@@ -237,6 +246,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[\Override]
 	public function followersCall(array $account): ?SocialAdapterCall {
 		$actor = trim((string)($account['externalAccountId'] ?? ''));
 		if ($actor === '') {
@@ -258,6 +268,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-metrics/spec.md#requirement-every-publications-numbers-are-pulled-daily-and-normalised
 	 */
+	#[\Override]
 	public function readFollowers(array $payload): int {
 		return $this->readInt(payload: $payload, path: ['followersCount']);
 	}//end readFollowers()
@@ -271,6 +282,7 @@ class BlueskyAdapter extends AbstractSocialAdapter {
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-an-account-no-application-may-post-to-asks-its-owner-to-share
 	 */
+	#[\Override]
 	public function composerUrl(SocialPublishRequest $request): string {
 		return 'https://bsky.app/intent/compose?text=' . rawurlencode($request->bodyWithLink());
 	}//end composerUrl()

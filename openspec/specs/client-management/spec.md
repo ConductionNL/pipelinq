@@ -728,6 +728,7 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the system MUST NOT allow two clients with the same KVK number unless the user explicitly overrides
 
 #### Scenario: KVK API unavailable
+@e2e exclude covered in part by tests/Unit/Service/KvkCompanyLookupTest.php::testAnUnreachableRegisterIsUnavailableAndStoresNoData (phpunit): a register that cannot be reached reads as unavailable and attaches no company data; the user-friendly message and creating the client by hand are screen behaviour and are not asserted here
 
 - GIVEN the KVK API key is not configured or the API returns an error
 - WHEN the user attempts to search KVK
@@ -1234,6 +1235,7 @@ The system MUST support adding custom fields to the client schema to accommodate
 - AND imported values MUST be validated against the custom field's constraints
 
 #### Scenario: Delete a custom field
+@e2e exclude covered by ClientCustomFieldServiceTest::testUsageCountsTheClientsWithAValue, testDeletingRemovesAndQueuesTheClearing and testThePurgeEmptiesTheField (phpunit): the usage count names the 30 clients, deleting takes the property off the schema and queues the clearing, and the job empties the field on every client that had it.
 
 - GIVEN a custom field "Legacy ID" exists on 30 clients
 - WHEN the administrator deletes the custom field

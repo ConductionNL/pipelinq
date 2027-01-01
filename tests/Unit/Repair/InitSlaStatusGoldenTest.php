@@ -33,6 +33,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs the repair step over configured and unconfigured surfaces, paged
@@ -42,13 +44,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * autowiring from the leaf doubles only. Compared with
  * InitSlaStatusGolden.json; set GOLDEN_RECORD=1 to rewrite it, then run once
  * more without it.
- *
- * @covers \OCA\Pipelinq\Repair\InitSlaStatus
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepRun
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepSource
- * @uses   \OCA\Pipelinq\Service\Sla\SlaSweepSurface
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Repair\InitSlaStatus::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepSource::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Sla\SlaSweepSurface::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class InitSlaStatusGoldenTest extends TestCase {
 	use ComparesGolden;
 

@@ -35,6 +35,7 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 require_once __DIR__ . '/RecordingDeferralService.php';
 
@@ -43,9 +44,8 @@ require_once __DIR__ . '/RecordingDeferralService.php';
  * service whose requiredResourceTypes is not a list defers an empty type list;
  * deferred service work whose resourceTypes is not a list expires every
  * resource; deferred work of an unknown kind expires nothing.
- *
- * @covers \OCA\Pipelinq\Listener\AvailabilityCacheInvalidationListener
  */
+#[CoversClass(\OCA\Pipelinq\Listener\AvailabilityCacheInvalidationListener::class)]
 class AvailabilityCacheInvalidationListenerEdgesTest extends TestCase {
 
 	/**
@@ -89,16 +89,16 @@ class AvailabilityCacheInvalidationListenerEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->availability = $this->createMock(originalClassName: AvailabilityService::class);
+		$this->availability = $this->createMock(type: AvailabilityService::class);
 		$this->deferral     = new RecordingDeferralService();
-		$this->appConfig    = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig    = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ([
 				'resource_schema' => '11',
 				'service_schema' => '12',
 			][$key] ?? $default)
 		);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 		$this->container->method('get')->with(AvailabilityServiceInterface::class)->willReturn($this->availability);
 		$this->listener = new AvailabilityCacheInvalidationListener(
 			container: $this->container,

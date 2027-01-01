@@ -581,7 +581,7 @@ class TimeBillingHandoffServiceTest extends TestCase {
 		$this->intake->outcome = 'transport';
 		$this->notifier->expects($this->once())->method('notifyFailure')->with($this->equalTo('Gemeente Voorbeeld'),
 			$this->equalTo(self::CLIENT_ID),
-			$this->isType('string')
+			$this->isString()
 		);
 
 		$result = $this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');

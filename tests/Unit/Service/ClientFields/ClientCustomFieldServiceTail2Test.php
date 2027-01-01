@@ -24,8 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\ClientFields;
 
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException;
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,16 +39,17 @@ use RuntimeException;
 /**
  * A missing schema or ObjectService answers 503; duplicate rows count once; a failed clear is logged.
  *
- * @covers \OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService
- * @uses   \OCA\Pipelinq\Service\ClientFields\ClientCustomFields
- * @uses   \OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException
- * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedToArray
- * @uses   \OCA\Pipelinq\Service\ClientFields\ClientFieldValues
  *
  * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
+#[CoversClass(\OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientCustomFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ClientFields\ClientFieldValues::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class ClientCustomFieldServiceTail2Test extends TestCase {
 
 	/**
@@ -62,18 +67,19 @@ final class ClientCustomFieldServiceTail2Test extends TestCase {
 	 * @return ClientCustomFieldService
 	 */
 	private function service(callable $get): ClientCustomFieldService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '7', 'client_schema' => '3'][$key] ?? $default)
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback($get);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		return new ClientCustomFieldService(
 			appConfig: $appConfig,
+			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			container: $container,
-			jobList: $this->createMock(originalClassName: IJobList::class),
+			jobList: $this->createMock(type: IJobList::class),
 			logger: $this->logger
 		);
 	}//end service()

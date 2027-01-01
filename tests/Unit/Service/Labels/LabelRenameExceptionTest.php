@@ -23,12 +23,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Labels;
 use OCA\Pipelinq\Service\Labels\LabelRenameException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A refused rename carries its message and the HTTP status that answers it.
- *
- * @covers \OCA\Pipelinq\Service\Labels\LabelRenameException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Labels\LabelRenameException::class)]
 class LabelRenameExceptionTest extends TestCase {
 
 	/**

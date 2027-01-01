@@ -26,16 +26,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\Merge\PartyReferenceMover;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The mover's edges: array-shaped search rows, a search that returns a count,
  * malformed ledger rows and rows that are gone by the time of a reversal.
  *
- * @covers \OCA\Pipelinq\Service\Merge\PartyReferenceMover
- * @uses   \OCA\Pipelinq\Service\Merge\PartyReferences
  *
  * @spec openspec/changes/clients-reversible-merge/specs/client-reversible-merge/spec.md
  */
+#[CoversClass(\OCA\Pipelinq\Service\Merge\PartyReferenceMover::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Merge\PartyReferences::class)]
 class PartyReferenceMoverTest extends TestCase {
 	/**
 	 * The patches written, in order, as [uuid, data].
@@ -53,7 +55,7 @@ class PartyReferenceMoverTest extends TestCase {
 	 * @return PartyReferenceMover The mover.
 	 */
 	private function mover(array $search=[], array $found=[]): PartyReferenceMover {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			static fn (RegisterSchemaSlugs $target): array|int => $search[$target->schema] ?? []
 		);

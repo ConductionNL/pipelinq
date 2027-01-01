@@ -21,12 +21,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Support;
 
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * A test sees the Integriq events and the OpenRegister unsubscribe helper whichever phpunit config runs it.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class BootstrapCrossAppStubsTest extends TestCase {
 
 	/**

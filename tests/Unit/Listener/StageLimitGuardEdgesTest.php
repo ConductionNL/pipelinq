@@ -25,10 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\Pipelinq\Listener\PipelineStageCounter;
 use OCA\Pipelinq\Listener\StageLimitGuard;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,12 +41,14 @@ use Psr\Log\LoggerInterface;
  * An unconfigured, unreadable or missing pipeline lets the save through;
  * a mapping without a slug is skipped and one without a column means
  * `stage`; a schema with no configured id and a failing count add nothing.
- *
- * @covers \OCA\Pipelinq\Listener\StageLimitGuard
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Pipelinq\Listener\PipelineStageEntry
- * @uses   \OCA\Pipelinq\Listener\StagedItemWrite
  */
+#[CoversClass(\OCA\Pipelinq\Listener\StageLimitGuard::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\PipelineStageEntry::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\StagedItemWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\PipelineStageCounter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class StageLimitGuardEdgesTest extends TestCase {
 	/**
 	 * OpenRegister's object service.
@@ -71,8 +77,8 @@ class StageLimitGuardEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->counted = [];
 	}//end setUp()
 
@@ -84,23 +90,21 @@ class StageLimitGuardEdgesTest extends TestCase {
 	 * @return StageLimitGuard The guard.
 	 */
 	private function guard(array $config = ['register' => 'r-1', 'pipeline_schema' => 's-pipeline', 'lead_schema' => 's-lead']): StageLimitGuard {
-		$schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
+		$schemaMap = $this->createMock(type: SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(
 			static fn (?string $id): ?string => ['s-lead' => 'lead'][$id] ?? null
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
 		return new StageLimitGuard(
-			objectService: $this->objects,
 			schemaMap: $schemaMap,
-			appConfig: $appConfig,
 			l10n: $l10n,
-			logger: $this->logger,
+			stages: new PipelineStageCounter(objectService: $this->objects, appConfig: $appConfig, logger: $this->logger),
 		);
 	}//end guard()
 

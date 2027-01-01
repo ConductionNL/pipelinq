@@ -26,14 +26,16 @@ use OCA\Pipelinq\Repair\Support\ReadsSchemaRows;
 use OCA\Pipelinq\Repair\Support\SchemaWriteTarget;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Rows are read without RBAC up to the batch limit; a failed read logs and is [].
- *
- * @covers \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
- * @uses \OCA\Pipelinq\Repair\Support\SchemaWriteTarget
- * @uses \OCA\Pipelinq\Util\SerialisedPayload
  */
+#[CoversTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ReadsSchemaRowsTest extends TestCase {
 
 	/**

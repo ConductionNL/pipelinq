@@ -36,18 +36,20 @@ use OCA\Pipelinq\Service\Provider\TwilioSmsClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Send payloads, message-id keys and degrade mapping per SMS vendor.
- *
- * @covers \OCA\Pipelinq\Service\Provider\TwilioSmsClient
- * @covers \OCA\Pipelinq\Service\Provider\MessageBirdSmsClient
- * @covers \OCA\Pipelinq\Service\Provider\CmComSmsClient
- * @covers \OCA\Pipelinq\Service\Provider\LeafSmsClient
- * @covers \OCA\Pipelinq\Service\Provider\MessageDispatchTrait
- * @uses   \OCA\Pipelinq\Service\Provider\PermanentSmsProviderException
- * @uses   \OCA\Pipelinq\Service\Provider\TransientSmsProviderException
  */
+#[CoversClass(\OCA\Pipelinq\Service\Provider\TwilioSmsClient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\MessageBirdSmsClient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\CmComSmsClient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Provider\LeafSmsClient::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Provider\MessageDispatchTrait::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\PermanentSmsProviderException::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Provider\TransientSmsProviderException::class)]
 class SmsVendorSendPayloadTest extends TestCase {
 
 	/**
@@ -239,7 +241,6 @@ class SmsVendorSendPayloadTest extends TestCase {
 			$client = new TwilioSmsClient(
 				container: $container,
 				logger: $this->createMock(LoggerInterface::class),
-				credentials: [],
 				fromNumber: '+31600000000',
 				webhookSecret: 's',
 				sourceId: $sourceId,
@@ -274,7 +275,6 @@ class SmsVendorSendPayloadTest extends TestCase {
 		return new $class(
 			container: $container,
 			logger: $logger ?? $this->createMock(LoggerInterface::class),
-			credentials: [],
 			fromNumber: '+31600000000',
 			webhookSecret: 's',
 			sourceId: $sourceId,

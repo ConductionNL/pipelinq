@@ -28,10 +28,9 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
-/**
- * @covers \OCA\Pipelinq\Controller\OpenRegisterServiceLookup
- */
+#[CoversTrait(\OCA\Pipelinq\Controller\OpenRegisterServiceLookup::class)]
 class OpenRegisterServiceLookupTest extends TestCase {
 
 	/**
