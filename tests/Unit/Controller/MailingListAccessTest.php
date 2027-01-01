@@ -305,7 +305,7 @@ class MailingListAccessTest extends TestCase {
 	 */
 	public function testShowReturnsTheListWithItsCounts(): void {
 		$lists = $this->createMock(MailingListService::class);
-		$lists->method('getMailingListById')->with('list-1')->willReturn(['id' => 'list-1', 'name' => 'Nieuwsbrief']);
+		$lists->expects($this->once())->method('getMailingListById')->with('list-1')->willReturn(['id' => 'list-1', 'name' => 'Nieuwsbrief']);
 		$queries = $this->createMock(SubscriptionQueryService::class);
 		$queries->expects($this->once())->method('countsForList')->with('list-1')->willReturn(['total' => 3]);
 
