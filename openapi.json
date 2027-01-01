@@ -14356,6 +14356,64 @@
                 }
             }
         },
+        "/prospects/{kvk}/client": {
+            "post": {
+                "operationId": "prospect-client-create",
+                "summary": "Add a prospect as a client",
+                "description": "Add the prospect with this KVK number, from the current prospect results, as a client, together with its contact. Needs a signed-in Nextcloud user with CRM rights.",
+                "tags": [
+                    "prospect"
+                ],
+                "parameters": [
+                    {
+                        "name": "kvk",
+                        "in": "path",
+                        "required": true,
+                        "description": "The prospect's KVK number.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The client was created.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The client form was refused.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "description": "No prospect with this KVK number in the current results.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/rapportage/agents": {
             "get": {
                 "operationId": "reporting-get-agents",
