@@ -13,5 +13,6 @@ the page can be manifest config over the Leads list.
   (`columnFields[].source.itemsPath`), with the stage limit (`maxItems`) and closed stages folded.
 - The cards show the client, value and qualification score; a drop writes the new stage through the standard save.
 - `@conduction/nextcloud-vue` moves to 2.313.0-dev.86, the first dev release carrying the board scoping and drop calls.
-- Follow-up in later commits of this change: orphaned leads, live subscriptions and the pipeline settings menu, then
-  deleting `PipelineBoardView` and its specs.
+- The pipeline settings are a header action that opens the Pipelines page; live updates follow the page's default `subscribe`.
+- Follow-up in later commits of this change: confirm a lead on no board lands in the library's "Elsewhere" column, then
+  delete `PipelineBoardView` and its specs.

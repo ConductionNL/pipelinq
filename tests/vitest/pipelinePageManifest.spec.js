@@ -42,6 +42,11 @@ describe('the Pipeline page', () => {
 		expect(page.config.board.cardFields).toEqual(['client', 'value', 'qualificationScore'])
 	})
 
+	it('reaches the pipeline settings through the Pipelines page', () => {
+		const [action] = page.config.headerActions
+		expect(action).toMatchObject({ label: 'Pipeline settings', handler: 'navigate', route: 'Pipelines' })
+	})
+
 	it('links the table view back to the Leads page', () => {
 		expect(page.config.viewSwitchLinks.table.route).toBe('Leads')
 	})

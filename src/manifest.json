@@ -13873,6 +13873,15 @@
 					"board",
 					"map"
 				],
+				"headerActions": [
+					{
+						"id": "pipeline-settings",
+						"label": "Pipeline settings",
+						"icon": "Cog",
+						"handler": "navigate",
+						"route": "Pipelines"
+					}
+				],
 				"viewSwitchLinks": {
 					"table": {
 						"route": "Leads"
