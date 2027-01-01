@@ -34,7 +34,6 @@ use OCA\Pipelinq\Service\PointsLedgerService;
 use OCA\Pipelinq\Service\TierService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
@@ -122,7 +121,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 			accountService: $accounts,
 			ledgerService: $ledger,
 			programmeService: $programmes,
-			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
 			tierService: $tiers,
 			kpiReader: $this->kpiReader(templateInstalled: $templateInstalled)
@@ -373,29 +371,29 @@ class LoyaltyReportingServiceTest extends TestCase {
 	}//end testTheAggregatedTierReport()
 
 	/**
-	 * Without the loyalty template the tier report counts the accounts in PHP.
+	 * Without the loyalty template the tier report is refused; the app no longer counts accounts itself.
 	 *
 	 * @return void
 	 */
-	public function testTheTierReportFallsBackToCounting(): void {
+	public function testTheTierReportIsRefusedWithoutTheTemplate(): void {
 		$this->accounts = [['currentTierId' => 'silver'], ['currentTierId' => 'silver'], []];
 
-		$report = $this->service(templateInstalled: false)->getTierReport(programmeId: 'prog-1');
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The report template loyalty is not installed');
 
-		self::assertSame([0, 2, 1], array_column($report, 'accountCount'));
-		self::assertSame('unassigned', $report[2]['tierId']);
-	}//end testTheTierReportFallsBackToCounting()
+		$this->service(templateInstalled: false)->getTierReport(programmeId: 'prog-1');
+	}//end testTheTierReportIsRefusedWithoutTheTemplate()
 
 	/**
-	 * Without a configured account schema the tier report also counts in PHP.
+	 * Without a configured account schema the tier report still answers from the engine.
 	 *
 	 * @return void
 	 */
-	public function testAnUnconfiguredTierReportCountsInPhp(): void {
+	public function testAnUnconfiguredTierReportAnswersFromTheEngine(): void {
 		$this->accounts = [['currentTierId' => 'gold']];
 
 		self::assertSame(1, $this->service(configured: false)->getTierReport(programmeId: 'prog-1')[0]['accountCount']);
-	}//end testAnUnconfiguredTierReportCountsInPhp()
+	}//end testAnUnconfiguredTierReportAnswersFromTheEngine()
 
 	/**
 	 * Without an inactivity policy nothing is forecast to expire.

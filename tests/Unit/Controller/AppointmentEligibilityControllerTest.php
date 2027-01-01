@@ -48,8 +48,8 @@ class AppointmentEligibilityControllerTest extends TestCase {
 	 * @return AppointmentEligibilityController
 	 */
 	private function controller(EligibilityServiceInterface $eligibility, string $services): AppointmentEligibilityController {
-		$request = $this->createMock(type: IRequest::class);
-		$request->method('getParam')->with('services', '')->willReturn($services);
+		$request = $this->createStub(type: IRequest::class);
+		$request->method('getParam')->willReturnMap([['services', '', $services]]);
 		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('crm-user');
 		$session = $this->createMock(type: IUserSession::class);

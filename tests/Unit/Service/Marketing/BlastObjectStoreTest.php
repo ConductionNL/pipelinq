@@ -54,11 +54,15 @@ class BlastObjectStoreTest extends TestCase {
 	 * @return BlastObjectStore
 	 */
 	private function store(?object $objectService, string $register = 'blasts'): BlastObjectStore {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($objectService === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no OpenRegister'));
 		} else {
-			$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($objectService);
+			$container->method('get')->willReturnCallback(
+				static fn (string $id): object => $id === 'OCA\\OpenRegister\\Service\\ObjectService'
+					? $objectService
+					: throw new \LogicException('Unexpected service requested: '.$id)
+			);
 		}
 
 		$resolver = $this->createMock(RegisterResolverServiceInterface::class);

@@ -73,8 +73,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	public function testGetSlaHoursReturnsConfiguredValue(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_service', '')
-			->willReturn('48');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_service', ''], array_slice($args, 0, 3)) ?? '48'));
 
 		$result = $this->service->getSlaHoursForCategory('service');
 
@@ -89,8 +88,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	public function testGetSlaHoursReturnsZeroWhenNotConfigured(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_billing', '')
-			->willReturn('');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_billing', ''], array_slice($args, 0, 3)) ?? ''));
 
 		$result = $this->service->getSlaHoursForCategory('billing');
 
@@ -120,8 +118,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	public function testCalculateDeadlineReturnsDeadlineWhenConfigured(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_service', '')
-			->willReturn('24');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_service', ''], array_slice($args, 0, 3)) ?? '24'));
 
 		$from = new \DateTimeImmutable('2026-03-25T10:00:00+00:00');
 		$deadline = $this->service->calculateDeadline('service', $from);
@@ -141,8 +138,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	public function testCalculateDeadlineReturnsNullWhenNoSla(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_other', '')
-			->willReturn('');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_other', ''], array_slice($args, 0, 3)) ?? ''));
 
 		$deadline = $this->service->calculateDeadline('other');
 
@@ -247,8 +243,7 @@ class ComplaintSlaServiceTest extends TestCase {
 	 */
 	public function testA48HourServiceTermGivesADeadline48HoursOn(): void {
 		$this->appConfig->method('getValueString')
-			->with(Application::APP_ID, 'complaint_sla_service', '')
-			->willReturn('48');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'complaint_sla_service', ''], array_slice($args, 0, 3)) ?? '48'));
 
 		$deadline = $this->service->calculateDeadline('service', new \DateTimeImmutable('2026-03-25T10:00:00+00:00'));
 
