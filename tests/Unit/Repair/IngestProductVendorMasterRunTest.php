@@ -33,6 +33,7 @@ use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,7 +45,7 @@ use RuntimeException;
  */
 #[CoversClass(IngestProductVendorMaster::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class IngestProductVendorMasterRunTest extends TestCase {
 
 	/**

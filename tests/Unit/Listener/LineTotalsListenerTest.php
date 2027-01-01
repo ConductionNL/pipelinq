@@ -28,9 +28,9 @@ use RuntimeException;
 class LineTotalsListenerTest extends TestCase {
 	public function testCreatedChangedAndDeletedReachTheRollUp(): void {
 		$line   = new ObjectEntity();
-		$rollUp = $this->createMock(originalClassName: LineRollUp::class);
+		$rollUp = $this->createMock(type: LineRollUp::class);
 		$rollUp->expects($this->exactly(3))->method('apply')->with($line);
-		$listener = new LineTotalsListener(rollUp: $rollUp, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$listener = new LineTotalsListener(rollUp: $rollUp, logger: $this->createMock(type: LoggerInterface::class));
 
 		$listener->handle(event: new ObjectCreatedEvent($line));
 		$listener->handle(event: new ObjectUpdatedEvent($line, new ObjectEntity()));
@@ -38,15 +38,15 @@ class LineTotalsListenerTest extends TestCase {
 	}
 
 	public function testAnotherEventIsIgnored(): void {
-		$rollUp = $this->createMock(originalClassName: LineRollUp::class);
+		$rollUp = $this->createMock(type: LineRollUp::class);
 		$rollUp->expects($this->never())->method('apply');
-		(new LineTotalsListener(rollUp: $rollUp, logger: $this->createMock(originalClassName: LoggerInterface::class)))->handle(event: new ObjectCreatingEvent(new ObjectEntity()));
+		(new LineTotalsListener(rollUp: $rollUp, logger: $this->createMock(type: LoggerInterface::class)))->handle(event: new ObjectCreatingEvent(new ObjectEntity()));
 	}
 
 	public function testAFailedRollUpIsLoggedNotThrown(): void {
-		$rollUp = $this->createMock(originalClassName: LineRollUp::class);
+		$rollUp = $this->createMock(type: LineRollUp::class);
 		$rollUp->method('apply')->willThrowException(new RuntimeException('down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		(new LineTotalsListener(rollUp: $rollUp, logger: $logger))->handle(event: new ObjectCreatedEvent(new ObjectEntity()));
 	}

@@ -47,19 +47,19 @@ class MyWorkActivityControllerTest extends TestCase {
 	 * @return MyWorkActivityController The controller.
 	 */
 	private function controller(?string $uid, array $entries): MyWorkActivityController {
-		$service = $this->createMock(originalClassName: RecentActivityServiceInterface::class);
+		$service = $this->createMock(type: RecentActivityServiceInterface::class);
 		$service->expects($this->atMost(allowedInvocations: 1))->method('forUser')->with('daan')->willReturn(value: $entries);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createConfiguredMock(originalClassName: IUser::class, configuration: ['getUID' => $uid]);
+			$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => $uid]);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new MyWorkActivityController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			activity: $service,
 			session: $session,
 		);

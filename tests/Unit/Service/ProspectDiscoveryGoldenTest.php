@@ -145,14 +145,14 @@ class ProspectDiscoveryGoldenTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function collaborators(array $case): array {
-		$icp = $this->createMock(originalClassName: IcpConfigService::class);
+		$icp = $this->createMock(type: IcpConfigService::class);
 		$icp->method('isConfigured')->willReturn($case['configured']);
 		$icp->method('getIcpHash')->willReturn('hash1');
 		$icp->method('getCriteria')->willReturn($case['criteria']);
 		$icp->method('getKvkApiKey')->willReturn('secret-key');
 		$icp->method('getSettings')->willReturn(['openCorporatesEnabled' => ['off' => false, 'rows' => true, 'throw' => true, 'truthy' => 1][$case['oc']]]);
 
-		$kvk = $this->createMock(originalClassName: KvkApiClient::class);
+		$kvk = $this->createMock(type: KvkApiClient::class);
 		$kvk->method('search')->willReturnCallback(
 			function (string $apiKey, array $criteria) use ($case): array {
 				$this->recordCall(call: 'kvk.search', args: ['apiKey' => $apiKey, 'criteria' => $criteria]);
@@ -170,7 +170,7 @@ class ProspectDiscoveryGoldenTest extends TestCase {
 			}
 		);
 
-		$oc = $this->createMock(originalClassName: OpenCorporatesApiClient::class);
+		$oc = $this->createMock(type: OpenCorporatesApiClient::class);
 		$oc->method('search')->willReturnCallback(
 			function (array $criteria) use ($case): array {
 				$this->recordCall(call: 'oc.search', args: ['criteria' => $criteria]);
@@ -182,7 +182,7 @@ class ProspectDiscoveryGoldenTest extends TestCase {
 			}
 		);
 
-		$scoring = $this->createMock(originalClassName: ProspectScoringService::class);
+		$scoring = $this->createMock(type: ProspectScoringService::class);
 		$scoring->method('scoreAll')->willReturnCallback(
 			function (array $prospects, array $criteria): array {
 				$this->recordCall(
@@ -198,7 +198,7 @@ class ProspectDiscoveryGoldenTest extends TestCase {
 			}
 		);
 
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(type: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static function (string $key, string $default='') use ($case): string {
 				if ($key === 'register') {
@@ -241,7 +241,7 @@ class ProspectDiscoveryGoldenTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($case, $objectService): object {
 				$this->recordCall(call: 'container.get', args: ['id' => $id]);
@@ -253,10 +253,10 @@ class ProspectDiscoveryGoldenTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($case['installed']);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['error', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context=[]) use ($level): void {

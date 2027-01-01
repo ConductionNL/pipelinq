@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
@@ -46,7 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Provider\MessageBirdSmsClient::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Provider\CmComSmsClient::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Provider\LeafSmsClient::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Provider\MessageDispatchTrait::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Provider\MessageDispatchTrait::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Provider\PermanentSmsProviderException::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Provider\TransientSmsProviderException::class)]
 class SmsVendorSendPayloadTest extends TestCase {

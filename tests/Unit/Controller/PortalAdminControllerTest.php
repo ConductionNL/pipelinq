@@ -92,8 +92,8 @@ class PortalAdminControllerTest extends TestCase {
 			new PortalTenantService($this->repository, new ContrastRatioCalculator()),
 			new PortalAuditService(
 				repository: $this->repository,
-				time: $this->createMock(originalClassName: ITimeFactory::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				time: $this->createMock(type: ITimeFactory::class),
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			$this->repository,
 			$session,

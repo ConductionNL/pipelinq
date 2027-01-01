@@ -54,8 +54,8 @@ class AnswersPortalWriteTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->throttler = $this->createMock(type: IThrottler::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -64,7 +64,7 @@ class AnswersPortalWriteTest extends TestCase {
 	 * @return object
 	 */
 	private function host(): object {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('203.0.113.9');
 
 		return new class($this->throttler, $this->logger, $request) {

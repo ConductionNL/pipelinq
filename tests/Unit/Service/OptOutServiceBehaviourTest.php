@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\OptOutService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,9 +46,9 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Pipelinq\Service\OptOutService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\OptOutPeriod::class)]
 class OptOutServiceBehaviourTest extends TestCase {

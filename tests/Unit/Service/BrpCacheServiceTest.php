@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The BRP person cache: lookup of the newest unexpired entry by BSN hash,
@@ -46,9 +47,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Service\BrpCacheService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\BrpCacheTimes::class)]
 class BrpCacheServiceTest extends TestCase {

@@ -31,9 +31,9 @@ class ProspectRankingTest extends TestCase {
 	 * @return ProspectRanking
 	 */
 	private function ranking(array $scored): ProspectRanking {
-		$clients = $this->createMock(originalClassName: ExistingClientNames::class);
+		$clients = $this->createMock(type: ExistingClientNames::class);
 		$clients->method('exclude')->willReturnCallback(static fn (array $prospects): array => $prospects);
-		$scoring = $this->createMock(originalClassName: ProspectScoringService::class);
+		$scoring = $this->createMock(type: ProspectScoringService::class);
 		$scoring->method('scoreAll')->willReturn($scored);
 
 		return new ProspectRanking(scoring: $scoring, clients: $clients);
@@ -80,9 +80,9 @@ class ProspectRankingTest extends TestCase {
 		$filtered = [['tradeName' => 'Prospect']];
 		$criteria = ['sector' => 'bouw'];
 
-		$clients = $this->createMock(originalClassName: ExistingClientNames::class);
+		$clients = $this->createMock(type: ExistingClientNames::class);
 		$clients->expects($this->once())->method('exclude')->with($all)->willReturn($filtered);
-		$scoring = $this->createMock(originalClassName: ProspectScoringService::class);
+		$scoring = $this->createMock(type: ProspectScoringService::class);
 		$scoring->expects($this->once())->method('scoreAll')->with($filtered, $criteria)->willReturn($filtered);
 
 		$ranked = (new ProspectRanking(scoring: $scoring, clients: $clients))->rank(prospects: $all, criteria: $criteria);
@@ -97,9 +97,9 @@ class ProspectRankingTest extends TestCase {
 	 */
 	public function testWithoutClientsOnlyFiltersTheClients(): void {
 		$all      = [['tradeName' => 'Client'], ['tradeName' => 'Prospect']];
-		$clients  = $this->createMock(originalClassName: ExistingClientNames::class);
+		$clients  = $this->createMock(type: ExistingClientNames::class);
 		$clients->method('exclude')->with($all)->willReturn([['tradeName' => 'Prospect']]);
-		$scoring = $this->createMock(originalClassName: ProspectScoringService::class);
+		$scoring = $this->createMock(type: ProspectScoringService::class);
 		$scoring->expects($this->never())->method('scoreAll');
 
 		$result = (new ProspectRanking(scoring: $scoring, clients: $clients))->withoutClients(prospects: $all);

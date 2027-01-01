@@ -40,7 +40,7 @@ class GdprSeamProvidersTest extends TestCase {
 	 */
 	public function testRegisterAddsAFactoryPerProvider(): void {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context   = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -56,8 +56,8 @@ class GdprSeamProvidersTest extends TestCase {
 
 		$container = $this->container(
 			services: [
-				BsnValidationService::class => $this->createMock(originalClassName: BsnValidationService::class),
-				HaalCentraalClient::class   => $this->createMock(originalClassName: HaalCentraalClient::class),
+				BsnValidationService::class => $this->createMock(type: BsnValidationService::class),
+				HaalCentraalClient::class   => $this->createMock(type: HaalCentraalClient::class),
 			]
 		);
 		$this->assertInstanceOf(
@@ -80,7 +80,7 @@ class GdprSeamProvidersTest extends TestCase {
 	public function testBootAddsTheProvidersToOpenRegistersRegistries(): void {
 		$identity  = $this->registry();
 		$regulator = $this->registry();
-		$escalate  = new PipelinqApRegulatorEscalateProvider(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$escalate  = new PipelinqApRegulatorEscalateProvider(logger: $this->createMock(type: LoggerInterface::class));
 
 		(new GdprSeamProviders())->boot(
 			container: $this->container(
@@ -107,7 +107,7 @@ class GdprSeamProvidersTest extends TestCase {
 		(new GdprSeamProviders())->boot(container: $this->container(services: []));
 
 		$regulator = $this->registry();
-		$escalate  = new PipelinqApRegulatorEscalateProvider(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$escalate  = new PipelinqApRegulatorEscalateProvider(logger: $this->createMock(type: LoggerInterface::class));
 		(new GdprSeamProviders())->boot(
 			container: $this->container(
 				services: [
@@ -128,8 +128,8 @@ class GdprSeamProvidersTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $services): ContainerInterface {
-		$services[LoggerInterface::class] = $this->createMock(originalClassName: LoggerInterface::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$services[LoggerInterface::class] = $this->createMock(type: LoggerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
 				if (array_key_exists($id, $services) === false) {

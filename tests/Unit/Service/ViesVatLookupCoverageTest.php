@@ -68,9 +68,9 @@ class ViesVatLookupCoverageTest extends TestCase {
 	 * @return ViesVatLookup
 	 */
 	private function lookup(mixed $answer, string $class=ViesVatLookupCoverageFailingVies::class, ?LoggerInterface $logger=null): ViesVatLookup {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isEnabledForAnyone')->willReturn(true);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		if ($answer instanceof \Throwable) {
 			$container->method('get')->willThrowException($answer);
 		} else {
@@ -86,7 +86,7 @@ class ViesVatLookupCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingCheckIsUnavailable(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Pipelinq: the VIES check failed',
 			['exception' => 'VIES upstream down']

@@ -286,30 +286,30 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function userPreferencesFor(array $stored): mixed {
 		$lazy         = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
 			}
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserKeys')->willReturn(array_keys($stored));
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, mixed $default=''): mixed => ($stored[$key] ?? $default)
 		);
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			menuStructure: new MenuStructure(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
-			preferences: new PreferencesController(request: $this->createMock(originalClassName: IRequest::class), config: $config, userSession: $session),
+			appManager: $this->createMock(type: IAppManager::class),
+			handoffService: $this->createMock(type: SemanticHandoffService::class),
+			preferences: new PreferencesController(request: $this->createMock(type: IRequest::class), config: $config, userSession: $session),
 		);
 		$controller->page();
 
@@ -343,7 +343,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPageDoesNotCallTheSettingsEndpoint(): void {
-		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings = $this->createMock(type: SettingsController::class);
 		$settings->expects($this->never())->method('index');
 		$settings->method('pageAnswer')->willReturn(['success' => true]);
 		$this->assertSame(expected: ['success' => true], actual: $this->settingsStateWith(settings: $settings));
@@ -357,7 +357,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return mixed The state the page would carry.
 	 */
 	private function settingsStateFor(array|\Throwable $answer): mixed {
-		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings = $this->createMock(type: SettingsController::class);
 		if ($answer instanceof \Throwable) {
 			$settings->method('pageAnswer')->willThrowException($answer);
 		} else {
@@ -376,7 +376,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function settingsStateWith(SettingsController $settings): mixed {
 		$lazy         = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
@@ -384,12 +384,12 @@ class DashboardControllerTest extends TestCase {
 		);
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			menuStructure: new MenuStructure(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+			appManager: $this->createMock(type: IAppManager::class),
+			handoffService: $this->createMock(type: SemanticHandoffService::class),
 			settings: $settings,
 		);
 		$controller->page();
@@ -512,7 +512,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	private function lazyStatesWith(?PreferencesController $preferences): array {
 		$lazy         = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(type: IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $data) use (&$lazy): void {
 				$lazy[$key] = $data;
@@ -520,12 +520,12 @@ class DashboardControllerTest extends TestCase {
 		);
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			menuStructure: new MenuStructure(),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+			appManager: $this->createMock(type: IAppManager::class),
+			handoffService: $this->createMock(type: SemanticHandoffService::class),
 			preferences: $preferences,
 		);
 		$controller->page();
@@ -552,7 +552,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingPreferencesReadCarriesNothing(): void {
-		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences = $this->createMock(type: PreferencesController::class);
 		$preferences->expects($this->once())->method('storedPreferences')->willThrowException(new \RuntimeException('config down'));
 
 		$this->assertNull($this->lazyStatesWith(preferences: $preferences)['user_preferences']());

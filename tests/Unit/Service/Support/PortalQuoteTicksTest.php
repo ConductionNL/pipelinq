@@ -24,14 +24,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\PortalQuoteTicks;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A ticked statement is a literal true.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\PortalQuoteTicks::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\PortalQuoteTicks::class)]
 #[UsesClass(\OCA\Pipelinq\Portal\PortalQuotes::class)]
 class PortalQuoteTicksTest extends TestCase {
 

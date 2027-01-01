@@ -40,9 +40,9 @@ class ExportDestinationValidatorTest extends TestCase {
 	 * @return ExportDestinationValidator The validator.
 	 */
 	private function validator(): ExportDestinationValidator {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid === 'ann');
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'staff');
 
 		return new ExportDestinationValidator(userManager: $users, groupManager: $groups);

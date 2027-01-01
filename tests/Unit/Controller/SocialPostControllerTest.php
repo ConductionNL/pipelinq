@@ -446,7 +446,7 @@ class SocialPostControllerTest extends TestCase {
 		$this->signIn(uid: 'marieke');
 		$this->policy->method('isPrivileged')->willReturn(true);
 		$this->posts->expects($this->exactly(2))->method('createPost')
-			->with($this->isType('array'), 'marieke')
+			->with($this->isArray(), 'marieke')
 			->willReturnOnConsecutiveCalls(['post' => ['id' => 'post-9']], ['error' => 'Text is required']);
 
 		$created = $this->controller->create();

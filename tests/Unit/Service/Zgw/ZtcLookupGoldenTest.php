@@ -197,7 +197,7 @@ class ZtcLookupGoldenTest extends TestCase {
 	 */
 	private function client(array $case): ZtcClient {
 		$answers = $case['answers'];
-		$api = $this->createMock(originalClassName: ZgwApiClient::class);
+		$api = $this->createMock(type: ZgwApiClient::class);
 		$api->method('callComponent')->willReturnCallback(
 			function (mixed ...$args) use (&$answers): array {
 				$this->calls[] = ['callComponent' => $args];
@@ -219,7 +219,7 @@ class ZtcLookupGoldenTest extends TestCase {
 			$found = $case['client'];
 		}
 
-		$registers = $this->createMock(originalClassName: ZgwRegisterAccess::class);
+		$registers = $this->createMock(type: ZgwRegisterAccess::class);
 		$registers->method('findClientForEndpoint')->willReturnCallback(
 			function (array $endpoint) use ($found): ?array {
 				$this->calls[] = ['findClientForEndpoint' => $endpoint];
@@ -228,7 +228,7 @@ class ZtcLookupGoldenTest extends TestCase {
 		);
 
 		$ttl = ($case['ttl'] ?? 0);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static function (string $app, string $key, int $default) use ($ttl): int {
 				if ($ttl === 0) {
@@ -239,7 +239,7 @@ class ZtcLookupGoldenTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->calls[] = ['warning' => [$message, $context]];

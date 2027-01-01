@@ -281,7 +281,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			registerResolver: new RegisterResolverService(appConfig: $this->appConfig),
 		);
 		$asked = [];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($tickets, &$asked): object {
 				$asked[] = $id;

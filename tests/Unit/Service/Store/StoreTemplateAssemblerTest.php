@@ -44,11 +44,11 @@ class StoreTemplateAssemblerTest extends TestCase {
 	 * @return StoreTemplateAssembler
 	 */
 	private function assembler(ObjectServiceInterface $objects): StoreTemplateAssembler {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => str_ends_with($key, '_schema') === true ? '51' : $default
 		);
-		$resolver = $this->createMock(originalClassName: RegisterResolverService::class);
+		$resolver = $this->createMock(type: RegisterResolverService::class);
 		$resolver->method('resolve')->willReturn('18');
 
 		return new StoreTemplateAssembler(objectService: $objects, appConfig: $config, registerResolver: $resolver);
@@ -61,7 +61,7 @@ class StoreTemplateAssemblerTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePipelinesAreOfferedForAPipelineTemplate(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('findAll')
 			->with(['filters' => ['register' => '18', 'schema' => '51'], 'limit' => 200])
 			->willReturn([['id' => 'p-1', 'title' => 'Verkoop'], ['id' => 'p-2', 'name' => 'Woo-vragen']]);
@@ -84,7 +84,7 @@ class StoreTemplateAssemblerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownKindOffersNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
 
 		$this->assertSame([], $this->assembler(objects: $objects)->publishable(kind: 'lead'));
@@ -97,7 +97,7 @@ class StoreTemplateAssemblerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChosenObjectsBecomeComponentsWithoutTheirIdentity(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn(null);
 		$objects->method('findAll')->willReturn([
 			[
@@ -126,7 +126,7 @@ class StoreTemplateAssemblerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectOutsideTheKindIsRefused(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 
 		$this->expectException(\InvalidArgumentException::class);
 		$this->assembler(objects: $objects)->components(kind: 'pipeline', chosen: [['schema' => 'lead', 'id' => 'l-1']]);
@@ -139,7 +139,7 @@ class StoreTemplateAssemblerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingObjectIsRefused(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn([]);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -163,7 +163,7 @@ class StoreTemplateAssemblerTest extends TestCase {
 				return ['@self' => ['id' => 'p-9'], 'name' => 'Inkoop'];
 			}
 		};
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn([$entity, ['title' => 'Zonder id'], 'not a row', ['id' => 'p-3']]);
 
 		$this->assertSame(
@@ -182,11 +182,11 @@ class StoreTemplateAssemblerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvedRegisterOffersNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
-		$resolver = $this->createMock(originalClassName: RegisterResolverService::class);
+		$resolver = $this->createMock(type: RegisterResolverService::class);
 		$resolver->method('resolve')->willReturn('');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('51');
 
 		$assembler = new StoreTemplateAssembler(objectService: $objects, appConfig: $config, registerResolver: $resolver);

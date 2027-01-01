@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\SocialAccountService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * Tests for {@see SocialInboxService}.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Social\SocialInboxService::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SocialAccountService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\InstagramBusinessAdapter::class)]
@@ -88,27 +89,27 @@ final class SocialInboxServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = new InMemoryObjectStore(
-			$this->createMock(originalClassName: ContainerInterface::class),
-			$this->createMock(originalClassName: IAppConfig::class),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			new RegisterResolverService(appConfig: $this->createMock(originalClassName: IAppConfig::class)),
+			$this->createMock(type: ContainerInterface::class),
+			$this->createMock(type: IAppConfig::class),
+			$this->createMock(type: LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(type: IAppConfig::class)),
 		);
 		$accounts = new SocialAccountService(
 			store: $this->store,
-			registry: $this->createMock(originalClassName: SocialAdapterRegistry::class),
-			credentials: $this->createMock(originalClassName: BrokerCredentialReader::class),
-			policy: $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			notifications: $this->createMock(originalClassName: NotificationService::class),
+			registry: $this->createMock(type: SocialAdapterRegistry::class),
+			credentials: $this->createMock(type: BrokerCredentialReader::class),
+			policy: $this->createMock(type: ObjectOwnerAccessPolicy::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
+			notifications: $this->createMock(type: NotificationService::class),
 		);
 
-		$this->gateway = $this->createMock(originalClassName: SocialBrokerGateway::class);
-		$this->intake = $this->createMock(originalClassName: InboundTicketService::class);
+		$this->gateway = $this->createMock(type: SocialBrokerGateway::class);
+		$this->intake = $this->createMock(type: InboundTicketService::class);
 		$this->intake->method('tryReceive')->willReturnCallback(function (array $message): string {
 			$this->received[] = $message;
 			return 'ticket-1';
 		});
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->config = $this->createMock(type: IAppConfig::class);
 		$this->config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default): string => ($this->cursors[$key] ?? $default)
 		);

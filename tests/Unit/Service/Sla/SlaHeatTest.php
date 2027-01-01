@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Sla;
 
 use OCA\Pipelinq\Service\Sla\SlaHeat;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a breach event records as its target kind.
- *
- * @covers \OCA\Pipelinq\Service\Sla\SlaHeat
  */
+#[CoversClass(\OCA\Pipelinq\Service\Sla\SlaHeat::class)]
 class SlaHeatTest extends TestCase {
 
 	/**

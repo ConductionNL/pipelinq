@@ -27,19 +27,19 @@ use OCA\Pipelinq\Util\NullableRowIdOf;
 use OCA\Pipelinq\Util\RowIdentity;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCA\Pipelinq\Util\SerialisedPayload;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * @self.id beats @self.uuid beats id beats uuid; a miss is null or ''.
  */
-#[CoversClass(\OCA\Pipelinq\Util\RowIdentity::class)]
-#[CoversClass(\OCA\Pipelinq\Util\RowIdOf::class)]
-#[CoversClass(\OCA\Pipelinq\Util\NullableRowIdOf::class)]
-#[CoversClass(\OCA\Pipelinq\Util\EntityIdOf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\NullableRowIdOf::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\EntityIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class RowIdTraitsTest extends TestCase {
 
 	/**

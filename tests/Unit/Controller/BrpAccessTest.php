@@ -84,9 +84,9 @@ final class BrpAccessTest extends TestCase {
 		array $groups = [],
 		string $configured = ''
 	): BrpController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('handler');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$sessionUser = null;
 		if ($signedIn === true) {
 			$sessionUser = $user;
@@ -94,10 +94,10 @@ final class BrpAccessTest extends TestCase {
 
 		$session->method('getUser')->willReturn($sessionUser);
 
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->with('handler')->willReturn($privileged);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->with('handler')->willReturn($admin);
 		$groupManager->method('get')->willReturnCallback(
 			function (string $groupId) use ($groups, $user): ?IGroup {
@@ -105,13 +105,13 @@ final class BrpAccessTest extends TestCase {
 					return null;
 				}
 
-				$group = $this->createMock(originalClassName: IGroup::class);
+				$group = $this->createMock(type: IGroup::class);
 				$group->method('inGroup')->with($user)->willReturn($groups[$groupId]);
 				return $group;
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'brp.allowed_groups' => $configured,
@@ -119,29 +119,29 @@ final class BrpAccessTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$this->haalCentraal = $this->createMock(originalClassName: HaalCentraalClientInterface::class);
+		$this->haalCentraal = $this->createMock(type: HaalCentraalClientInterface::class);
 		$this->haalCentraal->expects($this->never())->method('lookupPersoon');
-		$this->audit = $this->createMock(originalClassName: BsnAuditServiceInterface::class);
+		$this->audit = $this->createMock(type: BsnAuditServiceInterface::class);
 		$this->audit->expects($this->never())->method($this->anything());
 
 		return new BrpController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			userSession: $session,
 			accessPolicy: $policy,
 			groupManager: $groupManager,
 			l10n: $l10n,
 			appConfig: $appConfig,
-			validation: $this->createMock(originalClassName: BsnValidationService::class),
-			cacheService: $this->createMock(originalClassName: BrpCacheServiceInterface::class),
+			validation: $this->createMock(type: BsnValidationService::class),
+			cacheService: $this->createMock(type: BrpCacheServiceInterface::class),
 			haalCentraal: $this->haalCentraal,
 			audit: $this->audit,
-			optOut: $this->createMock(originalClassName: OptOutServiceInterface::class),
-			webhookListener: $this->createMock(originalClassName: BrpMutationWebhookListenerInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			optOut: $this->createMock(type: OptOutServiceInterface::class),
+			webhookListener: $this->createMock(type: BrpMutationWebhookListenerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			objectService: $this->createMock(type: ObjectServiceInterface::class),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
 	}//end controller()

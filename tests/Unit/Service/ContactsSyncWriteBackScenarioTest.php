@@ -77,9 +77,9 @@ class ContactsSyncWriteBackScenarioTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->contacts      = $this->createMock(originalClassName: IContactsManager::class);
+		$this->logger        = $this->createMock(type: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->contacts      = $this->createMock(type: IContactsManager::class);
 		$this->contacts->method('isEnabled')->willReturn(true);
 	}//end setUp()
 
@@ -89,7 +89,7 @@ class ContactsSyncWriteBackScenarioTest extends TestCase {
 	 * @return IAddressBook&MockObject
 	 */
 	private function writableBook(): IAddressBook&MockObject {
-		$book = $this->createMock(originalClassName: IAddressBook::class);
+		$book = $this->createMock(type: IAddressBook::class);
 		$book->method('isSystemAddressBook')->willReturn(false);
 		$book->method('getPermissions')->willReturn(Constants::PERMISSION_ALL);
 		$book->method('search')->willReturn([]);
@@ -108,12 +108,12 @@ class ContactsSyncWriteBackScenarioTest extends TestCase {
 	private function vcardService(IAddressBook $book, array $object): ContactVcardService {
 		$this->contacts->method('getUserAddressBooks')->willReturn([$book]);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('sch-1');
-		$resolver = $this->createMock(originalClassName: RegisterResolverService::class);
+		$resolver = $this->createMock(type: RegisterResolverService::class);
 		$resolver->method('resolve')->willReturn('reg-1');
 
-		$reader = $this->createMock(originalClassName: ContactObjectReader::class);
+		$reader = $this->createMock(type: ContactObjectReader::class);
 		$reader->method('fetch')->willReturn($object);
 
 		$writer = new ContactVcardWriterService(
@@ -244,14 +244,14 @@ class ContactsSyncWriteBackScenarioTest extends TestCase {
 				['UID' => 'shared-1', 'FN' => 'Jan Shared', 'addressbook-key' => '7'],
 			]);
 		$this->contacts->expects($this->never())->method('getUserAddressBooks');
-		$linked = $this->createMock(originalClassName: ContactLinkedUidsService::class);
+		$linked = $this->createMock(type: ContactLinkedUidsService::class);
 		$linked->method('getLinkedContactsUids')->willReturn([]);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 
 		$service = new ContactSyncService(
 			contactsManager: $this->contacts,
-			contactImportService: $this->createMock(originalClassName: ContactImportService::class),
-			contactVcardService: $this->createMock(originalClassName: ContactVcardService::class),
+			contactImportService: $this->createMock(type: ContactImportService::class),
+			contactVcardService: $this->createMock(type: ContactVcardService::class),
 			linkedUidsService: $linked,
 			appConfig: $appConfig,
 			objectService: $this->objectService,

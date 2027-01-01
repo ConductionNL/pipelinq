@@ -36,7 +36,7 @@ class RequestConversationTest extends TestCase {
 	 * @return RequestConversation
 	 */
 	private function conversation(?array $request, array $rows, array $stored = []): RequestConversation {
-		$reader = $this->createMock(originalClassName: MainRegisterReader::class);
+		$reader = $this->createMock(type: MainRegisterReader::class);
 		$reader->method('find')->willReturnCallback(
 			static fn (string $schemaKey, string $id): ?array => ($schemaKey === 'ticket' && $id === 'req-1') ? $request : null
 		);
@@ -401,10 +401,10 @@ class RequestConversationTest extends TestCase {
 				return ($this->stored[$objectId] ?? []);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
-		return new TicketFileNames(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new TicketFileNames(container: $container, logger: $this->createMock(type: LoggerInterface::class));
 	}//end fileNames()
 
 	/**

@@ -134,9 +134,9 @@ class ZuiddrechtListRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testPagedListsFillTheirFirstPage(): void {
-		$this->assertGreaterThanOrEqual(expected: 5, actual: count($this->rows(schema: 'campaign')));
-		$this->assertGreaterThanOrEqual(expected: 5, actual: count($this->rows(schema: 'contact')));
+		$this->assertGreaterThanOrEqual(minimum: 5, actual: count($this->rows(schema: 'campaign')));
+		$this->assertGreaterThanOrEqual(minimum: 5, actual: count($this->rows(schema: 'contact')));
 		$organisations = array_filter($this->rows(schema: 'client'), fn ($c) => ($c['type'] ?? '') === 'organization');
-		$this->assertGreaterThanOrEqual(expected: 8, actual: count($organisations));
+		$this->assertGreaterThanOrEqual(minimum: 8, actual: count($organisations));
 	}//end testPagedListsFillTheirFirstPage()
 }//end class

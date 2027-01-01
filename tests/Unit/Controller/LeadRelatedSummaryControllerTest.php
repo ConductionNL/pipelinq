@@ -68,10 +68,10 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => $mayAccess]),
-			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']),
+			appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 			objectService: $objects,
 			summary: $summary,
-			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
+			registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
 		);
 	}//end controller()
 
@@ -109,10 +109,10 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 				request: $this->createMock(IRequest::class),
 				userSession: $session,
 				policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => true]),
-				appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured']),
+				appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured']),
 				objectService: $objects,
 				summary: $summary,
-				registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
+				registerResolver: new RegisterResolverService(appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => 'configured'])),
 			);
 		};
 

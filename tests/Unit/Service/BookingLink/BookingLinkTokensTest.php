@@ -59,7 +59,7 @@ class BookingLinkTokensTest extends TestCase {
 	 * @return BookingLinkTokens The tokens.
 	 */
 	private function tokens(array $users = []): BookingLinkTokens {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $uid, string $app, string $key, string $default = ''): string => ($this->prefs[$uid] ?? $default)
 		);
@@ -79,7 +79,7 @@ class BookingLinkTokensTest extends TestCase {
 			fn (string $app, string $key, string $value): array => array_keys(array_filter($this->prefs, static fn (string $token): bool => $token === $value))
 		);
 
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(type: ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(
 			function (int $length, string $chars): string {
 				$this->assertSame(expected: ISecureRandom::CHAR_ALPHANUMERIC, actual: $chars);
@@ -87,14 +87,14 @@ class BookingLinkTokensTest extends TestCase {
 			}
 		);
 
-		$manager = $this->createMock(originalClassName: IUserManager::class);
+		$manager = $this->createMock(type: IUserManager::class);
 		$manager->method('get')->willReturnCallback(
 			function (string $uid) use ($users): ?IUser {
 				if (array_key_exists($uid, $users) === false) {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(type: IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				$user->method('isEnabled')->willReturn($users[$uid]);
 				return $user;

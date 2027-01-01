@@ -47,12 +47,12 @@ class ObjectEventDispatcherCoverageTest extends TestCase {
 	 * @return void
 	 */
 	private function runAssigneeChange(?IUser $user, string $author): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$activity = $this->createMock(originalClassName: ActivityService::class);
+		$activity = $this->createMock(type: ActivityService::class);
 		$activity->expects($this->once())->method('publishAssigned')->with('lead', 'Big deal', 'fatma', 'obj-1');
-		$notify = $this->createMock(originalClassName: NotificationService::class);
+		$notify = $this->createMock(type: NotificationService::class);
 		$notify->expects($this->once())->method('notifyAssignment')->with('lead', 'Big deal', 'fatma', 'obj-1', $author);
 
 		(new ObjectEventDispatcher($notify, $activity, $session))->dispatchAssigneeChange('lead', 'Big deal', 'obj-1', 'fatma');
@@ -64,7 +64,7 @@ class ObjectEventDispatcherCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAssigneeChangeNamesTheSignedInAuthor(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 
 		$this->runAssigneeChange($user, 'admin');

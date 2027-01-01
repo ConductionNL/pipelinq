@@ -37,7 +37,7 @@ class ProspectSourcesTest extends TestCase {
 	 * @return ProspectSources
 	 */
 	private function sources(KvkApiClient $kvk, OpenCorporatesApiClient $oc, bool $ocOn, ?LoggerInterface $logger=null): ProspectSources {
-		$config = $this->createMock(originalClassName: IcpConfigService::class);
+		$config = $this->createMock(type: IcpConfigService::class);
 		$config->method('getKvkApiKey')->willReturn('key-1');
 		$config->method('getSettings')->willReturn(['openCorporatesEnabled' => $ocOn]);
 
@@ -45,7 +45,7 @@ class ProspectSourcesTest extends TestCase {
 			icpConfig: $config,
 			kvkClient: $kvk,
 			ocClient: $oc,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end sources()
 
@@ -55,10 +55,10 @@ class ProspectSourcesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheKvkResultWinsAndOpenCorporatesAddsTheRest(): void {
-		$kvk = $this->createMock(originalClassName: KvkApiClient::class);
+		$kvk = $this->createMock(type: KvkApiClient::class);
 		$kvk->expects($this->once())->method('search')->with('key-1', ['sector' => 'bouw'])
 			->willReturn([['kvkNumber' => '1', 'tradeName' => 'Kvk One']]);
-		$oc = $this->createMock(originalClassName: OpenCorporatesApiClient::class);
+		$oc = $this->createMock(type: OpenCorporatesApiClient::class);
 		$oc->method('search')->willReturn(
 			[
 				['kvkNumber' => '1', 'tradeName' => 'Oc One'],
@@ -80,9 +80,9 @@ class ProspectSourcesTest extends TestCase {
 	 * @return void
 	 */
 	public function testOpenCorporatesIsNotAskedWhenSwitchedOff(): void {
-		$kvk = $this->createMock(originalClassName: KvkApiClient::class);
+		$kvk = $this->createMock(type: KvkApiClient::class);
 		$kvk->method('search')->willReturn([['kvkNumber' => '1']]);
-		$oc = $this->createMock(originalClassName: OpenCorporatesApiClient::class);
+		$oc = $this->createMock(type: OpenCorporatesApiClient::class);
 		$oc->expects($this->never())->method('search');
 
 		$result = $this->sources(kvk: $kvk, oc: $oc, ocOn: false)->fetch(criteria: []);
@@ -96,11 +96,11 @@ class ProspectSourcesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingKvkIsLoggedAndOpenCorporatesStillAnswers(): void {
-		$kvk = $this->createMock(originalClassName: KvkApiClient::class);
+		$kvk = $this->createMock(type: KvkApiClient::class);
 		$kvk->method('search')->willThrowException(new Exception('boom'));
-		$oc = $this->createMock(originalClassName: OpenCorporatesApiClient::class);
+		$oc = $this->createMock(type: OpenCorporatesApiClient::class);
 		$oc->method('search')->willReturn([['kvkNumber' => '2']]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('KVK API search failed', ['error' => 'boom']);
 
 		$result = $this->sources(kvk: $kvk, oc: $oc, ocOn: true, logger: $logger)->fetch(criteria: []);
@@ -114,11 +114,11 @@ class ProspectSourcesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingOpenCorporatesIsLoggedAndTheKvkResultStands(): void {
-		$kvk = $this->createMock(originalClassName: KvkApiClient::class);
+		$kvk = $this->createMock(type: KvkApiClient::class);
 		$kvk->method('search')->willReturn([['kvkNumber' => '1']]);
-		$oc = $this->createMock(originalClassName: OpenCorporatesApiClient::class);
+		$oc = $this->createMock(type: OpenCorporatesApiClient::class);
 		$oc->method('search')->willThrowException(new Exception('down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('OpenCorporates search failed', ['error' => 'down']);
 
 		$result = $this->sources(kvk: $kvk, oc: $oc, ocOn: true, logger: $logger)->fetch(criteria: []);

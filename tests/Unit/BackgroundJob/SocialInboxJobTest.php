@@ -34,13 +34,13 @@ final class SocialInboxJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunLogsWhatTheIntakeDid(): void {
-		$intake = $this->createMock(originalClassName: SocialInboxService::class);
+		$intake = $this->createMock(type: SocialInboxService::class);
 		$totals = ['accounts' => 2, 'messages' => 3, 'tickets' => 3, 'refused' => 1];
 		$intake->expects($this->once())->method('run')->willReturn($totals);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('Pipelinq: social inbox intake complete', $totals);
 
-		$job = new SocialInboxJob(time: $this->createMock(originalClassName: ITimeFactory::class), inbox: $intake, logger: $logger);
+		$job = new SocialInboxJob(time: $this->createMock(type: ITimeFactory::class), inbox: $intake, logger: $logger);
 		self::runJob(job: $job);
 
 		$this->assertSame(expected: 300, actual: $job->getInterval());
@@ -52,12 +52,12 @@ final class SocialInboxJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoConnectedAccountsLogsNothing(): void {
-		$intake = $this->createMock(originalClassName: SocialInboxService::class);
+		$intake = $this->createMock(type: SocialInboxService::class);
 		$intake->method('run')->willReturn(['accounts' => 0, 'messages' => 0, 'tickets' => 0, 'refused' => 0]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('info');
 
-		self::runJob(job: new SocialInboxJob(time: $this->createMock(originalClassName: ITimeFactory::class), inbox: $intake, logger: $logger));
+		self::runJob(job: new SocialInboxJob(time: $this->createMock(type: ITimeFactory::class), inbox: $intake, logger: $logger));
 	}
 
 	/**
@@ -66,12 +66,12 @@ final class SocialInboxJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingIntakeIsLoggedNotThrown(): void {
-		$intake = $this->createMock(originalClassName: SocialInboxService::class);
+		$intake = $this->createMock(type: SocialInboxService::class);
 		$intake->method('run')->willThrowException(new RuntimeException('broker unreachable'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Pipelinq: the social inbox intake failed', ['exception' => 'broker unreachable']);
 
-		self::runJob(job: new SocialInboxJob(time: $this->createMock(originalClassName: ITimeFactory::class), inbox: $intake, logger: $logger));
+		self::runJob(job: new SocialInboxJob(time: $this->createMock(type: ITimeFactory::class), inbox: $intake, logger: $logger));
 	}
 
 	/**

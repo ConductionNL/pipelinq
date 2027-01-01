@@ -93,9 +93,9 @@ class TicketServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -840,7 +840,7 @@ class TicketServiceTest extends TestCase {
 				return new ObjectEntity();
 			}
 		};
-		$engines = $this->createMock(originalClassName: ContainerInterface::class);
+		$engines = $this->createMock(type: ContainerInterface::class);
 		$engines->method('get')->willReturn($engine);
 		$service = new TicketService(
 			appConfig: $this->appConfig,

@@ -57,8 +57,8 @@ class OwnLineDialControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dialLines = $this->createMock(originalClassName: DialLineReaderInterface::class);
-		$this->cti = $this->createMock(originalClassName: CtiServiceInterface::class);
+		$this->dialLines = $this->createMock(type: DialLineReaderInterface::class);
+		$this->cti = $this->createMock(type: CtiServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -71,19 +71,19 @@ class OwnLineDialControllerTest extends TestCase {
 	 * @return OwnLineDialController The controller.
 	 */
 	private function controller(array $params, ?string $uid = 'agent-1', bool $privileged = true): OwnLineDialController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createConfiguredMock(originalClassName: IUser::class, configuration: ['getUID' => $uid]);
+			$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => $uid]);
 		}
 
 		$privilege = new CrmPrivilegeCheck(
-			userSession: $this->createConfiguredMock(originalClassName: IUserSession::class, configuration: ['getUser' => $user]),
-			policy: $this->createConfiguredMock(originalClassName: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => $privileged]),
+			userSession: $this->createConfiguredMock(type: IUserSession::class, configuration: ['getUser' => $user]),
+			policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => $privileged]),
 		);
 
 		return new OwnLineDialController(request: $request, privilege: $privilege, dialLines: $this->dialLines, ctiService: $this->cti);
