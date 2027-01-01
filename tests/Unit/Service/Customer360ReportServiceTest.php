@@ -146,8 +146,8 @@ class Customer360ReportServiceTest extends TestCase {
 	 */
 	public function testUnknownTrendAndMissingSeriesAreRefused(): void {
 		try {
-			$this->service(template: self::template(), documents: [])->trend(metric: 'revenue-by-product-category', period: 'month');
-			$this->fail('top-customers was answered');
+			$this->service(template: self::template(), documents: [])->trend(metric: 'churn', period: 'month');
+			$this->fail('an unknown trend was answered');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame('Unsupported metric', $e->getMessage());
 		}
@@ -478,6 +478,41 @@ class Customer360ReportServiceTest extends TestCase {
 			$trend['series']
 		);
 	}//end testTopCustomersAddTheClientSeriesAndNameThem()
+
+	/**
+	 * Revenue per product category adds the settled and confirmed lines, names each category,
+	 * counts lines without one as "Other" and keeps the id of a category it cannot read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	public function testRevenueByProductCategoryAddsTheStatusesAndNamesTheCategories(): void {
+		$template = self::template();
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$values = [
+			'settled' => [['key' => 'cat-food', 'value' => 100.004], ['key' => '', 'value' => 7]],
+			'confirmed' => [['key' => 'cat-food', 'value' => 20], ['key' => 'cat-tools', 'value' => 300], ['key' => 'cat-gone', 'value' => 1]],
+		];
+		foreach ($values as $part => $groups) {
+			$template['sections'][] = ['key' => $part . 'RevenueByCategory', 'type' => 'grouped'];
+			$document['sections'][] = ['key' => $part . 'RevenueByCategory', 'groups' => $groups];
+		}
+
+		$food = $this->createMock(ObjectEntityInterface::class);
+		$food->method('getObject')->willReturn(['name' => 'Food']);
+		$tools = $this->createMock(ObjectEntityInterface::class);
+		$tools->method('getObject')->willReturn(['name' => 'Tools']);
+		$this->found = ['cat-food' => $food, 'cat-tools' => $tools];
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'revenue-by-product-category', period: 'quarter');
+
+		$this->assertSame('revenue-by-product-category', $trend['metric']);
+		$this->assertSame(
+			[['date' => 'Tools', 'value' => 300.0], ['date' => 'Food', 'value' => 120.0], ['date' => 'Other', 'value' => 7.0], ['date' => 'cat-gone', 'value' => 1.0]],
+			$trend['series']
+		);
+	}//end testRevenueByProductCategoryAddsTheStatusesAndNamesTheCategories()
 
 	/**
 	 * An unknown period is refused before the engine is asked.

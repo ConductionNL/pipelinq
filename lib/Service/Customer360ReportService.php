@@ -118,8 +118,14 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'month' => 'requestsByCategory',
 			'quarter' => 'requestsByCategory',
 			'year' => 'requestsByCategory',
+		],		'revenue-by-product-category' => [
+			'week' => 'RevenueByCategory',
+			'month' => 'RevenueByCategory',
+			'quarter' => 'RevenueByCategory',
+			'year' => 'RevenueByCategory',
 		],
 	];
+
 
 	/**
 	 * The series the revenue trend adds up per bucket, each with its own status and date.
@@ -253,6 +259,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return match ($metric) {
 			'top-customers' => $this->topCustomers(report: $report, suffix: $section),
+			'revenue-by-product-category' => $this->categoryRevenue(report: $report, suffix: $section),
 			'revenue' => self::revenueSeries(report: $report, interval: $section),
 			'requests-by-category' => self::categorySeries(groups: $report->groups(key: $section)),
 			'pipeline-by-stage' => self::stageSeries(groups: $report->groups(key: $section), order: $report->groups(key: 'openStageOrder')),
@@ -497,6 +504,41 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	}//end addGroups()
 
 	/**
+	 * The POS line revenue per product category, the largest first and named.
+	 *
+	 * Settled and confirmed lines are added up. A line without a category counts as
+	 * "Other", as the old trend did; a category that cannot be read keeps its id.
+	 *
+	 * @param RenderedReport $report The render.
+	 * @param string         $suffix What follows a status in its section key.
+	 *
+	 * @return array<int, array{date: string, value: float}>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	private function categoryRevenue(RenderedReport $report, string $suffix): array {
+		$byName = [];
+		foreach (['settled', 'confirmed'] as $status) {
+			foreach ($report->values(key: $status . $suffix) as $category => $value) {
+				$name = 'Other';
+				if ((string)$category !== '') {
+					$name = $this->objectName(id: (string)$category, schema: 'productCategory');
+				}
+
+				$byName[$name] = (($byName[$name] ?? 0.0) + $value);
+			}
+		}
+
+		arsort($byName);
+		$series = [];
+		foreach ($byName as $name => $value) {
+			$series[] = ['date' => (string)$name, 'value' => round($value, 2)];
+		}
+
+		return $series;
+	}//end categoryRevenue()
+
+	/**
 	 * The revenue per client, the largest first and named: settled and confirmed POS sales and won lead value added up.
 	 *
 	 * @param RenderedReport $report The render.
@@ -514,36 +556,35 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		arsort($byClient);
 		$series = [];
 		foreach (array_slice($byClient, 0, self::TOP_CUSTOMERS_LIMIT, true) as $client => $value) {
-			$series[] = ['date' => $this->clientName(clientId: (string)$client), 'value' => round($value, 2)];
+			$series[] = ['date' => $this->objectName(id: (string)$client, schema: 'client'), 'value' => round($value, 2)];
 		}
 
 		return $series;
 	}//end topCustomers()
 
 	/**
-	 * A client's display name; the id when it cannot be read.
+	 * An object's name, or its id when it cannot be read.
 	 *
-	 * @param string $clientId The client's id.
+	 * @param string $id     The object id.
+	 * @param string $schema The schema it lives in.
 	 *
-	 * @return string The name.
+	 * @return string
 	 *
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
-	private function clientName(string $clientId): string {
+	private function objectName(string $id, string $schema): string {
 		try {
-			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'client'));
+			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
 		} catch (Throwable) {
-			return $clientId;
+			return $id;
 		}
 
-		if ($client === null) {
-			return $clientId;
+		if ($object === null) {
+			return $id;
 		}
 
-		$row = $this->toArray(object: $client);
-
-		return (string)($row['name'] ?? $clientId);
-	}//end clientName()
+		return (string)($this->toArray(object: $object)['name'] ?? $id);
+	}//end objectName()
 
 	/**
 	 * The per-category counts as the old trend answered them: no empty category,
