@@ -93,7 +93,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const GUARDED = [
-		'AnalyticsController' => ['overview', 'commercial', 'trends', 'funnels'],
+		'AnalyticsController' => ['overview', 'export', 'commercial', 'trends', 'funnels'],
 		'CampaignController' => ['vocabularies', 'report', 'createLandingPage', 'write'],
 		'CompetitorWatchController' => ['index', 'run'],
 		'ContactSyncController' => ['status', 'search', 'import', 'create', 'writeBack'],
@@ -167,12 +167,14 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	#[DataProvider('controllers')]
 	public function testGolden(string $controller): void {
 		$actual = [];
+		$this->answers = ['export' => ['mime' => 'text/csv', 'filename' => 'report.csv', 'bytes' => 'figure;value']];
 		foreach ($this->actions(controller: $controller) as $action) {
 			$actual[$action.' no session'] = $this->runCase(controller: $controller, action: $action, uid: null);
 			$actual[$action.' unprivileged'] = $this->runCase(controller: $controller, action: $action, uid: 'intern');
 			$actual[$action.' privileged'] = $this->runCase(controller: $controller, action: $action, uid: self::PRIVILEGED_USER);
 		}
 
+		$this->answers = [];
 		$this->assertGolden(file: __DIR__.'/CrmPrivilegeRefusalGolden/'.$controller.'.json', actual: $actual);
 	}//end testGolden()
 
