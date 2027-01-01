@@ -60,6 +60,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 - AND Gemeente Utrecht's client detail view MUST show Jan as an employee
 
 #### Scenario: Relationship with date range
+@e2e exclude partly covered by tests/Unit/Settings/RelationshipDateRangeSchemaTest.php::testARelationshipStoresBothDatesOfItsRange (phpunit: the relationship schema stores a start date and an end date, both as plain dates, and neither is required) and tests/vitest/contactRelationshipsMounted.spec.js (vitest: an ended relationship is marked with its own class). Not covered: the label "Former employee (2020-2024)", which the row does not show.
 - GIVEN contacts "Anna Smit" and "Software BV"
 - WHEN the user creates a "werknemer" relationship with startDate "2020-01-15" and endDate "2024-06-30"
 - THEN the relationship MUST store both dates
