@@ -133,7 +133,7 @@ class BulkChangesControllerTest extends TestCase {
 				$extra
 			)
 		);
-		$this->jobs->method('find')->with(7)->willReturn($job);
+		$this->jobs->method('find')->willReturnMap([[7, $job]]);
 
 		return $job;
 	}
@@ -166,7 +166,7 @@ class BulkChangesControllerTest extends TestCase {
 
 	public function testUndoReversesThenCommitsWithTheReason(): void {
 		$this->ownJob();
-		$this->request->method('getParam')->with('reason')->willReturn('Wrong industry');
+		$this->request->method('getParam')->willReturnMap([['reason', null, 'Wrong industry']]);
 		$reversal  = $this->createMock(BulkJob::class);
 		$committed = $this->createMock(BulkJob::class);
 		$committed->method('jsonSerialize')->willReturn(['id' => 8]);

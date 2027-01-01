@@ -136,7 +136,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
 	 */
-	#[\Override]
+	#[Override]
 	public function report(string $from, string $to): array {
 		return $this->read(from: $from, to: $to)['report'];
 	}//end report()

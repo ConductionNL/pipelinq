@@ -150,8 +150,8 @@ test('ExportJobForm: /export/jobs/new mounts src/views/export/ExportJobForm.vue'
 	)
 })
 
-// ── src/views/export/ExportRuns.vue — route `/export/runs` ────────────────────
-test('ExportRuns: /export/runs mounts src/views/export/ExportRuns.vue', async ({
+// ── declared index page — route `/export/runs` ────────────────────
+test('ExportRuns: /export/runs is the declared export run index', async ({
 	page,
 }) => {
 	await openSpaRoute(page, '/export/runs')

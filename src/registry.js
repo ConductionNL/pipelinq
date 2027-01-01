@@ -622,10 +622,6 @@ const ExportRunDetailView = lazyComponent(
 	() => import('./views/export/ExportRunDetail.vue'),
 	'ExportRunDetailView',
 )
-const ExportRunsView = lazyComponent(
-	() => import('./views/export/ExportRuns.vue'),
-	'ExportRunsView',
-)
 const FlowDetailSidebar = lazyComponent(
 	() => import('./views/flows/FlowDetailSidebar.vue'),
 	'FlowDetailSidebar',
@@ -1528,11 +1524,6 @@ const registry = {
 		kind: 'page',
 		component: KccAgentPanelView,
 		_note: "The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent's own mirrored call (kcc-agent-panel task 2).",
-	},
-	ExportRunsView: {
-		kind: 'page',
-		component: ExportRunsView,
-		_note: 'Export-run history list with a per-row Retry action for failed/partial runs.',
 	},
 	ExportRunDetailView: {
 		kind: 'page',

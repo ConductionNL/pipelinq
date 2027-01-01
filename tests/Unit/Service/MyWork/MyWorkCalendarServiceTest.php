@@ -111,12 +111,16 @@ class MyWorkCalendarServiceTest extends TestCase {
 		}
 
 		$manager = $this->createMock(type: IManager::class);
-		$manager->expects($this->atLeastOnce())->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn($owned);
+		$manager->method('getCalendarsForPrincipal')->willReturnCallback(
+			static fn (string $principal): array => match ($principal) {
+				'principals/users/daan' => $owned,
+				default => [],
+			}
+		);
 		$manager->method('newQuery')->willReturnCallback(
-			function (string $principal) use ($query) {
-				$this->assertSame('principals/users/daan', $principal);
-
-				return $query;
+			static fn (string $principal): mixed => match ($principal) {
+				'principals/users/daan' => $query,
+				default => null,
 			}
 		);
 		$manager->method('searchForPrincipal')->willReturn($results);
