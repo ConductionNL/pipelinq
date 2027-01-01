@@ -32,7 +32,7 @@ class CaseTypeContributionSchemaTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function configuration(): array {
-		$apps = $this->createMock(type: IAppManager::class);
+		$apps = $this->createStub(type: IAppManager::class);
 		$apps->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService(appManager: $apps))->loadConfigurationFile();
