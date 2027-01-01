@@ -150,12 +150,8 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		$figures = $this->kpiReader->figures(query: $query + ['pointValue' => $pointValue]);
 		$debits = $this->ledgerEntries(query: $query, type: 'debit');
 
-		$totals = [
-			'tierDistribution' => $figures['tierDistribution'],
-			'outstandingPoints' => $figures['outstandingPoints'],
-			'estimatedLiability' => $figures['estimatedLiability'],
-			'pointValue' => $pointValue,
-		];
+		$totals = array_intersect_key($figures, array_flip(['tierDistribution', 'outstandingPoints', 'estimatedLiability']))
+			+ ['pointValue' => $pointValue];
 
 		return ['activeAccounts' => $figures['activeAccounts']]
 			+ array_intersect_key($figures, array_flip(LoyaltyKpiReader::POINT_FIGURES))
