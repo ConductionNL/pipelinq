@@ -90,13 +90,13 @@ final class PortalCreateActionsTest extends TestCase {
 		$five = ['organisationName', 'package', 'userCount', 'requestedAddress', 'dataLocation'];
 
 		foreach ($five as $field) {
-			$this->assertContains($field, $action['fields']);
-			$this->assertContains($field, $action['steps'][0]['fields']);
-			$this->assertSame(['aanvraag'], $action['fieldConfigs'][$field]['visibleWhen']['value']);
+			$this->assertContains(needle: $field, haystack: $action['fields']);
+			$this->assertContains(needle: $field, haystack: $action['steps'][0]['fields']);
+			$this->assertSame(expected: ['aanvraag'], actual: $action['fieldConfigs'][$field]['visibleWhen']['value']);
 		}
 
-		$this->assertSame('static', $action['optionsProviders']['package']['type']);
-		$this->assertSame('static', $action['optionsProviders']['dataLocation']['type']);
-		$this->assertSame(['ticketType' => 'request'], $action['defaults']);
+		$this->assertSame(expected: 'static', actual: $action['optionsProviders']['package']['type']);
+		$this->assertSame(expected: 'static', actual: $action['optionsProviders']['dataLocation']['type']);
+		$this->assertSame(expected: ['ticketType' => 'request'], actual: $action['defaults']);
 	}//end testTheRequestFormCarriesTheEnvironmentDetails()
 }//end class

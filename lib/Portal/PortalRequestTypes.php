@@ -312,7 +312,7 @@ final class PortalRequestTypes {
 			'package' => ['label' => 'Pakket', 'help' => 'Bij een nieuwe omgeving.'],
 			'userCount' => ['label' => 'Aantal gebruikers', 'help' => 'Bij een nieuwe omgeving: hoeveel mensen gaan ermee werken.', 'input' => 'number'],
 			'requestedAddress' => ['label' => 'Gewenst adres', 'help' => 'Het deel voor het platformdomein, bijvoorbeeld noorderwaard.'],
-			'dataLocation' => ['label' => 'Waar staan je gegevens?', 'help' => 'Bij een nieuwe omgeving: het land of gebied waar de gegevens worden opgeslagen.'],
+			'dataLocation' => ['label' => 'Waar staan je gegevens?', 'help' => 'Bij een nieuwe omgeving: het land of gebied van de opslag.'],
 		]));
 	}//end fieldConfigs()
 

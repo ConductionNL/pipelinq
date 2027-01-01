@@ -1013,7 +1013,7 @@
                     },
                     "dataLocation": {
                         "label": "Waar staan je gegevens?",
-                        "help": "Bij een nieuwe omgeving: het land of gebied waar de gegevens worden opgeslagen.",
+                        "help": "Bij een nieuwe omgeving: het land of gebied van de opslag.",
                         "widget": "pills",
                         "visibleWhen": {
                             "field": "requestType",
