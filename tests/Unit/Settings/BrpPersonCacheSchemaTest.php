@@ -31,7 +31,7 @@ class BrpPersonCacheSchemaTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function person(): array {
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
