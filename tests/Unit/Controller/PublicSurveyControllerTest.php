@@ -64,7 +64,7 @@ class PublicSurveyControllerTest extends TestCase {
 		);
 
 		return new PublicSurveyController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->responses,
 		);
 	}//end controller()

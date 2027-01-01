@@ -40,11 +40,11 @@ class ProductVariantGuardTest extends TestCase {
 	 * @return ProductVariantGuard The guard.
 	 */
 	private function guard(): ProductVariantGuard {
-		$schemaMap = $this->createMock(type: SchemaMapServiceInterface::class);
+		$schemaMap = $this->createStub(type: SchemaMapServiceInterface::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(
 			static fn (?string $schemaId): ?string => ['s-product' => 'product', 's-lead' => 'lead'][(string)$schemaId] ?? null
 		);
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args = []): string => vsprintf($text, $args));
 
 		return new ProductVariantGuard(schemaMap: $schemaMap, combinations: new VariantCombinations(), l10n: $l10n);

@@ -46,18 +46,18 @@ class TicketReferenceCreatingListenerTest extends TestCase {
 	 * @return TicketReferenceCreatingListener The listener.
 	 */
 	private function listener(?string $next = 'PQ-2026-0001'): TicketReferenceCreatingListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['ticket_schema' => '40'][$key] ?? $default)
 		);
-		$sequence = $this->createMock(TicketReferenceSequence::class);
+		$sequence = $this->createStub(TicketReferenceSequence::class);
 		if ($next === null) {
 			$sequence->method('next')->willThrowException(new RuntimeException('busy'));
 		} else {
 			$sequence->method('next')->willReturn($next);
 		}
 
-		return new TicketReferenceCreatingListener($config, $sequence, $this->createMock(LoggerInterface::class));
+		return new TicketReferenceCreatingListener($config, $sequence, $this->createStub(LoggerInterface::class));
 	}//end listener()
 
 	/**

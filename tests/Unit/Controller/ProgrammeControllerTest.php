@@ -109,11 +109,11 @@ class ProgrammeControllerTest extends TestCase {
 			}
 		);
 
-		$this->appManager = $this->createMock(IAppManager::class);
+		$this->appManager = $this->createStub(IAppManager::class);
 		$this->appManager->method('getEnabledApps')->willReturn(['pipelinq']);
 
 		return new ProgrammeController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->portfolio,
 			$this->estimation,
 			$objectService,

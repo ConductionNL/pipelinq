@@ -80,7 +80,7 @@ final class IdentityMomentRekeyerTest extends TestCase {
 	 * @return IdentityMomentRekeyer
 	 */
 	private function rekeyer(): IdentityMomentRekeyer {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		return new IdentityMomentRekeyer(store: new IdentityObjectStore(logger: $logger), logger: $logger);
 	}//end rekeyer()
 }//end class

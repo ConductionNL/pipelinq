@@ -41,7 +41,7 @@ class LeadBackfillPassTest extends TestCase {
 		$target = new SchemaWriteTarget(objectService: new \stdClass(), register: '5', schema: '7', actingAdmin: null);
 		$pipeline = 'pipe-1';
 		$pipelines = [['id' => 'pipe-1']];
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$value = new LeadBackfillPass(target: $target, pipeline: $pipeline, pipelines: $pipelines, output: $output);
 
 		self::assertSame($target, $value->target);

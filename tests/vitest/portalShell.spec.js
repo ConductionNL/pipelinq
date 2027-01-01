@@ -4,8 +4,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * The customer portal's shell: which routes are public, the guard that sends
- * a visitor without a live session to sign-in, and the app frame that loads
- * the tenant's branding and signs out. The session is the real portalApi
+ * a visitor without a live session to the widget page, and the app frame that loads
+ * the tenant's branding. The session is the real portalApi
  * token in sessionStorage; only the network calls are stubbed.
  *
  * @spec exclude client-side portal session handling; no requirement governs it (customer-portal)
@@ -21,8 +21,6 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path
 
 const remote = vi.hoisted(() => ({
 	tenantConfig: vi.fn(),
-	profile: vi.fn(),
-	logout: vi.fn(),
 }))
 vi.mock('../../src/portal/portalApi.js', async (importOriginal) => {
 	const actual = await importOriginal()
@@ -41,21 +39,12 @@ vi.mock('../../src/portal/views/PortalDashboard.vue', () => view('PortalDashboar
 vi.mock('../../src/portal/views/PortalDelegations.vue', () =>
 	view('PortalDelegations'),
 )
-vi.mock('../../src/portal/views/PortalExport.vue', () => view('PortalExport'))
-vi.mock('../../src/portal/views/PortalLogin.vue', () => view('PortalLogin'))
-vi.mock('../../src/portal/views/PortalPasswordReset.vue', () =>
-	view('PortalPasswordReset'),
-)
-vi.mock('../../src/portal/views/PortalProfile.vue', () => view('PortalProfile'))
 vi.mock('../../src/portal/views/PortalRequests.vue', () => view('PortalRequests'))
 vi.mock('../../src/portal/views/PortalWidget.vue', () => view('PortalWidget'))
-vi.mock('../../src/portal/components/PortalSessionWarning.vue', () =>
-	view('PortalSessionWarning'),
-)
 
 const { installPortalGuard, isAuthenticated, portalRoutes } =
 	await import('../../src/portal/portalRoutes.js')
-const { setToken, getToken } = await import('../../src/portal/portalApi.js')
+const { setToken } = await import('../../src/portal/portalApi.js')
 const { default: PortalApp } = await import('../../src/portal/PortalApp.vue')
 
 const NOW = Date.parse('2026-06-01T12:00:00Z')
@@ -112,7 +101,7 @@ afterEach(() => {
 })
 
 describe('portal routes', () => {
-	it('opens on the dashboard and keeps sign-in, reset, account closing, widget, booking and survey public', () => {
+	it('opens on the dashboard and keeps the widget, booking and survey public', () => {
 		expect(portalRoutes[0]).toEqual({ path: '/', redirect: '/dashboard' })
 		const isPublic = Object.fromEntries(
 			portalRoutes
@@ -120,18 +109,13 @@ describe('portal routes', () => {
 				.map((r) => [r.path, r.meta?.public === true]),
 		)
 		expect(isPublic).toEqual({
-			'/login': true,
-			'/password-reset': true,
-			'/account-close': true,
 			'/widget': true,
 			'/book/:serviceSlug': true,
 			'/booking-confirmation/:bookingId': true,
 			'/survey/:token': true,
 			'/dashboard': false,
 			'/requests': false,
-			'/profile': false,
 			'/delegations': false,
-			'/export': false,
 		})
 	})
 })
@@ -149,31 +133,29 @@ describe('portal session', () => {
 	})
 
 	it('lets anyone through to a public route', () => {
-		expect(guard({ path: '/login', meta: { public: true } })).toBeUndefined()
+		expect(guard({ path: '/widget', meta: { public: true } })).toBeUndefined()
 	})
 
-	it('sends a visitor without a live session to sign-in', () => {
-		expect(guard({ path: '/profile', meta: {} })).toBe('/login')
-		expect(guard({ path: '/profile' })).toBe('/login')
+	it('sends a visitor without a live session to the widget page', () => {
+		expect(guard({ path: '/dashboard', meta: {} })).toBe('/widget')
+		expect(guard({ path: '/dashboard' })).toBe('/widget')
 		setToken('tok', '2026-06-01T11:59:59Z')
-		expect(guard({ path: '/profile', meta: {} })).toBe('/login')
+		expect(guard({ path: '/dashboard', meta: {} })).toBe('/widget')
 	})
 
 	it('lets a signed-in visitor through to a private route', () => {
 		setToken('tok', '2026-06-02T00:00:00Z')
-		expect(guard({ path: '/profile', meta: {} })).toBeUndefined()
+		expect(guard({ path: '/dashboard', meta: {} })).toBeUndefined()
 	})
 })
 
 describe('PortalApp', () => {
-	it('applies the tenant branding colours and reads the account type when signed in', async () => {
-		setToken('tok')
+	it('applies the tenant branding colours', async () => {
 		remote.tenantConfig.mockResolvedValue({
 			displayName: 'Gemeente',
 			brandPrimaryColor: '#123456',
 			brandSecondaryColor: '#abcdef',
 		})
-		remote.profile.mockResolvedValue({ accountType: 'b2b' })
 		const vm = app()
 		expect(vm.branding).toEqual({
 			displayName: 'Customer portal',
@@ -191,11 +173,9 @@ describe('PortalApp', () => {
 				'--portal-brand-secondary',
 			),
 		).toBe('#abcdef')
-		expect(vm.isB2b).toBe(true)
-		expect(vm.hasToken()).toBe(true)
 	})
 
-	it('keeps the default branding and skips the profile when signed out or failing', async () => {
+	it('keeps the default branding when the tenant config cannot be read', async () => {
 		remote.tenantConfig.mockRejectedValue(new Error('offline'))
 		const vm = app()
 		await PortalApp.mounted.call(vm)
@@ -205,29 +185,5 @@ describe('PortalApp', () => {
 				'--portal-brand-primary',
 			),
 		).toBe('')
-		expect(remote.profile).not.toHaveBeenCalled()
-		expect(vm.hasToken()).toBe(false)
-
-		setToken('tok')
-		remote.tenantConfig.mockResolvedValue({ displayName: 'Gemeente' })
-		remote.profile.mockRejectedValue(new Error('expired'))
-		const signedIn = app()
-		await PortalApp.mounted.call(signedIn)
-		expect(signedIn.isB2b).toBe(false)
-		expect(
-			document.documentElement.style.getPropertyValue(
-				'--portal-brand-primary',
-			),
-		).toBe('')
-	})
-
-	it('signing out clears the session even when the server call fails', async () => {
-		setToken('tok', '2026-06-02T00:00:00Z')
-		remote.logout.mockRejectedValue(new Error('offline'))
-		const vm = app()
-		await vm.logout()
-		expect(getToken()).toBeNull()
-		expect(window.sessionStorage.getItem('pipelinq-portal-expires')).toBeNull()
-		expect(vm.$router.push).toHaveBeenCalledWith('/login')
 	})
 })

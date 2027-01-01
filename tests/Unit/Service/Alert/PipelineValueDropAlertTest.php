@@ -115,7 +115,7 @@ class PipelineValueDropAlertTest extends TestCase {
 		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		$groups = $this->createMock(type: IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups->method('get')->willReturnMap([['admin', $group]]);
 
 		return new PipelineValueDropAlert(
 			pipelineValue: $reader,

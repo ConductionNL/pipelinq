@@ -268,7 +268,7 @@ final class ObjectsMergedSyncListenerTest extends TestCase {
 	 */
 	public function testPayloadAndDegradedPathsAreExact(): void {
 		$lines = [];
-		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger = $this->createStub(\Psr\Log\LoggerInterface::class);
 		foreach (['warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				static function (string $message, array $context = []) use ($level, &$lines): void {
@@ -277,9 +277,9 @@ final class ObjectsMergedSyncListenerTest extends TestCase {
 			);
 		}
 
-		$repository = $this->createMock(\OCA\Pipelinq\Service\Mdm\MdmObjectRepository::class);
+		$repository = $this->createStub(\OCA\Pipelinq\Service\Mdm\MdmObjectRepository::class);
 		$repository->method('findMasterEntity')->willThrowException(new \RuntimeException('store offline'));
-		$orSync = $this->createMock(OpenRegisterSyncService::class);
+		$orSync = $this->createStub(OpenRegisterSyncService::class);
 		$orSync->method('syncMasterToRegister')->willThrowException(new \RuntimeException('projection offline'));
 		$sink = [];
 		$webhook = new class($sink) extends WebhookService {

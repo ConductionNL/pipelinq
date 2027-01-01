@@ -68,14 +68,14 @@ class SettingsReadContractTest extends TestCase {
 		$container->method('get')->willThrowException(new \RuntimeException(message: 'not registered'));
 
 		return new SettingsController(
-			request: $this->createMock(type: IRequest::class),
+			request: $this->createStub(type: IRequest::class),
 			container: $container,
 			appManager: $appManager,
 			groupManager: $groupManager,
 			settingsService: $settings,
 			userSession: $userSession,
-			l10n: $this->createMock(type: IL10N::class),
-			logger: $this->createMock(type: LoggerInterface::class),
+			l10n: $this->createStub(type: IL10N::class),
+			logger: $this->createStub(type: LoggerInterface::class),
 		);
 	}//end controller()
 

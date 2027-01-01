@@ -35,7 +35,7 @@ class TicketRelationsListenerTest extends TestCase {
 	 * @return TicketRelationsListener
 	 */
 	private function listener(): TicketRelationsListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['ticket_schema' => '40'][$key] ?? $default)
 		);
@@ -70,7 +70,7 @@ class TicketRelationsListenerTest extends TestCase {
 			'org-2' => ['name' => 'Elders', 'contactsUid' => 'elders'],
 		];
 		$environments = array_merge($environments, $contracts, $clients);
-		$objects      = $this->createMock(ObjectServiceInterface::class);
+		$objects      = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, mixed $options=null) use ($environments): ?ObjectEntity {
 				if ($id === 'env-broken') {

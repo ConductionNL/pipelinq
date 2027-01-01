@@ -43,7 +43,7 @@ class ClientBusinessControllerTest extends TestCase {
 			]
 		);
 		$controller = new ClientBusinessController(
-			request: $this->createMock(type: IRequest::class),
+			request: $this->createStub(type: IRequest::class),
 			reader: $reader
 		);
 

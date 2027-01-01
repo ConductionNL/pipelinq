@@ -187,7 +187,7 @@ class TimeEntryWipControllerTest extends TestCase {
 	 */
 	private function controller(): TimeEntryWipController {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->objects]]);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default): string => ($this->config[$key] ?? $default)

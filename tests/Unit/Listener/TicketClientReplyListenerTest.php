@@ -75,7 +75,7 @@ class TicketClientReplyListenerTest extends TestCase {
 	 * @return TicketClientReplyListener
 	 */
 	private function listener(): TicketClientReplyListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'ticket_schema' => self::TICKET_SCHEMA,
@@ -84,7 +84,7 @@ class TicketClientReplyListenerTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(fn () => $this->stored);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object) {
@@ -100,7 +100,7 @@ class TicketClientReplyListenerTest extends TestCase {
 			registerResolver: new RegisterResolverService(appConfig: $config),
 			objectService: $objects,
 			appConfig: $config,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end listener()
 

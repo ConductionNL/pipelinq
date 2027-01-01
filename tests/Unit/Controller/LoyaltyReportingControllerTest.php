@@ -41,8 +41,6 @@ use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
 use OCA\Pipelinq\Service\LoyaltyReportingService;
 use OCA\Pipelinq\Service\PointsLedgerService;
-use OCA\Pipelinq\Service\ReportingService;
-use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Service\TierService;
 use OCA\Pipelinq\Tests\Unit\Service\LoyaltyTemplateEngineFake;
 use OCP\AppFramework\Http;
@@ -152,11 +150,6 @@ class LoyaltyReportingControllerTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
 			tierService: $this->createConfiguredMock(TierService::class, ['getTierRules' => $tierRules]),
-			reportingService: new ReportingService(
-				$this->appConfig(),
-				$this->createMock(LoggerInterface::class),
-				$this->createMock(TicketService::class)
-			),
 			kpiReader: new LoyaltyKpiReader(
 				objectService: $templates,
 				generator: LoyaltyTemplateEngineFake::forProgramme(programmeId: 'prog-1', accounts: $accounts, entriesByType: []),
@@ -415,23 +408,22 @@ class LoyaltyReportingControllerTest extends TestCase {
 	}//end testTierDistributionNamesTheTiersInRuleOrder()
 
 	/**
-	 * With `format=csv` the tier report downloads as a CSV file of tier and
-	 * account count.
+	 * With `format=csv` the tier report downloads as the report engine's own csv file.
 	 *
 	 * @return void
 	 */
-	public function testTierDistributionDownloadsAsCsv(): void {
-		$groups = ([['key' => 't-brons', 'value' => 3]]);
-		$service = $this->realReportingService(
-			accounts: self::accountsFromGroups(groups: $groups),
-			tierRules: [['@self' => ['id' => 't-brons'], 'name' => 'Brons', 'sequence' => 1]]
-		);
+	public function testTierDistributionDownloadsTheEngineCsv(): void {
+		$service = $this->createMock(LoyaltyReportingService::class);
+		$service->expects($this->never())->method('getTierReport');
+		$service->expects($this->once())->method('export')
+			->with(['programmeId' => 'prog-1', 'from' => null, 'to' => null], 'csv')
+			->willReturn(['mime' => 'text/csv', 'filename' => 'loyalty.csv', 'bytes' => 'CSV']);
 
 		$response = $this->buildController($service)->tierDistribution(programmeId: 'prog-1', format: 'csv');
 
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);
-		$this->assertSame("\xEF\xBB\xBF\"tier\";\"accounts\"\n\"Brons\";\"3\"\n", $response->render());
-	}//end testTierDistributionDownloadsAsCsv()
+		$this->assertSame('CSV', $response->render());
+	}//end testTierDistributionDownloadsTheEngineCsv()
 
 	/**
 	 * A programme with no accounts answers 200 with an empty `tiers` list.
@@ -635,11 +627,12 @@ class LoyaltyReportingControllerTest extends TestCase {
 	}//end testKpisPrefersAnExplicitWindowOverDays()
 
 	/**
-	 * With `format=csv` the KPIs download as a CSV file of metric and value.
+	 * With `format=csv` the KPIs download from the report engine, whose liability line is the
+	 * outstanding points times the programme's point value.
 	 *
 	 * @return void
 	 */
-	public function testKpisDownloadAsCsv(): void {
+	public function testKpisDownloadTheEngineCsvWithTheLiability(): void {
 		$service = $this->realReportingService(
 			accounts: [
 				['@self' => ['id' => 'acc-1'], 'programmeId' => 'prog-1', 'currentBalance' => 100, 'status' => 'active'],
@@ -650,13 +643,11 @@ class LoyaltyReportingControllerTest extends TestCase {
 		$response = $this->buildController($service)->kpis(programmeId: 'prog-1', format: 'csv');
 
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);
-		$csv = $response->render();
-		$this->assertStringStartsWith("\xEF\xBB\xBF\"metric\";\"value\"\n", $csv);
-		$this->assertStringContainsString("\"activeAccounts\";\"1\"\n", $csv);
-		$this->assertStringContainsString("\"outstandingPoints\";\"100\"\n", $csv);
-		$this->assertStringContainsString("\"estimatedLiability\";\"5\"\n", $csv);
-		$this->assertStringNotContainsString('tierDistribution', $csv);
-	}//end testKpisDownloadAsCsv()
+		$document = json_decode($response->render(), true, 512, JSON_THROW_ON_ERROR);
+		$outstanding = array_values(array_filter($document['sections'], static fn (array $section): bool => $section['key'] === 'outstandingPoints'));
+		$this->assertEquals(['prog-1', 100, 5], $outstanding[0]['table']['rows'][0]);
+		$this->assertSame(['programmeId', 'Outstanding points', 'Estimated liability'], $outstanding[0]['table']['columns']);
+	}//end testKpisDownloadTheEngineCsvWithTheLiability()
 
 	/**
 	 * With `format=xlsx` the KPIs download as the report engine's own file, over the asked window.
@@ -677,7 +668,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 	}//end testKpisDownloadTheEngineFileForAnEngineFormat()
 
 	/**
-	 * With `format=pdf` the tier report downloads as the report engine's own file; csv stays the route's own.
+	 * With `format=pdf` the tier report downloads as the report engine's own file.
 	 *
 	 * @return void
 	 */

@@ -80,8 +80,12 @@ class SlaPolicyControllerUpdateTest extends TestCase {
 			->willReturn($existing);
 		$objectService->method('saveObject')->willReturn($saved);
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectService::class)->willReturn($objectService);
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => $id === ObjectService::class
+				? $objectService
+				: throw new \LogicException('Unexpected service requested: '.$id)
+		);
 
 		$audited = [];
 		$logger = $this->createMock(LoggerInterface::class);

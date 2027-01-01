@@ -115,10 +115,10 @@ class EventCancelControllerTest extends TestCase {
 		$urls->method('linkToRoute')->willReturn('/apps/pipelinq/events/cancel');
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud.example/apps/pipelinq/events/cancel');
 
-		$this->mails = new EventEmailService($mailer, $l10n, $appConfig, $urls, $time, $this->createMock(LoggerInterface::class));
+		$this->mails = new EventEmailService($mailer, $l10n, $appConfig, $urls, $time, $this->createStub(LoggerInterface::class));
 
 		return new EventCancelController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			new EventRegistrationService($this->store, new TouchpointService($this->store), $time),
 			$this->mails,
 			$urls

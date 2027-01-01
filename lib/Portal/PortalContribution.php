@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
+use Override;
 
 /**
  * Pipelinq's portal contribution behind its in-app contract.
@@ -56,7 +57,7 @@ final class PortalContribution implements PortalContributionInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getContribution(array $subject): ?array {
 		return $this->provider->getContribution(subject: $subject);
 	}//end getContribution()

@@ -155,7 +155,7 @@ final class ReportingPeriodActionsGoldenTest extends TestCase {
 			static fn (string $key, mixed $default = null): mixed => ($query[$key] ?? $default)
 		);
 
-		return new ReportingController($request, $service, new CrmPrivilegeCheck($session, $policy), $this->createMock(ContactReportServiceInterface::class));
+		return new ReportingController($request, $service, new CrmPrivilegeCheck($session, $policy), $this->createStub(ContactReportServiceInterface::class));
 	}//end controller()
 
 	/**

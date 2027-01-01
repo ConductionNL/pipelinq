@@ -90,16 +90,16 @@ class ContactErasedOnSoftDeleteTest extends TestCase {
 		$this->store = new InMemoryObjectService();
 		$this->store->put('messagingConsentRecord', ['contactId' => 'c-1', 'channel' => 'sms', 'state' => 'opted-in', 'recordedAt' => '2026-09-01T00:00:00Z']);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->store);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $a, string $k, string $d = '') => $d);
 		$logger = new NullLogger();
 		$client = FakeIntegriq::client($appConfig, $this->integriq);
 		$consent = new ConsentService($container, $appConfig, $logger, $client, new ContactAddressLookup($container, $appConfig, $logger), new RegisterResolverService($appConfig));
 		$integration = new ClientManagementIntegration($consent, $logger, $client);
 
-		$schemaMap = $this->createMock(SchemaMapService::class);
+		$schemaMap = $this->createStub(SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(static fn (?string $id) => ($id === '17' ? 'contact' : 'lead'));
 		$this->listener = new ContactErasedListener(new FakeContainer(services: [ClientManagementIntegrationInterface::class => $integration]), $schemaMap);
 	}//end setUp()

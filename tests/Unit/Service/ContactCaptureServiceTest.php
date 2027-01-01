@@ -63,7 +63,7 @@ class ContactCaptureServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 		$phones    = new PhoneNormaliser($config, $this->createMock(LoggerInterface::class));
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($answer === null && $failure === null) {
 			$container->method('get')->willThrowException(new class('no hermiq') extends RuntimeException implements NotFoundExceptionInterface {
 			});
@@ -96,10 +96,12 @@ class ContactCaptureServiceTest extends TestCase {
 					return (string) $this->answer;
 				}
 			};
-			$container->method('get')->with(ContactLineLabeller::PROVIDER_CLASS)->willReturn($provider);
+			$container->method('get')->willReturnCallback(
+				static fn (string $id): object => ($id === ContactLineLabeller::PROVIDER_CLASS) ? $provider : throw new RuntimeException('unexpected service '.$id)
+			);
 		}
 
-		return new ContactCaptureService(phones: $phones, labeller: new ContactLineLabeller(container: $container, logger: $this->createMock(LoggerInterface::class)));
+		return new ContactCaptureService(phones: $phones, labeller: new ContactLineLabeller(container: $container, logger: $this->createStub(LoggerInterface::class)));
 	}//end service()
 
 	/**

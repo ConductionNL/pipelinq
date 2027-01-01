@@ -38,11 +38,11 @@ class QuoteSendDatesListenerTest extends TestCase {
 	 * @return QuoteSendDatesListener The listener.
 	 */
 	private function listener(string $days = '30'): QuoteSendDatesListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['salesQuote_schema' => 's-quote', 'quote_valid_days' => $days][$key] ?? $default
 		);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1797163200);
 		return new QuoteSendDatesListener($config, new QuoteSettings($config), $time);
 	}//end listener()

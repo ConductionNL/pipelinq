@@ -122,7 +122,7 @@ class TemplateControllerPreviewTest extends TestCase {
 	 */
 	public function testShowReturnsTheTemplate(): void {
 		$controller = $this->controller();
-		$this->compliance->method('getTemplateById')->with('welcome')->willReturn(['id' => 'welcome', 'subject' => 'Hi']);
+		$this->compliance->expects($this->once())->method('getTemplateById')->with('welcome')->willReturn(['id' => 'welcome', 'subject' => 'Hi']);
 
 		$response = $controller->show('welcome');
 

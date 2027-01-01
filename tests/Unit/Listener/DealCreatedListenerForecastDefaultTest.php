@@ -89,7 +89,7 @@ class DealCreatedListenerForecastDefaultTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewDealIsSavedWithThePipelineCategory(): void {
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static fn (string $app, string $key, string $default=''): string => match ($key) {
 				'register' => 'reg-1',
@@ -150,14 +150,14 @@ class DealCreatedListenerForecastDefaultTest extends TestCase {
 		};
 
 		$deals     = new ForecastDealService(appConfig: $appConfig);
-		$container = $this->createMock(type: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: static fn (string $id): object => match ($id) {
 				ForecastDealServiceInterface::class => $deals,
 				default => $store,
 			}
 		);
-		$schemaMap = $this->createMock(type: SchemaMapService::class);
+		$schemaMap = $this->createStub(type: SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturn('lead');
 		$deferral = new RecordingDeferralService();
 		$listener = new DealCreatedListener(
@@ -165,7 +165,7 @@ class DealCreatedListenerForecastDefaultTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			deferral: $deferral,
-			logger: $this->createMock(type: LoggerInterface::class)
+			logger: $this->createStub(type: LoggerInterface::class)
 		);
 
 		$listener->handle(event: new ObjectCreatedEvent($deal));

@@ -30,6 +30,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\KeywordProposalsInterface;
 use OCA\Pipelinq\Service\SearchConsole\SearchQueryReportService;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Reads the window's rows, crawls our own pages for the gap check, and runs
@@ -64,7 +65,7 @@ class KeywordProposals implements KeywordProposalsInterface {
 	 *
 	 * @spec openspec/specs/marketing-keyword-intelligence/spec.md#requirement-queries-are-grouped-into-position-buckets
 	 */
-	#[\Override]
+	#[Override]
 	public function forWindow(array $window): array {
 		$read = $this->report->rows(from: $window['from'], to: $window['to'], property: $window['property']);
 		$rows = $read['rows'];
