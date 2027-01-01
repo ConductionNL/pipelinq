@@ -114,12 +114,12 @@ class CompetitorWatchControllerTest extends TestCase
     {
         $this->privilege->method('refusal')->willReturn(null);
         $this->egress->method('isConfigured')->with('competitor.egress_source')->willReturn(true);
-        $this->watches->method('competitors')->willReturn([['id' => 'c1']]);
-        $this->watches->method('watches')->willReturn([['id' => 'w1']]);
+        $this->watches->method('competitors')->willReturn([['id' => 'c1', 'name' => 'Acme']]);
+        $this->watches->method('watches')->willReturn([['id' => 'w1', 'competitorId' => 'c1']]);
         $this->events->method('all')->willReturn(
             [
-                ['id' => 'old', 'seenAt' => '2026-12-01T10:00:00Z'],
-                ['id' => 'new', 'seenAt' => '2026-12-20T10:00:00Z'],
+                ['id' => 'old', 'seenAt' => '2026-12-01T10:00:00Z', 'competitorId' => 'c1'],
+                ['id' => 'new', 'seenAt' => '2026-12-20T10:00:00Z', 'competitorId' => 'gone'],
                 ['id' => 'none'],
             ]
         );
@@ -128,9 +128,10 @@ class CompetitorWatchControllerTest extends TestCase
 
         $this->assertTrue($data['configured']);
         $this->assertSame('', $data['reason']);
-        $this->assertSame([['id' => 'c1']], $data['competitors']);
-        $this->assertSame([['id' => 'w1']], $data['watches']);
+        $this->assertSame([['id' => 'c1', 'name' => 'Acme']], $data['competitors']);
+        $this->assertSame([['id' => 'w1', 'competitorId' => 'c1', 'competitorName' => 'Acme']], $data['watches']);
         $this->assertSame(['new', 'old', 'none'], array_column($data['events'], 'id'));
+        $this->assertSame(['gone', 'Acme', ''], array_column($data['events'], 'competitorName'));
     }//end testIndexListsEventsNewestFirst()
 
     /**

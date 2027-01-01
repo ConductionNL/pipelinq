@@ -12123,6 +12123,12 @@
         "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.": "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.",
         "Destruction list of": "Destruction list of",
         "Nothing to review. No destruction list holds clients or contact persons.": "Nothing to review. No destruction list holds clients or contact persons.",
-        "The decision could not be saved.": "The decision could not be saved."
+        "The decision could not be saved.": "The decision could not be saved.",
+        "Everything the watches saw, newest first. A watch records an item once, so a second run over unchanged sources adds nothing here.": "Everything the watches saw, newest first. A watch records an item once, so a second run over unchanged sources adds nothing here.",
+        "No watches yet. Add a competitor and give it something to watch: a feed, a sitemap, a page fragment, a public fediverse timeline, or a saved search.": "No watches yet. Add a competitor and give it something to watch: a feed, a sitemap, a page fragment, a public fediverse timeline, or a saved search.",
+        "Seen on": "Seen on",
+        "The watch has run.": "The watch has run.",
+        "What competitors changed": "What competitors changed",
+        "What each competitor watch read the last time it ran. Set an egress source under Settings, Marketing intelligence to switch the watches on.": "What each competitor watch read the last time it ran. Set an egress source under Settings, Marketing intelligence to switch the watches on."
     }
 }

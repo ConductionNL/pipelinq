@@ -14,6 +14,13 @@
 					"order": 74
 				},
 				{
+					"id": "CompetitorWatchEvents",
+					"label": "What competitors changed",
+					"icon": "NewspaperVariantOutline",
+					"route": "CompetitorWatchEvents",
+					"order": 75
+				},
+				{
 					"id": "ConnectionAudit",
 					"label": "Connection audit",
 					"icon": "AccountArrowRightOutline",
@@ -26,15 +33,118 @@
 	"pages": [
 		{
 			"id": "CompetitorWatches",
-			"_note": "Competitor watches and what they saw (marketing-search-intelligence). Custom rather than a declarative type:index over watchEvent, because the page has to join three schemas in one read (competitor, competitorWatch, watchEvent) and, more importantly, because a watch's LAST OUTCOME is what tells 'they published nothing' apart from 'we could not read it'. A plain event list would render both as an empty table. It also carries a per-watch run action, which the declarative grammar has no verb for.",
+			"_note": "Competitor watches (marketing-search-intelligence). A declared index over the app's own endpoint (entitySource \"endpoint\", GET /api/marketing/watch-events, rows under `watches`). A watch's last outcome is its own column, so 'they published nothing' and 'we could not read it' never look the same. Run now calls the per-watch run route from the row. What the watches saw is the CompetitorWatchEvents page; the same two lists are still drawn as sections of the search insight page by the CompetitorWatches component.",
 			"route": "/marketing/competitors",
-			"type": "custom",
+			"type": "index",
 			"title": "Competitors",
-			"component": "CompetitorWatchesView",
 			"config": {
-				"register": "pipelinq",
-				"schema": "watchEvent",
-				"documentationUrl": "https://pipelinq.conduction.nl"
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/pipelinq/api/marketing/watch-events",
+					"rowsPath": "watches"
+				},
+				"description": "What each competitor watch read the last time it ran. Set an egress source under Settings, Marketing intelligence to switch the watches on.",
+				"emptyText": "No watches yet. Add a competitor and give it something to watch: a feed, a sitemap, a page fragment, a public fediverse timeline, or a saved search.",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"showAdd": false,
+				"showViewAction": false,
+				"showEditAction": false,
+				"showCopyAction": false,
+				"showDeleteAction": false,
+				"columns": [
+					{ "key": "competitorName", "label": "Competitor" },
+					{
+						"key": "kind",
+						"label": "Watching",
+						"enum": ["rss", "sitemap", "page", "fediverse", "search"],
+						"enumLabels": {
+							"rss": "Feed",
+							"sitemap": "Sitemap",
+							"page": "Page fragment",
+							"fediverse": "Public timeline",
+							"search": "Saved search"
+						}
+					},
+					{ "key": "target", "label": "Target" },
+					{
+						"key": "schedule",
+						"label": "How often",
+						"enum": ["hourly", "daily", "weekly"],
+						"enumLabels": {
+							"hourly": "Every hour",
+							"daily": "Every day",
+							"weekly": "Every week"
+						}
+					},
+					{ "key": "lastRunAt", "label": "Last run", "formatter": "date" },
+					{
+						"key": "lastOutcome",
+						"label": "Outcome",
+						"enum": ["ok", "not_configured", "unavailable", "refused", "unparsable"],
+						"enumLabels": {
+							"ok": "Read",
+							"not_configured": "Not configured",
+							"unavailable": "Could not reach it",
+							"refused": "Refused",
+							"unparsable": "Could not read it"
+						}
+					},
+					{ "key": "lastReason", "label": "Reason" }
+				],
+				"actions": [
+					{
+						"id": "run",
+						"label": "Run now",
+						"icon": "Play",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/marketing/competitor-watches/@objectId/run",
+						"successMessage": "The watch has run.",
+						"errorMessage": "The watch could not be run."
+					}
+				]
+			}
+		},
+		{
+			"id": "CompetitorWatchEvents",
+			"_note": "What the competitor watches saw, newest first (marketing-search-intelligence). A declared index over the same endpoint as CompetitorWatches, rows under `events`. An event with no relevance score shows an empty score, never a zero: hermiq scores it or nothing does.",
+			"route": "/marketing/competitors/events",
+			"type": "index",
+			"title": "What competitors changed",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/pipelinq/api/marketing/watch-events",
+					"rowsPath": "events"
+				},
+				"description": "Everything the watches saw, newest first. A watch records an item once, so a second run over unchanged sources adds nothing here.",
+				"emptyText": "Nothing has been seen yet.",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"showAdd": false,
+				"showViewAction": false,
+				"showEditAction": false,
+				"showCopyAction": false,
+				"showDeleteAction": false,
+				"columns": [
+					{ "key": "seenAt", "label": "Seen on", "formatter": "date" },
+					{ "key": "competitorName", "label": "Competitor" },
+					{ "key": "title", "label": "Title" },
+					{ "key": "url", "label": "Link" },
+					{
+						"key": "kind",
+						"label": "Watching",
+						"enum": ["rss", "sitemap", "page", "fediverse", "search"],
+						"enumLabels": {
+							"rss": "Feed",
+							"sitemap": "Sitemap",
+							"page": "Page fragment",
+							"fediverse": "Public timeline",
+							"search": "Saved search"
+						}
+					},
+					{ "key": "relevanceScore", "label": "Relevance", "class": "num", "cellClass": "num" },
+					{ "key": "diffSummary", "label": "What changed" }
+				]
 			}
 		},
 		{
