@@ -45,6 +45,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -609,7 +610,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/specs/pos-nl-btw-engine/spec.md
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#4.3
 	 */
-	#[\Override]
+	#[Override]
 	public function taxReport(?string $status = null, string $userId = ''): array {
 		if ($this->policy->isManager(userId: $userId) === false) {
 			throw new OCSForbiddenException($this->l10n()->t('Only a manager may request the VAT report.'));
@@ -659,7 +660,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function confirmTransaction(string $id, string $userId): array {
 		// Pre-stage server-authoritative side-effect fields BEFORE the engine
 		// applies the status transition. Money is recomputed here (the guard
@@ -747,7 +748,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
 	 */
-	#[\Override]
+	#[Override]
 	public function settleTransaction(string $id, string $userId): array {
 		$transaction = $this->fetchTransaction(id: $id);
 
@@ -1080,7 +1081,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
 	 */
-	#[\Override]
+	#[Override]
 	public function refundTransaction(string $id, string $reason, string $userId): array {
 		if (trim($reason) === '') {
 			throw new OCSBadRequestException($this->l10n()->t('Enter a reason for the refund.'));
@@ -1116,7 +1117,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
 	 */
-	#[\Override]
+	#[Override]
 	public function parkTransaction(string $id, string $userId): array {
 		$transaction = $this->fetchTransaction(id: $id);
 		$transaction['parkedAt'] = $this->now();
@@ -1144,7 +1145,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
 	 */
-	#[\Override]
+	#[Override]
 	public function resumeTransaction(string $id, string $userId): array {
 		$transaction = $this->fetchTransaction(id: $id);
 		$transaction['parkedAt'] = null;

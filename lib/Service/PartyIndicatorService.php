@@ -56,6 +56,7 @@ use OCA\Pipelinq\Util\PartyObjectRead;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -143,7 +144,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 *
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-a-partys-indicators-shall-resolve-live-on-every-surface-showing-that-party-req-pfi-003
 	 */
-	#[\Override]
+	#[Override]
 	public function resolve(string $partyId, ?DateTimeImmutable $onDay = null): array {
 		$partyId = trim($partyId);
 		if ($partyId === '') {
@@ -235,7 +236,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 *
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-pipelinq-shall-answer-whether-an-indicator-blocks-an-act-and-shall-not-intercept-it-req-pfi-004
 	 */
-	#[\Override]
+	#[Override]
 	public function isBlocked(string $partyId, string $act, ?DateTimeImmutable $onDay = null): array {
 		$effect = (self::ACTS[$act] ?? null);
 		if ($effect === null) {
@@ -279,7 +280,7 @@ class PartyIndicatorService implements PartyIndicatorServiceInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-the-contact-moment-panel-shall-show-the-partys-indicators-req-cmi-001
 	 */
-	#[\Override]
+	#[Override]
 	public function acknowledge(string $valueId): array {
 		$valueId = trim($valueId);
 		$schema = $this->schemaId(key: 'partyIndicatorValue_schema');

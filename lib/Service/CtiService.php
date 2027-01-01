@@ -50,6 +50,7 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -131,7 +132,7 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function handleWebhook(
 		string $platform,
 		array $payload,
@@ -371,7 +372,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return ScreenPopResult The screen-pop result for the frontend.
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function initiateScreenPop(string $fromNumber, ?string $orgId = null): ScreenPopResult {
 		$normalised = $this->phoneNormaliser->normaliseForOrg($fromNumber, $orgId);
 		$result = $this->contactMatcher->findByPhoneNumber($normalised['e164'], $orgId);
@@ -519,7 +520,7 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
-	#[\Override]
+	#[Override]
 	public function attachRecording(string $interactionId, string $recordingUrl, string $expiresAt): bool {
 		return $this->attachTo(interactionId: $interactionId, recording: new CallRecording(recordingUrl: $recordingUrl, expiresAt: $expiresAt));
 	}//end attachRecording()
@@ -632,7 +633,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return OriginateResult The outcome (success/failure, external call id, pre-created contactmoment id).
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function originateCall(string $userId, string $extension, string $targetNumber): OriginateResult {
 		$platform = $this->activePlatform();
 		if ($platform === '') {
@@ -845,7 +846,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array<string,mixed>
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function loadConfig(): array {
 		$target = $this->schemaTarget(schemaKey: 'ctiAdapterConfig_schema');
 		if ($target === null || $this->isOpenRegisterAvailable() === false) {
@@ -892,7 +893,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array<string,mixed>
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function saveConfig(array $config): array {
 		$target = $this->schemaTarget(schemaKey: 'ctiAdapterConfig_schema');
 		if ($target === null) {
@@ -941,7 +942,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array{ok: bool, platform: string, message: string}
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function testConnection(): array {
 		$platform = $this->activePlatform();
 		if ($platform === '') {
@@ -978,7 +979,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-inbound-screen-pop-on-call-answer-req-cti-001
 	 */
-	#[\Override]
+	#[Override]
 	public function listEventLog(array $filters = [], int $limit = 50, int $offset = 0): array {
 		$register = $this->resolvedRegisterId();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'ctiEventLog_schema', '');
@@ -1038,7 +1039,7 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function purgeOldEventLog(): int {
 		$target = $this->schemaTarget(schemaKey: 'ctiEventLog_schema');
 		if ($target === null) {
@@ -1471,7 +1472,7 @@ class CtiService implements CtiServiceInterface {
 	 * @return array{outcome: string, interactionId: string, taskId: string|null}
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function processDisposition(string $interactionId, string $subject, string $outcome, string $notes, string $queue=''): array {
 		return $this->dispositionService->processDisposition(
 			interactionId: $interactionId,
@@ -1489,7 +1490,7 @@ class CtiService implements CtiServiceInterface {
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up
 	 */
-	#[\Override]
+	#[Override]
 	public function escalationQueues(): array {
 		return $this->dispositionService->queueChoices();
 	}//end escalationQueues()

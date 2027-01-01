@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\PhoneHistoryServiceInterface;
 use OCA\Pipelinq\Util\PayloadToArray;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -97,7 +98,7 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
 	 */
-	#[\Override]
+	#[Override]
 	public function findTickets(string $raw, ?string $orgId = null): array {
 		$e164 = $this->phoneNormaliser->normaliseForOrg($raw, $orgId)['e164'];
 		if ($e164 === null || $this->ticketService->isConfigured() === false) {

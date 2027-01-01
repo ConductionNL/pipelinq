@@ -37,6 +37,7 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -238,7 +239,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @spec openspec/specs/pos-product-catalogue/spec.md
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
 	 */
-	#[\Override]
+	#[Override]
 	public function resolveEffectivePrice(
 		array $product,
 		float $quantity,
@@ -683,7 +684,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @spec openspec/specs/pos-product-catalogue/spec.md
 	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function lookupByBarcode(string $barcode): ?array {
 		$barcode = trim($barcode);
 		if ($barcode === '') {
