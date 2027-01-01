@@ -74,8 +74,6 @@ class ProspectClientController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ProspectClientForm::fromProspect() is a pure mapping of one prospect to a form.
-	 *
 	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-prospect-to-client-conversion
 	 */
 	public function create(string $kvk): JSONResponse {
@@ -90,6 +88,19 @@ class ProspectClientController extends Controller {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
+		return $this->createClient(prospect: $prospect);
+	}//end create()
+
+	/**
+	 * Add the prospect as a client, a 201 with the client or a 400 for a refused form.
+	 *
+	 * @param array<string, mixed> $prospect The prospect.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ProspectClientForm::fromProspect() is a pure mapping of one prospect to a form.
+	 */
+	private function createClient(array $prospect): JSONResponse {
 		$form = ProspectClientForm::fromProspect(prospect: $prospect, unknownName: $this->l10n->t('Unknown company'));
 		try {
 			$created = $this->contactSync->createWithContact(objectType: 'client', form: $form);
@@ -98,7 +109,7 @@ class ProspectClientController extends Controller {
 		}
 
 		return new JSONResponse(['success' => true, 'object' => $created], Http::STATUS_CREATED);
-	}//end create()
+	}//end createClient()
 
 	/**
 	 * The prospect with this KVK number in the current results, or null.
