@@ -105,7 +105,8 @@ class EmailSyncJobTest extends TestCase {
 				}
 			);
 
-		$this->emailSyncService->method('isSyncEnabled')
+		$this->emailSyncService->expects($this->once())
+			->method('isSyncEnabled')
 			->with('user1')
 			->willReturn(false);
 
@@ -134,11 +135,13 @@ class EmailSyncJobTest extends TestCase {
 				}
 			);
 
-		$this->emailSyncService->method('isSyncEnabled')
+		$this->emailSyncService->expects($this->once())
+			->method('isSyncEnabled')
 			->with('user1')
 			->willReturn(true);
 
-		$this->emailSyncService->method('getSyncAccounts')
+		$this->emailSyncService->expects($this->once())
+			->method('getSyncAccounts')
 			->with('user1')
 			->willReturn([]);
 
@@ -165,11 +168,13 @@ class EmailSyncJobTest extends TestCase {
 				}
 			);
 
-		$this->emailSyncService->method('isSyncEnabled')
+		$this->emailSyncService->expects($this->once())
+			->method('isSyncEnabled')
 			->with('user1')
 			->willReturn(true);
 
-		$this->emailSyncService->method('getSyncAccounts')
+		$this->emailSyncService->expects($this->once())
+			->method('getSyncAccounts')
 			->with('user1')
 			->willReturn([1, 2]);
 

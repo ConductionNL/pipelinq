@@ -102,7 +102,7 @@ class BerichtenboxTimedJobTest extends TestCase {
 	public function testTheWorkRunsOnTheResolvedService(): void {
 		$service = $this->createMock(BerichtenboxServiceInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(BerichtenboxServiceInterface::class)->willReturn($service);
+		$container->expects($this->atLeastOnce())->method('get')->with(BerichtenboxServiceInterface::class)->willReturn($service);
 		$job = $this->job($container, $this->createMock(LoggerInterface::class));
 
 		$job->go();

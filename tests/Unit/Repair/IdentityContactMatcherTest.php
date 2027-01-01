@@ -130,7 +130,7 @@ final class IdentityContactMatcherTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCP\Contacts\IManager')->willReturn($manager);
+		$container->expects(self::atLeastOnce())->method('get')->with('OCP\Contacts\IManager')->willReturn($manager);
 
 		return new IdentityContactMatcher(
 			container: $container,

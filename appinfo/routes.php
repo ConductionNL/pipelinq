@@ -178,6 +178,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
             'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}'],
         ],
         ['name' => 'myWorkActivity#index', 'url' => '/api/my-work/recent-activity', 'verb' => 'GET'],
+        ['name' => 'myWorkOverview#show', 'url' => '/api/my-work/overview', 'verb' => 'GET'],
         ['name' => 'firstTicket#show', 'url' => '/api/worklist/first', 'verb' => 'GET'],
         ['name' => 'navi#query',         'url' => '/api/navi/query',         'verb' => 'POST'],
         // SLA engine — attainment dashboard endpoint (sla-engine-and-escalation / REQ-006).

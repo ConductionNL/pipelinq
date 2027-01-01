@@ -82,7 +82,7 @@ class BerichtenboxJobsTest extends TestCase {
 		if ($service === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no service'));
 		} else {
-			$container->method('get')->with(BerichtenboxServiceInterface::class)->willReturn($service);
+			$container->expects($this->atLeastOnce())->method('get')->with(BerichtenboxServiceInterface::class)->willReturn($service);
 		}
 
 		$job = new $class($this->createMock(ITimeFactory::class), $container, $this->recordingLogger());

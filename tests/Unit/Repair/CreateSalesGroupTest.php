@@ -46,7 +46,7 @@ class CreateSalesGroupTest extends TestCase {
 		$group->expects($this->never())->method('removeUser');
 
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('groupExists')->with('sales')->willReturn(false);
+		$groupManager->expects($this->once())->method('groupExists')->with('sales')->willReturn(false);
 		$groupManager->expects($this->once())->method('createGroup')->with('sales')->willReturn($group);
 
 		$logger = $this->createMock(LoggerInterface::class);
@@ -62,7 +62,7 @@ class CreateSalesGroupTest extends TestCase {
 	 */
 	public function testLeavesAnExistingGroupAlone(): void {
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('groupExists')->with('sales')->willReturn(true);
+		$groupManager->expects($this->once())->method('groupExists')->with('sales')->willReturn(true);
 		$groupManager->expects($this->never())->method('createGroup');
 		$groupManager->expects($this->never())->method('get');
 

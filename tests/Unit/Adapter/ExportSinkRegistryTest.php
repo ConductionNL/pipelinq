@@ -36,7 +36,7 @@ class ExportSinkRegistryTest extends TestCase {
 	 * @return ExportSinkInterface The sink.
 	 */
 	private function sink(string $type): ExportSinkInterface {
-		$sink = $this->createMock(ExportSinkInterface::class);
+		$sink = $this->createStub(ExportSinkInterface::class);
 		$sink->method('getType')->willReturn($type);
 		return $sink;
 	}//end sink()

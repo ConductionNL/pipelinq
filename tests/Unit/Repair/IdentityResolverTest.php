@@ -100,7 +100,7 @@ final class IdentityResolverTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCP\Contacts\IManager')->willReturn($manager);
+		$container->expects(self::atLeastOnce())->method('get')->with('OCP\Contacts\IManager')->willReturn($manager);
 		$vcards = $this->createMock(ContactVcardServiceInterface::class);
 		$vcards->expects(self::never())->method('syncToContacts');
 		$logger   = $this->createMock(LoggerInterface::class);
