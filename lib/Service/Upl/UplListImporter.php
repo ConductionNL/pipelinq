@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\Contracts\UplListImporterInterface;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -119,7 +120,7 @@ class UplListImporter implements UplListImporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function sourceUrl(): string {
 		$url = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'upl_list_url', ''));
 		if ($url === '') {
@@ -140,7 +141,7 @@ class UplListImporter implements UplListImporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function download(string $url): string {
 		try {
 			$response = $this->clientService->newClient()->get($url, ['timeout' => 60]);
@@ -168,7 +169,7 @@ class UplListImporter implements UplListImporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	public function import(string $csv): array {
 		$rows = $this->parser->parse(csv: $csv);
 		$objectService = $this->uplObjectService();
