@@ -91,9 +91,8 @@ final class IdentityObjectStore {
 	/**
 	 * Save one object of a collection as the system user.
 	 *
-	 * @param IdentityCollection  $collection The collection the object belongs to.
-	 * @param array<string,mixed> $object     The object to save.
-	 * @param string|null         $uuid       The UUID to save it under, or null for a new object.
+	 * @param IdentityCollection $collection The collection the object belongs to.
+	 * @param IdentityRecord     $record     The object and the UUID to save it under.
 	 *
 	 * @return void
 	 *
@@ -101,10 +100,11 @@ final class IdentityObjectStore {
 	 *
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
-	public function save(IdentityCollection $collection, array $object, ?string $uuid=null): void {
+	public function save(IdentityCollection $collection, IdentityRecord $record): void {
+		$object  = $record->object;
 		$options = new ObjectSaveOptions(
 			target: new ObjectFindTarget(register: $collection->register, schema: $collection->schema),
-			uuid: $uuid
+			uuid: $record->uuid
 		);
 		$this->execAsSystem(
 			objectService: $collection->objectService,

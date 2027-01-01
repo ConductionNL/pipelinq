@@ -122,7 +122,7 @@ final class IdentityMomentRekeyer {
 
 		$momentId = (string)($payload['id'] ?? $payload['uuid'] ?? '');
 		try {
-			$this->store->save(collection: $moments, object: $payload, uuid: $momentId);
+			$this->store->save(collection: $moments, record: new IdentityRecord(object: $payload, uuid: $momentId));
 			return 1;
 		} catch (\Throwable $e) {
 			$this->logger->warning(
