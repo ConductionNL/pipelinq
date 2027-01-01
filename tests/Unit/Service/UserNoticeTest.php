@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\UserNotice;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The author check on a user notice.
- *
- * @covers \OCA\Pipelinq\Service\UserNotice
  */
+#[CoversClass(\OCA\Pipelinq\Service\UserNotice::class)]
 class UserNoticeTest extends TestCase {
 
 	/**

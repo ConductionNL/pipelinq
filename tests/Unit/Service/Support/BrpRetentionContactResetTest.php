@@ -25,14 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use DateTimeImmutable;
 use OCA\Pipelinq\BackgroundJob\BrpRetentionSweep;
 use OCA\Pipelinq\Service\Support\BrpRetentionContactReset;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Clearing the verified flag of a contact whose BRP person expired.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\BrpRetentionContactReset::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\BrpRetentionContactReset::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\BrpRetentionSweep::class)]
 class BrpRetentionContactResetTest extends TestCase {
 

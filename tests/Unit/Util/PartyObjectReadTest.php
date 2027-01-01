@@ -25,14 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\PartyObjectRead;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Found entities serialise; misses, odd shapes and failures are null.
  */
-#[CoversClass(\OCA\Pipelinq\Util\PartyObjectRead::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\PartyObjectRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
 class PartyObjectReadTest extends TestCase {
 
 	/**

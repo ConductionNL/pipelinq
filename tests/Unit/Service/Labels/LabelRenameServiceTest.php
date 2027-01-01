@@ -37,19 +37,20 @@ use Psr\Log\LoggerInterface;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 #[CoversClass(\OCA\Pipelinq\Service\Labels\LabelRenameService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Labels\LabelRenameException::class)]
 #[UsesClass(\OCA\Pipelinq\Util\LockedRecord::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Util\RegisterOptions::class)]
 class LabelRenameServiceTest extends TestCase {
 
@@ -166,26 +167,26 @@ class LabelRenameServiceTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(function () use ($objectService): object {
 			$this->lookedUp = true;
 			return $objectService;
 		});
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(fn (string $app): bool => $app === 'openregister' && $this->openRegister);
 
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($this->userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($this->userId);
 		}
 
 		$userSession->method('getUser')->willReturn($user);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(fn (string $uid): bool => $uid === $this->userId && $this->isAdmin);
 
 		return new LabelRenameService(
@@ -205,8 +206,8 @@ class LabelRenameServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->jobList = $this->createMock(originalClassName: IJobList::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->jobList = $this->createMock(type: IJobList::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['afval', 'duurzaam', 'parkeren', 'ondernemers', 'evenementen'] as $i => $name) {
 			$this->store['itemLabel']['l'.$i] = ['id' => 'l'.$i, 'name' => $name];
 		}

@@ -30,7 +30,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\SetupCheck\BackgroundServiceAccountCheck::class)]
 #[CoversClass(\OCA\Pipelinq\SetupCheck\ServiceAccountCheck::class)]
-#[UsesClass(\OCA\Pipelinq\AppInfo\Application::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Adapter\AdapterRegistrar::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\JobRegistrar::class)]
@@ -67,13 +66,13 @@ class BackgroundServiceAccountCheckTest extends TestCase {
 	 * @return BackgroundServiceAccountCheck The check.
 	 */
 	private function check(array $status, ?bool $addressBook = true): BackgroundServiceAccountCheck {
-		$account = $this->createMock(BackgroundServiceAccount::class);
+		$account = $this->createStub(BackgroundServiceAccount::class);
 		$account->method('status')->willReturn($status);
 		$account->method('configuredUserId')->willReturn($status['userId']);
-		$addressBooks = $this->createMock(originalClassName: AccountAddressBook::class);
+		$addressBooks = $this->createStub(type: AccountAddressBook::class);
 		$addressBooks->method('owns')->willReturnMap([[$status['userId'], $addressBook]]);
 		$account->method('group')->willReturn(BackgroundServiceAccount::GROUP);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
@@ -88,7 +87,7 @@ class BackgroundServiceAccountCheckTest extends TestCase {
 	 */
 	public function testTheApplicationRegistersTheCheck(): void {
 		$registered = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerSetupCheck')->willReturnCallback(
 			function (string $class) use (&$registered): void {
 				$registered[] = ltrim($class, '\\');

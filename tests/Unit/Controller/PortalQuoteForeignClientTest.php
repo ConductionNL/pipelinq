@@ -59,31 +59,31 @@ class PortalQuoteForeignClientTest extends TestCase {
 			'statementTerms'   => true,
 			'statementPayment' => true,
 		];
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(originalClassName: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'client-ahmed']);
 
-		$quotes = $this->createMock(originalClassName: MainRegisterReader::class);
+		$quotes = $this->createMock(type: MainRegisterReader::class);
 		$quotes->method('find')->willReturn(['id' => 'q1', 'client' => 'client-other', 'status' => 'sent']);
 		$quotes->expects($this->never())->method('save');
 
-		$engine = $this->createMock(originalClassName: TransitionEngine::class);
+		$engine = $this->createMock(type: TransitionEngine::class);
 		$engine->expects($this->never())->method('transitionAsSystem');
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-05T10:15:00+00:00'));
 
 		$controller = new PortalQuoteController(
 			request: $request,
 			verifier: $verifier,
 			acceptance: new PortalQuoteAcceptance(quotes: $quotes, engine: $engine, time: $time),
-			throttler: $this->createMock(originalClassName: IThrottler::class),
+			throttler: $this->createMock(type: IThrottler::class),
 			logger: new NullLogger(),
 		);
 

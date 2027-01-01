@@ -241,6 +241,7 @@ All date displays, number formatting, and currency values in Pipelinq MUST respe
 - **WHEN** displayed to a Dutch-locale user
 - **THEN** the value SHALL be formatted as `"€ 12.500,50"` (period as thousands separator, comma as decimal)
 - **AND** when displayed to an English-locale user, it SHALL be formatted as `"€12,500.50"`
+@e2e exclude covered by tests/vitest/currencyFollowsLocale.spec.js (vitest): the shared currency cell formatter writes 12500.50 EUR as "€ 12.500,50" for nl-NL and "€12,500.50" for en-US, seen failing with the locale ignored
 
 #### Scenario: Due dates follow locale format
 - **GIVEN** a lead with due date `2026-03-20`

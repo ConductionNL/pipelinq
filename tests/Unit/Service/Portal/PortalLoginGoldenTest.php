@@ -101,7 +101,7 @@ class PortalLoginGoldenTest extends TestCase {
 
 		$actual = [];
 		foreach ($cases as $name => $case) {
-			$actual[$name] = $this->attempt(case: $case);
+			$actual[$name] = $this->runLoginAttempt(case: $case);
 		}
 
 		$flags = (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -125,7 +125,7 @@ class PortalLoginGoldenTest extends TestCase {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function attempt(array $case): array {
+	private function runLoginAttempt(array $case): array {
 		$this->trace = [];
 		$auth = new PortalAuthService(
 			$this->repository(account: $case['account'], writable: ($case['writable'] ?? true)),

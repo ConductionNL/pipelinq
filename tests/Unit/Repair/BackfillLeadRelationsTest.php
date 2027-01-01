@@ -39,6 +39,7 @@ use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,8 +48,6 @@ use RuntimeException;
 /**
  * In-memory ObjectService double matching OpenRegister's real signatures.
  */
-#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class FakeBackfillObjectService {
 
 	/**
@@ -126,9 +125,11 @@ class FakeBackfillObjectService {
 #[CoversClass(\OCA\Pipelinq\Repair\BackfillLeadRelations::class)]
 #[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\LeadBackfillPass::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\SchemaWriteTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BackfillLeadRelationsTest extends TestCase {
 
 	/**

@@ -40,6 +40,7 @@ use RuntimeException;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The scheduled runs of the two POS bookkeeping jobs.
@@ -47,10 +48,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\GenerateZReportJob::class)]
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\PosRetryBackoffJob::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\ConfiguredSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\PosBookkeepingTimedJob::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class PosJobRunTest extends TestCase {

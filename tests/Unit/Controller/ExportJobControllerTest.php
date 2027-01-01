@@ -1211,7 +1211,7 @@ class ExportJobControllerTest extends TestCase {
 			policy: $this->policy,
 			userSession: $this->userSession,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end controllerSpeaking()
 

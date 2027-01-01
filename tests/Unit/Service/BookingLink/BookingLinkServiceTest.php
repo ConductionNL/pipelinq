@@ -150,7 +150,7 @@ class BookingLinkServiceTest extends TestCase {
 	 * @return BookingLinkService The service.
 	 */
 	private function service(): BookingLinkService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $uid, string $app, string $key, string $default = ''): string => match ($app . '/' . $key) {
 				'core/timezone' => self::ZONE,
@@ -167,24 +167,24 @@ class BookingLinkServiceTest extends TestCase {
 			static fn (string $app, string $key, string $value): array => array_values(array_filter(['daan'], static fn (): bool => $value === self::TOKEN))
 		);
 
-		$daan = $this->createMock(originalClassName: IUser::class);
+		$daan = $this->createMock(type: IUser::class);
 		$daan->method('getUID')->willReturn('daan');
 		$daan->method('isEnabled')->willReturn(true);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnMap([['daan', $daan]]);
 		$users->method('getDisplayName')->willReturnMap([['daan', 'Daan Verbeek']]);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => (new DateTimeImmutable($this->now))->getTimestamp());
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('getUserLanguage')->willReturn('nl');
 		$factory->method('get')->willReturn($l10n);
 
 		return new BookingLinkService(
-			tokens: new BookingLinkTokens(config: $config, random: $this->createMock(originalClassName: ISecureRandom::class), users: $users),
+			tokens: new BookingLinkTokens(config: $config, random: $this->createMock(type: ISecureRandom::class), users: $users),
 			calendar: new OwnCalendar(calendars: $this->manager(), log: new BookingLinkLog(config: $config), confirmation: $this->confirmation()),
 			time: $time,
 			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory, choices: new BookingLinkChoices(config: $config))
@@ -197,13 +197,13 @@ class BookingLinkServiceTest extends TestCase {
 	 * @return IManager The manager.
 	 */
 	private function manager(): IManager {
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->method('getCalendarsForPrincipal')->willReturnCallback(
 			function (string $principal): array {
 				$this->assertSame(expected: 'principals/users/daan', actual: $principal);
 				$list = [];
 				foreach ($this->calendars as $uri => [$shared, $writable]) {
-					$calendar = $this->createMock(originalClassName: BookableTestCalendar::class);
+					$calendar = $this->createMock(type: BookableTestCalendar::class);
 					$calendar->method('getUri')->willReturn($uri);
 					$calendar->method('isShared')->willReturn($shared);
 					$calendar->method('isWritable')->willReturn($writable);
@@ -217,7 +217,7 @@ class BookingLinkServiceTest extends TestCase {
 		$manager->method('newQuery')->willReturnCallback(
 			function (): ICalendarQuery {
 				$this->searched = [];
-				$query = $this->createMock(originalClassName: ICalendarQuery::class);
+				$query = $this->createMock(type: ICalendarQuery::class);
 				$query->method('addSearchCalendar')->willReturnCallback(
 					function (string $uri): void {
 						$this->searched[] = $uri;
@@ -249,7 +249,7 @@ class BookingLinkServiceTest extends TestCase {
 	 * @return BookingLinkConfirmation The confirmation.
 	 */
 	private function confirmation(): BookingLinkConfirmation {
-		$confirmation = $this->createMock(originalClassName: BookingLinkConfirmation::class);
+		$confirmation = $this->createMock(type: BookingLinkConfirmation::class);
 		$confirmation->method('confirm')->willReturnCallback(
 			function (string $owner, array $booking, string $ics): void {
 				$this->confirmed[] = ['owner' => $owner, 'booking' => $booking, 'ics' => $ics];
@@ -264,7 +264,7 @@ class BookingLinkServiceTest extends TestCase {
 	 * @return ICalendarEventBuilder The builder.
 	 */
 	private function builder(): ICalendarEventBuilder {
-		$builder = $this->createMock(originalClassName: ICalendarEventBuilder::class);
+		$builder = $this->createMock(type: ICalendarEventBuilder::class);
 		$record = function (string $field) use ($builder): \Closure {
 			return function (mixed $value) use ($field, $builder): ICalendarEventBuilder {
 				$this->built[$field] = $value;
@@ -786,7 +786,7 @@ class BookingLinkServiceTest extends TestCase {
 	 * @return IConfig The config.
 	 */
 	private function configOver(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $uid, string $app, string $key, string $default = ''): string => ($this->choices[$key] ?? $default)
 		);

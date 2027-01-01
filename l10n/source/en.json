@@ -10077,6 +10077,15 @@
         "Undo": "Undo",
         "Undone": "Undone",
         "Bulk changes": "Bulk changes",
+        "Changed on": "Changed on",
+        "Fields changed": "Fields changed",
+        "Undo possible until": "Undo possible until",
+        "Changes you made to several clients or contacts at once. You can undo a change within its undo window.": "Changes you made to several clients or contacts at once. You can undo a change within its undo window.",
+        "You have not changed clients or contacts in bulk yet.": "You have not changed clients or contacts in bulk yet.",
+        "Undo this bulk change?": "Undo this bulk change?",
+        "The records go back to the values they had before this change.": "The records go back to the values they had before this change.",
+        "The change is being undone.": "The change is being undone.",
+        "Could not undo this change.": "Could not undo this change.",
         "Changes you made to many clients or contacts at once. You can undo a change for seven days.": "Changes you made to many clients or contacts at once. You can undo a change for seven days.",
         "No bulk changes yet": "No bulk changes yet",
         "Could be undone until {date}": "Could be undone until {date}",
@@ -12109,6 +12118,10 @@
         "When the client refused the contract in the portal.": "When the client refused the contract in the portal.",
         "When the client signed the contract in the portal.": "When the client signed the contract in the portal.",
         "Whether the contract waits for the client's signature in the portal, was signed there, or was refused. Empty while it is not offered for signing.": "Whether the contract waits for the client's signature in the portal, was signed there, or was refused. Empty while it is not offered for signing.",
-        "Why the client refused the contract, as they wrote it in the portal.": "Why the client refused the contract, as they wrote it in the portal."
+        "Why the client refused the contract, as they wrote it in the portal.": "Why the client refused the contract, as they wrote it in the portal.",
+        "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.": "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.",
+        "Destruction list of": "Destruction list of",
+        "Nothing to review. No destruction list holds clients or contact persons.": "Nothing to review. No destruction list holds clients or contact persons.",
+        "The decision could not be saved.": "The decision could not be saved."
     }
 }

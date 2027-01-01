@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openregister-integration/spec.md
  */
 #[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
 class SettingsServiceReadsAllKeysTest extends TestCase {
 	/**
 	 * The nine keys of the spec scenario, with `ticket_schema` for the retired `request_schema`.
@@ -67,7 +69,7 @@ class SettingsServiceReadsAllKeysTest extends TestCase {
 	 * @return SettingsService The service.
 	 */
 	private function service(array $stored): SettingsService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($stored): string {
 				if ($app === 'pipelinq' && isset($stored[$key]) === true) {
@@ -80,11 +82,11 @@ class SettingsServiceReadsAllKeysTest extends TestCase {
 
 		return new SettingsService(
 			appConfig: $appConfig,
-			config: $this->createMock(originalClassName: IConfig::class),
-			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
-			pipelineService: $this->createMock(originalClassName: DefaultPipelineService::class),
-			skillService: $this->createMock(originalClassName: DefaultSkillService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			config: $this->createMock(type: IConfig::class),
+			settingsLoadService: $this->createMock(type: SettingsLoadService::class),
+			pipelineService: $this->createMock(type: DefaultPipelineService::class),
+			skillService: $this->createMock(type: DefaultSkillService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 

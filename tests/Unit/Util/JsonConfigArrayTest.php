@@ -25,19 +25,19 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\JsonConfigArray;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A JSON array is decoded; unset or non-array JSON is empty.
  */
-#[CoversClass(\OCA\Pipelinq\Util\JsonConfigArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\JsonConfigArray::class)]
 class JsonConfigArrayTest extends TestCase {
 
 	/**
 	 * @return void
 	 */
 	public function testDecodesOnlyAnArray(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => match ($key) {
 				'list' => '[{"a":1}]',

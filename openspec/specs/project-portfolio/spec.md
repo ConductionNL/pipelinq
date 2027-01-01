@@ -223,6 +223,7 @@ field. pipelinq deliberately does not, per hydra ADR-022 and decision D19.
   between
 
 #### Scenario: No total is stored
+@e2e exclude covered by ProgrammePortfolioNoStoredTotalTest::testNoHoursTotalIsStoredOnAnyPortfolioSchema (phpunit): none of the programme portfolio schemas (the programme, its work items, tasks, team members and estimates; the register names the project `deliveryProgramme`) has an hours or total property, so the figure exists only as a read
 - **WHEN** the `project` schema is inspected
 - **THEN** it carries no hours total, and the figure exists only as a read
 

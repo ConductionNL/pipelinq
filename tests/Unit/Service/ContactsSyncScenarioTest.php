@@ -50,7 +50,7 @@ class ContactsSyncScenarioTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(array $values): IAppConfig {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
@@ -71,7 +71,7 @@ class ContactsSyncScenarioTest extends TestCase {
 		$client->setUuid('client-uuid-1');
 		$client->setObject(['name' => 'Acme BV']);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('find')->with(
 			'client-uuid-1',
 			$this->callback(
@@ -118,7 +118,7 @@ class ContactsSyncScenarioTest extends TestCase {
 	public function testPersonClientFieldsMapToVcardPropertiesAndEmptyOnesAreOmitted(): void {
 		$builder = new ContactVcardPropertyBuilder(
 			appConfig: $this->appConfig(values: []),
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class)
+			objectService: $this->createMock(type: ObjectServiceInterface::class)
 		);
 
 		$full = $builder->buildProperties(
@@ -209,7 +209,7 @@ class ContactsSyncScenarioTest extends TestCase {
 	 */
 	public function testLinkedUidCollectionQueries500PerTypeAndMerges(): void {
 		$asked = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->exactly(count: 2))->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$asked): array {
 				$asked[] = $config;
@@ -222,7 +222,7 @@ class ContactsSyncScenarioTest extends TestCase {
 
 		$service = new ContactLinkedUidsService(
 			appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client', 'contact_schema' => 'sch-contact']),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objects,
 			registerResolver: new RegisterResolverService(appConfig: $this->appConfig(values: ['register' => 'reg-1', 'client_schema' => 'sch-client', 'contact_schema' => 'sch-contact'])),
 		);

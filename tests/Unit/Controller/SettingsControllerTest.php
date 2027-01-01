@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SettingsController;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,23 +66,23 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$request = $this->createMock(type: IRequest::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$this->container = $container;
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$appManager = $this->createMock(type: IAppManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$userSession = $this->createMock(type: IUserSession::class);
+		$l10n = $this->createMock(type: IL10N::class);
 
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 		$groupManager->method('isAdmin')->willReturn(true);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$userSession->method('getUser')->willReturn($user);
 		$l10n->method('t')->willReturnArgument(0);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->controller = new SettingsController(
 			request: $request,
@@ -121,7 +122,7 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testIndexSaysWhetherTheScreenPopCanBeOn(): void {
 		$this->settingsService->method('getSettings')->willReturn([]);
-		$finder = $this->createMock(originalClassName: IncomingCallFinderInterface::class);
+		$finder = $this->createMock(type: IncomingCallFinderInterface::class);
 		$finder->method('isPossible')->willReturnOnConsecutiveCalls(false, true);
 		$this->container->method('get')->willReturnCallback(
 			static function (string $id) use ($finder): object {
@@ -160,7 +161,8 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testPageAnswerReadsNoOpenRegisterBackedService(): void {
 		$this->settingsService->method('getSettings')->willReturn(['register' => '1', 'lead_stale_threshold_days' => '9']);
-		$this->container->expects($this->never())->method('get');
+		$this->container->expects($this->once())->method('get')->with(ScreenPopRecord::class)
+			->willThrowException(new \RuntimeException(message: 'not registered'));
 
 		$answer = $this->controller->pageAnswer();
 
@@ -169,6 +171,32 @@ class SettingsControllerTest extends TestCase {
 		$this->assertSame(expected: 9, actual: $answer['leadStaleThresholdDays']);
 		$this->assertTrue(condition: $answer['isAdmin']);
 	}//end testPageAnswerReadsNoOpenRegisterBackedService()
+
+	/**
+	 * The page carries the recorded screen pop answer, so the card need not ask; with no record it leaves the key out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testPageAnswerCarriesTheRecordedScreenPop(): void {
+		$this->settingsService->method('getSettings')->willReturn([]);
+		$record = $this->createMock(originalClassName: ScreenPopRecord::class);
+		$record->method('possible')->willReturnOnConsecutiveCalls(false, true, null);
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($record): object {
+				if ($id !== ScreenPopRecord::class) {
+					throw new \RuntimeException(message: 'unexpected ' . $id);
+				}
+
+				return $record;
+			}
+		);
+
+		$this->assertFalse(condition: $this->controller->pageAnswer()['screenPopPossible']);
+		$this->assertTrue(condition: $this->controller->pageAnswer()['screenPopPossible']);
+		$this->assertArrayNotHasKey(key: 'screenPopPossible', array: $this->controller->pageAnswer());
+	}//end testPageAnswerCarriesTheRecordedScreenPop()
 
 	/**
 	 * Test getUserSettings returns user settings.

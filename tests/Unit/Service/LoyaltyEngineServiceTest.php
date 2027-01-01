@@ -32,6 +32,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -43,7 +44,7 @@ use RuntimeException;
 #[CoversClass(\OCA\Pipelinq\Service\LoyaltyEngineService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class LoyaltyEngineServiceTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class LoyaltyEngineServiceTest extends TestCase {
 	 * @return LoyaltyEngineService
 	 */
 	private function engine(string $register, ObjectServiceInterface $objects): LoyaltyEngineService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => $register,
@@ -66,12 +67,12 @@ class LoyaltyEngineServiceTest extends TestCase {
 
 		return new LoyaltyEngineService(
 			appConfig: $appConfig,
-			accountService: $this->createMock(originalClassName: LoyaltyAccountService::class),
-			ledgerService: $this->createMock(originalClassName: PointsLedgerService::class),
-			ruleEngine: $this->createMock(originalClassName: PointsRuleEngine::class),
-			tierService: $this->createMock(originalClassName: TierService::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			accountService: $this->createMock(type: LoyaltyAccountService::class),
+			ledgerService: $this->createMock(type: PointsLedgerService::class),
+			ruleEngine: $this->createMock(type: PointsRuleEngine::class),
+			tierService: $this->createMock(type: TierService::class),
+			eventDispatcher: $this->createMock(type: IEventDispatcher::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objects,
 		);
 	}//end engine()
@@ -82,7 +83,7 @@ class LoyaltyEngineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRegisterProcessesNoProgramme(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
 
 		$engine = $this->engine(register: '', objects: $objects);
@@ -96,7 +97,7 @@ class LoyaltyEngineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingProgrammeLookupProcessesNothing(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('findAll')->willThrowException(new RuntimeException('down'));
 
 		$engine = $this->engine(register: 'reg-1', objects: $objects);
@@ -111,7 +112,7 @@ class LoyaltyEngineServiceTest extends TestCase {
 	 */
 	public function testOnlyActiveProgrammesOfTheConfiguredSchemaAreRead(): void {
 		$asked   = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$asked): array {
 				$asked = $config;
@@ -134,7 +135,7 @@ class LoyaltyEngineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPeriodStartForMonthAndYear(): void {
-		$engine = $this->engine(register: 'reg-1', objects: $this->createMock(originalClassName: ObjectServiceInterface::class));
+		$engine = $this->engine(register: 'reg-1', objects: $this->createMock(type: ObjectServiceInterface::class));
 		$method = new ReflectionMethod($engine, 'periodStart');
 		$now    = new DateTimeImmutable('now', new DateTimeZone('UTC'));
 

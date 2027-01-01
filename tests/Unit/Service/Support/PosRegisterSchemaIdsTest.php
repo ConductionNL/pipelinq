@@ -27,13 +27,13 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Both ids are returned; a missing one throws an OCS not-found error.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosRegisterSchemaIdsTest extends TestCase {
 

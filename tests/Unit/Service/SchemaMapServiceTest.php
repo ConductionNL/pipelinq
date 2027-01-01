@@ -50,8 +50,8 @@ class SchemaMapServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new SchemaMapService(appConfig: $this->appConfig, logger: $logger);
 	}//end setUp()

@@ -31,13 +31,13 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Refuses before running, runs for an export admin, logs failures under the host's short name.
  */
-#[CoversClass(\OCA\Pipelinq\Controller\Support\ExportAdminAction::class)]
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\ExportAdminAction::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\ExportActionResponse::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\ExportAdminGate::class)]
 class ExportAdminActionTest extends TestCase {

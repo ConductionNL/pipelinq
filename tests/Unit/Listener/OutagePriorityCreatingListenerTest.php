@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Listener\OutagePriorityCreatingListener;
 use OCA\Pipelinq\Portal\PortalRequestTypes;
+use OCA\Pipelinq\Service\ContractReportPriorityCap;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -37,17 +38,23 @@ class OutagePriorityCreatingListenerTest extends TestCase {
 	/**
 	 * The listener over a configured ticket schema.
 	 *
-	 * @param string $schema The configured ticket schema id.
+	 * @param string                    $schema The configured ticket schema id.
+	 * @param ContractReportPriorityCap $cap    The contract cap, a pass-through mock by default.
 	 *
 	 * @return OutagePriorityCreatingListener The listener.
 	 */
-	private function listener(string $schema = '40'): OutagePriorityCreatingListener {
+	private function listener(string $schema = '40', ?ContractReportPriorityCap $cap = null): OutagePriorityCreatingListener {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key === 'ticket_schema' ? $schema : $default
 		);
 
-		return new OutagePriorityCreatingListener($config);
+		$cap ??= $this->createMock(ContractReportPriorityCap::class);
+		if ($cap instanceof \PHPUnit\Framework\MockObject\MockObject) {
+			$cap->method('capped')->willReturnArgument(1);
+		}
+
+		return new OutagePriorityCreatingListener($config, $cap);
 	}//end listener()
 
 	/**
@@ -135,4 +142,19 @@ class OutagePriorityCreatingListenerTest extends TestCase {
 		$this->listener()->handle($event);
 		$this->assertArrayNotHasKey('priority', $event->getModifiedData());
 	}//end testAClientCannotRaiseHerOwnPriority()
+
+	/**
+	 * The ceiling comes from the ticket's client: the listener asks the cap for that client.
+	 *
+	 * @return void
+	 */
+	public function testTheClientsContractCapsTheOutagePriority(): void {
+		$cap = $this->createMock(ContractReportPriorityCap::class);
+		$cap->expects($this->once())->method('capped')->with('client-7', 'urgent')->willReturn('high');
+
+		$event = $this->event('40', ['ticketType' => 'request', 'requestType' => 'storing', 'client' => 'client-7']);
+		$this->listener('40', $cap)->handle($event);
+
+		$this->assertSame('high', $event->getModifiedData()['priority']);
+	}//end testTheClientsContractCapsTheOutagePriority()
 }//end class

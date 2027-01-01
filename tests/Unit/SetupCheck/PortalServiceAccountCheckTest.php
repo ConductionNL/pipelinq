@@ -38,9 +38,9 @@ class PortalServiceAccountCheckTest extends TestCase {
 	 * @return SetupResult The result.
 	 */
 	private function check(array $status): SetupResult {
-		$account = $this->createMock(PortalServiceAccount::class);
+		$account = $this->createStub(PortalServiceAccount::class);
 		$account->method('status')->willReturn($status);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);

@@ -71,7 +71,7 @@ class BackgroundServiceAccountControllerTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
-		$addressBooks = $this->createMock(originalClassName: AccountAddressBook::class);
+		$addressBooks = $this->createMock(type: AccountAddressBook::class);
 		$addressBooks->method('owns')->willReturn(true);
 		$status = new BackgroundServiceAccountStatus(account: $this->account, addressBooks: $addressBooks);
 

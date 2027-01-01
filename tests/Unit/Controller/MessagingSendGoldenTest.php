@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Throwable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
@@ -50,7 +51,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
  */
 #[CoversClass(\OCA\Pipelinq\Controller\MessagingController::class)]
-#[CoversClass(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageContent::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Messaging\MessageRoute::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]

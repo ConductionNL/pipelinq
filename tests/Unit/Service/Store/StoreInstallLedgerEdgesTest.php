@@ -59,7 +59,7 @@ class StoreInstallLedgerEdgesTest extends TestCase {
 	 * @return StoreInstallLedger
 	 */
 	private function ledger(): StoreInstallLedger {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => ($this->values[$app.'/'.$key] ?? $default)
 		);
@@ -69,7 +69,7 @@ class StoreInstallLedgerEdgesTest extends TestCase {
 				return true;
 			}
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			function (string $route, array $params=[]): string {
 				$this->routes[] = [$route, $params];

@@ -38,16 +38,16 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	 * @return AppMenuCreateActionListener
 	 */
 	private function listener(): AppMenuCreateActionListener {
-		$this->navigation = $this->createMock(originalClassName: INavigationManager::class);
-		$this->apps       = $this->createMock(originalClassName: IAppManager::class);
+		$this->navigation = $this->createMock(type: INavigationManager::class);
+		$this->apps       = $this->createMock(type: IAppManager::class);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $args): string => '/index.php/apps/pipelinq/'.$args['path'].'#'.$route
 		);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => "/apps/$app/img/$file");
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL:'.$text);
 
 		return new AppMenuCreateActionListener(
@@ -89,7 +89,7 @@ class AppMenuCreateActionListenerTest extends TestCase {
 	 */
 	public function testASignedInUserGetsBothActions(): void {
 		$listener = $this->listener();
-		$this->apps->method('isEnabledForUser')->with('pipelinq')->willReturn(true);
+		$this->apps->expects($this->atLeastOnce())->method('isEnabledForUser')->with('pipelinq')->willReturn(true);
 
 		$added = [];
 		$this->navigation->expects($this->exactly(count: 2))->method('add')->willReturnCallback(

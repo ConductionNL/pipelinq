@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * Saving the admin settings stores each register and schema key as a string under the pipelinq app id.
  */
 #[CoversClass(\OCA\Pipelinq\Service\SettingsService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 class SettingsServiceConfigKeysTest extends TestCase {
 	/**
 	 * The keys the admin-settings spec names as persisted through IAppConfig.
@@ -65,7 +68,7 @@ class SettingsServiceConfigKeysTest extends TestCase {
 	 */
 	private function service(): SettingsService {
 		$store = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use (&$store): string {
 				return ($store[$app][$key] ?? $default);
@@ -81,11 +84,11 @@ class SettingsServiceConfigKeysTest extends TestCase {
 
 		return new SettingsService(
 			appConfig: $appConfig,
-			config: $this->createMock(originalClassName: IConfig::class),
-			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
-			pipelineService: $this->createMock(originalClassName: DefaultPipelineService::class),
-			skillService: $this->createMock(originalClassName: DefaultSkillService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			config: $this->createMock(type: IConfig::class),
+			settingsLoadService: $this->createMock(type: SettingsLoadService::class),
+			pipelineService: $this->createMock(type: DefaultPipelineService::class),
+			skillService: $this->createMock(type: DefaultSkillService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end service()
 

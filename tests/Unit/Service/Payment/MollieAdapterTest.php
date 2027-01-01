@@ -44,7 +44,7 @@ class MollieAdapterTest extends TestCase {
 	 * @return array{0: MollieAdapter, 1: StubHttpTransport}
 	 */
 	private function build(array $responses = []): array {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$transport = new StubHttpTransport(responses: $responses);
 		$adapter = new MollieAdapter(
 			credentials: [
@@ -92,7 +92,7 @@ class MollieAdapterTest extends TestCase {
 	}//end testInitiateSendsCorrectMolliePayload()
 
 	public function testInitiateWithoutApiKeyFails(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$adapter = new MollieAdapter(
 			credentials: [],
 			config: [],

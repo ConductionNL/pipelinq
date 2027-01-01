@@ -46,6 +46,8 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -59,6 +61,13 @@ use Psr\Log\NullLogger;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   Four endpoints, each with a
  *  happy path and a contract-relevant failure path.
  */
+#[CoversClass(\OCA\Pipelinq\Controller\ReportingController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ContactReport\ContactReportFilter::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ReportingService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
 class ReportingControllerTest extends TestCase {
 	/**
 	 * In-memory OpenRegister ObjectService double.
@@ -638,14 +647,6 @@ class ReportingControllerTest extends TestCase {
 	/**
 	 * Every endpoint answers the generic 500 when the report cannot be built,
 	 * without leaking the failure.
-	 *
-	 * @covers \OCA\Pipelinq\Controller\ReportingController
-	 * @uses   \OCA\Pipelinq\Service\RegisterResolverService
-	 * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
-	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
-	 * @uses   \OCA\Pipelinq\Service\ContactReport\ContactReportFilter
-	 * @uses   \OCA\Pipelinq\Service\ReportingService
-	 * @uses   \OCA\Pipelinq\Service\TicketService
 	 *
 	 * @return void
 	 */

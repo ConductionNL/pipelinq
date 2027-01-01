@@ -34,6 +34,7 @@ use OCP\Mail\IMailer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -55,15 +56,15 @@ use ReflectionMethod;
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\RecipientNameReader::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\PortaliqArticleStore::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportDispatcher::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\TransportRow::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
@@ -106,17 +107,17 @@ class RenderedMailGoldenTest extends TestCase {
 	 * @return MailTransportService
 	 */
 	private function service(): MailTransportService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => $default
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$logger    = $this->createMock(type: LoggerInterface::class);
 
 		return new MailTransportService(
 			container: $container,
 			appConfig: $appConfig,
-			mailer: $this->createMock(originalClassName: IMailer::class),
+			mailer: $this->createMock(type: IMailer::class),
 			articleService: $this->portaliqArticleService(),
 			connectorRegister: FakeSlugResolver::connectorRegister(),
 			logger: $logger,

@@ -62,14 +62,14 @@ class WebFormCheckControllerTest extends TestCase {
 		?WebFormBindingOptions $options = null,
 		array $params = []
 	): WebFormCheckController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(array_merge([['form', null, $form]], $params));
 
 		return new WebFormCheckController(
 			request: $request,
 			check: $check,
-			overview: ($overview ?? $this->createMock(originalClassName: WebFormOverview::class)),
-			options: ($options ?? $this->createMock(originalClassName: WebFormBindingOptions::class))
+			overview: ($overview ?? $this->createMock(type: WebFormOverview::class)),
+			options: ($options ?? $this->createMock(type: WebFormBindingOptions::class))
 		);
 	}//end controller()
 
@@ -87,7 +87,7 @@ class WebFormCheckControllerTest extends TestCase {
 		];
 		$destination = ['register' => 'pipelinq', 'schema' => 'ticket'];
 		$form = ['id' => 'f1', 'title' => 'Contactformulier website', 'key' => 'contact', 'status' => 'draft', 'destination' => $destination];
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 		$check->expects($this->once())->method('findings')
 			->with(['status' => 'published', 'id' => 'f1', 'title' => 'Contactformulier website', 'key' => 'contact', 'destination' => $destination])
 			->willReturn($findings);
@@ -106,7 +106,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
 	 */
 	public function testAFormWithoutFindingsIsPublishable(): void {
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 		$check->method('findings')->willReturn([]);
 
 		$response = $this->controller(form: ['key' => 'contact'], check: $check)->check();
@@ -122,7 +122,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
 	 */
 	public function testAMissingOrListFormIsRefused(): void {
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 		$check->expects($this->never())->method('findings');
 
 		foreach ([null, 'contact', [], ['a', 'b']] as $form) {
@@ -155,15 +155,15 @@ class WebFormCheckControllerTest extends TestCase {
 	 */
 	public function testTheOverviewAnswersPerForm(): void {
 		$forms = ['f-melding' => ['submissionsThisMonth' => 41, 'needsCheck' => true, 'findings' => []]];
-		$overview = $this->createMock(originalClassName: WebFormOverview::class);
+		$overview = $this->createMock(type: WebFormOverview::class);
 		$overview->method('forms')->willReturn($forms);
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 
 		$response = $this->controller(form: null, check: $check, overview: $overview)->overview();
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: ['forms' => $forms], actual: $response->getData());
 
-		$empty = $this->createMock(originalClassName: WebFormOverview::class);
+		$empty = $this->createMock(type: WebFormOverview::class);
 		$empty->method('forms')->willReturn([]);
 		$data = $this->controller(form: null, check: $check, overview: $empty)->overview()->getData();
 		$this->assertSame(expected: '{"forms":{}}', actual: json_encode(value: $data));
@@ -177,10 +177,10 @@ class WebFormCheckControllerTest extends TestCase {
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testAnUnconfiguredOverviewAnswers503(): void {
-		$overview = $this->createMock(originalClassName: WebFormOverview::class);
+		$overview = $this->createMock(type: WebFormOverview::class);
 		$overview->method('forms')->willThrowException(new RuntimeException('not configured'));
 
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 		$response = $this->controller(form: null, check: $check, overview: $overview)->overview();
 
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
@@ -196,11 +196,11 @@ class WebFormCheckControllerTest extends TestCase {
 	public function testTheBindingOptionsNameQuestionsAndProperties(): void {
 		$questions = [['id' => '11', 'text' => 'Waar is het?', 'type' => 'text', 'required' => true]];
 		$properties = [['name' => 'title', 'title' => 'Subject', 'required' => true]];
-		$options = $this->createMock(originalClassName: WebFormBindingOptions::class);
+		$options = $this->createMock(type: WebFormBindingOptions::class);
 		$options->method('formsAvailable')->willReturn(true);
 		$options->expects($this->once())->method('questions')->with(5)->willReturn($questions);
 		$options->expects($this->once())->method('properties')->with('ticket')->willReturn($properties);
-		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check = $this->createMock(type: WebFormBindingCheckInterface::class);
 		$params = [['formsFormId', 0, '5'], ['schema', '', 'ticket']];
 
 		$response = $this->controller(form: null, check: $check, options: $options, params: $params)->bindingOptions();

@@ -205,7 +205,7 @@ class DefaultPipelineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegisterWithItsOwnPipelinesGetsNoDefaults(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default) => match ($key) {
 				'register' => '20',
@@ -214,11 +214,11 @@ class DefaultPipelineServiceTest extends TestCase {
 			}
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
 
 		$queries       = [];
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(function (array $config) use (&$queries): array {
 			$queries[] = $config;
 			return [['id' => 'p-verkoop', 'title' => 'Verkoop']];
@@ -228,7 +228,7 @@ class DefaultPipelineServiceTest extends TestCase {
 		$service = new DefaultPipelineService(
 			appConfig: $appConfig,
 			stageData: new PipelineStageData(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objectService,
 			systemAccount: $this->systemAccount(session: $session),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),

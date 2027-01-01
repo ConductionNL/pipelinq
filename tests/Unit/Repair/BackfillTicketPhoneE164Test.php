@@ -37,6 +37,7 @@ use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tickets stored before phoneE164 existed get it once; a second run writes nothing.
@@ -49,7 +50,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\PhoneNormaliser::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
 #[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
-#[UsesClass(\OCA\Pipelinq\Util\IsoDateTimes::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\IsoDateTimes::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BackfillTicketPhoneE164Test extends TestCase {
 

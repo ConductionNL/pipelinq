@@ -33,6 +33,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,13 +44,13 @@ use RuntimeException;
  * mapping, CloudEvent dispatch failures and refund-line persistence.
  */
 #[CoversClass(\OCA\Pipelinq\Service\PosRefundService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
-#[UsesClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PosObjectFetch::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\RandomUuid::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\PosRegisterSchemaIds::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PosObjectFetch::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\PosRefundTransitionErrors::class)]
 class PosRefundServiceCoverageTest extends TestCase {

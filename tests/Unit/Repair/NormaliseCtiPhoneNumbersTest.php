@@ -25,6 +25,7 @@ use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,7 +35,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\Pipelinq\Repair\NormaliseCtiPhoneNumbers::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class NormaliseCtiPhoneNumbersTest extends TestCase {
 
 	/**

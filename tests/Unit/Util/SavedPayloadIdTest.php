@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\SavedPayloadId;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * uuid beats id beats slug, top level before @self; a miss is ''.
  */
-#[CoversClass(\OCA\Pipelinq\Util\SavedPayloadId::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SavedPayloadId::class)]
 class SavedPayloadIdTest extends TestCase {
 
 	/**

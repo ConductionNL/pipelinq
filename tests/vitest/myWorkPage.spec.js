@@ -256,9 +256,11 @@ describe('the My work page', () => {
 
 	it('heads the page with the date and a summary of the work', () => {
 		expect(page.config.greeting).toBe('date')
-		expect(page.config.descriptionSource.url).toBe(
-			'/apps/pipelinq/api/worklist/summary',
-		)
+		// The sentence is read from the grouped read the lists send, so the
+		// page needs no request of its own for it.
+		const source = page.config.descriptionSource
+		expect(source.path).toBe('text')
+		expect(source.url).toBe(widget('my-answer-today').content.endpointSource.url)
 	})
 
 	it('downloads what the page shows', () => {

@@ -321,8 +321,10 @@ final class LeadStagePlacer {
 	 * @param array<string, mixed> $pipeline The pipeline.
 	 *
 	 * @return bool True when leads may sit on it.
+	 *
+	 * @spec openspec/specs/pipeline/spec.md#requirement-the-board-opens-where-the-open-leads-are-req-raf-021
 	 */
-	private function appliesToLeads(array $pipeline): bool {
+	public function appliesToLeads(array $pipeline): bool {
 		$slugs = self::mappedSlugs(pipeline: $pipeline);
 		if ($slugs === []) {
 			$entityType = (string)($pipeline['entityType'] ?? '');

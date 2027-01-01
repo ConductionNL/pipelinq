@@ -127,9 +127,9 @@ final class BrpAdminControllerTest extends TestCase {
 		);
 
 		return new BrpAdminController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			appConfig: $appConfig,
-			secureRandom: ($random ?? $this->createMock(originalClassName: ISecureRandom::class)),
+			secureRandom: ($random ?? $this->createMock(type: ISecureRandom::class)),
 		);
 	}//end controllerOver()
 

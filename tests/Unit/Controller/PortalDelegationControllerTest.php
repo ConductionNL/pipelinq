@@ -89,10 +89,10 @@ class PortalDelegationControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->guard = $this->createMock(originalClassName: PortalRequestGuard::class);
-		$this->delegations = $this->createMock(originalClassName: PortalDelegationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->guard = $this->createMock(type: PortalRequestGuard::class);
+		$this->delegations = $this->createMock(type: PortalDelegationService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->controller = new PortalDelegationController(
 			request: $this->request,
