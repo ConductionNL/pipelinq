@@ -103,7 +103,7 @@ class NotifierSubjectGoldenTest extends TestCase {
 	 */
 	private function prepare(string $app, string $subject, array $params): array {
 		$this->calls = [];
-		$notification = $this->createMock(type: INotification::class);
+		$notification = $this->createStub(type: INotification::class);
 		$notification->method('getApp')->willReturn($app);
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($params);
@@ -118,14 +118,14 @@ class NotifierSubjectGoldenTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => 'T[' . $text . ']' . json_encode($parameters)
 		);
-		$factory = $this->createMock(type: IFactory::class);
+		$factory = $this->createStub(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
-		$urls = $this->createMock(type: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $appName, string $file): string => '/img/' . $appName . '/' . $file);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://cloud' . $url);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');

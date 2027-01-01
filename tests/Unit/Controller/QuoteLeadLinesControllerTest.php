@@ -57,7 +57,7 @@ class QuoteLeadLinesControllerTest extends TestCase {
 	}
 
 	private function signedIn(string $uid = 'alice'): void {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}
@@ -129,7 +129,7 @@ class QuoteLeadLinesControllerTest extends TestCase {
 	public function testACopyAnswers201WithTheNumberOfLines(): void {
 		$this->signedIn();
 		$this->reader->method('read')->willReturn(['id' => 'q1']);
-		$this->lines->method('copy')->with('q1', ['id' => 'q1'])->willReturn(3);
+		$this->lines->expects($this->once())->method('copy')->with('q1', ['id' => 'q1'])->willReturn(3);
 
 		$response = $this->controller()->copy(id: 'q1');
 

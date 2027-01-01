@@ -115,23 +115,23 @@ class NotesControllerCoverageTest extends TestCase {
 	 * @return NotesController
 	 */
 	private function controller(array $settings = ['register' => 'reg-1', 'client_schema' => 'schema-client'], ?string $uid = 'alice', bool $privileged = true): NotesController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$settingsService = $this->createMock(SettingsService::class);
+		$settingsService = $this->createStub(SettingsService::class);
 		$settingsService->method('getSettings')->willReturn($settings);
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('getRegisterId')->willReturn('reg-1');
 		$tickets->method('getSchemaId')->willReturn('schema-ticket');
 
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createStub(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			fn (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?ObjectEntityInterface => $this->answerFind(
 				id: (string)$id,
@@ -201,7 +201,7 @@ class NotesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateRefusesABlankMessage(): void {
-		$this->request->method('getParam')->with('message', '')->willReturn("  \n ");
+		$this->request->expects($this->once())->method('getParam')->with('message', '')->willReturn("  \n ");
 		$this->notes->expects($this->never())->method('addNote');
 
 		$response = $this->controller()->create('pipelinq_client', 'c-1');
@@ -216,7 +216,7 @@ class NotesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateAddsTheNoteAndTriggersItsEvents(): void {
-		$this->request->method('getParam')->with('message', '')->willReturn('Called back');
+		$this->request->expects($this->once())->method('getParam')->with('message', '')->willReturn('Called back');
 		$this->notes->expects($this->once())->method('addNote')
 			->with(objectType: 'pipelinq_client', objectId: 'c-1', message: 'Called back')
 			->willReturn(['id' => 7, 'message' => 'Called back']);
@@ -337,7 +337,7 @@ class NotesControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestIsReadFromAnArrayTicketOfThatSubtype(): void {
-		$this->notes->method('getNotes')->with(objectType: 'pipelinq_request', objectId: 'r-1')->willReturn([]);
+		$this->notes->expects($this->once())->method('getNotes')->with(objectType: 'pipelinq_request', objectId: 'r-1')->willReturn([]);
 
 		$this->found = ['ticketType' => 'request'];
 		$this->assertSame(200, $this->controller()->list('pipelinq_request', 'r-1')->getStatus());

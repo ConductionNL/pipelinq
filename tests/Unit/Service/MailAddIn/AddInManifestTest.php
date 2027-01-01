@@ -58,7 +58,7 @@ class AddInManifestTest extends TestCase {
 		);
 
 		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValue')->with('instanceid', '')->willReturn($instanceId);
+		$config->method('getSystemValue')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['instanceid', ''], array_slice($args, 0, count(['instanceid', '']))) ?? $instanceId));
 
 		return new AddInManifest($urls, $config);
 	}//end manifest()

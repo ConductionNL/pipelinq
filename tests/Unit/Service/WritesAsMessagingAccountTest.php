@@ -88,7 +88,7 @@ class WritesAsMessagingAccountTest extends TestCase {
 		$account = $this->createMock(type: MessagingServiceAccount::class);
 		$account->method('runAs')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with(MessagingServiceAccount::class)->willReturn($account);
+		$container->expects($this->once())->method('get')->with(MessagingServiceAccount::class)->willReturn($account);
 
 		$result = $this->host(container: $container)->run(writes: static fn (): array => ['status' => 'ok']);
 

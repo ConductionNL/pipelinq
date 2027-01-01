@@ -78,7 +78,7 @@ class RegisterOptionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSilentUpdateActsAsTheGivenUserWithoutAudit(): void {
-		$admin   = $this->createMock(IUser::class);
+		$admin   = $this->createStub(IUser::class);
 		$options = (new RegisterOptions(register: 'crm'))->silentUpdate(schema: 'crmTask', uuid: 't-1', actor: $admin);
 
 		self::assertSame(expected: 'crm', actual: $options->target->register);

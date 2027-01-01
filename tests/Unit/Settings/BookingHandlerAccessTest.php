@@ -49,7 +49,7 @@ class BookingHandlerAccessTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function merged(): array {
-		$appManager = $this->createMock(type: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
@@ -156,9 +156,9 @@ class BookingHandlerAccessTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$users = new ('OCA\\OpenRegister\\Service\\ConditionUserResolvers')($session);
@@ -166,7 +166,7 @@ class BookingHandlerAccessTest extends TestCase {
 
 		return new ('OCA\\OpenRegister\\Service\\ConditionMatcher')(
 			$users,
-			$this->createMock(type: ContainerInterface::class),
+			$this->createStub(type: ContainerInterface::class),
 			$evaluator,
 			new NullLogger()
 		);

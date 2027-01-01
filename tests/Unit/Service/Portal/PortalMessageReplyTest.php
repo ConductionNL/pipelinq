@@ -118,7 +118,7 @@ class PortalMessageReplyTest extends TestCase {
 	 * @return void
 	 */
 	public function testWilmaRepliesToKeesWithAPhoto(): void {
-		$this->reader->method('find')->with('ticket', 'msg-kees')->willReturn($this->keesMessage());
+		$this->reader->method('find')->willReturnMap([['ticket', 'msg-kees', $this->keesMessage()]]);
 		$this->attachments->expects($this->once())->method('checkedFile')
 			->with(['name' => 'meterkast.jpg', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10])
 			->willReturn(['meterkast.jpg', 'jpeg-bytes']);
@@ -327,7 +327,7 @@ class PortalMessageReplyTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-answers-its-own-request-with-files
 	 */
 	public function testAnOrganisationAnswersItsRequestWithAFile(): void {
-		$this->reader->method('find')->with('ticket', 'req-1')->willReturn($this->gemeenteRequest(extra: ['parentTicket' => 'older']));
+		$this->reader->method('find')->willReturnMap([['ticket', 'req-1', $this->gemeenteRequest(extra: ['parentTicket' => 'older'])]]);
 		$this->attachments->expects($this->once())->method('checkedFile')->willReturn(['scherm.png', 'png-bytes']);
 		$this->attachments->expects($this->once())->method('storeOn')
 			->with('answer-1', '7', 'scherm.png', 'png-bytes')

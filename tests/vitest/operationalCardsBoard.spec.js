@@ -80,8 +80,8 @@ describe('the operational dashboard cards', () => {
 		expect(src).toContain(
 			"t('pipelinq', 'Export these figures for the chosen period.')",
 		)
-		expect(src).toMatch(/@click="downloadCsv">[\s\S]*CSV/)
-		expect(src).toMatch(/@click="printPdf">[\s\S]*PDF/)
+		expect(src).toMatch(/@click="exportFile\('csv'\)">[\s\S]*CSV/)
+		expect(src).toMatch(/@click="exportFile\('pdf'\)">[\s\S]*PDF/)
 		expect(src).not.toContain('report-export__chevron')
 	})
 

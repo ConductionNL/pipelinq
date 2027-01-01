@@ -66,7 +66,7 @@ class ObjectEventHandlerMissingInputTest extends TestCase {
 		$this->schemaMap  = $this->createMock(SchemaMapService::class);
 		$this->dispatcher = $this->createMock(ObjectEventDispatcher::class);
 		$container        = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectEventDispatcher::class)->willReturn($this->dispatcher);
+		$container->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([ObjectEventDispatcher::class], array_slice($args, 0, count([ObjectEventDispatcher::class]))) ?? $this->dispatcher));
 
 		$this->service = new ObjectEventHandlerService($this->schemaMap, $container, new ObjectUpdateDiffService());
 	}//end setUp()

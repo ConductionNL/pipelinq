@@ -41,17 +41,17 @@ class NotifierWatchSubjectTest extends TestCase {
 	 * @return array<string, string> What the notifier set: subject, message, link.
 	 */
 	private function prepared(string $subject, array $params): array {
-		$factory = $this->createMock(IFactory::class);
-		$l10n = $this->createMock(IL10N::class);
+		$factory = $this->createStub(IFactory::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$factory->method('get')->willReturn($l10n);
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://nc.example/apps/pipelinq/');
 		$urls->method('imagePath')->willReturn('/apps/pipelinq/img/app-dark.svg');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 
 		$set = [];
-		$notification = $this->createMock(INotification::class);
+		$notification = $this->createStub(INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($params);

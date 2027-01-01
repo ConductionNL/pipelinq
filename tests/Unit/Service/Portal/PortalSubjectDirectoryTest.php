@@ -40,9 +40,9 @@ class PortalSubjectDirectoryTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($objects);
+		$container->method('get')->willReturnMap([['OCA\\OpenRegister\\Service\\ObjectService', $objects]]);
 		$apps = $this->createMock(IAppManager::class);
-		$apps->method('isInstalled')->with('portaliq')->willReturn($installed);
+		$apps->method('isInstalled')->willReturnMap([['portaliq', $installed]]);
 
 		return new PortalSubjectDirectory(container: $container, appManager: $apps, logger: $this->createMock(LoggerInterface::class));
 	}

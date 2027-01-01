@@ -43,7 +43,7 @@ class RefundSeedDataTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The seeded refund reasons.
 	 */
 	private function seededReasons(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();

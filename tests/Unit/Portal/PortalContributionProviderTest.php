@@ -275,7 +275,7 @@ final class PortalContributionProviderTest extends TestCase {
 		// complaint's classification is `complaintCategory` (an enum), NOT the
 		// supertype's free-text `category`, which belongs to the request.
 		$expected = [
-			'createRequest' => ['request', ['title', 'description', 'category', 'requestType', 'environment', 'affectedApp', 'topic', 'appToInstall', 'noticedAt', 'impactScope', 'desiredStart', 'attachmentIds']],
+			'createRequest' => ['request', ['title', 'description', 'category', 'requestType', 'environment', 'affectedApp', 'topic', 'appToInstall', 'noticedAt', 'impactScope', 'desiredStart', 'organisationName', 'package', 'userCount', 'requestedAddress', 'dataLocation', 'attachmentIds']],
 			'createComplaint' => ['complaint', ['title', 'description', 'complaintCategory']],
 		];
 		foreach (['createRequest', 'createComplaint'] as $id) {

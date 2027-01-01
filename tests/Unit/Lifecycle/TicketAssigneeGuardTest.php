@@ -46,7 +46,7 @@ class TicketAssigneeGuardTest extends TestCase {
 	 * @return TicketAssigneeGuard
 	 */
 	private function guard(array $admins = [], array $groups = []): TicketAssigneeGuard {
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(
 			static fn (string $uid): bool => in_array($uid, $admins, true)
 		);

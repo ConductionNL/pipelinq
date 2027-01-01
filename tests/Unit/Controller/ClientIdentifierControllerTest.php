@@ -49,9 +49,9 @@ class ClientIdentifierControllerTest extends TestCase {
 	 * @return ClientIdentifierController The controller.
 	 */
 	private function controller(array $params, array $answer, array &$calls, bool $mayOpen = true): ClientIdentifierController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
-		$service = $this->createMock(type: ClientIdentifierServiceInterface::class);
+		$service = $this->createStub(type: ClientIdentifierServiceInterface::class);
 		$service->method('canAccessClient')->willReturn($mayOpen);
 		$service->method('check')->willReturnCallback(
 			static function (string $clientId, string $scheme, string $value) use ($answer, &$calls): array {

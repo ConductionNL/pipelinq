@@ -47,7 +47,7 @@ final class SeedDemoDataCommandTest extends TestCase {
 	 * @return array<int, mixed> [exit code, output lines, impersonated uid].
 	 */
 	private function runCommand(array $options, bool $signedIn, ?array $admins, mixed $seedResult): array {
-		$seed = $this->createMock(DemoSeedService::class);
+		$seed = $this->createStub(DemoSeedService::class);
 		foreach (['seed', 'remove'] as $method) {
 			$seed->method($method)->willReturnCallback(
 				static function () use ($seedResult): array {
@@ -60,25 +60,25 @@ final class SeedDemoDataCommandTest extends TestCase {
 			);
 		}
 
-		$importer = $this->createMock(DemoRegisterImporter::class);
+		$importer = $this->createStub(DemoRegisterImporter::class);
 		$importer->method('import')->willReturn(['imported' => 4, 'skipped' => 1]);
 		$importer->method('remove')->willReturn(['removed' => 3, 'retained' => 2]);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$impersonated = null;
-		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
+		$session->method('getUser')->willReturn($signedIn === true ? $this->createStub(IUser::class) : null);
 		$session->method('setUser')->willReturnCallback(
 			static function (?IUser $user) use (&$impersonated): void {
 				$impersonated = $user?->getUID();
 			}
 		);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$group = null;
 		if ($admins !== null) {
-			$group = $this->createMock(IGroup::class);
+			$group = $this->createStub(IGroup::class);
 			$group->method('getUsers')->willReturn(
 				array_map(
 					function (string $uid): IUser {
-						$user = $this->createMock(IUser::class);
+						$user = $this->createStub(IUser::class);
 						$user->method('getUID')->willReturn($uid);
 						return $user;
 					},

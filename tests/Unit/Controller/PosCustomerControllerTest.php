@@ -96,7 +96,7 @@ class PosCustomerControllerTest extends TestCase {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->saves = [];
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosCustomerController($this->request,
@@ -115,7 +115,7 @@ class PosCustomerControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()
@@ -531,7 +531,7 @@ class PosCustomerControllerTest extends TestCase {
 		array $transaction,
 		array $params,
 	): PosCustomerController {
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createStub(ObjectServiceInterface::class);
 		// Both callbacks mirror the ADR-084 signatures: nine parameters and an
 		// `?ObjectEntityInterface` for find(), twelve and a non-nullable one for
 		// saveObject(). The service calls them with NAMED arguments and PHP
@@ -590,10 +590,10 @@ class PosCustomerControllerTest extends TestCase {
 				}
 			);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->willReturnCallback(
 				static fn (string $app, string $key, string $default = '') : string => match ($key) {
@@ -604,18 +604,18 @@ class PosCustomerControllerTest extends TestCase {
 				}
 			);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')
 			->willReturnCallback(
 				static fn (string $name, mixed $default = null): mixed => ($params[$name] ?? $default)
 			);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('cashier');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$service = new PosCustomerLinkService($appConfig,

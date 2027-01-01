@@ -66,7 +66,7 @@ class OwnCalendarBusyTest extends TestCase {
 		$query->expects($this->once())->method('addSearchCalendar')->with('personal');
 
 		$manager = $this->createMock(IManager::class);
-		$manager->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn(
+		$manager->expects($this->once())->method('getCalendarsForPrincipal')->with('principals/users/daan')->willReturn(
 			[$this->calendar(uri: 'trashed', deleted: true), $this->calendar(uri: 'personal', deleted: false)]
 		);
 		$manager->method('newQuery')->willReturn($query);

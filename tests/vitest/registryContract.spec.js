@@ -27,6 +27,8 @@ const KINDS = [
 	'handler',
 	'create-override',
 	'form-field',
+	// A component mounted in a page's actions slot (`actionsComponent`).
+	'actions',
 ]
 const REFERENCE_KEYS =
 	/^(component|headerComponent|actionsComponent|moveHandler|moveTargetsHandler|createOverride|hintWidget)$/

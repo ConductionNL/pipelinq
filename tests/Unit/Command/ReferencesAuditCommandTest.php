@@ -140,7 +140,7 @@ class ReferencesAuditCommandTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new CommandTester(new ReferencesAuditCommand($container));

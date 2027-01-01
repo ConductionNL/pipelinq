@@ -41,7 +41,7 @@ class HandoverNodeShellTest extends TestCase {
 	/**
 	 * The URL generator the node builds its icon with.
 	 *
-	 * @var IURLGenerator&\PHPUnit\Framework\MockObject\MockObject
+	 * @var IURLGenerator&\PHPUnit\Framework\MockObject\Stub
 	 */
 	private $urls;
 
@@ -58,14 +58,25 @@ class HandoverNodeShellTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->urls = $this->createMock(IURLGenerator::class);
-		$this->node = new ConvertRequestToCaseNode(
-			$this->createMock(SemanticHandover::class),
-			$this->createMock(CrmPrivilegeCheck::class),
-			$this->createMock(IL10N::class),
-			$this->urls,
-		);
+		$this->urls = $this->createStub(IURLGenerator::class);
+		$this->node = $this->nodeWith($this->urls);
 	}//end setUp()
+
+	/**
+	 * The node over stubbed collaborators and the given URL generator.
+	 *
+	 * @param IURLGenerator $urls The URL generator.
+	 *
+	 * @return ConvertRequestToCaseNode
+	 */
+	private function nodeWith(IURLGenerator $urls): ConvertRequestToCaseNode {
+		return new ConvertRequestToCaseNode(
+			$this->createStub(SemanticHandover::class),
+			$this->createStub(CrmPrivilegeCheck::class),
+			$this->createStub(IL10N::class),
+			$urls,
+		);
+	}//end nodeWith()
 
 	/**
 	 * The node id is the node's own type constant.
@@ -82,12 +93,13 @@ class HandoverNodeShellTest extends TestCase {
 	 * @return void
 	 */
 	public function testIconIsTheCoreExternalIcon(): void {
-		$this->urls->expects($this->once())
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->expects($this->once())
 			->method('imagePath')
 			->with('core', 'actions/external.svg')
 			->willReturn('/core/img/actions/external.svg');
 
-		$this->assertSame('/core/img/actions/external.svg', $this->node->getIcon());
+		$this->assertSame('/core/img/actions/external.svg', $this->nodeWith($urls)->getIcon());
 	}//end testIconIsTheCoreExternalIcon()
 
 	/**

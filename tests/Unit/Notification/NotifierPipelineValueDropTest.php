@@ -48,7 +48,7 @@ class NotifierPipelineValueDropTest extends TestCase {
 	 */
 	private function prepare(string $language, array $catalogue = []): void {
 		$this->calls = [];
-		$notification = $this->createMock(type: INotification::class);
+		$notification = $this->createStub(type: INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
 		$notification->method('getSubject')->willReturn('pipeline_value_drop');
 		$notification->method('getSubjectParameters')->willReturn(['percent' => 23, 'from' => 412000, 'to' => 317000]);
@@ -63,14 +63,14 @@ class NotifierPipelineValueDropTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('t')->willReturnCallback(
 			callback: static fn (string $text, array|string $parameters = []): string => vsprintf(($catalogue[$text] ?? $text), (array) $parameters)
 		);
-		$factory = $this->createMock(type: IFactory::class);
+		$factory = $this->createStub(type: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
-		$urls = $this->createMock(type: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/img.svg');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');

@@ -42,14 +42,14 @@ class ComplaintAnswerTermCreatingListenerTest extends TestCase {
 	 * @return ComplaintAnswerTermCreatingListener
 	 */
 	private function listener(array $terms=[]): ComplaintAnswerTermCreatingListener {
-		$config = $this->createMock(type: IAppConfig::class);
+		$config = $this->createStub(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => ((['ticket_schema' => '40'] + $terms)[$key] ?? $default)
 		);
 
 		return new ComplaintAnswerTermCreatingListener(
 			appConfig: $config,
-			complaintSla: new ComplaintSlaService(appConfig: $config, logger: $this->createMock(type: LoggerInterface::class)),
+			complaintSla: new ComplaintSlaService(appConfig: $config, logger: $this->createStub(type: LoggerInterface::class)),
 		);
 	}//end listener()
 

@@ -91,7 +91,7 @@ class EstimationScaleAdminTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListIsSortedByScopeThenName(): void {
-		$this->portfolio->method('read')->with('estimationScale_schema', [])->willReturn($this->boardSets());
+		$this->portfolio->expects($this->once())->method('read')->with('estimationScale_schema', [])->willReturn($this->boardSets());
 
 		$list = $this->admin->list();
 

@@ -319,7 +319,7 @@ final class UnifyClientContactIdentityTest extends TestCase {
 	 * @return UnifyClientContactIdentity
 	 */
 	private function step(object $store, bool $schemas = true): UnifyClientContactIdentity {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($schemas): string {
 				$values = ['sourceRecord_schema' => 'source-s'];
@@ -359,10 +359,10 @@ final class UnifyClientContactIdentityTest extends TestCase {
 				};
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($contacts);
 
-		$vcards = $this->createMock(ContactVcardService::class);
+		$vcards = $this->createStub(ContactVcardService::class);
 		$vcards->method('syncToContacts')->willReturnCallback(
 			function (string $objectType, string $objectId): ?string {
 				$this->syncs[] = [$objectType, $objectId];
@@ -374,17 +374,17 @@ final class UnifyClientContactIdentityTest extends TestCase {
 			}
 		);
 
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('getSchemaId')->willReturn('ticket-s');
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
 			}
 		);
 
-		return new UnifyClientContactIdentity($this->createMock(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger);
+		return new UnifyClientContactIdentity($this->createStub(IAppManager::class), $appConfig, $vcards, $container, $tickets, $logger);
 	}//end step()
 
 	/**
