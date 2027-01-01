@@ -78,7 +78,7 @@ class PortalRequestAttachmentControllerTest extends TestCase {
 	 */
 	public function testWithoutAFileTheServicesRefusalIsAnswered(): void {
 		$attachments = $this->createMock(type: PortalRequestAttachmentsInterface::class);
-		$attachments->method('attach')->with(self::ACCOUNT, 'req-own', [])
+		$attachments->expects($this->once())->method('attach')->with(self::ACCOUNT, 'req-own', [])
 			->willThrowException(
 				exception: new PortalException(status: Http::STATUS_BAD_REQUEST, errorCode: 'missingFile', message: 'Kies een bestand.')
 			);
@@ -116,7 +116,9 @@ class PortalRequestAttachmentControllerTest extends TestCase {
 	 */
 	private function controller(?array $upload, PortalRequestAttachmentsInterface $attachments, bool $signedIn): PortalRequestAttachmentController {
 		$request = $this->createMock(type: IRequest::class);
-		$request->method('getUploadedFile')->with('file')->willReturn(value: $upload);
+		$request->method('getUploadedFile')->willReturnCallback(
+			fn (string $key) => $this->assertSame('file', $key) ?? $upload
+		);
 
 		$guard = $this->createMock(type: PortalRequestGuardInterface::class);
 		if ($signedIn === true) {
