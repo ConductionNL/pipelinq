@@ -458,7 +458,7 @@ class PortalDataControllerTest extends TestCase {
 	 */
 	public function testOrdersClampsClientSuppliedPagination(): void {
 		$this->authenticateAsOwnAccount();
-		$paged = $this->createMock(IRequest::class);
+		$paged = $this->createStub(IRequest::class);
 		$paged->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null): mixed {
 				return ([
@@ -557,7 +557,7 @@ class PortalDataControllerTest extends TestCase {
 	 */
 	public function testDelegatedRowsAreVisibleAndTaggedWithTheGrantor(): void {
 		$this->authenticateAsOwnAccount();
-		$delegations = $this->createMock(PortalDelegationService::class);
+		$delegations = $this->createStub(PortalDelegationService::class);
 		$delegations->method('getActiveScopes')->willReturn(
 			[['grantorAccountId' => 'acct-grantor', 'scopes' => ['view-invoices']]]
 		);
@@ -591,7 +591,7 @@ class PortalDataControllerTest extends TestCase {
 	 */
 	public function testDelegationOfAnotherScopeDoesNotWidenInvoiceVisibility(): void {
 		$this->authenticateAsOwnAccount();
-		$delegations = $this->createMock(PortalDelegationService::class);
+		$delegations = $this->createStub(PortalDelegationService::class);
 		$delegations->method('getActiveScopes')->willReturn(
 			[['grantorAccountId' => 'acct-grantor', 'scopes' => ['view-contracts']]]
 		);

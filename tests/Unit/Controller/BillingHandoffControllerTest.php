@@ -109,7 +109,7 @@ class BillingHandoffControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $manager): void {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('jan');
 		$this->session->method('getUser')->willReturn($user);
 		$this->policy->method('isManager')->with('jan')->willReturn($manager);

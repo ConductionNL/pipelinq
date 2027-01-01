@@ -88,7 +88,7 @@ class SchedulesControllerTest extends TestCase {
 		$this->tasks = $this->createMock(ScheduledTaskService::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$this->controller = Autowire::build(
 			class: SchedulesController::class,
@@ -116,7 +116,7 @@ class SchedulesControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);

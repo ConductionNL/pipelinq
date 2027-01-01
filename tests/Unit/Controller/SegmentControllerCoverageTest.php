@@ -57,7 +57,7 @@ class SegmentControllerCoverageTest extends TestCase {
 	 * @return SegmentController
 	 */
 	private function controller(array $params): SegmentController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);

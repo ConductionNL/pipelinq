@@ -48,7 +48,7 @@ class ExportAdminGateTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;
@@ -63,15 +63,15 @@ class ExportAdminGateTest extends TestCase {
 	 * @return ExportAdminGate
 	 */
 	private function gate(?string $uid, array $admins): ExportAdminGate {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ExportAccessPolicyInterface::class);
+		$policy = $this->createStub(ExportAccessPolicyInterface::class);
 		$policy->method('isExportAdmin')->willReturnCallback(static fn (string $userId): bool => in_array($userId, $admins, true));
 
 		return new ExportAdminGate(userSession: $session, policy: $policy);

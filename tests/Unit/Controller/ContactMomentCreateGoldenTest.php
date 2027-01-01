@@ -131,13 +131,13 @@ class ContactMomentCreateGoldenTest extends TestCase {
 	private function runScenario(array $scenario): array {
 		$this->trace = [];
 		$params = ($scenario['params'] ?? []);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);
 		$request->method('getParams')->willReturn($params);
 
-		$provider = $this->createMock(ContactMomentLeafProvider::class);
+		$provider = $this->createStub(ContactMomentLeafProvider::class);
 		$provider->method('create')->willReturnCallback(
 			function (string $hostId, array $payload) use ($scenario): array {
 				$this->trace[] = ['create' => ['hostId' => $hostId, 'payload' => $payload]];

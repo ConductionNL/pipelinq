@@ -47,11 +47,11 @@ final class LeadScoreCriteriaControllerTest extends TestCase {
 	 * @return LeadScoreCriteriaController
 	 */
 	private function controller(LeadScoreCriteriaServiceInterface $service, array $params = []): LeadScoreCriteriaController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key) => ($params[$key] ?? null));
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new LeadScoreCriteriaController(request: $request, criteria: $service, userSession: $session);

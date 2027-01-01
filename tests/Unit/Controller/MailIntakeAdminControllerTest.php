@@ -104,7 +104,9 @@ final class MailIntakeAdminControllerTest extends TestCase {
 	 */
 	public function testAnAdminStoresTheSelection(): void {
 		$this->signIn(admin: true);
-		$this->request->method('getParam')->with('accounts')->willReturn([3, '9']);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $name) => $name === 'accounts' ? [3, '9'] : null
+		);
 		$this->accounts->expects($this->once())->method('select')->with([3, '9'])->willReturn([3]);
 
 		$response = $this->controller()->saveAccounts();
@@ -133,10 +135,12 @@ final class MailIntakeAdminControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $admin): void {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('u1');
 		$this->session->method('getUser')->willReturn($user);
-		$this->groups->method('isAdmin')->with('u1')->willReturn($admin);
+		$this->groups->method('isAdmin')->willReturnCallback(
+			static fn (string $uid): bool => $uid === 'u1' && $admin
+		);
 	}
 
 	/**
