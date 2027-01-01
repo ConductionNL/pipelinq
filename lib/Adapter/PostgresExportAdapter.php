@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Adapter;
 
+use Override;
+
 /**
  * PostgreSQL export sink adapter.
  *
@@ -39,7 +41,7 @@ class PostgresExportAdapter extends AbstractOpenConnectorSink {
 	 * @return string The type ('postgres').
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getType(): string {
 		return 'postgres';
 	}//end getType()
@@ -51,7 +53,7 @@ class PostgresExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @return string The copy count (or a generic ack when absent).
 	 */
-	#[\Override]
+	#[Override]
 	protected function acknowledge(array $result): string {
 		if (isset($result['copyCount']) === true) {
 			return 'COPY ' . (string)$result['copyCount'];

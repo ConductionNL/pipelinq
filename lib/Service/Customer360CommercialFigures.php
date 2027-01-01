@@ -18,7 +18,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Renders the commercial sections of customer-360 and answers in the commercial overview's shape.
  *
- * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
  */
 class Customer360CommercialFigures {
 	use CastingPayloadToArray;
@@ -80,7 +80,7 @@ class Customer360CommercialFigures {
 	 * @param ITimeFactory            $clock         Gives today.
 	 * @param IAppConfig              $appConfig     Holds the pipeline target.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -101,7 +101,7 @@ class Customer360CommercialFigures {
 	 * @throws InvalidArgumentException When the period is not recognised.
 	 * @throws \RuntimeException When the template lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function commercial(array $template, array $scope): array {
 		$realised = $this->realisedCommercial(template: $template, period: $scope['period']);
@@ -123,7 +123,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return int|null
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function wonShare(float $won, float $open): ?int {
 		if ($open > 0.0) {
@@ -141,7 +141,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return array{targetRemaining: float|null, pipelineCover: float|null} Both null without a target.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function pipelineCover(float $openValue, float $wonValue): array {
 		$target = $this->appConfig->getValueInt(AppIdentity::APP_ID, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0);
@@ -171,7 +171,7 @@ class Customer360CommercialFigures {
 	 * @throws InvalidArgumentException When the period is not recognised.
 	 * @throws \RuntimeException When the template is not installed or lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function realisedCommercial(array $template, string $period): array {
 		$days = self::PERIOD_DAYS[$period] ?? throw new InvalidArgumentException('Invalid period');
@@ -195,7 +195,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function realised(array $template, ReportPeriod $period): array {
 		$report = $this->render(template: $template, period: $period);
@@ -222,7 +222,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function winRate(int $won, int $lost): ?float {
 		if (($won + $lost) > 0) {
@@ -240,7 +240,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function averageDeal(float $value, int $won): ?float {
 		if ($won > 0) {
@@ -260,7 +260,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @throws \RuntimeException When the template lacks a section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function openPipeline(array $template, array $leadFilter): array {
 		$template = $this->withLeadFilter(template: $template, filter: $leadFilter);
@@ -283,7 +283,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return array{weighted: float, scored: int}
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function forecast(array $leads): array {
 		$chances = $this->stageChances(pipelines: $this->pipelinesOf(leads: $leads));
@@ -306,7 +306,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @throws \RuntimeException When the template lacks the section.
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function weightRows(RenderedReport $report): array {
 		$leads = [];
@@ -328,7 +328,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function pipelinesOf(array $leads): array {
 		$pipelines = [];
@@ -355,7 +355,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function withLeadFilter(array $template, array $filter): array {
 		$fields = self::filterFields(filter: $filter);
@@ -375,7 +375,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function filterFields(array $filter): array {
 		$fields = [];
@@ -400,7 +400,7 @@ class Customer360CommercialFigures {
 	 *
 	 * @return RenderedReport
 	 *
-	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function render(array $template, ReportPeriod $period): RenderedReport {
 		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');

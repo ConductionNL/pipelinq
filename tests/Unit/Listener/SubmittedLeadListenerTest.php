@@ -199,7 +199,7 @@ class SubmittedLeadListenerTest extends TestCase {
 		$listener->handle(new Event());
 
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->with(Application::APP_ID, 'lead_schema', '')->willReturn('');
+		$config->expects($this->atLeastOnce())->method('getValueString')->with(Application::APP_ID, 'lead_schema', '')->willReturn('');
 		(new SubmittedLeadListener($config, self::services(intake: $intake), $this->createMock(LoggerInterface::class)))
 			->handle(new ObjectCreatingEvent(self::entity('', ['submitterEmail' => 'jane@example.com'])));
 	}//end testOnlyLeadsAreTouched()

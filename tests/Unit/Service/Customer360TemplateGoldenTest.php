@@ -10,7 +10,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+ * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
  */
 
 declare(strict_types=1);
@@ -320,6 +320,24 @@ class Customer360TemplateGoldenTest extends TestCase {
 			],
 		);
 	}//end testRealisedCommercialSectionsEqualTheOldFigures()
+
+	/**
+	 * The revenue-by-category sections sum the POS line totals per product category,
+	 * filtered and dated through the line's transaction, one section per realised status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	public function testRevenueByCategorySectionsReadTheLinesThroughTheirTransaction(): void {
+		foreach (['settledRevenueByCategory' => ['settled', 'transaction.settledAt'], 'confirmedRevenueByCategory' => ['confirmed', 'transaction.confirmedAt']] as $key => [$status, $dateField]) {
+			$section = self::section(key: $key);
+			$this->assertSame(
+				['grouped', 'product.category', 'sum', 'lineTotal', 'posTransactionLine', $dateField, ['transaction.status' => $status]],
+				[$section['type'], $section['groupBy'], $section['metric'], $section['field'], $section['schema'], $section['dateField'], $section['filters']]
+			);
+		}
+	}//end testRevenueByCategorySectionsReadTheLinesThroughTheirTransaction()
 
 	/**
 	 * The open pipeline sections give the old open value and count, over the open leads only.

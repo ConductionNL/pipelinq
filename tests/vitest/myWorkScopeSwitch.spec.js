@@ -29,8 +29,8 @@ describe('the scope switch on My work', () => {
 		const scope = widget('my-scope')
 		expect(scope.type).toBe('workspace-filter')
 		expect(scope.visibleWhen).toEqual({
-			endpoint: '/apps/pipelinq/api/my-work/team',
-			field: 'scopes',
+			endpoint: '/apps/pipelinq/api/my-work/overview',
+			field: 'team.scopes',
 			op: 'notEmpty',
 		})
 		expect(scope.content).toMatchObject({
@@ -38,8 +38,8 @@ describe('the scope switch on My work', () => {
 			urlKey: 'scope',
 			default: 'mine',
 			endpointSource: {
-				url: '/apps/pipelinq/api/my-work/team',
-				responsePath: 'scopes',
+				url: '/apps/pipelinq/api/my-work/overview',
+				responsePath: 'team.scopes',
 			},
 		})
 	})
@@ -69,8 +69,8 @@ describe('the scope switch on My work', () => {
 			allLabel: 'Back to team',
 			showCounts: true,
 			endpointSource: {
-				url: '/apps/pipelinq/api/my-work/team',
-				responsePath: 'members',
+				url: '/apps/pipelinq/api/my-work/overview',
+				responsePath: 'team.members',
 			},
 		})
 	})

@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Activity\Setting;
 
 use OCP\Activity\ActivitySettings;
 use OCP\IL10N;
+use Override;
 
 /**
  * A Pipelinq activity setting: in the Pipelinq group, shown in the stream by
@@ -38,7 +39,7 @@ abstract class PipelinqActivitySetting extends ActivitySettings {
 	 * @return string The group identifier.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function getGroupIdentifier(): string {
 		return 'pipelinq';
 	}//end getGroupIdentifier()
@@ -49,7 +50,7 @@ abstract class PipelinqActivitySetting extends ActivitySettings {
 	 * @return string The group name.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function getGroupName(): string {
 		return $this->l10n()->t('Pipelinq');
 	}//end getGroupName()
@@ -60,7 +61,7 @@ abstract class PipelinqActivitySetting extends ActivitySettings {
 	 * @return bool True if changeable.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function canChangeStream(): bool {
 		return true;
 	}//end canChangeStream()
@@ -71,7 +72,7 @@ abstract class PipelinqActivitySetting extends ActivitySettings {
 	 * @return bool True if enabled by default.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function isDefaultEnabledStream(): bool {
 		return true;
 	}//end isDefaultEnabledStream()
@@ -82,7 +83,7 @@ abstract class PipelinqActivitySetting extends ActivitySettings {
 	 * @return bool True if changeable.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function canChangeMail(): bool {
 		return true;
 	}//end canChangeMail()
@@ -93,7 +94,7 @@ abstract class PipelinqActivitySetting extends ActivitySettings {
 	 * @return bool True if enabled by default.
 	 * @spec openspec/specs/notifications-activity/spec.md#requirement-per-category-notification-preferences-v1
 	 */
-	#[\Override]
+	#[Override]
 	public function isDefaultEnabledMail(): bool {
 		return false;
 	}//end isDefaultEnabledMail()

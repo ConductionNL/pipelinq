@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Command;
 
 use OCA\Pipelinq\Kernel\Contracts\UplListImporterInterface;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -58,7 +59,7 @@ class UplImportCommand extends Command {
 	 *
 	 * @return void
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:upl:import')
 			->setDescription('Import the national list of government products (UPL) that a service\'s UPL reference is picked from.')
@@ -76,7 +77,7 @@ class UplImportCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$csv = $this->csv(file: (string)($input->getOption('file') ?? ''), url: (string)($input->getOption('url') ?? ''), output: $output);
