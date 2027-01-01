@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
 use OCA\Pipelinq\Service\Quote\QuoteValueReaders;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The small readers of stored quote values the quote sender relies on.
  */
-#[CoversClass(QuoteValueReaders::class)]
+#[CoversTrait(QuoteValueReaders::class)]
 class QuoteValueReadersTest extends TestCase {
 
 	/**

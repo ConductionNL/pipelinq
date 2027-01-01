@@ -26,13 +26,13 @@ use OCA\Pipelinq\Service\Social\FacebookPageAdapter;
 use OCA\Pipelinq\Service\Social\InstagramBusinessAdapter;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for ReadsMetaConversations.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\InstagramBusinessAdapter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]

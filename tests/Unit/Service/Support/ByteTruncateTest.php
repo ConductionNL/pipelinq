@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\ByteTruncate;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * Short strings pass; long ones keep their first max bytes.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ByteTruncate::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ByteTruncate::class)]
 class ByteTruncateTest extends TestCase {
 
 	/**

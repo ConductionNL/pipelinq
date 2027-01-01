@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 
 use OCA\Pipelinq\Repair\Support\SystemRunner;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The operation runs through runAsSystem() when the service has it.
  */
-#[CoversClass(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
+#[CoversTrait(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
 class SystemRunnerTest extends TestCase {
 
 	/**

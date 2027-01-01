@@ -128,7 +128,7 @@ class RoutingSuggestionScenarioTest extends TestCase {
 	 * @return array<string, mixed> The suggestion answer.
 	 */
 	private function suggest(array $profiles): array {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'pipelinq',
@@ -138,7 +138,7 @@ class RoutingSuggestionScenarioTest extends TestCase {
 			}
 		);
 
-		$ticketService = $this->createMock(originalClassName: TicketService::class);
+		$ticketService = $this->createMock(type: TicketService::class);
 		$ticketService->method('getSchemaId')->willReturn('ticket');
 		$ticketService->method('findByType')->willReturnCallback(
 			fn (string $ticketType, array $extraFilters = [], int $limit = 0): array => array_fill(
@@ -157,7 +157,7 @@ class RoutingSuggestionScenarioTest extends TestCase {
 			$profiles
 		);
 
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturn($request);
 		$objectService->method('findAll')->willReturnCallback(
 			static fn (array $config = []): array => match ($config['filters']['schema'] ?? '') {
@@ -173,7 +173,7 @@ class RoutingSuggestionScenarioTest extends TestCase {
 		$service = new RoutingService(
 			appConfig: $appConfig,
 			ticketService: $ticketService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $objectService,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);

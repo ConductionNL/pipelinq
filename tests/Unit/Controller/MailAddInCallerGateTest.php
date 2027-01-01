@@ -35,18 +35,18 @@ class MailAddInCallerGateTest extends TestCase {
 	 * @return MailAddInCallerGate
 	 */
 	private function gate(?string $uid, string $header='', bool $privileged=false): MailAddInCallerGate {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getHeader')->with('Authorization')->willReturn($header);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		return new MailAddInCallerGate(request: $request, userSession: $session, policy: $policy);

@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\InjectedObjectService;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The injected service is what the host hands out.
  */
-#[CoversClass(\OCA\Pipelinq\Util\InjectedObjectService::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\InjectedObjectService::class)]
 class InjectedObjectServiceTest extends TestCase {
 
 	/**

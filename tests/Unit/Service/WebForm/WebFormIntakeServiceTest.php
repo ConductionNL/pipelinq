@@ -168,20 +168,20 @@ class WebFormIntakeServiceTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($this->systemUser);
 		$this->activeUser = null;
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->activeUser);
 		$session->method('setVolatileActiveUser')->willReturnCallback(function (?IUser $user): void {
 			$this->activeUser = $user;
 		});
 		$this->submitter->activeUser = fn (): ?IUser => $this->activeUser;
-		$account = new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(originalClassName: ISecureRandom::class));
+		$account = new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(type: ISecureRandom::class));
 
 		return new WebFormIntakeService(
 			new WebFormFinder($config, $this->contractOver($this->store), registerResolver: new RegisterResolverService(appConfig: $config)),
 			$container,
 			$account,
 			$this->createMock(LoggerInterface::class),
-			new SubmitFollowUps(logger: $this->createMock(originalClassName: LoggerInterface::class), touches: $touches, counts: $counts)
+			new SubmitFollowUps(logger: $this->createMock(type: LoggerInterface::class), touches: $touches, counts: $counts)
 		);
 	}//end service()
 
@@ -614,11 +614,11 @@ class WebFormIntakeServiceTest extends TestCase {
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testAStoredSubmitIsCountedForItsForm(): void {
-		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts = $this->createMock(type: WebFormSubmissionCount::class);
 		$counts->expects($this->once())->method('record')->with('form-0');
 		$this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
 
-		$refused = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$refused = $this->createMock(type: WebFormSubmissionCount::class);
 		$refused->expects($this->never())->method('record');
 		try {
 			$this->service(throw: new RuntimeException('down'), counts: $refused)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
@@ -636,7 +636,7 @@ class WebFormIntakeServiceTest extends TestCase {
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testAFailingCountKeepsTheSubmit(): void {
-		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts = $this->createMock(type: WebFormSubmissionCount::class);
 		$counts->method('record')->willThrowException(new RuntimeException('config table locked'));
 
 		$answer = $this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);

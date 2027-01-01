@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ReportingWindow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The inclusive bounds of a reporting window.
- *
- * @covers \OCA\Pipelinq\Service\ReportingWindow
  */
+#[CoversClass(\OCA\Pipelinq\Service\ReportingWindow::class)]
 class ReportingWindowTest extends TestCase {
 
 	/**

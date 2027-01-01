@@ -407,7 +407,7 @@ class PosBookkeepingServiceTest extends TestCase {
 	 * @return IntegrationDetector The detector.
 	 */
 	private function detector(): IntegrationDetector {
-		$detector = $this->createMock(originalClassName: IntegrationDetector::class);
+		$detector = $this->createMock(type: IntegrationDetector::class);
 		$detector->method('shillinq')->willReturnCallback(
 			fn (): array => ['installed' => $this->shillinqInstalled, 'url' => '']
 		);

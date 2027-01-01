@@ -57,7 +57,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 	 */
 	private function recordingEvent(): RegisterFlowNodesEvent {
 		$this->registered = [];
-		$event = $this->createMock(originalClassName: RegisterFlowNodesEvent::class);
+		$event = $this->createMock(type: RegisterFlowNodesEvent::class);
 		$event->method('registerNode')->willReturnCallback(function (IFlowNode $node): void {
 			$this->registered[] = $node;
 		});

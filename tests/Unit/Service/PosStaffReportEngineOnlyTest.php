@@ -56,7 +56,7 @@ class PosStaffReportEngineOnlyTest extends TestCase {
 			],
 		];
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('searchObjectsBySlug')->willReturnCallback(
 			static function (RegisterSchemaSlugs $target) use ($template): array {
 				self::assertSame(expected: ['report-templates', 'report-templates'], actual: [$target->register, $target->schema]);
@@ -65,7 +65,7 @@ class PosStaffReportEngineOnlyTest extends TestCase {
 		);
 		$objects->expects($this->never())->method($this->logicalNot(constraint: $this->equalTo(value: 'searchObjectsBySlug')));
 
-		$staff = $this->createMock(originalClassName: PosStaffService::class);
+		$staff = $this->createMock(type: PosStaffService::class);
 		$staff->method('getStaff')->willReturnCallback(
 			static fn (string $id): array => ['displayName' => 'Name-' . $id]
 		);

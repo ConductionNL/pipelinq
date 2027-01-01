@@ -192,16 +192,16 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadRawBodyFallsBackToRequestParams(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturnOnConsecutiveCalls(
 			['logiusMessageId' => 'm-1', 'readAt' => '2026-01-01T00:00:00Z'],
 			['bad' => "\xB1\x31"]
 		);
 		$controller = new BerichtenboxWebhookController(
 			request: $request,
-			berichtenbox: $this->createMock(originalClassName: BerichtenboxService::class),
-			logius: $this->createMock(originalClassName: LogiusConnector::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			berichtenbox: $this->createMock(type: BerichtenboxService::class),
+			logius: $this->createMock(type: LogiusConnector::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$method = new \ReflectionMethod($controller, 'readRawBody');
 

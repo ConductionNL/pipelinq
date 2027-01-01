@@ -42,6 +42,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Date bounds on the timeline, worklog durations and the shapes a worklog save answers.
@@ -57,7 +58,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\TimelineRun::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TimelineSource::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ActivityOrigin::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\NonEmptyString::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\NonEmptyString::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ActivityTimelineServiceCoverageTest extends TestCase {
 
@@ -105,7 +106,7 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 	 * @return ActivityTimelineService
 	 */
 	private function makeService(array $notes=[]): ActivityTimelineService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default='') => match ($key) {
 				'register' => $this->registerId,
@@ -118,11 +119,11 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createMock(type: TicketService::class);
 		$tickets->method('getSchemaId')->willReturn('ticket-s');
 		$tickets->method('save')->willReturnCallback(fn (): mixed => $this->saveResult);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $params): array {
 				$filters = $params['filters'];
@@ -149,7 +150,7 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$service = $this->createMock(type: ObjectEntityInterface::class);
 		$service->method('getObject')->willReturn(['name' => 'Locatiebezoek']);
 		$objects->method('find')->willReturnCallback(
 			static function (int|string $id) use ($service): ?ObjectEntityInterface {
@@ -161,7 +162,7 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$notesService = $this->createMock(originalClassName: NotesService::class);
+		$notesService = $this->createMock(type: NotesService::class);
 		$notesService->method('getNotes')->willReturnCallback(
 			static function (string $type, string $id) use ($notes): array {
 				if ($type === 'openregister' && $id === 'client-1') {
@@ -172,26 +173,26 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			}
 		);
 
-		$fatma = $this->createMock(originalClassName: IUser::class);
+		$fatma = $this->createMock(type: IUser::class);
 		$fatma->method('getDisplayName')->willReturn('Fatma Yildiz');
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnMap([['fatma', $fatma], ['gone', null]]);
 
 		$reader = $this->emailReader;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('has')->willReturnCallback(
 			static fn (string $id): bool => $reader !== null && $id === 'OCA\\OpenRegister\\Contract\\EmailLinkReaderInterface'
 		);
 		$container->method('get')->willReturnCallback(static fn (): ?object => $reader);
 
-		$formatter = $this->createMock(originalClassName: IDateTimeFormatter::class);
+		$formatter = $this->createMock(type: IDateTimeFormatter::class);
 		$formatter->method('formatDateTime')->willReturn('8 oktober 2026 om 14:00');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new ActivityTimelineService(
 			appConfig: $config,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			logger: $logger,
 			ticketService: $tickets,
 			reader: new ActivityTimelineReader(

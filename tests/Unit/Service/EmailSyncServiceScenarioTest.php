@@ -26,6 +26,7 @@ use OCA\Pipelinq\Service\EmailSyncService;
 use OCA\Pipelinq\Service\SyncedEmail;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * result is read from what is stored for the user at call time.
  */
 #[CoversClass(EmailSyncService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EmailLinkTarget::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SyncedEmail::class)]
 class EmailSyncServiceScenarioTest extends TestCase {
 
 	/**

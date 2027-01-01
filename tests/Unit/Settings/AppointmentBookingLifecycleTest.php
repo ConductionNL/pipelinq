@@ -33,7 +33,7 @@ class AppointmentBookingLifecycleTest extends TestCase {
 	 * @return array<string, mixed> The lifecycle annotation.
 	 */
 	private function lifecycle(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register  = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

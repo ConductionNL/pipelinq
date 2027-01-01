@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -31,10 +32,9 @@ use ReflectionClass;
  * ObjectService and ObjectEntity come from the suite's stubs, whether or not the
  * real OpenRegister app is autoloadable in the same process.
  *
- * @coversNothing
- *
  * @spec openspec/specs/test-harness/spec.md#requirement-deterministic-openregister-stub-precedence-in-the-unit-suite
  */
+#[CoversNothing]
 class OpenRegisterStubPrecedenceTest extends TestCase {
 
 	/**

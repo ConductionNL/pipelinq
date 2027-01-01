@@ -38,7 +38,7 @@ class PosRoleCountPushdownTest extends TestCase {
 	 * @return void
 	 */
 	public function testRoleFilterIsPushedDownAndMissingFlagCounts(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default=''): string {
 				return match ($key) {
@@ -104,7 +104,7 @@ class PosRoleCountPushdownTest extends TestCase {
 
 		$service = new PosRoleService(
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objectService: $fake,
 			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),

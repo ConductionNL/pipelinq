@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\PortalClientCollections;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * What a client organisation may read through the portal: scoping, narrowing and the field projection.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\PortalClientCollections::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\PortalClientCollections::class)]
 #[UsesClass(\OCA\Pipelinq\Portal\PortalContractSigning::class)]
 class PortalClientCollectionsTest extends TestCase {
 
@@ -83,6 +83,15 @@ class PortalClientCollectionsTest extends TestCase {
 			'contactmoments' => ['clientContactmomentsCollection', 'interaction'],
 		];
 	}//end ticketCollections()
+
+	/**
+	 * The ticket collection methods alone, for tests that do not read the type.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function ticketCollectionMethods(): array {
+		return array_map(static fn (array $row): array => [$row[0]], self::ticketCollections());
+	}//end ticketCollectionMethods()
 
 	/**
 	 * One collection, read from a host that supplies the register and the label sets.
@@ -157,7 +166,7 @@ class PortalClientCollectionsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	#[DataProvider('ticketCollections')]
+	#[DataProvider('ticketCollectionMethods')]
 	public function testNoTicketCollectionShowsBackOfficeFields(string $method): void {
 		$fields = $this->collection(method: $method)['fields'];
 

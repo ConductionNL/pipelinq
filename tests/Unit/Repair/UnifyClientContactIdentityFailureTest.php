@@ -41,6 +41,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -153,16 +154,10 @@ final class FailingIdentityStore {
 #[UsesClass(IdentityKind::class)]
 #[UsesClass(IdentityPass::class)]
 #[UsesClass(IdentityTally::class)]
-#[UsesClass(EntityPayload::class)]
-#[UsesClass(SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\IdentityContactMatcher::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\IdentityMomentRekeyer::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\IdentityResolver::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\IdentitySourceRecordWriter::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\IdentityUnification::class)]
+#[UsesTrait(EntityPayload::class)]
+#[UsesTrait(SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\MigratePosBookkeepingToShillinq::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
 final class UnifyClientContactIdentityFailureTest extends TestCase {
 
 	/**

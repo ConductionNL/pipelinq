@@ -44,12 +44,12 @@ class LeadListConfigTest extends TestCase {
 	 * @return LeadListConfig
 	 */
 	private function configWith(string $stored, string $opening = ''): LeadListConfig {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')
 			->with('pipelinq', 'lead_stale_threshold_days', '')
 			->willReturn($stored);
 
-		$pipelineDefaults = $this->createMock(originalClassName: LeadPipelineDefault::class);
+		$pipelineDefaults = $this->createMock(type: LeadPipelineDefault::class);
 		$pipelineDefaults->method('openingPipelineId')->willReturn($opening);
 
 		return new LeadListConfig(appConfig: $appConfig, pipelineDefaults: $pipelineDefaults);

@@ -147,18 +147,18 @@ class SubmittedLeadListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStoredLeadRegistersForTheCampaignEventOnce(): void {
-		$signups = $this->createMock(originalClassName: SubmittedLeadEventSignup::class);
+		$signups = $this->createMock(type: SubmittedLeadEventSignup::class);
 		$signups->expects($this->once())->method('registerFor')
 			->with('lead-1', $this->callback(callback: static fn (array $lead): bool => $lead['campaignId'] === 'camp-1'));
 		$this->store = new InMemoryListObjectStore();
-		$config      = $this->createMock(originalClassName: IAppConfig::class);
+		$config      = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => (['lead_schema' => '30'][$key] ?? $default)
 		);
 		$listener = new SubmittedLeadListener(
 			appConfig: $config,
 			container: self::services(intake: new SubmittedLeadIntake(store: $this->store, touchpoints: new TouchpointService(store: $this->store)), signups: $signups),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$lead     = ['campaignId' => 'camp-1', 'nonce' => 'nonce-1', 'contact' => 'contact-1', 'submitterEmail' => 'jane@example.com'];
 

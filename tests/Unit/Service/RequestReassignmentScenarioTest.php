@@ -60,7 +60,7 @@ class RequestReassignmentScenarioTest extends TestCase {
 	 * @return void
 	 */
 	private function reassign(ActivityService $activity): void {
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->method('createNotification')->willReturnCallback(fn (): INotification => $this->notification());
 		$manager->method('notify')->willReturnCallback(
 			function (INotification $notification): void {
@@ -68,15 +68,15 @@ class RequestReassignmentScenarioTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturn('true');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger     = $this->createMock(type: LoggerInterface::class);
 		$notifier   = new NotificationService(notificationManager: $manager, config: $config, logger: $logger);
 		$dispatcher = new ObjectEventDispatcher(notifyService: $notifier, activityService: $activity, userSession: $session);
 
@@ -100,7 +100,7 @@ class RequestReassignmentScenarioTest extends TestCase {
 	 */
 	private function notification(): INotification {
 		$state        = ['user' => '', 'subject' => '', 'parameters' => []];
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		foreach (['setApp', 'setDateTime', 'setObject'] as $setter) {
 			$notification->method($setter)->willReturnSelf();
 		}
@@ -143,7 +143,7 @@ class RequestReassignmentScenarioTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNewHandlerIsNotifiedOfTheRequest(): void {
-		$this->reassign(activity: $this->createMock(originalClassName: ActivityService::class));
+		$this->reassign(activity: $this->createMock(type: ActivityService::class));
 
 		$this->assertSame(
 			expected: [['maria', 'ticket_assigned', ['title' => 'Storing waterleiding', 'entityType' => 'ticket', 'author' => 'admin']]],
@@ -158,7 +158,7 @@ class RequestReassignmentScenarioTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReassignmentIsPublishedAsAnActivity(): void {
-		$activity = $this->createMock(originalClassName: ActivityService::class);
+		$activity = $this->createMock(type: ActivityService::class);
 		$activity->expects($this->once())->method('publishAssigned')->with('ticket', 'Storing waterleiding', 'maria', 'req-1');
 
 		$this->reassign(activity: $activity);

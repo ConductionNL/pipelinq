@@ -41,7 +41,7 @@ class LeadDerivedReadCalculationsTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function leadSchema(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$schemas = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile()['components']['schemas'];

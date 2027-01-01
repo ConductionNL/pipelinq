@@ -181,7 +181,7 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 				return $response;
 			}
 		);
-		$service = $this->createMock(originalClassName: IClientService::class);
+		$service = $this->createMock(type: IClientService::class);
 		$service->method('newClient')->willReturnCallback(
 			function () use ($client): IClient {
 				$this->trace[] = ['newClient'];
@@ -210,7 +210,7 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['warning', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -268,16 +268,16 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 			] + $search->criteria
 		);
 
-		$kvk = $this->createMock(originalClassName: KvkLookupInterface::class);
+		$kvk = $this->createMock(type: KvkLookupInterface::class);
 		$kvk->method('searchCompanies')->willReturnCallback(
 			static fn (CompanySearch $search): array => $answer('kvk search', $asked($search))
 		);
 		$kvk->method('lookupByKvkNumber')->willReturnCallback(static fn (string $number): array => $answer('kvk company', $number));
-		$openCorporates = $this->createMock(originalClassName: OpenCorporatesSearchInterface::class);
+		$openCorporates = $this->createMock(type: OpenCorporatesSearchInterface::class);
 		$openCorporates->method('searchCompanies')->willReturnCallback(
 			static fn (CompanySearch $search): array => $answer('opencorporates search', $asked($search))
 		);
-		$searches = $this->createMock(originalClassName: CompanySearchFactoryInterface::class);
+		$searches = $this->createMock(type: CompanySearchFactoryInterface::class);
 		$searches->method('search')->willReturnCallback(
 			static fn (string $query, int $limit, int $page): CompanySearch => new CompanySearch(query: $query, limit: $limit, page: $page)
 		);

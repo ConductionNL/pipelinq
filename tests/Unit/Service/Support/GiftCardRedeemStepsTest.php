@@ -24,7 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\GiftCardRedemption;
 use OCA\Pipelinq\Service\Support\GiftCardRedeemSteps;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -32,7 +32,7 @@ use RuntimeException;
 /**
  * The checks, the debit and the replay of a gift card redemption.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\GiftCardRedeemSteps::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\GiftCardRedeemSteps::class)]
 #[UsesClass(\OCA\Pipelinq\Service\GiftCardDebit::class)]
 #[UsesClass(\OCA\Pipelinq\Service\GiftCardRedemption::class)]
 class GiftCardRedeemStepsTest extends TestCase {

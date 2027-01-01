@@ -87,10 +87,10 @@ class ExportWorkerJobTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->timeFactory = $this->createMock(originalClassName: ITimeFactory::class);
-		$this->runs = $this->createMock(originalClassName: ExportRunService::class);
-		$this->execution = $this->createMock(originalClassName: ExportExecutionService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->timeFactory = $this->createMock(type: ITimeFactory::class);
+		$this->runs = $this->createMock(type: ExportRunService::class);
+		$this->execution = $this->createMock(type: ExportExecutionService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->timeFactory->method('getTime')->willReturn(time());
 
@@ -322,13 +322,13 @@ class ExportWorkerJobTest extends TestCase {
 	 * @return SystemServiceAccount The account.
 	 */
 	private function signedInAccount(): SystemServiceAccount {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
 
 		return new SystemServiceAccount(
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userManager: $this->createMock(type: IUserManager::class),
 			userSession: $session,
-			random: $this->createMock(originalClassName: ISecureRandom::class)
+			random: $this->createMock(type: ISecureRandom::class)
 		);
 	}//end signedInAccount()
 }//end class

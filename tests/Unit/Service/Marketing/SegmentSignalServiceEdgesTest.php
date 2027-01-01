@@ -264,7 +264,7 @@ class SegmentSignalServiceEdgesTest extends TestCase {
 	 * @return SegmentSignalService The service.
 	 */
 	private function service(): SegmentSignalService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -272,7 +272,7 @@ class SegmentSignalServiceEdgesTest extends TestCase {
 			fn (string $app, string $key, int $default = 0): int => $default
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn((int)strtotime(self::NOW));
 
 		return new SegmentSignalService(

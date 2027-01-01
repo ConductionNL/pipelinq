@@ -84,10 +84,10 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->deposit = $this->createMock(originalClassName: AppointmentDepositService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->deposit = $this->createMock(type: AppointmentDepositService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {

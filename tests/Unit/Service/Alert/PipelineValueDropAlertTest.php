@@ -79,7 +79,7 @@ class PipelineValueDropAlertTest extends TestCase {
 	 * @return PipelineValueDropAlert
 	 */
 	private function alert(): PipelineValueDropAlert {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -90,7 +90,7 @@ class PipelineValueDropAlertTest extends TestCase {
 			}
 		);
 
-		$reader = $this->createMock(originalClassName: OpenPipelineValue::class);
+		$reader = $this->createMock(type: OpenPipelineValue::class);
 		$reader->method('total')->willReturnCallback(
 			callback: function (): float {
 				$this->reads++;
@@ -98,7 +98,7 @@ class PipelineValueDropAlertTest extends TestCase {
 			}
 		);
 
-		$notifications = $this->createMock(originalClassName: NotificationService::class);
+		$notifications = $this->createMock(type: NotificationService::class);
 		$notifications->method('sendNotification')->willReturnCallback(
 			callback: function (string $userId, string $subject, array $parameters): void {
 				$this->sent[] = [$userId, $subject, $parameters];
@@ -107,21 +107,21 @@ class PipelineValueDropAlertTest extends TestCase {
 
 		$users = [];
 		foreach (['admin', 'beheer'] as $uid) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$users[] = $user;
 		}
 
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn($users);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('get')->with('admin')->willReturn($group);
 
 		return new PipelineValueDropAlert(
 			pipelineValue: $reader,
 			appConfig: $appConfig,
 			notice: new PipelineValueDropNotice(notificationService: $notifications, groupManager: $groups),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end alert()
 
@@ -281,21 +281,21 @@ class PipelineValueDropAlertTest extends TestCase {
 	public function testAnUnreadableValueKeepsNothing(): void {
 		$this->store[PipelineValueDropAlert::CONFIG_KEY] = '20';
 		$this->store[PipelineValueDropAlert::SNAPSHOT_KEY] = '{"date":"2026-12-06","value":500000}';
-		$reader = $this->createMock(originalClassName: OpenPipelineValue::class);
+		$reader = $this->createMock(type: OpenPipelineValue::class);
 		$reader->method('total')->willThrowException(new \RuntimeException('OpenRegister down'));
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
 		$appConfig->expects($this->never())->method('setValueString');
-		$notifications = $this->createMock(originalClassName: NotificationService::class);
+		$notifications = $this->createMock(type: NotificationService::class);
 		$notifications->expects($this->never())->method('sendNotification');
 
 		$alert = new PipelineValueDropAlert(
 			pipelineValue: $reader,
 			appConfig: $appConfig,
-			notice: new PipelineValueDropNotice(notificationService: $notifications, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			notice: new PipelineValueDropNotice(notificationService: $notifications, groupManager: $this->createMock(type: IGroupManager::class)),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
 		$this->assertFalse(condition: $alert->check(today: new DateTimeImmutable('2026-12-07 07:00')));
@@ -307,9 +307,9 @@ class PipelineValueDropAlertTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnAdminGroupNobodyIsNotified(): void {
-		$notifications = $this->createMock(originalClassName: NotificationService::class);
+		$notifications = $this->createMock(type: NotificationService::class);
 		$notifications->expects($this->never())->method('sendNotification');
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('get')->willReturn(null);
 
 		$notice = new PipelineValueDropNotice(notificationService: $notifications, groupManager: $groups);

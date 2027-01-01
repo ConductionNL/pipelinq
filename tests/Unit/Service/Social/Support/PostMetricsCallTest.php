@@ -25,13 +25,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social\Support;
 use OCA\Pipelinq\Service\Social\SocialAdapterCall;
 use OCA\Pipelinq\Service\Social\Support\PostMetricsCall;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A GET for an identified post, nothing for a blank id.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Social\Support\PostMetricsCall::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Social\Support\PostMetricsCall::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
 class PostMetricsCallTest extends TestCase {
 

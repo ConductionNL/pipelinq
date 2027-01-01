@@ -78,9 +78,9 @@ class ReceiptLayoutTest extends TestCase {
 			$layout = new ReceiptLayout(width: $width, invoice: false);
 			$lines  = $layout->wrappedRow(left: $label, right: '€123,45');
 
-			$this->assertGreaterThan(expected: 1, actual: count($lines));
+			$this->assertGreaterThan(minimum: 1, actual: count($lines));
 			foreach ($lines as $line) {
-				$this->assertLessThanOrEqual(expected: $width, actual: mb_strlen($line));
+				$this->assertLessThanOrEqual(maximum: $width, actual: mb_strlen($line));
 			}
 
 			$this->assertStringEndsWith(suffix: '€123,45', string: $lines[0]);

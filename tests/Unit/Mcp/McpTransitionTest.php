@@ -85,7 +85,7 @@ class McpTransitionTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')
 			->with('OCA\\OpenRegister\\Service\\Lifecycle\\TransitionEngine')
 			->willReturn($engine);
@@ -178,7 +178,7 @@ class McpTransitionTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingEngineIsNotConfigured(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no such service'));
 		$transition = new McpTransition(container: $container, mcp: new McpAnswer(logger: new NullLogger()), logger: new NullLogger());
 
