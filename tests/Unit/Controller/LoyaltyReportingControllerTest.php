@@ -340,11 +340,8 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTierDistributionCountsWithoutTheAggregationRunner(): void {
-		// The runner is injected now (ADR-083), so "unavailable" can no longer
-		// be modelled by a container that refuses to resolve it. It is modelled
-		// where the service actually observes it: getTierReport() falls back
-		// only when runAdhocByRef() RAISES, which is what an unreachable
-		// OpenRegister aggregation backend does.
+		// The runner is unreachable, and the tier report never needed it: the
+		// counts come from the engine's render of the loyalty template.
 		$runner = $this->createStub(AggregationRunner::class);
 		$runner->method('runAdhocByRef')
 			->willThrowException(new \RuntimeException('OpenRegister aggregation unavailable'));
@@ -370,6 +367,26 @@ class LoyaltyReportingControllerTest extends TestCase {
 
 		$this->assertSame(['gold' => 2, 'silver' => 1, 'unassigned' => 1], $byTier);
 	}//end testTierDistributionCountsWithoutTheAggregationRunner()
+
+	/**
+	 * When the engine cannot render (the loyalty template is not installed) each
+	 * report answers 503 with the reason, not an uncaught exception.
+	 *
+	 * @return void
+	 */
+	public function testAnEngineThatCannotRenderAnswersServiceUnavailable(): void {
+		$service = $this->createMock(LoyaltyReportingService::class);
+		$failure = new \RuntimeException('The report template loyalty is not installed');
+		$service->method('getKpis')->willThrowException($failure);
+		$service->method('getLiabilitySnapshot')->willThrowException($failure);
+		$service->method('getTierReport')->willThrowException($failure);
+		$controller = $this->buildController($service);
+
+		foreach ([$controller->kpis(programmeId: 'prog-1'), $controller->liability(programmeId: 'prog-1'), $controller->tierDistribution(programmeId: 'prog-1')] as $response) {
+			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+			$this->assertSame(['message' => 'The report template loyalty is not installed'], $response->getData());
+		}
+	}//end testAnEngineThatCannotRenderAnswersServiceUnavailable()
 
 	/**
 	 * The tier report names each tier after its rule and lists every tier of
