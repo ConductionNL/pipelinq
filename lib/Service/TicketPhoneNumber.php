@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\TicketPhoneNumberInterface;
+use Override;
 
 /**
  * Reads the number a ticket is about from whichever field its writer filled,
@@ -92,7 +93,7 @@ class TicketPhoneNumber implements TicketPhoneNumberInterface {
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.2
 	 */
-	#[\Override]
+	#[Override]
 	public function e164(array $ticket): ?string {
 		$raw = $this->rawNumber(ticket: $ticket);
 		if ($raw === null) {
