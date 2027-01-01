@@ -120,8 +120,13 @@ class FormDestinationBackfillTest extends TestCase {
 			}//end saveObject()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
+		$objects = $this->objects;
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => $id === 'OCA\\OpenRegister\\Service\\ObjectService'
+				? $objects
+				: throw new \LogicException('Unexpected service requested: '.$id)
+		);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 		$store = new InMemoryListObjectStore(

@@ -97,7 +97,7 @@ class BlastTrackingControllerTest extends TestCase {
 	 */
 	public function testOpenWithValidTokenRecordsAndReturnsPixel(): void {
 		$tracking = $this->createMock(TrackingLinkService::class);
-		$tracking->method('verifyToken')->with('good-token')->willReturn(['d' => self::DELIVERY_ID, 'u' => null]);
+		$tracking->method('verifyToken')->willReturnMap([['good-token', ['d' => self::DELIVERY_ID, 'u' => null]]]);
 		$tracking->expects($this->once())->method('recordOpen')->with(self::DELIVERY_ID);
 
 		$controller = new BlastTrackingController($this->request, $tracking, $this->createMock(IThrottler::class), $this->logger);
@@ -155,10 +155,10 @@ class BlastTrackingControllerTest extends TestCase {
 	 */
 	public function testClickWithValidTokenRedirectsAndRecords(): void {
 		$tracking = $this->createMock(TrackingLinkService::class);
-		$tracking->method('verifyToken')->with('good-token')->willReturn([
+		$tracking->method('verifyToken')->willReturnMap([['good-token', [
 			'd' => self::DELIVERY_ID,
 			'u' => 'https://pipelinq.nl/q4?utm_campaign=gemeente',
-		]);
+		]]]);
 		$tracking->expects($this->once())
 			->method('recordClick')
 			->with(self::DELIVERY_ID, 'https://pipelinq.nl/q4?utm_campaign=gemeente');
