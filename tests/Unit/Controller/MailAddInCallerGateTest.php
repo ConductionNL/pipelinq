@@ -36,7 +36,7 @@ class MailAddInCallerGateTest extends TestCase {
 	 */
 	private function gate(?string $uid, string $header='', bool $privileged=false): MailAddInCallerGate {
 		$request = $this->createMock(type: IRequest::class);
-		$request->method('getHeader')->with('Authorization')->willReturn($header);
+		$request->method('getHeader')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['Authorization'], array_slice($args, 0, count(['Authorization']))) ?? $header));
 		$session = $this->createMock(type: IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
