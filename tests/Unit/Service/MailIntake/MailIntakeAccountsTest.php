@@ -92,7 +92,7 @@ final class MailIntakeAccountsTest extends TestCase {
 	public function testTheSelectionIsReadBackAndJunkIgnored(): void {
 		foreach (['[3,"9",0,"x"]' => [3, 9], 'not json' => [], '{"a":3}' => [3]] as $stored => $expected) {
 			$config = $this->createMock(type: IAppConfig::class);
-			$config->method('getValueString')->with('pipelinq', 'inboundMail.accounts', '[]')->willReturn($stored);
+			$config->expects($this->atLeastOnce())->method('getValueString')->with('pipelinq', 'inboundMail.accounts', '[]')->willReturn($stored);
 			$service = new MailIntakeAccounts(
 				db: $this->createMock(type: IDBConnection::class),
 				appConfig: $config,

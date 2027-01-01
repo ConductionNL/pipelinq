@@ -207,7 +207,7 @@ class ActivityTimelineReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoEmailReaderMeansNoEmails(): void {
-		$this->container->method('get')->with(self::EMAIL_READER)->willThrowException(
+		$this->container->expects($this->once())->method('get')->with(self::EMAIL_READER)->willThrowException(
 			new class ('not in the container') extends RuntimeException implements NotFoundExceptionInterface {
 			}
 		);
@@ -245,7 +245,7 @@ class ActivityTimelineReaderTest extends TestCase {
 		};
 		// Nextcloud's app container answers has() false for another app's alias.
 		$this->container->method('has')->willReturn(false);
-		$this->container->method('get')->with(self::EMAIL_READER)->willReturn($reader);
+		$this->container->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([self::EMAIL_READER], array_slice($args, 0, count([self::EMAIL_READER]))) ?? $reader));
 
 		$this->assertSame([['subject' => 'A'], ['subject' => 'B']], $this->reader()->linkedEmails(entityId: 'e-1'));
 		$this->assertSame(['e-1', 200], $reader->args);
@@ -284,7 +284,7 @@ class ActivityTimelineReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnusableCalendarLeafGivesNoEvents(): void {
-		$this->container->method('has')->with(self::CALENDAR_LEAF)->willReturn(true);
+		$this->container->method('has')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([self::CALENDAR_LEAF], array_slice($args, 0, count([self::CALENDAR_LEAF]))) ?? true));
 		$this->container->method('get')->willReturnOnConsecutiveCalls(
 			new class () {
 			},

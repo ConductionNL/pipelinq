@@ -2701,7 +2701,6 @@ OC.L10N.register(
         "Skip": "Overslaan",
         "Continue in {app}": "Verder in {app}",
         "Readiness": "Gereedheid",
-        "Package": "Pakket",
         "Version {version} · shipped with {app}": "Versie {version} · meegeleverd met {app}",
         "The packages could not be read.": "De pakketten konden niet worden gelezen.",
         "In development": "In ontwikkeling",
@@ -15638,7 +15637,16 @@ OC.L10N.register(
         "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.": "Als je goedkeurt, vernietigt OpenRegister de records op deze lijst. Records onder een juridische bewaarplicht blijven bewaard.",
         "Destruction list of": "Vernietigingslijst van",
         "Nothing to review. No destruction list holds clients or contact persons.": "Niets te beoordelen. Geen vernietigingslijst bevat klanten of contactpersonen.",
-        "The decision could not be saved.": "De beslissing kon niet worden opgeslagen."
+        "The decision could not be saved.": "De beslissing kon niet worden opgeslagen.",
+        "Data location": "Locatie van de gegevens",
+        "For a request for a new environment: how many users the client expects.": "Bij een aanvraag voor een nieuwe omgeving: hoeveel gebruikers de klant verwacht.",
+        "For a request for a new environment: the address name the client asked for, the part before the platform domain.": "Bij een aanvraag voor een nieuwe omgeving: de adresnaam die de klant vroeg, het deel voor het platformdomein.",
+        "For a request for a new environment: the country or region where the client wants the data stored, as a short key.": "Bij een aanvraag voor een nieuwe omgeving: het land of gebied waar de klant de gegevens opgeslagen wil hebben, als korte sleutel.",
+        "For a request for a new environment: the organisation the environment is for, as the client entered it.": "Bij een aanvraag voor een nieuwe omgeving: de organisatie waarvoor de omgeving is, zoals de klant die invulde.",
+        "For a request for a new environment: the package the client chose, as a short key from the portal's package list.": "Bij een aanvraag voor een nieuwe omgeving: het pakket dat de klant koos, als korte sleutel uit de pakketlijst van het portaal.",
+        "Number of users": "Aantal gebruikers",
+        "Package": "Pakket",
+        "Requested address": "Gewenst adres"
     },
     "nplurals=2; plural=(n != 1);"
 )

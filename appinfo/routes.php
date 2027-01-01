@@ -123,6 +123,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         // Prospect discovery
         ['name' => 'prospect#index', 'url' => '/api/prospects', 'verb' => 'GET'],
+        ['name' => 'prospectClient#create', 'url' => '/api/prospects/{kvk}/client', 'verb' => 'POST'],
         // Look up a company abroad, board PqProspects (specify-capability-rows 7.1).
         ['name' => 'prospectAbroad#search', 'url' => '/api/prospects/abroad', 'verb' => 'GET'],
 

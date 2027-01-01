@@ -57,7 +57,7 @@ class AgentPanelReaderTest extends TestCase {
 	private function reader(array $calls, CallerResolver $resolver, bool $active = true): AgentPanelReader {
 		$mirror = $this->createMock(MirroredCallReader::class);
 		$mirror->method('isActive')->willReturn($active);
-		$mirror->method('openCallsFor')->with('noor')->willReturn($calls);
+		$mirror->method('openCallsFor')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['noor'], array_slice($args, 0, count(['noor']))) ?? $calls));
 
 		return new AgentPanelReader($mirror, $resolver);
 	}//end reader()
