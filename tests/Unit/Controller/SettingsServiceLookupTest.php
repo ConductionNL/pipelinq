@@ -63,9 +63,9 @@ class SettingsServiceLookupTest extends TestCase {
 	 * @return SettingsController|ProspectSettingsController
 	 */
 	private function controller(string $which, array $installed, ContainerInterface $container): object {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($installed);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		if ($which === 'prospect') {
 			return new ProspectSettingsController(
 				$request,
@@ -96,8 +96,8 @@ class SettingsServiceLookupTest extends TestCase {
 	 */
 	#[DataProvider('controllers')]
 	public function testInstalledReturnsTheContainerServices(string $which): void {
-		$objects = $this->createMock(ObjectServiceInterface::class);
-		$config  = $this->createMock(ConfigurationService::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
+		$config  = $this->createStub(ConfigurationService::class);
 		$asked   = [];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

@@ -84,7 +84,7 @@ class PortalTicketResolveControllerTest extends TestCase {
 			]
 		);
 
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnMap(
 			[
@@ -93,7 +93,7 @@ class PortalTicketResolveControllerTest extends TestCase {
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createStub(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'org-1']);
 
 		return new PortalOwnTicketController(

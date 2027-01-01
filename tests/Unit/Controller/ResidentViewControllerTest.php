@@ -65,7 +65,7 @@ class ResidentViewControllerTest extends TestCase {
 	 */
 	private function controller(bool $portaliq = false, bool $exposeName = false, bool $configured = true): ResidentViewController {
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('isConfigured')->willReturn($configured);
 		$tickets->method('getRegisterId')->willReturn('20');
 		$tickets->method('getSchemaId')->willReturn('40');
@@ -80,12 +80,12 @@ class ResidentViewControllerTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 		);
 
-		$tenant = $this->createMock(PortalTenantService::class);
+		$tenant = $this->createStub(PortalTenantService::class);
 		$tenant->method('getConfig')->willReturnCallback(
 			static fn (string $id): ?array => $id === PortalTenantService::DEFAULT_TENANT ? ['exposeAssigneeName' => $exposeName] : null
 		);
 
-		$apps = $this->createMock(IAppManager::class);
+		$apps = $this->createStub(IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'portaliq' && $portaliq);
 
 		return new ResidentViewController(

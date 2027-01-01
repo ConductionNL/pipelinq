@@ -65,7 +65,7 @@ class SlaTermControllerTest extends TestCase {
 	 * @return SlaTermController
 	 */
 	private function controller(string $type): SlaTermController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($type): mixed {
 				if ($key === 'type') {

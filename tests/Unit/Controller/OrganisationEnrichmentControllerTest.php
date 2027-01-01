@@ -50,10 +50,10 @@ class OrganisationEnrichmentControllerTest extends TestCase {
 	 * @return OrganisationEnrichmentController The controller.
 	 */
 	private function controller(OrganisationEnrichmentService $service, bool $privileged, mixed $param): OrganisationEnrichmentController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturn($param);
 		$user = $this->createConfiguredMock(IUser::class, ['getUID' => 'pieter']);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new OrganisationEnrichmentController(

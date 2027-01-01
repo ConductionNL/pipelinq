@@ -168,7 +168,7 @@ class SchedulesControllerGoldenTest extends TestCase {
 	private function runCase(array $case): array {
 		$this->trace = [];
 		$params = ($case['params'] ?? []);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);
@@ -177,7 +177,7 @@ class SchedulesControllerGoldenTest extends TestCase {
 			static fn (string $name): string => ($name === 'Accept-Language' ? 'nl-NL,nl;q=0.9' : '')
 		);
 
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(
 			function (string $uid): bool {
 				$this->trace[] = ['isAdmin' => $uid];
@@ -217,11 +217,11 @@ class SchedulesControllerGoldenTest extends TestCase {
 	private function session(?string $uid): IUserSession {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end session()
@@ -239,7 +239,7 @@ class SchedulesControllerGoldenTest extends TestCase {
 			't-bob' => ['id' => 't-bob', 'assigneeUserId' => 'bob', 'status' => 'open'],
 			't-none' => ['id' => 't-none', 'status' => 'open'],
 		];
-		$tasks = $this->createMock(ScheduledTaskService::class);
+		$tasks = $this->createStub(ScheduledTaskService::class);
 		$tasks->method('applyAcceptLanguage')->willReturnCallback(
 			function (string $acceptLanguage): void {
 				$this->trace[] = ['applyAcceptLanguage' => $acceptLanguage];
@@ -325,7 +325,7 @@ class SchedulesControllerGoldenTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context = []) use ($level): void {

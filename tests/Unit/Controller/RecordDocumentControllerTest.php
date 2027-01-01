@@ -156,12 +156,12 @@ class RecordDocumentControllerTest extends TestCase
      */
     private function controller(bool $signedIn=true): RecordDocumentController
     {
-        $user = $this->createMock(type: IUser::class);
+        $user = $this->createStub(type: IUser::class);
         $user->method('getUID')->willReturn('pieter');
-        $session = $this->createMock(type: IUserSession::class);
+        $session = $this->createStub(type: IUserSession::class);
         $session->method('getUser')->willReturn(null);
         if ($signedIn === true) {
-            $session = $this->createMock(type: IUserSession::class);
+            $session = $this->createStub(type: IUserSession::class);
             $session->method('getUser')->willReturn($user);
         }
 
