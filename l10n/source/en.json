@@ -1,5 +1,13 @@
 {
     "translations": {
+        "Companies that match your ideal customer profile and are not clients yet. An administrator sets the profile in the Pipelinq settings.": "Companies that match your ideal customer profile and are not clients yet. An administrator sets the profile in the Pipelinq settings.",
+        "No prospects found. Set your ideal customer profile in the Pipelinq settings.": "No prospects found. Set your ideal customer profile in the Pipelinq settings.",
+        "{shown} of {total} prospects · best fit first": "{shown} of {total} prospects · best fit first",
+        "Fit": "Fit",
+        "The company becomes an organisation in Relations and leaves this list.": "The company becomes an organisation in Relations and leaves this list.",
+        "Client added": "Client added",
+        "The client could not be added.": "The client could not be added.",
+        "Company abroad": "Company abroad",
         "The share of time, in percent, the service is promised to be available.": "The share of time, in percent, the service is promised to be available.",
         "The signer's name.": "The signer's name.",
         "When the contract was made ready for signing.": "When the contract was made ready for signing.",
