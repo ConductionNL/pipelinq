@@ -623,6 +623,59 @@ class FilinqLetterAdapterTest extends TestCase
 
 
     /**
+     * A client's stated salutation reaches the preview as a filled Aanhef.
+     *
+     * Pipelinq hands filinq only the client's reference, so the salutation is
+     * read from the stored record, and the Aanhef filinq fills from
+     * `client.salutation` comes back unchanged and marked filled.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/client-letters/spec.md#requirement-a-person-carries-the-salutation-they-asked-for
+     */
+    public function testAStatedSalutationFillsTheAanhef(): void
+    {
+        $adapter = $this->adapter(
+            templates: $this->templates(rows: []),
+            documents: $this->documents(
+                result: [
+                    'html'     => '<p>Geachte mevrouw De Vries,</p>',
+                    'warnings' => [],
+                    'fields'   => [
+                        [
+                            'path'   => 'client.salutation',
+                            'label'  => 'Aanhef',
+                            'source' => 'client.salutation',
+                            'value'  => 'Geachte mevrouw De Vries',
+                            'filled' => true,
+                        ],
+                    ],
+                    'complete' => true,
+                ]
+            )
+        );
+
+        $sanne   = ['register' => 'pipelinq', 'schema' => 'client', 'id' => 'sanne-de-vries'];
+        $preview = $adapter->preview(templateId: 'tpl-aanhef', dataRefs: [$sanne]);
+
+        $this->assertSame(
+            expected: ['generateMergePreview', 'tpl-aanhef', [$sanne], []],
+            actual: $this->calls[0],
+            message: 'Filinq gets the client reference, not a salutation pipelinq made up.'
+        );
+        $this->assertSame(
+            expected: [
+                ['label' => 'Aanhef', 'value' => 'Geachte mevrouw De Vries', 'source' => 'client.salutation', 'filled' => true],
+            ],
+            actual: $preview['fields']
+        );
+        $this->assertTrue(condition: $preview['complete']);
+        $this->assertSame(expected: [], actual: $preview['warnings']);
+
+    }//end testAStatedSalutationFillsTheAanhef()
+
+
+    /**
      * A filinq without the merge preview is named, not faked.
      *
      * @return void
