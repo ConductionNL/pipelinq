@@ -93,6 +93,8 @@ class ProspectController extends Controller {
 	 * @param string $lens    The lens to narrow to, empty for every prospect.
 	 *
 	 * @return JSONResponse The prospect results.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ProspectLens::apply() is a pure filter of the result list.
 	 */
 	private function discover(bool $refresh, int $limit, string $lens=''): JSONResponse {
 		try {
