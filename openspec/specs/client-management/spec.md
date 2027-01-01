@@ -65,6 +65,7 @@ The system MUST support creating client records of type `person` or `organizatio
 - AND the error message MUST indicate that type is required
 
 #### Scenario: Fail to create a client with invalid type
+@e2e exclude partly covered by tests/Unit/Settings/ClientTypeSchemaTest.php::testAClientTypeIsRequiredAndIsEitherPersonOrOrganization (phpunit: the client schema as the import composes it requires a type and allows only person and organization, so type government is not a valid value). Not covered: OpenRegister's rejection of a submitted client and its error message, which run in OpenRegister.
 
 - GIVEN a user with CRM access
 - WHEN they submit a new client form with name "Jan de Vries" and type "government"
