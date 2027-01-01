@@ -72,6 +72,30 @@ class ProspectLens {
 	}//end apply()
 
 	/**
+	 * A full discovery result narrowed to the lens, its total recounted, then cut to the limit.
+	 *
+	 * @param array $result The full discovery result, prospects sorted by score.
+	 * @param int   $limit  How many prospects to return; 0 returns all of them.
+	 *
+	 * @return array The result with `prospects`, `total` and `displayed` set for the lens.
+	 *
+	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-the-prospects-list-offers-lenses-a-filter-menu-and-a-search
+	 */
+	public function narrow(array $result, int $limit): array {
+		$matching = $this->apply(prospects: (array)($result['prospects'] ?? []));
+		$length   = null;
+		if ($limit > 0) {
+			$length = $limit;
+		}
+
+		$result['total']     = count($matching);
+		$result['prospects'] = array_slice(array: $matching, offset: 0, length: $length);
+		$result['displayed'] = count($result['prospects']);
+
+		return $result;
+	}//end narrow()
+
+	/**
 	 * Whether one prospect is in the lens.
 	 *
 	 * @param array<string, mixed> $prospect The prospect.

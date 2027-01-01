@@ -88,4 +88,22 @@ class ProspectLensTest extends TestCase {
 		$this->assertSame(expected: $all, actual: self::kept(lens: ''));
 		$this->assertSame(expected: $all, actual: self::kept(lens: 'everything'));
 	}//end testAnyOtherLensKeepsEveryProspect()
-}//end class
+
+	/**
+	 * Narrowing recounts the total over every match, then cuts to the limit.
+	 *
+	 * @return void
+	 */
+	public function testNarrowCountsEveryMatchThenCutsToTheLimit(): void {
+		$lens   = new ProspectLens(lens: 'good-fit', now: new DateTimeImmutable(datetime: '2027-01-02T12:00:00+00:00'));
+		$result = ['prospects' => self::prospects(), 'total' => 6, 'displayed' => 6];
+
+		$cut = $lens->narrow(result: $result, limit: 1);
+		$this->assertSame(expected: 2, actual: $cut['total']);
+		$this->assertSame(expected: 1, actual: $cut['displayed']);
+		$this->assertSame(expected: ['fit'], actual: array_column(array: $cut['prospects'], column_key: 'name'));
+
+		$all = $lens->narrow(result: $result, limit: 0);
+		$this->assertSame(expected: 2, actual: $all['displayed']);
+	}//end testNarrowCountsEveryMatchThenCutsToTheLimit()
+}
