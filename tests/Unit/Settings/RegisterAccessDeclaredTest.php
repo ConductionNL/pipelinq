@@ -71,7 +71,7 @@ class RegisterAccessDeclaredTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$this->config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 	}//end setUp()

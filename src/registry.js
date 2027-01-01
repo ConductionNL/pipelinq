@@ -131,10 +131,6 @@ import { lazyComponent } from '@conduction/nextcloud-vue'
 //     actions on the export controllers, nor the run-detail manifest +
 //     schema-snapshot drill-down). Object CRUD still flows through the shared
 //     object store; these views add the action surface. ---
-// --- Features & roadmap page. Was type:"roadmap", dispatched straight to
-//     the library's CnFeaturesAndRoadmapPage, which renders two tabs and
-//     declares no slots. FeaturesRoadmapView renders that page unchanged and
-//     adds one link to the help desk comparison on pipelinq.conduction.nl. ---
 // --- Flows (ADR-110 Decision 4). The list and the canvas are the shared
 //     `flows` / `flow-detail` manifest page types; only the SIDEBAR is an
 //     app component, because CnFlowSidebar has to mount in the NC app
@@ -189,6 +185,7 @@ import {
 } from './services/segmentForm.js'
 import { moveTicketStatus, ticketStatusTargets } from './utils/ticketBoardMoves.js'
 import { ticketPhoneSearch } from './utils/ticketPhoneSearch.js'
+import { PosCustomerSettingsSection, PosTillNoteSection } from './views/admin/posCustomerSettingsSection.js'
 
 // Every component here loads with the page, widget or dialog that uses it, not
 // with the app: the entry bundle holds the registry, not the components (as dossiq).
@@ -564,10 +561,6 @@ const WebFormPublishModal = lazyComponent(
 	() => import('./modals/WebFormPublishModal.vue'),
 	'WebFormPublishModal',
 )
-const PosCustomerSettingsView = lazyComponent(
-	() => import('./views/admin/PosCustomerSettings.vue'),
-	'PosCustomerSettingsView',
-)
 const BlastMonitorView = lazyComponent(
 	() => import('./views/blasts/BlastMonitor.vue'),
 	'BlastMonitorView',
@@ -587,10 +580,6 @@ const ResourceDetailView = lazyComponent(
 const ServiceDetailView = lazyComponent(
 	() => import('./views/bookings/ServiceDetail.vue'),
 	'ServiceDetailView',
-)
-const BulkChangesView = lazyComponent(
-	() => import('./views/bulk/BulkChanges.vue'),
-	'BulkChangesView',
 )
 const KccAgentPanelView = lazyComponent(
 	() => import('./views/kcc/KccAgentPanel.vue'),
@@ -640,10 +629,6 @@ const ExportRunsView = lazyComponent(
 	() => import('./views/export/ExportRuns.vue'),
 	'ExportRunsView',
 )
-const FeaturesRoadmapView = lazyComponent(
-	() => import('./views/FeaturesRoadmapView.vue'),
-	'FeaturesRoadmapView',
-)
 const FlowDetailSidebar = lazyComponent(
 	() => import('./views/flows/FlowDetailSidebar.vue'),
 	'FlowDetailSidebar',
@@ -671,10 +656,6 @@ const CampaignReportView = lazyComponent(
 const CompetitorWatchesView = lazyComponent(
 	() => import('./views/marketing/CompetitorWatches.vue'),
 	'CompetitorWatchesView',
-)
-const KeywordIntelligenceView = lazyComponent(
-	() => import('./views/marketing/KeywordIntelligence.vue'),
-	'KeywordIntelligenceView',
 )
 const SearchQueriesView = lazyComponent(
 	() => import('./views/marketing/SearchQueries.vue'),
@@ -723,10 +704,6 @@ const WinLossWidget = lazyComponent(
 const RequestConversionSection = lazyComponent(
 	() => import('./views/requests/RequestConversionSection.vue'),
 	'RequestConversionSection',
-)
-const RetentionReviewView = lazyComponent(
-	() => import('./views/settings/RetentionReview.vue'),
-	'RetentionReviewView',
 )
 const SocialAccountsView = lazyComponent(
 	() => import('./views/social/SocialAccountsView.vue'),
@@ -797,11 +774,6 @@ const registry = {
 		kind: 'page',
 		component: ProspectsView,
 		_note: 'Full-page expansion of ProspectWidget (refactor-pipelinq-ia-alignment): scored-prospect list with sortable columns + convert-to-lead action over the prospect Pinia store; lib has no declarative type for scored external-source enrichment.',
-	},
-	FeaturesRoadmapView: {
-		kind: 'page',
-		component: FeaturesRoadmapView,
-		_note: 'Wraps the library\'s CnFeaturesAndRoadmapPage and adds one link to the help desk capability comparison on pipelinq.conduction.nl/compare. The library component declares no slots, so the link cannot be added from the manifest; the page moves back to type:"roadmap" the day the library can carry it.',
 	},
 
 	// --- Dashboard widgets (rendered as #widget-{id} slots inside
@@ -987,10 +959,15 @@ const registry = {
 		...PANEL_WIDGET_META,
 		_note: "ZReportDetail grid widget, board PqZReport's Boekhouding card: the shillinq bookkeeping status and journal entry id, the manager-gated, idempotent pass-on-again action (POST /api/pos-bookkeeping/post) and the VAT and payment-method breakdowns (arrays on the Z-report, not child records). The GL journal itself is owned by shillinq (pipelinq-bookkeeping-to-shillinq).",
 	},
-	PosCustomerSettingsView: {
-		kind: 'page',
-		component: PosCustomerSettingsView,
-		_note: 'Admin settings panel for the POS customer-link lookup: search fields, purchase-history depth, marketing-consent sync toggle and the on-account-requires-customer invariant (pos-customer-link, REQ-PCL-006).',
+	PosCustomerSettingsSection: {
+		kind: 'section',
+		component: PosCustomerSettingsSection,
+		_note: 'The POS customer-link lookup settings as a shared fields section (CnSettingsFieldsSection): search fields, purchase-history depth, marketing-consent sync and the on-account-requires-customer invariant (pos-customer-link, REQ-PCL-006). Mounted by the PosCustomerSettings settings page and the pos-lookup admin tab.',
+	},
+	PosTillNoteSection: {
+		kind: 'section',
+		component: PosTillNoteSection,
+		_note: 'The note on the PosCustomerSettings settings page that says where cashiers see these settings, with a link to the till.',
 	},
 
 	// --- Cash register audit log (pos-kassakoppeling-audit). The list is a
@@ -1546,12 +1523,6 @@ const registry = {
 		component: ExportJobsView,
 		_note: 'Export-job list with per-row Test-run + Enable/Disable actions calling the export controller; declarative index cannot trigger the test/enable endpoints.',
 	},
-	// --- Client retention review (platform-client-retention). ---
-	RetentionReviewView: {
-		kind: 'page',
-		component: RetentionReviewView,
-		_note: "Destruction lists holding clients or contact persons, read from OpenRegister's archival API, with Approve and Reject on each list; the lists live in OpenRegister, not in a pipelinq schema, so no index page can render them.",
-	},
 	ExportJobFormView: {
 		kind: 'page',
 		component: ExportJobFormView,
@@ -1571,11 +1542,6 @@ const registry = {
 		kind: 'page',
 		component: KccAgentPanelView,
 		_note: "The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent's own mirrored call (kcc-agent-panel task 2).",
-	},
-	BulkChangesView: {
-		kind: 'page',
-		component: BulkChangesView,
-		_note: 'The bulk changes this person made to clients and contacts, with Undo through the OpenRegister reversal while its window is open (clients-bulk-edit-and-undo D4).',
 	},
 	ExportRunsView: {
 		kind: 'page',
@@ -1669,11 +1635,6 @@ const registry = {
 		kind: 'page',
 		component: CampaignReportView,
 		_note: 'The campaign report (marketing-campaigns, ADR-112): reach and clicks per channel, submissions, leads with the basis each one closed on, attributed value under first touch, last touch and linear, and the recorded cost, all from ONE GET /api/campaigns/{id}/report. Custom because the response joins four schemas plus shillinq AR invoices and carries three precomputed models, which no declarative index or dashboard primitive expresses; switching the model re-reads nothing.',
-	},
-	KeywordIntelligenceView: {
-		kind: 'page',
-		component: KeywordIntelligenceView,
-		_note: 'Keyword proposals (marketing-search-intelligence): position buckets, striking-distance queries, cannibalisation findings and content gaps, all derived at read time from the searchQueryDaily rows and served by ONE GET /api/marketing/keyword-proposals. Custom because none of the four is a collection: they are computations over rows, and the keywordTarget objects the page can create are the output rather than the input. Confirming a proposal opens KeywordTargetConfirmModal, which is the only path in the product that writes a keywordTarget.',
 	},
 	CompetitorWatchesView: {
 		kind: 'page',

@@ -86,13 +86,13 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'zaak_schema' ? 'sch-case' : $default)
 		);
-		$this->berichtenbox = $this->createMock(originalClassName: BerichtenboxService::class);
-		$this->tickets = $this->createMock(originalClassName: TicketService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->berichtenbox = $this->createMock(type: BerichtenboxService::class);
+		$this->tickets = $this->createMock(type: TicketService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->listener = new BerichtenboxZaakStatusListener(
 			appConfig: $config,
@@ -230,7 +230,7 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	 */
 	public function testTheBsnIsResolvedViaTheContactMoment(): void {
 		$row = $this->entity(data: ['bsn' => '999993653']);
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->once())->method('find')
 			->with(...LegacyObjectArgs::with(method: 'find', expected: [
 				'id' => 'cm-1',
@@ -278,7 +278,7 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingContactMomentYieldsNoBsn(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn(null);
 		$this->tickets->method('isConfigured')->willReturn(true);
 		$this->tickets->method('getObjectService')->willReturn($objects);
@@ -294,7 +294,7 @@ class BerichtenboxZaakStatusListenerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingContactMomentLookupIsLogged(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willThrowException(new \RuntimeException('db down'));
 		$this->tickets->method('isConfigured')->willReturn(true);
 		$this->tickets->method('getObjectService')->willReturn($objects);

@@ -94,7 +94,11 @@ class PointsLedgerServiceTest extends TestCase {
 
 		$accounts = $this->createMock(LoyaltyAccountService::class);
 		$accounts->method('getAccount')->willReturnCallback(
-			fn (string $accountId): ?array => ($this->balance === null ? null : ['customerId' => 'klant-1', 'currentBalance' => $this->balance])
+			fn (string $accountId): ?array => ($this->balance === null ? null : [
+				'customerId' => 'klant-1',
+				'programmeId' => 'prog-1',
+				'currentBalance' => $this->balance,
+			])
 		);
 		$accounts->method('updateBalances')->willReturnCallback(
 			function (string $accountId, int $newCurrentBalance, int $lifetimeDelta, string $lastActivityDate): ?array {
@@ -157,7 +161,7 @@ class PointsLedgerServiceTest extends TestCase {
 	 * @return AggregationRunner The double.
 	 */
 	private function nullAggregationRunner(): AggregationRunner {
-		$runner = $this->createStub(originalClassName: AggregationRunner::class);
+		$runner = $this->createStub(type: AggregationRunner::class);
 		$runner->method('runAdhocByRef')->willReturn(['value' => null, 'backend' => 'stub', 'cached' => false]);
 		return $runner;
 	}//end nullAggregationRunner()
@@ -174,6 +178,7 @@ class PointsLedgerServiceTest extends TestCase {
 		self::assertSame(25, $entry['count']);
 		self::assertSame(125, $entry['balanceAfter']);
 		self::assertSame('klant-1', $entry['customerId']);
+		self::assertSame('prog-1', $entry['programmeId'], 'the entry carries its account\'s programme, so a report filters the ledger by programme');
 		self::assertSame('rule-9', $entry['ruleId']);
 		self::assertSame(['receipt' => 'r-1'], $entry['sourceDocument']);
 		self::assertArrayNotHasKey('operationId', $entry);

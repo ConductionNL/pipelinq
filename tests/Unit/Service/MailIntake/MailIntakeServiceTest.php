@@ -25,6 +25,7 @@ use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,7 +41,7 @@ require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 #[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\TicketSenderParties::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class MailIntakeServiceTest extends TestCase {
 
 	/** @var MailIntakeAccounts&MockObject */
@@ -68,15 +69,15 @@ final class MailIntakeServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->accounts = $this->createMock(originalClassName: MailIntakeAccounts::class);
-		$this->reader = $this->createMock(originalClassName: MailIntakeReader::class);
-		$this->matcher = $this->createMock(originalClassName: EmailMatchService::class);
-		$this->intake = $this->createMock(originalClassName: InboundTicketService::class);
-		$this->config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->accounts = $this->createMock(type: MailIntakeAccounts::class);
+		$this->reader = $this->createMock(type: MailIntakeReader::class);
+		$this->matcher = $this->createMock(type: EmailMatchService::class);
+		$this->intake = $this->createMock(type: InboundTicketService::class);
+		$this->config = $this->createMock(type: IAppConfig::class);
 		$this->accounts->method('mailboxes')->willReturn([
 			['id' => 3, 'address' => 'Service@Gemeente.nl', 'name' => 'Service', 'owner' => 'functional'],
 		]);
-		$this->config->method('getValueString')->with('pipelinq', 'inboundMail.cursor.3', '0')->willReturn('10');
+		$this->config->method('getValueString')->willReturnMap([['pipelinq', 'inboundMail.cursor.3', '0', '10']]);
 		$this->intake->method('tryReceive')->willReturnCallback(function (array $message): string {
 			$this->received[] = $message;
 			return 'ticket-' . $message['threadKey'];
@@ -124,7 +125,7 @@ final class MailIntakeServiceTest extends TestCase {
 	 */
 	public function testMailFromAMailboxsOwnAddressOpensNoTicketButTheCursorStillAdvances(): void {
 		$this->reader->method('inboxSince')->willReturn([self::row(id: 15, thread: 'root-b', subject: 'Antwoord')]);
-		$this->reader->method('senderOf')->with(15)->willReturn('service@gemeente.nl');
+		$this->reader->method('senderOf')->willReturnMap([[15, 'service@gemeente.nl']]);
 		$this->intake->expects($this->never())->method('tryReceive');
 		$this->matcher->expects($this->never())->method('linkMessageTo');
 		$this->config->expects($this->once())->method('setValueString')->with('pipelinq', 'inboundMail.cursor.3', '15');
@@ -146,7 +147,7 @@ final class MailIntakeServiceTest extends TestCase {
 		);
 		$this->reader->method('senderOf')->willReturn('piet@example.org');
 		$this->matcher->method('matchEmailToEntities')->willReturn([]);
-		$this->matcher->method('matchDomainToOrganization')->with('example.org')->willReturn(['entityType' => 'client', 'entityId' => 'org-1']);
+		$this->matcher->method('matchDomainToOrganization')->willReturnMap([['example.org', ['entityType' => 'client', 'entityId' => 'org-1']]]);
 		$links = [];
 		$this->matcher->method(
 			'linkMessageTo'
@@ -176,7 +177,7 @@ final class MailIntakeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedIntakeLinksNothingAndAnEmptyInboxWritesNoCursor(): void {
-		$intake = $this->createMock(originalClassName: InboundTicketService::class);
+		$intake = $this->createMock(type: InboundTicketService::class);
 		$intake->method('tryReceive')->willReturn('');
 		$this->reader->method('inboxSince')->willReturnOnConsecutiveCalls([self::row(id: 31, thread: 'x', subject: 'S')], []);
 		$this->reader->method('senderOf')->willReturn('a@b.nl');

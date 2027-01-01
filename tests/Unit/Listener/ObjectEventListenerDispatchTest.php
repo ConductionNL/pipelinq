@@ -61,7 +61,7 @@ class ObjectEventListenerDispatchTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->handler = $this->createMock(originalClassName: ObjectEventHandlerService::class);
+		$this->handler = $this->createMock(type: ObjectEventHandlerService::class);
 		$this->listener = new ObjectEventListener(handlerService: $this->handler);
 	}//end setUp()
 

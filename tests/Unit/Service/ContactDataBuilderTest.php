@@ -20,11 +20,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ContactDataBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ContactDataBuilder.
  */
+#[CoversClass(\OCA\Pipelinq\Service\ContactDataBuilder::class)]
 class ContactDataBuilderTest extends TestCase {
 	/**
 	 * The service under test.
@@ -387,8 +389,6 @@ class ContactDataBuilderTest extends TestCase {
 	/**
 	 * A single `{type, value}` pair is one entry, and blank entries are skipped so the
 	 * first real one is primary.
-	 *
-	 * @covers \OCA\Pipelinq\Service\ContactDataBuilder
 	 *
 	 * @return void
 	 */

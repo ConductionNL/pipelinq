@@ -69,9 +69,9 @@ class LeadSourceControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->tagService = $this->createMock(SystemTagService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -106,7 +106,7 @@ class LeadSourceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateReturnsTag(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturn('Referral');
 
 		$this->tagService->method('addTag')
@@ -126,7 +126,7 @@ class LeadSourceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateReturnsErrorOnException(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturn('');
 
 		$this->tagService->method('addTag')

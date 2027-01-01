@@ -50,12 +50,12 @@ class CallbackAttemptThresholdTest extends TestCase {
 	 * @return CallbackController
 	 */
 	private function controller(array $task): CallbackController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('agent-7');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(
 			[
 				['result', '', 'geen_gehoor'],
@@ -63,27 +63,27 @@ class CallbackAttemptThresholdTest extends TestCase {
 			]
 		);
 
-		$tasks = $this->createMock(originalClassName: ScheduledTaskService::class);
+		$tasks = $this->createStub(type: ScheduledTaskService::class);
 		$tasks->method('getScheduledTask')->willReturn($task);
 		$tasks->method('updateScheduledTask')->willReturnArgument(1);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$service = new CallbackService(
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 			userSession: $session,
 		);
 
 		return new CallbackController(
 			request: $request,
 			callbackService: $service,
-			notificationService: $this->createMock(originalClassName: NotificationService::class),
+			notificationService: $this->createMock(type: NotificationService::class),
 			scheduledTaskService: $tasks,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 			userSession: $session,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -97,7 +97,7 @@ class CallbackAttemptThresholdTest extends TestCase {
 	 */
 	public function testAnAttemptIsAppendedWithItsFourKeys(): void {
 		$service = new CallbackService(
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(type: IGroupManager::class),
 			userSession: $this->controllerSession(),
 		);
 		$before = ['subject' => 'Bel terug', 'attempts' => [['result' => 'bereikt']]];
@@ -149,9 +149,9 @@ class CallbackAttemptThresholdTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function controllerSession(): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('agent-7');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end controllerSession()

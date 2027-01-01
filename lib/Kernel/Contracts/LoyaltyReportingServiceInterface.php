@@ -121,4 +121,17 @@ interface LoyaltyReportingServiceInterface {
 	 *  LoyaltyReportingController::tierDistribution().
 	 */
 	public function tiersToCsv(array $tiers): string;
+
+	/**
+	 * The programme's loyalty report as a file from the report engine's own writer.
+	 *
+	 * @param array{programmeId: string, from?: string|null, to?: string|null} $query The programme UUID and the ISO date window
+	 *                                                                               (null `from`: all time, null `to`: today).
+	 * @param string $format One of LoyaltyKpiReader::EXPORT_FORMATS.
+	 *
+	 * @return array{mime: string, filename: string, bytes: string}
+	 *
+	 * @spec openspec/specs/loyalty-program/spec.md#requirement-programme-reporting-dashboard-req-loy-008
+	 */
+	public function export(array $query, string $format): array;
 }//end interface

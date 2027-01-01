@@ -54,7 +54,7 @@ class RegisterFragmentSlugTest extends TestCase {
 		}
 
 		$files = array_merge([self::APP_ROOT . '/lib/Settings/pipelinq_register.json'], $fragments);
-		$this->assertGreaterThan(expected: 10, actual: count($files), message: 'Positive control: the fragment directory was found.');
+		$this->assertGreaterThan(minimum: 10, actual: count($files), message: 'Positive control: the fragment directory was found.');
 
 		$seen = 0;
 		$offenders = [];
@@ -70,7 +70,7 @@ class RegisterFragmentSlugTest extends TestCase {
 		}
 
 		// Positive control: a loop that visited nothing would also report no offenders.
-		$this->assertGreaterThan(expected: 100, actual: $seen);
+		$this->assertGreaterThan(minimum: 100, actual: $seen);
 		$this->assertSame(
 			expected: [],
 			actual: $offenders,
@@ -86,14 +86,14 @@ class RegisterFragmentSlugTest extends TestCase {
 	 * @spec openspec/specs/openregister-integration/spec.md#requirement-register-configuration-file
 	 */
 	public function testMergedConfigurationHasNoSchemaWithoutSlug(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(realpath(self::APP_ROOT));
 
 		$merged = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 		$schemas = $merged['components']['schemas'] ?? [];
 
 		// Positive controls: the merge produced the fragments' schemas, including one of the sixteen that went dark.
-		$this->assertGreaterThan(expected: 100, actual: count($schemas));
+		$this->assertGreaterThan(minimum: 100, actual: count($schemas));
 		$this->assertArrayHasKey(key: 'partyFieldSet', array: $schemas);
 
 		$withoutSlug = array_keys(array_filter(

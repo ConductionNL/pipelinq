@@ -43,7 +43,7 @@ class RoadmapFeatureCatalogTest extends TestCase {
 		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn($cached);
 		$factory = $this->createMock(ICacheFactory::class);
-		$factory->method('createLocal')->with('pipelinq_features')->willReturn($cache);
+		$factory->method('createLocal')->willReturnMap([['pipelinq_features', $cache]]);
 
 		return new RoadmapFeatureCatalog(appManager: $appManager, cacheFactory: $factory);
 	}//end catalog()
@@ -100,7 +100,7 @@ class RoadmapFeatureCatalogTest extends TestCase {
 		$catalog = $this->catalog(cached: null, cache: $cache);
 		$cache->expects($this->once())->method('set')->with(
 			'v1.2.3:'.md5_file(RoadmapFeatureCatalog::CURATED_PATH),
-			$this->isType(type: 'array'),
+			$this->isArray(),
 			86400
 		);
 
@@ -205,9 +205,9 @@ class RoadmapFeatureCatalogTest extends TestCase {
 	 */
 	public function testStaleListUnderTheBareVersionKeyIsNotServed(): void {
 		$stale      = [['slug' => 'stale', 'title' => 'Stale', 'summary' => '', 'docsUrl' => '']];
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			static function (string $key) use ($stale): ?array {
 				if ($key === 'v1.2.3') {
@@ -217,7 +217,7 @@ class RoadmapFeatureCatalogTest extends TestCase {
 				return null;
 			}
 		);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createLocal')->willReturn($cache);
 
 		$features = (new RoadmapFeatureCatalog(appManager: $appManager, cacheFactory: $factory))->load();

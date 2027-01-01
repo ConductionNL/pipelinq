@@ -25,11 +25,11 @@ final class ReceiptLayoutWidthTest extends TestCase {
 	 * @return ReceiptService
 	 */
 	private function service(): ReceiptService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => $text);
 
 		return new ReceiptService(appConfig: $appConfig, l10n: $l10n);

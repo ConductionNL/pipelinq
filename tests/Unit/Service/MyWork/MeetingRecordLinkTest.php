@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\MyWork;
 
 use OCA\Pipelinq\Service\MyWork\MeetingRecordLink;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which record an event's description or location points at.
- *
- * @covers \OCA\Pipelinq\Service\MyWork\MeetingRecordLink
  */
+#[CoversClass(\OCA\Pipelinq\Service\MyWork\MeetingRecordLink::class)]
 class MeetingRecordLinkTest extends TestCase {
 
 	private const ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';

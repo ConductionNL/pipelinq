@@ -124,7 +124,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 	 * @return LeadScoreCriteriaService
 	 */
 	private function service(bool $hasLength = true): LeadScoreCriteriaService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -187,7 +187,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id): object => match (true) {
 				str_ends_with($id, 'CalculationRematerialiser') => $rematerialiser,
@@ -196,7 +196,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		return new class ($appConfig, $container, $logger, $hasLength) extends LeadScoreCriteriaService {
 			/**
 			 * @param IAppConfig         $appConfig The app config.

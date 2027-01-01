@@ -307,7 +307,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 		$this->stored = [];
 		$this->saved = [];
 
-		$requests = $this->createMock(originalClassName: PortalRequestServiceInterface::class);
+		$requests = $this->createMock(type: PortalRequestServiceInterface::class);
 		$detail = null;
 		if ($visible === true) {
 			$detail = ['id' => 'req-own'];
@@ -315,7 +315,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 
 		$requests->method('getDetailForAccount')->willReturn($detail);
 
-		$reader = $this->createMock(originalClassName: MainRegisterReader::class);
+		$reader = $this->createMock(type: MainRegisterReader::class);
 		$reader->method('find')->willReturn($ticket + ['@self' => ['id' => 'req-own', 'register' => '28']]);
 		$reader->method('save')->willReturnCallback(
 			function (string $schemaKey, array $data, ?string $id = null): array {
@@ -396,14 +396,14 @@ class PortalRequestAttachmentsTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Service\\FileService')->willReturn($fileService);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willReturnMap([['OCA\\OpenRegister\\Service\\FileService', $fileService]]);
 
 		return new PortalRequestAttachments(
 			requests: $requests,
 			reader: $reader,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end build()
 

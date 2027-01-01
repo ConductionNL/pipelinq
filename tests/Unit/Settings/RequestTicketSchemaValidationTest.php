@@ -57,7 +57,7 @@ class RequestTicketSchemaValidationTest extends TestCase {
 	 * @return array<string, mixed> The schema.
 	 */
 	private function ticketSchema(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(path: __DIR__, levels: 3));
 
 		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();

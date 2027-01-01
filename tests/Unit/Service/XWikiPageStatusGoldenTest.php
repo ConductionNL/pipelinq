@@ -214,7 +214,7 @@ class XWikiPageStatusGoldenTest extends TestCase {
 			appConfig: $appConfig,
 			cacheFactory: $cacheFactory,
 			container: $container,
-			xwikiLinks: $this->createMock(originalClassName: XwikiLinkServiceInterface::class),
+			xwikiLinks: $this->createMock(type: XwikiLinkServiceInterface::class),
 			logger: $logger
 		);
 	}//end service()

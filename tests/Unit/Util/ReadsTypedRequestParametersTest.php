@@ -20,13 +20,13 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use OCA\Pipelinq\Util\ReadsTypedRequestParameters;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Every type the trait knows, with a fitting, a missing and a wrong value.
  */
-#[CoversClass(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ReadsTypedRequestParameters::class)]
 class ReadsTypedRequestParametersTest extends TestCase {
 	private const SPEC = [
 		'name' => ['string', 'anon'],
@@ -69,7 +69,7 @@ class ReadsTypedRequestParametersTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testReadsOrRefuses(array $params, ?array $expected): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);

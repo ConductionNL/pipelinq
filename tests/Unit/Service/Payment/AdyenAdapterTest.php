@@ -44,7 +44,7 @@ class AdyenAdapterTest extends TestCase {
 	 * @return array{0: AdyenAdapter, 1: StubHttpTransport}
 	 */
 	private function build(array $responses = []): array {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$transport = new StubHttpTransport(responses: $responses);
 		$adapter = new AdyenAdapter(
 			credentials: [

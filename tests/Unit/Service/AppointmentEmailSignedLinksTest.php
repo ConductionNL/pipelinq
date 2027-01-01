@@ -39,6 +39,7 @@ use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -49,9 +50,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\Pipelinq\Service\AppointmentEmailService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\UnsubscribeMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\AppointmentMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\AppointmentIcs::class)]
@@ -95,19 +96,19 @@ class AppointmentEmailSignedLinksTest extends TestCase {
 			's-1' => ['name' => 'Paspoort', 'price' => 0],
 		];
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = '') => ($config[$key] ?? $default)
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url) => 'https://nc.example'.$url);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []) => vsprintf($text, $params));
 
-		$mailer = $this->createMock(originalClassName: IMailer::class);
+		$mailer = $this->createMock(type: IMailer::class);
 		$mailer->method('validateMailAddress')->willReturn(true);
 		$mailer->method('send')->willReturn([]);
-		$mailer->method('createAttachment')->willReturn($this->createMock(originalClassName: IAttachment::class));
+		$mailer->method('createAttachment')->willReturn($this->createMock(type: IAttachment::class));
 		$mailer->method('createMessage')->willReturnCallback(
 			function (): RecordingMessage {
 				$message = new RecordingMessage();
@@ -116,7 +117,7 @@ class AppointmentEmailSignedLinksTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function ($id) use ($rows) {
 				$row = ($rows[(string)$id] ?? null);
@@ -124,18 +125,18 @@ class AppointmentEmailSignedLinksTest extends TestCase {
 					return null;
 				}
 
-				$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity = $this->createMock(type: ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($row);
 				return $entity;
 			}
 		);
-		$objects->method('saveObject')->willReturn($this->createMock(originalClassName: ObjectEntityInterface::class));
+		$objects->method('saveObject')->willReturn($this->createMock(type: ObjectEntityInterface::class));
 
-		$integriq = $this->createMock(originalClassName: IntegriqConsentClient::class);
+		$integriq = $this->createMock(type: IntegriqConsentClient::class);
 		$integriq->method('decideOne')->willReturn(
 			['send' => true, 'overridden' => false, 'code' => 'allowed', 'reason' => '', 'unsubscribe' => null]
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new AppointmentEmailService(
 			appConfig: $appConfig,
@@ -145,7 +146,7 @@ class AppointmentEmailSignedLinksTest extends TestCase {
 			logger: $logger,
 			objectService: $objects,
 			integriq: $integriq,
-			unsubscribeMail: new UnsubscribeMail(container: $this->createMock(originalClassName: ContainerInterface::class), l10n: $l10n, logger: $logger),
+			unsubscribeMail: new UnsubscribeMail(container: $this->createMock(type: ContainerInterface::class), l10n: $l10n, logger: $logger),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),);
 	}//end service()
 
@@ -184,8 +185,8 @@ class AppointmentEmailSignedLinksTest extends TestCase {
 
 			$this->assertSame(expected: 'b-1', actual: $bookingId);
 			$this->assertSame(expected: $action, actual: $linkAction);
-			$this->assertGreaterThanOrEqual(expected: ($before + (30 * 24 * 3600)), actual: $expiresAt);
-			$this->assertLessThanOrEqual(expected: ($after + (30 * 24 * 3600)), actual: $expiresAt);
+			$this->assertGreaterThanOrEqual(minimum: ($before + (30 * 24 * 3600)), actual: $expiresAt);
+			$this->assertLessThanOrEqual(maximum: ($after + (30 * 24 * 3600)), actual: $expiresAt);
 			$this->assertSame(
 				expected: hash_hmac(algo: 'sha256', data: 'b-1.'.$action.'.'.$expiresAt, key: self::SECRET),
 				actual: $signature

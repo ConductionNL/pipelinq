@@ -53,6 +53,26 @@ class CloudExportAdaptersTest extends TestCase
     }//end adapterProvider()
 
     /**
+     * The adapter classes with their type slug, for tests that read no acknowledgement keys.
+     *
+     * @return array<string, array{0: class-string, 1: string}>
+     */
+    public static function adapterTypeProvider(): array
+    {
+        return array_map(static fn (array $row): array => [$row[0], $row[1]], self::adapterProvider());
+    }//end adapterTypeProvider()
+
+    /**
+     * The adapter classes alone, for tests that need only the class.
+     *
+     * @return array<string, array{0: class-string}>
+     */
+    public static function adapterClassProvider(): array
+    {
+        return array_map(static fn (array $row): array => [$row[0]], self::adapterProvider());
+    }//end adapterClassProvider()
+
+    /**
      * Build an adapter.
      *
      * @param string $class The adapter class.
@@ -61,7 +81,7 @@ class CloudExportAdaptersTest extends TestCase
      */
     private function adapter(string $class): AbstractOpenConnectorSink
     {
-        return new $class($this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class));
+        return new $class($this->createStub(ContainerInterface::class), $this->createStub(LoggerInterface::class));
     }//end adapter()
 
     /**
@@ -85,7 +105,7 @@ class CloudExportAdaptersTest extends TestCase
      *
      * @return void
      */
-    #[DataProvider('adapterProvider')]
+    #[DataProvider('adapterTypeProvider')]
     public function testTypeSlug(string $class, string $type): void
     {
         $this->assertSame($type, $this->adapter($class)->getType());
@@ -121,7 +141,7 @@ class CloudExportAdaptersTest extends TestCase
      *
      * @return void
      */
-    #[DataProvider('adapterProvider')]
+    #[DataProvider('adapterClassProvider')]
     public function testAcknowledgementFallsBackToThePath(string $class): void
     {
         $adapter = $this->adapter($class);

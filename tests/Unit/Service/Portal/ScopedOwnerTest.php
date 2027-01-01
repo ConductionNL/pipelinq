@@ -12,13 +12,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\Pipelinq\Service\Portal\ScopedOwner;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scope check on a record owner.
- *
- * @covers \OCA\Pipelinq\Service\Portal\ScopedOwner
  */
+#[CoversClass(\OCA\Pipelinq\Service\Portal\ScopedOwner::class)]
 class ScopedOwnerTest extends TestCase {
 
 	/**

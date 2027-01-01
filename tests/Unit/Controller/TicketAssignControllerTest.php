@@ -57,16 +57,16 @@ class TicketAssignControllerTest extends TestCase {
 	private function controller(?string $uid = 'alice'): TicketAssignController {
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
 
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('isConfigured')->willReturn(true);
 		$tickets->method('getRegisterId')->willReturn('20');
 		$tickets->method('getSchemaId')->willReturn('40');
 		$tickets->method('getObjectService')->willReturn($this->objects);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 

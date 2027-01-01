@@ -41,7 +41,7 @@ class MergedAwayRecordListenerTest extends TestCase {
 	 */
 	public function testEveryMergedAwayRecordIsStamped(): void {
 		$stamped = [];
-		$stamp = $this->createMock(originalClassName: MergedAwayStamp::class);
+		$stamp = $this->createMock(type: MergedAwayStamp::class);
 		$stamp->method('apply')->willReturnCallback(
 			static function (string $uuid) use (&$stamped): void {
 				$stamped[] = $uuid;
@@ -50,7 +50,7 @@ class MergedAwayRecordListenerTest extends TestCase {
 				}
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$listener = new MergedAwayRecordListener(stamp: $stamp, logger: $logger);
 

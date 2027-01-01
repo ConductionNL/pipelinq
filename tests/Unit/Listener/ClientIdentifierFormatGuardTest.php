@@ -56,7 +56,7 @@ class ClientIdentifierFormatGuardTest extends TestCase {
 	 * @return ClientIdentifierFormatGuard The guard.
 	 */
 	private function guard(array $problems): ClientIdentifierFormatGuard {
-		$rules = $this->createMock(originalClassName: ClientIdentifierServiceInterface::class);
+		$rules = $this->createMock(type: ClientIdentifierServiceInterface::class);
 		$rules->method('problemsIn')->willReturnCallback(
 			function (mixed $identifiers) use ($problems): array {
 				$this->asked[] = $identifiers;
@@ -66,7 +66,7 @@ class ClientIdentifierFormatGuardTest extends TestCase {
 
 		return new ClientIdentifierFormatGuard(
 			container: new FakeContainer(services: [ClientIdentifierServiceInterface::class => $rules]),
-			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => '7'])
+			appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => '7'])
 		);
 	}//end guard()
 
@@ -159,11 +159,11 @@ class ClientIdentifierFormatGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRulesAreOnlyBuiltForAClientWithIdentifiers(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		$guard = new ClientIdentifierFormatGuard(
 			container: $container,
-			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => '7'])
+			appConfig: $this->createConfiguredMock(type: IAppConfig::class, configuration: ['getValueString' => '7'])
 		);
 
 		$guard->handle(new ObjectCreatingEvent(object: $this->object(schema: '8', data: ['identifiers' => 'x'])));

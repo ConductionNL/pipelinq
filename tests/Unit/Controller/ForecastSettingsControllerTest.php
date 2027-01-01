@@ -51,7 +51,7 @@ class ForecastSettingsControllerTest extends TestCase {
 	 */
 	private function controller(array $params = []): ForecastSettingsController {
 		$store = $this->store;
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (string)($store[$key] ?? $default)
 		);
@@ -71,7 +71,7 @@ class ForecastSettingsControllerTest extends TestCase {
 			}
 		);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return new ForecastSettingsController($request, $config, new ExchangeRateService($config));
@@ -312,7 +312,7 @@ class ForecastSettingsControllerTest extends TestCase {
 	 */
 	private function configFromStore(): IAppConfig {
 		$store = $this->store;
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (string)($store[$key] ?? $default)
 		);

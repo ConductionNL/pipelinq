@@ -113,6 +113,14 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'requestChannel#update', 'url' => '/api/settings/request-channels/{id}', 'verb' => 'PUT'],
         ['name' => 'requestChannel#destroy', 'url' => '/api/settings/request-channels/{id}', 'verb' => 'DELETE'],
 
+        // Bulk changes page: the caller's own bulk jobs on clients and contacts
+        ['name' => 'bulkChanges#index', 'url' => '/api/bulk-changes', 'verb' => 'GET'],
+        ['name' => 'bulkChanges#undoPreview', 'url' => '/api/bulk-changes/{id}/undo-preview', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
+        ['name' => 'bulkChanges#undo', 'url' => '/api/bulk-changes/{id}/undo', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
+
+        // Retention review page: destruction lists holding clients and contacts
+        ['name' => 'retentionReview#index', 'url' => '/api/retention-review', 'verb' => 'GET'],
+
         // Prospect discovery
         ['name' => 'prospect#index', 'url' => '/api/prospects', 'verb' => 'GET'],
         // Look up a company abroad, board PqProspects (specify-capability-rows 7.1).
@@ -131,6 +139,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'analytics#overview', 'url' => '/api/analytics/overview', 'verb' => 'GET'],
         ['name' => 'analytics#trends',   'url' => '/api/analytics/trends',   'verb' => 'GET'],
         ['name' => 'analytics#funnels',  'url' => '/api/analytics/funnels',  'verb' => 'GET'],
+        ['name' => 'analytics#export',   'url' => '/api/analytics/export',   'verb' => 'GET'],
         // Commercial dashboard KPI overview (openspec/changes/commercial-dashboard).
         ['name' => 'analytics#commercial', 'url' => '/api/analytics/commercial', 'verb' => 'GET'],
         // Open deals of one contact or client, for its KPI (detail-pages-read-at-a-glance).
@@ -169,6 +178,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
             'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}'],
         ],
         ['name' => 'myWorkActivity#index', 'url' => '/api/my-work/recent-activity', 'verb' => 'GET'],
+        ['name' => 'myWorkOverview#show', 'url' => '/api/my-work/overview', 'verb' => 'GET'],
         ['name' => 'firstTicket#show', 'url' => '/api/worklist/first', 'verb' => 'GET'],
         ['name' => 'navi#query',         'url' => '/api/navi/query',         'verb' => 'POST'],
         // SLA engine — attainment dashboard endpoint (sla-engine-and-escalation / REQ-006).

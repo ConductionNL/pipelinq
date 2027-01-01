@@ -32,6 +32,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,7 +42,6 @@ use RuntimeException;
 /**
  * A minimal ObjectService fake for the refund guard.
  */
-#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class RefundGuardFakeObjectService {
 	/**
 	 * Transactions by id.
@@ -119,9 +119,10 @@ class RefundGuardFakeObjectService {
 #[UsesClass(\OCA\Pipelinq\Lifecycle\PosAccessPolicy::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroupGate::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\ConfiguredGroup::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PosRefundManagerGuardTest extends TestCase {
 
 	/**
@@ -159,7 +160,7 @@ class PosRefundManagerGuardTest extends TestCase {
 		parent::setUp();
 		$this->objects = new RefundGuardFakeObjectService();
 		$this->objects->transactions['tx-1'] = ['id' => 'tx-1', 'total' => 100.0];
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -168,19 +169,19 @@ class PosRefundManagerGuardTest extends TestCase {
 	 * @return PosRefundManagerGuard The guard.
 	 */
 	private function guard(): PosRefundManagerGuard {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => ($uid === 'manager' && $group === 'pos-managers')
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->objects]]);
 
 		return new PosRefundManagerGuard(
 			policy: new PosAccessPolicy(appConfig: $appConfig, groupManager: $groupManager),

@@ -74,27 +74,27 @@ class ClientHistorySummaryControllerTest extends TestCase {
 	 * @return ClientHistorySummaryController
 	 */
 	private function controller(?string $uid = 'anna', mixed $found = true, ?Throwable $throw = null, string $check = ''): ClientHistorySummaryController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($key === 'check' ? $check : $default)
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => 'r', 'client_schema' => 'client'][$key] ?? $default)
 		);
 
-		$entity  = $this->createMock(ObjectEntityInterface::class);
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$entity  = $this->createStub(ObjectEntityInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			function (...$args) use ($found, $throw, $entity): ?ObjectEntityInterface {
 				$args = LegacyObjectArgs::positional(method: 'find', args: $args);

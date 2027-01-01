@@ -50,7 +50,7 @@ class PaymentAdapterScenarioTest extends TestCase {
 		$adapter = new AdyenAdapter(
 			credentials: ['apiKey' => 'adyen-key'],
 			config: ['environment' => 'sandbox', 'merchantAccount' => 'PipelinqPOS'],
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			http: $transport
 		);
 
@@ -77,7 +77,7 @@ class PaymentAdapterScenarioTest extends TestCase {
 		$adapter = new StripeAdapter(
 			credentials: ['apiSecret' => 'sk_test_dummy'],
 			config: [],
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			http: $transport
 		);
 

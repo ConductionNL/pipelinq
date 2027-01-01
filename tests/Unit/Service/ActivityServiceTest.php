@@ -69,9 +69,9 @@ class ActivityServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->activityManager = $this->createMock(originalClassName: IManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->activityManager = $this->createMock(type: IManager::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new ActivityService(
 			activityManager: $this->activityManager,
@@ -86,11 +86,11 @@ class ActivityServiceTest extends TestCase {
 	 * @return IEvent The mock event.
 	 */
 	private function setupEventExpectation(): IEvent {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$event = $this->createMock(originalClassName: IEvent::class);
+		$event = $this->createMock(type: IEvent::class);
 		$event->method('setApp')->willReturnSelf();
 		$event->method('setType')->willReturnSelf();
 		$event->method('setAuthor')->willReturnSelf();
@@ -230,7 +230,7 @@ class ActivityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishHandlesException(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -305,12 +305,12 @@ class ActivityServiceTest extends TestCase {
 			['note_added', 'pipelinq_notes', fn () => $this->service->publishNoteAdded('lead', 'Tender', '1')],
 		];
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 
 		$seen  = [];
-		$event = $this->createMock(originalClassName: IEvent::class);
+		$event = $this->createMock(type: IEvent::class);
 		$event->method('setApp')->willReturnSelf();
 		$event->method('setTimestamp')->willReturnSelf();
 		$event->method('setObject')->willReturnSelf();

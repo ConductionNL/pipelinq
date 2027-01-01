@@ -68,9 +68,9 @@ class PosCustomerLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new PosCustomerLinkService(
 			appConfig: $this->appConfig,

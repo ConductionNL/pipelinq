@@ -20,7 +20,9 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 use JsonSerializable;
 use OCA\Pipelinq\Tests\Unit\Support\ComparesGolden;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -106,22 +108,22 @@ use Throwable;
 #[CoversClass(\OCA\Pipelinq\Service\WebhookProcessorService::class)]
 #[CoversClass(\OCA\Pipelinq\Service\WhatsAppAdapter::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Portal\AbstractPortalReadFacade::class)]
-#[CoversClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[CoversClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[CoversClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[CoversClass(\OCA\Pipelinq\Util\EntityIdOf::class)]
-#[CoversClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[CoversClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[CoversClass(\OCA\Pipelinq\Util\NullableRowIdOf::class)]
-#[CoversClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[CoversClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[CoversClass(\OCA\Pipelinq\Util\RowIdOf::class)]
-#[CoversClass(\OCA\Pipelinq\Util\RowIdentity::class)]
-#[CoversClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[CoversClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\EntityIdOf::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\NullableRowIdOf::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[CoversClass(\OCA\Pipelinq\Repair\IdentityObjectStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class RowHelpersGoldenTest extends TestCase {
 	use ComparesGolden;
 

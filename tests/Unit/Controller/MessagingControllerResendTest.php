@@ -131,7 +131,7 @@ class MessagingControllerResendTest extends TestCase {
 		$this->smsAdapter = $this->createMock(SmsAdapter::class);
 		$this->whatsAppAdapter = $this->createMock(WhatsAppAdapter::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end setUp()
@@ -144,7 +144,7 @@ class MessagingControllerResendTest extends TestCase {
 	 * @return MessagingController
 	 */
 	private function controller(bool $privileged = true): MessagingController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -153,7 +153,7 @@ class MessagingControllerResendTest extends TestCase {
 				throw new \RuntimeException('not registered: ' . $id);
 			}
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);

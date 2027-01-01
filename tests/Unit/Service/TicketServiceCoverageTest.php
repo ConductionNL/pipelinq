@@ -55,7 +55,7 @@ class TicketServiceCoverageTest extends TestCase {
 	 * @return TicketService
 	 */
 	private function service(array $values, ObjectServiceInterface $objects, ?LoggerInterface $logger=null): TicketService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => $values[$key] ?? $default
 		);
@@ -75,10 +75,10 @@ class TicketServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnconfiguredSchemaWarnsAndRefuses(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->expects($this->never())->method('findAll');
 		$objects->expects($this->never())->method('saveObject');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->atLeastOnce())->method('warning')
 			->with($this->stringContains('"ticket_schema" is not configured'));
 
@@ -97,9 +97,9 @@ class TicketServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindByTypeSwallowsAFailingRead(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willThrowException(new RuntimeException('db down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'TicketService.findByType failed',
 			['ticketType' => TicketService::TYPE_REQUEST, 'exception' => 'db down']
@@ -116,14 +116,14 @@ class TicketServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveWithUnknownClientKeepsPayload(): void {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn(null);
 		$objects->expects($this->once())->method('saveObject')->with(
 			$this->callback(
 				static fn (array $object): bool => array_key_exists('municipality', $object) === false
 					&& $object['client'] === 'c-404'
 			)
-		)->willReturn($this->createMock(originalClassName: ObjectEntityInterface::class));
+		)->willReturn($this->createMock(type: ObjectEntityInterface::class));
 
 		$service = $this->service(
 			['register' => 'reg-1', 'ticket_schema' => 'sch-t', 'client_schema' => 'sch-c'],
@@ -139,7 +139,7 @@ class TicketServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testCaseSetIgnoresBlankReferences(): void {
-		$service = $this->service([], $this->createMock(originalClassName: ObjectServiceInterface::class));
+		$service = $this->service([], $this->createMock(type: ObjectServiceInterface::class));
 
 		$service->assertFacetFields(
 			TicketService::TYPE_CONTACTMOMENT,
@@ -159,7 +159,7 @@ class TicketServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testSanitizeLeavesUnparseableInstantsUntouched(): void {
-		$service = $this->service([], $this->createMock(originalClassName: ObjectServiceInterface::class));
+		$service = $this->service([], $this->createMock(type: ObjectServiceInterface::class));
 
 		$out = $service->sanitizeForSave(['occurredAt' => 'gisteren rond lunch', 'resolvedAt' => '2026-03-01 10:00:00+00:00']);
 
@@ -173,7 +173,7 @@ class TicketServiceCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTransitionsWithoutEngineAreNotConfigured(): void {
-		$service = $this->service([], $this->createMock(originalClassName: ObjectServiceInterface::class));
+		$service = $this->service([], $this->createMock(type: ObjectServiceInterface::class));
 
 		self::assertSame('not_configured', $service->startTicket('t-1')['error']['code']);
 		self::assertSame('not_configured', $service->closeTicket('t-1')['error']['code']);

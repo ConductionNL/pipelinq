@@ -173,6 +173,39 @@ class LogiusConnectorTest extends TestCase {
 	}//end testValidatePassesGoodPayload()
 
 	/**
+	 * Scenario: BBK 1.7 Conformance, at the limits.
+	 *
+	 * A subject of exactly 200 characters and attachments of exactly 25 MB in
+	 * total are accepted; one more character or byte is refused.
+	 *
+	 * @spec openspec/specs/berichtenbox/spec.md#scenario-bbk-17-conformance
+	 *
+	 * @return void
+	 */
+	public function testTheBbkLimitsAreInclusive(): void {
+		$connector = $this->buildConnector();
+		$connector->validateOutboundPayload([
+			'subject' => str_repeat(string: 'A', times: 200),
+			'body' => '<p>x</p>',
+			'attachments' => [['mime' => 'application/pdf', 'sizeBytes' => (25 * 1024 * 1024)]],
+		]);
+
+		$refused = [];
+		foreach ([
+			['subject' => str_repeat(string: 'A', times: 201), 'attachments' => []],
+			['subject' => 'hi', 'attachments' => [['mime' => 'application/pdf', 'sizeBytes' => ((25 * 1024 * 1024) + 1)]]],
+		] as $payload) {
+			try {
+				$connector->validateOutboundPayload(['body' => '<p>x</p>'] + $payload);
+			} catch (\RuntimeException $e) {
+				$refused[] = $e->getMessage();
+			}
+		}
+
+		$this->assertCount(expectedCount: 2, haystack: $refused);
+	}//end testTheBbkLimitsAreInclusive()
+
+	/**
 	 * Webhook signature verification succeeds when the header matches the
 	 * tenant-configured HMAC of the body.
 	 *

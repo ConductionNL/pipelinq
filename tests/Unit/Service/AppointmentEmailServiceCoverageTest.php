@@ -34,6 +34,7 @@ use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,9 +47,9 @@ use RuntimeException;
 #[CoversClass(\OCA\Pipelinq\Service\AppointmentEmailService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\UnsubscribeMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\AppointmentMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\AppointmentIcs::class)]

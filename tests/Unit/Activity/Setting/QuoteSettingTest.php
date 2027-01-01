@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\Pipelinq\Activity\Setting\PipelinqActivitySetting::class)]
 class QuoteSettingTest extends TestCase {
 	private function setting(string $prefix = ''): QuoteSetting {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $prefix . $text);
 		return new QuoteSetting($l10n);
 	}

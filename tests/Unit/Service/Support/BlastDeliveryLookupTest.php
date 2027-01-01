@@ -26,14 +26,14 @@ use OCA\Pipelinq\Service\Support\BlastDeliveryLookup;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A delivery is read from the configured schema; gaps and misses are null.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\BlastDeliveryLookup::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectServiceTarget::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\BlastDeliveryLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectServiceTarget::class)]
 class BlastDeliveryLookupTest extends TestCase {
 
 	/**

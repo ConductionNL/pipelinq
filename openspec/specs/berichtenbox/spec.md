@@ -217,6 +217,7 @@ The system SHALL include Berichtenbox messages and their audit records in AVG re
 The system SHALL store the resident's BSN encrypted at rest and use only a keyed hash for lookups.
 
 #### Scenario: BSN Encryption at Rest
+@e2e exclude covered in part by EncryptionServiceAtRestTest::testTheStoredBsnHidesTheNumberAndDiffersPerMessage, EncryptionServiceTest::testEncryptDecryptRoundTrip, EncryptionServiceTest::testHashIsDeterministic and EncryptionServiceTest::testHashTenantIsolation (phpunit): a stored BSN is AES-256-GCM output that does not contain the number and differs for every message, the keyed HMAC-SHA256 hash is the same for the same tenant and differs per tenant. Not covered: that the vault is openregister's key-vault service, that logs never carry the plain BSN, and the decrypt-only moments (dispatch, audit export, erasure)
 
 **GIVEN** any BerichtenboxMessage, BerichtenboxReply, or MailboxResolution row containing a BSN
 
@@ -231,6 +232,8 @@ The system SHALL store the resident's BSN encrypted at rest and use only a keyed
    - Burger erasure (to implement crypto-shredding)
 4. For index lookups (e.g., "find all messages for BSN X"), a separate `bsnHash` column (HMAC-SHA256 of BSN with a per-tenant key) is used; queries never use plaintext BSN in WHERE clauses
 5. The encryption key rotation is handled via openregister key-vault; old encrypted values remain valid until manual re-encryption or expiration per retention policy
+
+@e2e exclude covered by EncryptionAtRestScenarioTest::testTheStoredValueIsIvCiphertextAndTagWithoutThePlainBsn (phpunit): the stored BSN is a 12-byte IV, ciphertext and 16-byte tag with no plain BSN, a tampered value is refused without the BSN in the log, and the lookup hash is a keyed 64-character HMAC-SHA256.
 
 ### Requirement: Append-Only Audit Log Retained per Archiefwet (REQ-AUDIT-009)
 
@@ -273,6 +276,7 @@ The system SHALL keep an append-only delivery audit log retained for the Archief
 9. **Conformance test**: A dedicated integration test (BerichtenboxIntegrationTest) MUST validate the outbound payload against the BBK 1.7 specification document; test failure blocks PR merge
 
 #### Scenario: BBK 1.7 Conformance
+@e2e exclude covered in part by LogiusConnectorTest::testUuidV4Format, LogiusConnectorTest::testTheBbkLimitsAreInclusive, LogiusConnectorTest::testValidateRejectsBrokenXhtml, LogiusConnectorTest::testValidateRejectsNonWhitelistedMime, LogiusConnectorTest::testValidateRejectsOversizedAttachments and LogiusConnectorTest::testSignatureVerifiesOverTheCanonicalBody (phpunit): the message id is a UUIDv4, a subject of 200 characters passes and 201 is refused, a body that is not strict XHTML is refused, only PDF, PNG and JPG attachments up to 25 MB in total pass, and the request is signed with the tenant's key; mutation: loosening either limit to a strict comparison fails the boundary test. Not covered: validating the payload against the BBK 1.7 specification document itself.
 
 **GIVEN** an outbound message payload is constructed
 
@@ -373,6 +377,7 @@ The system SHALL include a deep link to the resident's case in the burgerportaal
 The system SHALL keep the encryption keys outside the database and support key rotation.
 
 #### Scenario: Encryption Key Management
+@e2e exclude covered in part by EncryptionServiceAtRestTest::testAValueSealedWithTheOldKeyOpensAfterARotation, EncryptionServiceAtRestTest::testAValueNoKeyOpensIsLoggedAsAnErrorAndRefused, EncryptionServiceTest::testVaultProviderPrecedence and EncryptionServiceTest::testTenantIsolation (phpunit): the key comes from the vault per tenant, a value sealed with the old key still opens after a rotation and not once the old key is gone, every message has its own IV, and a failed decryption is logged as an error and refused. Not covered: crypto-shredding on erasure and flagging the message for manual review
 
 **GIVEN** a tenant needs to encrypt/decrypt BSNs
 

@@ -58,8 +58,8 @@ class PortalMessageStartTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->reader      = $this->createMock(originalClassName: MainRegisterReader::class);
-		$this->attachments = $this->createMock(originalClassName: PortalRequestAttachments::class);
+		$this->reader      = $this->createMock(type: MainRegisterReader::class);
+		$this->attachments = $this->createMock(type: PortalRequestAttachments::class);
 	}//end setUp()
 
 	/**
@@ -68,7 +68,7 @@ class PortalMessageStartTest extends TestCase {
 	 * @return PortalMessageStart
 	 */
 	private function service(): PortalMessageStart {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime(datetime: self::NOW));
 		$replies = new PortalMessageReply(reader: $this->reader, attachments: $this->attachments, time: $time);
 		return new PortalMessageStart(reader: $this->reader, attachments: $this->attachments, replies: $replies, time: $time);
@@ -81,7 +81,7 @@ class PortalMessageStartTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewMessageIsAnInboundPortalInteractionInTheClientsOrganisation(): void {
-		$this->reader->method('find')->with('client', 'client-zuiddrecht')->willReturn(
+		$this->reader->expects($this->once())->method('find')->with('client', 'client-zuiddrecht')->willReturn(
 			['id' => 'client-zuiddrecht', '@self' => ['organisation' => 'org-conduction']]
 		);
 		$saved = [];

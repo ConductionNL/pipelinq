@@ -28,14 +28,15 @@ use OCA\Pipelinq\Service\Support\OptOutPeriod;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A flag counts from its effective date until its end date.
  */
 #[CoversClass(OptOutPeriod::class)]
 #[UsesClass(\OCA\Pipelinq\Service\PosRefundService::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\CastingSerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class OptOutPeriodTest extends TestCase {
 	/**
 	 * Today is a UTC date.

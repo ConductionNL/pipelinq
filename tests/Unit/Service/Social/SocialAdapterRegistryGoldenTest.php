@@ -63,7 +63,7 @@ class SocialAdapterRegistryGoldenTest extends TestCase {
 	 * @return SocialAdapterRegistry
 	 */
 	private function registry(): SocialAdapterRegistry {
-		$gateway = $this->createMock(originalClassName: SocialBrokerGateway::class);
+		$gateway = $this->createMock(type: SocialBrokerGateway::class);
 		$gateway->method('readiness')->willReturnCallback(
 			static fn (string $brokerProvider): array => ['state' => 'state-of-' . $brokerProvider, 'reason' => 'reason-of-' . $brokerProvider]
 		);

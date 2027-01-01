@@ -145,7 +145,7 @@ class EligibilityServiceTest extends TestCase {
 	 * @return EligibilityService
 	 */
 	private function buildService(ObjectServiceInterface $objectService): EligibilityService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static function (string $app, string $key, string $default = ''): string {
 				$values = [
@@ -159,8 +159,8 @@ class EligibilityServiceTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$availability = new AvailabilityService(
 			appConfig: $appConfig,
@@ -290,7 +290,7 @@ class EligibilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEligibleResourcesExcludesUncertifiedForSkillRequiredService(): void {
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireFind(mock: $mock, bySchema: ['appointmentService' => ['svc-color' => self::SERVICE_COLOR_REQUIRED]]);
 		$this->wireFindAll(mock: $mock, bySchema: ['appointmentResource' => [self::RESOURCE_SARAH, self::RESOURCE_MIA, self::RESOURCE_TOM]]);
 
@@ -313,7 +313,7 @@ class EligibilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testResourceWithNoSkillsIsEligibleForNoSkillService(): void {
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireFind(mock: $mock, bySchema: ['appointmentService' => ['svc-trim' => self::SERVICE_NO_SKILL]]);
 		$this->wireFindAll(mock: $mock, bySchema: ['appointmentResource' => [self::RESOURCE_TOM]]);
 
@@ -332,7 +332,7 @@ class EligibilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMultiStepServiceAppliesStepSpecificSkillFilters(): void {
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireFind(mock: $mock, bySchema: ['appointmentService' => ['svc-color-cut' => self::SERVICE_MULTISTEP]]);
 		$this->wireFindAll(mock: $mock, bySchema: ['appointmentResource' => [self::RESOURCE_SARAH, self::RESOURCE_MIA, self::RESOURCE_TOM]]);
 
@@ -368,7 +368,7 @@ class EligibilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testMatchesSkillRequirementsAppliesSubsetSemantics(): void {
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$service = $this->buildService(objectService: $mock);
 
 		$this->assertTrue(condition: $service->matchesSkillRequirements(resource: ['skills' => []], requiredSkills: []));
@@ -393,7 +393,7 @@ class EligibilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEligibleResourcesForSlotExcludesUnavailableResources(): void {
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireFind(
 			mock: $mock,
 			bySchema: [
@@ -430,7 +430,7 @@ class EligibilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyAndUnknownServiceIdReturnsEmptyList(): void {
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireFind(mock: $mock, bySchema: ['appointmentService' => []]);
 		$this->wireFindAll(mock: $mock, bySchema: ['appointmentResource' => [self::RESOURCE_SARAH]]);
 
@@ -461,7 +461,7 @@ class EligibilityServiceTest extends TestCase {
 		$roomWithSkill = ['@self' => ['id' => 'r-room'], 'name' => 'Room 1', 'type' => 'room', 'skills' => ['civil-affairs']];
 		$staffNoSkill = ['@self' => ['id' => 'r-nostaff'], 'name' => 'Trainee', 'type' => 'staff', 'skills' => []];
 
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireFind(mock: $mock, bySchema: ['appointmentService' => ['svc-passport' => $serviceRoomSkill]]);
 		$this->wireFindAll(mock: $mock, bySchema: ['appointmentResource' => [$deskStaff, $roomWithSkill, $staffNoSkill]]);
 		$service = $this->buildService(objectService: $mock);
@@ -492,7 +492,7 @@ class EligibilityServiceTest extends TestCase {
 		$notBookable = ['@self' => ['id' => 'r-nb'], 'name' => 'Hidden', 'type' => 'staff', 'skills' => [], 'status' => 'active', 'bookable' => false];
 		$defaults = ['@self' => ['id' => 'r-def'], 'name' => 'Defaults', 'type' => 'staff', 'skills' => []];
 
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireFind(mock: $mock, bySchema: ['appointmentService' => ['svc' => $service]]);
 		$this->wireFindAll(mock: $mock, bySchema: ['appointmentResource' => [$active, $inactive, $archived, $notBookable, $defaults]]);
 		$svc = $this->buildService(objectService: $mock);
@@ -515,7 +515,7 @@ class EligibilityServiceTest extends TestCase {
 		$hasX = ['@self' => ['id' => 'r1'], 'name' => 'HasX', 'type' => 'staff', 'skills' => ['x', 'y']];
 		$hasYOnly = ['@self' => ['id' => 'r2'], 'name' => 'HasY', 'type' => 'staff', 'skills' => ['y']];
 
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$this->wireFind(mock: $mock, bySchema: ['appointmentService' => ['svc-a' => $svcA, 'svc-b' => $svcB]]);
 		$this->wireFindAll(mock: $mock, bySchema: [
 			'appointmentService' => [$svcA, $svcB],
@@ -540,7 +540,7 @@ class EligibilityServiceTest extends TestCase {
 		$hasX = ['@self' => ['id' => 'r1'], 'name' => 'HasX', 'type' => 'staff', 'skills' => ['x']];
 		$room = ['@self' => ['id' => 'r2'], 'name' => 'Room', 'type' => 'room', 'skills' => []];
 
-		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock = $this->createMock(type: ObjectServiceInterface::class);
 		$mock->expects($this->never())->method('find');
 		$read = [];
 		$mock->method('findAll')->willReturnCallback(

@@ -54,7 +54,7 @@ class CollaboratorAccessTest extends TestCase {
 	 * @return array<string, mixed> The configuration.
 	 */
 	private function merged(): array {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		return (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
@@ -190,9 +190,9 @@ class CollaboratorAccessTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$users = new ('OCA\\OpenRegister\\Service\\ConditionUserResolvers')($session);
@@ -200,7 +200,7 @@ class CollaboratorAccessTest extends TestCase {
 
 		return new ('OCA\\OpenRegister\\Service\\ConditionMatcher')(
 			$users,
-			$this->createMock(originalClassName: ContainerInterface::class),
+			$this->createStub(type: ContainerInterface::class),
 			$evaluator,
 			new NullLogger()
 		);

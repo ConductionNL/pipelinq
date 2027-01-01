@@ -50,15 +50,15 @@ class MyWorkTeamControllerTest extends TestCase {
 	private function controller(?string $uid, WorkScope $workScope, WorklistServiceInterface $worklist): MyWorkTeamController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new MyWorkTeamController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			workScope: $workScope,
 			worklistService: $worklist,
 			userSession: $session,
@@ -74,7 +74,7 @@ class MyWorkTeamControllerTest extends TestCase {
 	 * @return WorkScope
 	 */
 	private function scope(array $available, array $team = []): WorkScope {
-		$scope = $this->createMock(originalClassName: WorkScope::class);
+		$scope = $this->createStub(type: WorkScope::class);
 		$scope->method('available')->willReturn($available);
 		$scope->method('team')->willReturn($team);
 		return $scope;
@@ -86,7 +86,7 @@ class MyWorkTeamControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAgentGetsNoSwitch(): void {
-		$worklist = $this->createMock(originalClassName: WorklistServiceInterface::class);
+		$worklist = $this->createMock(type: WorklistServiceInterface::class);
 		$worklist->expects($this->never())->method('items');
 
 		$response = $this->controller(uid: 'alice', workScope: $this->scope(available: ['mine']), worklist: $worklist)->show();
@@ -101,7 +101,7 @@ class MyWorkTeamControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAManagerGetsTheTeamWithOpenCounts(): void {
-		$worklist = $this->createMock(originalClassName: WorklistServiceInterface::class);
+		$worklist = $this->createMock(type: WorklistServiceInterface::class);
 		$worklist->expects($this->once())->method('items')
 			->with('manager', ['scope' => 'team'])
 			->willReturn(
@@ -143,7 +143,7 @@ class MyWorkTeamControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdministratorGetsTheOrganisation(): void {
-		$worklist = $this->createMock(originalClassName: WorklistServiceInterface::class);
+		$worklist = $this->createMock(type: WorklistServiceInterface::class);
 		$worklist->expects($this->never())->method('items');
 
 		$response = $this->controller(uid: 'admin', workScope: $this->scope(available: ['mine', 'organisation']), worklist: $worklist)->show();
@@ -160,7 +160,7 @@ class MyWorkTeamControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSessionAndAnUnreachableRegister(): void {
-		$worklist = $this->createMock(originalClassName: WorklistServiceInterface::class);
+		$worklist = $this->createMock(type: WorklistServiceInterface::class);
 		$worklist->method('items')->willThrowException(new RuntimeException(message: 'db down'));
 		$scope = $this->scope(available: ['mine', 'team'], team: ['bob' => 'Bob']);
 

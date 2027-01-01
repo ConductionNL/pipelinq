@@ -55,7 +55,7 @@ class MergedAwayStampTest extends TestCase {
 			'kept' => ['10', ['name' => 'Gemeente Utrecht', 'customerNumber' => 'K-2019-01184']],
 			'lead' => ['30', ['title' => 'Koppeling']],
 		];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function (int|string $id) use ($records): ?ObjectEntity {
 				if (isset($records[$id]) === false) {
@@ -76,7 +76,7 @@ class MergedAwayStampTest extends TestCase {
 				return new ObjectEntity();
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['client_schema' => '10', 'contact_schema' => '20'][$key] ?? $default)
 		);

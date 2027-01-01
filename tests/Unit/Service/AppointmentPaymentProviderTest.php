@@ -67,9 +67,9 @@ class AppointmentPaymentProviderTest extends TestCase {
 		?ObjectServiceInterface $objectService = null,
 		mixed $paymentStub = null,
 	): AppointmentPaymentProvider {
-		$objectService = ($objectService ?? $this->createMock(originalClassName: ObjectServiceInterface::class));
+		$objectService = ($objectService ?? $this->createMock(type: ObjectServiceInterface::class));
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($objectService) {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -80,14 +80,14 @@ class AppointmentPaymentProviderTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				return ($this->appConfigStore[$key] ?? $default);
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$provider = new AppointmentPaymentProvider(
 			container: $container,
@@ -181,7 +181,7 @@ class AppointmentPaymentProviderTest extends TestCase {
 	 */
 	public function testChargeNoShowFeeQueuesChargeWhenPaymentMethodOnFile(): void {
 		$captured = null;
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			function (string|int $id): ?ObjectEntityInterface {
 				if ($id === 'b-1') {
@@ -243,7 +243,7 @@ class AppointmentPaymentProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testChargeNoShowFeeSkippedWhenNoPaymentMethod(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			function (string|int $id): ?ObjectEntityInterface {
 				if ($id === 'b-2') {
@@ -273,7 +273,7 @@ class AppointmentPaymentProviderTest extends TestCase {
 	 */
 	public function testChargeCancellationFeeStampsCancellationField(): void {
 		$captured = null;
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			function (string|int $id): ?ObjectEntityInterface {
 				if ($id === 'b-3') {
@@ -319,7 +319,7 @@ class AppointmentPaymentProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testChargeBookingFeeNoopOnNonPositiveAmount(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->expects($this->never())->method('find');
 
 		$stub = $this->paymentStub();
@@ -359,7 +359,7 @@ class AppointmentPaymentProviderTest extends TestCase {
 	public function testChargeBookingFeeSkippedWhenSourceUnconfigured(): void {
 		$this->appConfigStore['appointment_payment_source'] = '';
 
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			function (string|int $id): ?ObjectEntityInterface {
 				if ($id === 'b-4') {
@@ -384,7 +384,7 @@ class AppointmentPaymentProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testChargeBookingFeeNoopWhenPaymentServiceUnavailable(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->expects($this->never())->method('find');
 
 		// No paymentStub → resolvePaymentService returns null.
@@ -402,7 +402,7 @@ class AppointmentPaymentProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testChargeBookingFeeRoundsHalfCentValues(): void {
-		$object = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$object = $this->createMock(type: ObjectServiceInterface::class);
 		$object->method('find')->willReturnCallback(
 			function (string|int $id): ?ObjectEntityInterface {
 				if ($id === 'b-5') {

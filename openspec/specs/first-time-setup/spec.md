@@ -107,6 +107,7 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 
 
 #### Scenario: Declining example data means no example data
+@e2e exclude covered by RegisterCarriesNoExampleDataTest::testTheRegisterSeedsReferenceDataOnly and testTheExampleDescriptorIsOnDemand (phpunit): every record the register imports belongs to a reference schema, and the example descriptor is a mock OpenRegister never imports by itself.
 
 - GIVEN a clean install
 - WHEN the administrator picks "None" at the example data step and completes setup

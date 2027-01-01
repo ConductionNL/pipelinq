@@ -683,6 +683,7 @@ class PointsLedgerService implements PointsLedgerServiceInterface {
 		$entry = [
 			'accountId' => $movement->accountId,
 			'customerId' => $account['customerId'] ?? null,
+			'programmeId' => $account['programmeId'] ?? null,
 			'type' => $movement->type,
 			'count' => $movement->signedCount,
 			'balanceAfter' => (int)($account['currentBalance'] ?? 0) + $movement->signedCount,

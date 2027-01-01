@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * A client's history can be summarised on request (REQ-CIN-002).
@@ -40,11 +41,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Service\ClientHistorySummaryService::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\UnifyClientContactIdentity::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ClientHistorySummaryServiceTest extends TestCase {
 
 	/**
@@ -149,7 +150,7 @@ class ClientHistorySummaryServiceTest extends TestCase {
 					return $this->answer;
 				}
 			};
-			$container->method('get')->with(ClientHistorySummaryService::PROVIDER_CLASS)->willReturn($provider);
+			$container->method('get')->willReturnMap([[ClientHistorySummaryService::PROVIDER_CLASS, $provider]]);
 		} else {
 			$container->method('get')->willThrowException(new class('absent') extends RuntimeException implements NotFoundExceptionInterface {
 			});

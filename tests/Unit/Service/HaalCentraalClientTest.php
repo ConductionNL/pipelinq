@@ -76,7 +76,7 @@ class HaalCentraalClientTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#scenario-without-integriq-a-lookup-fails-and-says-why
 	 */
 	public function testLookupFailsWithoutIntegriqAndCallsNothing(): void {
-		$provider = $this->createMock(originalClassName: BrpPersonProviderInterface::class);
+		$provider = $this->createMock(type: BrpPersonProviderInterface::class);
 		$provider->expects(self::never())->method('lookupByBsn');
 
 		$client = $this->buildClient(provider: $provider, integriq: false);
@@ -104,7 +104,7 @@ class HaalCentraalClientTest extends TestCase {
 	 */
 	public function testLookupUsesOpenRegisterLeafWithMeta(): void {
 		$rawPerson = $this->sampleRawPerson();
-		$provider = $this->createMock(originalClassName: BrpPersonProviderInterface::class);
+		$provider = $this->createMock(type: BrpPersonProviderInterface::class);
 		$provider->expects(self::once())
 			->method('lookupByBsn')
 			->with(self::DEMO_BSN)
@@ -156,7 +156,7 @@ class HaalCentraalClientTest extends TestCase {
 		$asked['name']['surname'] = 'de Vries';
 		$provider = $this->provider(answer: ['results' => [$other, $asked], 'total' => 2]);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
 
 		self::assertSame('de Vries', $person['surname']);
@@ -176,7 +176,7 @@ class HaalCentraalClientTest extends TestCase {
 		$raw['naam'] = ['voornamen' => 'Sanne', 'voorletters' => 'S.', 'voorvoegsel' => 'de', 'geslachtsnaam' => 'Vries'];
 		$provider = $this->provider(answer: ['results' => [$raw], 'total' => 1]);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
 
 		self::assertSame(['Sanne', 'de', 'Vries'], [$person['givenNames'], $person['namePrefix'], $person['surname']]);
@@ -391,7 +391,7 @@ class HaalCentraalClientTest extends TestCase {
 			$raw['residence']['land'] = $case['land'];
 			$provider = $this->provider(answer: ['results' => [$raw], 'total' => 1]);
 
-			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger = $this->createMock(type: LoggerInterface::class);
 			$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
 
 			self::assertSame($case['want'], [$person['gender'], $person['residence']['land']]);
@@ -412,7 +412,7 @@ class HaalCentraalClientTest extends TestCase {
 			'land' => ['code' => '6030'],
 		];
 		$provider = $this->provider(answer: ['results' => [$raw], 'total' => 1]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
 
 		self::assertSame(
@@ -440,7 +440,7 @@ class HaalCentraalClientTest extends TestCase {
 		$raw['residence']['verblijfadres']['land'] = 'Nederland';
 		$raw['residence']['verblijfadres']['huisnummer'] = '12';
 		$provider = $this->provider(answer: ['results' => [$raw], 'total' => 1]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$residence = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN)['residence'];
 
 		self::assertSame(
@@ -463,14 +463,14 @@ class HaalCentraalClientTest extends TestCase {
 		?LoggerInterface $logger = null,
 		bool $integriq = true
 	): HaalCentraalClient {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $app): bool => ($app === 'integriq' && $integriq === true)
 		);
 
 		return new HaalCentraalClient(
-			brpProvider: ($provider ?? $this->createMock(originalClassName: BrpPersonProviderInterface::class)),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			brpProvider: ($provider ?? $this->createMock(type: BrpPersonProviderInterface::class)),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
 			appManager: $appManager,
 		);
 	}//end buildClient()
@@ -483,7 +483,7 @@ class HaalCentraalClientTest extends TestCase {
 	 * @return BrpPersonProviderInterface
 	 */
 	private function provider(array|\Throwable $answer): BrpPersonProviderInterface {
-		$provider = $this->createMock(originalClassName: BrpPersonProviderInterface::class);
+		$provider = $this->createMock(type: BrpPersonProviderInterface::class);
 		if ($answer instanceof \Throwable) {
 			$provider->method('lookupByBsn')->willThrowException($answer);
 			return $provider;
