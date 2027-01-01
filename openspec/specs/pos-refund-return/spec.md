@@ -168,6 +168,7 @@ The system SHALL allow each refund line to carry its own reason (e.g., one item 
 - AND the user MUST be able to select a reason (e.g., "DAMAGED" for item 1, "UNWANTED" for item 2)
 
 #### Scenario 11: Reason displayed in refund detail
+@e2e exclude covered by tests/vitest/posRefundItemsReasonRows.spec.js 'shows each returned line with its own reason label' (vitest): the refund detail's item table shows Laptop with its reason and USB-C hub with its own, each by its label
 
 - GIVEN a completed refund with:
   - Item 1: "Laptop" with reason "DAMAGED"
