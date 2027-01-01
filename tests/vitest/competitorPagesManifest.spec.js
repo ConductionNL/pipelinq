@@ -8,6 +8,7 @@
  *
  * @spec openspec/changes/declarative-pages-g1/specs/marketing-competitor-watches/spec.md
  */
+
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
