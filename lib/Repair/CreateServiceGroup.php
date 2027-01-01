@@ -29,6 +29,7 @@ use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\Contracts\ServiceAccountInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Creates a service group and enrols the configured account.
@@ -54,7 +55,7 @@ abstract class CreateServiceGroup implements IRepairStep {
 	 * @return void
  * @spec exclude shared plumbing of the portal and messaging service accounts; no requirement owns the acting identity
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$group = $this->serviceAccount->group();
 		if ($this->serviceAccount->ensureGroup() === null) {

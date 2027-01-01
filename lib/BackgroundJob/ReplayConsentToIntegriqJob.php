@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\ConsentServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -65,7 +66,7 @@ class ReplayConsentToIntegriqJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		unset($argument);
 		$counts = $this->consent->replayPending();

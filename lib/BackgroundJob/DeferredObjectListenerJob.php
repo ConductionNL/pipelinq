@@ -26,6 +26,7 @@ use OCA\Pipelinq\Listener\DeferredHandlers;
 use OCA\Pipelinq\Listener\DeferredObjectWork;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -95,7 +96,7 @@ class DeferredObjectListenerJob extends ActorForwardedJob {
 	 *
 	 * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
 	 */
-	#[\Override]
+	#[Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		// DeferredListenerContext::getEntries() is declared
 		// `array<int, array<string, mixed>>` upstream, so an `is_array($entry)`

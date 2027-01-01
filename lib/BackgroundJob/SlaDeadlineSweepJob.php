@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\SlaSweepSourceInterface;
 use OCA\Pipelinq\Service\Sla\SlaSweepRun;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -78,7 +79,7 @@ class SlaDeadlineSweepJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		unset($argument);
 

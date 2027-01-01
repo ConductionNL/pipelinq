@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\BackgroundJob;
 use OCA\Pipelinq\Kernel\Contracts\ClientRiskServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -69,7 +70,7 @@ class ClientRiskJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/clients-history-summary-and-risk/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		unset($argument);
 

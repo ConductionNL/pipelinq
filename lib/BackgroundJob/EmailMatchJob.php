@@ -31,6 +31,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IUser;
 use OCP\IUserManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -85,7 +86,7 @@ class EmailMatchJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/email-calendar-sync/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$totalLinked = 0;
 		$totalScanned = 0;

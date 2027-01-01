@@ -50,6 +50,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -101,7 +102,7 @@ class NormalisePartyFormFields implements IRepairStep {
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Copy a party language into correspondenceLanguage and wrap client industry into a list (idempotent)';
 	}//end getName()
@@ -144,7 +145,7 @@ class NormalisePartyFormFields implements IRepairStep {
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$register = $this->resolvedRegisterId();
 		if ($register === '') {

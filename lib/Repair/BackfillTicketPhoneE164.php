@@ -34,6 +34,7 @@ use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -78,7 +79,7 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Store the phone number of every ticket in E.164 for the phone search';
 	}//end getName()
@@ -92,7 +93,7 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 	 *
 	 * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->ticketService->isConfigured() === false) {
 			$output->info('Ticket surface not configured — skipping the ticket phone backfill.');
