@@ -28,7 +28,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
 use OCA\Pipelinq\Service\RegisterResolverService;
-use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -78,13 +77,10 @@ class AnalyticsServiceTail2Test extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$ticketService = $this->createMock(TicketService::class);
-		$ticketService->method('findByType')->willReturn([]);
 
 		return new AnalyticsService(
 			appConfig: $appConfig,
 			logger: $this->logger,
-			ticketService: $ticketService,
 			objectService: $this->objectService(bySchema: $bySchema, throw: $throw),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
@@ -135,16 +131,16 @@ class AnalyticsServiceTail2Test extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testUnconfiguredRegisterIsLoggedAndYieldsNoLeads(): void {
+	public function testUnconfiguredRegisterIsLoggedAndYieldsNoRevenue(): void {
 		$service = $this->build(registerMissing: true);
 		$this->logger->expects($this->atLeastOnce())->method('info')->with(
 			'[AnalyticsService] register or schema not configured',
 			$this->callback(static fn (array $ctx): bool => isset($ctx['schemaKey']) === true)
 		);
 
-		$trend = $service->getTrends(metric: 'leads', period: 'week');
+		$trend = $service->getTrends(metric: 'revenue-by-product-category', period: 'week');
 
-		$this->assertSame('leads', $trend['metric']);
+		$this->assertSame('revenue-by-product-category', $trend['metric']);
 		$this->assertSame(0, array_sum(array_column($trend['series'], 'value')));
 	}
 
@@ -157,27 +153,16 @@ class AnalyticsServiceTail2Test extends TestCase {
 		$service = $this->build(throw: true);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[AnalyticsService] findAll failed',
-			['schemaKey' => 'lead_schema', 'error' => 'or down']
+			['schemaKey' => 'posTransaction_schema', 'error' => 'or down']
 		);
 
 		try {
-			$service->getOverview(period: 'week');
+			$service->getTrends(metric: 'revenue-by-product-category', period: 'week');
 			$this->fail('Expected RuntimeException');
 		} catch (RuntimeException $e) {
 			$this->assertSame('Analytics query failed', $e->getMessage());
 			$this->assertSame('or down', $e->getPrevious()?->getMessage());
 		}
-	}
-
-	/**
-	 * getOverview rejects an unknown period.
-	 *
-	 * @return void
-	 */
-	public function testGetOverviewRejectsUnknownPeriod(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Invalid period');
-		$this->build()->getOverview(period: 'decade');
 	}
 
 	/**
@@ -188,7 +173,7 @@ class AnalyticsServiceTail2Test extends TestCase {
 	public function testGetTrendsRejectsUnknownPeriod(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid period');
-		$this->build()->getTrends(metric: 'leads', period: 'decade');
+		$this->build()->getTrends(metric: 'revenue-by-product-category', period: 'decade');
 	}
 
 	/**
