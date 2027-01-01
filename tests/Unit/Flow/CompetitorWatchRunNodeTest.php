@@ -39,9 +39,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 class CompetitorWatchRunNodeTest extends TestCase {
 
 	/**
-	 * The mocked watch service.
+	 * The watch service: a stub, or a mock once a test asks for `expectingWatches()`.
 	 *
-	 * @var CompetitorWatchService&MockObject
+	 * @var CompetitorWatchService
 	 */
 	private CompetitorWatchService $watches;
 
@@ -53,21 +53,45 @@ class CompetitorWatchRunNodeTest extends TestCase {
 	private CompetitorWatchRunNode $node;
 
 	/**
+	 * The localisation stub.
+	 *
+	 * @var IL10N
+	 */
+	private IL10N $l10n;
+
+	/**
 	 * Build the node over a mocked service.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
-		$this->watches = $this->createMock(CompetitorWatchService::class);
+		$this->l10n = $this->createStub(IL10N::class);
+		$this->l10n->method('t')->willReturnArgument(0);
+		$this->watches = $this->createStub(CompetitorWatchService::class);
 		$this->node = new CompetitorWatchRunNode(
-			l10n: $l10n,
-			urls: $this->createMock(IURLGenerator::class),
+			l10n: $this->l10n,
+			urls: $this->createStub(IURLGenerator::class),
 			watches: $this->watches
 		);
 	}//end setUp()
+
+	/**
+	 * Swap the watch service for a mock a test sets call expectations on, and rebuild the node over it.
+	 *
+	 * @return MockObject
+	 */
+	private function expectingWatches(): MockObject {
+		$mock = $this->createMock(CompetitorWatchService::class);
+		$this->watches = $mock;
+		$this->node = new CompetitorWatchRunNode(
+			l10n: $this->l10n,
+			urls: $this->createStub(IURLGenerator::class),
+			watches: $mock
+		);
+
+		return $mock;
+	}//end expectingWatches()
 
 	/**
 	 * The node's id is the one the shipped flow names, so the flow and the
@@ -130,7 +154,7 @@ class CompetitorWatchRunNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunsOnlyTheWatchesThatAreDue(): void {
-		$this->watches->expects($this->once())
+		$this->expectingWatches()->expects($this->once())
 			->method('runDue')
 			->with(7, 'automation')
 			->willReturn(['watches' => 2, 'events' => 3, 'failures' => []]);
@@ -148,7 +172,7 @@ class CompetitorWatchRunNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyFiringStillRuns(): void {
-		$this->watches->expects($this->once())
+		$this->expectingWatches()->expects($this->once())
 			->method('runDue')
 			->willReturn(['watches' => 0, 'events' => 0, 'failures' => []]);
 
@@ -215,7 +239,7 @@ class CompetitorWatchRunNodeTest extends TestCase {
 	 */
 	public function testEachIncomingItemCarriesTheSummary(): void {
 		$summary = ['watches' => 1, 'events' => 0, 'failures' => []];
-		$this->watches->expects($this->once())->method('runDue')->willReturn($summary);
+		$this->expectingWatches()->expects($this->once())->method('runDue')->willReturn($summary);
 
 		$out = $this->node->execute(new FlowNodeCall(items: [['json' => ['id' => 'a']], ['json' => ['id' => 'b'], 'binary' => 'x']], config: [], context: []));
 
@@ -251,7 +275,7 @@ class CompetitorWatchRunNodeTest extends TestCase {
 			->with('pipelinq', 'app-dark.svg')
 			->willReturn('/apps/pipelinq/img/app-dark.svg');
 		$node = new CompetitorWatchRunNode(
-			l10n: $this->createMock(IL10N::class),
+			l10n: $this->l10n,
 			urls: $urls,
 			watches: $this->watches
 		);

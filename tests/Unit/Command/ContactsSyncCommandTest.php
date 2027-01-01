@@ -98,8 +98,8 @@ class ContactsSyncCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunsAsTheFirstAdminAndPrintsTheReport(): void {
-		$admin = $this->createMock(type: IUser::class);
-		$group = $this->createMock(type: IGroup::class);
+		$admin = $this->createStub(type: IUser::class);
+		$group = $this->createStub(type: IGroup::class);
 		$group->method('getUsers')->willReturn([$admin]);
 		$this->groups->expects($this->once())->method('get')->with('admin')->willReturn($group);
 		$this->session->expects($this->once())->method('setUser')->with($admin);
@@ -125,7 +125,7 @@ class ContactsSyncCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testUserAndDryRunArePassedOn(): void {
-		$daan = $this->createMock(type: IUser::class);
+		$daan = $this->createStub(type: IUser::class);
 		$this->users->expects($this->once())->method('get')->with('daan')->willReturn($daan);
 		$this->session->expects($this->once())->method('setUser')->with($daan);
 		$this->sync->expects($this->once())->method('run')->with(true)->willReturn([
@@ -158,7 +158,7 @@ class ContactsSyncCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnyAdminTheCommandFails(): void {
-		$group = $this->createMock(type: IGroup::class);
+		$group = $this->createStub(type: IGroup::class);
 		$group->method('getUsers')->willReturn([]);
 		$this->groups->expects($this->once())->method('get')->with('admin')->willReturn($group);
 		$this->session->expects($this->never())->method('setUser');
@@ -176,7 +176,7 @@ class ContactsSyncCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailuresFailTheCommand(): void {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 		$this->sync->method('run')->willReturnOnConsecutiveCalls(
 			['written' => [], 'skipped' => [], 'failed' => [['id' => 'c-1', 'name' => 'A', 'uid' => 'uid-a']]],

@@ -121,50 +121,6 @@ describe('portalApi', () => {
 		const fetchMock = answer(200, {})
 		const calls = [
 			[() => portalApi.tenantConfig(), 'GET', '/tenant-config', undefined],
-			[
-				() =>
-					portalApi.login({
-						email: 'a@b.nl',
-						password: 'pw',
-						totpCode: '123456',
-					}),
-				'POST',
-				'/auth/login',
-				{ email: 'a@b.nl', password: 'pw', totpCode: '123456' },
-			],
-			[() => portalApi.logout(), 'POST', '/auth/logout', undefined],
-			[
-				() => portalApi.extendSession(),
-				'POST',
-				'/auth/extend-session',
-				undefined,
-			],
-			[
-				() => portalApi.passwordResetRequest('a@b.nl'),
-				'POST',
-				'/auth/password-reset-request',
-				{ email: 'a@b.nl' },
-			],
-			[
-				() => portalApi.passwordReset('t', 'p'),
-				'POST',
-				'/auth/password-reset',
-				{ token: 't', password: 'p' },
-			],
-			[() => portalApi.mfaEnroll(), 'POST', '/auth/mfa-enroll', undefined],
-			[
-				() => portalApi.mfaVerify('9'),
-				'POST',
-				'/auth/mfa-verify',
-				{ code: '9' },
-			],
-			[() => portalApi.profile(), 'GET', '/accounts/profile', undefined],
-			[
-				() => portalApi.updateProfile({ a: 1 }),
-				'PUT',
-				'/accounts/profile',
-				{ a: 1 },
-			],
 			[() => portalApi.delegations(), 'GET', '/delegations', undefined],
 			[
 				() => portalApi.grantDelegation({ g: 1 }),
@@ -178,8 +134,6 @@ describe('portalApi', () => {
 				'/delegations/d%2F1',
 				undefined,
 			],
-			[() => portalApi.requestExport(), 'POST', '/exports', undefined],
-			[() => portalApi.requestClose(), 'POST', '/accounts/close', undefined],
 		]
 		for (const [call, method, path, body] of calls) {
 			await call()

@@ -40,20 +40,20 @@ class TaskReopenListenerTest extends TestCase {
 	 * @return TaskReopenListener The listener.
 	 */
 	private function listener(): TaskReopenListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['task_schema' => 's-task'][$key] ?? $default
 		);
 
-		$tasks = $this->createMock(TaskService::class);
+		$tasks = $this->createStub(TaskService::class);
 		$tasks->method('getDefaultDeadline')->willReturn('2026-12-14T17:00:00+00:00');
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('petra');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$callbacks = new CallbackService(
-			$this->createMock(IGroupManager::class),
+			$this->createStub(IGroupManager::class),
 			$session
 		);
 

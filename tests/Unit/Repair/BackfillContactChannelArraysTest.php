@@ -140,7 +140,7 @@ class BackfillContactChannelArraysTest extends TestCase {
 			$this->objects->store['contact-schema'][$row['id']] = $row;
 		}
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				return match ($key) {
@@ -152,17 +152,17 @@ class BackfillContactChannelArraysTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('get')->willReturn(null);
 
 		return new BackfillContactChannelArrays(
 			$appConfig,
 			$container,
 			$groupManager,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 	}//end makeStep()
 
@@ -195,7 +195,7 @@ class BackfillContactChannelArraysTest extends TestCase {
 			contacts: []
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$saved = $this->saved('c1');
 		$this->assertSame(
@@ -227,7 +227,7 @@ class BackfillContactChannelArraysTest extends TestCase {
 			contacts: []
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertSame([], $this->objects->saves, 'a record with non-empty arrays must not be saved again');
 	}//end testLeavesRecordsWithExistingArraysUntouched()
@@ -244,7 +244,7 @@ class BackfillContactChannelArraysTest extends TestCase {
 			contacts: []
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertSame([], $this->objects->saves);
 	}//end testSkipsRecordsWithNoChannelDataAtAll()
@@ -261,7 +261,7 @@ class BackfillContactChannelArraysTest extends TestCase {
 			contacts: [['id' => 'p1', 'name' => 'Jane', 'email' => 'jane@acme.example']]
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertNotNull($this->saved('c1'));
 		$this->assertNotNull($this->saved('p1'));
@@ -286,7 +286,7 @@ class BackfillContactChannelArraysTest extends TestCase {
 			contacts: []
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$saved = $this->saved('c1');
 		$this->assertNotNull($saved, 'the phone-only patch must still trigger a save');

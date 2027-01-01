@@ -60,7 +60,7 @@ class BrpRequestClosedListenerTest extends TestCase {
 	 * @return BrpRequestClosedListener
 	 */
 	private function listener(int $days = 7): BrpRequestClosedListener {
-		$config = $this->createMock(type: IAppConfig::class);
+		$config = $this->createStub(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				BrpRequestClosedListener::DAYS_KEY => (string)$days,
@@ -69,7 +69,7 @@ class BrpRequestClosedListenerTest extends TestCase {
 			}
 		);
 
-		$objects = $this->createMock(type: ObjectServiceInterface::class);
+		$objects = $this->createStub(type: ObjectServiceInterface::class);
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			static function (object $target, array $filters): array {
 				$rows = [

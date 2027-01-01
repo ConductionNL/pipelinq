@@ -1673,23 +1673,23 @@
         },
         {
             "name": "cyclonedx/cyclonedx-php-composer",
-            "version": "v7.0.0",
+            "version": "v7.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CycloneDX/cyclonedx-php-composer.git",
-                "reference": "39706996613e0f01661421d23337c9cedb499f84"
+                "reference": "3880e8468e4c52ccc5d3638b4a1009196f6584a6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-composer/zipball/39706996613e0f01661421d23337c9cedb499f84",
-                "reference": "39706996613e0f01661421d23337c9cedb499f84",
+                "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-composer/zipball/3880e8468e4c52ccc5d3638b4a1009196f6584a6",
+                "reference": "3880e8468e4c52ccc5d3638b4a1009196f6584a6",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^2.3",
                 "composer/spdx-licenses": "^1.5.7",
                 "cyclonedx/cyclonedx-library": "^4.0 || ^5.0",
-                "package-url/packageurl-php": "^1.0 || ^2.0",
+                "package-url/packageurl-php": "^1.0 || ^2.0 || ^3.0",
                 "php": "^8.3"
             },
             "require-dev": {
@@ -1747,7 +1747,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-01T15:29:00+00:00"
+            "time": "2026-12-28T12:45:59+00:00"
         },
         {
             "name": "danog/advanced-json-rpc",
@@ -3546,16 +3546,16 @@
         },
         {
             "name": "package-url/packageurl-php",
-            "version": "2.1.0",
+            "version": "3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/package-url/packageurl-php.git",
-                "reference": "1485234b387e8e19cb83fa68dfc7f99910aa6231"
+                "reference": "b95e3208bb1285d76fc788ee57a8a9c4cb037e5f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/package-url/packageurl-php/zipball/1485234b387e8e19cb83fa68dfc7f99910aa6231",
-                "reference": "1485234b387e8e19cb83fa68dfc7f99910aa6231",
+                "url": "https://api.github.com/repos/package-url/packageurl-php/zipball/b95e3208bb1285d76fc788ee57a8a9c4cb037e5f",
+                "reference": "b95e3208bb1285d76fc788ee57a8a9c4cb037e5f",
                 "shasum": ""
             },
             "require": {
@@ -3563,13 +3563,13 @@
             },
             "require-dev": {
                 "ext-json": "*",
-                "phpunit/phpunit": "12.5.45",
+                "phpunit/phpunit": "12.5.50",
                 "roave/security-advisories": "dev-latest"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "2.x-dev"
+                    "dev-main": "3.x-dev"
                 },
                 "composer-normalize": {
                     "indent-size": 4,
@@ -3603,7 +3603,7 @@
             ],
             "support": {
                 "issues": "https://github.com/package-url/packageurl-php/issues",
-                "source": "https://github.com/package-url/packageurl-php/tree/2.1.0"
+                "source": "https://github.com/package-url/packageurl-php/tree/3.0.0"
             },
             "funding": [
                 {
@@ -3611,7 +3611,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T11:15:21+00:00"
+            "time": "2026-12-28T12:09:39+00:00"
         },
         {
             "name": "pdepend/pdepend",
@@ -9489,16 +9489,16 @@
         },
         {
             "name": "symfony/http-foundation",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-foundation.git",
-                "reference": "1508356a5d5a6c23f99137da09ade1b4221eacc4"
+                "reference": "05abdb74eecea2528f001bcd8fb710f6de8483b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1508356a5d5a6c23f99137da09ade1b4221eacc4",
-                "reference": "1508356a5d5a6c23f99137da09ade1b4221eacc4",
+                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/05abdb74eecea2528f001bcd8fb710f6de8483b5",
+                "reference": "05abdb74eecea2528f001bcd8fb710f6de8483b5",
                 "shasum": ""
             },
             "require": {
@@ -9512,7 +9512,7 @@
             },
             "require-dev": {
                 "doctrine/dbal": "^4.3",
-                "predis/predis": "^1.1|^2.0",
+                "predis/predis": "^1.1|^2.0|^3.0",
                 "symfony/cache": "^7.4|^8.0",
                 "symfony/clock": "^7.4|^8.0",
                 "symfony/dependency-injection": "^7.4|^8.0",
@@ -9547,7 +9547,7 @@
             "description": "Defines an object-oriented layer for the HTTP specification",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/http-foundation/tree/v8.2.2"
+                "source": "https://github.com/symfony/http-foundation/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -9567,7 +9567,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T07:35:04+00:00"
+            "time": "2026-12-29T20:30:40+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",

@@ -140,13 +140,13 @@ class BackfillContactChannelArraysGoldenTest extends TestCase {
 	private function runScenario(array $scenario): array {
 		$this->trace = [];
 		$config = ($scenario['config'] ?? []) + ['register' => 'reg-1', 'client_schema' => 'schema-client', 'contact_schema' => 'schema-contact'];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		$objects = $this->objectDouble(scenario: $scenario);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects, $scenario): object {
 				if (($scenario['noObjectService'] ?? false) === true) {
@@ -157,24 +157,24 @@ class BackfillContactChannelArraysGoldenTest extends TestCase {
 			}
 		);
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$admins = array_key_exists('admins', $scenario) === true ? $scenario['admins'] : ['root' => 'root'];
 		if ($admins === null) {
 			$groupManager->method('get')->willReturn(null);
 		} else {
 			$users = [];
 			foreach ($admins as $key => $uid) {
-				$user = $this->createMock(IUser::class);
+				$user = $this->createStub(IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				$users[$key] = $user;
 			}
 
-			$group = $this->createMock(IGroup::class);
+			$group = $this->createStub(IGroup::class);
 			$group->method('getUsers')->willReturn($users);
 			$groupManager->method('get')->willReturnCallback(fn (string $gid): ?IGroup => $gid === 'admin' ? $group : null);
 		}
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['error', 'warning', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context = []) use ($level): void {
@@ -183,7 +183,7 @@ class BackfillContactChannelArraysGoldenTest extends TestCase {
 			);
 		}
 
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {
@@ -211,7 +211,7 @@ class BackfillContactChannelArraysGoldenTest extends TestCase {
 	 * @return ObjectServiceInterface
 	 */
 	private function objectDouble(array $scenario): ObjectServiceInterface {
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (...$args) use ($scenario): array {
 				$named = $this->named(method: 'findAll', args: $args);
@@ -236,7 +236,7 @@ class BackfillContactChannelArraysGoldenTest extends TestCase {
 					throw new RuntimeException('save failed');
 				}
 
-				return $this->createMock(ObjectEntityInterface::class);
+				return $this->createStub(ObjectEntityInterface::class);
 			}
 		);
 
@@ -252,7 +252,7 @@ class BackfillContactChannelArraysGoldenTest extends TestCase {
 	 */
 	private function row(mixed $row): mixed {
 		if (is_string($row) === true && str_starts_with($row, 'entity') === true) {
-			$entity = $this->createMock(ObjectEntityInterface::class);
+			$entity = $this->createStub(ObjectEntityInterface::class);
 			$entity->method('jsonSerialize')->willReturn($row === 'entity:p-2' ? ['id' => 'p-2', 'phone' => '+31 6'] : 'scalar');
 			return $entity;
 		}

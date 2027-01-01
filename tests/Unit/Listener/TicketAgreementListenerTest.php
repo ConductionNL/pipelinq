@@ -32,7 +32,7 @@ class TicketAgreementListenerTest extends TestCase {
 	 * @return TicketAgreementListener
 	 */
 	private function listener(): TicketAgreementListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['ticket_schema' => '40'][$key] ?? $default)
 		);

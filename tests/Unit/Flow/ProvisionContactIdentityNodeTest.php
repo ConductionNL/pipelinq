@@ -39,7 +39,9 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
  */
 class ProvisionContactIdentityNodeTest extends TestCase {
 
-	private ContactVcardService&MockObject $vcards;
+	private ContactVcardService $vcards;
+
+	private IURLGenerator $urls;
 
 	private ProvisionContactIdentityNode $node;
 
@@ -49,13 +51,26 @@ class ProvisionContactIdentityNodeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->vcards = $this->createMock(ContactVcardService::class);
-		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('imagePath')->willReturn('/img/app.svg');
-		$urls->method('getAbsoluteURL')->willReturnArgument(0);
+		$this->vcards = $this->createStub(ContactVcardService::class);
+		$this->urls = $this->createStub(IURLGenerator::class);
+		$this->urls->method('imagePath')->willReturn('/img/app.svg');
+		$this->urls->method('getAbsoluteURL')->willReturnArgument(0);
 
-		$this->node = new ProvisionContactIdentityNode($this->vcards, $urls);
+		$this->node = new ProvisionContactIdentityNode($this->vcards, $this->urls);
 	}//end setUp()
+
+	/**
+	 * Swap the vCard service for a mock a test sets call expectations on, and rebuild the node over it.
+	 *
+	 * @return MockObject
+	 */
+	private function expectingVcards(): MockObject {
+		$mock = $this->createMock(ContactVcardService::class);
+		$this->vcards = $mock;
+		$this->node = new ProvisionContactIdentityNode($mock, $this->urls);
+
+		return $mock;
+	}//end expectingVcards()
 
 	/**
 	 * One item carrying the given record.
@@ -97,7 +112,7 @@ class ProvisionContactIdentityNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testPutsTheResolvedUidOnTheItem(): void {
-		$this->vcards->expects($this->once())
+		$this->expectingVcards()->expects($this->once())
 			->method('provisionContactFromForm')
 			->willReturn(['contactsUid' => 'uid-123', 'name' => 'Acme BV', 'email' => '', 'phone' => '']);
 
@@ -211,7 +226,7 @@ class ProvisionContactIdentityNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesAnItemWithNoNameAndNoEmail(): void {
-		$this->vcards->expects($this->never())->method('provisionContactFromForm');
+		$this->expectingVcards()->expects($this->never())->method('provisionContactFromForm');
 
 		$this->expectException(RuntimeException::class);
 		$this->node->execute(new FlowNodeCall(items: $this->items(['message' => 'hello']), config: ['objectType' => 'client', 'nameFrom' => 'organisation', 'output' => 'u'], context: []));
@@ -246,7 +261,7 @@ class ProvisionContactIdentityNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testExecuteRevalidatesTheConfig(): void {
-		$this->vcards->expects($this->never())->method('provisionContactFromForm');
+		$this->expectingVcards()->expects($this->never())->method('provisionContactFromForm');
 
 		$this->expectException(UnexpectedValueException::class);
 		$this->node->execute(new FlowNodeCall(items: $this->items(['organisation' => 'Acme BV']), config: ['objectType' => 'nonsense'], context: []));
@@ -294,7 +309,7 @@ class ProvisionContactIdentityNodeTest extends TestCase {
 	 */
 	public function testReadsNestedFieldsAndIgnoresNonScalars(): void {
 		$seen = null;
-		$this->vcards->expects($this->once())
+		$this->expectingVcards()->expects($this->once())
 			->method('provisionContactFromForm')
 			->willReturnCallback(function (array $form) use (&$seen): array {
 				$seen = $form;

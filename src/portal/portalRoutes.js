@@ -14,29 +14,11 @@
 import BookingConfirmationPage from '../views/portal/BookingConfirmationPage.vue'
 import BookingPortal from '../views/portal/BookingPortal.vue'
 import PublicSurveyForm from '../views/surveys/PublicSurveyForm.vue'
-import PortalAccountClose from './views/PortalAccountClose.vue'
 import PortalDelegations from './views/PortalDelegations.vue'
-import PortalExport from './views/PortalExport.vue'
-import PortalLogin from './views/PortalLogin.vue'
-import PortalPasswordReset from './views/PortalPasswordReset.vue'
-import PortalProfile from './views/PortalProfile.vue'
 import { getExpiry, getToken } from './portalApi.js'
 
 export const portalRoutes = [
-	{ path: '/', redirect: '/profile' },
-	{ path: '/login', component: PortalLogin, meta: { public: true } },
-	{
-		path: '/password-reset',
-		component: PortalPasswordReset,
-		meta: { public: true },
-	},
-	// The link in the account-closing email: its token is the authorisation,
-	// so the page is public (a closed account has no session to show).
-	{
-		path: '/account-close',
-		component: PortalAccountClose,
-		meta: { public: true },
-	},
+	{ path: '/', redirect: '/delegations' },
 	// Public appointment-booking portal (member 06) — no portal session required.
 	{ path: '/book/:serviceSlug', component: BookingPortal, meta: { public: true } },
 	{
@@ -47,9 +29,7 @@ export const portalRoutes = [
 	// The satisfaction survey an invitation links to: the token is the
 	// authorisation, so the route is public (customer-satisfaction-closed-loop).
 	{ path: '/survey/:token', component: PublicSurveyForm, meta: { public: true } },
-	{ path: '/profile', component: PortalProfile },
 	{ path: '/delegations', component: PortalDelegations },
-	{ path: '/export', component: PortalExport },
 ]
 
 /**
@@ -78,7 +58,7 @@ export function installPortalGuard(router) {
 			return
 		}
 		if (!isAuthenticated()) {
-			next('/login')
+			next(false)
 			return
 		}
 		next()

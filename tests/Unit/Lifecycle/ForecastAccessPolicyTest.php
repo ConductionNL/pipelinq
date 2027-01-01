@@ -37,10 +37,10 @@ class ForecastAccessPolicyTest extends TestCase {
 	 * @return ForecastAccessPolicy The configured policy.
 	 */
 	private function policy(array $admins, array $managers): ForecastAccessPolicy {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('managers');
 
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $u): bool => ($admins[$u] ?? false));
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $u, string $g): bool => $g === 'managers' && in_array($u, $managers, true)

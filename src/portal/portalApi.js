@@ -153,22 +153,6 @@ function post(path, body) {
 
 export const portalApi = {
 	tenantConfig: () => get('/tenant-config'),
-	login: (credentials) =>
-		post('/auth/login', {
-			email: credentials.email,
-			password: credentials.password,
-			totpCode: credentials.totpCode,
-		}),
-	logout: () => post('/auth/logout'),
-	extendSession: () => post('/auth/extend-session'),
-	passwordResetRequest: (email) => post('/auth/password-reset-request', { email }),
-	passwordReset: (token, password) =>
-		post('/auth/password-reset', { token, password }),
-	mfaEnroll: () => post('/auth/mfa-enroll'),
-	mfaVerify: (code) => post('/auth/mfa-verify', { code }),
-	profile: () => get('/accounts/profile'),
-	updateProfile: (changes) =>
-		portalFetch({ method: 'PUT', path: '/accounts/profile', body: changes }),
 	delegations: () => get('/delegations'),
 	grantDelegation: (payload) => post('/delegations', payload),
 	revokeDelegation: (id) =>
@@ -176,7 +160,4 @@ export const portalApi = {
 			method: 'DELETE',
 			path: `/delegations/${encodeURIComponent(id)}`,
 		}),
-	requestExport: () => post('/exports'),
-	requestClose: () => post('/accounts/close'),
-	confirmClose: (token) => post('/accounts/close/confirm', { token }),
 }

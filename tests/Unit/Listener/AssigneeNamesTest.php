@@ -41,13 +41,13 @@ class AssigneeNamesTest extends TestCase {
 	public function testOnlyADisplayNameAClientMayReadComesBack(): void {
 		$users = [];
 		foreach (['jules' => ' Jules Bakker ', 'bare' => 'bare'] as $uid => $display) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$user->method('getDisplayName')->willReturn($display);
 			$users[$uid] = $user;
 		}
 
-		$manager = $this->createMock(IUserManager::class);
+		$manager = $this->createStub(IUserManager::class);
 		$manager->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ($users[$uid] ?? null));
 		$names = new AssigneeNames($manager);
 
