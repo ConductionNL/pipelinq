@@ -5,7 +5,7 @@ Pipelinq computes its lead pipeline report in its own code: `RapportageService` 
 
 ## What changes
 - A new fragment `lib/Settings/register.d/98-lead-pipeline-report.json` ships the report template `lead-pipeline` over `lead`, with an optional parameter `pipeline`.
-- Section `stageValues`, grouped by `stage`, without a date window, leads without a stage left out, filtered on `pipeline` when given: `count`, `totalValue` (sum of `value`) and `weightedValue` (sum of `value` x `qualificationScore` / 100).
+- Section `stageValues`, grouped by `stage`, without a date window, filtered on `pipeline` when given: `count`, `totalValue` (sum of `value`) and `weightedValue` (sum of `value` x `qualificationScore` / 100).
 - Section `sourcePerformance`, grouped by `source`, over the leads created in the period: `total`, `won`, `conversionRate` (won / total x 100, one decimal) and `avgWonValue` (two decimals).
 - Section `agingBuckets`, a histogram of the open leads (not won, not lost) by whole days since their last change, with the buckets under 8, 8 to 14, 15 to 30 and 31 and more: the old 0-7d, 8-14d, 15-30d and 30d+.
 - Five metric sections over the won and lost leads created in the period, one figure each: `wonCount`, `lostCount`, `winRate` (one decimal), `avgWonValue` and `avgLostValue` (two decimals). The old `winLoss` object is five sections because the engine reads a metrics list only on a grouped section; a `total` section with one would render as the number of leads. Section `daysToClose` gives the average days from creation to the last change (one decimal).
@@ -17,6 +17,9 @@ Pipelinq computes its lead pipeline report in its own code: `RapportageService` 
 - **The aging buckets count leads, not value.** A histogram counts objects per bucket; the old buckets also summed each bucket's `value`. That sum needs a histogram with a metric in the engine, which is asked for in a follow-up engine story before the old code goes.
 - **Every render has a period.** The old route counts every lead when no dates are given; an engine render always names a period, so the route asks for a period wide enough to hold every lead.
 - **A lead without a source.** The old code groups a lead without a source under `unknown`; the engine does the same for a missing field, and an empty string is its own group there. The parity fixture pins the missing case.
+
+- **Leads without a stage are not left out by a condition.** A `condition` on a grouped section sends it down the row path, which answers counts only and drops the metrics list (rendered on the Nextcloud 35 stack on 1 Jan 2027). So the template has no condition, and a lead without a stage gets its own group, where the old code left it out. Leaving it out again needs the engine to keep the metrics list under a condition (an engine story); until then the parity test names this group as a deliberate difference.
+- **The period reads `_created`.** The engine's date window reads the stored column `_created`; `@self.created` as a `dateField` selected no lead on the stack.
 
 ## Out of scope
 The leads, their stages and pipelines. They are not reports.
