@@ -408,7 +408,7 @@ class TrackingLinkServiceTest extends TestCase {
 				$totalsDone = true;
 			}
 		);
-		$blastService->method('getBlastById')->with('blast-1')->willReturn(['name' => 'Spring launch']);
+		$blastService->expects($this->atLeastOnce())->method('getBlastById')->with('blast-1')->willReturn(['name' => 'Spring launch']);
 
 		$emitter = $this->createMock(TrafficEventEmitter::class);
 		$emitter->expects($this->once())

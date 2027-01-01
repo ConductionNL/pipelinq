@@ -69,7 +69,7 @@ class CallTranscriptionQueueTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => (['call_transcription_enabled' => $enabled][$key] ?? $default)
 		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(IJobList::class)->willReturn($jobs);
+		$container->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([IJobList::class], array_slice($args, 0, count([IJobList::class]))) ?? $jobs));
 
 		return new CtiService(
 			$container,

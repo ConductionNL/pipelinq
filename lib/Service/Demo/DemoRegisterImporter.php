@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DemoRegisterImporterInterface;
 use OCA\Pipelinq\Service\OpenRegisterAppImport;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -86,7 +87,7 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 	 * @spec openspec/changes/archive/2026-10-07-example-data-out-of-the-register/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
-	#[\Override]
+	#[Override]
 	public function import(): array {
 		$data = $this->descriptor->forImport();
 		if ($data === null) {
@@ -155,7 +156,7 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-example-data-out-of-the-register/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
-	#[\Override]
+	#[Override]
 	public function remove(): array {
 		$summary = ['removed' => $this->softDeleteImports(), 'retained' => 0];
 		$data    = $this->descriptor->load();

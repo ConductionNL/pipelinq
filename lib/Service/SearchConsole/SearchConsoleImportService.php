@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\Contracts\SearchConsoleImportServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -133,7 +134,7 @@ class SearchConsoleImportService implements SearchConsoleImportServiceInterface 
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
-	#[\Override]
+	#[Override]
 	public function properties(): array {
 		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::PROPERTIES_KEY, '');
 		$parts = preg_split('/[\r\n,]+/', $raw);
@@ -159,7 +160,7 @@ class SearchConsoleImportService implements SearchConsoleImportServiceInterface 
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
-	#[\Override]
+	#[Override]
 	public function hasKey(): bool {
 		return $this->key() !== null;
 	}//end hasKey()
@@ -171,7 +172,7 @@ class SearchConsoleImportService implements SearchConsoleImportServiceInterface 
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
-	#[\Override]
+	#[Override]
 	public function serviceAccountEmail(): string {
 		$key = $this->key();
 		if ($key === null) {
@@ -188,7 +189,7 @@ class SearchConsoleImportService implements SearchConsoleImportServiceInterface 
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
-	#[\Override]
+	#[Override]
 	public function lastImportAt(): string {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::LAST_IMPORT_KEY, '');
 	}//end lastImportAt()
@@ -202,7 +203,7 @@ class SearchConsoleImportService implements SearchConsoleImportServiceInterface 
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-console-queries-are-imported-with-a-service-account
 	 */
-	#[\Override]
+	#[Override]
 	public function importRecent(int $days = 3): array {
 		$key = $this->key();
 		$properties = $this->properties();

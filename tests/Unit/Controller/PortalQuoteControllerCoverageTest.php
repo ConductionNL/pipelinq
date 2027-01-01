@@ -96,7 +96,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 	}
 
 	private function client(): void {
-		$this->verifier->method('verify')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['jwt-token'], $args) ?? ['audience' => 'client', 'clientId' => 'c1']));
+		$this->verifier->expects($this->atLeastOnce())->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1']);
 	}
 
 	private function fullForm(): void {

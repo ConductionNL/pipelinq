@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\Service\Competitor;
 use OCA\Pipelinq\Kernel\Contracts\WatchEventStoreInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Idempotent writes of watch events.
@@ -91,7 +92,7 @@ class WatchEventStore implements WatchEventStoreInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
 	 */
-	#[\Override]
+	#[Override]
 	public function all(array $filters = []): array {
 		return $this->store->findAll(schemaSlug: $this->schemaSlug(), filters: $filters);
 	}//end all()
