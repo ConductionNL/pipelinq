@@ -148,7 +148,7 @@ class ContactMomentCreateGoldenTest extends TestCase {
 		$controller = new ContactMomentLeafController(
 			request: $request,
 			provider: $provider,
-			filingService: $this->createMock(ContactMomentFilingService::class),
+			filingService: $this->createStub(ContactMomentFilingService::class),
 		);
 
 		try {

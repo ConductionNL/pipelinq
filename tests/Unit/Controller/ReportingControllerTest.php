@@ -103,8 +103,8 @@ class ReportingControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
 		$this->objects = $this->buildObjectStore();
 
 		$container = $this->createStub(ContainerInterface::class);
@@ -259,7 +259,7 @@ class ReportingControllerTest extends TestCase {
 			request: $this->request,
 			reportingService: $this->reporting,
 			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
-			contactReport: $this->createMock(ContactReportServiceInterface::class),
+			contactReport: $this->createStub(ContactReportServiceInterface::class),
 		);
 	}//end buildController()
 

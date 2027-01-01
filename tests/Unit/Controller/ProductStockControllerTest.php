@@ -119,7 +119,7 @@ class ProductStockControllerTest extends TestCase {
 		} else {
 			$container->method('get')->willReturn($this->store);
 		}
-		$reader = new class ($shillinq, $container, $this->createMock(LoggerInterface::class)) extends ShillinqStockReader {
+		$reader = new class ($shillinq, $container, $this->createStub(LoggerInterface::class)) extends ShillinqStockReader {
 			/**
 			 * Constructor.
 			 *
@@ -150,7 +150,7 @@ class ProductStockControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new ProductStockController($this->createMock(IRequest::class), $reader, $container, $appConfig, $session);
+		return new ProductStockController($this->createStub(IRequest::class), $reader, $container, $appConfig, $session);
 	}//end controller()
 
 	/**
