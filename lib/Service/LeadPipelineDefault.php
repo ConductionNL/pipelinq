@@ -83,20 +83,34 @@ class LeadPipelineDefault {
 				fn (array $pipeline): bool => $this->placer->appliesToLeads(pipeline: $pipeline)
 			)
 		);
-		if (count($leadPipelines) < 2) {
-			return $this->chooser->choose(pipelines: $leadPipelines, openCounts: []);
+		$openCounts    = $this->openCountsOf(pipelines: $leadPipelines);
+
+		return $this->chooser->choose(pipelines: $leadPipelines, openCounts: $openCounts);
+	}//end openingPipelineId()
+
+	/**
+	 * The open-lead count of each pipeline that has an id, by id; none are
+	 * counted with fewer than two lead pipelines.
+	 *
+	 * @param array<int, array<string, mixed>> $pipelines The lead pipelines.
+	 *
+	 * @return array<string, int>
+	 */
+	private function openCountsOf(array $pipelines): array {
+		$openCounts = [];
+		if (count($pipelines) < 2) {
+			return $openCounts;
 		}
 
-		$openCounts = [];
-		foreach ($leadPipelines as $pipeline) {
+		foreach ($pipelines as $pipeline) {
 			$id = trim((string)($pipeline['id'] ?? ''));
 			if ($id !== '') {
 				$openCounts[$id] = $this->openLeadCount(pipelineId: $id);
 			}
 		}
 
-		return $this->chooser->choose(pipelines: $leadPipelines, openCounts: $openCounts);
-	}//end openingPipelineId()
+		return $openCounts;
+	}//end openCountsOf()
 
 	/**
 	 * How many open leads a pipeline holds; 0 when they cannot be counted.

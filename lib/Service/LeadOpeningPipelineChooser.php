@@ -46,29 +46,30 @@ class LeadOpeningPipelineChooser {
 	 * @spec openspec/specs/pipeline/spec.md#requirement-the-board-opens-where-the-open-leads-are-req-raf-021
 	 */
 	public function choose(array $pipelines, array $openCounts): string {
-		$withId = array_values(
-			array_filter(
-				$pipelines,
-				static fn (array $pipeline): bool => self::idOf(pipeline: $pipeline) !== ''
-			)
-		);
+		$withId = $this->keepWhere(pipelines: $pipelines, wanted: static fn (array $pipeline): bool => self::idOf(pipeline: $pipeline) !== '');
 		if ($withId === []) {
 			return '';
 		}
 
-		$defaults = array_values(
-			array_filter(
-				$withId,
-				static fn (array $pipeline): bool => ($pipeline['isDefault'] ?? false) === true
-			)
-		);
-
-		$chosen = $this->busiest(candidates: $defaults, openCounts: $openCounts)
+		$defaults = $this->keepWhere(pipelines: $withId, wanted: static fn (array $pipeline): bool => ($pipeline['isDefault'] ?? false) === true);
+		$chosen   = $this->busiest(candidates: $defaults, openCounts: $openCounts)
 			?? $this->busiest(candidates: $withId, openCounts: $openCounts)
 			?? ($defaults[0] ?? $withId[0]);
 
 		return self::idOf(pipeline: $chosen);
 	}//end choose()
+
+	/**
+	 * The pipelines the callback accepts, re-indexed from zero.
+	 *
+	 * @param array<int, array<string, mixed>> $pipelines The pipelines.
+	 * @param callable                         $wanted    Whether to keep a pipeline.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function keepWhere(array $pipelines, callable $wanted): array {
+		return array_values(array_filter($pipelines, $wanted));
+	}//end keepWhere()
 
 	/**
 	 * The candidate with the most open leads, the first on a tie; null when none has any.
