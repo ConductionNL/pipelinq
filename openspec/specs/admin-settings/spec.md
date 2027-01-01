@@ -868,6 +868,7 @@ no other entry SHALL be.
 - **AND** it SHALL NOT offer Open settings
 
 #### Scenario: CTI waits for pipelinq's own check
+@e2e exclude covered in part by ConnectionsDeclarationTest::testCtiWaitsForPipelinqsOwnCheck (phpunit): the telephony row in connections.json is reported-only, declares no config key integriq could read Simulated or Configured from, and carries the message to pick a platform and test it; mutation: dropping `reportedOnly` or adding a `requiredConfig` fails it. Integriq's own resolution of the row (Not configured before any report) is integriq's to prove.
 
 - **GIVEN** the declaration integriq synced
 - **WHEN** integriq resolves the Telephony (CTI) row before any report

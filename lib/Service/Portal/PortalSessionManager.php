@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\Portal;
 use OCA\Pipelinq\Kernel\Contracts\PortalSessionManagerInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Manages portal session tokens.
@@ -234,7 +235,7 @@ class PortalSessionManager implements PortalSessionManagerInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function extendSessionOrThrow(string $sessionId, int $ttlHours = self::DEFAULT_TTL_HOURS): array {
 		$updated = $this->extendSession(sessionId: $sessionId, ttlHours: $ttlHours);
 		if ($updated === null) {
@@ -260,7 +261,7 @@ class PortalSessionManager implements PortalSessionManagerInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function revokeSession(string $sessionId, string $reason): void {
 		$session = $this->repository->find(self::SCHEMA, $sessionId);
 		if ($session === null) {

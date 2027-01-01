@@ -48,6 +48,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Mail\IMailer;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -159,7 +160,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
-	#[\Override]
+	#[Override]
 	public function lastRefusal(): ?array {
 		return $this->lastRefusal;
 	}//end lastRefusal()
@@ -240,7 +241,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function sendReminder(string $bookingId): bool {
 		if ($bookingId === '') {
 			return false;
