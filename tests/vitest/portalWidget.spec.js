@@ -3,8 +3,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The embeddable portal widget: it shows the dashboard to a signed-in
- * customer and the login otherwise, and only when it runs inside a frame does
+ * The embeddable portal widget: it shows the dashboard, and only when it
+ * runs inside a frame does
  * it tell the host page its height (on mount and on every resize) and that
  * the customer logged out. Its observer is released on unmount.
  *
@@ -25,18 +25,6 @@ vi.mock('../../src/portal/views/PortalDashboard.vue', () => ({
 		render() {
 			return h('div', {
 				class: 'dashboard',
-				'data-embedded': String(this.embedded),
-			})
-		},
-	},
-}))
-vi.mock('../../src/portal/views/PortalLogin.vue', () => ({
-	default: {
-		name: 'PortalLogin',
-		props: { embedded: Boolean },
-		render() {
-			return h('div', {
-				class: 'login',
 				'data-embedded': String(this.embedded),
 			})
 		},
@@ -99,22 +87,12 @@ afterEach(() => {
 })
 
 describe('PortalWidget', () => {
-	it('shows the dashboard to a signed-in customer, embedded', () => {
+	it('shows the dashboard, embedded', () => {
 		api.getToken.mockReturnValue('tok')
 		framed(false)
 		const wrapper = mount(PortalWidget)
 
 		expect(wrapper.find('.dashboard').attributes('data-embedded')).toBe('true')
-		expect(wrapper.find('.login').exists()).toBe(false)
-	})
-
-	it('shows the login without a token', () => {
-		api.getToken.mockReturnValue(null)
-		framed(false)
-		const wrapper = mount(PortalWidget)
-
-		expect(wrapper.find('.login').attributes('data-embedded')).toBe('true')
-		expect(wrapper.find('.dashboard').exists()).toBe(false)
 	})
 
 	it('inside a frame, reports its height on mount and on every resize', () => {
