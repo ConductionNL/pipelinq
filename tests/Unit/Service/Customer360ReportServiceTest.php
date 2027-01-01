@@ -251,6 +251,28 @@ class Customer360ReportServiceTest extends TestCase {
 	}//end testPipelineByStageInStageOrder()
 
 	/**
+	 * A stage whose order is not a number sorts after the numbered stages, like a stage without an order.
+	 *
+	 * @return void
+	 */
+	public function testAStageWithANonNumericOrderSortsLast(): void {
+		$template = self::template();
+		$template['sections'][] = ['key' => 'openValueByStage', 'type' => 'grouped'];
+		$template['sections'][] = ['key' => 'openStageOrder', 'type' => 'grouped'];
+		$document = self::document(conversion: null, hours: null, contactMoments: 0);
+		$document['sections'][] = ['key' => 'openValueByStage', 'groups' => [
+			['key' => 'Odd', 'value' => 5],
+			['key' => 'Second', 'value' => 20],
+			['key' => 'First', 'value' => 10],
+		]];
+		$document['sections'][] = ['key' => 'openStageOrder', 'groups' => [['key' => 'Odd', 'value' => 'n/a'], ['key' => 'Second', 'value' => 2], ['key' => 'First', 'value' => 1]]];
+
+		$trend = $this->service(template: $template, documents: [$document])->trend(metric: 'pipeline-by-stage', period: 'week');
+
+		$this->assertSame(['First', 'Second', 'Odd'], array_column($trend['series'], 'date'));
+	}//end testAStageWithANonNumericOrderSortsLast()
+
+	/**
 	 * A quarter's revenue adds the settled and confirmed sales and the won lead value per week.
 	 *
 	 * @return void

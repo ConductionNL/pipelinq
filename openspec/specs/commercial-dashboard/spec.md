@@ -230,7 +230,7 @@ chance SHALL label it "Win chance".
 #### Scenario: A stray probability does not count
 @e2e exclude covered by Customer360CommercialFiguresTest::testAnUnscoredLeadWithoutAStageAddsNothing (phpunit): an open lead worth 1000 without a qualification score and without a pipeline stage adds 0 to the weighted forecast; the list the engine reads carries no probability field, so a stray one cannot count. A lead in a pipeline stage without a score is weighed by that stage's chance (testCommercialCombinesTheSections).
 
-- GIVEN an open lead worth 1000 with probability 90 and no qualification score
+- GIVEN an open lead worth 1000 with no qualification score and no pipeline stage
 - WHEN the forecast is computed
 - THEN that lead adds 0
 

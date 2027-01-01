@@ -706,7 +706,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(PosRefundServiceInterface::class, PosRefundService::class);
 		$context->registerServiceAlias(PosRoleServiceInterface::class, PosRoleService::class);
 		$context->registerServiceAlias(PosStaffReportServiceInterface::class, PosStaffReportService::class);
-		$context->registerServiceAlias(Customer360ReportServiceInterface::class, Customer360ReportService::class);
 		$context->registerServiceAlias(PosStaffServiceInterface::class, PosStaffService::class);
 		$context->registerServiceAlias(PosTenderServiceInterface::class, PosTenderService::class);
 		$context->registerServiceAlias(PosTransactionServiceInterface::class, PosTransactionService::class);
@@ -876,6 +875,7 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart18(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ZtcClientInterface::class, ZtcClient::class);
+		$context->registerServiceAlias(Customer360ReportServiceInterface::class, Customer360ReportService::class);
 	}//end registerAliasesPart18()
 
 
