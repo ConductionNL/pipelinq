@@ -30,6 +30,7 @@ use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\App\IAppManager;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -107,7 +108,7 @@ class CallMirror implements CallMirrorInterface {
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
-	#[\Override]
+	#[Override]
 	public function mirror(array $call, ?int $now = null): ?string {
 		[$register, $schema] = $this->location();
 		$key = $this->row->key(call: $call);
@@ -234,7 +235,7 @@ class CallMirror implements CallMirrorInterface {
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
-	#[\Override]
+	#[Override]
 	public function purgeExpired(?int $now = null): int {
 		[$register, $schema] = $this->location();
 		if ($schema === '') {

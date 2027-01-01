@@ -31,6 +31,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
+use Override;
 
 /**
  * Notifier for Pipelinq notifications.
@@ -114,7 +115,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -126,7 +127,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return $this->l10nFactory->get(AppIdentity::APP_ID)->t('Pipelinq');
 	}//end getName()
@@ -141,7 +142,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notifications-activity/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== AppIdentity::APP_ID) {
 			throw new UnknownNotificationException();

@@ -38,6 +38,7 @@ use OCA\Pipelinq\Util\RegisterOptions;
 use OCP\IL10N;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -89,7 +90,7 @@ class EventReminderService implements EventReminderServiceInterface
      *
      * @spec openspec/specs/campaign-events/spec.md
      */
-    #[\Override]
+    #[Override]
     public function send(string $eventId): array
     {
         $event = $this->reader->read(id: $eventId, schemaKey: 'campaignEvent_schema');
