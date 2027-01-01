@@ -996,6 +996,7 @@ The system SHALL give a user a shareable booking link whose page offers only the
 The confirmation mail of an appointment booked through a booking link SHALL carry the address of a page where the booker cancels the appointment, or moves it by cancelling it and picking a new moment from the same link's week. A cancellation SHALL be listed as cancelled under "Booked through the link" and SHALL be mailed to the owner with the event as an iCalendar METHOD:CANCEL, asking the owner to remove it from their calendar; the system does not change the event in the owner's calendar. An appointment that has started, or was cancelled already, SHALL NOT be changed from that page.
 
 #### Scenario: The booker cancels from the confirmation
+@e2e exclude covered in part by BookingLinkAppointmentsTest::testCancellingTellsTheOwnerOnce (phpunit): cancelling marks the booking cancelled in the owner's list and tells the owner once with the event's UID; BookingLinkConfirmationTest::testTheOwnerIsToldOfACancellationWithTheEventToRemove proves the mail carries METHOD:CANCEL, and BookingLinkAppointmentPageControllerTest::testCancelAndMove proves the page answers cancelled; the rendered page and a delivered mail are not proven here.
 
 - GIVEN Sanne booked Tuesday 10:30 through Daan's booking link
 - WHEN she opens the address in her confirmation mail and chooses Cancel appointment
@@ -1004,6 +1005,7 @@ The confirmation mail of an appointment booked through a booking link SHALL carr
 - AND Daan gets a mail with the cancellation of the event attached, asking him to remove it from his calendar
 
 #### Scenario: The booker moves the appointment
+@e2e exclude covered in part by BookingLinkAppointmentPageControllerTest::testCancelAndMove (phpunit): choosing Move cancels the appointment and redirects to the link's week with `moved=1`; the notice the week shows for that flag and booking a new moment are not proven here.
 
 - GIVEN Sanne booked Tuesday 10:30 through Daan's booking link
 - WHEN she opens the address in her confirmation mail and chooses Pick another moment
@@ -1011,6 +1013,7 @@ The confirmation mail of an appointment booked through a booking link SHALL carr
 - AND the week of Daan's free slots opens with the notice that her earlier appointment is cancelled, so she books a new moment
 
 #### Scenario: A started appointment is not changed
+@e2e exclude covered in part by BookingLinkAppointmentsTest::testAStartedAppointmentCannotBeCancelled (phpunit): an appointment at or past its start reads as past, cannot be cancelled and nobody is told; BookingLinkAppointmentPageControllerTest::testTheAppointmentOpensWithMoveAndCancel and ::testARefusedChangeSaysWhy prove the page state is closed and a change answers 409; the wording that points to the confirmation mail is not proven here.
 
 - GIVEN Sanne's appointment started at 10:30
 - WHEN she opens the address in her confirmation at 10:45
