@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Adapter;
 
+use Override;
+
 /**
  * Azure Data Lake export sink adapter.
  *
@@ -39,7 +41,7 @@ class AzureDataLakeExportAdapter extends AbstractOpenConnectorSink {
 	 * @return string The type ('azure_data_lake').
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getType(): string {
 		return 'azure_data_lake';
 	}//end getType()
@@ -51,7 +53,7 @@ class AzureDataLakeExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @return string The blob properties (or a generic ack when absent).
 	 */
-	#[\Override]
+	#[Override]
 	protected function acknowledge(array $result): string {
 		return (string)($result['etag'] ?? $result['blobProperties'] ?? ($result['path'] ?? ''));
 	}//end acknowledge()
