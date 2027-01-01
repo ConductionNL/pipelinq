@@ -181,7 +181,7 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testPageAnswerCarriesTheRecordedScreenPop(): void {
 		$this->settingsService->method('getSettings')->willReturn([]);
-		$record = $this->createMock(originalClassName: ScreenPopRecord::class);
+		$record = $this->createMock(type: ScreenPopRecord::class);
 		$record->method('possible')->willReturnOnConsecutiveCalls(false, true, null);
 		$this->container->method('get')->willReturnCallback(
 			static function (string $id) use ($record): object {
