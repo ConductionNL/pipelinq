@@ -93,7 +93,7 @@ class RetentionListsTest extends TestCase {
 
 		$this->assertSame(['l-new', 'l-old'], array_column($rows, 'id'));
 		$this->assertSame(
-			['id' => 'l-new', 'created' => '2026-12-01T00:00:00+00:00', 'status' => 'in_review', 'clients' => 2, 'contacts' => 1, 'tickets' => 6, 'leads' => 2, 'canDecide' => true],
+			['id' => 'l-new', 'created' => '2026-12-01T00:00:00+00:00', 'status' => 'in_review', 'canDecide' => true, 'clients' => 2, 'contacts' => 1, 'tickets' => 6, 'leads' => 2],
 			$rows[0]
 		);
 		$this->assertSame(false, $rows[1]['canDecide']);
