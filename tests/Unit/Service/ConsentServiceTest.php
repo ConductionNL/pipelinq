@@ -389,6 +389,7 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
+	 * @spec openspec/specs/consent-in-integriq/spec.md#scenario-a-matching-consent-reads-as-opted-in
 	 */
 	public function testLatestStateIsDerivedFromTheDecision(): void {
 		$this->store = 'integriq';

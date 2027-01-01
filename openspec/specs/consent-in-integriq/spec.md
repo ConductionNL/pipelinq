@@ -45,6 +45,7 @@ When OpenRegister moves a contact or client into the trash, pipelinq MUST run th
 - **THEN** no integriq row and no pipelinq record changes
 
 #### Scenario: A restore does not erase and does not bring the evidence back
+@e2e exclude covered by ContactErasedOnSoftDeleteTest::testARestoreAfterASoftDeleteBringsNothingBack (phpunit): after a soft delete, the restore sends nothing to integriq and deletes no more pipelinq history, and the integriq row stays opted-out with no contact link and no evidence
 
 - **GIVEN** a soft deleted contact
 - **WHEN** it is restored
@@ -208,6 +209,7 @@ After the cutover, `ConsentService::latestState()` MUST derive the state from `O
 - **THEN** it reads `opted-out`
 
 #### Scenario: A matching consent reads as opted-in
+@e2e exclude covered by ConsentServiceTest::testLatestStateIsDerivedFromTheDecision (phpunit): with an opted-in whatsapp row in integriq latestState('contact-1', 'whatsapp') reads opted-in; reading a send-allowed decision as anything else fails it
 
 - **GIVEN** integriq holds an `opted-in` row for the contact's number on `whatsapp`
 - **WHEN** the contact page asks `latestState()` for `whatsapp`
