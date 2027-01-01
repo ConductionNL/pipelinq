@@ -16,16 +16,222 @@
 			"type": "custom",
 			"title": "Forecast",
 			"component": "ForecastDashboardView",
-			"config": { "register": "pipelinq", "schema": "forecastSnapshot" }
+			"config": {
+				"register": "pipelinq",
+				"schema": "forecastSnapshot"
+			}
 		},
 		{
 			"id": "ForecastTrend",
-			"_note": "KEPT CUSTOM (pipelinq-dashboards-declarative). A rep-scoped TIME-SERIES analysis, not a KPI dashboard: it draws a multi-line commit/best-case/pipeline trend as inline SVG polylines over the rep's historical snapshots plus a week-over-week 'moved into/out of commit' delta and a forecast-accuracy leaderboard. It carries no headline KPI cards to map to stat widgets, and the trend/delta/accuracy visualisations are bespoke SVG/tables with no declarative chart-widget representation (the period is again the client-derived current quarter, and the owner is a free-text rep filter, not a static pageFilter option). Missing primitive: a multi-series time-series chart widget fed from a host endpoint + a current-period token. Kept custom; no data dropped.",
+			"_note": "Declared over GET /api/forecast/trend (story 6987): one request answers the weekly series, the week-on-week commit movements, the deals that slipped out of the quarter and last quarter's accuracy, for the current fiscal quarter resolved on the server. The rep select of the old view is not declared yet: it needs an endpoint that lists the reps. The Forecast page still embeds ForecastTrendView until its trend tab is declared.",
 			"route": "/forecast/trend",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Forecast trend",
-			"component": "ForecastTrendView",
-			"config": { "register": "pipelinq", "schema": "forecastSnapshot" }
+			"config": {
+				"appId": "pipelinq",
+				"pageId": "ForecastTrend",
+				"description": "Weekly snapshots, taken every Monday",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"gridFloat": false,
+				"gridMargin": 10,
+				"widgets": [
+					{
+						"id": "forecast-trend-chart",
+						"type": "chart",
+						"title": "Commit / best-case / pipeline over time",
+						"content": {
+							"chartKind": "line",
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/forecast/trend",
+								"params": {
+									"level": "rep"
+								},
+								"responsePath": "series",
+								"labelsPath": "date",
+								"series": [
+									{
+										"name": "Commit",
+										"path": "commit"
+									},
+									{
+										"name": "Best case",
+										"path": "best_case"
+									},
+									{
+										"name": "Pipeline",
+										"path": "pipeline"
+									}
+								]
+							},
+							"emptyLabel": "At least one weekly snapshot is needed to show a trend."
+						}
+					},
+					{
+						"id": "forecast-trend-movements",
+						"type": "object-table",
+						"title": "Deal movements, week on week",
+						"content": {
+							"framed": true,
+							"sortable": true,
+							"filterable": true,
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/forecast/trend",
+								"params": {
+									"level": "rep"
+								},
+								"responsePath": "movements"
+							},
+							"columns": [
+								{
+									"key": "name",
+									"label": "Seller"
+								},
+								{
+									"key": "direction",
+									"label": "Movement"
+								},
+								{
+									"key": "amount",
+									"label": "Value",
+									"align": "end",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
+								}
+							],
+							"emptyText": "No commit moved since last week."
+						}
+					},
+					{
+						"id": "forecast-trend-slips",
+						"type": "object-table",
+						"title": "Deals that slipped out of this quarter",
+						"content": {
+							"framed": true,
+							"sortable": true,
+							"filterable": true,
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/forecast/trend",
+								"params": {
+									"level": "rep"
+								},
+								"responsePath": "slips"
+							},
+							"columns": [
+								{
+									"key": "title",
+									"label": "Deal"
+								},
+								{
+									"key": "slippedFrom",
+									"label": "Slipped from"
+								},
+								{
+									"key": "closeDate",
+									"label": "Expected close"
+								},
+								{
+									"key": "reason",
+									"label": "Slip reason"
+								}
+							],
+							"emptyText": "No commit or best-case deal slipped out of this quarter."
+						}
+					},
+					{
+						"id": "forecast-trend-accuracy",
+						"type": "object-table",
+						"title": "Forecast accuracy",
+						"content": {
+							"framed": true,
+							"sortable": true,
+							"filterable": true,
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/forecast/trend",
+								"params": {
+									"level": "rep"
+								},
+								"responsePath": "accuracy"
+							},
+							"columns": [
+								{
+									"key": "name",
+									"label": "Seller"
+								},
+								{
+									"key": "weekOneCommit",
+									"label": "Commit week 1",
+									"align": "end",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "actual",
+									"label": "Actually won",
+									"align": "end",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "score",
+									"label": "Accuracy",
+									"align": "end",
+									"format": {
+										"style": "percent",
+										"decimals": 0
+									}
+								}
+							],
+							"emptyText": "Accuracy is computed once a fiscal period closes."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "forecast-trend-chart",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5,
+						"sizeToContent": true
+					},
+					{
+						"id": 2,
+						"widgetId": "forecast-trend-movements",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"sizeToContent": true
+					},
+					{
+						"id": 3,
+						"widgetId": "forecast-trend-slips",
+						"gridX": 6,
+						"gridY": 5,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"sizeToContent": true
+					},
+					{
+						"id": 4,
+						"widgetId": "forecast-trend-accuracy",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"sizeToContent": true
+					}
+				]
+			}
 		}
 	]
 }
