@@ -346,6 +346,7 @@
             "key": "recurringRevenue",
             "title": "Recurring revenue",
             "type": "total",
+            "dateField": "none",
             "filters": {
               "status": {
                 "in": [
@@ -385,6 +386,7 @@
             "key": "renewals",
             "title": "Renewals in the period",
             "type": "total",
+            "dateField": "endDate",
             "filters": {
               "status": {
                 "in": [
@@ -395,25 +397,25 @@
             },
             "metrics": [
               {
-                "expression": "COUNT(status='renewed' AND endDate >= PERIOD_START AND endDate <= PERIOD_END)",
+                "expression": "COUNT(status='renewed')",
                 "decimals": 0,
                 "as": "renewed",
                 "label": "Renewed"
               },
               {
-                "expression": "COUNT(status='churned' AND endDate >= PERIOD_START AND endDate <= PERIOD_END)",
+                "expression": "COUNT(status='churned')",
                 "decimals": 0,
                 "as": "churned",
                 "label": "Churned"
               },
               {
-                "expression": "COUNT(status='renewed' AND endDate >= PERIOD_START AND endDate <= PERIOD_END) / COUNT(endDate >= PERIOD_START AND endDate <= PERIOD_END) * 100",
+                "expression": "COUNT(status='renewed') / COUNT(*) * 100",
                 "decimals": 1,
                 "as": "renewalRate",
                 "label": "Renewal rate (%)"
               },
               {
-                "expression": "SUM(valuePerInterval, status='churned' AND billingInterval='monthly' AND endDate >= PERIOD_START AND endDate <= PERIOD_END) + SUM(valuePerInterval, status='churned' AND billingInterval='quarterly' AND endDate >= PERIOD_START AND endDate <= PERIOD_END) / 3 + SUM(valuePerInterval, status='churned' AND billingInterval='annual' AND endDate >= PERIOD_START AND endDate <= PERIOD_END) / 12",
+                "expression": "SUM(valuePerInterval, status='churned' AND billingInterval='monthly') + SUM(valuePerInterval, status='churned' AND billingInterval='quarterly') / 3 + SUM(valuePerInterval, status='churned' AND billingInterval='annual') / 12",
                 "decimals": 2,
                 "as": "churnedMrr",
                 "label": "Churned monthly revenue"

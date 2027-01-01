@@ -4,12 +4,15 @@
  * A fake report engine that evaluates the contract-figures template over rows.
  *
  * It reads the template's sections the way OpenRegister's engine does for the
- * parts this template uses: a section `filters` with `in`, and metric
- * expressions of numbers, `+ - * /`, brackets, `COUNT(condition)` and
- * `SUM(field, condition)`, where a condition is `AND`-joined comparisons of a
- * field with a quoted value, `PERIOD_START` or `PERIOD_END`. A column that
- * divides by zero reads 0, as the engine's calculated columns do. Anything else
- * is refused, so the fake cannot silently agree with a template it does not read.
+ * parts this template uses: the date window on a section's `dateField` (or the
+ * template's; `none` for no window, calendar days with both ends included), a
+ * section `filters` with `in`, and metric expressions of numbers, `+ - * /`,
+ * brackets, `COUNT(*)`, `COUNT(condition)` and `SUM(field, condition)`, where a
+ * condition is `AND`-joined comparisons of a field with a quoted value. A column
+ * that divides by zero reads 0, as the engine's calculated columns do. A section
+ * without a `dateField` is refused, because the engine would then window it on
+ * each object's creation date. Anything else is refused too, so the fake cannot
+ * silently agree with a template it does not read.
  *
  * @category Tests
  * @package  OCA\Pipelinq\Tests\Unit\Service
@@ -67,7 +70,13 @@ final class ContractFiguresTemplateEngineFake {
 	public function figures(array $template): array {
 		$figures = [];
 		foreach ($template['sections'] as $section) {
-			$rows = array_values(array_filter($this->rows, fn (array $row): bool => $this->kept(row: $row, filters: ($section['filters'] ?? []))));
+			$field = (string) ($section['dateField'] ?? $template['dateField'] ?? '');
+			$rows  = array_values(
+				array_filter(
+					$this->rows,
+					fn (array $row): bool => $this->inWindow(row: $row, field: $field) === true && $this->kept(row: $row, filters: ($section['filters'] ?? []))
+				)
+			);
 			foreach ($section['metrics'] as $metric) {
 				$value = round($this->evaluate(expression: (string) $metric['expression'], rows: $rows), (int) $metric['decimals']);
 				$figures[(string) $metric['as']] = ((int) $metric['decimals'] === 0) ? (int) $value : $value;
@@ -76,6 +85,28 @@ final class ContractFiguresTemplateEngineFake {
 
 		return $figures;
 	}//end figures()
+
+	/**
+	 * Whether a row falls in the render period on the date field.
+	 *
+	 * @param array<string, mixed> $row   The object.
+	 * @param string               $field The date field, or `none`.
+	 *
+	 * @return bool
+	 */
+	private function inWindow(array $row, string $field): bool {
+		if ($field === '') {
+			throw new LogicException('A section without dateField is windowed on the creation date by the engine');
+		}
+
+		if ($field === 'none') {
+			return true;
+		}
+
+		$day = substr((string) ($row[$field] ?? ''), 0, 10);
+
+		return $day !== '' && $day >= $this->period['from'] && $day <= $this->period['to'];
+	}//end inWindow()
 
 	/**
 	 * Whether a row passes a section's filters.
@@ -158,20 +189,17 @@ final class ContractFiguresTemplateEngineFake {
 	 * @return bool
 	 */
 	private function meets(array $row, string $condition): bool {
+		if (trim($condition) === '*') {
+			return true;
+		}
+
 		foreach (explode(' AND ', $condition) as $test) {
-			if (preg_match("/^\s*(\w+)\s*(>=|<=|=)\s*(?:'([^']*)'|(PERIOD_START|PERIOD_END))\s*$/", $test, $m) !== 1) {
+			if (preg_match("/^\s*(\w+)\s*(>=|<=|=)\s*'([^']*)'\s*$/", $test, $m) !== 1) {
 				throw new LogicException('The fake engine does not read the condition ' . $test);
 			}
 
 			$value  = (string) ($row[$m[1]] ?? '');
 			$wanted = $m[3];
-			if (($m[4] ?? '') !== '') {
-				$wanted = ($m[4] === 'PERIOD_START') ? $this->period['from'] : $this->period['to'];
-				if ($value === '') {
-					return false;
-				}
-			}
-
 			$hit = match ($m[2]) {
 				'='  => $value === $wanted,
 				'>=' => $value >= $wanted,

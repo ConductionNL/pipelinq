@@ -5,11 +5,11 @@ Pipelinq computes its contract figures in its own code: `RecurringRevenueService
 
 ## What changes
 - The contract fragment of pipelinq's register configuration (`lib/Settings/register.d/96-contract-renewal.json`) ships a report template `contract-figures` over `salesContract`.
-- Section `recurringRevenue`, over the contracts that earn revenue (`status` active or expiring):
+- Section `recurringRevenue`, over the contracts that earn revenue (`status` active or expiring), with `dateField: none`: the render period does not narrow it, because recurring revenue is a figure of today's contracts, not of the contracts created in the period:
   - `mrr`: SUM of `valuePerInterval` for monthly contracts, plus the quarterly sum / 3, plus the annual sum / 12; one-off contracts add nothing. Two decimals.
   - `arr`: the same expression times 12. Two decimals.
   - `activeCount` and `expiringCount`: COUNT per status.
-- Section `renewals`, over the renewed and churned contracts whose `endDate` falls in the render period (`PERIOD_START`..`PERIOD_END`, both days included):
+- Section `renewals`, over the renewed and churned contracts whose `endDate` falls in the render period (`dateField: endDate`, both days included; a contract without an end date is not counted, as today):
   - `renewed` and `churned`: COUNT per status.
   - `renewalRate`: renewed / (renewed + churned) x 100, one decimal, 0 when none ended.
   - `churnedMrr`: the churned contracts' monthly value, normalised as for `mrr`. Two decimals.
