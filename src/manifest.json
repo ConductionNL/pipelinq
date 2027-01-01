@@ -13841,12 +13841,315 @@
 		},
 		{
 			"id": "Pipeline",
-			"_note": "PipelineBoard.vue is a bespoke drag-and-drop kanban of deals across pipeline stages, with a pipeline selector, search and list/board view toggle; the standard 'index' type renders a flat table and cannot provide the stage-column drag interaction.",
+			"_note": "Declared index (pipelinq#6990, declarative-pages-mixed-1-pipeline): the Leads list drawn as a board, its columns the stages of the chosen pipeline. Replaces the hand-written PipelineBoardView; see openspec/changes/declarative-pages-mixed-1-pipeline/.",
 			"route": "/pipeline",
-			"type": "custom",
+			"type": "index",
 			"title": "Pipeline",
-			"component": "PipelineBoardView"
+			"config": {
+				"register": "pipelinq",
+				"schema": "lead",
+				"extend": [
+					"client",
+					"calculations"
+				],
+				"showViewAction": false,
+				"actions": [
+					{
+						"id": "view",
+						"label": "View",
+						"icon": "EyeOutline",
+						"handler": "navigate",
+						"route": "LeadDetail"
+					}
+				],
+				"rowClickToView": true,
+				"showTitle": true,
+				"showTitleIcon": false,
+				"rowTitle": "plain",
+				"searchPlaceholder": "Filter by title or client",
+				"viewSwitch": [
+					"table",
+					"cards",
+					"board",
+					"map"
+				],
+				"viewSwitchLinks": {
+					"table": {
+						"route": "Leads"
+					}
+				},
+				"createModal": "LeadCreateDialog",
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Download"
+					},
+					{
+						"action": "add",
+						"variant": "primary",
+						"icon": "Plus",
+						"label": "New lead"
+					}
+				],
+				"countText": "{shown} of {total} open leads · {pipeline|currency:EUR} in the pipeline, {weighted|currency:EUR} weighted · win chance first",
+				"countValues": {
+					"pipeline": {
+						"metric": "sum",
+						"field": "value",
+						"filter": {
+							"status": "open"
+						}
+					},
+					"weighted": {
+						"endpoint": "/apps/pipelinq/api/analytics/commercial",
+						"path": "weightedForecast",
+						"followFilters": true
+					}
+				},
+				"defaultFilters": {
+					"pipeline": "@config.defaultPipeline?"
+				},
+				"rowClass": [
+					{
+						"when": [
+							{
+								"field": "expectedCloseDate",
+								"op": "lt",
+								"value": "@today"
+							},
+							{
+								"field": "status",
+								"op": "eq",
+								"value": "open"
+							}
+						],
+						"class": "lead-overdue"
+					}
+				],
+				"quickFilterMaxVisible": 7,
+				"quickFilters": [
+					{
+						"label": "Open (lead status)",
+						"filter": {
+							"status": "open"
+						},
+						"default": true,
+						"showCount": true
+					},
+					{
+						"label": "Call first",
+						"filter": {
+							"status": "open"
+						},
+						"sort": [
+							{
+								"key": "qualificationScore",
+								"order": "desc"
+							},
+							{
+								"key": "@self.updated",
+								"order": "asc"
+							}
+						],
+						"showCount": true
+					},
+					{
+						"label": "Mine",
+						"filter": {
+							"status": "open",
+							"assignee": "@me"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Closes this month",
+						"filter": {
+							"status": "open",
+							"expectedCloseDate[gte]": "@monthStart",
+							"expectedCloseDate[lte]": "@monthEnd"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Out of date",
+						"filter": {
+							"status": "open",
+							"@self[updated][lt]": "@today-{@config.lead_stale_threshold_days}d"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Won",
+						"filter": {
+							"status": "won"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Lost",
+						"filter": {
+							"status": "lost"
+						},
+						"showCount": true
+					}
+				],
+				"columns": [
+					{
+						"key": "title",
+						"sortable": true,
+						"label": "Lead",
+						"width": "181px",
+						"secondary": "{client.name} · {source}"
+					},
+					{
+						"key": "category",
+						"sortable": true,
+						"label": "Category",
+						"width": "140px"
+					},
+					{
+						"key": "stage",
+						"sortable": true,
+						"label": "Stage",
+						"width": "131px",
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"nieuw": "default",
+								"new": "default",
+								"benaderd": "info",
+								"contacted": "info",
+								"gekwalificeerd": "purple",
+								"qualified": "purple",
+								"voorstel": "warning",
+								"proposal": "warning",
+								"onderhandeling": "warning",
+								"negotiation": "warning",
+								"gewonnen": "success",
+								"won": "success",
+								"verloren": "error",
+								"lost": "error"
+							}
+						}
+					},
+					{
+						"key": "value",
+						"sortable": true,
+						"label": "Value",
+						"width": "141px",
+						"formatter": "objectCurrency",
+						"formatterOptions": {
+							"decimals": 0
+						}
+					},
+					{
+						"key": "winProbability",
+						"label": "Win chance",
+						"width": "162px",
+						"widget": "progress",
+						"widgetProps": {
+							"fallbackFields": [
+								"probability"
+							],
+							"thresholds": {
+								"good": 60,
+								"warn": 30
+							},
+							"badge": {
+								"label": "Out of date {days} days",
+								"dateField": "@self.updated",
+								"afterDays": 14,
+								"when": {
+									"status": "open"
+								}
+							}
+						}
+					},
+					{
+						"key": "qualificationScore",
+						"label": "Score",
+						"width": "123px",
+						"widget": "lead-score",
+						"sortable": true
+					},
+					{
+						"key": "expectedCloseDate",
+						"label": "Expected close",
+						"width": "134px",
+						"widget": "lead-close-date",
+						"sortable": true
+					},
+					{
+						"key": "priority",
+						"label": "Priority",
+						"width": "125px",
+						"formatter": "enumText",
+						"sortable": true
+					},
+					{
+						"key": "assignee",
+						"sortable": true,
+						"label": "Owner",
+						"width": "150px",
+						"widget": "avatar",
+						"widgetProps": {
+							"user": true,
+							"tone": "neutral",
+							"size": 28
+						},
+						"filterEmpty": "Unassigned"
+					}
+				],
+				"footerNote": "Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in @config.lead_stale_threshold_days days is called stale. Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.",
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"viewMode": "board",
+				"board": {
+					"statusField": "stage",
+					"narrow": {
+						"field": "pipeline",
+						"label": "Pipeline",
+						"allLabel": "All pipelines",
+						"source": {
+							"schema": "pipeline",
+							"labelField": "title"
+						}
+					},
+					"columnFields": [
+						{
+							"field": "stage",
+							"source": {
+								"schema": "pipeline",
+								"itemsPath": "stages",
+								"keyField": "name",
+								"orderField": "order",
+								"colorField": "color",
+								"closedField": "isClosed",
+								"capacityField": "maxItems",
+								"narrowBy": {
+									"field": "_parent",
+									"rowField": "pipeline"
+								}
+							}
+						}
+					],
+					"cardFields": [
+						"client",
+						"value",
+						"qualificationScore"
+					],
+					"sumField": "value",
+					"sort": {
+						"field": "qualificationScore",
+						"order": "desc"
+					},
+					"hint": "One column per stage of the chosen pipeline. Drag a lead to move it to another stage."
+				}
+			}
 		},
+
 		{
 			"id": "SavedReplies",
 			"route": "/saved-replies",
