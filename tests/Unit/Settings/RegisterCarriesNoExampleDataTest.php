@@ -100,7 +100,7 @@ class RegisterCarriesNoExampleDataTest extends TestCase {
 	protected function setUp(): void {
 		$appPath = dirname(__DIR__, 3);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($appPath);
 
 		$this->config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
