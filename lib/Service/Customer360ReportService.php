@@ -113,6 +113,12 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 			'quarter' => 'ByClient',
 			'year' => 'ByClient',
 		],
+		'revenue-by-product-category' => [
+			'week' => 'RevenueByCategory',
+			'month' => 'RevenueByCategory',
+			'quarter' => 'RevenueByCategory',
+			'year' => 'RevenueByCategory',
+		],
 		'requests-by-category' => [
 			'week' => 'requestsByCategory',
 			'month' => 'requestsByCategory',
@@ -127,6 +133,18 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @var array<int, string>
 	 */
 	private const REVENUE_PARTS = ['settledSales', 'confirmedSales', 'wonLeadValue'];
+
+	/**
+	 * The series the revenue-by-product-category trend adds up, each with its own transaction status and date.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CATEGORY_REVENUE_PARTS = ['settledRevenueByCategory', 'confirmedRevenueByCategory'];
+
+	/**
+	 * The name a line's revenue is reported under when its product has no category.
+	 */
+	private const NO_CATEGORY = 'Other';
 
 	/**
 	 * How many customers the top-customers trend returns.
@@ -254,6 +272,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		return match ($metric) {
 			'top-customers' => $this->topCustomers(report: $report, suffix: $section),
 			'revenue' => self::revenueSeries(report: $report, interval: $section),
+			'revenue-by-product-category' => $this->productCategoryRevenue(report: $report),
 			'requests-by-category' => self::categorySeries(groups: $report->groups(key: $section)),
 			'pipeline-by-stage' => self::stageSeries(groups: $report->groups(key: $section), order: $report->groups(key: 'openStageOrder')),
 			default => self::bucketSeries(groups: $report->groups(key: $section), counts: $metric === 'leads'),
@@ -514,36 +533,65 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		arsort($byClient);
 		$series = [];
 		foreach (array_slice($byClient, 0, self::TOP_CUSTOMERS_LIMIT, true) as $client => $value) {
-			$series[] = ['date' => $this->clientName(clientId: (string)$client), 'value' => round($value, 2)];
+			$series[] = ['date' => $this->nameOf(id: (string)$client, schema: 'client'), 'value' => round($value, 2)];
 		}
 
 		return $series;
 	}//end topCustomers()
 
 	/**
-	 * A client's display name; the id when it cannot be read.
+	 * The POS line revenue per product category, the largest first and named.
 	 *
-	 * @param string $clientId The client's id.
+	 * A category without a name row keeps its reference as written, and a line whose product has no category is reported as Other.
+	 * Each category is looked up once, also when both series hold it.
+	 *
+	 * @param RenderedReport $report The render.
+	 *
+	 * @return array<int, array{date: string, value: float}> One entry per category, values rounded to cents.
+	 *
+	 * @throws RuntimeException When the template lacks one of the series.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	private function productCategoryRevenue(RenderedReport $report): array {
+		$names = ['' => self::NO_CATEGORY];
+		$totals = [];
+		foreach (self::CATEGORY_REVENUE_PARTS as $part) {
+			foreach ($report->values(key: $part) as $reference => $value) {
+				$name = ($names[(string)$reference] ??= $this->nameOf(id: (string)$reference, schema: 'productCategory'));
+				$totals[$name] = (($totals[$name] ?? 0.0) + $value);
+			}
+		}
+
+		arsort($totals);
+		$toRow = static fn (int|string $name, float $value): array => ['date' => (string)$name, 'value' => round($value, 2)];
+
+		return array_map($toRow, array_keys($totals), $totals);
+	}//end productCategoryRevenue()
+
+	/**
+	 * An object's display name, read from its `name`; the id when it cannot be read.
+	 *
+	 * @param string $id     The object's id or reference.
+	 * @param string $schema The schema it belongs to (`client` or `productCategory`).
 	 *
 	 * @return string The name.
 	 *
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
-	private function clientName(string $clientId): string {
+	private function nameOf(string $id, string $schema): string {
 		try {
-			$client = $this->objectService->find(id: $clientId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'client'));
+			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
 		} catch (Throwable) {
-			return $clientId;
+			return $id;
 		}
 
-		if ($client === null) {
-			return $clientId;
+		if ($object === null) {
+			return $id;
 		}
 
-		$row = $this->toArray(object: $client);
-
-		return (string)($row['name'] ?? $clientId);
-	}//end clientName()
+		return (string)(($this->toArray(object: $object))['name'] ?? $id);
+	}//end nameOf()
 
 	/**
 	 * The per-category counts as the old trend answered them: no empty category,

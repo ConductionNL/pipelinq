@@ -36,11 +36,24 @@ namespace OCA\Pipelinq\Kernel\Contracts;
 interface Customer360ReportServiceInterface {
 
 	/**
-	 * The trends the engine answers; the other trends still come from AnalyticsService.
+	 * The trends the engine answers.
 	 *
 	 * @var array<int, string>
 	 */
-	public const TREND_METRICS = ['leads', 'pipeline-value', 'pipeline-by-stage', 'requests-by-category', 'revenue', 'top-customers'];
+	public const TREND_METRICS = [
+		'leads',
+		'pipeline-value',
+		'pipeline-by-stage',
+		'requests-by-category',
+		'revenue',
+		'revenue-by-product-category',
+		'top-customers',
+	];
+
+	/**
+	 * The period a request without one reads.
+	 */
+	public const DEFAULT_PERIOD = 'month';
 
 	/**
 	 * The customer 360 overview for a period and the period before it, read from the engine.
