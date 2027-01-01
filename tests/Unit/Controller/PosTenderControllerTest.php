@@ -93,7 +93,7 @@ class PosTenderControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()

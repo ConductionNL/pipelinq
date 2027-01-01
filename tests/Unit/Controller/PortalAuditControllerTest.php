@@ -91,7 +91,7 @@ class PortalAuditControllerTest extends TestCase {
 	 * @return PortalAuditController
 	 */
 	private function controller(): PortalAuditController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $name, mixed $default = null): mixed => ($this->params[$name] ?? $default)
 		);

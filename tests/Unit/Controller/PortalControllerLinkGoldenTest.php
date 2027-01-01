@@ -78,12 +78,12 @@ class PortalControllerLinkGoldenTest extends TestCase {
 	 */
 	private function controller(array $params = [], mixed $findAll = [], int $time = 1700000000): PortalController {
 		$this->config += ['register' => 'reg-1', 'service_schema' => 'svc-schema', 'booking_schema' => 'bk-schema'];
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default ?? '')
 		);
 		$this->bookings = $this->createMock(BookingService::class);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -117,10 +117,10 @@ class PortalControllerLinkGoldenTest extends TestCase {
 				return $this->findAll;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 		$time = $this->createConfiguredMock(ITimeFactory::class, ['getTime' => $time]);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['error', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {

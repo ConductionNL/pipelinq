@@ -138,7 +138,7 @@ class PortalAuthControllerTest extends TestCase {
 	 * @return IRequest&MockObject The request.
 	 */
 	private function request() {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);
@@ -152,7 +152,7 @@ class PortalAuthControllerTest extends TestCase {
 	 * @return ITimeFactory&MockObject The time factory.
 	 */
 	private function timeFactory() {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 		$time->method('getDateTime')->willReturnCallback(
 			static fn (): \DateTime => new \DateTime('@' . self::NOW)
@@ -166,7 +166,7 @@ class PortalAuthControllerTest extends TestCase {
 	 * @return PortalTokenService The token service.
 	 */
 	private function tokenService(): PortalTokenService {
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(
 			static fn (int $length): string => str_repeat('A', $length)
 		);
@@ -179,7 +179,7 @@ class PortalAuthControllerTest extends TestCase {
 	 * @return IL10N&MockObject The l10n mock.
 	 */
 	private function l10n() {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		return $l10n;
 	}//end l10n()
@@ -389,7 +389,7 @@ class PortalAuthControllerTest extends TestCase {
 	 * @return PasswordResetService The service.
 	 */
 	private function realResetService(?array $stored, ?PortalMailService $mail = null, ?array &$written = null): PasswordResetService {
-		$repository = $this->createMock(PortalObjectRepository::class);
+		$repository = $this->createStub(PortalObjectRepository::class);
 		$repository->method('idOf')->willReturn('acct-1');
 		$repository->method('findOneBy')->willReturn($stored);
 		$repository->method('save')->willReturnCallback(
@@ -399,7 +399,7 @@ class PortalAuthControllerTest extends TestCase {
 			}
 		);
 
-		$hasher = $this->createMock(IHasher::class);
+		$hasher = $this->createStub(IHasher::class);
 		$hasher->method('hash')->willReturnCallback(static fn (string $plain): string => 'argon2id$' . $plain);
 
 		return new PasswordResetService($repository,
@@ -581,12 +581,12 @@ class PortalAuthControllerTest extends TestCase {
 	 * @return PortalMfaService The service.
 	 */
 	private function realMfaService(): PortalMfaService {
-		$random = $this->createMock(ISecureRandom::class);
+		$random = $this->createStub(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(
 			static fn (int $length): string => str_repeat('K', $length)
 		);
 
-		$crypto = $this->createMock(ICrypto::class);
+		$crypto = $this->createStub(ICrypto::class);
 		$crypto->method('encrypt')->willReturnCallback(static fn (string $plain): string => 'enc:' . $plain);
 		$crypto->method('decrypt')->willReturnCallback(static fn (string $cipher): string => substr($cipher, 4));
 
@@ -679,7 +679,7 @@ class PortalAuthControllerTest extends TestCase {
 			return $store;
 		};
 
-		$repository = $this->createMock(PortalObjectRepository::class);
+		$repository = $this->createStub(PortalObjectRepository::class);
 		$repository->method('idOf')->willReturn('acct-1');
 		$repository->method('find')->willReturnCallback($account);
 		$repository->method('findOneBy')->willReturnCallback($account);
@@ -690,14 +690,14 @@ class PortalAuthControllerTest extends TestCase {
 			}
 		);
 
-		$hasher = $this->createMock(IHasher::class);
+		$hasher = $this->createStub(IHasher::class);
 		$hasher->method('verify')->willReturn(true);
 
-		$tenant = $this->createMock(PortalTenantService::class);
+		$tenant = $this->createStub(PortalTenantService::class);
 		$tenant->method('mfaEnforced')->willReturn(false);
 		$tenant->method('sessionTtlHours')->willReturn(24);
 
-		$sessions = $this->createMock(PortalSessionManager::class);
+		$sessions = $this->createStub(PortalSessionManager::class);
 		$sessions->method('createSession')->willReturn(
 			['token' => 'full-session-token', 'session' => ['@self' => ['id' => 'sess-new']]]
 		);
