@@ -94,7 +94,13 @@ class PreferencesControllerTest extends TestCase {
 	private function controllerWithAutostart(string $autostart, string $version = '1.4.2'): PreferencesController {
 		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($app === 'pipelinq' && $key === 'walkthrough_autostart') === true ? $autostart : $default
+			static function (string $app, string $key, string $default = '') use ($autostart): string {
+				if ($app === 'pipelinq' && $key === 'walkthrough_autostart') {
+					return $autostart;
+				}
+
+				return $default;
+			}
 		);
 		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn($version);
