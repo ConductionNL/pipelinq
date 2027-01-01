@@ -280,6 +280,8 @@ function routesFromManifest(manifest) {
 	if (homePage && manifest.pages.some((page) => page.id === homePage)) {
 		routes.push({ path: '/', redirect: { name: homePage } })
 	}
+	// The Pipeline board is the Leads list in its board view (ADR-097, one index page per schema); links by route name still land.
+	routes.push({ name: 'Pipeline', path: '/pipeline', redirect: { name: 'Leads', query: { _view: 'board' } } })
 	// The Keywords page is a section of Search insight (declarative-pages-g1); old links still land.
 	routes.push({ path: '/marketing/keywords', redirect: '/marketing/search-queries' })
 	// The cash register audit log moved from /kassakoppeling/audit; old links still land.

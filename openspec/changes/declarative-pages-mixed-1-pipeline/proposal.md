@@ -7,12 +7,13 @@ the page can be manifest config over the Leads list.
 
 ## What changes
 
-- The `Pipeline` manifest page becomes `type: "index"` over the `lead` schema, opened in the board view, with the
-  Leads page's header actions (Download, New lead), quick filters, footer note and sidebar.
+- The `Pipeline` page is removed as a page of its own: the Leads index page (the only index page over `lead`, ADR-097)
+  gains the board view in place, and the Pipeline menu entry opens it with `?_view=board`. `/pipeline` and links by route
+  name `Pipeline` redirect there.
 - The pipeline selector is `board.narrow` on `pipeline`; the stage columns are the chosen pipeline's `stages`
   (`columnFields[].source.itemsPath`), with the stage limit (`maxItems`) and closed stages folded.
 - The cards show the client, value and qualification score; a drop writes the new stage through the standard save.
 - `@conduction/nextcloud-vue` moves to 2.313.0-dev.86, the first dev release carrying the board scoping and drop calls.
-- The pipeline settings are a header action that opens the Pipelines page; live updates follow the page's default `subscribe`.
+- Live updates follow the page's default `subscribe`. The Pipelines page stays in the settings menu for pipeline settings.
 - Follow-up in later commits of this change: confirm a lead on no board lands in the library's "Elsewhere" column, then
   delete `PipelineBoardView` and its specs.
