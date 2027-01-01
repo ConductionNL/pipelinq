@@ -253,6 +253,7 @@ Administrators MUST be able to attach an SLA tier (`bronze` … `platinum`) to a
 - AND no error MUST be thrown
 
 #### Scenario: Tier change only affects new objects
+@e2e exclude covered by InitSlaStatusGoldenTest::testATrackedRequestKeepsItsPolicyWhenTheTierChanges (phpunit): a request that already has a slaStatus policy is not resolved again when its tier is gold, and only a request without one is resolved and initialised
 
 - **GIVEN** a customer has `slaTier: bronze` and 3 active requests bound to bronze policies
 - **WHEN** an administrator changes the customer to `slaTier: gold`
