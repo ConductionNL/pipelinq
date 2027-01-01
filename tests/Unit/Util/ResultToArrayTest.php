@@ -26,12 +26,12 @@ use JsonSerializable;
 use OCA\Pipelinq\Util\ResultToArray;
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * An entity becomes its jsonSerialize() array, an array stays, anything else is empty.
  */
-#[CoversClass(\OCA\Pipelinq\Util\ResultToArray::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ResultToArray::class)]
 class ResultToArrayTest extends TestCase {
 
 	/**

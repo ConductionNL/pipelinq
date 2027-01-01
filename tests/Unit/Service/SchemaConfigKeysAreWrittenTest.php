@@ -89,7 +89,7 @@ class SchemaConfigKeysAreWrittenTest extends TestCase {
 		// Positive controls: the scan found the readers, and the install writes the obvious key.
 		$this->assertArrayHasKey(key: 'lead_schema', array: $read);
 		$this->assertContains(needle: 'lead_schema', haystack: $written);
-		$this->assertGreaterThan(expected: 60, actual: count($read));
+		$this->assertGreaterThan(minimum: 60, actual: count($read));
 
 		$unwritten = array_diff_key($read, array_flip($written));
 		$unexplained = array_diff_key($unwritten, self::READ_WITHOUT_WRITE);

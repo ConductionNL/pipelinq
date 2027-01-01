@@ -32,15 +32,16 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Skip and degrade paths of the fee charge.
  */
 #[CoversClass(\OCA\Pipelinq\Service\AppointmentPaymentProvider::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\CentsAsDecimal::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\CentsAsDecimal::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AppointmentPaymentProviderCoverageTest extends TestCase {
 

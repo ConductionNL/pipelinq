@@ -69,7 +69,7 @@ class CashShiftControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
 		$this->service = $this->createMock(CashShiftService::class);
-		$this->summaries = $this->createMock(originalClassName: CashShiftSummaryService::class);
+		$this->summaries = $this->createMock(type: CashShiftSummaryService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
 		$l10n = $this->createMock(IL10N::class);

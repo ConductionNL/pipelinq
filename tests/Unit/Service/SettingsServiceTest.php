@@ -73,14 +73,14 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$settingsLoadService = $this->createMock(originalClassName: SettingsLoadService::class);
-		$pipelineService = $this->createMock(originalClassName: DefaultPipelineService::class);
-		$skillService = $this->createMock(originalClassName: DefaultSkillService::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$settingsLoadService = $this->createMock(type: SettingsLoadService::class);
+		$pipelineService = $this->createMock(type: DefaultPipelineService::class);
+		$skillService = $this->createMock(type: DefaultSkillService::class);
 		$this->pipelineService = $pipelineService;
 		$this->skillService = $skillService;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->service = new SettingsService(
 			appConfig: $this->appConfig,

@@ -311,9 +311,9 @@ class ShillinqInvoiceReaderTest extends TestCase {
 			'OCA\\OpenRegister\\Db\\RegisterMapper'     => $registers,
 			'OCA\\OpenRegister\\Db\\SchemaMapper'       => $schemas,
 		];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
-		$reader = new class ($container, $this->createMock(originalClassName: LoggerInterface::class)) extends ShillinqInvoiceReader {
+		$reader = new class ($container, $this->createMock(type: LoggerInterface::class)) extends ShillinqInvoiceReader {
 
 			/**
 			 * @return bool
@@ -336,9 +336,9 @@ class ShillinqInvoiceReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRealProbeFindsNoShillinq(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$reader = new ShillinqInvoiceReader($container, $this->createMock(originalClassName: LoggerInterface::class));
+		$reader = new ShillinqInvoiceReader($container, $this->createMock(type: LoggerInterface::class));
 
 		$this->assertFalse(condition: $reader->isAvailable());
 		$this->assertSame(expected: [], actual: $reader->invoicesFor(customerRef: 'cust-1'));
@@ -350,9 +350,9 @@ class ShillinqInvoiceReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnavailableObjectServiceReadsNothing(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('no openregister'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('ShillinqInvoiceReader: OpenRegister unavailable', ['exception' => 'no openregister']);
 		$reader = new class ($container, $logger) extends ShillinqInvoiceReader {
@@ -374,9 +374,9 @@ class ShillinqInvoiceReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnavailableOpenRegisterAnswersNoToTheReadRight(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('no openregister'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('ShillinqInvoiceReader: the invoice read right could not be checked', ['exception' => 'no openregister']);
 		$reader = new class ($container, $logger) extends ShillinqInvoiceReader {
@@ -453,9 +453,9 @@ class ShillinqInvoiceReaderTest extends TestCase {
 			'OCA\\OpenRegister\\Db\\RegisterMapper' => $registers,
 			'OCA\\OpenRegister\\Db\\SchemaMapper'   => $schemas,
 		];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$reader = new class ($container, $logger) extends ShillinqInvoiceReader {
 

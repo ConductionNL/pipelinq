@@ -27,14 +27,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The container's ObjectService is returned; a failure logs and yields null.
  */
-#[CoversClass(\OCA\Pipelinq\Util\ContainerObjectService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ContainerObjectService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 class ContainerObjectServiceTest extends TestCase {
 
 	/**
@@ -58,14 +58,14 @@ class ContainerObjectServiceTest extends TestCase {
 		$container->expects($this->once())->method('get')
 			->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($service);
 
-		$this->assertSame($service, $this->host($container, $this->createMock(LoggerInterface::class))->read());
+		$this->assertSame($service, $this->host($container, $this->createStub(LoggerInterface::class))->read());
 	}//end testReturnsTheContainerService()
 
 	/**
 	 * @return void
 	 */
 	public function testFailureIsLoggedWithTheHostClassName(): void {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('gone'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(

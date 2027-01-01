@@ -74,9 +74,9 @@ class WebChatWindowCoverageTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store     = new FakeWebChatStore();
-		$this->messages  = $this->createMock(originalClassName: WebChatMessages::class);
-		$this->assistant = $this->createMock(originalClassName: ChatAssistant::class);
-		$this->routing   = $this->createMock(originalClassName: RoutingService::class);
+		$this->messages  = $this->createMock(type: WebChatMessages::class);
+		$this->assistant = $this->createMock(type: ChatAssistant::class);
+		$this->routing   = $this->createMock(type: RoutingService::class);
 		$this->messages->method('view')->willReturnCallback(
 			static fn (array $message, bool $showAgentName): array => [
 				'body' => $message['body'],

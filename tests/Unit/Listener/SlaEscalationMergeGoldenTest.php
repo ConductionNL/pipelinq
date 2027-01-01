@@ -25,8 +25,10 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
 use OCA\Pipelinq\Service\SlaEngineService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -37,9 +39,9 @@ use ReflectionMethod;
  * SlaEscalationMergeGolden.json. Set SLA_MERGE_GOLDEN_RECORD=1 to rewrite it.
  */
 #[CoversClass(\OCA\Pipelinq\Listener\SlaObjectUpdatedListener::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaEscalationMergeGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/SlaEscalationMergeGolden.json';
@@ -76,7 +78,7 @@ class SlaEscalationMergeGoldenTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testTheMergeMatchesTheGolden(array $slaStatus, array $result): void {
-		$engine = $this->createMock(originalClassName: SlaEngineService::class);
+		$engine = $this->createMock(type: SlaEngineService::class);
 		$engine->method('executeEscalations')->willReturn($result);
 
 		$reflection = new ReflectionClass(SlaObjectUpdatedListener::class);

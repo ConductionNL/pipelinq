@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Adapter;
 
+use Override;
+
 /**
  * AWS S3 export sink adapter.
  *
@@ -39,7 +41,7 @@ class S3ExportAdapter extends AbstractOpenConnectorSink {
 	 * @return string The type ('s3').
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function getType(): string {
 		return 's3';
 	}//end getType()
@@ -51,7 +53,7 @@ class S3ExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @return string The S3 ETag (or a generic ack when absent).
 	 */
-	#[\Override]
+	#[Override]
 	protected function acknowledge(array $result): string {
 		return (string)($result['etag'] ?? $result['ETag'] ?? ($result['path'] ?? ''));
 	}//end acknowledge()

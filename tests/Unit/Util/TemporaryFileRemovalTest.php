@@ -21,7 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\TemporaryFileRemoval;
 use OCP\Files\File;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -29,7 +29,7 @@ use RuntimeException;
 /**
  * The trait on a small host class that holds a logger, as its users do.
  */
-#[CoversClass(\OCA\Pipelinq\Util\TemporaryFileRemoval::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\TemporaryFileRemoval::class)]
 class TemporaryFileRemovalTest extends TestCase {
 
 	/**
@@ -67,9 +67,9 @@ class TemporaryFileRemovalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileIsDeleted(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method(constraint: 'error');
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->expects($this->once())->method(constraint: 'delete');
 
 		$this->host(logger: $logger)->remove(file: $file, failure: 'could not delete');
@@ -81,7 +81,7 @@ class TemporaryFileRemovalTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoFileDoesNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method(constraint: 'error');
 
 		$this->host(logger: $logger)->remove(file: null, failure: 'could not delete');
@@ -93,11 +93,11 @@ class TemporaryFileRemovalTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedDeleteIsLoggedNotThrown(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method(constraint: 'error')
 			->with('could not delete', ['exception' => 'disk gone']);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->expects($this->once())->method(constraint: 'delete')->willThrowException(exception: new RuntimeException(message: 'disk gone'));
 
 		$this->host(logger: $logger)->remove(file: $file, failure: 'could not delete');

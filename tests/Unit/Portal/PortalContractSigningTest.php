@@ -11,6 +11,7 @@ namespace OCA\Pipelinq\Tests\Unit\Portal;
 
 use OCA\Pipelinq\Portal\PortalContractSigning;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,9 +34,9 @@ class PortalContractSigningTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider actions
 	 * @param array<string, mixed> $action
 	 */
+	#[DataProvider('actions')]
 	public function testBothActionsAskTheAdministratorRoleOnAWaitingOwnContract(array $action, string $endpoint): void {
 		$this->assertSame('administrator', $action['clientRole']);
 		$this->assertSame('clientId', $action['scopeClaim']);

@@ -166,6 +166,14 @@ class BrpControllerTest extends TestCase {
 		}
 	}//end testEveryRefusedLookupIsAudited()
 
+	/**
+	 * A lookup that finds the person is recorded in the BRP audit trail, with the
+	 * purpose binding and a hashed BSN, and never the raw BSN.
+	 *
+	 * @spec openspec/specs/request-management/spec.md#scenario-a-resident-not-yet-a-client
+	 *
+	 * @return void
+	 */
 	public function testLookupPersistsMetaIntoAuditRecord(): void {
 		$person = [
 			'givenNames' => 'Jan',

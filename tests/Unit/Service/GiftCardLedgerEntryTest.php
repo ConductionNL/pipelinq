@@ -59,7 +59,7 @@ class GiftCardLedgerEntryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objects = $this->createMock(type: ObjectServiceInterface::class);
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntityInterface {
 				$this->saved[(string)$options->target->schema][] = $object;
@@ -76,7 +76,7 @@ class GiftCardLedgerEntryTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(array $payload): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($payload);
 
 		return $entity;
@@ -88,7 +88,7 @@ class GiftCardLedgerEntryTest extends TestCase {
 	 * @return GiftCardService
 	 */
 	private function service(): GiftCardService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'reg',
@@ -97,7 +97,7 @@ class GiftCardLedgerEntryTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		return new GiftCardService(appConfig: $config, logger: $this->createMock(originalClassName: LoggerInterface::class), objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $config));
+		return new GiftCardService(appConfig: $config, logger: $this->createMock(type: LoggerInterface::class), objectService: $this->objects, registerResolver: new RegisterResolverService(appConfig: $config));
 	}//end service()
 
 	/**

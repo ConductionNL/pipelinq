@@ -112,7 +112,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 * @return BookingLinkConfirmation The confirmation.
 	 */
 	private function confirmation(?LoggerInterface $logger=null): BookingLinkConfirmation {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, string $default = ''): string => match ($app . '/' . $key) {
 				'core/timezone' => 'Europe/Amsterdam',
@@ -120,22 +120,22 @@ class BookingLinkConfirmationTest extends TestCase {
 			}
 		);
 
-		$pieter = $this->createMock(originalClassName: IUser::class);
+		$pieter = $this->createMock(type: IUser::class);
 		$pieter->method('getEMailAddress')->willReturnCallback(fn (): ?string => $this->ownerEmail);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnMap([['pieter', $pieter]]);
 		$users->method('getDisplayName')->willReturnMap([['pieter', 'Pieter Jansen']]);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('l')->willReturnCallback(
 			static fn (string $type, DateTimeInterface $date, array $options = []): string => $date->format('l j F Y')
 		);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(type: IFactory::class);
 		$factory->method('getUserLanguage')->willReturn('nl');
 		$factory->method('get')->willReturn($l10n);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => 'https://cloud.example/' . $route . '/' . $parameters['token'] . '/' . $parameters['ref']
 		);
@@ -143,7 +143,7 @@ class BookingLinkConfirmationTest extends TestCase {
 		return new BookingLinkConfirmation(
 			mailer: $this->mailer(),
 			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory, choices: new BookingLinkChoices(config: $config)),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
 			urls: $urls
 		);
 	}//end confirmation()
@@ -154,12 +154,12 @@ class BookingLinkConfirmationTest extends TestCase {
 	 * @return IMailer The mailer.
 	 */
 	private function mailer(): IMailer {
-		$mailer = $this->createMock(originalClassName: IMailer::class);
+		$mailer = $this->createMock(type: IMailer::class);
 		$mailer->method('createMessage')->willReturnCallback(
 			function (): IMessage {
 				$index = count($this->sent);
 				$this->sent[$index] = ['sent' => false];
-				$message = $this->createMock(originalClassName: IMessage::class);
+				$message = $this->createMock(type: IMessage::class);
 				$fields = ['setTo' => 'to', 'setReplyTo' => 'replyTo', 'setSubject' => 'subject', 'setPlainBody' => 'body', 'attach' => 'attachment'];
 				foreach ($fields as $method => $field) {
 					$message->method($method)->willReturnCallback(
@@ -176,7 +176,7 @@ class BookingLinkConfirmationTest extends TestCase {
 		);
 		$mailer->method('createAttachment')->willReturnCallback(
 			function (string $data, string $filename, string $contentType): IAttachment {
-				$attachment = $this->createMock(originalClassName: IAttachment::class);
+				$attachment = $this->createMock(type: IAttachment::class);
 				$this->attachment = [$data, $filename, $contentType];
 				return $attachment;
 			}
@@ -257,7 +257,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 */
 	public function testAFailingMailIsLoggedAndNeverThrows(): void {
 		$this->failing = true;
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('warning');
 
 		$this->confirmation(logger: $logger)->confirm(owner: 'pieter', booking: self::sanne(), ics: 'BEGIN:VCALENDAR');

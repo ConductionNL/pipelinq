@@ -186,6 +186,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-client-sees-org-scoped-read-collections
 	 */
 	public function testClientCollectionsAreOrgScoped(): void {
 		$manifest = $this->provider->getContribution(self::CLIENT_SUBJECT);
@@ -448,7 +449,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-this-months-service-levels-against-its-targets
 	 */
 	public function testClientServiceLevelsDelegatesToTheService(): void {
-		$service = $this->createMock(originalClassName: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
+		$service = $this->createMock(type: \OCA\Pipelinq\Service\Portal\ClientServiceLevels::class);
 		$service->expects($this->once())->method('forClient')->with('client-7')->willReturn([['kind' => 'firstResponse']]);
 		$provider = new PortalContributionProvider(serviceLevels: $service);
 

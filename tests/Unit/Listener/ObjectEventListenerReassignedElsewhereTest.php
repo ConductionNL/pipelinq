@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\ObjectUpdateDiffService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -47,6 +48,8 @@ use Psr\Container\ContainerInterface;
 #[CoversClass(ObjectEventHandlerService::class)]
 #[CoversClass(ObjectUpdateDiffService::class)]
 #[CoversClass(ObjectEventDispatcher::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
+#[UsesClass(\OCA\Pipelinq\Service\ObjectEventTarget::class)]
 class ObjectEventListenerReassignedElsewhereTest extends TestCase {
 	/**
 	 * The notification service, mocked.
@@ -75,9 +78,9 @@ class ObjectEventListenerReassignedElsewhereTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->notifications = $this->createMock(originalClassName: NotificationService::class);
-		$this->activity = $this->createMock(originalClassName: ActivityService::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$this->notifications = $this->createMock(type: NotificationService::class);
+		$this->activity = $this->createMock(type: ActivityService::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		$dispatcher = new ObjectEventDispatcher(
@@ -85,10 +88,10 @@ class ObjectEventListenerReassignedElsewhereTest extends TestCase {
 			activityService: $this->activity,
 			userSession: $session,
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with(ObjectEventDispatcher::class)->willReturn($dispatcher);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->expects($this->atLeastOnce())->method('get')->with(ObjectEventDispatcher::class)->willReturn($dispatcher);
 
-		$schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
+		$schemaMap = $this->createMock(type: SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnMap([['7', 'lead']]);
 
 		$handler = new ObjectEventHandlerService(

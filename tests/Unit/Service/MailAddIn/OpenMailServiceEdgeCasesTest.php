@@ -25,6 +25,7 @@ use OutOfBoundsException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,7 +41,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TaskNameBackfillService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class OpenMailServiceEdgeCasesTest extends TestCase {
 	private const ANNA = '11111111-1111-4111-8111-111111111111';
 
@@ -73,7 +74,7 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 	 * Build the service over the readable rows with the real reader and ticket service.
 	 */
 	private function service(): OpenMailService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'pipelinq',
@@ -99,21 +100,21 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 				return ($this->rows[$schema.'/'.$id] ?? null);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($store);
 
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object): ObjectEntityInterface {
 				$this->saved[] = $object;
-				$entity        = $this->createMock(originalClassName: ObjectEntityInterface::class);
+				$entity        = $this->createMock(type: ObjectEntityInterface::class);
 				$entity->method('getUuid')->willReturn('cm-7');
 				return $entity;
 			}
 		);
 
-		$this->matcher     = $this->createMock(originalClassName: EmailMatchService::class);
-		$this->contactSync = $this->createMock(originalClassName: ContactSyncService::class);
+		$this->matcher     = $this->createMock(type: EmailMatchService::class);
+		$this->contactSync = $this->createMock(type: ContactSyncService::class);
 
 		return new OpenMailService(
 			matcher: $this->matcher,

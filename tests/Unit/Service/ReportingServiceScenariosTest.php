@@ -45,15 +45,15 @@ class ReportingServiceScenariosTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => $default
 		);
 
 		$this->service = new ReportingService(
 			appConfig: $this->appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			ticketService: $this->createMock(originalClassName: TicketService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			ticketService: $this->createMock(type: TicketService::class),
 		);
 	}//end setUp()
 
@@ -147,12 +147,12 @@ class ReportingServiceScenariosTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettingATargetStoresItPerChannelUnderTheAppNamespace(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->expects($this->once())->method('setValueString')->with('pipelinq', 'sla_telefoon_target_percent', '85');
 		$service = new ReportingService(
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			ticketService: $this->createMock(originalClassName: TicketService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			ticketService: $this->createMock(type: TicketService::class),
 		);
 
 		$this->assertTrue(condition: $service->setSlaTarget(channel: 'telefoon', metric: 'target_percent', value: '85'));
@@ -164,12 +164,12 @@ class ReportingServiceScenariosTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownTargetIsRefusedAndNothingIsStored(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->expects($this->never())->method('setValueString');
 		$service = new ReportingService(
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			ticketService: $this->createMock(originalClassName: TicketService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			ticketService: $this->createMock(type: TicketService::class),
 		);
 
 		$this->assertFalse(condition: $service->setSlaTarget(channel: 'fax', metric: 'target_percent', value: '85'));

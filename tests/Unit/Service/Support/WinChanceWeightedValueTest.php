@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\WinChanceWeightedValue;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The value is weighted by the clamped score, else the stage's chance, else 0.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\WinChanceWeightedValue::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\WinChanceWeightedValue::class)]
 class WinChanceWeightedValueTest extends TestCase {
 
 	/**

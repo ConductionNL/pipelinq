@@ -141,14 +141,14 @@ class ExportSchedulerCatchUpTest extends TestCase {
 	 * @return int
 	 */
 	private function tick(?string $previous, string $now, array $jobs): int {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn((int)strtotime($now . ' UTC'));
 
-		$jobService = $this->createMock(originalClassName: ExportJobService::class);
+		$jobService = $this->createMock(type: ExportJobService::class);
 		$jobService->method('listJobs')->willReturn($jobs);
 
 		$enqueued = 0;
-		$runs = $this->createMock(originalClassName: ExportRunService::class);
+		$runs = $this->createMock(type: ExportRunService::class);
 		$runs->method('createPendingRun')->willReturnCallback(
 			static function () use (&$enqueued): array {
 				$enqueued++;
@@ -161,7 +161,7 @@ class ExportSchedulerCatchUpTest extends TestCase {
 			jobs: $jobService,
 			runs: $runs,
 			cron: new CronExpressionHelper(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			systemAccount: $this->signedInAccount(),
 		);
 		if ($previous !== null) {
@@ -178,13 +178,13 @@ class ExportSchedulerCatchUpTest extends TestCase {
 	 * @return SystemServiceAccount The account.
 	 */
 	private function signedInAccount(): SystemServiceAccount {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
 
 		return new SystemServiceAccount(
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userManager: $this->createMock(type: IUserManager::class),
 			userSession: $session,
-			random: $this->createMock(originalClassName: ISecureRandom::class)
+			random: $this->createMock(type: ISecureRandom::class)
 		);
 	}//end signedInAccount()
 }//end class

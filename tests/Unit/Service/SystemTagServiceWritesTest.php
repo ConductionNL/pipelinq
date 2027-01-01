@@ -67,8 +67,8 @@ class SystemTagServiceWritesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->crud = $this->createMock(originalClassName: SystemTagCrudService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->crud = $this->createMock(type: SystemTagCrudService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->service = new SystemTagService(tagCrudService: $this->crud, logger: $this->logger);
 	}//end setUp()
 
@@ -197,6 +197,51 @@ class SystemTagServiceWritesTest extends TestCase {
 
 		self::assertSame(expected: ['Klant'], actual: $created);
 	}//end testSeedsOnlyMissingDefaults()
+
+	/**
+	 * After an update the repair step's seeding keeps the admin's own lead
+	 * sources: the custom ones are not renamed or removed, a default that
+	 * exists in another letter case is not created twice, and only a default
+	 * that is missing is added.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-sourcechannel-settings-persist-as-system-tags
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateKeepsCustomSourcesAndOnlyAddsMissingDefaults(): void {
+		$this->existing(tags: [['id' => 1, 'name' => 'Website'], ['id' => 2, 'name' => 'Beurs 2026'], ['id' => 3, 'name' => 'E-mail']]);
+		$calls = [];
+		$this->crud->method('createOrReuseSystemTag')->willReturnCallback(
+			static function (string $name) use (&$calls): object {
+				$calls[] = ['create', $name];
+				return self::tag(id: 9, name: $name);
+			}
+		);
+		$this->crud->method('assignTag')->willReturnCallback(
+			static function (string $objectType, int $tagId) use (&$calls): void {
+				$calls[] = ['assign', $objectType, $tagId];
+			}
+		);
+		$this->crud->method('renameSystemTag')->willReturnCallback(
+			static function (int $tagId) use (&$calls): void {
+				$calls[] = ['rename', $tagId];
+			}
+		);
+		$this->crud->method('unassignAndCleanup')->willReturnCallback(
+			static function (string $objectType, int $tagId) use (&$calls): void {
+				$calls[] = ['remove', $tagId];
+			}
+		);
+
+		$this->service->ensureDefaults(objectType: 'pipelinq_lead_source', defaults: ['website', 'phone']);
+
+		// The calls are recorded rather than expected, because ensureDefaults
+		// catches exceptions, which would swallow a failed mock expectation.
+		self::assertSame(
+			expected: [['create', 'phone'], ['assign', 'pipelinq_lead_source', 9]],
+			actual: $calls
+		);
+	}//end testAnUpdateKeepsCustomSourcesAndOnlyAddsMissingDefaults()
 
 	/**
 	 * Re-running the seed after an update keeps every custom tag and touches nothing.

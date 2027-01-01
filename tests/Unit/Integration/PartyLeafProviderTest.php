@@ -74,7 +74,7 @@ class PartyLeafProviderTest extends TestCase {
 	 * @return PartyLeafProvider The provider under test.
 	 */
 	private function provider(): PartyLeafProvider {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$values = [
@@ -88,7 +88,7 @@ class PartyLeafProviderTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createStub(ObjectServiceInterface::class);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id): ?ObjectEntityInterface {
 				$data = ($this->parties[(string)$id] ?? null);
@@ -96,7 +96,7 @@ class PartyLeafProviderTest extends TestCase {
 					return null;
 				}
 
-				$entity = $this->createMock(ObjectEntityInterface::class);
+				$entity = $this->createStub(ObjectEntityInterface::class);
 				$entity->method('jsonSerialize')->willReturn($data);
 
 				return $entity;
@@ -116,15 +116,15 @@ class PartyLeafProviderTest extends TestCase {
 		$indicatorService = new PartyIndicatorService(
 			$appConfig,
 			$objectService,
-			$this->createMock(IUserSession::class),
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(IUserSession::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		return new PartyLeafProvider(
 			$appConfig,
 			$objectService,
 			$indicatorService,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 			new RegisterResolverService($appConfig),
 		);
 	}//end provider()
@@ -264,12 +264,12 @@ class PartyLeafProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFieldSetQueryIsExact(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => 'reg-1', 'partyFieldSet_schema' => 'sch-fields'][$key] ?? $default)
 		);
 		$queries = [];
-		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService = $this->createStub(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$queries): array {
 				$queries[] = $config;
@@ -281,13 +281,13 @@ class PartyLeafProviderTest extends TestCase {
 			}
 		);
 		$warnings = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$warnings): void {
 				$warnings[] = [$message, $context];
 			}
 		);
-		$indicators = $this->createMock(PartyIndicatorService::class);
+		$indicators = $this->createStub(PartyIndicatorService::class);
 		$indicators->method('resolve')->willReturn([]);
 		$provider = new PartyLeafProvider($appConfig, $objectService, $indicators, $logger, new RegisterResolverService($appConfig));
 		$read = new \ReflectionMethod($provider, 'declaredFields');

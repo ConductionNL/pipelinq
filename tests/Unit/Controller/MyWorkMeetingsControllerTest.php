@@ -49,26 +49,26 @@ class MyWorkMeetingsControllerTest extends TestCase {
 	 * @return MyWorkMeetingsController The controller.
 	 */
 	private function controller(?string $uid, ?array $meetings): MyWorkMeetingsController {
-		$service = $this->createMock(originalClassName: MyWorkCalendarService::class);
+		$service = $this->createMock(type: MyWorkCalendarService::class);
 		if ($meetings === null) {
 			$service->method('upcoming')->willThrowException(new RuntimeException('calendar down'));
 		} else {
 			$service->expects($this->atMost(allowedInvocations: 1))->method('upcoming')->with('daan')->willReturn($meetings);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createConfiguredMock(originalClassName: IUser::class, configuration: ['getUID' => $uid]);
+			$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => $uid]);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
 		return new MyWorkMeetingsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			meetings: $service,
 			session: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end controller()
 

@@ -210,7 +210,7 @@ class BrpRetentionJobTest extends TestCase {
 		$objects->persons  = $persons;
 		$objects->contacts = $contacts;
 		$objects->failOn   = $failOn;
-		$this->container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
+		$this->container->expects($this->atLeastOnce())->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
 		return $objects;
 	}//end objects()
 

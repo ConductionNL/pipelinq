@@ -51,13 +51,13 @@ class ManageLinkSignerTest extends TestCase {
 	 * @return ManageLinkSigner
 	 */
 	private function signer(): ManageLinkSigner {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn () => $this->storedKey);
 		$appConfig->method('setValueString')->willReturnCallback(function (string $app, string $key, string $value): bool {
 			$this->storedKey = $value;
 			return true;
 		});
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn () => $this->now);
 
 		return new ManageLinkSigner(appConfig: $appConfig, time: $time);

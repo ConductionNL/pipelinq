@@ -40,6 +40,7 @@ use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -54,12 +55,12 @@ require_once __DIR__.'/RecordingDeferralService.php';
 #[UsesClass(\OCA\Pipelinq\Service\ForecastSlipRule::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
 #[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
-#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
-#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DealCreatedListenerForecastDefaultTest extends TestCase {
 
 	/**
@@ -88,7 +89,7 @@ class DealCreatedListenerForecastDefaultTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewDealIsSavedWithThePipelineCategory(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			callback: static fn (string $app, string $key, string $default=''): string => match ($key) {
 				'register' => 'reg-1',
@@ -149,14 +150,14 @@ class DealCreatedListenerForecastDefaultTest extends TestCase {
 		};
 
 		$deals     = new ForecastDealService(appConfig: $appConfig);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: static fn (string $id): object => match ($id) {
 				ForecastDealServiceInterface::class => $deals,
 				default => $store,
 			}
 		);
-		$schemaMap = $this->createMock(originalClassName: SchemaMapService::class);
+		$schemaMap = $this->createMock(type: SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturn('lead');
 		$deferral = new RecordingDeferralService();
 		$listener = new DealCreatedListener(
@@ -164,7 +165,7 @@ class DealCreatedListenerForecastDefaultTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			deferral: $deferral,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$listener->handle(event: new ObjectCreatedEvent($deal));

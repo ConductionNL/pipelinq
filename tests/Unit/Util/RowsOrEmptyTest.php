@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Util;
 
 use OCA\Pipelinq\Util\RowsOrEmpty;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Rows are read through a fetch; a failing fetch logs a warning and gives no rows.
  */
-#[CoversClass(\OCA\Pipelinq\Util\RowsOrEmpty::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\RowsOrEmpty::class)]
 class RowsOrEmptyTest extends TestCase {
 
 	/**
@@ -85,7 +85,7 @@ class RowsOrEmptyTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryFetchedObjectBecomesARow(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$rows = $this->host(logger: $logger)->rows(fetch: static fn (): array => [(object) ['id' => 'a'], (object) ['id' => 'b']]);
@@ -99,7 +99,7 @@ class RowsOrEmptyTest extends TestCase {
 	 * @return void
 	 */
 	public function testANullFetchGivesNoRows(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$this->assertSame(expected: [], actual: $this->host(logger: $logger)->rows(fetch: static fn (): ?array => null));
@@ -111,7 +111,7 @@ class RowsOrEmptyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingFetchLogsAndGivesNoRows(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Fetch failed', ['schema' => 'ticket', 'exception' => 'register unreachable']);
 

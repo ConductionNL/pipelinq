@@ -507,7 +507,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with($this->isType('string'),
+			->with($this->isString(),
 				$this->equalTo('sms'),
 				$this->equalTo('keyword-stop'),
 				$this->stringContains('STOP'),
@@ -608,7 +608,7 @@ class SmsAdapterTest extends TestCase {
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				$this->equalTo('sms'),
 				$this->equalTo('keyword-stop'),
 				$this->stringContains('STOP'),
@@ -689,7 +689,7 @@ class SmsAdapterTest extends TestCase {
 				$this->equalTo('sms'),
 				$this->equalTo('+31699990000'),
 				$this->equalTo('Wie is dit?'),
-				$this->isType('string'),
+				$this->isString(),
 			)
 			->willReturn('cm-1');
 

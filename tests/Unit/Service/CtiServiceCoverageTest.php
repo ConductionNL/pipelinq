@@ -27,12 +27,14 @@ use OCA\Pipelinq\Service\Cti\Result\ScreenPopResult;
 use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\CtiService;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\PhoneNormaliser;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -54,13 +56,21 @@ use RuntimeException;
 #[UsesClass(\OCA\Pipelinq\Service\Cti\Result\CtiWebhookResult::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Cti\Result\OriginateResult::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Cti\Result\ScreenPopResult::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Cti\EventLogPurge::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CtiServiceCoverageTest extends TestCase {
+
+	/**
+	 * The app-config keys the service deleted.
+	 *
+	 * @var list<string>
+	 */
+	private array $deletedKeys = [];
+
 
 	/**
 	 * App config values.
@@ -213,6 +223,11 @@ class CtiServiceCoverageTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
+		);
+		$appConfig->method('deleteKey')->willReturnCallback(
+			function (string $app, string $key): void {
+				$this->deletedKeys[] = $key;
+			}
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {
@@ -501,6 +516,7 @@ class CtiServiceCoverageTest extends TestCase {
 
 		$this->assertSame(['id' => 'cfg-1', 'platform' => 'callvoip'], $result);
 		$this->assertSame([['platform' => 'callvoip'], [], 'reg-1', 'sch-config', 'cfg-1'], $this->store->saves[0]);
+		$this->assertSame([ScreenPopRecord::KEY], $this->deletedKeys, 'A saved configuration makes the app page\'s screen pop record stale.');
 	}//end testSaveConfigUpdatesSingleton()
 
 	/**
@@ -514,7 +530,9 @@ class CtiServiceCoverageTest extends TestCase {
 		$this->assertNull($this->store->saves[0][4]);
 
 		$this->store->saveThrows = true;
+		$this->deletedKeys = [];
 		$this->assertSame([], $service->saveConfig(['platform' => 'x']));
+		$this->assertSame([], $this->deletedKeys, 'A failed save keeps the record.');
 		$this->assertSame([['error', 'CTI saveConfig failed', ['exception' => 'save failed']]], $this->logs);
 
 		$this->config['register'] = '';

@@ -29,13 +29,13 @@ use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The configured register id is returned; an empty one is logged.
  */
-#[CoversClass(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
+#[CoversTrait(\OCA\Pipelinq\Util\ConfiguredRegisterId::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ConfiguredRegisterIdTest extends TestCase {
 
@@ -97,7 +97,7 @@ class ConfiguredRegisterIdTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		$host = self::host(['register' => 'r1', 'service_schema' => 's1'], $logger, $this->createMock(IAppConfig::class));
+		$host = self::host(['register' => 'r1', 'service_schema' => 's1'], $logger, $this->createStub(IAppConfig::class));
 		$this->assertSame('r1', $host->register());
 		$this->assertSame('s1', $host->schema(key: 'service_schema'));
 		$this->assertSame('', $host->schema(key: 'other_schema'));
@@ -111,7 +111,7 @@ class ConfiguredRegisterIdTest extends TestCase {
 		$logger->expects($this->once())->method('warning')
 			->with('Pipelinq: app-config "register" is not configured; OpenRegister calls are refused, not run unscoped');
 
-		$host = self::host([], $logger, $this->createMock(IAppConfig::class));
+		$host = self::host([], $logger, $this->createStub(IAppConfig::class));
 		$this->assertSame('', $host->register());
 	}//end testEmptyRegisterIsLogged()
 }//end class

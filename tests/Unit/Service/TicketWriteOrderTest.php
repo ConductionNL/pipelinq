@@ -48,7 +48,7 @@ class TicketWriteOrderTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$this->objectService->method('saveObject')->willThrowException(new \Exception('permission denied'));
 	}//end setUp()
 
@@ -58,7 +58,7 @@ class TicketWriteOrderTest extends TestCase {
 	 * @return TicketService
 	 */
 	private function buildService(): TicketService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $appId, string $key, string $default = ''): string {
 				$values = ['register' => 'reg-1', 'ticket_schema' => 'sch-ticket'];

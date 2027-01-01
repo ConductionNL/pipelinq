@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\Support\PortalCustomerUpsert;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Finding or creating the customer contact behind a portal booking.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\PortalCustomerUpsert::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\PortalCustomerUpsert::class)]
 class PortalCustomerUpsertTest extends TestCase {
 
 	private const CUSTOMER = ['name' => 'Sanne de Vries', 'email' => 'sanne@example.nl', 'phone' => '0612345678'];

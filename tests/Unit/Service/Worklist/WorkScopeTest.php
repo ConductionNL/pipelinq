@@ -48,12 +48,12 @@ class WorkScopeTest extends TestCase {
 	 * @return WorkScope
 	 */
 	private function scope(string $setting, array $groups, array $admins = []): WorkScope {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[[AppIdentity::APP_ID, WorkScope::MANAGER_GROUPS_KEY, '', $setting]]
 		);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => in_array($uid, $admins, true));
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $gid): bool => in_array($uid, $groups[$gid] ?? [], true)
@@ -64,11 +64,11 @@ class WorkScopeTest extends TestCase {
 					return null;
 				}
 
-				$group = $this->createMock(originalClassName: IGroup::class);
+				$group = $this->createMock(type: IGroup::class);
 				$group->method('getUsers')->willReturn(
 					array_map(
 						function (string $uid): IUser {
-							$user = $this->createMock(originalClassName: IUser::class);
+							$user = $this->createMock(type: IUser::class);
 							$user->method('getUID')->willReturn($uid);
 							$user->method('getDisplayName')->willReturn(ucfirst($uid));
 							return $user;

@@ -36,7 +36,6 @@ use Psr\Log\LoggerInterface;
  * Runs in its own process: the Mail app service names are aliased onto
  * local stand-ins here and must not leak into other tests. The
  * LocalMessage entity is deliberately left undefined.
- *
  */
 #[RunTestsInSeparateProcesses]
 #[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAccountTransport::class)]
@@ -44,6 +43,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\SendResult::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class MailAccountTransportWithoutLocalMessageTest extends TestCase {
 
 	/**

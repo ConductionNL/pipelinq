@@ -33,7 +33,7 @@ class McpRecordUpdateTest extends TestCase {
 	 * @return McpRecordUpdate
 	 */
 	private function update(?LoggerInterface $logger = null): McpRecordUpdate {
-		return new McpRecordUpdate(mcp: new McpAnswer(logger: ($logger ?? $this->createMock(LoggerInterface::class))));
+		return new McpRecordUpdate(mcp: new McpAnswer(logger: ($logger ?? $this->createStub(LoggerInterface::class))));
 	}
 
 	/**

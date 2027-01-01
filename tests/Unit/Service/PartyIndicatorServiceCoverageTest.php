@@ -36,12 +36,13 @@ use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Error paths and edge cases of the party indicator service.
  */
 #[CoversClass(\OCA\Pipelinq\Service\PartyIndicatorService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyIndicatorServiceCoverageTest extends TestCase {
 	/**

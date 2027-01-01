@@ -41,12 +41,12 @@ final class DeferredBsnIdentityVerifyProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheIdNeedsNoRealProvider(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		$provider = new DeferredBsnIdentityVerifyProvider(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: PipelinqBsnIdentityVerifyProvider::PROVIDER_ID, actual: $provider->getProviderId());
@@ -60,14 +60,14 @@ final class DeferredBsnIdentityVerifyProviderTest extends TestCase {
 	public function testAVerificationIsTheRealProvidersBuiltOnce(): void {
 		$case   = ['bsn' => '999993653'];
 		$result = IdentityVerifyResult::verified(providerId: PipelinqBsnIdentityVerifyProvider::PROVIDER_ID);
-		$real   = $this->createMock(originalClassName: PipelinqBsnIdentityVerifyProvider::class);
+		$real   = $this->createMock(type: PipelinqBsnIdentityVerifyProvider::class);
 		$real->expects($this->exactly(count: 2))->method('verify')->with('case-1', $case)->willReturn(value: $result);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->once())->method('get')->with(PipelinqBsnIdentityVerifyProvider::class)->willReturn(value: $real);
 
 		$provider = new DeferredBsnIdentityVerifyProvider(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: $result, actual: $provider->verify(caseUuid: 'case-1', case: $case));
@@ -80,9 +80,9 @@ final class DeferredBsnIdentityVerifyProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAProviderThatCannotBeBuiltFailsClosed(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(exception: new RuntimeException(message: 'no BRP client'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$result = (new DeferredBsnIdentityVerifyProvider(container: $container, logger: $logger))

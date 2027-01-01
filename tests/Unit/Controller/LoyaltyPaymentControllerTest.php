@@ -46,17 +46,17 @@ class LoyaltyPaymentControllerTest extends TestCase {
 	 * @return LoyaltyPaymentController
 	 */
 	private function controller(LoyaltyPaymentService $service, bool $privileged, array $params): LoyaltyPaymentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(originalClassName: ObjectOwnerAccessPolicy::class);
+		$policy = $this->createMock(type: ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new LoyaltyPaymentController(
@@ -76,7 +76,7 @@ class LoyaltyPaymentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPaySpendsThePoints(): void {
-		$service = $this->createMock(originalClassName: LoyaltyPaymentService::class);
+		$service = $this->createMock(type: LoyaltyPaymentService::class);
 		$service->expects($this->once())
 			->method('payWithPoints')
 			->with('acc-1', 200, 'tx-1')
@@ -96,7 +96,7 @@ class LoyaltyPaymentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPayIsRefusedWithoutTheCapability(): void {
-		$service = $this->createMock(originalClassName: LoyaltyPaymentService::class);
+		$service = $this->createMock(type: LoyaltyPaymentService::class);
 		$service->expects($this->never())->method('payWithPoints');
 
 		$response = $this->controller(service: $service, privileged: false, params: ['points' => '200', 'posTransactionId' => 'tx-1'])
@@ -112,7 +112,7 @@ class LoyaltyPaymentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPaySaysWhyItWasRefused(): void {
-		$service = $this->createMock(originalClassName: LoyaltyPaymentService::class);
+		$service = $this->createMock(type: LoyaltyPaymentService::class);
 		$service->method('payWithPoints')->willThrowException(new RuntimeException('Insufficient balance.'));
 
 		$response = $this->controller(service: $service, privileged: true, params: ['points' => '900', 'posTransactionId' => 'tx-1'])

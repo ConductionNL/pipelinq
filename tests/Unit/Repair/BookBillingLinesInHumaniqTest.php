@@ -37,7 +37,7 @@ class BookBillingLinesInHumaniqTest extends TestCase {
 	 * @return BookBillingLinesInHumaniq The step.
 	 */
 	private function step(array $result): BookBillingLinesInHumaniq {
-		$backfill = $this->createMock(originalClassName: BillingLineBookingBackfill::class);
+		$backfill = $this->createMock(type: BillingLineBookingBackfill::class);
 		$backfill->method('run')->willReturn($result);
 
 		return new BookBillingLinesInHumaniq(backfill: $backfill);
@@ -49,7 +49,7 @@ class BookBillingLinesInHumaniqTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCountsAreReportedAndARefusalWarns(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with($this->stringContains(string: '2 line(s) booked in humaniq, 1 already named a booking, 1 refused'));
 		$output->expects($this->once())->method('warning');
@@ -63,7 +63,7 @@ class BookBillingLinesInHumaniqTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutHumaniqThereIsNothingToDo(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')->with($this->stringContains(string: 'nothing to do (no-humaniq)'));
 		$output->expects($this->never())->method('warning');
 

@@ -25,12 +25,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCA\Pipelinq\Service\Calls\MirroredCallReader;
 use OCA\Pipelinq\Service\Cti\IncomingCallFinder;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Which call is on an agent's line, and when the answer is "none".
@@ -47,19 +49,19 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Cti\IncomingCallFinder::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Calls\MirroredCallReader::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFileLoaderService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Cti\IncomingCallScope::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class IncomingCallFinderTest extends TestCase {
 	/**
 	 * A fixed "now": 12 October 2026, 14:00:00 UTC.
@@ -208,9 +210,9 @@ class IncomingCallFinderTest extends TestCase {
 		];
 		foreach ($cases as $name => [$config, $mirrored, $expected]) {
 			$this->mirrored = $mirrored;
-			$tickets = $this->createMock(originalClassName: TicketService::class);
+			$tickets = $this->createMock(type: TicketService::class);
 			$tickets->expects($this->never())->method('findByType');
-			$cti = $this->createMock(originalClassName: CtiService::class);
+			$cti = $this->createMock(type: CtiService::class);
 			$cti->method('loadConfig')->willReturn($config);
 			$finder = new IncomingCallFinder(ctiService: $cti, ticketService: $tickets, mirror: $this->mirror());
 
@@ -221,6 +223,30 @@ class IncomingCallFinderTest extends TestCase {
 			);
 		}
 	}//end testTheScreenPopIsPossibleOnlyWithAPlatformOrTheMirror()
+
+	/**
+	 * Every read of the configuration leaves its answer for the app page, in isPossible() and forAgent() alike.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testEachConfigurationReadIsRemembered(): void {
+		$this->mirrored = false;
+		$cti = $this->createMock(originalClassName: CtiService::class);
+		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
+		$record = $this->createMock(originalClassName: ScreenPopRecord::class);
+		$record->expects($this->exactly(2))->method('remember')->with(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
+		$finder = new IncomingCallFinder(
+			ctiService: $cti,
+			ticketService: $this->createMock(originalClassName: TicketService::class),
+			mirror: $this->mirror(),
+			record: $record
+		);
+
+		$this->assertFalse($finder->isPossible());
+		$this->assertFalse($finder->forAgent(userId: 'agent-1', now: self::NOW)['enabled']);
+	}//end testEachConfigurationReadIsRemembered()
 
 	/**
 	 * A ringing call on the agent's line is returned with what the card shows.

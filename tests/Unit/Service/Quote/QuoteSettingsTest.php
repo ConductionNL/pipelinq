@@ -48,7 +48,7 @@ final class QuoteSettingsTest extends TestCase {
 	 * @return QuoteSettings The settings.
 	 */
 	private function settings(): QuoteSettings {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => (string) ($this->store[$key] ?? $default)
 		);

@@ -58,21 +58,21 @@ final class ClientCustomFieldPurgeJobTest extends TestCase {
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function testItClearsAsTheAdministrator(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('get')->with('anouk')->willReturn($user);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
+		$users = $this->createMock(type: IUserManager::class);
+		$users->expects($this->atLeastOnce())->method('get')->with('anouk')->willReturn($user);
+		$session = $this->createMock(type: IUserSession::class);
 		$set = [];
 		$session->method('setUser')->willReturnCallback(
 			static function (?IUser $who) use (&$set): void {
 				$set[] = $who;
 			}
 		);
-		$service = $this->createMock(originalClassName: ClientCustomFieldServiceInterface::class);
+		$service = $this->createMock(type: ClientCustomFieldServiceInterface::class);
 		$service->expects($this->once())->method('purge')->with('oudId')->willReturn(30);
 
 		$job = new ClientCustomFieldPurgeJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			service: $service,
 			userManager: $users,
 			userSession: $session
@@ -89,16 +89,16 @@ final class ClientCustomFieldPurgeJobTest extends TestCase {
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function testWithoutTheAdministratorNothingIsCleared(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn(null);
-		$service = $this->createMock(originalClassName: ClientCustomFieldServiceInterface::class);
+		$service = $this->createMock(type: ClientCustomFieldServiceInterface::class);
 		$service->expects($this->never())->method('purge');
 
 		$job = new ClientCustomFieldPurgeJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			service: $service,
 			userManager: $users,
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			userSession: $this->createMock(type: IUserSession::class)
 		);
 		$this->runJob(job: $job, argument: ['key' => 'oudId', 'userId' => 'gone']);
 	}//end testWithoutTheAdministratorNothingIsCleared()

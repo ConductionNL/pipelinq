@@ -305,10 +305,10 @@ class NoteEventServiceTest extends TestCase {
 				return ['title' => 'Acme deal', 'assignee' => 'sales-rep-1'];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$activityService = $this->createMock(originalClassName: ActivityService::class);
+		$activityService = $this->createMock(type: ActivityService::class);
 		$activityService->expects($this->once())->method('publishNoteAdded')->with(
 			entityType: 'lead',
 			entityTitle: 'Acme deal',
@@ -316,7 +316,7 @@ class NoteEventServiceTest extends TestCase {
 			affectedUser: 'sales-rep-1'
 		);
 
-		$notificationService = $this->createMock(originalClassName: NotificationService::class);
+		$notificationService = $this->createMock(type: NotificationService::class);
 		$notificationService->expects($this->once())->method('notifyNoteAdded')->with(
 			entityType: 'lead',
 			entityTitle: 'Acme deal',
@@ -325,11 +325,11 @@ class NoteEventServiceTest extends TestCase {
 			author: 'alice'
 		);
 
-		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user = $this->createMock(type: \OCP\IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$settingsService = $this->createMock(originalClassName: SettingsService::class);
+		$settingsService = $this->createMock(type: SettingsService::class);
 		$settingsService->method('getSettings')->willReturn(['register' => 'pipelinq', 'lead_schema' => 'lead']);
 
 		$service = new NoteEventService(

@@ -30,13 +30,13 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The session user's id or a 401, and actions answered through PosResponses.
  */
-#[CoversClass(\OCA\Pipelinq\Controller\Support\PosControllerResponses::class)]
+#[CoversTrait(\OCA\Pipelinq\Controller\Support\PosControllerResponses::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\PosResponses::class)]
 class PosControllerResponsesTest extends TestCase {
 

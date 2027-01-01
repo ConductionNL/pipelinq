@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Adapter;
 
 use OCA\Pipelinq\Support\FleetAppId;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -61,7 +62,7 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	 * @return string The destination type.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	abstract public function getType(): string;
 
 	/**
@@ -87,7 +88,7 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	 * @return bool True when reachable.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function testConnection(array $credentials, array $destination): bool {
 		try {
 			return $this->probe(credentials: $credentials, destination: $destination);
@@ -113,7 +114,7 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	 * @throws RuntimeException When the transfer fails.
 	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 	 */
-	#[\Override]
+	#[Override]
 	public function upload(array $credentials, array $destination, string $remotePath, string $contents): string {
 		$result = $this->transfer(
 			credentials: $credentials,

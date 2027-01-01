@@ -203,13 +203,11 @@ final class IdentityContactMatcher {
 	 * @return string|null The UID, or null when no hit has one.
 	 */
 	private function firstHitUid(mixed $results): string|null {
-		foreach (($results ?? []) as $hit) {
-			$uid = (string)($hit['UID'] ?? '');
-			if ($uid !== '') {
-				return $uid;
-			}
-		}
+		$uids = array_filter(
+			array: array_map(callback: static fn ($hit): string => (string)($hit['UID'] ?? ''), array: (array)($results ?? [])),
+			callback: static fn (string $uid): bool => $uid !== ''
+		);
 
-		return null;
+		return array_values(array: $uids)[0] ?? null;
 	}//end firstHitUid()
 }//end class

@@ -151,7 +151,7 @@ class WebhookProcessorJobTest extends TestCase {
 		$service->rows     = $rows;
 		$service->findFail = $findFail;
 		$service->saveFail = $saveFail;
-		$this->container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($service);
+		$this->container->expects($this->atLeastOnce())->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($service);
 		return $service;
 	}//end objectService()
 
