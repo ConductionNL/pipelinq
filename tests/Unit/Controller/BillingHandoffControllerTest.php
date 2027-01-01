@@ -36,6 +36,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -53,25 +54,25 @@ class BillingHandoffControllerTest extends TestCase {
 	private TimeBillingHandoffService&MockObject $handoff;
 
 	/**
-	 * Mock access policy.
+	 * Stub access policy.
 	 *
-	 * @var BillingHandoffAccessPolicy&MockObject
+	 * @var BillingHandoffAccessPolicy&Stub
 	 */
-	private BillingHandoffAccessPolicy&MockObject $policy;
+	private BillingHandoffAccessPolicy&Stub $policy;
 
 	/**
-	 * Mock integration detector.
+	 * Stub integration detector.
 	 *
-	 * @var IntegrationDetector&MockObject
+	 * @var IntegrationDetector&Stub
 	 */
-	private IntegrationDetector&MockObject $integrations;
+	private IntegrationDetector&Stub $integrations;
 
 	/**
-	 * Mock session.
+	 * Stub session.
 	 *
-	 * @var IUserSession&MockObject
+	 * @var IUserSession&Stub
 	 */
-	private IUserSession&MockObject $session;
+	private IUserSession&Stub $session;
 
 	/**
 	 * Controller under test.
@@ -88,12 +89,12 @@ class BillingHandoffControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->handoff = $this->createMock(type: TimeBillingHandoffService::class);
-		$this->policy = $this->createMock(type: BillingHandoffAccessPolicy::class);
-		$this->integrations = $this->createMock(type: IntegrationDetector::class);
-		$this->session = $this->createMock(type: IUserSession::class);
+		$this->policy = $this->createStub(type: BillingHandoffAccessPolicy::class);
+		$this->integrations = $this->createStub(type: IntegrationDetector::class);
+		$this->session = $this->createStub(type: IUserSession::class);
 
 		$this->controller = new BillingHandoffController(
-			request: $this->createMock(type: IRequest::class),
+			request: $this->createStub(type: IRequest::class),
 			handoffService: $this->handoff,
 			accessPolicy: $this->policy,
 			integrations: $this->integrations,
@@ -112,7 +113,7 @@ class BillingHandoffControllerTest extends TestCase {
 		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('jan');
 		$this->session->method('getUser')->willReturn($user);
-		$this->policy->method('isManager')->with('jan')->willReturn($manager);
+		$this->policy->method('isManager')->willReturnMap([['jan', $manager]]);
 	}//end signIn()
 
 	/**
@@ -138,6 +139,7 @@ class BillingHandoffControllerTest extends TestCase {
 	 */
 	public function testAvailabilityDescribesTheCaller(): void {
 		$this->signIn(manager: false);
+		$this->handoff->expects(self::never())->method('sendToBilling');
 		$this->handoff->method('handoffAvailable')->willReturn(true);
 		$this->integrations->method('shillinq')->willReturn(['url' => '/apps/shillinq']);
 
