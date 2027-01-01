@@ -570,12 +570,12 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->providerClient->expects($this->never())->method('sendFreeForm');
 
 		$result = $this->adapter->send(
-			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
-			'Hi there',
+			contact: ['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			body: 'Hi there',
 		);
 
-		$this->assertSame('sessionWindowExpired', $result['status']);
-		$this->assertArrayNotHasKey('externalMessageId', $result);
+		$this->assertSame(expected: 'sessionWindowExpired', actual: $result['status']);
+		$this->assertArrayNotHasKey(key: 'externalMessageId', array: $result);
 	}//end testAFreeFormSendThirtyHoursAfterTheLastInboundIsRefusedWithoutReachingAProvider()
 
 	/**
