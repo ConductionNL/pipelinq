@@ -197,12 +197,12 @@ class AnalyticsOverviewGoldenTest extends TestCase {
 	 * @return AnalyticsService
 	 */
 	private function service(array $rows): AnalyticsService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => 'register-1'][$key] ?? $key)
 		);
 
-		$tickets = $this->createMock(originalClassName: TicketService::class);
+		$tickets = $this->createMock(TicketService::class);
 		$tickets->method('findByType')->willReturnCallback(
 			static fn (string $ticketType): array => ($rows['ticket_schema:' . $ticketType] ?? [])
 		);
@@ -228,7 +228,7 @@ class AnalyticsOverviewGoldenTest extends TestCase {
 
 		return new AnalyticsService(
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			ticketService: $tickets,
 			objectService: $objects,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
