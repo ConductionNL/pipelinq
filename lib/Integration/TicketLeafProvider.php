@@ -36,6 +36,7 @@ use OCA\Pipelinq\Kernel\Contracts\TicketLeafProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -266,7 +267,7 @@ class TicketLeafProvider implements TicketLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/ticket-leaf/spec.md#requirement-a-host-app-can-link-to-one-partys-ticket-list
 	 */
-	#[\Override]
+	#[Override]
 	public function clientIdsOf(string $ref): array {
 		$ref = trim($ref);
 		$register = $this->registerResolver->resolve();
