@@ -78,17 +78,17 @@ class EventAttendanceControllerTest extends TestCase {
 				'eventRegistration' => [['uuid' => 'r-1', 'event' => 'ev-1', 'email' => 'a@example.nl', 'status' => 'confirmed', 'contact' => 'c-1']],
 			]
 		);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1793527200);
 		$this->mails = $this->createMock(EventEmailService::class);
-		$reader = $this->createMock(CallerObjectReader::class);
+		$reader = $this->createStub(CallerObjectReader::class);
 		$reader->method('read')->willReturnCallback(
 			static fn (string $id, string $schemaKey): ?array => (in_array($id, $readable, true) === true ? ['id' => $id] : null)
 		);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(($signedIn === true ? $this->createMock(IUser::class) : null));
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturn($attended);
 		return new EventAttendanceController(
 			$request,

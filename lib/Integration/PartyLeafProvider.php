@@ -40,6 +40,7 @@ use OCA\Pipelinq\Kernel\Contracts\PartyLeafProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\PartyObjectRead;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -99,7 +100,7 @@ class PartyLeafProvider implements PartyLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/party-fields-and-indicators/spec.md#requirement-a-consuming-app-shall-read-party-fields-and-indicators-through-a-leaf-req-pfi-007
 	 */
-	#[\Override]
+	#[Override]
 	public function describe(string $partyId): array {
 		$partyId = trim($partyId);
 		if ($partyId === '') {

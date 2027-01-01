@@ -81,7 +81,7 @@ class PortalMessageStartTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewMessageIsAnInboundPortalInteractionInTheClientsOrganisation(): void {
-		$this->reader->method('find')->with('client', 'client-zuiddrecht')->willReturn(
+		$this->reader->expects($this->once())->method('find')->with('client', 'client-zuiddrecht')->willReturn(
 			['id' => 'client-zuiddrecht', '@self' => ['organisation' => 'org-conduction']]
 		);
 		$saved = [];

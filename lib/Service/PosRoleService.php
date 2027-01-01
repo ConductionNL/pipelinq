@@ -41,6 +41,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -85,7 +86,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function listRoles(): array {
 		[$register, $schema] = $this->config(schemaKey: 'posRole_schema');
 
@@ -118,7 +119,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function getRole(string $id): array {
 		[$register, $schema] = $this->config(schemaKey: 'posRole_schema');
 
@@ -151,7 +152,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function saveRole(array $data, string $id = ''): array {
 		$name = trim((string)($data['name'] ?? ''));
 		if ($name === '') {
@@ -192,7 +193,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-pos-staff-pin-permissions/tasks.md#2.1
 	 */
-	#[\Override]
+	#[Override]
 	public function deleteRole(string $id): void {
 		// Ensure the role exists first (throws OCSNotFoundException).
 		$this->getRole(id: $id);

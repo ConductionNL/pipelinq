@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalAuthServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\IHasher;
+use Override;
 
 /**
  * Authenticates portal accounts.
@@ -129,7 +130,7 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function login(
 		string $email,
 		string $password,

@@ -84,13 +84,13 @@ class ContactSyncControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
 		$this->syncService = $this->createMock(ContactSyncService::class);
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$userSession->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$this->controller = new ContactSyncController($this->request,
 			$this->syncService,
@@ -223,10 +223,10 @@ class ContactSyncControllerTest extends TestCase {
 	 * @return ContactSyncController The controller.
 	 */
 	private function anonymousController(): ContactSyncController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new ContactSyncController($this->createMock(IRequest::class),
@@ -500,11 +500,11 @@ class ContactSyncControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWriteBackIsSkippedForAUserWhoTurnedItOff(): void {
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$userSession->method('getUser')->willReturn($user);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$controller = new ContactSyncController($this->request,
 			$this->syncService,
@@ -657,11 +657,11 @@ class ContactSyncControllerTest extends TestCase {
 	 * @return ContactSyncService The real service.
 	 */
 	private function realSyncService(array $ncContacts, array &$captured): ContactSyncService {
-		$contactsManager = $this->createMock(IContactsManager::class);
+		$contactsManager = $this->createStub(IContactsManager::class);
 		$contactsManager->method('isEnabled')->willReturn(true);
 		$contactsManager->method('search')->willReturn($ncContacts);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				$cfg = [
@@ -780,7 +780,7 @@ class ContactSyncControllerTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
 		return new ContactSyncService($contactsManager,
@@ -812,26 +812,26 @@ class ContactSyncControllerTest extends TestCase {
 			'writeBack' => [['objectType' => 'client', 'objectId' => 'obj-1'], 'syncToContacts'],
 		];
 		foreach ($cases as $action => [$params, $serviceMethod]) {
-			$request = $this->createMock(IRequest::class);
+			$request = $this->createStub(IRequest::class);
 			$request->method('getParam')->willReturnCallback(
 				static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 			);
-			$service = $this->createMock(ContactSyncService::class);
+			$service = $this->createStub(ContactSyncService::class);
 			$service->method($serviceMethod)->willThrowException(
 				$action === 'create' ? new \LogicException('directory offline') : $failure
 			);
 			$logged = [];
-			$logger = $this->createMock(LoggerInterface::class);
+			$logger = $this->createStub(LoggerInterface::class);
 			$logger->method('error')->willReturnCallback(
 				static function (string $message, array $context = []) use (&$logged): void {
 					$logged[] = [$message, get_class($context['exception']), $context['exception']->getMessage()];
 				}
 			);
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('test-user');
-			$session = $this->createMock(IUserSession::class);
+			$session = $this->createStub(IUserSession::class);
 			$session->method('getUser')->willReturn($user);
-			$l10n = $this->createMock(IL10N::class);
+			$l10n = $this->createStub(IL10N::class);
 			$l10n->method('t')->willReturnArgument(0);
 			$controller = new ContactSyncController($request,
 				$service,

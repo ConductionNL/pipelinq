@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\Contracts\SurveyInvitationSenderInterface;
 use OCP\IURLGenerator;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -89,7 +90,7 @@ class SurveyInvitationSender implements SurveyInvitationSenderInterface {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
-	#[\Override]
+	#[Override]
 	public function send(array $invitation, string $address = ''): bool {
 		$channel = trim((string)($invitation['channel'] ?? 'email'));
 		if ($channel !== 'email') {

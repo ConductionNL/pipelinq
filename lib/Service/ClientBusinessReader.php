@@ -38,6 +38,7 @@ use OCA\Pipelinq\Service\Support\SerialisedCast;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -88,7 +89,7 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 *
 	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
 	 */
-	#[\Override]
+	#[Override]
 	public function businessOf(string $clientId): array {
 		$client = $this->client(clientId: $clientId);
 		if (isset($client['status']) === true) {

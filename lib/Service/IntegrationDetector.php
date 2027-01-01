@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\IntegrationDetectorInterface;
 use OCA\Pipelinq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
+use Override;
 
 /**
  * Reports which optional integrations this instance has.
@@ -60,7 +61,7 @@ class IntegrationDetector implements IntegrationDetectorInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function shillinq(): array {
 		$installed = $this->appManager->isInstalled('shillinq');
 		$url = '';
@@ -105,7 +106,7 @@ class IntegrationDetector implements IntegrationDetectorInterface {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function all(): array {
 		return ['shillinq' => $this->shillinq(), 'xwiki' => $this->xwiki()];
 	}//end all()

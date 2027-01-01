@@ -102,7 +102,7 @@ class ForecastControllerTest extends TestCase {
 		$this->accessPolicy = $this->createMock(ForecastAccessPolicy::class);
 		$this->exportService = $this->createMock(ForecastExportService::class);
 		$this->overrideService = $this->createMock(ForecastOverrideService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$this->controller = Autowire::build(
 			class: ForecastController::class,
@@ -144,7 +144,7 @@ class ForecastControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end authenticate()

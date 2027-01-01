@@ -46,11 +46,11 @@ class AdminSettingsTest extends TestCase {
 		?SettingsService $settingsService = null,
 		?IAppManager $appManager = null,
 	): AdminSettings {
-		$settingsService = $settingsService ?? $this->createMock(SettingsService::class);
-		$appManager = $appManager ?? $this->createMock(IAppManager::class);
-		$initialState = $this->createMock(IInitialState::class);
+		$settingsService = $settingsService ?? $this->createStub(SettingsService::class);
+		$appManager = $appManager ?? $this->createStub(IAppManager::class);
+		$initialState = $this->createStub(IInitialState::class);
 
-		return new AdminSettings($settingsService, $appManager, $initialState, new MenuStructure(), new IntegrationDetector($appManager, $this->createMock(IURLGenerator::class)));
+		return new AdminSettings($settingsService, $appManager, $initialState, new MenuStructure(), new IntegrationDetector($appManager, $this->createStub(IURLGenerator::class)));
 	}//end buildAdminSettings()
 
 	/**
@@ -59,9 +59,9 @@ class AdminSettingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetFormReturnsTemplateResponse(): void {
-		$settingsService = $this->createMock(SettingsService::class);
+		$settingsService = $this->createStub(SettingsService::class);
 		$settingsService->method('getSettings')->willReturn([]);
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.0.0');
 
 		$admin = $this->buildAdminSettings($settingsService, $appManager);

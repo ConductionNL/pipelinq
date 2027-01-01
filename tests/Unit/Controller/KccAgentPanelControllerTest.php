@@ -44,7 +44,7 @@ class KccAgentPanelControllerTest extends TestCase {
 	 * @return KccAgentPanelController The controller.
 	 */
 	private function controller(AgentPanelReaderInterface $panel, ?string $uid, bool $privileged = true): KccAgentPanelController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		// A uid in the request must not be read: the calls asked about are the session's.
 		$request->method('getParam')->willReturn('agent-2');
 

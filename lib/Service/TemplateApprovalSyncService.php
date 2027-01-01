@@ -37,6 +37,7 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCA\Pipelinq\Util\SchemaRowQuery;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -104,7 +105,7 @@ class TemplateApprovalSyncService implements TemplateApprovalSyncServiceInterfac
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function syncAll(): array {
 		$providers = array_merge(
 			$this->providerRepo->listActive(kind: 'whatsapp-cloud-api'),

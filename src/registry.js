@@ -136,9 +136,6 @@ import { lazyComponent } from '@conduction/nextcloud-vue'
 //     app component, because CnFlowSidebar has to mount in the NC app
 //     sidebar for the canvas to keep full width. ---
 // --- Forecast roll-up (lib gap: no forecast/quota/override page type). ---
-// --- Leads list (lead-management spec REQ-LM-002 / REQ-LM-004 / REQ-LM-005).
-//     Wraps CnIndexPage to add the stale filter, overdue row highlighting
-//     and CSV import/export via the platform mass dialogs. ---
 // --- Search intelligence (marketing-search-intelligence, phase 5): the
 //     four derivations over those same rows, the competitor watches, and
 //     the follow audit. Each is a computed read, not a row list. ---
@@ -645,10 +642,6 @@ const LeadForecastTab = lazyComponent(
 	() => import('./views/leads/LeadForecastTab.vue'),
 	'LeadForecastTab',
 )
-const LeadListView = lazyComponent(
-	() => import('./views/leads/LeadList.vue'),
-	'LeadListView',
-)
 const CampaignReportView = lazyComponent(
 	() => import('./views/marketing/CampaignReport.vue'),
 	'CampaignReportView',
@@ -656,10 +649,6 @@ const CampaignReportView = lazyComponent(
 const CompetitorWatchesView = lazyComponent(
 	() => import('./views/marketing/CompetitorWatches.vue'),
 	'CompetitorWatchesView',
-)
-const KeywordIntelligenceView = lazyComponent(
-	() => import('./views/marketing/KeywordIntelligence.vue'),
-	'KeywordIntelligenceView',
 )
 const SearchQueriesView = lazyComponent(
 	() => import('./views/marketing/SearchQueries.vue'),
@@ -858,13 +847,6 @@ const registry = {
 		),
 		...PANEL_WIDGET_META,
 		_note: 'The forecast category card in the lead page side column (REQ-FRC-001-02..04): selector with closed-deal lock, large-commit justification modal, and the category history read from the lead audit trail. It saves the change itself; DealUpdatedListener re-decides it after the write.',
-	},
-
-	// --- Leads list with lead-management enhancements. ---
-	LeadListView: {
-		kind: 'page',
-		component: LeadListView,
-		_note: 'Wraps CnIndexPage with the lead-management stale filter, overdue row highlighting and platform mass import/export dialogs (REQ-LM-002/004/005).',
 	},
 
 	// --- Lead-management analytics. ---
@@ -1639,11 +1621,6 @@ const registry = {
 		kind: 'page',
 		component: CampaignReportView,
 		_note: 'The campaign report (marketing-campaigns, ADR-112): reach and clicks per channel, submissions, leads with the basis each one closed on, attributed value under first touch, last touch and linear, and the recorded cost, all from ONE GET /api/campaigns/{id}/report. Custom because the response joins four schemas plus shillinq AR invoices and carries three precomputed models, which no declarative index or dashboard primitive expresses; switching the model re-reads nothing.',
-	},
-	KeywordIntelligenceView: {
-		kind: 'page',
-		component: KeywordIntelligenceView,
-		_note: 'Keyword proposals (marketing-search-intelligence): position buckets, striking-distance queries, cannibalisation findings and content gaps, all derived at read time from the searchQueryDaily rows and served by ONE GET /api/marketing/keyword-proposals. Custom because none of the four is a collection: they are computations over rows, and the keywordTarget objects the page can create are the output rather than the input. Confirming a proposal opens KeywordTargetConfirmModal, which is the only path in the product that writes a keywordTarget.',
 	},
 	CompetitorWatchesView: {
 		kind: 'page',

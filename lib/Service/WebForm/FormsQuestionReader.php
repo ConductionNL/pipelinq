@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\Service\WebForm;
 
 use DateTimeInterface;
 use OCA\Pipelinq\Kernel\Contracts\FormsQuestionReaderInterface;
+use Override;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -144,7 +145,7 @@ class FormsQuestionReader implements FormsQuestionReaderInterface {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
 	 */
-	#[\Override]
+	#[Override]
 	public function questions(int $formId): array {
 		$questions = [];
 		foreach ((array)$this->container->get(self::QUESTION_MAPPER)->findByForm($formId) as $question) {
@@ -181,7 +182,7 @@ class FormsQuestionReader implements FormsQuestionReaderInterface {
 	 *
 	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
 	 */
-	#[\Override]
+	#[Override]
 	public function answers(int $submissionId, array $questions): array {
 		$answers = [];
 		foreach ((array)$this->container->get(self::ANSWER_MAPPER)->findBySubmission($submissionId) as $answer) {

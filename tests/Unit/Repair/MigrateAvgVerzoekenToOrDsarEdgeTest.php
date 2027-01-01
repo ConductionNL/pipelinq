@@ -97,6 +97,7 @@ final class RecordingDsarLogger extends AbstractLogger {
 #[UsesClass(DsarMigrationSource::class)]
 #[UsesClass(DsarMigrationSummary::class)]
 #[UsesClass(DsarSatelliteSchema::class)]
+#[UsesClass(\OCA\Pipelinq\Repair\DsarSatelliteReader::class)]
 #[UsesTrait(RunsUnderSystemIdentity::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]

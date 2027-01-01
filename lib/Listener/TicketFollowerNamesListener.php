@@ -31,6 +31,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -51,6 +52,7 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-organisation-reads-who-reported-its-request
  */
 class TicketFollowerNamesListener extends TicketSaveListener {
+	use ResolvesRegister;
 
 	/**
 	 * The ticket property that holds the followers' names.
@@ -318,7 +320,7 @@ class TicketFollowerNamesListener extends TicketSaveListener {
 	 * @return ObjectFindOptions|null The register and contact schema.
 	 */
 	private function contactOptions(): ?ObjectFindOptions {
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$register = $this->resolvedRegisterId();
 		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 		if ($register === '' || $schema === '') {
 			return null;

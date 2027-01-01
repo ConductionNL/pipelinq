@@ -114,6 +114,8 @@ class LeadPipelineDefault {
 
 	/**
 	 * How many open leads a pipeline holds; 0 when they cannot be counted.
+	 * Only leads whose stored status is `open` are counted: a lead imported
+	 * without a status is not, unlike the board's own count in the frontend.
 	 *
 	 * @param string $pipelineId The pipeline id.
 	 *

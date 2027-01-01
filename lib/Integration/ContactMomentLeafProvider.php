@@ -47,6 +47,7 @@ use OCA\Pipelinq\Kernel\Contracts\ContactMomentLeafProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\PartyIndicatorServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -107,7 +108,7 @@ class ContactMomentLeafProvider implements ContactMomentLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contact-moments-are-a-data-provider-leaf-with-append-req-cmd-003
 	 */
-	#[\Override]
+	#[Override]
 	public function list(string $hostId, int $limit = self::DEFAULT_LIMIT, string $partyId = ''): array {
 		return $this->listed(hostId: trim($hostId), page: ['limit' => max(1, min($limit, self::MAX_LIMIT)), 'partyId' => $partyId]);
 	}//end list()
@@ -197,7 +198,7 @@ class ContactMomentLeafProvider implements ContactMomentLeafProviderInterface {
 	 *
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contact-moments-are-a-data-provider-leaf-with-append-req-cmd-003
 	 */
-	#[\Override]
+	#[Override]
 	public function create(string $hostId, array $payload): array {
 		$hostId = trim($hostId);
 		// The read guard is the write guard: a caller who may not see the host

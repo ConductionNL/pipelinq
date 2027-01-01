@@ -87,10 +87,10 @@ class ListPublicControllerFailureTest extends TestCase {
 	 * @return ListPublicController
 	 */
 	private function controller(): ListPublicController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('192.0.2.7');
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);

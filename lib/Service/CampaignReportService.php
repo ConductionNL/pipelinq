@@ -38,6 +38,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\Contracts\CampaignReportServiceInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * CampaignReportService: the whole campaign report in one call.
@@ -86,7 +87,7 @@ class CampaignReportService implements CampaignReportServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-one-campaign-report-page
 	 */
-	#[\Override]
+	#[Override]
 	public function forCampaign(string $campaignId, ?string $from = null, ?string $to = null): ?array {
 		$campaign = $this->campaigns->find(id: $campaignId);
 		if ($campaign === null) {

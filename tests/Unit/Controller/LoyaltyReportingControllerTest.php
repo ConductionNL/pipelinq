@@ -75,9 +75,9 @@ class LoyaltyReportingControllerTest extends TestCase {
 		string $uid = 'programme-manager',
 		bool $privileged = true,
 	): LoyaltyReportingController {
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createStub(IUserSession::class);
 		if ($authenticated === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 		} else {
@@ -99,7 +99,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') {
 				if ($key === 'register') {
@@ -133,13 +133,13 @@ class LoyaltyReportingControllerTest extends TestCase {
 		?AggregationRunner $runner = null,
 		array $tierRules = [],
 	): LoyaltyReportingService {
-		$accountService = $this->createMock(LoyaltyAccountService::class);
+		$accountService = $this->createStub(LoyaltyAccountService::class);
 		$accountService->method('listAccountsForProgramme')->willReturn($accounts);
 
-		$programmeService = $this->createMock(LoyaltyProgrammeService::class);
+		$programmeService = $this->createStub(LoyaltyProgrammeService::class);
 		$programmeService->method('getProgramme')->willReturn($programme);
 
-		$templates = $this->createMock(ObjectServiceInterface::class);
+		$templates = $this->createStub(ObjectServiceInterface::class);
 		$templates->method('searchObjectsBySlug')->willReturn([LoyaltyTemplateEngineFake::shippedTemplate()]);
 
 		return new LoyaltyReportingService(
@@ -347,7 +347,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 		// where the service actually observes it: getTierReport() falls back
 		// only when runAdhocByRef() RAISES, which is what an unreachable
 		// OpenRegister aggregation backend does.
-		$runner = $this->createMock(AggregationRunner::class);
+		$runner = $this->createStub(AggregationRunner::class);
 		$runner->method('runAdhocByRef')
 			->willThrowException(new \RuntimeException('OpenRegister aggregation unavailable'));
 

@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Service\Portal;
 use OCA\Pipelinq\Kernel\Contracts\PortalDelegationServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Manages B2B portal delegations.
@@ -93,7 +94,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function grant(
 		string $granterAccountId,
 		string $tenantId,
@@ -228,7 +229,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function revoke(string $delegationId, string $granterAccountId, string $tenantId): void {
 		$owner = ['granterAccountId' => $granterAccountId, 'tenantId' => $tenantId];
 		$delegation = $this->ownedDelegation(delegationId: $delegationId, owner: $owner);
@@ -293,7 +294,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	#[\Override]
+	#[Override]
 	public function listGrantedBy(string $granterAccountId): array {
 		return $this->repository->findAll(self::SCHEMA, ['granterAccountId' => $granterAccountId]);
 	}//end listGrantedBy()

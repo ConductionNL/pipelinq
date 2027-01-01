@@ -69,13 +69,13 @@ class PortalContractServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->portalRepo = new FakePortalObjectRepository(InstalledAppConfig::wire($this->createMock(IAppConfig::class)));
-		$this->reader = new FakeMainRegisterReader(InstalledAppConfig::wire($this->createMock(IAppConfig::class)));
+		$this->portalRepo = new FakePortalObjectRepository(InstalledAppConfig::wire($this->createStub(IAppConfig::class)));
+		$this->reader = new FakeMainRegisterReader(InstalledAppConfig::wire($this->createStub(IAppConfig::class)));
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1000);
 
-		$delegations = new PortalDelegationService($this->portalRepo, $this->createMock(PortalAuditService::class), $time);
+		$delegations = new PortalDelegationService($this->portalRepo, $this->createStub(PortalAuditService::class), $time);
 		$scope = new PortalScopeResolver($this->portalRepo, $delegations);
 		$this->service = new PortalContractService($this->reader, $scope);
 	}//end setUp()

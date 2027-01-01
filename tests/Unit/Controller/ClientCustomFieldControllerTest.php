@@ -44,7 +44,7 @@ final class ClientCustomFieldControllerTest extends TestCase {
 	 * @return ClientCustomFieldController
 	 */
 	private function controller(ClientCustomFieldServiceInterface $service, array $params = []): ClientCustomFieldController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key) => ($params[$key] ?? null));
 
 		return new ClientCustomFieldController(request: $request, fields: $service, userId: 'admin');

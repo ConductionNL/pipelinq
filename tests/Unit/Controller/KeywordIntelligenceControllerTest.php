@@ -74,7 +74,7 @@ class KeywordIntelligenceControllerTest extends TestCase
      */
     private function controller(array $params=[]): KeywordIntelligenceController
     {
-        $request = $this->createMock(IRequest::class);
+        $request = $this->createStub(IRequest::class);
         $request->method('getParam')->willReturnCallback(
             static fn (string $name, mixed $default=null): mixed => ($params[$name] ?? $default)
         );
