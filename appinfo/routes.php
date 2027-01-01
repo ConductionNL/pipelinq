@@ -118,6 +118,9 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'bulkChanges#undoPreview', 'url' => '/api/bulk-changes/{id}/undo-preview', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
         ['name' => 'bulkChanges#undo', 'url' => '/api/bulk-changes/{id}/undo', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
 
+        // Retention review page: destruction lists holding clients and contacts
+        ['name' => 'retentionReview#index', 'url' => '/api/retention-review', 'verb' => 'GET'],
+
         // Prospect discovery
         ['name' => 'prospect#index', 'url' => '/api/prospects', 'verb' => 'GET'],
         // Look up a company abroad, board PqProspects (specify-capability-rows 7.1).

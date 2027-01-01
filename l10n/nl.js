@@ -15633,7 +15633,11 @@ OC.L10N.register(
         "When the client refused the contract in the portal.": "Wanneer de klant het contract in het portaal weigerde.",
         "When the client signed the contract in the portal.": "Wanneer de klant het contract in het portaal ondertekende.",
         "Whether the contract waits for the client's signature in the portal, was signed there, or was refused. Empty while it is not offered for signing.": "Of het contract in het portaal wacht op de handtekening van de klant, daar is ondertekend of is geweigerd. Leeg zolang het niet ter ondertekening is aangeboden.",
-        "Why the client refused the contract, as they wrote it in the portal.": "Waarom de klant het contract weigerde, zoals de klant het in het portaal schreef."
+        "Why the client refused the contract, as they wrote it in the portal.": "Waarom de klant het contract weigerde, zoals de klant het in het portaal schreef.",
+        "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.": "Als je goedkeurt, vernietigt OpenRegister de records op deze lijst. Records onder een juridische bewaarplicht blijven bewaard.",
+        "Destruction list of": "Vernietigingslijst van",
+        "Nothing to review. No destruction list holds clients or contact persons.": "Niets te beoordelen. Geen vernietigingslijst bevat klanten of contactpersonen.",
+        "The decision could not be saved.": "De beslissing kon niet worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )
