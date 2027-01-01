@@ -37,6 +37,8 @@ final class RenderedReport {
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $document The json render.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function __construct(
 		private readonly array $template,
@@ -48,6 +50,8 @@ final class RenderedReport {
 	 * The template that was rendered.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function template(): array {
 		return $this->template;
@@ -61,6 +65,8 @@ final class RenderedReport {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @throws RuntimeException When the template lacks the section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function groups(string $key): array {
 		return array_values((array)($this->document['sections'][$this->position(key: $key)]['groups'] ?? []));
@@ -74,6 +80,8 @@ final class RenderedReport {
 	 * @return array<string, float>
 	 *
 	 * @throws RuntimeException When the template lacks the section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function values(string $key): array {
 		$values = [];
@@ -92,6 +100,8 @@ final class RenderedReport {
 	 * @return array<int, mixed>
 	 *
 	 * @throws RuntimeException When the template lacks the section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function rows(string $key): array {
 		return array_values((array)($this->document['sections'][$this->position(key: $key)]['table']['rows'] ?? []));
@@ -105,6 +115,8 @@ final class RenderedReport {
 	 * @return array<string, array<string, mixed>> The rendered section by key.
 	 *
 	 * @throws RuntimeException When a key is missing from the template.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function sections(array $keys): array {
 		$found = [];
@@ -123,6 +135,8 @@ final class RenderedReport {
 	 * @return int
 	 *
 	 * @throws RuntimeException When the template lacks the section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function position(string $key): int {
 		foreach (array_values((array)($this->template['sections'] ?? [])) as $position => $section) {

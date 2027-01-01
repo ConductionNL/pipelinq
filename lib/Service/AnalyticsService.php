@@ -120,42 +120,16 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @param IAppConfig $appConfig App configuration (register/schema IDs).
 	 * @param LoggerInterface $logger The logger.
-	 * @param TicketService $ticketService Resolver for the unified ticket schema.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
-		private readonly TicketService $ticketService,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()
-
-	/**
-	 * Query tickets of one subtype via the shared TicketService.
-	 *
-	 * The legacy `request` / `complaint` / `contactmoment` schemas were merged
-	 * into the unified `ticket` schema; a subtype is now selected with the
-	 * `ticketType` discriminator rather than with a separate schema id.
-	 * TicketService is fail-soft: an unprovisioned schema or an unreachable
-	 * OpenRegister yields an empty row set (logged there).
-	 *
-	 * @param string $ticketType One of the TicketService::TYPE_* constants.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
-	 */
-	private function findTickets(string $ticketType): array {
-		$objects = [];
-		foreach ($this->ticketService->findByType(ticketType: $ticketType) as $result) {
-			$objects[] = $this->toArray(value: $result);
-		}
-
-		return $objects;
-	}//end findTickets()
 
 	/**
 	 * Query objects of a configured schema via OpenRegister ObjectService.
@@ -257,76 +231,6 @@ class AnalyticsService implements AnalyticsServiceInterface {
 
 
 
-
-	/**
-	 * Lead-to-close and request-to-resolved funnel data.
-	 *
-	 * Returns:
-	 *   - leadFunnel:    { open, won, lost, conversionRate }
-	 *   - requestFunnel: { new, in_progress, completed, rejected, resolutionRate }
-	 *
-	 * @return array{
-	 *   leadFunnel: array<string, int|float|null>,
-	 *   requestFunnel: array<string, int|float|null>
-	 * }
-	 *
-	 * @throws RuntimeException When OpenRegister is unreachable.
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
-	 */
-	#[Override]
-	public function getFunnels(): array {
-		$leads = $this->findObjects(schemaKey: 'lead_schema');
-		$requests = $this->findTickets(ticketType: TicketService::TYPE_REQUEST);
-
-		$leadCounts = self::statusCounts(rows: $leads, counts: ['open' => 0, 'won' => 0, 'lost' => 0]);
-		$leadTotal = $leadCounts['open'] + $leadCounts['won'] + $leadCounts['lost'];
-		$leadConversionRate = self::percentOf(part: $leadCounts['won'], total: $leadTotal);
-
-		$requestCounts = self::statusCounts(rows: $requests, counts: ['new' => 0, 'in_progress' => 0, 'completed' => 0, 'rejected' => 0]);
-		$requestTotal = array_sum($requestCounts);
-		$resolutionRate = self::percentOf(part: $requestCounts['completed'], total: $requestTotal);
-
-		return [
-			'leadFunnel' => array_merge($leadCounts, ['conversionRate' => $leadConversionRate]),
-			'requestFunnel' => array_merge($requestCounts, ['resolutionRate' => $resolutionRate]),
-		];
-	}//end getFunnels()
-
-	/**
-	 * How many rows carry each of the given statuses; other statuses are not counted.
-	 *
-	 * @param array<int, array<string, mixed>> $rows   The rows.
-	 * @param array<string, int>               $counts The statuses to count, at zero, in answer order.
-	 *
-	 * @return array<string, int>
-	 */
-	private static function statusCounts(array $rows, array $counts): array {
-		foreach ($rows as $row) {
-			$status = (string)($row['status'] ?? '');
-			if (isset($counts[$status]) === true) {
-				$counts[$status]++;
-			}
-		}
-
-		return $counts;
-	}//end statusCounts()
-
-	/**
-	 * A part of a total as a percentage with one decimal, or null for an empty total.
-	 *
-	 * @param int $part  The part.
-	 * @param int $total The total.
-	 *
-	 * @return float|null
-	 */
-	private static function percentOf(int $part, int $total): ?float {
-		if ($total > 0) {
-			return round(((float)$part * 100.0) / (float)$total, 1);
-		}
-
-		return null;
-	}//end percentOf()
 
 	/**
 	 * The POS transactions that realised revenue inside a window.

@@ -79,6 +79,8 @@ class Customer360CommercialFigures {
 	 * @param ReportTemplateGenerator $generator     The report engine.
 	 * @param ITimeFactory            $clock         Gives today.
 	 * @param IAppConfig              $appConfig     Holds the pipeline target.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -120,6 +122,8 @@ class Customer360CommercialFigures {
 	 * @param float $open The open pipeline value.
 	 *
 	 * @return int|null
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function wonShare(float $won, float $open): ?int {
 		if ($open > 0.0) {
@@ -136,6 +140,8 @@ class Customer360CommercialFigures {
 	 * @param float $wonValue  The won value of the period.
 	 *
 	 * @return array{targetRemaining: float|null, pipelineCover: float|null} Both null without a target.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function pipelineCover(float $openValue, float $wonValue): array {
 		$target = $this->appConfig->getValueInt(AppIdentity::APP_ID, ForecastServiceInterface::PIPELINE_TARGET_KEY, 0);
@@ -188,14 +194,15 @@ class Customer360CommercialFigures {
 	 * @param ReportPeriod         $period   The window.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function realised(array $template, ReportPeriod $period): array {
 		$report = $this->render(template: $template, period: $period);
-		$counts = $report->values(key: 'closedLeadsByStatus');
+		$counts = $report->values(key: 'closedLeadsByStatus') + ['won' => 0.0, 'lost' => 0.0];
 		$wonValue = round(($report->values(key: 'closedLeadValueByStatus')['won'] ?? 0.0), 2);
 		$sales = array_sum($report->values(key: 'settledSalesTotal')) + array_sum($report->values(key: 'confirmedSalesTotal'));
-		$won = (int)($counts['won'] ?? 0);
-		$lost = (int)($counts['lost'] ?? 0);
+		[$won, $lost] = [(int)$counts['won'], (int)$counts['lost']];
 
 		return [
 			'revenue' => round(($sales + $wonValue), 2),
@@ -214,6 +221,8 @@ class Customer360CommercialFigures {
 	 * @param int $lost Deals lost.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function winRate(int $won, int $lost): ?float {
 		if (($won + $lost) > 0) {
@@ -230,6 +239,8 @@ class Customer360CommercialFigures {
 	 * @param int   $won   Deals won.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function averageDeal(float $value, int $won): ?float {
 		if ($won > 0) {
@@ -271,6 +282,8 @@ class Customer360CommercialFigures {
 	 * @param array<int, array<string, mixed>> $leads The open leads.
 	 *
 	 * @return array{weighted: float, scored: int}
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function forecast(array $leads): array {
 		$chances = $this->stageChances(pipelines: $this->pipelinesOf(leads: $leads));
@@ -292,6 +305,8 @@ class Customer360CommercialFigures {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @throws \RuntimeException When the template lacks the section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function weightRows(RenderedReport $report): array {
 		$leads = [];
@@ -312,6 +327,8 @@ class Customer360CommercialFigures {
 	 * @param array<int, array<string, mixed>> $leads The listed leads.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function pipelinesOf(array $leads): array {
 		$pipelines = [];
@@ -337,6 +354,8 @@ class Customer360CommercialFigures {
 	 * @param array<string, mixed> $filter   Field => value or values, from the list.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function withLeadFilter(array $template, array $filter): array {
 		$fields = self::filterFields(filter: $filter);
@@ -355,6 +374,8 @@ class Customer360CommercialFigures {
 	 * @param array<string, mixed> $filter The list's filter.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function filterFields(array $filter): array {
 		$fields = [];
@@ -378,6 +399,8 @@ class Customer360CommercialFigures {
 	 * @param ReportPeriod         $period   The window.
 	 *
 	 * @return RenderedReport
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function render(array $template, ReportPeriod $period): RenderedReport {
 		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');

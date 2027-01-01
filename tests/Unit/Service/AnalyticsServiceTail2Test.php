@@ -28,7 +28,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
 use OCA\Pipelinq\Service\RegisterResolverService;
-use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -77,13 +76,10 @@ class AnalyticsServiceTail2Test extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$ticketService = $this->createMock(TicketService::class);
-		$ticketService->method('findByType')->willReturn([]);
 
 		return new AnalyticsService(
 			appConfig: $appConfig,
 			logger: $this->logger,
-			ticketService: $ticketService,
 			objectService: $this->objectService(bySchema: $bySchema, throw: $throw),
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);

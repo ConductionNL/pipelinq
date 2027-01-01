@@ -29,7 +29,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\AnalyticsService;
 use OCA\Pipelinq\Service\RegisterResolverService;
-use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -79,10 +78,6 @@ class AnalyticsServiceTest extends TestCase {
 		return new AnalyticsService(
 			appConfig: $appConfig,
 			logger: $logger,
-			ticketService: $this->createTicketService(
-				byCollection: $byCollection,
-				registerMissing: $registerMissing
-			),
 			objectService: $objectService,
 			registerResolver: new RegisterResolverService(appConfig: $appConfig),
 		);
@@ -139,34 +134,6 @@ class AnalyticsServiceTest extends TestCase {
 	}
 
 	/**
-	 * A TicketService stub serving the `ticket_schema:<ticketType>` fixtures.
-	 *
-	 * Mirrors the real resolver's fail-soft contract: an unconfigured register
-	 * yields an empty row set rather than an exception.
-	 *
-	 * @param array<string, array<int, array<string, mixed>>> $byCollection Per-collection fixture rows.
-	 * @param bool $registerMissing Force the ticket surface unconfigured.
-	 *
-	 * @return TicketService&MockObject
-	 */
-	private function createTicketService(array $byCollection, bool $registerMissing): TicketService {
-		$ticketService = $this->createMock(TicketService::class);
-		$ticketService->method('getRegisterId')->willReturn($registerMissing === true ? '' : 'register-1');
-		$ticketService->method('getSchemaId')->willReturn('ticket_schema');
-		$ticketService->method('isConfigured')->willReturn($registerMissing === false);
-		$ticketService->method('findByType')->willReturnCallback(
-			static function (string $ticketType) use ($byCollection, $registerMissing): array {
-				if ($registerMissing === true) {
-					return [];
-				}
-				return $byCollection['ticket_schema:' . $ticketType] ?? [];
-			}
-		);
-
-		return $ticketService;
-	}
-
-	/**
 	 * getTrends throws InvalidArgumentException for an unsupported metric.
 	 *
 	 * @return void
@@ -181,47 +148,4 @@ class AnalyticsServiceTest extends TestCase {
 		$service->getTrends(metric: 'meaning-of-life', period: 'month');
 	}
 
-	/**
-	 * getFunnels returns conversion + resolution rates plus per-status counts.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/dashboard/tasks.md#task-2.3
-	 */
-	public function testGetFunnelsAggregatesRates(): void {
-		$service = $this->buildService(byCollection: [
-			'lead_schema' => [
-				['status' => 'open'],
-				['status' => 'won'],
-				['status' => 'won'],
-				['status' => 'lost'],
-			],
-			'ticket_schema:request' => [
-				['status' => 'new'],
-				['status' => 'completed'],
-				['status' => 'completed'],
-				['status' => 'rejected'],
-			],
-		]);
-
-		$funnels = $service->getFunnels();
-		$this->assertSame(50.0, $funnels['leadFunnel']['conversionRate']);
-		$this->assertSame(50.0, $funnels['requestFunnel']['resolutionRate']);
-		$this->assertSame(2, $funnels['leadFunnel']['won']);
-		$this->assertSame(2, $funnels['requestFunnel']['completed']);
-	}
-
-	/**
-	 * Empty datasets in getFunnels yield null rates (avoids divide-by-zero).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/dashboard/tasks.md#task-2.3
-	 */
-	public function testGetFunnelsNullRatesWhenEmpty(): void {
-		$service = $this->buildService();
-		$funnels = $service->getFunnels();
-		$this->assertNull($funnels['leadFunnel']['conversionRate']);
-		$this->assertNull($funnels['requestFunnel']['resolutionRate']);
-	}
 }

@@ -57,6 +57,8 @@ class AnalyticsController extends Controller {
 	 * @param Customer360ReportServiceInterface $customer360 The overview, read from the report engine.
 	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param LoggerInterface $logger Logger.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function __construct(
 		IRequest $request,
@@ -198,6 +200,8 @@ class AnalyticsController extends Controller {
 	 * The list's `filter` request parameter, or none when it is not a map.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function leadFilter(): array {
 		$filter = $this->request->getParam('filter', []);
@@ -216,6 +220,8 @@ class AnalyticsController extends Controller {
 	 * @param string               $period   The period asked for.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function withPeriod(array $overview, string $period): array {
 		$previous = ($overview['previousPeriod'] ?? []);
@@ -231,6 +237,8 @@ class AnalyticsController extends Controller {
 	 * @param string $period The period.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function trendPayload(string $metric, string $period): array {
 		if (in_array($metric, Customer360ReportServiceInterface::TREND_METRICS, true) === true) {
@@ -274,6 +282,8 @@ class AnalyticsController extends Controller {
 	 * ObjectOwnerAccessPolicy::isPrivileged answers. Admins bypass.
 	 *
 	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function refusal(): ?JSONResponse {
 		return $this->privilege->refusalWith(['message' => 'Unauthorized'], ['message' => 'Forbidden']);
@@ -283,6 +293,8 @@ class AnalyticsController extends Controller {
 	 * The requested period for a caller who may see analytics, or the refusal.
 	 *
 	 * @return string|JSONResponse
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function privilegedPeriod(): string|JSONResponse {
 		$refusal = $this->refusal();
@@ -300,6 +312,8 @@ class AnalyticsController extends Controller {
 	 * @param \Throwable $error  The failure.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function unavailable(string $action, \Throwable $error): JSONResponse {
 		$this->logger->warning(

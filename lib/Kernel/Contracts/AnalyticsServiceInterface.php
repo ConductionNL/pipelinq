@@ -47,25 +47,6 @@ interface AnalyticsServiceInterface {
 
 
 	/**
-	 * Lead-to-close and request-to-resolved funnel data.
-	 *
-	 * Returns:
-	 *   - leadFunnel:    { open, won, lost, conversionRate }
-	 *   - requestFunnel: { new, in_progress, completed, rejected, resolutionRate }
-	 *
-	 * @return array{
-	 *   leadFunnel: array<string, int|float|null>,
-	 *   requestFunnel: array<string, int|float|null>
-	 * }
-	 *
-	 * @throws RuntimeException When OpenRegister is unreachable.
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
-	 */
-	public function getFunnels(): array;
-
-
-	/**
 	 * Time-series trend data for the unified analytics charts.
 	 *
 	 * Supported metrics:

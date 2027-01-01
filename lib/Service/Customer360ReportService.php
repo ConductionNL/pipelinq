@@ -140,6 +140,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param ReportTemplateGenerator $generator     The report engine.
 	 * @param ITimeFactory            $clock         Gives today.
 	 * @param Customer360CommercialFigures $commercialFigures The commercial overview's figures.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -231,19 +233,24 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		$window = new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d'));
 		$report = $this->render(template: $this->template(), period: $window);
 
-		return ['metric' => $metric, 'period' => $period, 'series' => $this->series(report: $report, metric: $metric, section: $sections[$period])];
+		$trend = ['metric' => $metric, 'section' => $sections[$period]];
+
+		return ['metric' => $metric, 'period' => $period, 'series' => $this->series(report: $report, trend: $trend)];
 	}//end trend()
 
 	/**
 	 * The series of one metric, read from the section its period names.
 	 *
-	 * @param RenderedReport $report  The render.
-	 * @param string         $metric  The trend metric.
-	 * @param string         $section The section key, or the suffix the metric's sections share.
+	 * @param RenderedReport $report The render.
+	 * @param array{metric: string, section: string} $trend The trend metric and the section key, or the suffix its sections share.
 	 *
 	 * @return array<int, array{date: string, value: int|float}>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
-	private function series(RenderedReport $report, string $metric, string $section): array {
+	private function series(RenderedReport $report, array $trend): array {
+		['metric' => $metric, 'section' => $section] = $trend;
+
 		return match ($metric) {
 			'top-customers' => $this->topCustomers(report: $report, suffix: $section),
 			'revenue' => self::revenueSeries(report: $report, interval: $section),
@@ -260,6 +267,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param bool                             $counts Whether the values are counts.
 	 *
 	 * @return array<int, array{date: string, value: int|float}>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function bucketSeries(array $groups, bool $counts): array {
 		$series = [];
@@ -356,6 +365,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param array<int, string>               $statuses The statuses, in answer order.
 	 *
 	 * @return array<string, int>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function statusCounts(array $groups, array $statuses): array {
 		$values = array_column($groups, 'value', 'key');
@@ -374,6 +385,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param integer $total The whole.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function percentOf(int $part, int $total): ?float {
 		if ($total > 0) {
@@ -391,29 +404,50 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param array<int, array<string, mixed>> $order  The lowest stageOrder per stage.
 	 *
 	 * @return array<int, array{date: string, value: float}>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function stageSeries(array $groups, array $order): array {
 		$orders = array_column($order, 'value', 'key');
-		$rows = [];
-		foreach ($groups as $group) {
-			$stage = (string)($group['key'] ?? '');
-			$rank = 999;
-			if (is_numeric($orders[$stage] ?? null) === true) {
-				$rank = (int)$orders[$stage];
-			}
-
-			$name = $stage;
-			if ($stage === '') {
-				$name = 'Unassigned';
-			}
-
-			$rows[] = ['date' => $name, 'value' => round((float)($group['value'] ?? 0), 2), 'order' => $rank];
-		}
-
+		$rows = array_map(static fn(array $group): array => self::stageRow(group: $group, orders: $orders), $groups);
 		usort($rows, static fn(array $left, array $right): int => ($left['order'] <=> $right['order']));
 
-		return array_map(static fn(array $row): array => ['date' => $row['date'], 'value' => $row['value']], $rows);
+		return array_map(static fn(array $row): array => ['date' => self::stageName(stage: $row['date']), 'value' => $row['value']], $rows);
 	}//end stageSeries()
+
+	/**
+	 * One stage's point with the rank it sorts by: a stage without an order goes last.
+	 *
+	 * @param array<string, mixed> $group  The stage's group.
+	 * @param array<string, mixed> $orders The lowest stageOrder per stage.
+	 *
+	 * @return array{date: string, value: float, order: int}
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	private static function stageRow(array $group, array $orders): array {
+		$stage = (string)($group['key'] ?? '');
+		$order = (int)($orders[$stage] ?? 999);
+
+		return ['date' => $stage, 'value' => round((float)($group['value'] ?? 0), 2), 'order' => $order];
+	}//end stageRow()
+
+	/**
+	 * The name a stage is shown under: an empty stage is Unassigned.
+	 *
+	 * @param string $stage The stage key.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
+	 */
+	private static function stageName(string $stage): string {
+		if ($stage === '') {
+			return 'Unassigned';
+		}
+
+		return $stage;
+	}//end stageName()
 
 	/**
 	 * The revenue per bucket: the settled and confirmed POS sales and the won lead value added up, oldest bucket first.
@@ -424,6 +458,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @return array<int, array{date: string, value: float}>
 	 *
 	 * @throws RuntimeException When the template lacks one of the series.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function revenueSeries(RenderedReport $report, string $interval): array {
 		$buckets = self::addGroups(report: $report, suffix: 'Per' . $interval);
@@ -443,6 +479,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param string         $suffix What follows a part's name in its section key.
 	 *
 	 * @return array<string, float>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function addGroups(RenderedReport $report, string $suffix): array {
 		$totals = [];
@@ -464,6 +502,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @return array<int, array{date: string, value: float}> At most TOP_CUSTOMERS_LIMIT entries, rows without a client left out.
 	 *
 	 * @throws RuntimeException When the template lacks one of the series.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function topCustomers(RenderedReport $report, string $suffix): array {
 		$byClient = self::addGroups(report: $report, suffix: $suffix);
@@ -483,6 +523,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param string $clientId The client's id.
 	 *
 	 * @return string The name.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function clientName(string $clientId): string {
 		try {
@@ -507,6 +549,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param array<int, array<string, mixed>> $groups The rendered groups.
 	 *
 	 * @return array<int, array{date: string, value: int}>
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function categorySeries(array $groups): array {
 		$counts = [];
@@ -530,6 +574,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When it is not installed.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function template(): array {
 		$found = $this->objectService->searchObjectsBySlug(
@@ -556,6 +602,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @return array<string, float|int|null>
 	 *
 	 * @throws RuntimeException When the template lacks a section.
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function figures(array $template, ReportPeriod $period): array {
 		$report = $this->render(template: $template, period: $period);
@@ -575,6 +623,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param array<string, mixed> $section The rendered section.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private static function metricValue(array $section): ?float {
 		$value = ($section['metric']['value'] ?? null);
@@ -592,6 +642,8 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @param ReportPeriod         $period   The window.
 	 *
 	 * @return RenderedReport
+	 *
+	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	private function render(array $template, ReportPeriod $period): RenderedReport {
 		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
