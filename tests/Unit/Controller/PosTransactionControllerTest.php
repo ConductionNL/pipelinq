@@ -164,7 +164,7 @@ class PosTransactionControllerTest extends TestCase {
 	 */
 	public function testRefundCarriesTheReason(): void {
 		$this->signIn(uid: 'manager');
-		$this->request->method('getParam')->with('reason', '')->willReturn('Damaged item');
+		$this->request->method('getParam')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['reason', ''], array_slice($args, 0, count(['reason', '']))) ?? 'Damaged item'));
 		$this->service->expects(self::once())->method('refundTransaction')
 			->with('t1', 'Damaged item', 'manager')
 			->willReturn(['status' => 'refunded']);
@@ -182,7 +182,7 @@ class PosTransactionControllerTest extends TestCase {
 	 */
 	public function testTaxReportFiltersOnAGivenStatus(): void {
 		$this->signIn(uid: 'manager');
-		$this->request->method('getParam')->with('status', '')->willReturnOnConsecutiveCalls('settled', '');
+		$this->request->expects(self::exactly(count: 2))->method('getParam')->with('status', '')->willReturnOnConsecutiveCalls('settled', '');
 		$this->service->expects(self::exactly(count: 2))->method('taxReport')
 			->willReturnCallback(
 				static fn (?string $status, string $userId): array => ['status' => $status, 'user' => $userId]

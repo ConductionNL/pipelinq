@@ -118,7 +118,7 @@ class PosStaffReportControllerTest extends TestCase {
 	 */
 	public function testStaffSalesForbiddenForNonManager(): void {
 		$this->loginAs(uid: 'cashier');
-		$this->policy->method('isManager')->with('cashier')->willReturn(false);
+		$this->policy->method('isManager')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['cashier'], array_slice($args, 0, count(['cashier']))) ?? false));
 		$this->service->expects($this->never())->method('staffSalesReport');
 
 		$response = $this->controller->staffSales();
@@ -132,7 +132,7 @@ class PosStaffReportControllerTest extends TestCase {
 	 */
 	public function testStaffSalesReturnsReportRowsForManager(): void {
 		$this->loginAs(uid: 'manager');
-		$this->policy->method('isManager')->with('manager')->willReturn(true);
+		$this->policy->method('isManager')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['manager'], array_slice($args, 0, count(['manager']))) ?? true));
 		$this->service->method('staffSalesReport')->willReturn(
 			[
 				[
