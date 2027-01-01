@@ -427,7 +427,10 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 */
 	private static function stageRow(array $group, array $orders): array {
 		$stage = (string)($group['key'] ?? '');
-		$order = (int)($orders[$stage] ?? 999);
+		$order = 999;
+		if (is_numeric($orders[$stage] ?? null) === true) {
+			$order = (int)$orders[$stage];
+		}
 
 		return ['date' => $stage, 'value' => round((float)($group['value'] ?? 0), 2), 'order' => $order];
 	}//end stageRow()

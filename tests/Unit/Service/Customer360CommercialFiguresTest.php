@@ -81,6 +81,90 @@ class Customer360CommercialFiguresTest extends TestCase {
 	}//end testCommercialCombinesTheSections()
 
 	/**
+	 * The six figures of the overview and the period before: revenue, won value, win rate, average deal, forecast and open value.
+	 *
+	 * @return void
+	 */
+	public function testTheSixFiguresOfTheOverview(): void {
+		$figures = $this->overview(target: 0, rows: [[5000, 40, '', ''], [1000, 75, '', ''], [1000, '', '', '']], openValue: 7000.0, openCount: 3);
+
+		$this->assertSame(
+			[4400.0, 4000.0, 66.7, 2000.0, 2750.0, 7000.0],
+			[$figures['revenue'], $figures['wonValue'], $figures['winRate'], $figures['avgDealSize'], $figures['weightedForecast'], $figures['openPipelineValue']]
+		);
+		$this->assertSame(4400.0, $figures['previousPeriod']['revenue']);
+	}//end testTheSixFiguresOfTheOverview()
+
+	/**
+	 * The deals behind the figures: two won, one lost, four open of which three carry a score.
+	 *
+	 * @return void
+	 */
+	public function testOpenCountsTheDealsBehindItsFigures(): void {
+		$rows = [[1000, 50, '', ''], [1000, 60, '', ''], [1000, 70, '', ''], [1000, '', '', '']];
+		$figures = $this->overview(target: 0, rows: $rows, openValue: 4000.0, openCount: 4);
+
+		$this->assertSame([2, 1, 4, 3], [$figures['wonCount'], $figures['lostCount'], $figures['openCount'], $figures['scoredOpenCount']]);
+	}//end testOpenCountsTheDealsBehindItsFigures()
+
+	/**
+	 * With a target of 9000, 4000 won and 7000 open, 5000 remains and the open value covers it 1.4 times.
+	 *
+	 * @return void
+	 */
+	public function testTheCoverAgainstATargetOf9000(): void {
+		$figures = $this->overview(target: 9000, rows: [[7000, 50, '', '']], openValue: 7000.0, openCount: 1);
+
+		$this->assertSame([5000.0, 1.4], [$figures['targetRemaining'], $figures['pipelineCover']]);
+	}//end testTheCoverAgainstATargetOf9000()
+
+	/**
+	 * An open lead worth 250000 with a qualification score of 65 adds 162500 to the forecast.
+	 *
+	 * @return void
+	 */
+	public function testAScoredTenderAddsItsWeightedValue(): void {
+		$figures = $this->overview(target: 0, rows: [[250000, 65, '', '']], openValue: 250000.0, openCount: 1);
+
+		$this->assertSame(162500.0, $figures['weightedForecast']);
+	}//end testAScoredTenderAddsItsWeightedValue()
+
+	/**
+	 * A lead worth 1000 without a score and without a pipeline stage adds nothing; the list reads no probability field.
+	 *
+	 * @return void
+	 */
+	public function testAnUnscoredLeadWithoutAStageAddsNothing(): void {
+		$figures = $this->overview(target: 0, rows: [[1000, '', '', '']], openValue: 1000.0, openCount: 1);
+
+		$this->assertSame([0.0, 0], [$figures['weightedForecast'], $figures['scoredOpenCount']]);
+	}//end testAnUnscoredLeadWithoutAStageAddsNothing()
+
+	/**
+	 * The overview over two won deals worth 4000, one lost, sales of 400 and the given open leads.
+	 *
+	 * @param integer                          $target    The pipeline target.
+	 * @param array<int, array<int, mixed>>    $rows      The open leads: value, score, pipeline, stage.
+	 * @param float                            $openValue The open pipeline value.
+	 * @param integer                          $openCount The open lead count.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function overview(int $target, array $rows, float $openValue, int $openCount): array {
+		$render = self::render(groups: [
+			'closedLeadsByStatus' => [['key' => 'won', 'value' => 2], ['key' => 'lost', 'value' => 1]],
+			'closedLeadValueByStatus' => [['key' => 'won', 'value' => 4000]],
+			'settledSalesTotal' => [['key' => 'settled', 'value' => 300]],
+			'confirmedSalesTotal' => [['key' => 'confirmed', 'value' => 100]],
+			'openLeadValue' => [['key' => 'open', 'value' => $openValue]],
+			'openLeadCount' => [['key' => 'open', 'value' => $openCount]],
+		], rows: $rows);
+
+		return $this->figures(documents: [$render, $render, $render], target: $target)
+			->commercial(template: self::template(), scope: ['period' => 'month', 'leadFilter' => []]);
+	}//end overview()
+
+	/**
 	 * An unknown period and a template without the rows section are refused.
 	 *
 	 * @return void
