@@ -315,7 +315,7 @@ class JourneyControllerTest extends TestCase {
 			$this->userSession = $this->createMock(IUserSession::class);
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$this->userSession = $this->createMock(IUserSession::class);
 			$this->userSession->method('getUser')->willReturn($user);

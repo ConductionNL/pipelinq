@@ -79,7 +79,7 @@ class MailAddInControllerTest extends TestCase {
 	 * @return MailAddInController
 	 */
 	private function controller(array $params = [], string $authorization = 'Basic YW5uYTphcHAtcGFzcw==', bool $signedIn = true, bool $privileged = true): MailAddInController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => match ($name) {
@@ -90,11 +90,11 @@ class MailAddInControllerTest extends TestCase {
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('anna');
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->openMail = $this->createMock(OpenMailService::class);
@@ -105,7 +105,7 @@ class MailAddInControllerTest extends TestCase {
 
 		$this->addIn = $this->createMock(AddInManifest::class);
 		$this->initialState = $this->createMock(IInitialState::class);
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route): string => 'https://cloud.example.nl/route/' . $route
 		);
