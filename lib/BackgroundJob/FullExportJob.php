@@ -35,6 +35,7 @@ use OCA\Pipelinq\Service\UserNotice;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Notification\IManager;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -75,7 +76,7 @@ class FullExportJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/data-portability-full-export/specs/data-portability/spec.md#REQ-DPE-002
 	 */
-	#[\Override]
+	#[Override]
 	protected function run(mixed $argument): void {
 		$userId = trim((string) (((array) $argument)['userId'] ?? ''));
 		if ($userId === '') {

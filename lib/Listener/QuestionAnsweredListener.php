@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\Support\QuietWrite;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -75,7 +76,7 @@ class QuestionAnsweredListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-the-answer-notice-says-the-question-was-answered
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		// A question a resync marks answered was answered elsewhere; the resident is not told again.
 		if ($event instanceof ObjectUpdatedEvent === false || (new QuietWrite())->silences(event: $event) === true) {

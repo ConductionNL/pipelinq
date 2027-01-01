@@ -29,6 +29,7 @@ use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\Pipelinq\Kernel\Contracts\MergedAwayStampInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -61,7 +62,7 @@ class MergedAwayRecordListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-013-mdm-steward-ui-deep-linked-to-openregister
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectsMergedEvent) {
 			$this->stampAll(event: $event);

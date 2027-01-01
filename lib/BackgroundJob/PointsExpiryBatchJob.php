@@ -36,6 +36,7 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -93,7 +94,7 @@ class PointsExpiryBatchJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-005
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		$programmes = $this->getActiveProgrammes();
 		$now = new DateTimeImmutable('now UTC');

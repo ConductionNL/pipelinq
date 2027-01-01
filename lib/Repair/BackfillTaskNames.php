@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Repair step: name existing tasks after their subject, without notifying.
@@ -56,7 +57,7 @@ class BackfillTaskNames implements IRepairStep {
 	 *
 	 * @spec openspec/specs/repair-steps/spec.md#requirement-existing-tasks-are-named-after-their-subject-without-telling-anyone
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return 'Name existing tasks after their subject, without notifying anyone';
 	}//end getName()
@@ -70,7 +71,7 @@ class BackfillTaskNames implements IRepairStep {
 	 *
 	 * @spec openspec/specs/repair-steps/spec.md#requirement-existing-tasks-are-named-after-their-subject-without-telling-anyone
 	 */
-	#[\Override]
+	#[Override]
 	public function run(IOutput $output): void {
 		$result = $this->service->backfill();
 

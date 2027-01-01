@@ -38,6 +38,7 @@ use OCA\Pipelinq\Listener\Support\QuietWrite;
 use OCA\Pipelinq\Listener\Support\SurveyTicketReader;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -112,7 +113,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
-	#[\Override]
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false
@@ -140,7 +141,7 @@ class SurveyDispatchListener implements IEventListener, DeferredObjectWork {
 	 *
 	 * @spec openspec/specs/customer-satisfaction/spec.md#requirement-automated-invitation-dispatch-on-interaction-completion
 	 */
-	#[\Override]
+	#[Override]
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
 		$status = (string)($entry['status'] ?? '');
