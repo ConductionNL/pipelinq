@@ -81,12 +81,19 @@ class PortalContractControllerTest extends TestCase {
 	}
 
 	private function client(): void {
-		$this->verifier->method('verify')->with('jwt-token')->willReturn(['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'administrator', 'sub' => 'subject-b']);
+		$this->verifier->method('verify')->willReturnCallback(
+			static fn (string $token): ?array => $token === 'jwt-token'
+				? ['audience' => 'client', 'clientId' => 'c1', 'clientRole' => 'administrator', 'sub' => 'subject-b']
+				: null
+		);
 	}
 
 	private function waiting(string $clientRef = 'c1'): void {
-		$this->contracts->method('find')->with('salesContract', 'k1')
-			->willReturn(['id' => 'k1', 'clientRef' => $clientRef, 'signatureStatus' => 'awaiting', 'signers' => []]);
+		$this->contracts->method('find')->willReturnCallback(
+			static fn (string $schema, string $id): ?array => ($schema === 'salesContract' && $id === 'k1')
+				? ['id' => 'k1', 'clientRef' => $clientRef, 'signatureStatus' => 'awaiting', 'signers' => []]
+				: null
+		);
 	}
 
 	public function testAnInvalidAssertionIsUnauthorisedAndNothingIsRead(): void {

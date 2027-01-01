@@ -38,6 +38,7 @@ use OCA\Pipelinq\Service\Support\ValidationRefusal;
 use OCA\Pipelinq\Util\PartyObjectRead;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -78,7 +79,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
 	 */
-	#[\Override]
+	#[Override]
 	public function link(string $recordType, string $recordId, string $party, string $kind): array {
 		$draft = ['party' => trim($party), 'kind' => trim($kind), 'recordType' => trim($recordType), 'recordId' => trim($recordId)];
 		$refusal = $this->linkRefusal(draft: $draft);
@@ -143,7 +144,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
 	 */
-	#[\Override]
+	#[Override]
 	public function end(string $linkId): array {
 		$linkId = trim($linkId);
 		if ($linkId === '') {
@@ -187,7 +188,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
 	 */
-	#[\Override]
+	#[Override]
 	public function import(string $recordType, string $recordId, array $rows): array {
 		$verdict = $this->registry->judgeBatch(
 			recordType: trim($recordType),

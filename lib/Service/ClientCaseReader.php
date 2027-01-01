@@ -40,6 +40,7 @@ use OCA\Pipelinq\Kernel\Contracts\ClientCaseReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\SerialisedCast;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -94,7 +95,7 @@ class ClientCaseReader implements ClientCaseReaderInterface {
 	 *
 	 * @spec openspec/changes/client-page-as-the-relation-boards/specs/client-detail/spec.md#requirement-the-client-page-lists-the-clients-cases
 	 */
-	#[\Override]
+	#[Override]
 	public function casesOf(string $clientId, string $status, int $limit): array {
 		$read = $this->client(clientId: $clientId);
 		if (isset($read['client']) === false) {

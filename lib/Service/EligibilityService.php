@@ -36,6 +36,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -139,7 +140,7 @@ class EligibilityService implements EligibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
 	 */
-	#[\Override]
+	#[Override]
 	public function getMatchingResources(string $serviceId): array {
 		if ($serviceId === '') {
 			return [];
@@ -229,7 +230,7 @@ class EligibilityService implements EligibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
 	 */
-	#[\Override]
+	#[Override]
 	public function matchingResourceCounts(array $serviceIds = []): array {
 		// One resource read for the whole list; with no ids, the listed service
 		// rows are counted as read instead of loading each service again.

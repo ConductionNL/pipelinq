@@ -56,6 +56,7 @@ use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
 use OCA\Pipelinq\Service\Support\ClientWritableFields;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * The social account lifecycle and its ownership boundary.
@@ -166,7 +167,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-network-with-no-filing-says-so-instead-of-failing-quietly
 	 */
-	#[\Override]
+	#[Override]
 	public function listAccounts(): array {
 		return [
 			'data' => $this->store->findAll(schemaSlug: $this->schema()),
@@ -207,7 +208,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
-	#[\Override]
+	#[Override]
 	public function getAccount(string $accountId): ?array {
 		return $this->store->find(schemaSlug: $this->schema(), id: $accountId);
 	}//end getAccount()
@@ -226,7 +227,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-personal-account-belongs-to-the-person-who-connected-it
 	 */
-	#[\Override]
+	#[Override]
 	public function mayActOn(string $uid, array $account): bool {
 		if (trim($uid) === '') {
 			return false;
@@ -253,7 +254,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-personal-account-belongs-to-the-person-who-connected-it
 	 */
-	#[\Override]
+	#[Override]
 	public function createAccount(array $payload, string $uid): array {
 		$network = trim((string)($payload['network'] ?? ''));
 		if ($this->registry->forNetwork(network: $network) === null) {
@@ -316,7 +317,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
-	#[\Override]
+	#[Override]
 	public function connectRequest(string $accountId, string $uid, string $returnUrl): array {
 		$found = $this->connectableAccount(accountId: $accountId, uid: $uid);
 		if (isset($found['error']) === true) {
@@ -446,7 +447,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
-	#[\Override]
+	#[Override]
 	public function attachCredential(string $accountId, string $uid, array $payload): array {
 		$found = $this->connectableAccount(accountId: $accountId, uid: $uid);
 		if (isset($found['error']) === true) {
@@ -540,7 +541,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
-	#[\Override]
+	#[Override]
 	public function revoke(string $accountId, string $uid): array {
 		$account = $this->getAccount(accountId: $accountId);
 		if ($account === null) {
@@ -701,7 +702,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @spec openspec/specs/social-accounts/spec.md#requirement-a-connected-account-stores-a-reference-never-a-token
 	 */
-	#[\Override]
+	#[Override]
 	public function syncStatus(string $accountId): ?array {
 		$account = $this->getAccount(accountId: $accountId);
 		if ($account === null) {

@@ -52,6 +52,7 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -143,7 +144,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-006
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-007
 	 */
-	#[\Override]
+	#[Override]
 	public function searchCustomers(string $query, int $limit = self::DEFAULT_SEARCH_LIMIT): array {
 		$needle = trim($query);
 		if (mb_strlen($needle) < 2) {
@@ -266,7 +267,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-002
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-004
 	 */
-	#[\Override]
+	#[Override]
 	public function attachCustomer(
 		string $transactionId,
 		string $contactUuid,
@@ -351,7 +352,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-002
 	 */
-	#[\Override]
+	#[Override]
 	public function detachCustomer(string $transactionId): array {
 		$transaction = $this->fetchTransaction(id: $transactionId);
 
@@ -382,7 +383,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-customer-link/spec.md#REQ-PCL-003
 	 */
-	#[\Override]
+	#[Override]
 	public function getCustomerHistory(string $contactUuid, int $limit = self::DEFAULT_HISTORY_LIMIT): array {
 		$effectiveLimit = $this->historyDepth();
 		if ($limit > 0) {

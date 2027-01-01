@@ -44,15 +44,15 @@ final class IdentityUnificationTest extends TestCase {
 			'contact-s' => [['id' => 'k1', 'contactsUid' => 'u-k']],
 			'ticket-s' => [['id' => 'm1', 'client' => 'c1']],
 		];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default='') => ['client_schema' => 'client-s', 'contact_schema' => 'contact-s'][$key] ?? $default
 		);
-		$tickets = $this->createMock(TicketServiceInterface::class);
+		$tickets = $this->createStub(TicketServiceInterface::class);
 		$tickets->method('getSchemaId')->willReturn('ticket-s');
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no contacts'));
-		$vcards = $this->createMock(ContactVcardServiceInterface::class);
+		$vcards = $this->createStub(ContactVcardServiceInterface::class);
 		$vcards->method('syncToContacts')->willReturn('u-c');
 
 		$unification = new IdentityUnification(
@@ -60,7 +60,7 @@ final class IdentityUnificationTest extends TestCase {
 			contactVcardService: $vcards,
 			container: $container,
 			ticketService: $tickets,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createStub(LoggerInterface::class)
 		);
 		$result = $unification->migrate(objectService: $service, register: 'r');
 

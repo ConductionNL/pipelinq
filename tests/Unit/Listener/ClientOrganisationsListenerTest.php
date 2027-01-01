@@ -63,9 +63,9 @@ namespace OCA\Pipelinq\Tests\Unit\Listener {
 					return $this->found;
 				}
 			};
-			$container = $this->createMock(ContainerInterface::class);
+			$container = $this->createStub(ContainerInterface::class);
 			$container->method('get')->willReturn($objects);
-			$config = $this->createMock(IAppConfig::class);
+			$config = $this->createStub(IAppConfig::class);
 			$config->method('getValueString')->willReturnCallback(
 				static fn (string $app, string $key, string $default=''): string => match ($key) {
 					'register' => $register,
@@ -73,14 +73,14 @@ namespace OCA\Pipelinq\Tests\Unit\Listener {
 					default => $default,
 				}
 			);
-			$session = $this->createMock(IUserSession::class);
+			$session = $this->createStub(IUserSession::class);
 			$user    = null;
 			if ($sessionUid !== null) {
-				$user = $this->createMock(IUser::class);
+				$user = $this->createStub(IUser::class);
 				$user->method('getUID')->willReturn($sessionUid);
 			}
 			$session->method('getUser')->willReturn($user);
-			return new ClientOrganisationsListener($session, $config, $container, $this->createMock(LoggerInterface::class));
+			return new ClientOrganisationsListener($session, $config, $container, $this->createStub(LoggerInterface::class));
 		}
 
 		public function record(array $config, bool $rbac, bool $multitenancy): void {

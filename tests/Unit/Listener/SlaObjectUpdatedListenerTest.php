@@ -131,7 +131,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($engine, $objectService): object {
 				if ($id === SlaEngineServiceInterface::class && $engine !== null) {
@@ -171,7 +171,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	 * @return SchemaMapService The schema map.
 	 */
 	private function schemaMap(): SchemaMapService {
-		$map = $this->createMock(SchemaMapService::class);
+		$map = $this->createStub(SchemaMapService::class);
 		$map->method('resolveEntityType')->willReturnCallback(
 			static fn (string $schemaId): ?string => ($schemaId === 'schema-ticket' ? 'ticket' : null)
 		);
@@ -184,7 +184,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	 * @return IAppConfig The config.
 	 */
 	private function appConfig(): IAppConfig {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'register' ? 'register-1' : $default)
 		);
@@ -262,7 +262,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 			$this->container(engine: $this->engine()),
 			$this->appConfig(),
 			$deferral,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		$this->moveTo($listener, $deferral, 'awaiting_customer');
@@ -302,7 +302,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 			$this->container(engine: $engine),
 			$this->appConfig(),
 			$deferral,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		$this->moveTo($listener, $deferral, 'awaiting_customer');
@@ -331,7 +331,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 			$this->container(engine: $this->engine()),
 			$this->appConfig(),
 			$deferral,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		$this->moveTo($listener, $deferral, 'awaiting_customer');
@@ -359,7 +359,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 			new ServiceMapContainer(services: [SlaEngineServiceInterface::class => $engine], fallback: $this->container()),
 			$this->appConfig(),
 			$deferral,
-			$this->createMock(LoggerInterface::class),
+			$this->createStub(LoggerInterface::class),
 		);
 
 		$listener->handle(new ObjectCreatedEvent($this->ticket($this->stored)));
@@ -371,16 +371,16 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	 * @return SlaEngineService The engine.
 	 */
 	private function timedEngine(): SlaEngineService {
-		$holidays = $this->createMock(\OCA\Pipelinq\Service\HolidayCalendarService::class);
+		$holidays = $this->createStub(\OCA\Pipelinq\Service\HolidayCalendarService::class);
 		$engine   = $this->getMockBuilder(SlaEngineService::class)
 			->setConstructorArgs(
 				[
 					$holidays,
-					new \OCA\Pipelinq\Service\BusinessHoursCalculator($holidays, $this->appConfig(), $this->createMock(LoggerInterface::class)),
-					$this->createMock(ContainerInterface::class),
+					new \OCA\Pipelinq\Service\BusinessHoursCalculator($holidays, $this->appConfig(), $this->createStub(LoggerInterface::class)),
+					$this->createStub(ContainerInterface::class),
 					$this->appConfig(),
-					$this->createMock(\OCP\Notification\IManager::class),
-					$this->createMock(LoggerInterface::class),
+					$this->createStub(\OCP\Notification\IManager::class),
+					$this->createStub(LoggerInterface::class),
 					new \OCA\Pipelinq\Service\RegisterResolverService($this->appConfig()),
 				]
 			)
@@ -428,7 +428,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 				$this->container(engine: $this->timedEngine()),
 				$this->appConfig(),
 				$deferral,
-				$this->createMock(LoggerInterface::class),
+				$this->createStub(LoggerInterface::class),
 			);
 			$this->moveTo($listener, $deferral, 'in_progress');
 
@@ -477,7 +477,7 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 				$this->container(engine: $this->timedEngine()),
 				$this->appConfig(),
 				$deferral,
-				$this->createMock(LoggerInterface::class),
+				$this->createStub(LoggerInterface::class),
 			);
 			$this->moveTo($listener, $deferral, 'in_progress');
 

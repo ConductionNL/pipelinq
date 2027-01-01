@@ -35,6 +35,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Service\Support\LoggedRegisterSchemaIds;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -136,7 +137,7 @@ class LoyaltyProgrammeService implements LoyaltyProgrammeServiceInterface {
 	 * @throws RuntimeException When validation fails.
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-001
 	 */
-	#[\Override]
+	#[Override]
 	public function activate(string $programmeId, string $activatedBy): array {
 		$programme = $this->getProgramme(programmeId: $programmeId);
 		if ($programme === null) {
