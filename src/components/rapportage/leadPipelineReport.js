@@ -19,29 +19,48 @@ export const REPORT_GENERATE_PATH = '/apps/openregister/api/reports/generate'
 /** The aging buckets in the template's order (boundaries 8, 15 and 31 days). */
 export const AGING_BUCKETS = ['0-7d', '8-14d', '15-30d', '30d+']
 
+/** The win/loss figures by the widget's name and the template's section key. */
+const WIN_LOSS_SECTIONS = {
+	wonCount: 'wonCount',
+	lostCount: 'lostCount',
+	winRate: 'winRate',
+	avgWonValue: 'avgWonValue',
+	avgLostValue: 'avgLostValue',
+	avgDaysToClose: 'daysToClose',
+}
+
 /** A period wide enough to hold every lead, for a render without dates. */
 export const ALL_TIME = { from: '1970-01-01', to: '2999-12-31' }
 
 /**
  * The body of the render request.
  *
- * @param {object} options The period and the optional pipeline.
- * @param {string|null} [options.from] The first day, ISO date; all time when absent.
- * @param {string|null} [options.to] The last day, ISO date; all time when absent.
- * @param {string|null} [options.pipeline] The pipeline that narrows the stage values.
+ * @param {object} [options] The period and the optional pipeline: `from` and
+ *   `to` as ISO dates (all time when absent) and `pipeline`, which narrows the
+ *   stage values.
  * @return {object} The request body.
  */
-export function leadPipelineRequest({ from = null, to = null, pipeline = null } = {}) {
+export function leadPipelineRequest(options = {}) {
 	const body = {
 		templateId: LEAD_PIPELINE_TEMPLATE,
 		format: 'json',
-		from: from || ALL_TIME.from,
-		to: to || ALL_TIME.to,
+		from: options.from || ALL_TIME.from,
+		to: options.to || ALL_TIME.to,
 	}
-	if (pipeline) {
-		body.parameters = { pipeline }
+	if (options.pipeline) {
+		body.parameters = { pipeline: options.pipeline }
 	}
 	return body
+}
+
+/**
+ * The sections of a document, or none.
+ *
+ * @param {object} document The engine document.
+ * @return {Array<object>} The sections.
+ */
+function sectionsOf(document) {
+	return Array.isArray(document?.sections) ? document.sections : []
 }
 
 /**
@@ -52,23 +71,21 @@ export function leadPipelineRequest({ from = null, to = null, pipeline = null } 
  * @return {object|null} The section.
  */
 function section(document, key) {
-	const sections = (document && Array.isArray(document.sections)) ? document.sections : []
-	return sections.find((s) => s.key === key && !s.comparison) || null
+	return sectionsOf(document).find((s) => s.key === key && !s.comparison) || null
 }
 
 /**
  * The rows of a grouped section with several metrics, as objects.
  *
  * @param {object|null} grouped The section.
- * @param {string} groupName The name the group key gets.
- * @param {Array<string>} names The metric names, in the template's order.
+ * @param {{group: string, names: Array<string>}} shape The name of the group key and the metric names, in the template's order.
  * @return {Array<object>} One object per group.
  */
-function tableRows(grouped, groupName, names) {
-	const rows = (grouped && grouped.table && Array.isArray(grouped.table.rows)) ? grouped.table.rows : []
+function tableRows(grouped, shape) {
+	const rows = Array.isArray(grouped?.table?.rows) ? grouped.table.rows : []
 	return rows.map((row) => {
-		const out = { [groupName]: String(row[0] ?? '') }
-		names.forEach((name, i) => {
+		const out = { [shape.group]: String(row[0] ?? '') }
+		shape.names.forEach((name, i) => {
 			out[name] = Number(row[i + 1] ?? 0)
 		})
 		return out
@@ -82,44 +99,51 @@ function tableRows(grouped, groupName, names) {
  * @return {number} The figure.
  */
 function figure(metric) {
-	if (!metric) {
-		return 0
+	const value = metric?.metric?.value ?? metric?.groups?.[0]?.value ?? 0
+	return Number(value)
+}
+
+/**
+ * The aging buckets in the old labels: a count each and no value, because the
+ * engine's histogram sums no metric per bucket.
+ *
+ * @param {object} document The engine document.
+ * @return {Array<object>} One object per bucket.
+ */
+function agingBuckets(document) {
+	const groups = section(document, 'agingBuckets')?.groups || []
+	return AGING_BUCKETS.map((bucket, i) => ({
+		bucket,
+		count: Number(groups[i]?.value ?? 0),
+		totalValue: 0,
+	}))
+}
+
+/**
+ * The win/loss figures, one metric section each.
+ *
+ * @param {object} document The engine document.
+ * @return {object} The figures the win/loss widget draws.
+ */
+function winLoss(document) {
+	const out = {}
+	for (const [name, key] of Object.entries(WIN_LOSS_SECTIONS)) {
+		out[name] = figure(section(document, key))
 	}
-	if (metric.metric && metric.metric.value !== undefined && metric.metric.value !== null) {
-		return Number(metric.metric.value)
-	}
-	const first = Array.isArray(metric.groups) ? metric.groups[0] : null
-	return first ? Number(first.value ?? 0) : 0
+	return out
 }
 
 /**
  * The engine document in the shapes the lead analytics widgets draw.
  *
- * The aging buckets count leads; the engine's histogram carries no value per
- * bucket, so `totalValue` is 0 there.
- *
  * @param {object} document The engine's json document.
  * @return {object} `stageValues`, `sourcePerformance`, `agingBuckets` and `winLoss`.
  */
 export function toLeadAnalytics(document) {
-	const aging = section(document, 'agingBuckets')
-	const groups = (aging && Array.isArray(aging.groups)) ? aging.groups : []
-
 	return {
-		stageValues: tableRows(section(document, 'stageValues'), 'stage', ['count', 'totalValue', 'weightedValue']),
-		sourcePerformance: tableRows(section(document, 'sourcePerformance'), 'source', ['total', 'won', 'conversionRate', 'avgWonValue']),
-		agingBuckets: AGING_BUCKETS.map((bucket, i) => ({
-			bucket,
-			count: Number((groups[i] && groups[i].value) ?? 0),
-			totalValue: 0,
-		})),
-		winLoss: {
-			wonCount: figure(section(document, 'wonCount')),
-			lostCount: figure(section(document, 'lostCount')),
-			winRate: figure(section(document, 'winRate')),
-			avgWonValue: figure(section(document, 'avgWonValue')),
-			avgLostValue: figure(section(document, 'avgLostValue')),
-			avgDaysToClose: figure(section(document, 'daysToClose')),
-		},
+		stageValues: tableRows(section(document, 'stageValues'), { group: 'stage', names: ['count', 'totalValue', 'weightedValue'] }),
+		sourcePerformance: tableRows(section(document, 'sourcePerformance'), { group: 'source', names: ['total', 'won', 'conversionRate', 'avgWonValue'] }),
+		agingBuckets: agingBuckets(document),
+		winLoss: winLoss(document),
 	}
 }
