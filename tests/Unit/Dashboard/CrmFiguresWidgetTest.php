@@ -46,11 +46,11 @@ class CrmFiguresWidgetTest extends TestCase {
 	 */
 	private function widget(?JSONResponse $refusal, ?IL10N $l10n=null): CrmFiguresWidget {
 		if ($l10n === null) {
-			$l10n = $this->createMock(type: IL10N::class);
+			$l10n = $this->createStub(type: IL10N::class);
 			$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 		}
 
-		$privilege = $this->createMock(type: CrmPrivilegeCheck::class);
+		$privilege = $this->createStub(type: CrmPrivilegeCheck::class);
 		$privilege->method('refusal')->willReturn(value: $refusal);
 
 		return new CrmFiguresWidget(l10n: $l10n, privilege: $privilege);

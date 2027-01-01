@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 class DealsOverviewWidgetTest extends TestCase {
 	private DealsOverviewWidget $widget;
 	protected function setUp(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$this->widget = new DealsOverviewWidget($l10n);
 	}
