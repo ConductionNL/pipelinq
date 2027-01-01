@@ -848,11 +848,7 @@ class CtiService implements CtiServiceInterface {
 	#[\Override]
 	public function loadConfig(): array {
 		$target = $this->schemaTarget(schemaKey: 'ctiAdapterConfig_schema');
-		if ($target === null) {
-			return [];
-		}
-
-		if ($this->isOpenRegisterAvailable() === false) {
+		if ($target === null || $this->isOpenRegisterAvailable() === false) {
 			return [];
 		}
 
