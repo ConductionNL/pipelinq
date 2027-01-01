@@ -27,12 +27,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Coverage tests for ReportingService.
- *
- * @covers \OCA\Pipelinq\Service\ReportingService
  */
+#[CoversClass(\OCA\Pipelinq\Service\ReportingService::class)]
 class ReportingServiceCoverageTest extends TestCase {
 
 	/**

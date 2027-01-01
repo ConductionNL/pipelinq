@@ -641,9 +641,10 @@ Each user MUST be able to configure their notification preferences via a per-use
 All admin settings MUST be persisted via `OCP\IAppConfig` and survive app updates and server restarts.
 
 #### Scenario: Config keys persisted via IAppConfig
+@e2e exclude covered by SettingsServiceConfigKeysTest::testEverySpecKeyIsPersistedUnderThePipelinqAppId (phpunit): saving the settings writes each listed key through IAppConfig::setValueString under the pipelinq app id.
 - GIVEN the admin saves settings
 - THEN the following config keys MUST be persisted via `IAppConfig::setValueString()` under app ID `pipelinq`:
-  `register`, `client_schema`, `contact_schema`, `lead_schema`, `request_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
+  `register`, `client_schema`, `contact_schema`, `lead_schema`, `ticket_schema`, `pipeline_schema`, `product_schema`, `productCategory_schema`, `leadProduct_schema`
 
 #### Scenario: Pipeline settings persist as OpenRegister objects
 - GIVEN the admin has created a custom pipeline "Enterprise Sales" with 5 stages
@@ -651,6 +652,7 @@ All admin settings MUST be persisted via `OCP\IAppConfig` and survive app update
 - THEN the pipeline and its stages MUST still exist in OpenRegister and be functional
 
 #### Scenario: Source/channel settings persist as system tags
+@e2e exclude covered by SystemTagServiceWritesTest::testAnUpdateKeepsCustomSourcesAndOnlyAddsMissingDefaults, SystemTagServiceWritesTest::testSeedKeepsCustomTagsAndChangesNothing and InitializeSettingsTest::testEveryStepSucceeds (phpunit): the repair step seeds the lead sources and request channels through SystemTagService::ensureDefaults, which keeps every custom tag, never renames or removes one, and adds only a default that is missing.
 - GIVEN the admin has added custom lead sources and request channels
 - WHEN the app is updated to a new version
 - THEN all custom sources and channels MUST be preserved (stored via `SystemTagService`)
@@ -866,6 +868,7 @@ no other entry SHALL be.
 - **AND** it SHALL NOT offer Open settings
 
 #### Scenario: CTI waits for pipelinq's own check
+@e2e exclude covered in part by ConnectionsDeclarationTest::testCtiWaitsForPipelinqsOwnCheck (phpunit): the telephony row in connections.json is reported-only, declares no config key integriq could read Simulated or Configured from, and carries the message to pick a platform and test it; mutation: dropping `reportedOnly` or adding a `requiredConfig` fails it. Integriq's own resolution of the row (Not configured before any report) is integriq's to prove.
 
 - **GIVEN** the declaration integriq synced
 - **WHEN** integriq resolves the Telephony (CTI) row before any report

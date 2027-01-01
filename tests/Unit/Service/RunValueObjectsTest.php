@@ -25,19 +25,18 @@ use OCA\Pipelinq\Service\CommercialRecords;
 use OCA\Pipelinq\Service\PublishingAccount;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AccountPublishRun, AdapterAttempt and CommercialRecords.
- *
- * @covers \OCA\Pipelinq\Service\AccountPublishRun
- * @covers \OCA\Pipelinq\Service\AdapterAttempt
- * @covers \OCA\Pipelinq\Service\CommercialRecords
- * @uses \OCA\Pipelinq\Service\PublishingAccount
- * @uses \OCA\Pipelinq\Service\Social\SocialPublishRequest
  */
+#[CoversClass(\OCA\Pipelinq\Service\AccountPublishRun::class)]
+#[CoversClass(\OCA\Pipelinq\Service\AdapterAttempt::class)]
+#[CoversClass(\OCA\Pipelinq\Service\CommercialRecords::class)]
 #[UsesClass(\OCA\Pipelinq\Service\PublishingAccount::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
 class RunValueObjectsTest extends TestCase {
 
 	/**

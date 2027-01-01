@@ -31,6 +31,7 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use OCA\Pipelinq\Service\ConnectionReportService;
 use OCA\Pipelinq\Service\LogiusConnector;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Guards lib/Settings/connections.json against design D2 of connection-registry.
@@ -38,9 +39,8 @@ use PHPUnit\Framework\TestCase;
  * The rules below mirror integriq's `lib/Settings/connections.schema.json`
  * (integriq#1996) field for field, because that schema is not a dependency of
  * this repo and a validator library for one file is not worth the weight.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**
@@ -244,6 +244,27 @@ class ConnectionsDeclarationTest extends TestCase {
 		$this->assertSame(expected: ['cti'], actual: array_column($reportedOnly, 'key'));
 		$this->assertArrayNotHasKey(key: 'requiredConfig', array: $this->connectionsByKey()['cti']);
 	}//end testOnlyCtiIsReportedOnly()
+
+	/**
+	 * Scenario: CTI waits for pipelinq's own check.
+	 *
+	 * The telephony row is reported-only and names no app config key to read,
+	 * so integriq has nothing from which to read Simulated or Configured; its
+	 * answer before any report is Not configured, with a message that tells the
+	 * admin to pick a platform and test it.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-cti-waits-for-pipelinqs-own-check
+	 *
+	 * @return void
+	 */
+	public function testCtiWaitsForPipelinqsOwnCheck(): void {
+		$cti = $this->connectionsByKey()['cti'];
+
+		$this->assertTrue(condition: $cti['reportedOnly'] ?? false);
+		$this->assertSame(expected: [], actual: array_intersect(array_keys($cti), ['requiredConfig', 'configKeys', 'simulatedWhen', 'configuredWhen']));
+		$this->assertStringContainsString(needle: 'Pick a platform', haystack: $cti['unconfiguredMessage']);
+		$this->assertStringContainsString(needle: 'Test connection', haystack: $cti['unconfiguredMessage']);
+	}//end testCtiWaitsForPipelinqsOwnCheck()
 
 	/**
 	 * No text a reader sees carries an em-dash (voice rule 8).

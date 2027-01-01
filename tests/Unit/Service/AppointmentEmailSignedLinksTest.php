@@ -37,23 +37,24 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The confirmation and the reminder carry HMAC-signed links that expire after 30 days.
- *
- * @covers \OCA\Pipelinq\Service\AppointmentEmailService
- * @uses   \OCA\Pipelinq\Service\UnsubscribeMail
- * @uses   \OCA\Pipelinq\Service\Consent\ConsentAsk
- * @uses   \OCA\Pipelinq\Util\NullablePayloadToArray
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
- * @uses   \OCA\Pipelinq\Service\AppointmentMail
- * @uses   \OCA\Pipelinq\Service\AppointmentIcs
- * @uses   \OCA\Pipelinq\Service\RegisterResolverService
  */
+#[CoversClass(\OCA\Pipelinq\Service\AppointmentEmailService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\UnsubscribeMail::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
+#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentMail::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentIcs::class)]
 class AppointmentEmailSignedLinksTest extends TestCase {
 
 	/**

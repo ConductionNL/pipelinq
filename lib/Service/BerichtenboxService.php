@@ -61,6 +61,8 @@ use SensitiveParameter;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     The state machine spans the
  *  full outbound/inbound/fallback/retry lifecycle; splitting would just shuffle
  *  the transitions across files.
+ * @SuppressWarnings(PHPMD.TooManyMethods)           The transitions are small
+ *  private steps so every method stays under the unit-size threshold.
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-OUTBOUND-001
  */
@@ -156,7 +158,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		$template  = $this->templateFor(message: $message, options: $options);
 		$variables = $this->messageVariables(message: $message, options: $options);
 
-		$rendered    = $this->templateRenderer->render($template, $variables);
+		[$template, $rendered] = $this->renderOrFallback(template: $template, variables: $variables);
 		$messageUuid = $variables['messageId'];
 		$bsnHash     = $this->encryption->hashBsn($message->bsn, $tenantId);
 
@@ -247,8 +249,42 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @return array The template.
 	 */
 	private function templateFor(CaseStatusMessage $message, MessageOptions $options): array {
-		return ($options->templateOverride ?? $this->findTemplate(message: $message, options: $options) ?? $this->fallbackTemplate());
+		if ($options->templateOverride !== null) {
+			return $options->templateOverride;
+		}
+
+		$found = $this->findTemplate(message: $message, options: $options);
+		if ($found !== null) {
+			return $found;
+		}
+
+		$this->logger->warning(
+			'BerichtenboxService found no template, using the fallback.',
+			['caseType' => $options->caseType(), 'status' => $message->status]
+		);
+		return $this->fallbackTemplate();
 	}//end templateFor()
+
+	/**
+	 * Render the template; when it fails to render, render the fallback template instead.
+	 *
+	 * @param array $template  The template.
+	 * @param array $variables The template variables.
+	 *
+	 * @return array{0: array, 1: array} The template used and its rendering.
+	 */
+	private function renderOrFallback(array $template, array $variables): array {
+		try {
+			return [$template, $this->templateRenderer->render($template, $variables)];
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'BerichtenboxService template failed to render, using the fallback.',
+				['template' => (string)($template['id'] ?? $template['uuid'] ?? 'inline'), 'exception' => $e->getMessage()]
+			);
+			$fallback = $this->fallbackTemplate();
+			return [$fallback, $this->templateRenderer->render($fallback, $variables)];
+		}
+	}//end renderOrFallback()
 
 	/**
 	 * Dispatch all queued messages whose nextRetryAt is past (or unset).

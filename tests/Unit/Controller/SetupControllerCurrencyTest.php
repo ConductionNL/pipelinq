@@ -22,14 +22,16 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SetupController;
-use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -40,13 +42,13 @@ use Psr\Log\NullLogger;
  * app. The other setup tests pin the step list, the example data and the
  * close button; none of them said what makes the wizard done.
  *
- * @covers \OCA\Pipelinq\Controller\SetupController
  *
  * @spec openspec/changes/first-time-setup/specs/first-time-setup/spec.md
- * @uses \OCA\Pipelinq\Service\SettingsValueGuard
- * @uses \OCA\Pipelinq\Service\Quote\QuoteSettings
- * @uses \OCA\Pipelinq\Service\Setup\DemoDataSetup
  */
+#[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerCurrencyTest extends TestCase {
 	/**
 	 * The app config the controller reads and writes.

@@ -41,28 +41,31 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Error paths and branches of the Berichtenbox state machine: the dispatch
  * pass, the 5-working-day fallback pass, inbound-reply failure handling,
  * crypto-shredding, retry exhaustion and template lookup.
  *
- * @covers \OCA\Pipelinq\Service\BerichtenboxService
- * @uses   \OCA\Pipelinq\Service\EncryptionService
- * @uses   \OCA\Pipelinq\Service\TemplateRenderer
- * @uses   \OCA\Pipelinq\Service\DutchHolidayCalendar
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage
- * @uses   \OCA\Pipelinq\Service\Berichtenbox\MessageOptions
- * @uses   \OCA\Pipelinq\Util\OptionalPayloadToArray
- * @uses   \OCA\Pipelinq\Util\EntityPayload
- * @uses   \OCA\Pipelinq\Util\SerialisedPayload
- * @uses \OCA\Pipelinq\Service\RegisterResolverService
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Tests the orchestrator.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)   One test per branch.
  *
  * @spec openspec/specs/berichtenbox/spec.md#REQ-RETRY-012
  */
+#[CoversClass(\OCA\Pipelinq\Service\BerichtenboxService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\EncryptionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TemplateRenderer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\DutchHolidayCalendar::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
+#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class BerichtenboxServiceCoverageTest extends TestCase {
 
 	/**
@@ -784,6 +787,52 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 		$this->assertStringContainsString('<strong>open</strong>', $first['body']);
 		$this->assertStringStartsWith('Status update voor zaak', $first['subject']);
 	}//end testQueueOutboundMessageFallsBackWhenLookupFailsOrEmpty()
+
+	/**
+	 * A registry template whose body is not valid XHTML is replaced by the fallback template, with a warning.
+	 *
+	 * @return void
+	 */
+	public function testQueueOutboundMessageFallsBackWhenTheTemplateFailsToRender(): void {
+		$this->captureSaves();
+		$this->logius->method('newUuidV4')->willReturn('msg-bad');
+		$this->objects->method('findAll')->willReturn(
+			[self::entity(['uuid' => 'tpl-bad', 'subject' => 'Case {{caseId}}', 'body' => '<p>unclosed'])]
+		);
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains('failed to render'), $this->callback(
+				static fn (array $context): bool => $context['template'] === 'tpl-bad'
+			));
+
+		$saved = $this->service(['berichtenboxTemplate_schema' => 'sch-tpl'])->queueOutboundMessage(
+			new CaseStatusMessage('Z-7', null, 'open', '123456789')
+		);
+
+		$this->assertSame('fallback', $saved['templateId']);
+		$this->assertStringStartsWith('Status update voor zaak', $saved['subject']);
+		$this->assertStringContainsString('<strong>open</strong>', $saved['body']);
+	}//end testQueueOutboundMessageFallsBackWhenTheTemplateFailsToRender()
+
+	/**
+	 * A missing template logs a warning naming the case type and status, and queues the fallback.
+	 *
+	 * @return void
+	 */
+	public function testQueueOutboundMessageWarnsWhenNoTemplateMatches(): void {
+		$this->captureSaves();
+		$this->logius->method('newUuidV4')->willReturn('msg-none');
+		$this->objects->method('findAll')->willReturn([]);
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains('no template'), $this->callback(
+				static fn (array $context): bool => $context['status'] === 'open'
+			));
+
+		$saved = $this->service(['berichtenboxTemplate_schema' => 'sch-tpl'])->queueOutboundMessage(
+			new CaseStatusMessage('Z-8', null, 'open', '123456789')
+		);
+
+		$this->assertSame('fallback', $saved['templateId']);
+	}//end testQueueOutboundMessageWarnsWhenNoTemplateMatches()
 
 	/**
 	 * Without a template schema the registry is not queried, and without a

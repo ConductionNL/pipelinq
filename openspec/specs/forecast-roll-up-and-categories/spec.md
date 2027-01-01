@@ -156,6 +156,7 @@ Every Monday at 06:00 UTC (org-configurable), an automated job generates immutab
 **Files**: `lib/Job/ForecastSnapshotJob.php`, OpenRegister cron-trigger config
 
 #### Scenario: Snapshot generated at scheduled time (REQ-FRC-004-01)
+@e2e exclude covered by ForecastSnapshotJobTest::testGeneratesOnMondayFromSixAndRecordsTheDate (phpunit): on Monday from 06:00 the job generates the snapshots once for that moment and records the date. The five-minute bound for under 500 deals is a timing measurement no unit test asserts.
 
 - GIVEN it is Monday 2026-05-20 06:00 UTC
 - WHEN the scheduled job fires
@@ -328,6 +329,7 @@ A sales manager can override the calculated commit or best_case amount at any le
 - AND a visual diff MUST indicate the discrepancy (e.g., red down arrow)
 
 #### Scenario: Override cascades to team roll-up (REQ-FRC-006-03)
+@e2e exclude covered by ForecastRollUpGoldenTest::testRollUp (the 'commit override' case: an override amount replaces the snapshot amount of a rep's roll-up row) and ForecastRollupServiceTest::testSumChildTotals (phpunit): a team's commit is the sum of its reps' commit amounts, 200000 plus 150000 giving 350000
 
 - GIVEN:
   - Rep A commit (no override) = €200K
@@ -553,6 +555,7 @@ An authorized user can export snapshots and apply overrides via a REST API. The 
 **Files**: `lib/Controller/ForecastController.php`
 
 #### Scenario: JSON export endpoint (REQ-FRC-010-01)
+@e2e exclude covered by ForecastExportGoldenTest::testGolden and ForecastControllerTest::testSnapshotsReturnsPaginatedEnvelope (phpunit): the export returns each snapshot with owner_id, as_of_date, level, commit, best_case, pipeline, closed_won, quota and a calculation_audit list of source_id, commit, override_amount and override_reason, and the endpoint answers 200 with the snapshots envelope for a user who may read.
 
 - GIVEN the user is authorized with `forecast:read` permission
 - WHEN they call `GET /api/forecast/snapshots?period_id=Q2-2026&level=division`

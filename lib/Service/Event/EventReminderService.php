@@ -45,6 +45,10 @@ use Throwable;
 /**
  * Sends the reminder of one event.
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Sending one reminder reads the
+ *  event, its registrations and contacts, renders the mail and records the send;
+ *  each collaborator is an interface the reminder needs.
+ *
  * @spec openspec/specs/campaign-events/spec.md
  */
 class EventReminderService implements EventReminderServiceInterface

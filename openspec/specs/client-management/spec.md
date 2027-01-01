@@ -594,6 +594,7 @@ The system tag CRUD and assignment implemented in this app MUST provide the oper
 **Feature tier**: V1
 
 #### Scenario: Documented operations are available for system tag management
+@e2e exclude covered by SystemTagCrudServiceScenarioTest::testTheDocumentedOperationsRunOnALeadSource and SystemTagCrudServiceScenarioTest::testASecondCreateWithTheSameNameReusesTheTag (phpunit): createOrReuseSystemTag, assignTag, getTagIdsForType, resolveTagData, renameSystemTag and unassignAndCleanup run against an in-memory tag store, and a second create with the same name reuses the tag.
 
 
 - GIVEN the backend service/controller is loaded
@@ -609,6 +610,7 @@ Operations for system tag CRUD and assignment MUST read their inputs from the re
 **Feature tier**: V1
 
 #### Scenario: Results reflect live state for system tag management
+@e2e exclude covered in part by SystemTagCrudServiceScenarioTest::testTheListFollowsTheStoreAsItChanges and SystemTagCrudServiceScenarioTest::testARenameKeepsTheStoredAssignableFlag (phpunit): the listed tags follow each assignment and removal in the store and a rename keeps the stored assignable flag. Not covered: a tag another type still uses is deleted on unassign today (string tag ids against a strict int comparison), see the fix story.
 
 
 - GIVEN CRM data backing system tag CRUD and assignment
@@ -625,6 +627,7 @@ Operations for system tag CRUD and assignment MUST tolerate missing, empty, or m
 **Feature tier**: V1
 
 #### Scenario: Missing input does not crash the flow for system tag management
+@e2e exclude covered in part by SystemTagCrudServiceScenarioTest::testAbsentInputGivesEmptyResults (phpunit): an unknown or empty type and an empty or unknown id list give empty results. Not covered: renaming a tag that is gone throws TagNotFoundException today, see the fix story.
 
 
 - GIVEN an operation for system tag CRUD and assignment is called with absent or invalid input
@@ -728,6 +731,7 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the system MUST NOT allow two clients with the same KVK number unless the user explicitly overrides
 
 #### Scenario: KVK API unavailable
+@e2e exclude covered in part by tests/Unit/Service/KvkCompanyLookupTest.php::testAnUnreachableRegisterIsUnavailableAndStoresNoData (phpunit): a register that cannot be reached reads as unavailable and attaches no company data; the user-friendly message and creating the client by hand are screen behaviour and are not asserted here
 
 - GIVEN the KVK API key is not configured or the API returns an error
 - WHEN the user attempts to search KVK
@@ -1234,6 +1238,7 @@ The system MUST support adding custom fields to the client schema to accommodate
 - AND imported values MUST be validated against the custom field's constraints
 
 #### Scenario: Delete a custom field
+@e2e exclude covered by ClientCustomFieldServiceTest::testUsageCountsTheClientsWithAValue, testDeletingRemovesAndQueuesTheClearing and testThePurgeEmptiesTheField (phpunit): the usage count names the 30 clients, deleting takes the property off the schema and queues the clearing, and the job empties the field on every client that had it.
 
 - GIVEN a custom field "Legacy ID" exists on 30 clients
 - WHEN the administrator deletes the custom field

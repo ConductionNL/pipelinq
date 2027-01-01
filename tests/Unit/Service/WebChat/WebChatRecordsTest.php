@@ -25,12 +25,12 @@ use OCA\Pipelinq\Service\WebChat\WebChatRecords;
 use OCA\Pipelinq\Service\WebChat\WebChatStore;
 use OCA\Pipelinq\Service\WebChat\WebChatWindow;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The record seams of the web chat travel together, each as given.
- *
- * @covers \OCA\Pipelinq\Service\WebChat\WebChatRecords
  */
+#[CoversClass(\OCA\Pipelinq\Service\WebChat\WebChatRecords::class)]
 class WebChatRecordsTest extends TestCase {
 
 	/**

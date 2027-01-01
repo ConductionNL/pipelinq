@@ -25,17 +25,18 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\BackgroundJob\BerichtenboxTimedJob;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The job base class sets its interval and runs the work on the resolved service.
- *
- * @covers \OCA\Pipelinq\BackgroundJob\BerichtenboxTimedJob
- * @uses   \OCA\Pipelinq\BackgroundJob\BerichtenboxJobPass
- * @uses \OCA\Pipelinq\Service\Berichtenbox\MessageOptions
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\BerichtenboxTimedJob::class)]
+#[UsesClass(\OCA\Pipelinq\BackgroundJob\BerichtenboxJobPass::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Berichtenbox\MessageOptions::class)]
 class BerichtenboxTimedJobTest extends TestCase {
 
 	/**

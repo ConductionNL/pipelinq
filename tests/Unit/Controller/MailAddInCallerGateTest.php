@@ -16,13 +16,13 @@ use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who a mail add-in call comes from: a signed-in user who sent the add-in's app password.
- *
- * @covers \OCA\Pipelinq\Controller\MailAddInCallerGate
  */
+#[CoversClass(\OCA\Pipelinq\Controller\MailAddInCallerGate::class)]
 class MailAddInCallerGateTest extends TestCase {
 
 	/**

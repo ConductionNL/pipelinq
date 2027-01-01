@@ -21,12 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\SettingsMapBuilder;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for SettingsMapBuilder.
- *
- * @covers \OCA\Pipelinq\Service\SettingsMapBuilder
  */
+#[CoversClass(\OCA\Pipelinq\Service\SettingsMapBuilder::class)]
 class SettingsMapBuilderTest extends TestCase {
 	/**
 	 * The service under test.

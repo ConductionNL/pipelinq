@@ -30,17 +30,18 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Show, preview and the result mapping of the template routes.
  *
  * The services behind the controller are mocked; the block renderer is the
  * real one, so the theming colour is checked in the HTML it produces.
- *
- * @covers \OCA\Pipelinq\Controller\TemplateController
- * @uses \OCA\Pipelinq\Controller\CrmCallerGate
- * @uses \OCA\Pipelinq\Service\Marketing\MailBlockRenderer
  */
+#[CoversClass(\OCA\Pipelinq\Controller\TemplateController::class)]
+#[UsesClass(\OCA\Pipelinq\Controller\CrmCallerGate::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\MailBlockRenderer::class)]
 class TemplateControllerPreviewTest extends TestCase {
 
 	/**

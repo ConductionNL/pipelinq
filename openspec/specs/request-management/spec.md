@@ -479,6 +479,7 @@ The system MUST support adding notes to requests via the Nextcloud ICommentsMana
 - **THEN** notes authored by other users MUST NOT show a delete button
 
 #### Scenario: Activity timeline shows status changes
+@e2e exclude covered in part by tests/Unit/Service/ObjectEventDispatcherStatusChangeTest.php::testAStatusChangeWithoutAnAssigneeStillReachesTheTimeline (phpunit): a status change is published to the activity stream with the request's title, new status and object id, whether or not it has an assignee. Not asserted: the rendered sentence in the Activity app, and that a user viewing the stream sees it
 - **GIVEN** a request that was changed from `new` to `in_progress` by user "admin"
 - **WHEN** user views the request's activity stream (via Nextcloud Activity app)
 - **THEN** the timeline MUST show an entry: "admin changed status of request 'Title' to In progress"
@@ -562,6 +563,7 @@ The system MUST support performing actions on multiple requests at once from the
 The system SHALL support pre-defined request templates to standardize common request types. Templates pre-fill the title, description, category, priority, and optionally the pipeline/stage, reducing data entry time and ensuring consistency.
 
 #### Scenario: Create a request from a template
+@e2e exclude covered by tests/vitest/requestFormTemplate.spec.js 'fills what the agent did not change and keeps what they did' and tests/vitest/requestTemplateAdmin.spec.js 'fills what is empty or still as it opened, and keeps what the agent changed' and 'names the placeholder in a title pattern' (vitest): choosing the template fills the title pattern "Melding: {locatie}", category and priority into the form, a field the agent already changed keeps their value, and the form hint names the placeholder to fill in
 - **GIVEN** admin has configured a template "Melding openbare ruimte" with title pattern "Melding: {locatie}", category "Openbare Ruimte", priority `normal`, channel "website"
 - **WHEN** user clicks "New request" and selects the template "Melding openbare ruimte"
 - **THEN** the request form MUST be pre-filled with the template values
@@ -575,6 +577,7 @@ The system SHALL support pre-defined request templates to standardize common req
 - **THEN** each template MUST define: name (internal label), title (default value or pattern), description, category, priority, channel, and optionally a default pipeline
 
 #### Scenario: Template selection during quick create
+@e2e exclude covered by tests/vitest/requestFormTemplate.spec.js 'offers No template first, then the templates' and 'fills what the agent did not change and keeps what they did' (vitest): the request form offers a template select with No template first and then the templates, and choosing one fills only the fields the agent did not change; the test mounts the form, not the kanban board's dialog around it
 - **GIVEN** user opens the quick-create request dialog from the pipeline kanban board
 - **WHEN** the dialog loads and templates are available
 - **THEN** a template selector MUST appear at the top of the form
@@ -599,6 +602,7 @@ The system MUST provide reporting capabilities for request management performanc
 - **THEN** the chart MUST support toggling between daily, weekly, and monthly intervals
 
 #### Scenario: Average handling time KPI
+@e2e exclude covered in part by tests/Unit/Service/ReportingServiceScenariosTest.php::testAverageHandlingTimeIsShownAsMinutesAndSeconds (phpunit): handling times of 4:00 and 4:46 average to 4:23. The trend against the previous period is not asserted
 - **GIVEN** 20 completed requests exist with varying durations from `new` to `completed`
 - **WHEN** user views the request KPI cards on the dashboard
 - **THEN** the system MUST display the average handling time across all completed requests
@@ -615,6 +619,7 @@ The system MUST provide reporting capabilities for request management performanc
 - **WHEN** the `/metrics` endpoint is called
 - **THEN** the system MUST expose `pipelinq_requests_total` gauge with status and pipeline labels
 - **THEN** the system MUST expose `pipelinq_requests_handling_time_seconds` histogram
+- @e2e exclude covered in part by tests/Unit/Controller/ObservabilityManifestCrmGaugesTest.php::testServiceRequestsAreCountedByStatus (phpunit): the manifest declares one request gauge, `service_requests_total`, counting tickets of type request grouped by status. Not built: a pipeline label on that gauge and the handling-time histogram, so the scenario's second and third lines stay open
 
 ---
 
@@ -736,8 +741,10 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **THEN** Maria MUST receive a notification: "You have been assigned request 'Storing waterleiding'"
 - **THEN** Jan MUST receive a notification: "Request 'Storing waterleiding' has been reassigned to Maria"
 - **THEN** an activity event MUST be published via `ActivityService::publishAssignmentChanged()`
+- @e2e exclude covered in part by tests/Unit/Service/RequestReassignmentScenarioTest.php::testTheNewHandlerIsNotifiedOfTheRequest and ::testTheReassignmentIsPublishedAsAnActivity (phpunit): a request moved from jan to maria by admin sends one ticket_assigned notification to maria with the title and admin as author, and publishes the assignment activity with maria as the new assignee (the method is ActivityService::publishAssigned). The notification to the previous handler is not built: jan is told nothing.
 
 #### Scenario: Notification on status change to terminal
+@e2e exclude covered in part by tests/Unit/Service/ObjectEventDispatcherStatusChangeTest.php::testACompletedRequestIsPublishedAndItsAssigneeIsNotified (phpunit): a request moved to completed is published as a status change and its assignee is notified with the title, the status, the request id and the author. Not asserted: the notice text, which the notifier renders as "Ticket <title>: <status>" and not as "Request '<title>' has been completed" (a wording gap for the spec or the notifier)
 - **GIVEN** request "Storing waterleiding" is assigned to "Jan" with status `in_progress`
 - **WHEN** user "admin" changes the status to `completed`
 - **THEN** Jan MUST receive a notification: "Request 'Storing waterleiding' has been completed"
@@ -915,6 +922,7 @@ The new request dialog MUST let the handler search the clients by name and pick 
 - AND picking her puts her on the request
 
 #### Scenario: a resident not yet a client
+<!-- @e2e exclude covered in part by tests/Unit/Controller/BrpControllerTest.php::testLookupPersistsMetaIntoAuditRecord (phpunit): a lookup that finds the person persists the brpLookupVerzoek audit record with the purpose binding and a hashed BSN, never the raw BSN; removing the persist call fails it. Creating the resident client from the found person and putting it on the request happens in the new-request dialog (RequestForm.vue), so that half needs a browser and stays with ConductionNL/pipelinq#5604. -->
 
 
 - GIVEN the handler may look up in the BRP

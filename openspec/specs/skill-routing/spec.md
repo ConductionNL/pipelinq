@@ -42,6 +42,7 @@ Skill-based routing enables intelligent work distribution by matching requests t
 The system SHALL support defining skills as OpenRegister objects. Skills represent areas of expertise that can be assigned to agents and matched to request categories for routing. Each skill SHALL be stored with `@type` set to `schema:DefinedTerm`.
 
 #### Scenario: Create a skill
+@e2e exclude covered by tests/vitest/skillRoutingCreateSkill.spec.js 'saves the skill as an OpenRegister object of the skill schema and lists it as assignable' (vitest), with 'the skill schema is a schema:DefinedTerm with a required title and category list' and 'an agent profile is assigned skills by their object reference': the skills store saves the skill through the object store under the skill schema, which the register maps to schema:DefinedTerm, and lists it among the active skills an agent profile references; and by tests/Unit/Settings/SkillRegisterShapeTest.php::testASkillIsADefinedTermWithATitleAndCategories and ::testAnAgentProfileHoldsTheSkillsAssignedToAUser (phpunit), which read the register file itself: the skill schema declares schema:DefinedTerm with a required title and string categories, and an agent profile holds skills as a list of skill UUIDs.
 - **WHEN** an admin creates a skill with title "Vergunningen" and categories ["vergunningen", "omgevingsrecht"]
 - **THEN** the system SHALL create an OpenRegister object with `@type` set to `schema:DefinedTerm`
 - **THEN** the skill SHALL be available for assignment to users
@@ -73,6 +74,7 @@ The system SHALL support defining skills as OpenRegister objects. Skills represe
 The system SHALL support assigning skills to Nextcloud users. An agent's skill profile is stored as an OpenRegister object linking the user UID to their assigned skills and current workload metadata.
 
 #### Scenario: Assign skills to an agent
+@e2e exclude covered by RoutingSuggestionScenarioTest::testAnAgentWithTheAssignedSkillsIsEligibleForRouting (phpunit): an agent profile holding the skill uuids of the category is suggested for a matching request, with the skill title as the match. The admin assigning the skills on a screen is not asserted; the skills array shape is covered by SkillRegisterShapeTest::testAnAgentProfileHoldsTheSkillsAssignedToAUser.
 - **WHEN** an admin assigns skills "Vergunningen" and "WMO" to user "jan.devries"
 - **THEN** the agent profile SHALL store both skill UUIDs in the `skills` array
 - **THEN** "jan.devries" SHALL be eligible for routing of matching requests
@@ -82,6 +84,7 @@ The system SHALL support assigning skills to Nextcloud users. An agent's skill p
 - **THEN** the system SHALL display all assigned skills with their titles
 
 #### Scenario: Remove a skill from an agent
+@e2e exclude covered by RoutingSuggestionScenarioTest::testAnAgentWhoseSkillWasRemovedIsNoLongerSuggested (phpunit): an agent whose skills array no longer holds the category's skill is not suggested, a colleague who still holds it is, and with nobody left the answer is noMatch. The admin removing the skill on a screen is not asserted.
 - **WHEN** an admin removes skill "WMO" from "jan.devries"
 - **THEN** the `skills` array SHALL be updated to exclude the WMO skill UUID
 - **THEN** "jan.devries" SHALL no longer receive routing suggestions for WMO categories

@@ -120,6 +120,7 @@ The system MUST suppress dispatch when the contact was sent any survey invitatio
 - THEN the invitation MUST be suppressed with reason `opt-out`
 
 #### Scenario: Respondent opts out from the public form
+<!-- @e2e exclude covered by tests/Unit/Service/SurveyResponseServiceTest.php::testTickingTheOptOutControlFlagsTheLinkedContact (phpunit): a submit with the opt-out ticked writes the linked contact with surveyOptOut true, and without the tick writes no contact. The tick control on the public form is a browser surface and stays with ConductionNL/pipelinq#5603. -->
 
 - GIVEN a respondent on the public survey form
 - WHEN they tick the opt-out control and submit

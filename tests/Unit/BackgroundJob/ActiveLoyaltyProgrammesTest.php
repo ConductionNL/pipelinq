@@ -28,13 +28,14 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes;
 use OCA\Pipelinq\Tests\Unit\Service\Support\ConfigRegisterResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes
  */
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ActiveLoyaltyProgrammes::class)]
 class ActiveLoyaltyProgrammesTest extends TestCase {
 
 	/**

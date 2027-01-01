@@ -272,6 +272,7 @@ Voor VOG-aanvragen wordt een extra audit-vlag gezet voor Justis-controle.
 **Files**: frontend modal, `lib/Service/BsnAuditService.php`
 
 #### Scenario: VOG-verwerking gemarkeerd (REQ-BSN-007-01)
+@e2e exclude covered in part by cashDropJustificationBrpKeywordModals.spec.js::BrpDoelbindingModal fills the statutory purpose and the Justis flag when the reason is VOG screening (vitest) and tests/Unit/Service/BsnAuditServiceCoverageTest.php::testRecordLookupUsesSuppliedSubjectHash and ::testRecordLookupPersistsRecordAndReturnsUuid (phpunit): choosing VOG screening fills the purpose "VOG-screening — Wet Justitiele Gegevens art. 9" and sends `vogScreening: true`, and the audit record keeps `vogScreening` as sent. The audit export to Justis is not asserted
 
 - GIVEN een verzoek is van type "VOG-aanvraag" en gebruikt het BSN
 - WHEN de medewerker de BRP-lookup uitvoert
@@ -308,6 +309,7 @@ BRP-gegevens worden na configureerbare termijn verwijderd; audit-records blijven
 - AND BsnAuditRecord blijft behouden, maar BSN wordt gepseudonimiseerd (hash)
 
 #### Scenario: AVG art. 17 verwijderverzoek (Right-to-be-forgotten) (REQ-BSN-008-02)
+<!-- @e2e exclude covered by tests/Unit/Service/BsnErasureTest.php::testErasureDeletesPersonAndOptOutThenPseudonymisesTheAudit (phpunit) and tests/Unit/Service/DataDeletionServiceTest.php::testEraseBsnDataRunsEveryBsnStep (phpunit) and tests/Unit/Listener/BsnErasureRequestListenerTest.php::testAnErasedBsnRunsTheBsnErasure (phpunit, a carried-out OpenRegister erasure of a BSN reaches the erasure) - the erasure deletes the BrpPersoon and OptOutVlag rows and pseudonymises the audit records of the BSN; each step goes red when it is skipped, and the BrpCacheService and OptOutService erase tests assert the deletes -->
 
 - GIVEN een burger doet een art. 17-verzoek en dit wordt toegekend
 - WHEN de behandelaar het verwijderverzoek uitvoert via AVG-workflow
@@ -352,6 +354,7 @@ BSN wordt beschermd door masking in logs en nooit in URLs/parameters zichtbaar.
 - AND raw (unmasked) BSN mag alleen in `BsnAuditRecord.bsn` staan (encrypted/hashed)
 
 #### Scenario: URL-parameters bevatten geen BSN (REQ-BSN-009-02)
+@e2e exclude covered in part by tests/Unit/AppInfo/UrlsCarryNoBsnTest.php::testNoBackendRouteCarriesABsn and ::testNoPageRouteCarriesABsn (phpunit): no backend route and no page route has a bsn in its path or as a placeholder, so the URL carries only internal ids; Referer headers, analytics pixels and cookies are not asserted
 
 - GIVEN een medewerker opent het Persoon-detailscherm
 - WHEN de URL wordt gegenereerd

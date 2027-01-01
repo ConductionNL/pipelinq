@@ -24,8 +24,9 @@ use OCA\Pipelinq\Kernel\Contracts\QuestionAnsweredNoticeInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\QuestionAnsweredListener;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,11 +34,9 @@ use RuntimeException;
 
 /**
  * A ticket update that answers the question tells the asker; nothing else does.
- *
- * @covers \OCA\Pipelinq\Listener\QuestionAnsweredListener
- * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Pipelinq\Listener\Support\QuietWrite
  */
+#[CoversClass(\OCA\Pipelinq\Listener\QuestionAnsweredListener::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class QuestionAnsweredListenerTest extends TestCase {
 

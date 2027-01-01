@@ -124,6 +124,20 @@ class AnswersPortalWriteTest extends TestCase {
 	}//end testAResultWithoutAStatusIsASuccess()
 
 	/**
+	 * A result without a status is no refusal: it is answered 200 as it is and not counted.
+	 *
+	 * @return void
+	 */
+	public function testAResultWithoutAStatusIsAnswered200(): void {
+		$this->throttler->expects($this->never())->method('registerAttempt');
+
+		$response = $this->host()->run(write: static fn (): array => []);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: [], actual: $response->getData());
+	}//end testAResultWithoutAStatusIsAnswered200()
+
+	/**
 	 * Each stated refusal maps to its HTTP status and names itself in the body.
 	 *
 	 * @return void

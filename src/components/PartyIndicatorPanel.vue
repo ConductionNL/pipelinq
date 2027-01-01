@@ -415,22 +415,32 @@ export default {
 }
 
 .party-indicators__item {
+	position: relative;
 	padding: 8px 12px;
-	border-inline-start: 4px solid var(--color-border-dark);
 	border-radius: var(--border-radius);
 	background: var(--color-background-hover);
 }
 
+/* The status edge is a straight bar that stops where the corner curve starts. */
+.party-indicators__item::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--party-indicator-edge, var(--color-border-dark));
+	pointer-events: none;
+}
+
 .party-indicators__item--critical {
-	border-inline-start-color: var(--color-error);
+	--party-indicator-edge: var(--color-error);
 }
 
 .party-indicators__item--warning {
-	border-inline-start-color: var(--color-warning);
+	--party-indicator-edge: var(--color-warning);
 }
 
 .party-indicators__item--info {
-	border-inline-start-color: var(--color-info);
+	--party-indicator-edge: var(--color-info);
 }
 
 .party-indicators__head {

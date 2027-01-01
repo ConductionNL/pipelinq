@@ -22,18 +22,18 @@ use OCA\Pipelinq\Service\NoticeRecipient;
 use OCA\Pipelinq\Service\Portal\PortalActor;
 use OCA\Pipelinq\Service\Portal\PortalClient;
 use OCA\Pipelinq\Service\RemainingMinutes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Pipelinq\Service\NoticeRecipient
- * @covers \OCA\Pipelinq\Service\RemainingMinutes
- * @covers \OCA\Pipelinq\Service\Portal\PortalActor
- * @covers \OCA\Pipelinq\Service\Portal\PortalClient
- * @covers \OCA\Pipelinq\Service\Marketing\PreferenceChoice
- * @covers \OCA\Pipelinq\BackgroundJob\ReminderWindow
- * @uses \OCA\Pipelinq\Service\NoticedObject
  */
+#[CoversClass(\OCA\Pipelinq\Service\NoticeRecipient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\RemainingMinutes::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalActor::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Portal\PortalClient::class)]
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\PreferenceChoice::class)]
+#[CoversClass(\OCA\Pipelinq\BackgroundJob\ReminderWindow::class)]
 #[UsesClass(\OCA\Pipelinq\Service\NoticedObject::class)]
 class ValueObjectsTest extends TestCase {
 

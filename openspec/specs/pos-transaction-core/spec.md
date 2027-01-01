@@ -105,6 +105,7 @@ The totals panel MUST update in real time as line items are added, edited, or re
 - WHEN the totals panel is displayed
 - THEN `subtotal` MUST equal 67.27
 - AND `total` MUST equal `subtotal + totalTax`
+@e2e exclude covered by tests/Unit/Service/PosTransactionSubtotalTest.php::testSubtotalSumsEveryLine and ::testTotalIsSubtotalPlusTax (phpunit: computeTotals sums three lines to a subtotal of 67.27, and the total is the subtotal plus the total tax); the totals panel rendering is not driven here
 
 #### Scenario: Tax breakdown groups by rate
 @e2e exclude covered by PosTransactionServiceTest::testComputeTotalsGroupsTaxByRate (phpunit): lines at 9% (base 22.00) and 21% (base 45.00) give two breakdown rows 1.98 and 9.45 and totalTax 11.43.

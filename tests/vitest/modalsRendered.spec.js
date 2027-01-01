@@ -536,7 +536,10 @@ describe('CustomerLookupModal', () => {
 			vi.advanceTimersByTime(400)
 			await flushPromises()
 			expect(customers.searchCustomers).toHaveBeenCalledTimes(1)
-			expect(customers.searchCustomers).toHaveBeenCalledWith('ann', 20)
+			expect(customers.searchCustomers).toHaveBeenCalledWith('ann', {
+				limit: 20,
+				signal: expect.any(AbortSignal),
+			})
 
 			const rows = wrapper.findAll('.customer-lookup__row')
 			expect(rows.map((r) => r.find('strong').text())).toEqual([

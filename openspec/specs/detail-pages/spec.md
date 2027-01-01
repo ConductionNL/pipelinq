@@ -59,6 +59,7 @@ row under the page header. The full profile SHALL keep the follow row on those p
 - **THEN** the header ends in its breadcrumb line, without "Volgen"
 
 #### Scenario: Full profile keeps following
+@e2e exclude covered by tests/vitest/detailFollowRowOff.spec.js::ClientDetail keeps its follow row and its schema in the full profile (vitest): the full-profile manifest of the client and contact person pages does not switch the follow row off, and the simple profile only overrides it.
 
 - **WHEN** an administrator sets the full structure profile
 - **THEN** the client and contact person pages draw the follow row as before
@@ -75,6 +76,7 @@ ticket page. The full profile SHALL keep the follow row on those pages.
 - **AND** the tabs start directly under the next-step card
 
 #### Scenario: Full profile keeps following on task, Z report and social post pages
+@e2e exclude covered by tests/vitest/detailFollowRowOff.spec.js::TaskDetail keeps its follow row in the full profile (vitest): the full-profile manifest of the task, Z report and social post pages does not switch the follow row off.
 
 - **WHEN** an administrator sets the full structure profile
 - **THEN** the task, Z report and social post pages draw the follow row as before

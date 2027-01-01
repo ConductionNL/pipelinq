@@ -210,7 +210,7 @@ class RedemptionService implements RedemptionServiceInterface {
 			throw new RuntimeException('Insufficient balance.');
 		}
 
-		$this->assertWithinCustomerLimit(option: $option, accountId: $accountId, optionId: $optionId);
+		$this->assertWithinCustomerLimit(option: $option, use: ['accountId' => $accountId, 'optionId' => $optionId]);
 
 		return $cost;
 	}//end assertRedemptionEligible()
@@ -218,21 +218,20 @@ class RedemptionService implements RedemptionServiceInterface {
 	/**
 	 * Refuse a redemption once the account used the option as often as its per-customer limit allows.
 	 *
-	 * @param array<string, mixed> $option    The redemption option.
-	 * @param string               $accountId The account's id.
-	 * @param string               $optionId  The option's id.
+	 * @param array<string, mixed>                       $option The redemption option.
+	 * @param array{accountId: string, optionId: string} $use    The account's id and the option's id.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the limit is reached.
 	 */
-	private function assertWithinCustomerLimit(array $option, string $accountId, string $optionId): void {
+	private function assertWithinCustomerLimit(array $option, array $use): void {
 		$perCustomerLimit = $option['perCustomerLimit'] ?? null;
 		if ($perCustomerLimit === null || (int)$perCustomerLimit <= 0) {
 			return;
 		}
 
-		$usedCount = $this->countUsedRedemptions(accountId: $accountId, optionId: $optionId);
+		$usedCount = $this->countUsedRedemptions(accountId: $use['accountId'], optionId: $use['optionId']);
 		if ($usedCount >= (int)$perCustomerLimit) {
 			throw new RuntimeException('Redemption limit reached for this option.');
 		}

@@ -23,10 +23,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Search;
 
 use OCA\Pipelinq\Service\Search\HtmlTextExtractor;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\Pipelinq\Service\Search\HtmlTextExtractor
- */
+#[CoversClass(\OCA\Pipelinq\Service\Search\HtmlTextExtractor::class)]
 class HtmlTextExtractorTest extends TestCase {
 
 	/**

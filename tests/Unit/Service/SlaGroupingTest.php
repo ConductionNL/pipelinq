@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\SlaGrouping;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for SlaGrouping: the group keys a tracked SLA subject falls under, per groupBy mode, and the group names.
- *
- * @covers \OCA\Pipelinq\Service\SlaGrouping
  */
+#[CoversClass(\OCA\Pipelinq\Service\SlaGrouping::class)]
 class SlaGroupingTest extends TestCase {
 
 	/**

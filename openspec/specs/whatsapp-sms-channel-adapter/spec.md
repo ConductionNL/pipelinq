@@ -42,6 +42,7 @@ The adapter MUST track the WhatsApp 24-hour customer-service window per contact 
 - THEN the send MUST succeed and `windowExpiresAt` on the new message MUST be 10:00 next day.
 
 #### Scenario: 24-hour session-message window enforcement, case 2
+@e2e exclude covered in part by tests/Unit/Service/WhatsAppAdapterTest.php::testAFreeFormSendThirtyHoursAfterTheLastInboundIsRefusedWithoutReachingAProvider (phpunit): a free-form send 30 hours after the last inbound is refused as `sessionWindowExpired` and no provider is asked to send. Not asserted: the 409 status and the one-click template flow; MessagingService passes the refusal on as `template-required`, not as a 409 (a wording gap for the spec or the API)
 
 - GIVEN the last inbound from a contact was 30 hours ago
 - WHEN the adapter sends a free-form message
@@ -132,6 +133,7 @@ The adapter MUST refuse to send WhatsApp or SMS to a contact whose `consent_reco
 Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that would breach a `hardStop: true` budget MUST be refused; sends past the `alertThresholdPct` MUST trigger a notification but proceed.
 
 #### Scenario: Send-budget enforcement per month, case 1
+@e2e exclude covered in part by tests/Unit/Service/BudgetServiceTest.php::testTheLastMessageOfAHardStopBudgetPassesAndTheNextIsRefused (phpunit): with 4.999 of 5.000 sent under a hard stop the 5.000th send is allowed and, once recorded, the next attempt is refused; the adapters answer a refused send as `budgetExceeded` (SmsAdapterTest). The admin notification is fired by the threshold alert, not by the refusal, and is not asserted here
 
 - GIVEN a monthly budget of 5.000 messages with `hardStop: true` and 4.999 already sent
 - WHEN a 6th attempt is made
@@ -156,22 +158,31 @@ Each provider MUST be capped by a per-tenant `message_send_budget`. Sends that w
 Outbound message cost MUST be captured from the provider's delivery webhook (where exposed) or estimated from the provider's published price-list when not exposed, and written to `message.costEur` for budget and reporting purposes.
 
 #### Scenario: Cost capture from provider webhooks, case 1
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testConvertsTheVendorPriceToEur (phpunit): a webhook with `Price` and `PriceUnit` sets `costEur` from the price converted to EUR, rounded to six decimals, with `costEstimated` false; tests/Unit/Service/BudgetServiceTest.php::testRecordSendAdvancesCounters (phpunit) shows `currentPeriodCostEur` rises by the recorded cost
 
 - GIVEN Twilio's delivery webhook includes a `Price` field
 - WHEN the webhook arrives
 - THEN the `message.costEur` MUST be set from that value converted to EUR using the daily ECB rate, and `currentPeriodCostEur` MUST be incremented.
 
+@e2e exclude covered by DeliveryCostRecorderTest::testTwilioPriceIsConvertedSavedAndBudgeted (phpunit): a delivered Twilio callback with Price -0.5 USD saves costEur 0.45 on the message and raises currentPeriodCostEur by the same amount, leaving currentPeriodMessages as it was; SmsAdapterTest::testADeliveryWebhookRecordsItsCostInsteadOfIngesting shows the SMS webhook hands the body to the recorder
+
 #### Scenario: Cost capture from provider webhooks, case 2
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testEstimatesFromThePriceTable (phpunit): without a usable cost in the webhook the cost comes from the price table for the given category and country, with `costEstimated` true in the metadata; testEstimatesAUtilityMessageInTheNetherlandsByDefault covers the defaults
 
 - GIVEN Meta Cloud API does not return per-message cost in the webhook
 - WHEN the delivery webhook arrives
 - THEN the cost MUST be estimated from the provider's static price table (per-conversation pricing tier by category and country), and the `costEur` MUST be flagged `estimated: true` in the message metadata.
 
+@e2e exclude covered by DeliveryCostRecorderTest::testMetaDeliveryIsEstimatedFromThePriceTable (phpunit): a Meta delivered status for a marketing message saves the price-table estimate with costEstimated true and adds it to the budget; WhatsAppAdapterTest::testADeliveryWebhookRecordsItsCostInsteadOfIngesting shows the WhatsApp webhook hands the body to the recorder
+
 #### Scenario: Cost capture from provider webhooks, case 3
+@e2e exclude covered by tests/Unit/Service/CostCaptureServiceTest.php::testMarksThePriceAsPendingWithoutARate (phpunit): with no rate the source currency and amount are kept and `costCurrencyPending` is true, and tests/Unit/Service/CostReconciliationServiceTest.php::testReconcileConvertsAndSavesUnderTheRowId (phpunit) converts the pending row to EUR once the rate is there
 
 - GIVEN the daily ECB rate fetch fails
 - WHEN a non-EUR-priced provider sends a webhook
 - THEN the cost MUST be persisted in source currency with a follow-up reconciliation job to apply EUR once the rate becomes available.
+
+@e2e exclude covered by DeliveryCostRecorderTest::testAMissingRateKeepsTheCostPendingAndTheBudgetUntouched (phpunit): with no rate the message keeps costSourceAmount 0.5 and costCurrency USD with costCurrencyPending true, and the budget is unchanged; DeliveryCostRecorderTest::testAMessageIsCountedOnce shows a repeated callback adds nothing
 
 ### Requirement: Media attachment support (REQ-WSA-008)
 
@@ -200,12 +211,14 @@ Inbound and outbound messages MUST support image, document, audio, and video att
 The adapter MUST periodically sync template approval state from Meta (and equivalent for BSPs) and reflect status changes in `message_template.status`, alerting on rejections.
 
 #### Scenario: Template approval lifecycle sync, case 1
+@e2e exclude covered by TemplateApprovalSyncServiceTest::testAPendingTemplateApprovedByTheProviderBecomesApproved and MessagingServiceCoverageTest::testPreflightAsksForApprovedTemplatesOfTheRegister (phpunit): a pending template the provider reports approved is saved in place as approved with a new lastSyncedAt, and the send picker's preflight offers only approved templates
 
 - GIVEN a template was submitted as `pending`
 - WHEN the sync job runs and Meta reports it as `approved`
 - THEN the local `status` MUST update to `approved`, `lastSyncedAt` MUST update, and the template MUST become available in send-pickers.
 
 #### Scenario: Template approval lifecycle sync, case 2
+@e2e exclude covered by TemplateApprovalSyncServiceTest::testAnApprovedTemplateDisabledByTheProviderIsDisabledAndNotified and MessagingServiceCoverageTest::testPreflightAsksForApprovedTemplatesOfTheRegister (phpunit): an approved template the provider disables is saved in place as disabled and the admin gets one messaging_template_status_changed notification, and the send picker's preflight offers only approved templates. Not asserted: the provider's reason in the Templates table on board PqAdminConnections, and that a send already in flight completes
 
 - GIVEN a previously approved template is `disabled` by Meta (e.g. for category violation)
 - WHEN the sync detects the change
@@ -213,6 +226,7 @@ The adapter MUST periodically sync template approval state from Meta (and equiva
 - AND the alert is a Nextcloud notification; the Templates table on board `PqAdminConnections` shows the status with the provider's reason.
 
 #### Scenario: Template approval lifecycle sync, case 3
+@e2e exclude covered by TemplateApprovalSyncServiceTest::testTheSyncAfterAnOutageReconcilesEveryChangeAndAlertsOnRejectedAndDisabled (phpunit): a sync that fails because the provider is unreachable changes nothing, and the next successful sync stores every changed status and notifies the admin once per template that became rejected or disabled
 
 - GIVEN the sync job cannot reach Meta for 24 hours
 - WHEN the next sync attempt succeeds

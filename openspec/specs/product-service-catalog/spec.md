@@ -433,11 +433,13 @@ A service in the catalogue SHALL be a `product` object with `type: service`, not
 - THEN "Passport application" is returned with its summary, audience, UPL reference and both tariff rows
 
 #### Scenario: A service scheduled for next month
+@e2e exclude covered by ProductServicePublicReadTest::testOnlyAPublishedCurrentServiceIsPublic (phpunit): the 'scheduled' case (publishFrom after now) is not readable by the public group, so an anonymous read of it is refused by the register's access rules
 - GIVEN a service with `publishFrom` next month
 - WHEN an anonymous client asks for it by id
 - THEN the response is 404
 
 #### Scenario: Commercial products stay private
+@e2e exclude covered by ProductServicePublicReadTest::testOnlyAPublishedCurrentServiceIsPublic (phpunit): the 'goods' case (a product that is not of type service) is not readable by the public group, so an anonymous list does not return it
 - GIVEN a product of type `goods` used at the till
 - WHEN an anonymous client lists published products
 - THEN it is not returned

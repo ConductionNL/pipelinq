@@ -33,7 +33,10 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
 	expect(
 		response.ok(),
@@ -62,8 +65,14 @@ test.afterAll(async () => {
 
 // @e2e openspec/specs/pos-refund-return/spec.md#scenario-32-view-refund-audit-trail
 test('a refund that is created and rejected has an audit entry for each step, with user and time', async () => {
-	const transaction = await create('posTransaction', { cashier: ADMIN.username, status: 'draft' })
-	const reason = await create('refundReason', { code: `E2E-${RUN}`, label: 'Damaged on arrival' })
+	const transaction = await create('posTransaction', {
+		cashier: ADMIN.username,
+		status: 'draft',
+	})
+	const reason = await create('refundReason', {
+		code: `E2E-${RUN}`,
+		label: 'Damaged on arrival',
+	})
 	const refund = await create('posRefund', {
 		originalTransaction: transaction,
 		cashier: ADMIN.username,
@@ -80,7 +89,9 @@ test('a refund that is created and rejected has an audit entry for each step, wi
 	const trail = await api.get(`${OR}/posRefund/${refund}/audit-trails`)
 	expect(trail.ok()).toBeTruthy()
 	const body = await trail.json()
-	const entries: Array<Record<string, unknown>> = Array.isArray(body) ? body : body.results
+	const entries: Array<Record<string, unknown>> = Array.isArray(body)
+		? body
+		: body.results
 
 	const actions = entries.map((entry) => entry.action).sort()
 	expect(actions).toEqual(['create', 'update'])

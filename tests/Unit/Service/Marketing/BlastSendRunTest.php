@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Service\Marketing\BlastSendRun;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * A blast send counts the contacts it left out.
- *
- * @covers \OCA\Pipelinq\Service\Marketing\BlastSendRun
  */
+#[CoversClass(\OCA\Pipelinq\Service\Marketing\BlastSendRun::class)]
 class BlastSendRunTest extends TestCase {
 
 	/**
