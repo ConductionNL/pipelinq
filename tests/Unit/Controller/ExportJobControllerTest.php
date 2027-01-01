@@ -383,7 +383,7 @@ class ExportJobControllerTest extends TestCase {
 	 */
 	public function testShowJobReturnsJob(): void {
 		$this->authenticate('analyst');
-		$this->jobs->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
+		$this->jobs->expects($this->once())->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
 
 		$response = $this->controller->showJob('job-1');
 		$data = $response->getData();
@@ -528,7 +528,7 @@ class ExportJobControllerTest extends TestCase {
 	 */
 	public function testTestRunReturnsSampleResult(): void {
 		$this->authenticate('analyst');
-		$this->jobs->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
+		$this->jobs->expects($this->once())->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
 		$this->jobs->expects($this->once())
 			->method('testRun')
 			->with(job: self::STORED_JOB)
@@ -561,7 +561,7 @@ class ExportJobControllerTest extends TestCase {
 		$this->authenticate('analyst');
 		$this->request->expects($this->never())->method('getParam');
 		$this->request->expects($this->never())->method('getParams');
-		$this->jobs->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
+		$this->jobs->expects($this->once())->method('getJob')->with(id: 'job-1')->willReturn(self::STORED_JOB);
 		$this->jobs->method('testRun')->willReturn(
 			['success' => false, 'sample_rows' => 0, 'errors' => ['No source schemas selected.'], 'samples' => []]
 		);
@@ -1147,7 +1147,7 @@ class ExportJobControllerTest extends TestCase {
 	 */
 	public function testDescribeScheduleAnswersInDutchForADutchUser(): void {
 		$this->authenticate(uid: 'analyst');
-		$this->request->method('getParam')->with('expression', '')->willReturn(value: ' 0 2 * * * ');
+		$this->request->expects($this->once())->method('getParam')->with('expression', '')->willReturn(value: ' 0 2 * * * ');
 		$this->jobs->expects($this->once())->method('describeSchedule')
 			->with('0 2 * * *', 'nl')
 			->willReturn(value: 'Dagelijks om 02:00');

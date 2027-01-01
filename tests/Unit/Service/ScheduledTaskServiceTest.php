@@ -309,8 +309,7 @@ class ScheduledTaskServiceTest extends TestCase {
 	public function testAuthorizeAllowsGroupMember(): void {
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->groupManager->method('isInGroup')
-			->with('dave', 'team-a')
-			->willReturn(true);
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['dave', 'team-a'], array_slice($args, 0, count(['dave', 'team-a']))) ?? true));
 
 		$service = $this->makeService();
 		$service->authorizeTaskMutation(
@@ -611,7 +610,7 @@ class ScheduledTaskServiceTest extends TestCase {
 		$alice->method('getUID')->willReturn('alice');
 		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturn([$lead, $alice]);
-		$this->groupManager->method('get')->with('teamleads')->willReturn($group);
+		$this->groupManager->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['teamleads'], array_slice($args, 0, count(['teamleads']))) ?? $group));
 
 		$stub = $this->overdueStub(
 			task: [

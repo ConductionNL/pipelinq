@@ -181,7 +181,7 @@ class PortalAuditServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRecentLimitsAndCounts(): void {
-		$this->repository->method('findAll')->with('portalAuditEvent')->willReturn(
+		$this->repository->expects($this->atLeastOnce())->method('findAll')->with('portalAuditEvent')->willReturn(
 			[
 				['occurredAt' => '2026-01-01', 'n' => 1],
 				['occurredAt' => '2026-03-01', 'n' => 3],

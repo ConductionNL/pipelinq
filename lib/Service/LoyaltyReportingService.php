@@ -38,7 +38,6 @@ use OCA\Pipelinq\Util\OptionalPayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 use Override;
-use Psr\Log\LoggerInterface;
 
 /**
  * Read-only reporting service.
@@ -66,7 +65,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 * @param LoyaltyAccountService $accountService The account service.
 	 * @param PointsLedgerService $ledgerService The ledger service.
 	 * @param LoyaltyProgrammeService $programmeService The programme service.
-	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-084).
 	 * @param TierService $tierService Reads the programme's tier rules, which name the tiers.
 	 * @param LoyaltyKpiReader $kpiReader The programme figures from the loyalty template.
@@ -76,7 +74,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 		private LoyaltyAccountService $accountService,
 		private PointsLedgerService $ledgerService,
 		private LoyaltyProgrammeService $programmeService,
-		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly TierService $tierService,
 		private readonly LoyaltyKpiReader $kpiReader,
@@ -234,14 +231,9 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 	 */
 	#[Override]
 	public function getTierReport(string $programmeId): array {
-		// The accounts per tier come from the loyalty template's render; when the
-		// engine cannot answer, the PHP path still renders the report.
-		try {
-			$byTier = $this->kpiReader->figures(query: ['programmeId' => $programmeId])['tierDistribution'];
-		} catch (\Throwable $e) {
-			$this->logger->debug('Pipelinq: tier report from the loyalty template failed; using PHP fallback', ['exception' => $e->getMessage()]);
-			return $this->getTierReportPhp(programmeId: $programmeId);
-		}
+		// The accounts per tier come from the loyalty template's render; a render the
+		// engine cannot run is refused, not replaced by a count of our own.
+		$byTier = $this->kpiReader->figures(query: ['programmeId' => $programmeId])['tierDistribution'];
 
 		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
 	}//end getTierReport()
@@ -278,27 +270,6 @@ class LoyaltyReportingService implements LoyaltyReportingServiceInterface {
 
 		return $report;
 	}//end nameTiers()
-
-	/**
-	 * PHP fallback for {@see getTierReport()} — the original hydrate-and-bucket
-	 * implementation, retained as the degradation path when the OpenRegister
-	 * aggregation runner is unavailable.
-	 *
-	 * @param string $programmeId The programme UUID.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function getTierReportPhp(string $programmeId): array {
-		$accounts = $this->accountService->listAccountsForProgramme(programmeId: $programmeId, limit: 10000);
-
-		$byTier = [];
-		foreach ($accounts as $a) {
-			$tierId = (string)($a['currentTierId'] ?? 'unassigned');
-			$byTier[$tierId] = ($byTier[$tierId] ?? 0) + 1;
-		}
-
-		return $this->nameTiers(programmeId: $programmeId, byTier: $byTier);
-	}//end getTierReportPhp()
 
 	/**
 	 * Expiry forecast: how many points are scheduled to expire in the next $days days.

@@ -177,4 +177,66 @@ class ProspectControllerTest extends TestCase {
 
 		$this->assertSame(200, $this->controller->index()->getStatus());
 	}//end testIndexPassesLimitZeroThrough()
+
+	/**
+	 * A lens narrows the answer to its prospects and counts them.
+	 *
+	 * @return void
+	 */
+	public function testIndexNarrowsToTheLens(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'lens' ? 'good-fit' : $default
+		);
+		$this->discoveryService->method('discover')->willReturn(
+			['prospects' => [['kvkNumber' => '1', 'fitScore' => 90], ['kvkNumber' => '2', 'fitScore' => 40]], 'total' => 2]
+		);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(expected: ['1'], actual: array_column(array: $data['prospects'], column_key: 'kvkNumber'));
+		$this->assertSame(expected: 1, actual: $data['total']);
+	}//end testIndexNarrowsToTheLens()
+
+	/**
+	 * A lens asks discovery for every prospect, counts all its matches and then applies the limit.
+	 *
+	 * @return void
+	 */
+	public function testALensCountsBeyondTheLimit(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'lens' => 'good-fit',
+				'limit' => '1',
+				default => $default,
+			}
+		);
+		$this->discoveryService->expects($this->once())->method('discover')
+			->with(false, 0)
+			->willReturn(
+				['prospects' => [['kvkNumber' => '1', 'fitScore' => 95], ['kvkNumber' => '2', 'fitScore' => 40], ['kvkNumber' => '3', 'fitScore' => 80]], 'total' => 3]
+			);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(expected: ['1'], actual: array_column(array: $data['prospects'], column_key: 'kvkNumber'));
+		$this->assertSame(expected: 2, actual: $data['total']);
+		$this->assertSame(expected: 1, actual: $data['displayed']);
+	}//end testALensCountsBeyondTheLimit()
+
+	/**
+	 * Without a lens every prospect comes back, with the total discovery gave.
+	 *
+	 * @return void
+	 */
+	public function testIndexWithoutALensKeepsEveryProspect(): void {
+		$this->request->method('getParam')->willReturnArgument(1);
+		$this->discoveryService->method('discover')->willReturn(
+			['prospects' => [['kvkNumber' => '1', 'fitScore' => 90], ['kvkNumber' => '2', 'fitScore' => 40]], 'total' => 2]
+		);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(expected: ['1', '2'], actual: array_column(array: $data['prospects'], column_key: 'kvkNumber'));
+		$this->assertSame(expected: 2, actual: $data['total']);
+	}//end testIndexWithoutALensKeepsEveryProspect()
 }//end class

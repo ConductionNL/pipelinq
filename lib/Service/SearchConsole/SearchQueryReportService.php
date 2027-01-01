@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\ObjectPageReader;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -112,7 +113,7 @@ class SearchQueryReportService implements SearchQueryReportServiceInterface {
 	 *
 	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-search-queries-page-lists-top-queries
 	 */
-	#[\Override]
+	#[Override]
 	public function topQueries(?string $from = null, ?string $to = null, int $limit = 50, ?string $property = null): array {
 		return $this->topQueriesIn(window: $this->window(from: $from, to: $to), query: ['limit' => $limit, 'property' => $property]);
 	}//end topQueries()
