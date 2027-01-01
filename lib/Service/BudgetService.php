@@ -40,6 +40,7 @@ use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCA\Pipelinq\Service\Support\SchemaRowArrays;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -220,7 +221,7 @@ class BudgetService implements BudgetServiceInterface {
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function resetPeriods(): int {
 		$rows = $this->loadAllBudgets();
 		if ($rows === []) {

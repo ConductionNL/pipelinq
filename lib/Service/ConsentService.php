@@ -39,6 +39,7 @@ use OCA\Pipelinq\Util\RegisterOptions;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCA\Pipelinq\Service\Support\SchemaRowArrays;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -250,7 +251,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
 	 * @spec openspec/specs/consent-in-integriq/spec.md#requirement-lateststate-asks-integriq-as-a-probe-req-cii-007
 	 */
-	#[\Override]
+	#[Override]
 	public function latestState(string $contactId, string $channel): string {
 		if ($contactId === '' || $channel === '') {
 			return 'unknown';
@@ -328,7 +329,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
-	#[\Override]
+	#[Override]
 	public function recordOptIn(
 		string $contactId,
 		string $channel,
@@ -358,7 +359,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
-	#[\Override]
+	#[Override]
 	public function recordOptOut(
 		string $contactId,
 		string $channel,
@@ -562,7 +563,7 @@ class ConsentService implements ConsentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
-	#[\Override]
+	#[Override]
 	public function replayPending(string $contactId = ''): array {
 		$counts = ['replayed' => 0, 'failed' => 0];
 		if ($this->integriq->isCutover() === false) {
