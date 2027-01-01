@@ -62,10 +62,6 @@ class AttributionService implements AttributionServiceInterface {
 	 */
 	private const DEFAULT_REGISTER_SLUG = 'pipelinq';
 
-	/**
-	 * Default BlastDelivery schema slug.
-	 */
-	private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'blastDelivery';
 
 	/**
 	 * Default AttributionLink schema slug.
@@ -216,26 +212,34 @@ class AttributionService implements AttributionServiceInterface {
 			return;
 		}
 
-		$deal = $this->loadDeal(id: $dealId);
-		$closedWonAt = $this->extractClosedWonAt(deal: $deal);
-		$value = $this->extractDealValue(deal: $deal);
-
-		$payload = [
-			'blastId' => $blastId,
-			'contactId' => $contactId,
-			'dealId' => $dealId,
-			'firstClickAt' => (string)($delivery['firstClickAt'] ?? ''),
-			'closedWonAt' => $closedWonAt,
-			'attributedValue' => $value,
-			'currency' => $this->currencyOf(deal: $deal),
-			'createdAt' => $this->nowIso(),
-		];
-
 		$this->saveObject(
-			payload: $payload,
+			payload: $this->attributionLink(delivery: $delivery, dealId: $dealId),
 			schemaSlug: $this->getAttributionLinkSchemaSlug(),
 		);
 	}//end linkBlastToDeal()
+
+	/**
+	 * The AttributionLink row of a delivery's blast, contact and the closed-won deal.
+	 *
+	 * @param array<string, mixed> $delivery The BlastDelivery (carries blastId, contactId, firstClickAt).
+	 * @param string               $dealId   Lead UUID or slug (closed-won).
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function attributionLink(array $delivery, string $dealId): array {
+		$deal = $this->loadDeal(id: $dealId);
+
+		return [
+			'blastId' => (string)($delivery['blastId'] ?? ''),
+			'contactId' => (string)($delivery['contactId'] ?? ''),
+			'dealId' => $dealId,
+			'firstClickAt' => (string)($delivery['firstClickAt'] ?? ''),
+			'closedWonAt' => $this->extractClosedWonAt(deal: $deal),
+			'attributedValue' => $this->extractDealValue(deal: $deal),
+			'currency' => $this->currencyOf(deal: $deal),
+			'createdAt' => $this->nowIso(),
+		];
+	}//end attributionLink()
 
 	/**
 	 * Return the sum of `attributedValue` across every AttributionLink
@@ -273,6 +277,7 @@ class AttributionService implements AttributionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-08-performance-dashboard/tasks.md#performancedashboard-vue-task-3-4-of-giant
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 */
+	#[\Override]
 	public function getBlastAttributionSummary(string $blastId): array {
 		$rows = $this->loadAttributionLinks(filters: ['blastId' => $blastId]);
 		$total = 0.0;

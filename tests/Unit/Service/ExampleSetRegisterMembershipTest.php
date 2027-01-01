@@ -101,7 +101,6 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 			'programmeWorkItem',
 			'estimationScale',
 			'programmeEstimate',
-			'programmeCycle',
 		];
 		foreach ($programme as $schema) {
 			self::assertContains(

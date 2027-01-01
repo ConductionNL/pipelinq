@@ -83,6 +83,7 @@ class RemoveBrpMonitorState implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-pipelinq-does-not-monitor-the-brp-connection
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Remove the BRP monitor jobs and reports (the monitor moved to integriq)';
 	}//end getName()
@@ -96,6 +97,7 @@ class RemoveBrpMonitorState implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-pipelinq-does-not-monitor-the-brp-connection
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (self::RETIRED_JOBS as $jobClass) {
 			try {

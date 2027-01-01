@@ -25,21 +25,25 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use OCA\Pipelinq\Repair\NormalisePartyFormFields;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for NormalisePartyFormFields.
  */
 #[CoversClass(\OCA\Pipelinq\Repair\NormalisePartyFormFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class NormalisePartyFormFieldsTest extends TestCase {
 	/**
 	 * A stated language moves into correspondenceLanguage.
@@ -98,6 +102,13 @@ class NormalisePartyFormFieldsTest extends TestCase {
 			public array $saved = [];
 
 			/**
+			 * The flattened save options per save.
+			 *
+			 * @var array<int,array<int|string,mixed>>
+			 */
+			public array $options = [];
+
+			/**
 			 * Stored rows.
 			 *
 			 * @param mixed ...$args Ignored.
@@ -121,6 +132,7 @@ class NormalisePartyFormFieldsTest extends TestCase {
 			 */
 			public function saveObject(array $object, mixed ...$rest): void {
 				$rest = LegacyObjectArgs::flatten(args: $rest);
+				$this->options[] = $rest;
 				$this->saved[] = $object;
 			}//end saveObject()
 		};
@@ -132,6 +144,8 @@ class NormalisePartyFormFieldsTest extends TestCase {
 		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame([['id' => 'a', 'name' => 'Bakkerij', 'industry' => ['Retail']]], $objectService->saved);
+		$this->assertSame('a', $objectService->options[0]['uuid']);
+		$this->assertSame(['7', '11'], [$objectService->options[0]['register'], $objectService->options[0]['schema']]);
 	}//end testTheRunSavesOnlyPartiesThatNeedIt()
 
 	/**

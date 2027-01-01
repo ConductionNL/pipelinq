@@ -19,23 +19,24 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Demo;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
-use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
-use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
-use OCP\App\IAppManager;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
+use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
+use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
+use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\Demo\DemoUserFields;
+use OCA\Pipelinq\Service\RegisterResolverService;
+use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\Pipelinq\Service\Demo\DemoRegisterImporter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\OpenRegisterAppImport::class)]
@@ -45,6 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Demo\DemoUserFields::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ConfigFragmentValue::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Demo\ExampleUserAccounts::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DemoRegisterImporterTest extends TestCase {
 	/**
 	 * Calls the fake OpenRegister services received, in order.
@@ -175,7 +177,7 @@ class DemoRegisterImporterTest extends TestCase {
 		return new DemoRegisterImporter(
 			descriptor: new DemoRecordsDescriptor(appManager: $appManager, userFields: $userFields, logger: $logger),
 			configurationService: $configuration,
-			sweeper: new DemoRecordSweeper(appConfig: $appConfig, schemaMapper: $schemaMapper, objectService: $objectService),
+			sweeper: new DemoRecordSweeper(registerResolver: new RegisterResolverService(appConfig: $appConfig), schemaMapper: $schemaMapper, objectService: $objectService),
 			logger: $logger,
 		);
 	}//end importer()

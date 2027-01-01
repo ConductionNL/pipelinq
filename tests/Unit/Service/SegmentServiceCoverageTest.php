@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Signal double with a fixed catalogue and no real collaborators.
@@ -92,11 +93,12 @@ class CoverageSignalService extends SegmentSignalService {
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleTree::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SegmentRulePosition::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SegmentRuleLeaf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentQueryCompiler::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentPlainNumber::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentObjectStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentRuleValidator::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\SegmentSettings::class)]
@@ -574,6 +576,33 @@ class SegmentServiceCoverageTest extends TestCase {
 		$this->assertSame(2, $saved['object']['estimatedSize']);
 		$this->assertSame([['estimate:s1', 2, 120]], $this->cacheSets);
 	}//end testUpdateSegmentPersistsAndWritesThroughCache()
+
+	/**
+	 * Another privileged user edits a segment: the change is stored and
+	 * `createdBy` stays the creator's, even when the body names the editor.
+	 *
+	 * @spec openspec/specs/marketing-segmentation/spec.md#scenario-another-privileged-user-edits-a-segment
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersEditStoresTheChangeAndKeepsTheCreator(): void {
+		$this->objectService->store['segment']['s1'] = [
+			'name' => 'Retail',
+			'entityType' => 'contact',
+			'createdBy' => 'user-a',
+			'rules' => $this->retail(),
+		];
+
+		$result = $this->service->updateSegment(
+			segmentId: 's1',
+			payload: ['rules' => ['field' => 'employees', 'operator' => 'gte', 'value' => 10], 'createdBy' => 'user-b']
+		);
+
+		$this->assertArrayNotHasKey(key: 'error', array: $result);
+		$saved = $this->objectService->saved[0]['object'];
+		$this->assertSame(expected: 'user-a', actual: $saved['createdBy']);
+		$this->assertSame(expected: ['field' => 'employees', 'operator' => 'gte', 'value' => 10], actual: $saved['rules']['children'][0]);
+	}//end testAnotherUsersEditStoresTheChangeAndKeepsTheCreator()
 
 	/**
 	 * A failed update save is reported and nothing is cached.

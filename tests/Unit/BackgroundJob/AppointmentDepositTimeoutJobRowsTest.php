@@ -21,23 +21,26 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\AppointmentDepositTimeoutJob;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the candidate rows of AppointmentDepositTimeoutJob.
  */
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\AppointmentDepositTimeoutJob::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AppointmentDepositTimeoutJobRowsTest extends TestCase {
 
 	/**
@@ -76,7 +79,7 @@ class AppointmentDepositTimeoutJobRowsTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ['register' => 'pipelinq', 'booking_schema' => 'booking'][$key] ?? $default
 		);
 
-		$job = new AppointmentDepositTimeoutJob($this->createMock(ITimeFactory::class), $container, $config, $deposits, $this->createMock(LoggerInterface::class));
+		$job = new AppointmentDepositTimeoutJob($this->createMock(ITimeFactory::class), $container, $config, $deposits, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
 		$method = new \ReflectionMethod($job, 'run');
 		$method->invoke($job, null);
 	}//end runWith()

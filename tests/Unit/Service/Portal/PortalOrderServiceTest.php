@@ -25,9 +25,9 @@ use OCA\Pipelinq\Service\Portal\PortalOrderService;
 use OCA\Pipelinq\Service\Portal\PortalScopeResolver;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the order read facade over POS transactions.
@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalScopeResolver::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\ScopedOwner::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SettingsLoadService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PortalOrderServiceTest extends TestCase {
 	/**
 	 * The fake portal repository.

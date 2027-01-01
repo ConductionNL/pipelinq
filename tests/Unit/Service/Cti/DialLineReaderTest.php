@@ -16,14 +16,16 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use OCA\Pipelinq\Service\Cti\AgentPresenceReader;
 use OCA\Pipelinq\Service\Cti\DialLineReader;
 use OCA\Pipelinq\Service\CtiService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Service\Calls\FakeObjectStore;
 use OCA\Pipelinq\Tests\Unit\Support\FakeBackgroundAccount;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * An agent's dial line: off without a platform, a switch or an extension;
@@ -37,11 +39,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\BackgroundServiceAccount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ServiceAccount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ServiceAccountUnavailableException::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DialLineReaderTest extends TestCase {
 	/**
 	 * The store.
@@ -108,7 +112,7 @@ class DialLineReaderTest extends TestCase {
 
 		return new DialLineReader(
 			ctiService: $cti,
-			presence: new AgentPresenceReader(appConfig: $appConfig, container: $container, account: $this->world->account, logger: new NullLogger(), appManager: $this->installedApps()),
+			presence: new AgentPresenceReader(appConfig: $appConfig, registerResolver: new RegisterResolverService(appConfig: $appConfig), container: $container, account: $this->world->account, logger: new NullLogger(), appManager: $this->installedApps()),
 		);
 	}//end reader()
 

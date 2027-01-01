@@ -25,14 +25,15 @@ use OCA\Pipelinq\Controller\SetupController;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * The currency is the one step the wizard waits for.
@@ -47,6 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SettingsValueGuard::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Quote\QuoteSettings::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerCurrencyTest extends TestCase {
 	/**
 	 * The app config the controller reads and writes.
@@ -108,10 +110,9 @@ class SetupControllerCurrencyTest extends TestCase {
 			$request,
 			$appConfig,
 			$this->createMock(SettingsService::class),
-			$demoSeed,
+			new DemoDataSetup($appConfig, $demoSeed, $this->createMock(DemoRegisterImporter::class), new NullLogger()),
 			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->createMock(DemoRegisterImporter::class)
+			new NullLogger()
 		);
 	}//end controller()
 

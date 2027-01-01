@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalServiceAccount;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -76,11 +77,13 @@ class PortalSchemaKeyResolutionTest extends TestCase {
 	 */
 	#[DataProvider('portalSlugs')]
 	public function testPortalRepositoryResolvesTheInstalledSchema(string $slug): void {
+		$config = InstalledAppConfig::wire($this->createMock(IAppConfig::class));
 		$repository = new PortalObjectRepository(
-			InstalledAppConfig::wire($this->createMock(IAppConfig::class)),
+			$config,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(ObjectServiceInterface::class),
-			$this->createMock(PortalServiceAccount::class)
+			$this->createMock(PortalServiceAccount::class),
+			new RegisterResolverService(appConfig: $config)
 		);
 
 		$this->assertSame(InstalledAppConfig::schemaId(slug: $slug), $repository->schemaId(schemaSlug: $slug));
@@ -104,11 +107,13 @@ class PortalSchemaKeyResolutionTest extends TestCase {
 			)
 			->willReturn([['email' => 'resident@example.org', '@self' => ['id' => 'acc-1']]]);
 
+		$config = InstalledAppConfig::wire($this->createMock(IAppConfig::class));
 		$repository = new PortalObjectRepository(
-			InstalledAppConfig::wire($this->createMock(IAppConfig::class)),
+			$config,
 			$this->createMock(LoggerInterface::class),
 			$objects,
-			$this->createMock(PortalServiceAccount::class)
+			$this->createMock(PortalServiceAccount::class),
+			new RegisterResolverService(appConfig: $config)
 		);
 
 		$found = $repository->findAll(schemaSlug: 'crmPortalAccount', filters: ['email' => 'resident@example.org']);
@@ -136,10 +141,12 @@ class PortalSchemaKeyResolutionTest extends TestCase {
 			)
 			->willReturn([['@self' => ['id' => 'row-1']]]);
 
+		$config = InstalledAppConfig::wire($this->createMock(IAppConfig::class));
 		$reader = new MainRegisterReader(
-			InstalledAppConfig::wire($this->createMock(IAppConfig::class)),
+			$config,
 			$this->createMock(LoggerInterface::class),
-			$objects
+			$objects,
+			new RegisterResolverService(appConfig: $config)
 		);
 
 		$this->assertTrue($reader->hasSchema(schemaKey: $slug));
@@ -153,10 +160,12 @@ class PortalSchemaKeyResolutionTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaTheInstallDoesNotWriteIsUnconfigured(): void {
+		$config = InstalledAppConfig::wire($this->createMock(IAppConfig::class));
 		$reader = new MainRegisterReader(
-			InstalledAppConfig::wire($this->createMock(IAppConfig::class)),
+			$config,
 			$this->createMock(LoggerInterface::class),
-			$this->createMock(ObjectServiceInterface::class)
+			$this->createMock(ObjectServiceInterface::class),
+			new RegisterResolverService(appConfig: $config)
 		);
 
 		$this->assertFalse($reader->hasSchema(schemaKey: 'noSuchSchema'));

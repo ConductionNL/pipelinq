@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\StaffProfileController;
+use OCA\Pipelinq\Service\StaffProfileFields;
 use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
@@ -34,6 +35,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Profile\IProfileManager;
 use OCP\Share\IManager as IShareManager;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -43,6 +45,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * fields and accounts the visitor may not see read as nothing.
  */
 #[CoversClass(\OCA\Pipelinq\Controller\StaffProfileController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\StaffProfileFields::class)]
 class StaffProfileControllerTest extends TestCase {
 	/**
 	 * A profile property mock.
@@ -172,7 +175,7 @@ class StaffProfileControllerTest extends TestCase {
 		return new StaffProfileController(
 			request: $this->forgedRequest(),
 			userManager: $users,
-			accountManager: $accounts,
+			fields: new StaffProfileFields(accountManager: $accounts, profileManager: $profiles),
 			userSession: $session,
 			profileManager: $profiles,
 			shareManager: $shares,

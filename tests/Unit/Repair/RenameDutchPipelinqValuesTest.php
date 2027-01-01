@@ -266,6 +266,37 @@ final class RenameDutchPipelinqValuesTest extends TestCase {
 	}//end testRewritesEveryMappedValueOnAMatchingColumn()
 
 	/**
+	 * A stored Dutch status becomes its English value in the same column and nothing else is touched.
+	 *
+	 * @return void
+	 */
+	public function testAStoredDutchStatusIsRewrittenToItsEnglishValueInPlace(): void {
+		$db = $this->connection([
+			$this->rows([['table_name' => 'oc_openregister_table_1_2']]),
+			$this->rows([['column_name' => 'status']]),
+		]);
+		$calls = [];
+		$db->method('executeStatement')->willReturnCallback(
+			static function (string $sql, array $params) use (&$calls): int {
+				$calls[] = [$sql, $params];
+				return 1;
+			}
+		);
+
+		(new RenameDutchPipelinqValues($db, $this->createMock(LoggerInterface::class)))->run($this->createMock(IOutput::class));
+
+		$sql = 'UPDATE "oc_openregister_table_1_2" SET "status" = ? WHERE "status" = ?';
+		self::assertCount(count(RenameDutchPipelinqValues::VALUE_MAP['status']), $calls);
+		foreach ($calls as [$statement, $params]) {
+			self::assertSame($sql, $statement);
+		}
+
+		$pairs = array_map(static fn (array $call): array => $call[1], $calls);
+		self::assertContains(['in_progress', 'in_behandeling'], $pairs);
+		self::assertContains(['completed', 'afgerond'], $pairs);
+	}//end testAStoredDutchStatusIsRewrittenToItsEnglishValueInPlace()
+
+	/**
 	 * A connection over the given prepared statements, quoting identifiers in double quotes.
 	 *
 	 * @param array<int, IPreparedStatement|\Throwable> $statements What each prepare() returns or throws, in order.

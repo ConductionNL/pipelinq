@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\ProductCatalogService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -39,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * Tests for ProductCatalogService.
  */
 #[CoversClass(\OCA\Pipelinq\Service\ProductCatalogService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\QuoteLine::class)]
+#[UsesClass(\OCA\Pipelinq\Service\VatRates::class)]
 class ProductCatalogServiceTest extends TestCase {
 
 	/**
@@ -151,6 +154,25 @@ class ProductCatalogServiceTest extends TestCase {
 		$this->assertSame('B', $this->service->resolveTier($tiers, 6.0)['label']);
 		$this->assertSame('C', $this->service->resolveTier($tiers, 12.0)['label']);
 	}//end testResolveTierSelectsCorrectTier()
+
+	/**
+	 * Removing the middle tier leaves two tiers, and the quantity it covered falls to the lower one.
+	 *
+	 *
+	 * @return void
+	 */
+	public function testRemovingTheMiddleTierLeavesTwoTiersThatStillPrice(): void {
+		$tiers = [
+			['minQuantity' => 1, 'unitPrice' => 5.49, 'label' => 'A'],
+			['minQuantity' => 10, 'unitPrice' => 4.25, 'label' => 'C'],
+		];
+
+		$remaining = $this->service->sortPriceTiers($tiers);
+
+		$this->assertSame(['A', 'C'], array_column($remaining, 'label'));
+		$this->assertSame('A', $this->service->resolveTier($remaining, 6.0)['label']);
+		$this->assertSame('C', $this->service->resolveTier($remaining, 10.0)['label']);
+	}//end testRemovingTheMiddleTierLeavesTwoTiersThatStillPrice()
 
 	/**
 	 * resolveTier returns null below the lowest tier threshold.

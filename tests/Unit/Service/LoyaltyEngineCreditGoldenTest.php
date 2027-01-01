@@ -30,13 +30,14 @@ use OCA\Pipelinq\Service\TierService;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 use Throwable;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every path of processPosTransaction: which ledger credit is written (amount,
@@ -51,17 +52,18 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Loyalty\PointsCreditRun::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Loyalty\PointsGrant::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class LoyaltyEngineCreditGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/LoyaltyEngineCreditGolden.json';
 

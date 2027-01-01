@@ -152,6 +152,25 @@ class SettingsControllerTest extends TestCase {
 	}//end testIndexSaysTheScreenPopIsPossibleWhenItCannotTell()
 
 	/**
+	 * The page's answer is the endpoint's answer without the screen pop check, and asks no OpenRegister-backed service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/page-renders-without-openregister-reads/specs/admin-settings/spec.md#requirement-the-app-page-renders-without-waiting-on-openregister
+	 */
+	public function testPageAnswerReadsNoOpenRegisterBackedService(): void {
+		$this->settingsService->method('getSettings')->willReturn(['register' => '1', 'lead_stale_threshold_days' => '9']);
+		$this->container->expects($this->never())->method('get');
+
+		$answer = $this->controller->pageAnswer();
+
+		$this->assertArrayNotHasKey(key: 'screenPopPossible', array: $answer);
+		$this->assertSame(expected: ['register' => '1', 'lead_stale_threshold_days' => '9'], actual: $answer['config']);
+		$this->assertSame(expected: 9, actual: $answer['leadStaleThresholdDays']);
+		$this->assertTrue(condition: $answer['isAdmin']);
+	}//end testPageAnswerReadsNoOpenRegisterBackedService()
+
+	/**
 	 * Test getUserSettings returns user settings.
 	 *
 	 * @return void

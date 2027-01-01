@@ -313,11 +313,10 @@ class BerichtenboxServiceTest extends TestCase {
 	/**
 	 * dispatchOne fails CLOSED when the tenant PKI-overheid cert/key is absent.
 	 *
-	 * An empty `pki_key` does not stop the dispatch by itself: LogiusConnector
-	 * ::signRequest() falls back to `base64(sha256(body))`, a keyless digest,
-	 * and the message would still leave the instance carrying a plaintext BSN
-	 * with request signing silently deactivated. The dispatch must be refused
-	 * and routed to the retry/fail path instead.
+	 * The dispatch must be refused before a request carrying the plaintext BSN
+	 * is built, and routed to the retry/fail path with its reason.
+	 *
+	 * @spec openspec/changes/berichtenbox-request-signing/specs/berichtenbox/spec.md#scenario-no-key-no-dispatch
 	 *
 	 * @return void
 	 */

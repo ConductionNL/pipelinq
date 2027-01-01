@@ -100,6 +100,7 @@ class HeldObjectDrain implements HeldObjectDrainInterface {
 	 *
 	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
+	#[\Override]
 	public function drain(string $register, string $schema, string $keyProperty, array $openFilter, bool $apply): array {
 		$run = new HeldDrainRun(register: $register, schema: $schema, keyProperty: $keyProperty, openFilter: $openFilter, apply: $apply);
 		foreach ($this->openObjects(run: $run) as $held) {

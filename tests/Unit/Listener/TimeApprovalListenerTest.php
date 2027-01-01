@@ -26,28 +26,31 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
 use OCA\Pipelinq\Listener\TimeApprovalListener;
 use OCA\Pipelinq\Service\ShillinqWipService;
 use OCA\Pipelinq\Service\WipSyncNotifier;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for TimeApprovalListener.
  */
 #[CoversClass(\OCA\Pipelinq\Listener\TimeApprovalListener::class)]
 #[CoversClass(\OCA\Pipelinq\Event\TimeEntryApprovedEvent::class)]
-#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class TimeApprovalListenerTest extends TestCase {
 
 	/**

@@ -39,6 +39,7 @@ use RuntimeException;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tests for the BlastSendJob cycle.
@@ -46,10 +47,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/changes/marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#blastsendjob
  */
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\BlastSendJob::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectServiceLookup::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SystemServiceAccount::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BlastSendJobCycleTest extends TestCase {

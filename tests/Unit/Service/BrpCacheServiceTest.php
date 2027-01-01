@@ -32,9 +32,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The BRP person cache: lookup of the newest unexpired entry by BSN hash,
@@ -45,10 +47,11 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Service\BrpCacheService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
-#[UsesClass(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\BrpCacheTimes::class)]
 class BrpCacheServiceTest extends TestCase {
 	private const BSN = '123456782';
 
@@ -128,6 +131,7 @@ class BrpCacheServiceTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'brpPersoon',
 				],
+				'limit' => 500,
 			]
 		)->willReturn([]);
 
@@ -368,4 +372,81 @@ class BrpCacheServiceTest extends TestCase {
 		unset($this->config['brp.cache_ttl_hours']);
 		self::assertSame(24, $service->getConfiguredTtlHours());
 	}//end testConfiguredTtlFallsBackToADay()
+
+	/**
+	 * Erase permanently deletes each identified row of the BSN and skips rows without an id.
+	 *
+	 * @return void
+	 */
+	public function testEraseDeletesEveryIdentifiedRowOfTheBsn(): void {
+		$this->objectService->expects(self::once())->method('findAll')->with(
+			[
+				'filters' => [
+					'bsnHash' => hash('sha256', self::BSN),
+					'register' => 'pipelinq',
+					'schema' => 'brpPersoon',
+				],
+				'limit' => 500,
+			]
+		)->willReturn(
+			[
+				['@self' => ['id' => 'self-id']],
+				$this->entity(['id' => 'plain-id']),
+				['name' => 'no id'],
+			]
+		);
+		$deleted = [];
+		$this->objectService->expects(self::exactly(2))->method('deleteObject')->willReturnCallback(
+			function (ObjectDeletion $deletion) use (&$deleted) {
+				$deleted[] = [$deletion->uuid, $deletion->target->register, $deletion->target->schema, $deletion->permanent];
+				return true;
+			}
+		);
+
+		self::assertSame(2, $this->service()->erase(self::BSN));
+		self::assertSame([['self-id', 'pipelinq', 'brpPersoon', true], ['plain-id', 'pipelinq', 'brpPersoon', true]], $deleted);
+	}//end testEraseDeletesEveryIdentifiedRowOfTheBsn()
+
+	/**
+	 * A full page is followed by another read, so a citizen with more rows than a page is erased completely.
+	 *
+	 * @return void
+	 */
+	public function testEraseReadsAgainWhenAPageWasFull(): void {
+		$page = array_fill(0, 500, ['id' => 'row']);
+		$this->objectService->expects(self::exactly(2))->method('findAll')->willReturnOnConsecutiveCalls($page, [['id' => 'last']]);
+		$this->objectService->expects(self::exactly(501))->method('deleteObject')->willReturn(true);
+
+		self::assertSame(501, $this->service()->erase(self::BSN));
+	}//end testEraseReadsAgainWhenAPageWasFull()
+
+	/**
+	 * A failing delete reaches the caller, so a failed erasure is never read as "nothing stored".
+	 *
+	 * @return void
+	 */
+	public function testEraseLetsAFailedDeleteReachTheCaller(): void {
+		$this->objectService->method('findAll')->willReturn([['id' => 'a']]);
+		$this->objectService->method('deleteObject')->willThrowException(new RuntimeException('locked'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('locked');
+
+		$this->service()->erase(self::BSN);
+	}//end testEraseLetsAFailedDeleteReachTheCaller()
+
+	/**
+	 * A delete the object service refuses (false) stops the erasure like a thrown one.
+	 *
+	 * @return void
+	 */
+	public function testEraseStopsWhenADeleteIsRefused(): void {
+		$this->objectService->method('findAll')->willReturn([['id' => 'a'], ['id' => 'b']]);
+		$this->objectService->expects(self::once())->method('deleteObject')->willReturn(false);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('could not be deleted');
+
+		$this->service()->erase(self::BSN);
+	}//end testEraseStopsWhenADeleteIsRefused()
 }//end class

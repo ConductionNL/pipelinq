@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * GET /api/settings answers a non-admin, and the removed admin maps and endpoints stay gone.
  */
 #[CoversClass(\OCA\Pipelinq\Controller\SettingsController::class)]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class SettingsReadContractTest extends TestCase {

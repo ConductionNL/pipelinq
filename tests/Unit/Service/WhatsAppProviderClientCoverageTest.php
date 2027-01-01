@@ -28,14 +28,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Templates come from the response's data list; the message id is read from
  * whichever field the provider answers it in.
  */
 #[CoversClass(\OCA\Pipelinq\Service\WhatsAppProviderClient::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Provider\MessageDispatchTrait::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Provider\MessageDispatchTrait::class)]
 class WhatsAppProviderClientCoverageTest extends TestCase {
 
 	/**

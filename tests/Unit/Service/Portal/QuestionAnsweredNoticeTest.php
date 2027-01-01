@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Listener\QuestionAnsweredListener;
 use OCA\Pipelinq\Portal\PortalContributionProvider;
 use OCA\Pipelinq\Service\Portal\QuestionAnsweredNotice;
@@ -37,16 +38,17 @@ use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\OCA\Pipelinq\Service\Portal\QuestionAnsweredNotice::class)]
 #[CoversClass(\OCA\Pipelinq\Listener\QuestionAnsweredListener::class)]
+#[UsesClass(\OCA\Pipelinq\Listener\Support\QuietWrite::class)]
 class QuestionAnsweredNoticeTest extends TestCase {
 
 	/**

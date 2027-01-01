@@ -19,6 +19,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\InboundTicketService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\FacebookPageAdapter;
 use OCA\Pipelinq\Service\Social\InstagramBusinessAdapter;
@@ -29,18 +30,19 @@ use OCA\Pipelinq\Service\Social\SocialInboxService;
 use OCA\Pipelinq\Service\SocialAccountService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for {@see SocialInboxService}.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Social\SocialInboxService::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
 #[UsesClass(\OCA\Pipelinq\Service\SocialAccountService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\InstagramBusinessAdapter::class)]
@@ -48,6 +50,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialGatewayResult::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 final class SocialInboxServiceTest extends TestCase {
 
 	/** @var InMemoryObjectStore */
@@ -89,6 +92,7 @@ final class SocialInboxServiceTest extends TestCase {
 			$this->createMock(type: ContainerInterface::class),
 			$this->createMock(type: IAppConfig::class),
 			$this->createMock(type: LoggerInterface::class),
+			new RegisterResolverService(appConfig: $this->createMock(type: IAppConfig::class)),
 		);
 		$accounts = new SocialAccountService(
 			store: $this->store,

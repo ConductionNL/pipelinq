@@ -31,12 +31,13 @@ use OCA\Pipelinq\Service\LeadRotationService;
 use OCA\Pipelinq\Service\RoutingService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The fewest leads in 30 days wins; a cap, a pause or unavailability excludes;
@@ -48,6 +49,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Service\LeadRotationService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Support\LeadTally::class)]
 class LeadRotationServiceTest extends TestCase {
 
 	/**

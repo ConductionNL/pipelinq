@@ -736,6 +736,27 @@ class TicketServiceTest extends TestCase {
 	}//end testCreateTicketDeniedByRbacIsForbidden()
 
 	/**
+	 * A curated write checks its arguments before it asks OpenRegister to
+	 * authorize and write: an invalid call that RBAC would also refuse answers
+	 * invalid_arguments, and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#scenario-curated-writes-validate-then-authorize-then-act
+	 */
+	public function testAnInvalidCuratedWriteIsRefusedBeforeAuthorizationIsAsked(): void {
+		$this->stubConfigured();
+		$this->objectService->expects($this->once())->method('saveObject')
+			->willThrowException(new \Exception('permission denied'));
+
+		$invalid = $this->buildService()->createTicket(ticketType: 'contactmoment', title: 'Call');
+		$denied = $this->buildService()->createTicket(ticketType: 'request', title: 'Call');
+
+		$this->assertSame(expected: 'invalid_arguments', actual: $invalid['error']['code']);
+		$this->assertSame(expected: 'forbidden', actual: $denied['error']['code']);
+	}//end testAnInvalidCuratedWriteIsRefusedBeforeAuthorizationIsAsked()
+
+	/**
 	 * An update merges onto the stored ticket and saves it under its own uuid and subtype.
 	 *
 	 * @return void

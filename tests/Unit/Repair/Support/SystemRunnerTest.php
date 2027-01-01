@@ -24,12 +24,12 @@ namespace OCA\Pipelinq\Tests\Unit\Repair\Support;
 
 use OCA\Pipelinq\Repair\Support\SystemRunner;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * The operation runs through runAsSystem() when the service has it.
  */
-#[CoversClass(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
+#[CoversTrait(\OCA\Pipelinq\Repair\Support\SystemRunner::class)]
 class SystemRunnerTest extends TestCase {
 
 	/**
@@ -42,24 +42,39 @@ class SystemRunnerTest extends TestCase {
 			/**
 			 * @param string $method  The private method.
 			 * @param mixed  ...$args The arguments.
-			 * @return mixed
+			 * @return void
 			 */
-			public function call(string $method, mixed ...$args): mixed {
-				return $this->$method(...$args);
+			public function call(string $method, mixed ...$args): void {
+				$this->$method(...$args);
 			}
 		};
 
-		$plain = new \stdClass();
-		$this->assertSame('direct', $host->call('execAsSystem', $plain, static fn (): string => 'direct'));
+		$calls = [];
+		$host->call('execAsSystem', new \stdClass(), static function () use (&$calls): void {
+			$calls[] = 'direct';
+		});
+		$this->assertSame(['direct'], $calls, 'Without runAsSystem() the operation runs directly.');
+
 		$system = new class {
 			/**
-			 * @param callable $operation The operation.
-			 * @return string
+			 * @var array<int, string>
 			 */
-			public function runAsSystem(callable $operation): string {
-				return 'system:'.$operation();
+			public array $calls = [];
+
+			/**
+			 * @param callable $operation The operation.
+			 * @return void
+			 */
+			public function runAsSystem(callable $operation): void {
+				$this->calls[] = 'system';
+				$operation();
 			}
 		};
-		$this->assertSame('system:op', $host->call('execAsSystem', $system, static fn (): string => 'op'));
+		$calls = [];
+		$host->call('execAsSystem', $system, static function () use (&$calls): void {
+			$calls[] = 'op';
+		});
+		$this->assertSame(['system'], $system->calls, 'The operation is handed to runAsSystem().');
+		$this->assertSame(['op'], $calls, 'runAsSystem() runs the operation once.');
 	}//end testBehaviour()
 }//end class

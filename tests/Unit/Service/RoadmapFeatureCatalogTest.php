@@ -137,6 +137,38 @@ class RoadmapFeatureCatalogTest extends TestCase {
 	}//end testCuratedListIsTheBoards()
 
 	/**
+	 * The filter counts of the board: 36 features, 19 available, 3 beta and 14
+	 * planned, and every feature of a category sits next to the others of it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/roadmap-curated-list/spec.md#requirement-the-page-reads-the-curated-feature-list
+	 */
+	public function testCuratedListFilterCountsAndGrouping(): void {
+		$path     = __DIR__.'/../../../lib/Settings/roadmap.json';
+		$catalog  = $this->catalog(cached: null);
+		$features = $catalog->curatedFeatures(path: $path);
+
+		$counts = array_count_values(array_column($features, 'status'));
+		ksort($counts);
+		$this->assertSame(expected: ['available' => 19, 'beta' => 3, 'planned' => 14], actual: $counts);
+
+		// Walking the list, a category never comes back after another one started.
+		$order = array_keys($catalog->categories(path: $path));
+		$seen  = [];
+		$last  = null;
+		foreach ($features as $feature) {
+			if ($feature['category'] !== $last) {
+				$this->assertNotContains(needle: $feature['category'], haystack: $seen, message: $feature['slug'].' splits its category');
+				$seen[] = $feature['category'];
+				$last   = $feature['category'];
+			}
+		}
+
+		$this->assertSame(expected: $order, actual: $seen);
+	}//end testCuratedListFilterCountsAndGrouping()
+
+	/**
 	 * Without a curated file there is no curated list, and no categories.
 	 *
 	 * @return void

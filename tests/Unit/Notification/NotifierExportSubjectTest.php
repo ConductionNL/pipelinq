@@ -123,4 +123,15 @@ class NotifierExportSubjectTest extends TestCase {
 		$this->assertSame('Nothing was stored. Try again; if it fails again, ask your administrator to check the log.', $set['setParsedMessage']);
 		$this->assertSame('https://cloud/pipelinq.dashboard.page#/exports/full', $set['setLink']);
 	}//end testAFailedExportSaysNothingWasStored()
+
+	/**
+	 * A subject with its own page links there, with one slash after the app link.
+	 *
+	 * @return void
+	 */
+	public function testASubjectPageLinksBelowTheAppLink(): void {
+		$set = $this->prepare(subject: 'pipeline_value_drop', params: ['percent' => 23, 'from' => 412000, 'to' => 317000]);
+
+		$this->assertSame('https://cloud/pipelinq.dashboard.page/pipeline', $set['setLink']);
+	}//end testASubjectPageLinksBelowTheAppLink()
 }//end class

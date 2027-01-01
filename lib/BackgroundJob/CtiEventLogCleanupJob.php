@@ -72,6 +72,7 @@ class CtiEventLogCleanupJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by TimedJob::run().
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$deleted = $this->ctiService->purgeOldEventLog();

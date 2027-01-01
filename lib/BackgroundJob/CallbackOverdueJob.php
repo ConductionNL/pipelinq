@@ -28,6 +28,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Background job that detects overdue callback requests and sends reminder notifications.
@@ -66,6 +67,7 @@ class CallbackOverdueJob extends TimedJob {
 	 * @param NotificationServiceInterface $notificationService The notification service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param OverdueCallbackFinder $finder Finds the overdue callbacks and who to remind.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -73,6 +75,7 @@ class CallbackOverdueJob extends TimedJob {
 		private NotificationServiceInterface $notificationService,
 		private LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
+		private readonly OverdueCallbackFinder $finder,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL);
@@ -86,6 +89,7 @@ class CallbackOverdueJob extends TimedJob {
 	 * @return void
 	 * @spec   openspec/changes/archive/2026-05-31-reverse-2026-05-26-be-background-jobs/tasks.md#task-1
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'task_schema', '');
@@ -97,14 +101,64 @@ class CallbackOverdueJob extends TimedJob {
 
 		$this->logger->info('CallbackOverdueJob: starting overdue callback check');
 
-		// NOTE: In production, this queries OpenRegister for tasks with:
-		// - type = "callbackRequest"
-		// - status IN ("open", "in_progress")
-		// - deadline < NOW()
-		// For each overdue task, it checks the notification cooldown and
-		// sends a reminder via NotificationService.
-		$this->logger->info('CallbackOverdueJob: completed overdue check cycle');
+		$notified = $this->remindAll(register: $register, schema: $schema);
+		$this->logger->info('CallbackOverdueJob: completed overdue check cycle', ['notified' => $notified]);
 	}//end run()
+
+	/**
+	 * Remind about every overdue callback; a failed read is logged and counts as none.
+	 *
+	 * @param string $register The register id.
+	 * @param string $schema   The task schema id.
+	 *
+	 * @return int The number of tasks reminded.
+	 */
+	private function remindAll(string $register, string $schema): int {
+		try {
+			$tasks = $this->finder->overdue(register: $register, schema: $schema);
+		} catch (Throwable $e) {
+			$this->logger->warning('CallbackOverdueJob: task query failed', ['exception' => $e]);
+			return 0;
+		}
+
+		return array_sum(array_map(fn (array $task): int => $this->remind(task: $task), $tasks));
+	}//end remindAll()
+
+	/**
+	 * Remind the recipients of one overdue task unless it was reminded within the cooldown.
+	 *
+	 * @param array<string, mixed> $task An overdue task with its `recipients`.
+	 *
+	 * @return int 1 when a reminder went out, 0 otherwise.
+	 */
+	private function remind(array $task): int {
+		$taskId = (string)$task['id'];
+		if ($this->wasRecentlyNotified(taskId: $taskId) === true) {
+			return 0;
+		}
+
+		array_map(fn (string $userId) => $this->remindUser(task: $task, userId: $userId), $task['recipients']);
+		$this->markNotified(taskId: $taskId);
+		return 1;
+	}//end remind()
+
+	/**
+	 * Send the overdue notice of a task to one user.
+	 *
+	 * @param array<string, mixed> $task   The overdue task.
+	 * @param string               $userId The user to remind.
+	 *
+	 * @return void
+	 */
+	private function remindUser(array $task, string $userId): void {
+		$this->notificationService->sendNotification(
+			userId: $userId,
+			subject: 'task_expired',
+			parameters: ['title' => (string)($task['subject'] ?? ''), 'deadline' => (string)($task['deadline'] ?? '')],
+			objectType: 'task',
+			objectId: (string)$task['id']
+		);
+	}//end remindUser()
 
 	/**
 	 * Check whether a task was already notified within the cooldown period.

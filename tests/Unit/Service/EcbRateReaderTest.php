@@ -118,7 +118,23 @@ class EcbRateReaderTest extends TestCase {
 		$this->assertSame('exchange_rate', $asked[0]['filters']['schema']);
 		$this->assertSame('USD', $asked[0]['filters']['currency']);
 		$this->assertSame(['rateDate' => 'desc'], $asked[0]['sort']);
+		$this->assertSame('EUR', $asked[0]['filters']['baseCurrency']);
+		$this->assertSame('ecb', $asked[0]['filters']['source']);
+		$this->assertSame(10, $asked[0]['limit']);
 	}//end testRateToTheEuroFromIntegriqRows()
+
+	/**
+	 * A read that fails gives no rate, and is asked once.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadGivesNoRate(): void {
+		$asked = [];
+		$reader = $this->build(failure: 'store down', asked: $asked);
+
+		$this->assertNull($reader->rateFor('USD', 'EUR', '2026-10-30'));
+		$this->assertCount(1, $asked);
+	}//end testAFailingReadGivesNoRate()
 
 	/**
 	 * From the euro the rate is the stored rate itself.

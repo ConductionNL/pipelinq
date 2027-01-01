@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\PointsLedgerServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -402,7 +403,7 @@ class LoyaltyController extends Controller {
 	 *
 	* @spec exclude Reinstates loyalty gift-card issuance (money-and-bridge-fixes); loyalty-program canonical spec archived 2026-06-14.
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function issueGiftCard(): JSONResponse {
 		// Authentication is not authorization. Loyalty accounts, ledgers and
 		// redemption codes are a CRM capability, not something every account on
@@ -416,10 +417,7 @@ class LoyaltyController extends Controller {
 
 		$initialBalance = (float)$this->request->getParam('initialBalance', 0);
 		if ($initialBalance <= 0) {
-			return new JSONResponse(
-				['error' => $this->l10n->t('initialBalance must be a positive amount')],
-				Http::STATUS_BAD_REQUEST
-			);
+			return $this->badRequest(message: $this->l10n->t('initialBalance must be a positive amount'));
 		}
 
 		$programmeId = $this->nonEmptyStringParam(key: 'programmeId');
@@ -438,6 +436,17 @@ class LoyaltyController extends Controller {
 	}//end issueGiftCard()
 
 	/**
+	 * A 400 answer carrying one message.
+	 *
+	 * @param string $message The translated reason.
+	 *
+	 * @return JSONResponse The 400.
+	 */
+	private function badRequest(string $message): JSONResponse {
+		return new JSONResponse(['error' => $message], Http::STATUS_BAD_REQUEST);
+	}//end badRequest()
+
+	/**
 	 * Activate a loyalty programme (admin-only — relies on NC SecurityMiddleware default).
 	 *
 	 * @param string $programmeId The programme UUID.
@@ -446,7 +455,7 @@ class LoyaltyController extends Controller {
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-001-01
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function activateProgramme(string $programmeId): JSONResponse {
 		// Authentication is not authorization. Loyalty accounts, ledgers and
 		// redemption codes are a CRM capability, not something every account on

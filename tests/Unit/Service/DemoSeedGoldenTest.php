@@ -24,24 +24,25 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\ContactVcardService;
 use OCA\Pipelinq\Service\Demo\DemoMarketingSeeder;
 use OCA\Pipelinq\Service\Demo\DemoSeedContext;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
 use OCA\Pipelinq\Service\DemoSeedService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs seed() or remove() over the shipped demo definitions and scripted
@@ -54,6 +55,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSeedWriter::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Demo\DemoSeedTarget::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Demo\DemoSeedValues::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class DemoSeedGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/DemoSeedGolden.json';
@@ -337,7 +339,7 @@ class DemoSeedGoldenTest extends TestCase {
 	 */
 	private function makeService(array $c): DemoSeedService {
 		return new DemoSeedService(
-			context: new DemoSeedContext(appConfig: $c['appConfig'], container: $c['container'], ticketService: $c['tickets'], logger: $c['logger']),
+			context: new DemoSeedContext(appConfig: $c['appConfig'], registerResolver: new RegisterResolverService(appConfig: $c['appConfig']), container: $c['container'], ticketService: $c['tickets'], logger: $c['logger']),
 			writer: new DemoSeedWriter(ticketService: $c['tickets'], contactVcardService: $c['contacts']),
 			marketingSeeder: $c['marketing'],
 			values: $c['values'],

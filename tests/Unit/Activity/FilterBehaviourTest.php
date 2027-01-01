@@ -10,14 +10,25 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Activity;
 
 use OCA\Pipelinq\Activity\Filter;
+use OCA\Pipelinq\Activity\Setting\AssignmentSetting;
+use OCA\Pipelinq\Activity\Setting\DealSetting;
+use OCA\Pipelinq\Activity\Setting\NoteSetting;
+use OCA\Pipelinq\Activity\Setting\QuoteSetting;
+use OCA\Pipelinq\Activity\Setting\StageStatusSetting;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The activity filter's name, icon, priority and the types and apps it lets through.
  */
+#[UsesClass(\OCA\Pipelinq\Activity\Setting\AssignmentSetting::class)]
+#[UsesClass(\OCA\Pipelinq\Activity\Setting\StageStatusSetting::class)]
+#[UsesClass(\OCA\Pipelinq\Activity\Setting\NoteSetting::class)]
+#[UsesClass(\OCA\Pipelinq\Activity\Setting\DealSetting::class)]
+#[UsesClass(\OCA\Pipelinq\Activity\Setting\QuoteSetting::class)]
 #[CoversClass(\OCA\Pipelinq\Activity\Filter::class)]
 class FilterBehaviourTest extends TestCase {
 	public function testTheNameIsTranslated(): void {
@@ -42,10 +53,28 @@ class FilterBehaviourTest extends TestCase {
 
 	public function testOnlyPipelinqTypesPassWhateverIsAsked(): void {
 		$filter   = new Filter(l: $this->createMock(type: IL10N::class), urlGenerator: $this->createMock(type: IURLGenerator::class));
-		$expected = ['pipelinq_assignment', 'pipelinq_stage_status', 'pipelinq_notes'];
+		$expected = ['pipelinq_assignment', 'pipelinq_stage_status', 'pipelinq_notes', 'pipelinq_deals', 'pipelinq_quotes'];
 
 		$this->assertSame($expected, $filter->filterTypes(types: ['file_created', 'calendar']));
 		$this->assertSame($expected, $filter->filterTypes(types: []));
+	}
+
+	/**
+	 * Every declared Activity setting's type passes the filter.
+	 *
+	 *
+	 * @return void
+	 */
+	public function testEveryDeclaredActivitySettingPassesTheFilter(): void {
+		$l10n     = $this->createMock(type: IL10N::class);
+		$declared = [];
+		foreach ([AssignmentSetting::class, StageStatusSetting::class, NoteSetting::class, DealSetting::class, QuoteSetting::class] as $setting) {
+			$declared[] = (new $setting(l: $l10n))->getIdentifier();
+		}
+
+		$filter = new Filter(l: $l10n, urlGenerator: $this->createMock(type: IURLGenerator::class));
+
+		$this->assertEqualsCanonicalizing($declared, $filter->filterTypes(types: []));
 	}
 
 	public function testItListsOnlyPipelinqAtPriorityFifty(): void {

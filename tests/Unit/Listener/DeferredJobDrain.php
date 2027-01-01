@@ -22,8 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Listener\DeferredObjectWork;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -77,10 +78,12 @@ final class DeferredJobDrain {
 
 		$job = new DeferredObjectListenerJob(
 			(new \PHPUnit\Framework\MockObject\MockBuilder($test, ITimeFactory::class))->getMock(),
-			(new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserSession::class))->getMock(),
-			(new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserManager::class))->getMock(),
-			(new \PHPUnit\Framework\MockObject\MockBuilder($test, OrganisationService::class))->disableOriginalConstructor()->getMock(),
-			(new \PHPUnit\Framework\MockObject\MockBuilder($test, LoggerInterface::class))->getMock(),
+			new ActorForwardingServices(
+				userSession: (new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserSession::class))->getMock(),
+				userManager: (new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserManager::class))->getMock(),
+				organisation: (new \PHPUnit\Framework\MockObject\MockBuilder($test, OrganisationServiceInterface::class))->getMock(),
+				logger: (new \PHPUnit\Framework\MockObject\MockBuilder($test, LoggerInterface::class))->getMock(),
+			),
 			$container,
 		);
 

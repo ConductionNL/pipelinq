@@ -45,6 +45,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\NaviService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\NaviConversationStore::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NaviQueryRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\NaviRowCounts::class)]
+#[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
 class NaviServiceTest extends TestCase {
 	/**
 	 * The clarification a query with no recognisable intent produces. A
@@ -94,6 +97,7 @@ class NaviServiceTest extends TestCase {
 	 * @param IConfig|null $preferences Preference backend; the shared
 	 *                                  in-memory one when omitted.
 	 * @param \Throwable|null $findAllFailure Thrown by every findAll() when set.
+	 * @param \ArrayObject|null $findAllCalls Receives the arguments of every findAll() call.
 	 *
 	 * @return NaviService
 	 */
@@ -102,6 +106,7 @@ class NaviServiceTest extends TestCase {
 		bool $configMissing = false,
 		?IConfig $preferences = null,
 		?\Throwable $findAllFailure = null,
+		?\ArrayObject $findAllCalls = null,
 	): NaviService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -123,7 +128,8 @@ class NaviServiceTest extends TestCase {
 		// cannot drift from it.
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
-			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($byCollection, $findAllFailure): array {
+			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($byCollection, $findAllFailure, $findAllCalls): array {
+				$findAllCalls?->append(func_get_args());
 				if ($findAllFailure !== null) {
 					throw $findAllFailure;
 				}
@@ -472,6 +478,31 @@ class NaviServiceTest extends TestCase {
 		$this->assertSame([], $method->invoke($this->buildService(configMissing: true), 'lead_schema'));
 		$configured = $this->buildService(byCollection: ['lead_schema' => [['status' => 'won'], 'dropped']]);
 		$this->assertSame([['status' => 'won']], $method->invoke($configured, 'lead_schema'));
+	}
+
+	/**
+	 * Navi reads OpenRegister with the standard multi-tenancy and RBAC context:
+	 * every findAll() call keeps RBAC and multi-tenancy on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-query-scoped-to-users-data
+	 */
+	public function testEveryFindAllCallUsesTheStandardMultiTenancyContext(): void {
+		$calls = new \ArrayObject();
+		$service = $this->buildService(
+			byCollection: ['lead_schema' => [['status' => 'won']]],
+			findAllCalls: $calls
+		);
+
+		$service->processQuery(query: 'how many leads do we have', userId: 'alice');
+
+		$this->assertNotSame([], $calls->getArrayCopy(), 'the query must read OpenRegister');
+		foreach ($calls as $arguments) {
+			$this->assertTrue(($arguments[1] ?? true), 'findAll must keep RBAC on');
+			$this->assertTrue(($arguments[2] ?? true), 'findAll must keep multi-tenancy on');
+			$this->assertArrayHasKey('filters', $arguments[0]);
+		}
 	}
 
 	/**

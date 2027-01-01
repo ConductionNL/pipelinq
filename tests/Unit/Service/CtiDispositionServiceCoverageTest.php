@@ -24,15 +24,16 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\Cti\EscalationQueues;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The CTI wrap-up: outcome validation, contactmoment write-back and follow-up task creation.
@@ -41,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\Cti\EscalationQueues::class)]
 #[UsesClass(\OCA\Pipelinq\Service\CallDisposition::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class CtiDispositionServiceCoverageTest extends TestCase {
 
 	private const QUEUES = '[{"id":"vergunningen","label":"Vergunningen","groupId":"grp-vergunningen"},'

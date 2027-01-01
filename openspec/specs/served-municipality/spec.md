@@ -16,12 +16,14 @@ Queue lists SHALL show the municipality as a column and SHALL offer it as a
 filter.
 
 #### Scenario: A KCC employee sees whose resident is calling
+@e2e tests/e2e/municipality-per-contact.spec.ts::the Clients list names the resident's municipality, not its uuid
 
 - GIVEN a KCC desk that serves Goes, Borsele and Reimerswaal
 - WHEN a KCC employee opens the Clients list and searches for a resident
 - THEN the row shows the municipality Borsele next to the resident's name
 
 #### Scenario: A team lead looks at one municipality's queue
+@e2e tests/e2e/municipality-per-contact.spec.ts::filtering /queue on one municipality lists only its tickets (and the same test for /tickets)
 
 - GIVEN open tickets for Goes and for Borsele
 - WHEN a team lead filters the Queue on Municipality Goes
@@ -48,6 +50,7 @@ unless the handler picks another one.
 - THEN the ticket's municipality is Borsele
 
 #### Scenario: A handler corrects the municipality
+@e2e tests/e2e/municipality-per-contact.spec.ts::a handler corrects the ticket's municipality; the client keeps its own
 
 - GIVEN a ticket that took the municipality Borsele from its client
 - WHEN the handler changes it to Reimerswaal on TicketDetail and saves

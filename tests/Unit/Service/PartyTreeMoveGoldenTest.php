@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * The answer and every write of a move, for moves under another node, to the
@@ -45,7 +46,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/changes/typed-fields-and-indicators-on-a-party/specs/party-fields-and-indicators/spec.md#requirement-organisations-shall-nest-as-a-guarded-tree-carrying-their-own-fields-req-pfi-005
  */
 #[CoversClass(\OCA\Pipelinq\Service\PartyOrganisationTreeService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedEntity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedEntity::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class PartyTreeMoveGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/PartyTreeMoveGolden.json';

@@ -30,12 +30,13 @@ use OCA\Pipelinq\Service\PointsRuleEngine;
 use OCA\Pipelinq\Service\TierService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Programme lookup guards and the period buckets the max-per-period rule counts from.
@@ -43,6 +44,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\LoyaltyEngineService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class LoyaltyEngineServiceTest extends TestCase {
 
 	/**
@@ -102,6 +104,30 @@ class LoyaltyEngineServiceTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $engine->processPosTransaction(customerId: 'cust-1', transaction: ['amount' => 10]));
 	}//end testAFailingProgrammeLookupProcessesNothing()
+
+	/**
+	 * Programmes are read for the configured register and schema: active ones only, one page of 200.
+	 *
+	 * @return void
+	 */
+	public function testOnlyActiveProgrammesOfTheConfiguredSchemaAreRead(): void {
+		$asked   = [];
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$asked): array {
+				$asked = $config;
+				return [];
+			}
+		);
+
+		$engine = $this->engine(register: 'reg-1', objects: $objects);
+
+		$this->assertSame(expected: [], actual: $engine->processPosTransaction(customerId: 'cust-1', transaction: ['amount' => 10]));
+		$this->assertSame(
+			expected: ['filters' => ['status' => 'active', 'register' => 'reg-1', 'schema' => 'schema-programme'], 'limit' => 200],
+			actual: $asked
+		);
+	}//end testOnlyActiveProgrammesOfTheConfiguredSchemaAreRead()
 
 	/**
 	 * Month and year buckets start at the first day of the month and of January, at midnight UTC.

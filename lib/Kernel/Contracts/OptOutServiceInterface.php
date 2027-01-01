@@ -35,7 +35,7 @@ use SensitiveParameter;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface OptOutServiceInterface {
+interface OptOutServiceInterface extends BsnErasableInterface {
 
 	/**
 	 * Record a geheimhouding flag derived from a BRP response (indicatieGeheim).

@@ -109,18 +109,12 @@ class UnsubscribeMail {
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
 	 */
 	public function applyHeaders(IMessage $message, ?array $unsubscribe): bool {
-		if ($unsubscribe === null || $unsubscribe === []) {
+		if ((bool) $unsubscribe === false) {
 			return false;
 		}
 
-		try {
-			$helper = $this->container->get(self::HEADER_HELPER);
-		} catch (Throwable $e) {
-			$this->logger->info('Pipelinq: OpenRegister has no UnsubscribeHeaders helper; the mail carries the body link only');
-			return false;
-		}
-
-		if (is_object($helper) === false || method_exists($helper, 'apply') === false) {
+		$helper = $this->headerHelper();
+		if ($helper === null) {
 			return false;
 		}
 
@@ -130,4 +124,24 @@ class UnsubscribeMail {
 			return false;
 		}
 	}//end applyHeaders()
+
+	/**
+	 * Resolve OpenRegister's unsubscribe-header helper, or null when it is absent.
+	 *
+	 * @return object|null The helper with an `apply` method.
+	 */
+	private function headerHelper(): ?object {
+		try {
+			$helper = $this->container->get(self::HEADER_HELPER);
+		} catch (Throwable $e) {
+			$this->logger->info('Pipelinq: OpenRegister has no UnsubscribeHeaders helper; the mail carries the body link only');
+			return null;
+		}
+
+		if (is_object($helper) === false || method_exists($helper, 'apply') === false) {
+			return null;
+		}
+
+		return $helper;
+	}//end headerHelper()
 }//end class

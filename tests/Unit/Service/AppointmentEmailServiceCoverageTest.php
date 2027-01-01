@@ -24,21 +24,22 @@ use OCA\Pipelinq\Service\AppointmentEmailService;
 use OCA\Pipelinq\Service\IntegriqConsentClient;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\UnsubscribeMail;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use OCA\Pipelinq\Tests\Unit\Support\RecordingMessage;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
-use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Coverage tests for the AppointmentEmailService send pipeline.
@@ -46,11 +47,12 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\AppointmentEmailService::class)]
 #[UsesClass(\OCA\Pipelinq\Service\UnsubscribeMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Consent\ConsentAsk::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ObjectToPlainArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\AppointmentMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\AppointmentIcs::class)]
 class AppointmentEmailServiceCoverageTest extends TestCase {
 
 	/**
@@ -517,6 +519,31 @@ class AppointmentEmailServiceCoverageTest extends TestCase {
 		self::assertStringEndsWith(suffix: "Unsubscribe: https://integriq.example/u/1\n", string: $this->messages[0]->plain);
 		self::assertSame([$this->decision['unsubscribe']], $helper->calls);
 	}//end testUnsubscribeLinkIsAppendedAndHeadersApplied()
+
+	/**
+	 * The confirmation carries the unsubscribe line and headers too.
+	 *
+	 * @return void
+	 */
+	public function testTheConfirmationCarriesTheUnsubscribeLine(): void {
+		$this->decision['unsubscribe'] = ['url' => 'https://integriq.example/u/2', 'oneClickUrl' => 'https://integriq.example/u/2/oc'];
+		$helper = new class {
+			public array $calls = [];
+
+			public function apply(object $message, array $unsubscribe): bool {
+				$this->calls[] = $unsubscribe;
+				return true;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(UnsubscribeMail::HEADER_HELPER)->willReturn($helper);
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->method('send')->willReturn([]);
+
+		self::assertTrue($this->service($container)->sendConfirmation('b-1'));
+		self::assertStringEndsWith(suffix: "Unsubscribe: https://integriq.example/u/2\n", string: $this->messages[0]->plain);
+		self::assertSame([$this->decision['unsubscribe']], $helper->calls);
+	}//end testTheConfirmationCarriesTheUnsubscribeLine()
 
 	/**
 	 * A stamp lookup that throws is logged and leaves the booking untouched.

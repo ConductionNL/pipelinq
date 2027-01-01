@@ -93,6 +93,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function grant(
 		string $granterAccountId,
 		string $tenantId,
@@ -227,6 +228,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function revoke(string $delegationId, string $granterAccountId, string $tenantId): void {
 		$owner = ['granterAccountId' => $granterAccountId, 'tenantId' => $tenantId];
 		$delegation = $this->ownedDelegation(delegationId: $delegationId, owner: $owner);
@@ -291,6 +293,7 @@ class PortalDelegationService implements PortalDelegationServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function listGrantedBy(string $granterAccountId): array {
 		return $this->repository->findAll(self::SCHEMA, ['granterAccountId' => $granterAccountId]);
 	}//end listGrantedBy()

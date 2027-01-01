@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * On a cache miss: the answer, the cache row written (its timestamps as
@@ -47,18 +48,18 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * @spec openspec/specs/appointment-booking/spec.md
  */
 #[CoversClass(\OCA\Pipelinq\Service\AvailabilityService::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\RowIdOf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\RowIdentity::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityIdOf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullableRowIdOf::class)]
-#[UsesClass(\OCA\Pipelinq\Util\PayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\RowIdentity::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullableRowIdOf::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\PayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\NullablePayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class AvailabilityCacheGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/AvailabilityCacheGolden.json';

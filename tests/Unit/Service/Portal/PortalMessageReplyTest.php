@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\Pipelinq\Service\Portal\PortalMessageReply::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalAnswer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Portal\PortalException::class)]
 class PortalMessageReplyTest extends TestCase {
 
 	private const NOW = '2026-12-05T10:15:00+00:00';

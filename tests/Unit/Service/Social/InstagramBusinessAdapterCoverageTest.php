@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Messaging platform, caption limit, insights call, composer and the unconfigured refusal.
@@ -36,8 +37,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Social\InstagramBusinessAdapter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Social\Support\PostMetricsCall::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Social\Support\PostMetricsCall::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishOutcome::class)]

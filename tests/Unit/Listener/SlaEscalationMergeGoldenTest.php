@@ -24,11 +24,14 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
 use OCA\Pipelinq\Service\SlaEngineService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Runs SlaObjectUpdatedListener::applyEscalations() on fixed envelopes and
@@ -36,7 +39,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * SlaEscalationMergeGolden.json. Set SLA_MERGE_GOLDEN_RECORD=1 to rewrite it.
  */
 #[CoversClass(\OCA\Pipelinq\Listener\SlaObjectUpdatedListener::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class SlaEscalationMergeGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/SlaEscalationMergeGolden.json';

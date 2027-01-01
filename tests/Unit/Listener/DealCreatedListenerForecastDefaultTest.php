@@ -38,11 +38,12 @@ use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Service\ForecastDealService;
 use OCA\Pipelinq\Service\SchemaMapService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 require_once __DIR__.'/RecordingDeferralService.php';
 
@@ -54,10 +55,12 @@ require_once __DIR__.'/RecordingDeferralService.php';
 #[UsesClass(\OCA\Pipelinq\Service\ForecastSlipRule::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph::class)]
 #[UsesClass(\OCA\Pipelinq\Listener\DeferredWorkGuard::class)]
-#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
-#[UsesClass(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
-#[UsesClass(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead::class)]
+#[UsesTrait(\OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectFind::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ContainerObjectSave::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class DealCreatedListenerForecastDefaultTest extends TestCase {
 
 	/**

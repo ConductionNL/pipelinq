@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A configured slug wins; an empty value falls back to the host's default.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ConfiguredMailTransportSchemaSlug::class)]
 class ConfiguredMailTransportSchemaSlugTest extends TestCase {
 
 	/**
@@ -48,8 +48,6 @@ class ConfiguredMailTransportSchemaSlugTest extends TestCase {
 
 		return new class($appConfig) {
 			use ConfiguredMailTransportSchemaSlug;
-
-			private const DEFAULT_MAIL_TRANSPORT_SCHEMA_SLUG = 'default-transport';
 
 			/**
 			 * @param IAppConfig $appConfig The app config.
@@ -77,6 +75,6 @@ class ConfiguredMailTransportSchemaSlugTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyValueFallsBackToDefault(): void {
-		$this->assertSame('default-transport', $this->host(value: '')->read());
+		$this->assertSame('mailTransport', $this->host(value: '')->read());
 	}//end testEmptyValueFallsBackToDefault()
 }//end class

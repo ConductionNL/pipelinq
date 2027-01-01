@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\SlaEngineService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -55,7 +56,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweepRun::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweepSurface::class)]
 #[CoversClass(\OCA\Pipelinq\Service\Sla\SlaSweptObject::class)]
-#[CoversClass(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Sla\MergesBreachEvents::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class SlaDeadlineSweepGoldenTest extends TestCase {
 

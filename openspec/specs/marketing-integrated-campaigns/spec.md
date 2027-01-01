@@ -23,6 +23,7 @@ The dunning state MUST be the worst state across that customer's invoices, in th
 
 - **WHEN** a customer has two paid invoices of EUR 20,000 and EUR 8,000 inside the window and one unpaid invoice of EUR 90,000
 - **THEN** `shillinqRecognisedRevenue` is 28000 and `shillinqValueTier` is `top`
+- @e2e exclude covered by SegmentSignalServiceTest::testRecognisedRevenueSumsPaidInvoicesInTheWindow and ShillinqInvoiceReaderTest::testTheQueryNamesShillinqsRegisterWithTheAccessFlagsOff (phpunit): paid invoices of 20,000 and 8,000 and an overdue one of 90,000 give revenue 28000 and tier top, and the reader asks shillinq for paid invoices only
 
 #### Scenario: A draft invoice does not count as contact
 @e2e exclude covered by SegmentSignalServiceTest::testDraftInvoicesAreNotContact (phpunit): with a draft invoice in 2026-09 and a paid one in 2025-07, shillinqMonthsSinceLastInvoice is 14.
@@ -34,6 +35,7 @@ The dunning state MUST be the worst state across that customer's invoices, in th
 
 - **WHEN** an invoice carries a line named `[Demo] Adviesuur`, which the catalogue records as a service, and a line named `Reiskosten`, which the catalogue does not hold
 - **THEN** `shillinqPurchasedServices` contains the advice hour and `shillinqPurchasedProducts` is empty, and neither list mentions the travel cost
+- @e2e exclude covered by SegmentSignalServiceTest::testOnlyCatalogueItemsAreClassified (phpunit): the line '[Demo] Adviesuur' lands in the services list, 'Reiskosten' in neither, and the products list stays empty
 
 ### Requirement: Two more signals come from pipelinq's own contracts and leads
 

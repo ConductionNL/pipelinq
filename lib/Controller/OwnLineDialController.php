@@ -84,6 +84,22 @@ class OwnLineDialController extends Controller {
 
 		$uid = $this->privilege->actingUserId();
 		$line = $this->dialLines->forAgent(userId: $uid);
+		$refusal = $this->lineRefusal(line: $line);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->dialFrom(uid: $uid, extension: $line['extension']);
+	}//end call()
+
+	/**
+	 * The 409 for an agent without a usable line, or a line already on a call; null when it can dial.
+	 *
+	 * @param array{enabled: bool, extension: string, busy: bool} $line The agent's line.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function lineRefusal(array $line): ?JSONResponse {
 		if ($line['enabled'] !== true || $line['extension'] === '') {
 			return new JSONResponse(
 				['error' => 'no-dial-line', 'message' => 'No telephony line is set up for you.'],
@@ -92,24 +108,33 @@ class OwnLineDialController extends Controller {
 		}
 
 		if ($line['busy'] === true) {
-			return new JSONResponse(
-				['error' => 'line-busy', 'message' => 'Your line is on a call.'],
-				Http::STATUS_CONFLICT
-			);
+			return new JSONResponse(['error' => 'line-busy', 'message' => 'Your line is on a call.'], Http::STATUS_CONFLICT);
 		}
 
+		return null;
+	}//end lineRefusal()
+
+	/**
+	 * Dial the requested number from the agent's extension, when the dial rules allow it.
+	 *
+	 * @param string $uid       The agent.
+	 * @param string $extension The agent's extension.
+	 *
+	 * @return JSONResponse The call result (200, or 502 when the exchange refused), or the dial-rule refusal.
+	 */
+	private function dialFrom(string $uid, string $extension): JSONResponse {
 		$targetNumber = trim((string)$this->request->getParam('targetNumber', ''));
-		$refusal = (new CtiDialRules())->refusal(targetNumber: $targetNumber, extension: $line['extension']);
+		$refusal = (new CtiDialRules())->refusal(targetNumber: $targetNumber, extension: $extension);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$result = $this->ctiService->originateCall(userId: $uid, extension: $line['extension'], targetNumber: $targetNumber);
+		$result = $this->ctiService->originateCall(userId: $uid, extension: $extension, targetNumber: $targetNumber);
 		$status = Http::STATUS_BAD_GATEWAY;
 		if ($result->success === true) {
 			$status = Http::STATUS_OK;
 		}
 
 		return new JSONResponse($result->toArray(), $status);
-	}//end call()
+	}//end dialFrom()
 }//end class

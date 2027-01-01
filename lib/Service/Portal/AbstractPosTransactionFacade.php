@@ -36,6 +36,7 @@ abstract class AbstractPosTransactionFacade extends AbstractPortalReadFacade {
 	 *
 	 * @return string The schema key.
 	 */
+	#[\Override]
 	protected function schemaKey(): string {
 		return 'posTransaction';
 	}//end schemaKey()
@@ -45,6 +46,7 @@ abstract class AbstractPosTransactionFacade extends AbstractPortalReadFacade {
 	 *
 	 * @return string The scope.
 	 */
+	#[\Override]
 	protected function delegationScope(): string {
 		return 'view-invoices';
 	}//end delegationScope()
@@ -56,6 +58,7 @@ abstract class AbstractPosTransactionFacade extends AbstractPortalReadFacade {
 	 *
 	 * @return array{0: string|null, 1: string|null} The [contactId, clientId].
 	 */
+	#[\Override]
 	protected function ownerIds(array $object): array {
 		return [null, $this->readId(value: ($object['client'] ?? null))];
 	}//end ownerIds()

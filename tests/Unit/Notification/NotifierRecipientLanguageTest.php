@@ -83,4 +83,57 @@ class NotifierRecipientLanguageTest extends TestCase {
 
 		$this->assertSame(expected: ['Lead toegewezen: Gemeente Utrecht'], actual: $parsed);
 	}//end testALeadAssignmentReadsInTheRecipientsDutch()
+
+	/**
+	 * A lead's stage change is worded in the language the notification is prepared for.
+	 *
+	 * @return void
+	 */
+	public function testAStageChangeReadsInEachRecipientsLanguage(): void {
+		$catalogue = json_decode(
+			json: (string)file_get_contents(filename: __DIR__ . '/../../../l10n/nl.json'),
+			associative: true
+		)['translations'];
+
+		$parsedByLanguage = [];
+		foreach (['nl' => $catalogue, 'en' => []] as $language => $translations) {
+			$l10n = $this->createMock(type: IL10N::class);
+			$l10n->method('t')->willReturnCallback(
+				static fn (string $text, array|string $parameters = []): string => vsprintf(
+					format: (string)($translations[$text] ?? $text),
+					values: (array)$parameters
+				)
+			);
+			$factory = $this->createMock(type: IFactory::class);
+			$factory->expects($this->once())->method('get')->with('pipelinq', $language)->willReturn($l10n);
+
+			$parsed = [];
+			$notification = $this->createMock(type: INotification::class);
+			$notification->method('getApp')->willReturn('pipelinq');
+			$notification->method('getSubject')->willReturn('lead_stage_changed');
+			$notification->method('getSubjectParameters')->willReturn(['title' => 'Gemeente Utrecht', 'stage' => 'Offerte']);
+			$notification->method('getObjectType')->willReturn('lead');
+			$notification->method('getObjectId')->willReturn('lead-1');
+			$notification->method('setParsedSubject')->willReturnCallback(
+				function (string $subject) use (&$parsed, $notification): INotification {
+					$parsed[] = $subject;
+					return $notification;
+				}
+			);
+			foreach (['setRichSubject', 'setIcon', 'setLink'] as $setter) {
+				$notification->method($setter)->willReturn($notification);
+			}
+
+			$urls = $this->createMock(type: IURLGenerator::class);
+			$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');
+
+			(new Notifier(l10nFactory: $factory, urlGenerator: $urls))->prepare(notification: $notification, languageCode: $language);
+			$parsedByLanguage[$language] = $parsed;
+		}
+
+		$this->assertSame(
+			expected: ['nl' => ['Lead Gemeente Utrecht verplaatst naar Offerte'], 'en' => ['Lead Gemeente Utrecht moved to Offerte']],
+			actual: $parsedByLanguage
+		);
+	}//end testAStageChangeReadsInEachRecipientsLanguage()
 }//end class

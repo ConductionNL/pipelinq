@@ -52,6 +52,7 @@ OC.L10N.register(
         "_{on} of %n is in the menu_::_{on} of %n are in the menu_": ["{on} of %n is in the menu","{on} of %n are in the menu"],
         "_%n feature_::_%n features_": ["%n feature","%n features"],
         "_within %n day_::_within %n days_": ["within %n day","within %n days"],
+        "_%n action completed._::_%n actions completed._": ["%n action completed.","%n actions completed."],
         "_%n other_::_%n others_": ["%n other","%n others"],
         "_{names} has no location, so it is not on the map._::_{names} have no location, so they are not on the map._": ["{names} has no location, so it is not on the map.","{names} have no location, so they are not on the map."],
         "_in %n day_::_in %n days_": ["in %n day","in %n days"],
@@ -328,7 +329,6 @@ OC.L10N.register(
         "Invalid phone format": "Invalid phone format",
         "Invalid URL format": "Invalid URL format",
         "items total": "items total",
-        "Just now": "Just now",
         "just now": "just now",
         "Kanban view": "Kanban view",
         "Keywords": "Keywords",
@@ -626,7 +626,6 @@ OC.L10N.register(
         "Verschil": "Difference",
         "Binnen tolerantie": "Within tolerance",
         "Buiten tolerantie": "Outside tolerance",
-        "Add a note…": "Add a note…",
         "Enter channel name…": "Enter channel name…",
         "Enter name…": "Enter name…",
         "Enter source name…": "Enter source name…",
@@ -780,7 +779,8 @@ OC.L10N.register(
         "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".": "The date this organisation became a client. A client portal words it as \"klant sinds 2024\".",
         "Client since": "Client since",
         "New customer ticket": "New customer ticket",
-        "VOG screening: Wet justitiële gegevens art. 9": "VOG screening: Wet justitiële gegevens art. 9"
+        "VOG screening: Wet justitiële gegevens art. 9": "VOG screening: Wet justitiële gegevens art. 9",
+        "Move the leads and requests to another pipeline first, then you can delete this one.": "Move the leads and requests to another pipeline first, then you can delete this one."
     },
     "nplurals=2; plural=(n != 1);"
 )

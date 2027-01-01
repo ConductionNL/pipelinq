@@ -87,6 +87,7 @@ class InitSlaStatus implements IRepairStep {
 	 *
 	 * @spec exclude repair-step display name accessor, no behavioural spec surface.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Initialise SLA tracking (slaStatus) on existing tracked objects';
 	}//end getName()
@@ -100,6 +101,7 @@ class InitSlaStatus implements IRepairStep {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$register = $this->source->register();
 		if ($register === '') {

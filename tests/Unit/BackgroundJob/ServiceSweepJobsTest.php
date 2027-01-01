@@ -43,11 +43,13 @@ use OCA\Pipelinq\Service\SocialPostService;
 use OCA\Pipelinq\Service\TemplateApprovalSyncService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Pins each job's interval, the service call it makes, what it logs on success
@@ -62,6 +64,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\SocialMetricsPullJob::class)]
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\SocialPublishJob::class)]
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\TemplateApprovalSyncJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class ServiceSweepJobsTest extends TestCase {
 
 	/**

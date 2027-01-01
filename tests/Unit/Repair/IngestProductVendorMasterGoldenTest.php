@@ -34,6 +34,7 @@ use Throwable;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Every ingest path: what is looked up, what is saved (in the argument order
@@ -49,6 +50,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\SupplierTarget::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\Support\VendorMasterLookup::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class IngestProductVendorMasterGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/IngestProductVendorMasterGolden.json';
 

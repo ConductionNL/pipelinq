@@ -39,6 +39,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\Pipelinq\Controller\WorklistController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkFilters::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Worklist\WorkRequestCheck::class)]
 class WorklistControllerItemsTest extends TestCase {
 
 	/**
@@ -136,6 +137,25 @@ class WorklistControllerItemsTest extends TestCase {
 			$views
 		);
 	}//end testItemsPassTheFiltersAndTheDoneScope()
+
+	/**
+	 * `?bucket=grouped` reaches the service, which answers the three lists in one read.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testItemsPassTheGroupedBucket(): void {
+		$this->worklist->expects($this->once())
+			->method('items')
+			->with(userId: 'agent', view: $this->callback(callback: static fn (array $view): bool => $view['bucket'] === 'grouped'))
+			->willReturn(['items' => [], 'total' => 0, 'buckets' => ['answer-today' => [], 'waiting-on-me' => [], 'waiting-on-customer' => []]]);
+
+		$response = $this->controller(params: ['bucket' => 'grouped'])->items();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['answer-today', 'waiting-on-me', 'waiting-on-customer'], actual: array_keys($response->getData()['buckets']));
+	}//end testItemsPassTheGroupedBucket()
 
 	/**
 	 * An unknown bucket is refused before the service is asked.

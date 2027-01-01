@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\Contracts\ContactmomentServiceInterface;
 use OCA\Pipelinq\Util\EntityAccessorTrait;
 use OCA\Pipelinq\Util\RegisterOptions;
@@ -315,6 +314,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 	 * @spec openspec/specs/contactmomenten/spec.md#requirement-contactmoment-update-and-deletion
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
 	 */
+	#[\Override]
 	public function delete(string $id, string $currentUserId): bool {
 		$objectService = $this->getObjectService();
 		$config = $this->getConfig();
@@ -353,7 +353,7 @@ class ContactmomentService implements ContactmomentServiceInterface {
 		// Fetch the object to check ownership.
 		$object = $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: $config['register'], schema: $config['schema'])
+			options: (new RegisterOptions(register: $config['register']))->findOptions(schema: $config['schema'])
 		);
 
 		if ($object === null) {
@@ -419,20 +419,31 @@ class ContactmomentService implements ContactmomentServiceInterface {
 			return $entity;
 		}
 
-		if (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
-			$data = $entity->getObject();
-			if (is_array($data) === true) {
-				return $data;
-			}
+		if (is_object($entity) === false) {
+			return [];
 		}
 
-		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
-			$data = $entity->jsonSerialize();
-			if (is_array($data) === true) {
-				return $data;
-			}
-		}
-
-		return [];
+		return self::arrayFrom(entity: $entity, method: 'getObject') ?? self::arrayFrom(entity: $entity, method: 'jsonSerialize') ?? [];
 	}//end entityToArray()
+
+	/**
+	 * What one of the entity's methods returns, when the entity has the method and it returns an array.
+	 *
+	 * @param object $entity The entity.
+	 * @param string $method The method: getObject or jsonSerialize.
+	 *
+	 * @return array<string, mixed>|null The data, or null.
+	 */
+	private static function arrayFrom(object $entity, string $method): ?array {
+		if (method_exists($entity, $method) === false) {
+			return null;
+		}
+
+		$data = $entity->{$method}();
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end arrayFrom()
 }//end class

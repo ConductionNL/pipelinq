@@ -290,6 +290,30 @@ class StoreControllerTest extends TestCase {
 	}//end testAnUnansweredSearchIsNotMarkedChecked()
 
 	/**
+	 * With no registry configured the engine's not_configured answer reaches the page as it is,
+	 * with no cards, and the registry is not noted as having answered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pipelinq-store-surface/spec.md
+	 */
+	public function testAnUnconfiguredRegistryAnswersNotConfigured(): void {
+		$store = $this->createMock(type: GenericStoreService::class);
+		$store->expects($this->once())->method('search')
+			->willReturn(['outcome' => GenericStoreService::OUTCOME_NOT_CONFIGURED, 'cards' => []]);
+
+		$ledger = $this->createMock(type: StoreInstallLedger::class);
+		$ledger->expects($this->never())->method('markChecked');
+		$ledger->method('annotate')->willReturnArgument(0);
+
+		$response = $this->controller(storeService: $store, installLedger: $ledger)->search();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 'not_configured', actual: $response->getData()['outcome']);
+		$this->assertSame(expected: [], actual: $response->getData()['cards']);
+	}//end testAnUnconfiguredRegistryAnswersNotConfigured()
+
+	/**
 	 * A successful install is recorded with the item's version.
 	 *
 	 * @return void

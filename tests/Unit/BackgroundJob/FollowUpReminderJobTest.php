@@ -26,28 +26,31 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\FollowUpReminderJob;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Window edges, the once-per-occurrence marker, the no-op without the leaf or register, and group assignees.
  */
 #[CoversClass(\OCA\Pipelinq\BackgroundJob\FollowUpReminderJob::class)]
-#[UsesClass(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
-#[UsesClass(\OCA\Pipelinq\Util\EntityPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedPayload::class)]
-#[UsesClass(\OCA\Pipelinq\Util\SerialisedToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\CastingPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedToArray::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\FollowUpSweep::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class FollowUpReminderJobTest extends TestCase {
 
 	/**
@@ -212,7 +215,8 @@ class FollowUpReminderJobTest extends TestCase {
 			$notifications,
 			$container,
 			($groups ?? $this->createMock(IGroupManager::class)),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new RegisterResolverService($appConfig)
 		);
 	}//end job()
 
@@ -434,6 +438,8 @@ class FollowUpReminderJobTest extends TestCase {
 	 * A follow-up task due in the window reminds its assignee once, linked to its lead.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/email-calendar-sync/spec.md#scenario-follow-up-task-created-from-a-lead-is-linked-to-it
 	 */
 	public function testAFollowUpTaskDueSoonIsRemindedOnceLinkedToItsLead(): void {
 		$this->rows['task-s'] = [

@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Support\ConfiguredObjectFind;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A configured find answers the row; gaps, misses and failures are null.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ConfiguredObjectFind::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ConfiguredObjectFind::class)]
 class ConfiguredObjectFindTest extends TestCase {
 
 	/**

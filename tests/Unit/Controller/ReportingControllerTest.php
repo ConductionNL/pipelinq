@@ -37,7 +37,9 @@ use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\ReportingService;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -683,4 +685,16 @@ class ReportingControllerTest extends TestCase {
 			$this->assertSame(['message' => 'Operation failed'], $response->getData());
 		}
 	}//end testFailingReportsAnswerTheGeneric500()
+
+	/**
+	 * The SLA update names the delegated settings class, so an admin can
+	 * delegate it like the app's other admin endpoints.
+	 *
+	 * @return void
+	 */
+	public function testUpdateSlaNamesTheDelegatedSettingsClass(): void {
+		$attributes = (new \ReflectionMethod(ReportingController::class, 'updateSla'))->getAttributes(AuthorizedAdminSetting::class);
+		$this->assertCount(expectedCount: 1, haystack: $attributes);
+		$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $attributes[0]->getArguments());
+	}//end testUpdateSlaNamesTheDelegatedSettingsClass()
 }//end class

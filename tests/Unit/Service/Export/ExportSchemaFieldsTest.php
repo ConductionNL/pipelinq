@@ -28,8 +28,11 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\Export\ExportDataService;
 use OCA\Pipelinq\Service\Export\ExportSchemaFields;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
+use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -41,6 +44,17 @@ use RuntimeException;
  * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
  */
 #[CoversClass(\OCA\Pipelinq\Service\Export\ExportSchemaFields::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingFiguresService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\AbstractExportService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\ExportDataService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\SchemaEvolutionService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Export\SchemaExtractRun::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\OptionalPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\AnyPayloadToArray::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\EntityPayload::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]
 class ExportSchemaFieldsTest extends TestCase {
 
 	/**
@@ -201,7 +215,7 @@ class ExportSchemaFieldsTest extends TestCase {
 		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn($rows);
 
-		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects);
+		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects, registerResolver: new RegisterResolverService(appConfig: $appConfig));
 	}//end service()
 
 	/**

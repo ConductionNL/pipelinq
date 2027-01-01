@@ -93,6 +93,7 @@ class PortalProfileService implements PortalProfileServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function present(array $account): array {
 		return [
 			'id' => $this->repository->idOf(object: $account),
@@ -118,6 +119,7 @@ class PortalProfileService implements PortalProfileServiceInterface {
 	 * @return array<string, mixed> The updated safe profile.
 	 * @spec openspec/changes/archive/2026-06-14-customer-portal/specs.md#REQ-007
 	 */
+	#[\Override]
 	public function update(array $account, string $tenantId, array $changes): array {
 		$edit = ['accountId' => (string)$this->repository->idOf(object: $account), 'tenantId' => $tenantId, 'changes' => $changes];
 		$account = $this->withChanges(account: $account, edit: $edit);
@@ -182,6 +184,7 @@ class PortalProfileService implements PortalProfileServiceInterface {
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
+	#[\Override]
 	public function verifyEmail(string $token, string $tenantId): bool {
 		$account = $this->accountForEmailToken(token: $token, tenantId: $tenantId);
 		if ($account === null) {

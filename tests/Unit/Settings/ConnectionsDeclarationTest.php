@@ -284,9 +284,10 @@ class ConnectionsDeclarationTest extends TestCase {
 
 			if (str_starts_with($url, '/apps/pipelinq/') === true) {
 				$route = substr($url, strlen('/apps/pipelinq'));
-				$this->assertStringContainsString(
-					needle: '"route": "' . $route . '"',
-					haystack: $socialFragment,
+				// A page whose route ends in an optional parameter (`/social-accounts/:id?`) also serves the bare path.
+				$this->assertMatchesRegularExpression(
+					pattern: '#"route": "' . preg_quote($route, '#') . '(/:\w+\?)?"#',
+					string: $socialFragment,
 					message: $connection['key'] . ' links to a route no page declares'
 				);
 				continue;

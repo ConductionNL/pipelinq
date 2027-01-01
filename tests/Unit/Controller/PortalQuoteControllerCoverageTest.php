@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Tests for the portal quote acceptance endpoint.
@@ -42,6 +43,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Controller\PortalQuoteController::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance::class)]
 #[UsesClass(\OCA\Pipelinq\Controller\Support\PortalAssertionGate::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\TrimmedRequestText::class)]
+#[UsesTrait(\OCA\Pipelinq\Controller\Support\RejectedTokenCount::class)]
 class PortalQuoteControllerCoverageTest extends TestCase {
 
 	/** @var PortalAssertionVerifierInterface&MockObject */

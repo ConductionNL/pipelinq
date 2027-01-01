@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 
 use OCA\Pipelinq\Service\BsnValidationService;
+use OCA\Pipelinq\Kernel\Contracts\BsnErasableInterface;
 use OCA\Pipelinq\Service\Support\BsnHashRows;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Rows are looked up by the BSN's hash in the host's register and schema.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\BsnHashRows::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\BsnHashRows::class)]
 #[UsesClass(\OCA\Pipelinq\Service\BsnValidationService::class)]
 class BsnHashRowsTest extends TestCase {
 
@@ -52,7 +53,7 @@ class BsnHashRowsTest extends TestCase {
 				return [['id' => 'row']];
 			}
 		};
-		$host = new class($store) {
+		$host = new class($store) implements BsnErasableInterface {
 			use BsnHashRows;
 
 			/**
@@ -86,7 +87,7 @@ class BsnHashRowsTest extends TestCase {
 
 		$this->assertSame([['id' => 'row']], $host->rows('111222333'));
 		$this->assertSame(
-			['filters' => ['bsnHash' => BsnValidationService::hash('111222333'), 'register' => 'reg', 'schema' => 'sch']],
+			['filters' => ['bsnHash' => BsnValidationService::hash('111222333'), 'register' => 'reg', 'schema' => 'sch'], 'limit' => 500],
 			$store->config
 		);
 	}//end testLookupByHash()

@@ -28,14 +28,15 @@ use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Body limit, messaging platform, post URL, metrics call and the sharer address.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Social\FacebookPageAdapter::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\AbstractSocialAdapter::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Social\Support\PostMetricsCall::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Social\Support\PostMetricsCall::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Social\ReadsMetaConversations::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialAdapterCall::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Social\SocialPublishRequest::class)]
 class FacebookPageAdapterCoverageTest extends TestCase {

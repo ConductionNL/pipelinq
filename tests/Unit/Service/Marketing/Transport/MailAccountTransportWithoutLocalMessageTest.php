@@ -37,12 +37,13 @@ use Psr\Log\LoggerInterface;
  * local stand-ins here and must not leak into other tests. The
  * LocalMessage entity is deliberately left undefined.
  */
+#[RunTestsInSeparateProcesses]
 #[CoversClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAccountTransport::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailAddressing::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\MailContent::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\RenderedMail::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Marketing\Transport\SendResult::class)]
-#[RunTestsInSeparateProcesses]
+#[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 class MailAccountTransportWithoutLocalMessageTest extends TestCase {
 
 	/**

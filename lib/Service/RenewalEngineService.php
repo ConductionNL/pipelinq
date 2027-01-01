@@ -195,6 +195,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-window-detection
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
+	#[\Override]
 	public function processContract(array $contract, string $today): string {
 		$uuid = $this->uuidOf(contract: $contract);
 
@@ -239,21 +240,35 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 		}
 
 		// Notice-deadline My Work entry (idempotent).
-		if ((bool)($contract['noticeReminderSent'] ?? false) === false) {
-			$deadline = $this->dateMinusDays(
-				isoDate: $endDate,
-				days: (int)($contract['noticePeriodDays'] ?? 0)
-			);
-			if ($deadline !== '' && $today >= $deadline) {
-				$this->createNoticeMyWorkEntry(contract: $contract);
-				$contract['noticeReminderSent'] = true;
-				$this->store()->save($contract, $uuid);
-				return 'noticed';
-			}
+		if ($this->noticeDue(contract: $contract, today: $today) === true) {
+			$this->createNoticeMyWorkEntry(contract: $contract);
+			$contract['noticeReminderSent'] = true;
+			$this->store()->save($contract, $uuid);
+			return 'noticed';
 		}
 
 		return 'noop';
 	}//end processExpiringContract()
+
+	/**
+	 * Whether the contract's notice deadline has come and no reminder was sent for it yet.
+	 *
+	 * @param array<string,mixed> $contract The contract object.
+	 * @param string              $today    ISO date (Y-m-d) of evaluation.
+	 *
+	 * @return bool
+	 */
+	private function noticeDue(array $contract, string $today): bool {
+		if ((bool)($contract['noticeReminderSent'] ?? false) === true) {
+			return false;
+		}
+
+		$deadline = $this->dateMinusDays(
+			isoDate: (string)($contract['endDate'] ?? ''),
+			days: (int)($contract['noticePeriodDays'] ?? 0)
+		);
+		return $deadline !== '' && $today >= $deadline;
+	}//end noticeDue()
 
 	/**
 	 * Reconcile a contract against the outcome of its renewal lead.
@@ -267,6 +282,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
+	#[\Override]
 	public function reconcile(array $contract): string {
 		$outcome = (string)($contract['renewalLeadOutcome'] ?? '');
 
@@ -379,29 +395,10 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 			return;
 		}
 
-		$autoRenew = (bool)($contract['autoRenew'] ?? false);
-		$title = sprintf(
-			'Renewal decision due for contract %s',
-			(string)($contract['contractNumber'] ?? '')
-		);
-		if ($autoRenew === true) {
-			$title = sprintf(
-				'Contract %s renews automatically unless cancelled by the notice deadline',
-				(string)($contract['contractNumber'] ?? '')
-			);
-		}
-
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$objectService->saveObject(
-				[
-					'type' => 'follow_up',
-					'subject' => $title,
-					'status' => 'open',
-					'assigneeUserId' => (string)($contract['ownerId'] ?? ''),
-					'relatedEntityType' => 'contract',
-					'relatedEntityId' => (string)($contract['id'] ?? ($contract['uuid'] ?? '')),
-				],
+				self::noticeEntry(contract: $contract),
 				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $taskSchema)),
 				_rbac: false,
 				_multitenancy: false
@@ -410,6 +407,40 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 			$this->logger->error('RenewalEngineService: notice My Work entry failed', ['error' => $e->getMessage()]);
 		}//end try
 	}//end createNoticeMyWorkEntry()
+
+	/**
+	 * The follow-up task for a contract's notice deadline.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 *
+	 * @return array<string, string> The follow-up object.
+	 */
+	private static function noticeEntry(array $contract): array {
+		return [
+			'type' => 'follow_up',
+			'subject' => self::noticeTitle(contract: $contract),
+			'status' => 'open',
+			'assigneeUserId' => (string)($contract['ownerId'] ?? ''),
+			'relatedEntityType' => 'contract',
+			'relatedEntityId' => (string)($contract['id'] ?? ($contract['uuid'] ?? '')),
+		];
+	}//end noticeEntry()
+
+	/**
+	 * The subject of the notice-deadline follow-up: a decision is due, or the contract renews unless cancelled.
+	 *
+	 * @param array<string, mixed> $contract The contract.
+	 *
+	 * @return string The subject.
+	 */
+	private static function noticeTitle(array $contract): string {
+		$number = (string)($contract['contractNumber'] ?? '');
+		if ((bool)($contract['autoRenew'] ?? false) === true) {
+			return sprintf('Contract %s renews automatically unless cancelled by the notice deadline', $number);
+		}
+
+		return sprintf('Renewal decision due for contract %s', $number);
+	}//end noticeTitle()
 
 	/**
 	 * Subtract a number of days from an ISO date, returning '' on parse failure.

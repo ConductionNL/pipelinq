@@ -25,12 +25,12 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Support;
 use OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 
 /**
  * A configured slug wins; an empty value falls back to the host's default.
  */
-#[CoversClass(\OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug::class)]
+#[CoversTrait(\OCA\Pipelinq\Service\Support\ConfiguredBlastDeliverySchemaSlug::class)]
 class ConfiguredBlastDeliverySchemaSlugTest extends TestCase {
 
 	/**
@@ -48,8 +48,6 @@ class ConfiguredBlastDeliverySchemaSlugTest extends TestCase {
 
 		return new class($appConfig) {
 			use ConfiguredBlastDeliverySchemaSlug;
-
-			private const DEFAULT_BLAST_DELIVERY_SCHEMA_SLUG = 'default-delivery';
 
 			/**
 			 * @param IAppConfig $appConfig The app config.
@@ -77,6 +75,6 @@ class ConfiguredBlastDeliverySchemaSlugTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyValueFallsBackToDefault(): void {
-		$this->assertSame('default-delivery', $this->host(value: '')->read());
+		$this->assertSame('blastDelivery', $this->host(value: '')->read());
 	}//end testEmptyValueFallsBackToDefault()
 }//end class

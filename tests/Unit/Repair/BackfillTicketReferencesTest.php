@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Requests and complaints stored before `reference` existed get a number once;
@@ -47,7 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Repair\BackfillTicketReferences::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TicketService::class)]
 #[UsesClass(\OCA\Pipelinq\Mcp\McpAnswer::class)]
-#[UsesClass(\OCA\Pipelinq\Util\IsoDateTimes::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\IsoDateTimes::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class BackfillTicketReferencesTest extends TestCase {
 

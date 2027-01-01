@@ -42,6 +42,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 
 /**
  * Date bounds on the timeline, worklog durations and the shapes a worklog save answers.
@@ -57,7 +58,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Service\TimelineRun::class)]
 #[UsesClass(\OCA\Pipelinq\Service\TimelineSource::class)]
 #[UsesClass(\OCA\Pipelinq\Service\ActivityOrigin::class)]
-#[UsesClass(\OCA\Pipelinq\Service\Support\NonEmptyString::class)]
+#[UsesTrait(\OCA\Pipelinq\Service\Support\NonEmptyString::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 class ActivityTimelineServiceCoverageTest extends TestCase {
 
@@ -272,6 +273,36 @@ class ActivityTimelineServiceCoverageTest extends TestCase {
 			$params
 		);
 	}//end testLeadQueriesItsEmailAndCalendarLinks()
+
+	/**
+	 * A client is matched on its contact moments and tasks as well as its links.
+	 *
+	 * @return void
+	 */
+	public function testClientQueriesItsInteractionsTasksAndLinks(): void {
+		$params = $this->makeService()->resolveEntityQueryParams('client', 'c-1');
+
+		self::assertSame(expected: ['interaction', 'task', 'emailLink', 'calendarLink'], actual: array_keys(array: $params));
+		self::assertSame(expected: 'c-1', actual: $params['interaction']['client']);
+		self::assertSame(expected: ['clientId' => 'c-1'], actual: $params['task']);
+		self::assertSame(expected: ['linkedEntityType' => 'client', 'linkedEntityId' => 'c-1'], actual: $params['calendarLink']);
+	}//end testClientQueriesItsInteractionsTasksAndLinks()
+
+	/**
+	 * A request is matched through its parent ticket, and an unknown type matches nothing.
+	 *
+	 * @return void
+	 */
+	public function testRequestQueriesByParentTicketAndUnknownTypeNothing(): void {
+		$service = $this->makeService();
+		$params  = $service->resolveEntityQueryParams('request', 'r-2');
+
+		self::assertSame(expected: 'r-2', actual: $params['interaction']['parentTicket']);
+		self::assertSame(expected: ['requestId' => 'r-2'], actual: $params['task']);
+		self::assertSame(expected: ['linkedEntityType' => 'request', 'linkedEntityId' => 'r-2'], actual: $params['emailLink']);
+		self::assertSame(expected: ['emailLink', 'calendarLink'], actual: array_keys(array: $service->resolveEntityQueryParams('contact', 'k-3')));
+		self::assertSame(expected: [], actual: $service->resolveEntityQueryParams('invoice', 'x'));
+	}//end testRequestQueriesByParentTicketAndUnknownTypeNothing()
 
 	/**
 	 * Worklog durations add up; an unparseable or empty duration counts as zero.

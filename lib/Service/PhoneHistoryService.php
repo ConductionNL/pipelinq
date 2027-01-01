@@ -97,6 +97,7 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles is a pure stateless helper.
 	 */
+	#[\Override]
 	public function findTickets(string $raw, ?string $orgId = null): array {
 		$e164 = $this->phoneNormaliser->normaliseForOrg($raw, $orgId)['e164'];
 		if ($e164 === null || $this->ticketService->isConfigured() === false) {

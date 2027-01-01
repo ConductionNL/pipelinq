@@ -6,12 +6,14 @@ use OCA\Pipelinq\Controller\SetupController;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\DemoSeedService;
 use OCA\Pipelinq\Service\SettingsService;
+use OCA\Pipelinq\Service\Setup\DemoDataSetup;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * ADR-042 / ADR-111 — the example-data steps.
@@ -23,6 +25,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * the seed script's own assertion caught.
  */
 #[CoversClass(\OCA\Pipelinq\Controller\SetupController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Setup\DemoDataSetup::class)]
 class SetupControllerDemoDataTest extends TestCase {
 	private array $written = [];
 	private array $config = [];
@@ -66,10 +69,9 @@ class SetupControllerDemoDataTest extends TestCase {
 			$request,
 			$appConfig,
 			$this->createMock(SettingsService::class),
-			$this->demoSeed,
+			new DemoDataSetup($appConfig, $this->demoSeed, $this->importer, new NullLogger()),
 			$this->createMock(IAppManager::class),
-			new NullLogger(),
-			$this->importer
+			new NullLogger()
 		);
 	}
 

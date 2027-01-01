@@ -9,8 +9,8 @@
  *   @e2e served-municipality::a-kcc-employee-sees-whose-resident-is-calling
  *   @e2e served-municipality::a-team-lead-looks-at-one-municipalitys-queue
  *   @e2e served-municipality::a-handler-corrects-the-municipality
- *   @e2e requests-municipality-per-contact::a-ticket-follows-its-client
- *   @e2e requests-municipality-per-contact::a-resident-submits-a-request-on-the-goes-portal
+ *   @e2e served-municipality::a-ticket-follows-its-client
+ *   @e2e served-municipality::a-resident-submits-a-request-on-the-goes-portal
  *
  * Seeding: three `servedMunicipality` objects named after the spec's desk
  * (Goes, Borsele, Reimerswaal) with the run stamp in the name, so a match is

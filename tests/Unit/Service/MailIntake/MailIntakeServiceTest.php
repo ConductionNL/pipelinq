@@ -22,12 +22,13 @@ use OCA\Pipelinq\Service\MailIntake\MailIntakeService;
 use OCA\Pipelinq\Service\MailMessageKey;
 use OCA\Pipelinq\Service\Support\TicketSenderParties;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
-use Psr\Log\LoggerInterface;
 use OCP\IAppConfig;
-use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 
@@ -39,6 +40,8 @@ require_once __DIR__ . '/../../Support/InMemoryListObjectStore.php';
 #[UsesClass(\OCA\Pipelinq\Service\FetchedMailMessage::class)]
 #[UsesClass(\OCA\Pipelinq\Service\MailMessageKey::class)]
 #[UsesClass(\OCA\Pipelinq\Service\Support\TicketSenderParties::class)]
+#[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
+#[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 final class MailIntakeServiceTest extends TestCase {
 
 	/** @var MailIntakeAccounts&MockObject */

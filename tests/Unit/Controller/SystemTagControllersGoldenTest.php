@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\LeadSourceController;
 use OCA\Pipelinq\Controller\RequestChannelController;
 use OCA\Pipelinq\Service\SystemTagService;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -91,7 +92,7 @@ class SystemTagControllersGoldenTest extends TestCase {
 			);
 		}
 
-		$admin = [[AuthorizedAdminSetting::class, ['pipelinq']]];
+		$admin = [[AuthorizedAdminSetting::class, ['settings' => AdminSettings::class]]];
 		$this->assertSame(
 			['index' => [[NoAdminRequired::class, []]], 'create' => $admin, 'update' => $admin, 'destroy' => $admin],
 			$attributes
