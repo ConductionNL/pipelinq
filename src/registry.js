@@ -709,10 +709,6 @@ const RequestConversionSection = lazyComponent(
 	() => import('./views/requests/RequestConversionSection.vue'),
 	'RequestConversionSection',
 )
-const RetentionReviewView = lazyComponent(
-	() => import('./views/settings/RetentionReview.vue'),
-	'RetentionReviewView',
-)
 const SocialAccountsView = lazyComponent(
 	() => import('./views/social/SocialAccountsView.vue'),
 	'SocialAccountsView',
@@ -1530,12 +1526,6 @@ const registry = {
 		kind: 'page',
 		component: ExportJobsView,
 		_note: 'Export-job list with per-row Test-run + Enable/Disable actions calling the export controller; declarative index cannot trigger the test/enable endpoints.',
-	},
-	// --- Client retention review (platform-client-retention). ---
-	RetentionReviewView: {
-		kind: 'page',
-		component: RetentionReviewView,
-		_note: "Destruction lists holding clients or contact persons, read from OpenRegister's archival API, with Approve and Reject on each list; the lists live in OpenRegister, not in a pipelinq schema, so no index page can render them.",
 	},
 	ExportJobFormView: {
 		kind: 'page',

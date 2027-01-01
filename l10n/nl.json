@@ -708,6 +708,7 @@
         "Quote {title} accepted for %1$s": "Offerte {title} geaccepteerd voor %1$s",
         "This quote has already been converted": "Deze offerte is al omgezet",
         "Recipient": "Ontvanger",
-        "New customer ticket": "Nieuw klantticket"
+        "New customer ticket": "Nieuw klantticket",
+        "The decision could not be saved.": "De beslissing kon niet worden opgeslagen."
     }
 }
