@@ -63,10 +63,23 @@ interface BsnAuditServiceInterface {
 	 *
 	 * @return int Number of records pseudonymised.
 	 *
+	 * @throws \Throwable When the audit records cannot be pseudonymised: no secret, no register or a failed save.
+	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
 	public function pseudonymise(
 		#[SensitiveParameter]
 		string $rawBsn,
 	): int;
+
+	/**
+	 * Refuse an erasure that could not pseudonymise the audit trail, before anything is deleted.
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException When no pseudonym secret is configured.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	public function assertPseudonymisable(): void;
 }//end interface
