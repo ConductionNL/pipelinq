@@ -37,7 +37,6 @@ use OCA\Pipelinq\Service\Support\WinChanceWeightedValue;
 use OCA\Pipelinq\Util\CastingPayloadToArray;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -47,7 +46,6 @@ use Throwable;
  */
 class Customer360CommercialFigures {
 	use CastingPayloadToArray;
-	use TemplateSectionGroups;
 	use WinChanceWeightedValue;
 
 	/**
@@ -68,6 +66,13 @@ class Customer360CommercialFigures {
 	private const PERIOD_DAYS = Customer360ReportService::PERIOD_DAYS;
 
 	/**
+	 * The sections whose leads the list's filter narrows.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OPEN_SECTIONS = ['openLeadValue', 'openLeadCount', 'openLeadWeights'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface  $objectService Reads the pipelines.
@@ -84,37 +89,45 @@ class Customer360CommercialFigures {
 	}//end __construct()
 
 	/**
-	 * The commercial overview's engine figures: the realised figures for a period and the one before,
-	 * the open pipeline narrowed by the list's filter, the won share of the open value and the cover
-	 * of the remaining pipeline target.
+	 * The commercial overview for a scope: realised, open pipeline, won share and cover.
 	 *
-	 * @param array<string, mixed> $template   The template.
-	 * @param string               $period     week, month, quarter or year.
-	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
+	 * @param array<string, mixed> $template The customer-360 template.
+	 * @param array{period: string, leadFilter: array<string, mixed>} $scope The period and the lead filter.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws InvalidArgumentException When the period is not recognised.
-	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 * @throws \RuntimeException When the template lacks a section.
 	 *
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
-	public function commercial(array $template, string $period, array $leadFilter): array {
-		$realised = $this->realisedCommercial(template: $template, period: $period);
-		$open = $this->openPipeline(template: $template, leadFilter: $leadFilter);
-
-		$wonShare = null;
-		if ($open['openPipelineValue'] > 0.0) {
-			$wonShare = (int)round(($realised['wonValue'] * 100.0) / $open['openPipelineValue']);
-		}
-
+	public function commercial(array $template, array $scope): array {
+		$realised = $this->realisedCommercial(template: $template, period: $scope['period']);
+		$open = $this->openPipeline(template: $template, leadFilter: $scope['leadFilter']);
 		$cover = $this->pipelineCover(openValue: $open['openPipelineValue'], wonValue: $realised['wonValue']);
-
 		$previous = $realised['previousPeriod'];
 		unset($realised['previousPeriod']);
 
-		return $realised + $open + ['wonShareOfOpen' => $wonShare] + $cover + ['previousPeriod' => $previous];
+		$share = ['wonShareOfOpen' => self::wonShare(won: $realised['wonValue'], open: $open['openPipelineValue'])];
+
+		return $realised + $open + $share + $cover + ['previousPeriod' => $previous];
 	}//end commercial()
+
+	/**
+	 * The won value as a whole percentage of the open value, null with nothing open.
+	 *
+	 * @param float $won  The won value.
+	 * @param float $open The open pipeline value.
+	 *
+	 * @return int|null
+	 */
+	private static function wonShare(float $won, float $open): ?int {
+		if ($open > 0.0) {
+			return (int)round(($won * 100.0) / $open);
+		}
+
+		return null;
+	}//end wonShare()
 
 	/**
 	 * How much of the pipeline target is left after the won value, and how often the open value covers it.
@@ -150,7 +163,7 @@ class Customer360CommercialFigures {
 	 * @return array<string, mixed> The six figures and previousPeriod with the same six.
 	 *
 	 * @throws InvalidArgumentException When the period is not recognised.
-	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 * @throws \RuntimeException When the template is not installed or lacks a section.
 	 *
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
@@ -169,127 +182,128 @@ class Customer360CommercialFigures {
 	}//end realisedCommercial()
 
 	/**
-	 * The six realised figures of one window, from the engine's json render.
+	 * The six realised figures of one window.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param ReportPeriod         $period   The window.
 	 *
-	 * @return array{revenue: float, wonValue: float, winRate: float|null, avgDealSize: float|null, wonCount: int, lostCount: int}
-	 *
-	 * @throws RuntimeException When the template lacks a section.
+	 * @return array<string, mixed>
 	 */
 	private function realised(array $template, ReportPeriod $period): array {
-		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
-
-		$counts = self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'closedLeadsByStatus'));
-		$values = self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'closedLeadValueByStatus'));
-		$sales = 0.0;
-		foreach (['settledSalesTotal', 'confirmedSalesTotal'] as $key) {
-			$sales += array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: $key)));
-		}
-
-		$wonCount = (int)($counts['won'] ?? 0);
-		$lostCount = (int)($counts['lost'] ?? 0);
-		$wonValue = round((float)($values['won'] ?? 0), 2);
-
-		$winRate = null;
-		if (($wonCount + $lostCount) > 0) {
-			$winRate = round(((float)$wonCount * 100.0) / (float)($wonCount + $lostCount), 1);
-		}
-
-		$avgDealSize = null;
-		if ($wonCount > 0) {
-			$avgDealSize = round($wonValue / (float)$wonCount, 2);
-		}
+		$report = $this->render(template: $template, period: $period);
+		$counts = $report->values(key: 'closedLeadsByStatus');
+		$wonValue = round(($report->values(key: 'closedLeadValueByStatus')['won'] ?? 0.0), 2);
+		$sales = array_sum($report->values(key: 'settledSalesTotal')) + array_sum($report->values(key: 'confirmedSalesTotal'));
+		$won = (int)($counts['won'] ?? 0);
+		$lost = (int)($counts['lost'] ?? 0);
 
 		return [
 			'revenue' => round(($sales + $wonValue), 2),
 			'wonValue' => $wonValue,
-			'winRate' => $winRate,
-			'avgDealSize' => $avgDealSize,
-			'wonCount' => $wonCount,
-			'lostCount' => $lostCount,
+			'winRate' => self::winRate(won: $won, lost: $lost),
+			'avgDealSize' => self::averageDeal(value: $wonValue, won: $won),
+			'wonCount' => $won,
+			'lostCount' => $lost,
 		];
 	}//end realised()
 
 	/**
-	 * The open pipeline's value and lead count over all time, narrowed by the list's filter.
+	 * The share of the closed deals that were won, in percent, null when none closed.
 	 *
-	 * A filter key that is not a plain field name is ignored, and the filter cannot widen the
-	 * sections beyond the open leads, as in the old overview.
+	 * @param int $won  Deals won.
+	 * @param int $lost Deals lost.
 	 *
-	 * @param array<string, mixed> $template   The template.
+	 * @return float|null
+	 */
+	private static function winRate(int $won, int $lost): ?float {
+		if (($won + $lost) > 0) {
+			return round(((float)$won * 100.0) / (float)($won + $lost), 1);
+		}
+
+		return null;
+	}//end winRate()
+
+	/**
+	 * The mean won deal, null when none was won.
+	 *
+	 * @param float $value The won value.
+	 * @param int   $won   Deals won.
+	 *
+	 * @return float|null
+	 */
+	private static function averageDeal(float $value, int $won): ?float {
+		if ($won > 0) {
+			return round($value / (float)$won, 2);
+		}
+
+		return null;
+	}//end averageDeal()
+
+	/**
+	 * The open pipeline's figures over all time, narrowed by the list's filter.
+	 *
+	 * @param array<string, mixed> $template   The customer-360 template.
 	 * @param array<string, mixed> $leadFilter Field => value or values the open leads must match.
 	 *
 	 * @return array{weightedForecast: float, openPipelineValue: float, openCount: int, scoredOpenCount: int}
 	 *
-	 * @throws RuntimeException When the template is not installed or lacks a section.
+	 * @throws \RuntimeException When the template lacks a section.
 	 *
 	 * @spec openspec/changes/customer-360-template/specs/dashboard/spec.md#requirement-the-customer-360-analytics-are-an-engine-report-template
 	 */
 	public function openPipeline(array $template, array $leadFilter): array {
-		$sections = ['openLeadValue', 'openLeadCount', 'openLeadWeights'];
-		$template = $this->withLeadFilter(template: $template, sections: $sections, filter: $leadFilter);
-
+		$template = $this->withLeadFilter(template: $template, filter: $leadFilter);
 		$today = $this->clock->getDateTime('today')->format('Y-m-d');
-		$rendered = $this->generator->generate(template: $template, period: new ReportPeriod(from: self::ALL_TIME_FROM, to: $today), format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
-
-		$value = array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'openLeadValue')));
-		$count = array_sum(self::groupValues(groups: $this->sectionGroups(template: $template, document: $document, key: 'openLeadCount')));
-
-		$leads = $this->weightRows(template: $template, document: $document);
-		$chances = $this->stageChances(pipelines: $this->pipelinesOf(leads: $leads));
-		$weighted = 0.0;
-		$scored = 0;
-		foreach ($leads as $lead) {
-			if (is_numeric($lead['qualificationScore']) === true) {
-				$scored++;
-			}
-
-			$weighted += $this->winChanceWeightedValue(lead: $lead, stageChance: $this->stageChanceOf(lead: $lead, chances: $chances));
-		}
+		$report = $this->render(template: $template, period: new ReportPeriod(from: self::ALL_TIME_FROM, to: $today));
+		$forecast = $this->forecast(leads: $this->weightRows(report: $report));
 
 		return [
-			'weightedForecast' => round($weighted, 2),
-			'openPipelineValue' => round($value, 2),
-			'openCount' => (int)$count,
-			'scoredOpenCount' => $scored,
+			'weightedForecast' => round($forecast['weighted'], 2),
+			'openPipelineValue' => round(array_sum($report->values(key: 'openLeadValue')), 2),
+			'openCount' => (int)array_sum($report->values(key: 'openLeadCount')),
+			'scoredOpenCount' => $forecast['scored'],
 		];
 	}//end openPipeline()
 
 	/**
-	 * The open leads the rows section listed, as value, qualificationScore, pipeline and stage.
+	 * The open leads' value weighed by their win chance, and how many carry a score.
 	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $document The json render.
+	 * @param array<int, array<string, mixed>> $leads The open leads.
 	 *
-	 * @return array<int, array{value: mixed, qualificationScore: mixed, pipeline: string, stage: string}>
-	 *
-	 * @throws RuntimeException When the template lacks the section.
+	 * @return array{weighted: float, scored: int}
 	 */
-	private function weightRows(array $template, array $document): array {
-		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
-			if (($section['key'] ?? null) !== 'openLeadWeights') {
-				continue;
-			}
+	private function forecast(array $leads): array {
+		$chances = $this->stageChances(pipelines: $this->pipelinesOf(leads: $leads));
+		$weighted = 0.0;
+		$scored = 0;
+		foreach ($leads as $lead) {
+			$scored += (int)is_numeric($lead['qualificationScore']);
+			$weighted += $this->winChanceWeightedValue(lead: $lead, stageChance: $this->stageChanceOf(lead: $lead, chances: $chances));
+		}
 
-			$leads = [];
-			foreach ((array)($document['sections'][$position]['table']['rows'] ?? []) as $cells) {
-				// A row of one cell is the engine's note that the list was cut at its limit.
-				if (is_array($cells) === false || count($cells) !== 4) {
-					continue;
-				}
+		return ['weighted' => $weighted, 'scored' => $scored];
+	}//end forecast()
 
+	/**
+	 * The open leads the weights section lists, as value, score, pipeline and stage.
+	 *
+	 * @param RenderedReport $report The render.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws \RuntimeException When the template lacks the section.
+	 */
+	private function weightRows(RenderedReport $report): array {
+		$leads = [];
+		foreach ($report->rows(key: 'openLeadWeights') as $cells) {
+			// A row of one cell is the engine's note that the list was cut at its limit.
+			if (is_array($cells) === true && count($cells) === 4) {
 				[$value, $score, $pipeline, $stage] = array_values($cells);
 				$leads[] = ['value' => $value, 'qualificationScore' => $score, 'pipeline' => (string)$pipeline, 'stage' => (string)$stage];
 			}
-
-			return $leads;
 		}
 
-		throw new RuntimeException('The report template ' . Customer360ReportService::TEMPLATE_SLUG . ' lacks the sections openLeadWeights');
+		return $leads;
 	}//end weightRows()
 
 	/**
@@ -317,15 +331,32 @@ class Customer360CommercialFigures {
 	}//end pipelinesOf()
 
 	/**
-	 * The template with the list's filter added to the named sections, their own status kept.
+	 * The template with the list's filter added to the open-lead sections, each keeping its own filters.
 	 *
 	 * @param array<string, mixed> $template The template.
-	 * @param array<int, string>   $sections The section keys to narrow.
-	 * @param array<string, mixed> $filter   Field => value or values.
+	 * @param array<string, mixed> $filter   Field => value or values, from the list.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function withLeadFilter(array $template, array $sections, array $filter): array {
+	private function withLeadFilter(array $template, array $filter): array {
+		$fields = self::filterFields(filter: $filter);
+		foreach ((array)($template['sections'] ?? []) as $position => $section) {
+			if (in_array(($section['key'] ?? null), self::OPEN_SECTIONS, true) === true) {
+				$template['sections'][$position]['filters'] = array_merge($fields, (array)($section['filters'] ?? []));
+			}
+		}
+
+		return $template;
+	}//end withLeadFilter()
+
+	/**
+	 * The filter keys that are plain field names, a single value where the list sent one.
+	 *
+	 * @param array<string, mixed> $filter The list's filter.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function filterFields(array $filter): array {
 		$fields = [];
 		foreach ($filter as $key => $expected) {
 			if (is_string($key) === true && preg_match('/^[A-Za-z0-9_]+$/', $key) === 1) {
@@ -337,29 +368,20 @@ class Customer360CommercialFigures {
 			}
 		}
 
-		foreach ((array)($template['sections'] ?? []) as $position => $section) {
-			if (in_array(($section['key'] ?? null), $sections, true) === true) {
-				$own = (array)($section['filters'] ?? []);
-				$template['sections'][$position]['filters'] = array_merge($fields, $own);
-			}
-		}
-
-		return $template;
-	}//end withLeadFilter()
+		return $fields;
+	}//end filterFields()
 
 	/**
-	 * A section's groups as key => value.
+	 * The template rendered to json for a window.
 	 *
-	 * @param array<int, array<string, mixed>> $groups The rendered groups.
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The window.
 	 *
-	 * @return array<string, float>
+	 * @return RenderedReport
 	 */
-	private static function groupValues(array $groups): array {
-		$values = [];
-		foreach ($groups as $group) {
-			$values[(string)($group['key'] ?? '')] = (float)($group['value'] ?? 0);
-		}
+	private function render(array $template, ReportPeriod $period): RenderedReport {
+		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
 
-		return $values;
-	}//end groupValues()
+		return new RenderedReport(template: $template, document: json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+	}//end render()
 }//end class

@@ -47,7 +47,6 @@ use Throwable;
  */
 class Customer360ReportService implements Customer360ReportServiceInterface {
 	use CastingPayloadToArray;
-	use TemplateSectionGroups;
 
 	/**
 	 * The slug of the template pipelinq ships.
@@ -223,49 +222,58 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	public function trend(string $metric, string $period): array {
 		$sections = self::TREND_SECTIONS[$metric] ?? throw new InvalidArgumentException('Unsupported metric');
 		$days = self::PERIOD_DAYS[$period] ?? throw new InvalidArgumentException('Invalid period');
-		$template = $this->template();
-
 		$today = new DateTimeImmutable($this->clock->getDateTime('today')->format('Y-m-d'));
 		$from = $today->modify(sprintf('-%d days', ($days - 1)));
 		if ($metric === 'pipeline-by-stage') {
 			$from = new DateTimeImmutable(self::ALL_TIME_FROM);
 		}
+
 		$window = new ReportPeriod(from: $from->format('Y-m-d'), to: $today->format('Y-m-d'));
-		$rendered = $this->generator->generate(template: $template, period: $window, format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
+		$report = $this->render(template: $this->template(), period: $window);
 
-		if ($metric === 'top-customers') {
-			$customers = $this->topCustomers(template: $template, document: $document, suffix: $sections[$period]);
-			return ['metric' => $metric, 'period' => $period, 'series' => $customers];
-		}
+		return ['metric' => $metric, 'period' => $period, 'series' => $this->series(report: $report, metric: $metric, section: $sections[$period])];
+	}//end trend()
 
-		if ($metric === 'revenue') {
-			$revenue = $this->revenueSeries(template: $template, document: $document, interval: $sections[$period]);
-			return ['metric' => $metric, 'period' => $period, 'series' => $revenue];
-		}
+	/**
+	 * The series of one metric, read from the section its period names.
+	 *
+	 * @param RenderedReport $report  The render.
+	 * @param string         $metric  The trend metric.
+	 * @param string         $section The section key, or the suffix the metric's sections share.
+	 *
+	 * @return array<int, array{date: string, value: int|float}>
+	 */
+	private function series(RenderedReport $report, string $metric, string $section): array {
+		return match ($metric) {
+			'top-customers' => $this->topCustomers(report: $report, suffix: $section),
+			'revenue' => self::revenueSeries(report: $report, interval: $section),
+			'requests-by-category' => self::categorySeries(groups: $report->groups(key: $section)),
+			'pipeline-by-stage' => self::stageSeries(groups: $report->groups(key: $section), order: $report->groups(key: 'openStageOrder')),
+			default => self::bucketSeries(groups: $report->groups(key: $section), counts: $metric === 'leads'),
+		};
+	}//end series()
 
-		$groups = $this->sectionGroups(template: $template, document: $document, key: $sections[$period]);
-		if ($metric === 'requests-by-category') {
-			return ['metric' => $metric, 'period' => $period, 'series' => self::categorySeries(groups: $groups)];
-		}
-
-		if ($metric === 'pipeline-by-stage') {
-			$order = $this->sectionGroups(template: $template, document: $document, key: 'openStageOrder');
-			return ['metric' => $metric, 'period' => $period, 'series' => self::stageSeries(groups: $groups, order: $order)];
-		}
-
+	/**
+	 * One point per bucket: whole counts for leads, rounded sums for a value.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The section's groups.
+	 * @param bool                             $counts Whether the values are counts.
+	 *
+	 * @return array<int, array{date: string, value: int|float}>
+	 */
+	private static function bucketSeries(array $groups, bool $counts): array {
 		$series = [];
 		foreach ($groups as $group) {
 			$value = round((float)($group['value'] ?? 0), 2);
-			if ($metric === 'leads') {
-				$value = (int)($group['value'] ?? 0);
+			if ($counts === true) {
+				$value = (int)$value;
 			}
 
 			$series[] = ['date' => (string)($group['key'] ?? ''), 'value' => $value];
 		}
 
-		return ['metric' => $metric, 'period' => $period, 'series' => $series];
-	}//end trend()
+		return $series;
+	}//end bucketSeries()
 
 	/**
 	 * The realised commercial figures for a period and the period before it.
@@ -315,7 +323,7 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 */
 	#[Override]
 	public function commercial(string $period, array $leadFilter): array {
-		return $this->commercialFigures->commercial(template: $this->template(), period: $period, leadFilter: $leadFilter);
+		return $this->commercialFigures->commercial(template: $this->template(), scope: ['period' => $period, 'leadFilter' => $leadFilter]);
 	}//end commercial()
 
 	/**
@@ -329,19 +337,11 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 */
 	#[Override]
 	public function funnels(): array {
-		$template = $this->template();
 		$today = $this->clock->getDateTime('today')->format('Y-m-d');
-		$rendered = $this->generator->generate(template: $template, period: new ReportPeriod(from: self::ALL_TIME_FROM, to: $today), format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
-
-		$leads = self::statusCounts(
-			groups: $this->sectionGroups(template: $template, document: $document, key: 'leadFunnel'),
-			statuses: ['open', 'won', 'lost']
-		);
-		$requests = self::statusCounts(
-			groups: $this->sectionGroups(template: $template, document: $document, key: 'requestFunnel'),
-			statuses: ['new', 'in_progress', 'completed', 'rejected']
-		);
+		$window = new ReportPeriod(from: self::ALL_TIME_FROM, to: $today);
+		$report = $this->render(template: $this->template(), period: $window);
+		$leads = self::statusCounts(groups: $report->groups(key: 'leadFunnel'), statuses: ['open', 'won', 'lost']);
+		$requests = self::statusCounts(groups: $report->groups(key: 'requestFunnel'), statuses: ['new', 'in_progress', 'completed', 'rejected']);
 
 		return [
 			'leadFunnel' => $leads + ['conversionRate' => self::percentOf(part: $leads['won'], total: array_sum($leads))],
@@ -411,29 +411,22 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 		}
 
 		usort($rows, static fn(array $left, array $right): int => ($left['order'] <=> $right['order']));
+
 		return array_map(static fn(array $row): array => ['date' => $row['date'], 'value' => $row['value']], $rows);
 	}//end stageSeries()
 
 	/**
 	 * The revenue per bucket: the settled and confirmed POS sales and the won lead value added up, oldest bucket first.
 	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $document The json render.
-	 * @param string               $interval Day, Week or Month.
+	 * @param RenderedReport $report   The render.
+	 * @param string         $interval Day, Week or Month.
 	 *
 	 * @return array<int, array{date: string, value: float}>
 	 *
 	 * @throws RuntimeException When the template lacks one of the series.
 	 */
-	private function revenueSeries(array $template, array $document, string $interval): array {
-		$buckets = [];
-		foreach (self::REVENUE_PARTS as $part) {
-			foreach ($this->sectionGroups(template: $template, document: $document, key: $part . 'Per' . $interval) as $group) {
-				$bucket = (string)($group['key'] ?? '');
-				$buckets[$bucket] = (($buckets[$bucket] ?? 0.0) + (float)($group['value'] ?? 0));
-			}
-		}
-
+	private static function revenueSeries(RenderedReport $report, string $interval): array {
+		$buckets = self::addGroups(report: $report, suffix: 'Per' . $interval);
 		ksort($buckets);
 		$series = [];
 		foreach ($buckets as $bucket => $value) {
@@ -444,27 +437,37 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	}//end revenueSeries()
 
 	/**
+	 * The three revenue parts added up per group key.
+	 *
+	 * @param RenderedReport $report The render.
+	 * @param string         $suffix What follows a part's name in its section key.
+	 *
+	 * @return array<string, float>
+	 */
+	private static function addGroups(RenderedReport $report, string $suffix): array {
+		$totals = [];
+		foreach (self::REVENUE_PARTS as $part) {
+			foreach ($report->values(key: $part . $suffix) as $key => $value) {
+				$totals[$key] = (($totals[$key] ?? 0.0) + $value);
+			}
+		}
+
+		return $totals;
+	}//end addGroups()
+
+	/**
 	 * The revenue per client, the largest first and named: settled and confirmed POS sales and won lead value added up.
 	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $document The json render.
-	 * @param string               $suffix   The end of the section keys, ByClient.
+	 * @param RenderedReport $report The render.
+	 * @param string         $suffix The end of the section keys, ByClient.
 	 *
 	 * @return array<int, array{date: string, value: float}> At most TOP_CUSTOMERS_LIMIT entries, rows without a client left out.
 	 *
 	 * @throws RuntimeException When the template lacks one of the series.
 	 */
-	private function topCustomers(array $template, array $document, string $suffix): array {
-		$byClient = [];
-		foreach (self::REVENUE_PARTS as $part) {
-			foreach ($this->sectionGroups(template: $template, document: $document, key: $part . $suffix) as $group) {
-				$client = (string)($group['key'] ?? '');
-				if ($client !== '') {
-					$byClient[$client] = (($byClient[$client] ?? 0.0) + (float)($group['value'] ?? 0));
-				}
-			}
-		}
-
+	private function topCustomers(RenderedReport $report, string $suffix): array {
+		$byClient = self::addGroups(report: $report, suffix: $suffix);
+		unset($byClient['']);
 		arsort($byClient);
 		$series = [];
 		foreach (array_slice($byClient, 0, self::TOP_CUSTOMERS_LIMIT, true) as $client => $value) {
@@ -508,20 +511,17 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	private static function categorySeries(array $groups): array {
 		$counts = [];
 		foreach ($groups as $group) {
-			$category = (string)($group['key'] ?? '');
-			$count = (int)($group['value'] ?? 0);
-			if ($category !== '' && $count > 0) {
-				$counts[$category] = $count;
-			}
+			$counts[(string)($group['key'] ?? '')] = (int)($group['value'] ?? 0);
 		}
 
+		unset($counts['']);
 		arsort($counts);
-		$series = [];
-		foreach ($counts as $category => $count) {
-			$series[] = ['date' => (string)$category, 'value' => $count];
-		}
 
-		return $series;
+		return array_map(
+			static fn(string $category, int $count): array => ['date' => $category, 'value' => $count],
+			array_keys(array_filter($counts, static fn(int $count): bool => $count > 0)),
+			array_values(array_filter($counts, static fn(int $count): bool => $count > 0))
+		);
 	}//end categorySeries()
 
 	/**
@@ -558,23 +558,13 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 	 * @throws RuntimeException When the template lacks a section.
 	 */
 	private function figures(array $template, ReportPeriod $period): array {
-		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
-		$document = json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
-
-		$byKey = [];
-		foreach (array_values((array)($template['sections'] ?? [])) as $position => $section) {
-			$byKey[(string)($section['key'] ?? '')] = (array)($document['sections'][$position] ?? []);
-		}
-
-		$missing = array_diff(self::SECTION_KEYS, array_keys($byKey));
-		if ($missing !== []) {
-			throw new RuntimeException('The report template ' . self::TEMPLATE_SLUG . ' lacks the sections ' . implode(', ', $missing));
-		}
+		$report = $this->render(template: $template, period: $period);
+		$sections = $report->sections(keys: self::SECTION_KEYS);
 
 		return [
-			'leadConversionRate' => self::metricValue(section: $byKey['leadConversionRate']),
-			'avgRequestResolutionTime' => self::metricValue(section: $byKey['avgRequestResolutionTime']),
-			'contactMomentVolume' => (int)($byKey['contactMomentVolume']['groups'][0]['value'] ?? 0),
+			'leadConversionRate' => self::metricValue(section: $sections['leadConversionRate']),
+			'avgRequestResolutionTime' => self::metricValue(section: $sections['avgRequestResolutionTime']),
+			'contactMomentVolume' => (int)($sections['contactMomentVolume']['groups'][0]['value'] ?? 0),
 			'customerSatisfactionScore' => null,
 		];
 	}//end figures()
@@ -594,4 +584,18 @@ class Customer360ReportService implements Customer360ReportServiceInterface {
 
 		return (float)$value;
 	}//end metricValue()
+
+	/**
+	 * The template rendered to json for a window.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The window.
+	 *
+	 * @return RenderedReport
+	 */
+	private function render(array $template, ReportPeriod $period): RenderedReport {
+		$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
+
+		return new RenderedReport(template: $template, document: json_decode((string)$rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+	}//end render()
 }//end class

@@ -57,7 +57,7 @@ class Customer360CommercialFiguresTest extends TestCase {
 		], rows: [[6000, '', 'p1', 'deal'], [2000, 40, 'p1', 'offer'], ['Showing the first 2 of 3 open leads (limit 2).']]);
 
 		// 6000 has no score, so its deal stage weighs it at 60%; 2000 is weighed by its score of 40.
-		$figures = $this->figures(documents: [$render, $render, $render], target: 5000)->commercial(template: self::template(), period: 'quarter', leadFilter: []);
+		$figures = $this->figures(documents: [$render, $render, $render], target: 5000)->commercial(template: self::template(), scope: ['period' => 'quarter', 'leadFilter' => []]);
 
 		$this->assertSame(
 			[2100.0, 2000.0, 25.0, 2000.0, 1, 3, 4400.0, 8000.0, 2, 1, 25, 3000.0, 2.7],

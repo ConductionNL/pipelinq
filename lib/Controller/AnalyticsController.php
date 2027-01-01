@@ -145,16 +145,9 @@ class AnalyticsController extends Controller {
 		}
 
 		try {
-			$filter = $this->request->getParam('filter', []);
-			if (is_array($filter) === false) {
-				$filter = [];
-			}
+			$overview = $this->customer360->commercial(period: $period, leadFilter: $this->leadFilter());
 
-			$overview = $this->customer360->commercial(period: $period, leadFilter: $filter);
-			$previous = ($overview['previousPeriod'] ?? []);
-			unset($overview['previousPeriod']);
-
-			return new JSONResponse($overview + ['period' => $period, 'previousPeriod' => $previous]);
+			return new JSONResponse(self::withPeriod(overview: $overview, period: $period));
 		} catch (InvalidArgumentException) {
 			return new JSONResponse(['message' => 'Invalid period'], Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
@@ -184,11 +177,7 @@ class AnalyticsController extends Controller {
 		$period = (string)$this->request->getParam('period', AnalyticsServiceInterface::DEFAULT_PERIOD);
 
 		try {
-			if (in_array($metric, Customer360ReportServiceInterface::TREND_METRICS, true) === true) {
-				return new JSONResponse($this->customer360->trend(metric: $metric, period: $period));
-			}
-
-			return new JSONResponse($this->analyticsService->getTrends(metric: $metric, period: $period));
+			return new JSONResponse($this->trendPayload(metric: $metric, period: $period));
 		} catch (InvalidArgumentException $e) {
 			// Map the (static) service exception text onto a controller-owned
 			// static label so the response envelope never carries through any
@@ -204,6 +193,52 @@ class AnalyticsController extends Controller {
 			return $this->unavailable(action: 'trends', error: $e);
 		}
 	}//end trends()
+
+	/**
+	 * The list's `filter` request parameter, or none when it is not a map.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function leadFilter(): array {
+		$filter = $this->request->getParam('filter', []);
+
+		if (is_array($filter) === true) {
+			return $filter;
+		}
+
+		return [];
+	}//end leadFilter()
+
+	/**
+	 * The overview with its period, and the period before last in the answer.
+	 *
+	 * @param array<string, mixed> $overview The commercial overview.
+	 * @param string               $period   The period asked for.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withPeriod(array $overview, string $period): array {
+		$previous = ($overview['previousPeriod'] ?? []);
+		unset($overview['previousPeriod']);
+
+		return $overview + ['period' => $period, 'previousPeriod' => $previous];
+	}//end withPeriod()
+
+	/**
+	 * A trend from the engine when the report template has it, else from the analytics service.
+	 *
+	 * @param string $metric The trend metric.
+	 * @param string $period The period.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function trendPayload(string $metric, string $period): array {
+		if (in_array($metric, Customer360ReportServiceInterface::TREND_METRICS, true) === true) {
+			return $this->customer360->trend(metric: $metric, period: $period);
+		}
+
+		return $this->analyticsService->getTrends(metric: $metric, period: $period);
+	}//end trendPayload()
 
 	/**
 	 * GET /api/analytics/funnels.

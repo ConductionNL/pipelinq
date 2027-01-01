@@ -95,19 +95,30 @@ export default {
 			this.busy = true
 			this.error = null
 			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/pipelinq/api/analytics/export'),
-					{
-						params: { period: this.period, format },
-						responseType: 'blob',
-					},
+				downloadBlob(
+					`pipelinq-report-${this.period}.${format}`,
+					await this.fetchReport(format),
 				)
-				downloadBlob(`pipelinq-report-${this.period}.${format}`, data)
 			} catch {
 				this.error = this.t('pipelinq', 'The report could not be exported.')
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Read the engine's file for the chosen period.
+		 *
+		 * @param {string} format csv or pdf.
+		 * @return {Promise<Blob>} The file.
+		 * @spec openspec/specs/dashboard/spec.md
+		 */
+		async fetchReport(format) {
+			const { data } = await axios.get(
+				generateUrl('/apps/pipelinq/api/analytics/export'),
+				{ params: { period: this.period, format }, responseType: 'blob' },
+			)
+			return data
 		},
 	},
 }
