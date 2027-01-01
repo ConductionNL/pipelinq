@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Sections;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
+use Override;
 
 /**
  * Admin settings section for Pipelinq.
@@ -49,7 +50,7 @@ class SettingsSection implements IIconSection {
 	 * @return string The section ID.
 	 * @spec openspec/specs/admin-settings/spec.md#REQ-AS-011
 	 */
-	#[\Override]
+	#[Override]
 	public function getID(): string {
 		return 'pipelinq';
 	}//end getID()
@@ -60,7 +61,7 @@ class SettingsSection implements IIconSection {
 	 * @return string The section name.
 	 * @spec openspec/specs/admin-settings/spec.md#REQ-AS-011
 	 */
-	#[\Override]
+	#[Override]
 	public function getName(): string {
 		return $this->l->t('Pipelinq');
 	}//end getName()
@@ -71,7 +72,7 @@ class SettingsSection implements IIconSection {
 	 * @return int The section priority.
 	 * @spec openspec/specs/admin-settings/spec.md#REQ-AS-011
 	 */
-	#[\Override]
+	#[Override]
 	public function getPriority(): int {
 		return 76;
 	}//end getPriority()
@@ -82,7 +83,7 @@ class SettingsSection implements IIconSection {
 	 * @return string The icon URL.
 	 * @spec openspec/specs/admin-settings/spec.md#REQ-AS-011
 	 */
-	#[\Override]
+	#[Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath(appName: 'pipelinq', file: 'app-dark.svg');
 	}//end getIcon()

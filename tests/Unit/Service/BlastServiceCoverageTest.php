@@ -647,7 +647,7 @@ class BlastServiceCoverageTest extends TestCase {
 	 */
 	public function testASentListBlastQueuesOneDeliveryPerConfirmedSubscriber(): void {
 		$subscriptions = $this->createMock(SubscriptionQueryService::class);
-		$subscriptions->method('getBlastAudienceForList')->with('l1')->willReturn([
+		$subscriptions->expects($this->atLeastOnce())->method('getBlastAudienceForList')->with('l1')->willReturn([
 			'members' => [
 				['contactId' => 'c1', 'email' => 'anna@example.org', 'unsubscribeUrl' => 'https://u/1'],
 				['contactId' => 'c2', 'email' => 'bram@example.org', 'unsubscribeUrl' => 'https://u/2'],

@@ -45,6 +45,7 @@ use OCA\Pipelinq\Service\ConnectorSourceRegister;
 use OCA\Pipelinq\Support\FleetAppId;
 use OCA\Pipelinq\Util\SerialisedToArray;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -118,7 +119,7 @@ class ConnectorEgress implements ConnectorEgressInterface {
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-every-outbound-read-leaves-through-an-openconnector-source
 	 */
-	#[\Override]
+	#[Override]
 	public function isConfigured(string $configKey): bool {
 		return ($this->sourceId(configKey: $configKey) !== '');
 	}//end isConfigured()

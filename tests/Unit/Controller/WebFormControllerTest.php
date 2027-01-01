@@ -141,7 +141,7 @@ class WebFormControllerTest extends TestCase {
 	 */
 	public function testUnexpectedFailureAnswers503(): void {
 		$controller = $this->controller(['source' => ['not', 'a', 'string']]);
-		$this->intake->method('submitByKey')->with('')->willThrowException(new RuntimeException('boom'));
+		$this->intake->expects($this->once())->method('submitByKey')->with('')->willThrowException(new RuntimeException('boom'));
 
 		$response = $controller->submitBySource();
 

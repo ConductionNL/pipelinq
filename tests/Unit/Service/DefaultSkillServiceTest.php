@@ -77,7 +77,7 @@ class DefaultSkillServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('37');
 		$resolver = $this->createMock(RegisterResolverService::class);
-		$resolver->method('resolve')->with('skill')->willReturn($registerId);
+		$resolver->method('resolve')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['skill'], array_slice($args, 0, count(['skill']))) ?? $registerId));
 
 		return new DefaultSkillService($appConfig, $logger, $resolver, $objects);
 	}//end service()
