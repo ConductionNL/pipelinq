@@ -57,15 +57,15 @@ class MessagingAdminControllerTest extends TestCase {
 	 * @return MessagingAdminController The controller.
 	 */
 	private function controller(bool $isAdmin, string $userId = ''): MessagingAdminController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($key === 'userId' ? $userId : $default)
 		);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('caller');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
 		return new MessagingAdminController($request, $this->account, $session, $groups);

@@ -40,12 +40,12 @@ class PosCustomerSettingsControllerTest extends TestCase {
 	 * @return PosCustomerSettingsController
 	 */
 	private function controller(array $params, array &$stored): PosCustomerSettingsController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$stored): string {
 				return ($stored[$key] ?? $default);

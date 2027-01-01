@@ -85,7 +85,7 @@ class PosPaymentControllerTest extends TestCase {
 		$this->service = $this->createMock(PosPaymentService::class);
 		$this->session = $this->createMock(IUserSession::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosPaymentController($this->request,
@@ -104,7 +104,7 @@ class PosPaymentControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid = 'cashier'): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()
@@ -651,15 +651,15 @@ class PosPaymentControllerTest extends TestCase {
 		);
 
 		$logged = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []) use (&$logged): void {
 				$logged[] = [$message, $context];
 			}
 		);
-		$service = $this->createMock(PosPaymentService::class);
+		$service = $this->createStub(PosPaymentService::class);
 		$service->method('handleWebhook')->willThrowException(new \LogicException('secret detail'));
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$response = (new PosPaymentController($this->request, $service, $this->session, $l10n, $logger))->webhook(provider: 'ccv');
 		$this->assertSame([500, ['status' => 'error', 'error' => 'Webhook processing failed']], [$response->getStatus(), $response->getData()]);

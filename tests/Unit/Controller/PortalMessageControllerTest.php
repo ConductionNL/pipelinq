@@ -80,7 +80,7 @@ class PortalMessageControllerTest extends TestCase {
 	 * @return PortalMessageController
 	 */
 	private function controller(string $assertion, array $params, mixed $files = null): PortalMessageController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(static function (string $name) use ($assertion): string {
 			if ($name === 'X-Portal-Subject') {
 				return $assertion;

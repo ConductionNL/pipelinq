@@ -38,9 +38,9 @@ class TicketPartyControllerTest extends TestCase {
 	 * @return TicketPartyController The controller.
 	 */
 	private function controller(array $clients): TicketPartyController {
-		$provider = $this->createMock(type: TicketLeafProvider::class);
+		$provider = $this->createStub(type: TicketLeafProvider::class);
 		$provider->method('clientIdsOf')->willReturn($clients);
-		$urls = $this->createMock(type: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $params = []): string => '/index.php/apps/pipelinq/'.($params['path'] ?? '')
 		);

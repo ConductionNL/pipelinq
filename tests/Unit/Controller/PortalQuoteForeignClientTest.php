@@ -59,14 +59,14 @@ class PortalQuoteForeignClientTest extends TestCase {
 			'statementTerms'   => true,
 			'statementPayment' => true,
 		];
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createStub(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'client-ahmed']);
 
 		$quotes = $this->createMock(type: MainRegisterReader::class);
@@ -76,7 +76,7 @@ class PortalQuoteForeignClientTest extends TestCase {
 		$engine = $this->createMock(type: TransitionEngine::class);
 		$engine->expects($this->never())->method('transitionAsSystem');
 
-		$time = $this->createMock(type: ITimeFactory::class);
+		$time = $this->createStub(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-05T10:15:00+00:00'));
 
 		$controller = new PortalQuoteController(

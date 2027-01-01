@@ -81,9 +81,9 @@ class PortalDocumentLedgerPdfTest extends TestCase {
 	 * @return DocumentSigningService The signing service.
 	 */
 	private function signing(): DocumentSigningService {
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('fixed-per-instance-signing-key');
-		$time = $this->createMock(type: ITimeFactory::class);
+		$time = $this->createStub(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 		$time->method('getDateTime')->willReturnCallback(static fn (): \DateTime => new \DateTime('@' . self::NOW));
 
@@ -100,7 +100,7 @@ class PortalDocumentLedgerPdfTest extends TestCase {
 	 * @return PortalDocumentController The controller.
 	 */
 	private function build(): PortalDocumentController {
-		$repository = $this->createMock(type: PortalObjectRepositoryInterface::class);
+		$repository = $this->createStub(type: PortalObjectRepositoryInterface::class);
 		$repository->method('find')->willReturn(self::ACCOUNT);
 
 		return new PortalDocumentController(
