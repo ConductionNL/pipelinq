@@ -145,7 +145,7 @@ class BulkChanges {
 			return null;
 		}
 
-		if ($job->getStartedBy() !== $uid) {
+		if (($job->jsonSerialize()['startedBy'] ?? null) !== $uid) {
 			return null;
 		}
 

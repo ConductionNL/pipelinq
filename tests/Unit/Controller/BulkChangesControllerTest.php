@@ -90,9 +90,9 @@ class BulkChangesControllerTest extends TestCase {
 		$this->privilege->method('actingUserId')->willReturn('alice');
 
 		$mine  = $this->createMock(BulkJob::class);
-		$mine->method('jsonSerialize')->willReturn(['id' => 7, 'registerId' => 3, 'schemaId' => 11, 'state' => 'completed', 'created' => '2026-11-13T09:00:00+00:00', 'total' => 2]);
+		$mine->method('jsonSerialize')->willReturn(['id' => 7, 'startedBy' => 'alice', 'registerId' => 3, 'schemaId' => 11, 'state' => 'completed', 'created' => '2026-11-13T09:00:00+00:00', 'total' => 2]);
 		$other = $this->createMock(BulkJob::class);
-		$other->method('jsonSerialize')->willReturn(['id' => 8, 'registerId' => 3, 'schemaId' => 99, 'state' => 'completed', 'created' => '2026-11-13T10:00:00+00:00']);
+		$other->method('jsonSerialize')->willReturn(['id' => 8, 'startedBy' => 'alice', 'registerId' => 3, 'schemaId' => 99, 'state' => 'completed', 'created' => '2026-11-13T10:00:00+00:00']);
 
 		$this->jobs->expects($this->once())->method('findJobsOf')->with('alice')->willReturn([$mine, $other]);
 
@@ -106,10 +106,10 @@ class BulkChangesControllerTest extends TestCase {
 		$this->privilege->method('translatedRefusal')->willReturn(null);
 		$this->privilege->method('actingUserId')->willReturn('alice');
 		$job = $this->createMock(BulkJob::class);
-		$job->method('getStartedBy')->willReturn('alice');
 		$job->method('jsonSerialize')->willReturn(
 			array_merge(
 				[
+					'startedBy'       => 'alice',
 					'id'              => 7,
 					'registerId'      => 3,
 					'schemaId'        => 11,
@@ -142,7 +142,7 @@ class BulkChangesControllerTest extends TestCase {
 		$this->privilege->method('translatedRefusal')->willReturn(null);
 		$this->privilege->method('actingUserId')->willReturn('bob');
 		$job = $this->createMock(BulkJob::class);
-		$job->method('getStartedBy')->willReturn('alice');
+		$job->method('jsonSerialize')->willReturn(['startedBy' => 'alice']);
 		$this->jobs->method('find')->willReturn($job);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->undoPreview(7)->getStatus());
