@@ -338,6 +338,7 @@ Relationships MUST be stored as OpenRegister objects with proper schema definiti
 The system MUST support tracking the strength and quality of relationships for CRM intelligence.
 
 #### Scenario: Relationship strength levels
+@e2e exclude partly covered by tests/Unit/Settings/RelationshipStrengthLevelsTest.php::testStrengthOffersExactlyStrongMediumAndWeak and ::testStrengthDefaultsToMedium (phpunit: the relationship schema offers exactly strong, medium and weak, and the default is medium). Not covered: the visual indication of the strength on the connecting lines.
 - GIVEN a relationship between Jan and Maria
 - WHEN the user sets the relationship strength
 - THEN the following levels MUST be available: "strong", "medium", "weak"
