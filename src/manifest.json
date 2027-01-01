@@ -554,7 +554,8 @@
 			"id": "Pipeline",
 			"label": "Pipeline",
 			"icon": "ViewColumnOutline",
-			"route": "Pipeline",
+			"route": "Leads",
+			"query": { "_view": "board" },
 			"order": 100
 		},
 		{
@@ -1056,7 +1057,7 @@
 						},
 						"headerLink": {
 							"label": "Board",
-							"route": "Pipeline"
+							"route": "Leads"
 						}
 					},
 					{
@@ -1212,7 +1213,8 @@
 						"content": {
 							"label": "Pipeline cover",
 							"route": {
-								"name": "Pipeline"
+								"name": "Leads",
+								"query": { "_view": "board" }
 							},
 							"format": {
 								"style": "decimal",
@@ -6702,10 +6704,42 @@
 					"board",
 					"map"
 				],
-				"viewSwitchLinks": {
-					"board": {
-						"route": "Pipeline"
-					}
+				"board": {
+					"statusField": "stage",
+					"narrow": {
+						"field": "pipeline",
+						"label": "Pipeline",
+						"allLabel": "All pipelines",
+						"source": {
+							"schema": "pipeline",
+							"labelField": "title"
+						}
+					},
+					"columnFields": [
+						{
+							"field": "stage",
+							"source": {
+								"schema": "pipeline",
+								"itemsPath": "stages",
+								"keyField": "name",
+								"orderField": "order",
+								"colorField": "color",
+								"closedField": "isClosed",
+								"capacityField": "maxItems",
+								"narrowBy": {
+									"field": "_parent",
+									"rowField": "pipeline"
+								}
+							}
+						}
+					],
+					"cardFields": [
+						"client",
+						"value",
+						"qualificationScore"
+					],
+					"sumField": "value",
+					"hint": "One column per stage of the chosen pipeline. Drag a lead to move it to another stage."
 				},
 				"createModal": "LeadCreateDialog",
 				"headerButtons": [
@@ -13839,14 +13873,7 @@
 				]
 			}
 		},
-		{
-			"id": "Pipeline",
-			"_note": "PipelineBoard.vue is a bespoke drag-and-drop kanban of deals across pipeline stages, with a pipeline selector, search and list/board view toggle; the standard 'index' type renders a flat table and cannot provide the stage-column drag interaction.",
-			"route": "/pipeline",
-			"type": "custom",
-			"title": "Pipeline",
-			"component": "PipelineBoardView"
-		},
+
 		{
 			"id": "SavedReplies",
 			"route": "/saved-replies",
