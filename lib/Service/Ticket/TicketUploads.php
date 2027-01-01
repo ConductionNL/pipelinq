@@ -257,7 +257,7 @@ class TicketUploads {
 
 		$path = (string)($upload['tmp_name'] ?? '');
 		if ($error !== UPLOAD_ERR_OK || $path === '' || is_readable($path) === false) {
-			throw new PortalException(Http::STATUS_BAD_REQUEST, 'missingFile', 'Kies een bestand.');
+			throw new PortalException(status: Http::STATUS_BAD_REQUEST, errorCode: 'missingFile', message: 'Kies een bestand.');
 		}
 
 		return $path;
