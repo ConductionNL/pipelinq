@@ -12119,6 +12119,10 @@
         "When the client refused the contract in the portal.": "When the client refused the contract in the portal.",
         "When the client signed the contract in the portal.": "When the client signed the contract in the portal.",
         "Whether the contract waits for the client's signature in the portal, was signed there, or was refused. Empty while it is not offered for signing.": "Whether the contract waits for the client's signature in the portal, was signed there, or was refused. Empty while it is not offered for signing.",
-        "Why the client refused the contract, as they wrote it in the portal.": "Why the client refused the contract, as they wrote it in the portal."
+        "Why the client refused the contract, as they wrote it in the portal.": "Why the client refused the contract, as they wrote it in the portal.",
+        "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.": "Approving lets OpenRegister destroy the records on this list. Records under a legal hold are kept.",
+        "Destruction list of": "Destruction list of",
+        "Nothing to review. No destruction list holds clients or contact persons.": "Nothing to review. No destruction list holds clients or contact persons.",
+        "The decision could not be saved.": "The decision could not be saved."
     }
 }

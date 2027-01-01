@@ -153,8 +153,9 @@
                 ]
             },
             {
-                "AnalyticsServiceInterface::getTrends": [
-                    ""
+                "Customer360ReportServiceInterface::trend": [
+                    "",
+                    "month"
                 ]
             }
         ]

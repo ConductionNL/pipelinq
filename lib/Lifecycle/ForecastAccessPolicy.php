@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Lifecycle;
 use OCA\Pipelinq\Kernel\Contracts\ForecastAccessPolicyInterface;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use Override;
 
 /**
  * Forecast permission checks.
@@ -62,7 +63,7 @@ class ForecastAccessPolicy implements ForecastAccessPolicyInterface {
 	 * @spec exclude forecast has no owning requirement. pipeline-insights defers its config
 	 *   scenario to admin-settings, which never grew one
 	 */
-	#[\Override]
+	#[Override]
 	public function isManager(string $userId): bool {
 		return $this->groupGate()->admits(userId: $userId, group: new ConfiguredGroup(key: self::MANAGER_GROUP_KEY));
 	}//end isManager()
@@ -81,7 +82,7 @@ class ForecastAccessPolicy implements ForecastAccessPolicyInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-011-01, REQ-FRC-010-03
 	 */
-	#[\Override]
+	#[Override]
 	public function canRead(string $userId, string $level, ?string $ownerId): bool {
 		if ($userId === '') {
 			return false;
@@ -106,7 +107,7 @@ class ForecastAccessPolicy implements ForecastAccessPolicyInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-011-02
 	 */
-	#[\Override]
+	#[Override]
 	public function canOverride(string $userId, string $level): bool {
 		return $this->managesLevel(userId: $userId, level: $level);
 	}//end canOverride()
@@ -123,7 +124,7 @@ class ForecastAccessPolicy implements ForecastAccessPolicyInterface {
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-011-03
 	 */
-	#[\Override]
+	#[Override]
 	public function canSetQuota(string $userId, string $level): bool {
 		return $this->managesLevel(userId: $userId, level: $level);
 	}//end canSetQuota()

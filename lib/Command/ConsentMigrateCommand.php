@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Command;
 
 use OCA\Pipelinq\Kernel\Contracts\ConsentMigrationServiceInterface;
+use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -58,7 +59,7 @@ class ConsentMigrateCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
-	#[\Override]
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:consent:migrate')
 			->setDescription('Move pipelinq consent records into integriq and switch consent.store to integriq when none is refused.');
@@ -76,7 +77,7 @@ class ConsentMigrateCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
-	#[\Override]
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$counts = $this->migration->run();
 		$output->writeln((string)json_encode($counts));

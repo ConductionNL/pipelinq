@@ -41,20 +41,6 @@ use Psr\Log\LoggerInterface;
  */
 final class IdentityUnification {
 	/**
-	 * Resolves the clients and contacts of a collection.
-	 *
-	 * @var IdentityResolver
-	 */
-	private readonly IdentityResolver $resolver;
-
-	/**
-	 * Re-keys contactmomenten onto their client's contactsUid.
-	 *
-	 * @var IdentityMomentRekeyer
-	 */
-	private readonly IdentityMomentRekeyer $rekeyer;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig                   $appConfig           The app configuration (the schemas).
@@ -65,20 +51,11 @@ final class IdentityUnification {
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		ContactVcardServiceInterface $contactVcardService,
-		ContainerInterface $container,
+		private readonly ContactVcardServiceInterface $contactVcardService,
+		private readonly ContainerInterface $container,
 		private readonly TicketServiceInterface $ticketService,
-		LoggerInterface $logger,
+		private readonly LoggerInterface $logger,
 	) {
-		$store = new IdentityObjectStore(logger: $logger);
-		$this->resolver = new IdentityResolver(
-			container: $container,
-			contactVcardService: $contactVcardService,
-			appConfig: $appConfig,
-			store: $store,
-			logger: $logger
-		);
-		$this->rekeyer  = new IdentityMomentRekeyer(store: $store, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -93,24 +70,47 @@ final class IdentityUnification {
 	 * @spec openspec/specs/unify-client-contact/spec.md
 	 */
 	public function migrate(object $objectService, string $register): array {
-		$clientSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-		$contactSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
+		$in = static fn (string $schema): IdentityCollection => new IdentityCollection(objectService: $objectService, register: $register, schema: $schema);
 
 		// Contactmomenten live in the unified `ticket` schema and are narrowed by
 		// the `ticketType` discriminator (unify-ticket-supertype).
-		$momentSchema = $this->ticketService->getSchemaId();
+		$moments = $in($this->ticketService->getSchemaId());
 
-		$tally = new IdentityTally();
-		$this->resolver->resolveClients(
-			clients: new IdentityCollection(objectService: $objectService, register: $register, schema: $clientSchema),
-			tally: $tally
-		);
-		$this->resolver->resolveContacts(
-			contacts: new IdentityCollection(objectService: $objectService, register: $register, schema: $contactSchema),
-			tally: $tally
-		);
+		$store    = new IdentityObjectStore(logger: $this->logger);
+		$resolver = $this->resolver(store: $store);
+		$tally    = new IdentityTally();
+		$resolver->resolveClients(clients: $in($this->schemaOf(key: 'client_schema')), tally: $tally);
+		$resolver->resolveContacts(contacts: $in($this->schemaOf(key: 'contact_schema')), tally: $tally);
 
-		$moments = new IdentityCollection(objectService: $objectService, register: $register, schema: $momentSchema);
-		return $tally->summary(momentsRekeyed: $this->rekeyer->rekey(moments: $moments, tally: $tally));
+		$rekeyer = new IdentityMomentRekeyer(store: $store, logger: $this->logger);
+		return $tally->summary(momentsRekeyed: $rekeyer->rekey(moments: $moments, tally: $tally));
 	}//end migrate()
+
+	/**
+	 * The configured schema id under an app-config key, or an empty string.
+	 *
+	 * @param string $key The app-config key.
+	 *
+	 * @return string The schema id.
+	 */
+	private function schemaOf(string $key): string {
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
+	}//end schemaOf()
+
+	/**
+	 * The resolver of one run, saving through the run's object store.
+	 *
+	 * @param IdentityObjectStore $store The object store of the run.
+	 *
+	 * @return IdentityResolver The resolver.
+	 */
+	private function resolver(IdentityObjectStore $store): IdentityResolver {
+		return new IdentityResolver(
+			container: $this->container,
+			contactVcardService: $this->contactVcardService,
+			appConfig: $this->appConfig,
+			store: $store,
+			logger: $this->logger
+		);
+	}//end resolver()
 }//end class

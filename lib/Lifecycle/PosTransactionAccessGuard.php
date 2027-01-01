@@ -33,6 +33,7 @@ namespace OCA\Pipelinq\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use Override;
 
 /**
  * Guards the cashier-level posTransaction transitions (settle/park/resume).
@@ -71,7 +72,7 @@ class PosTransactionAccessGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#2.2
 	 */
-	#[\Override]
+	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->policy->canAccessTransaction(object: $object, userId: $userId) === false) {
 			return GuardResult::deny(
