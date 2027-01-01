@@ -244,7 +244,7 @@ class AvgLocalSurfaceRetirementTest extends TestCase {
 	 * info.xml, and between them they name every retired job, so the scheduler
 	 * has no row left pointing at a missing class.
 	 *
-	 * @spec openspec/specs/avg-local-surface-retirement/spec.md#scenario-orphaned-ocjobs-rows-are-cleaned-on-upgrade
+	 * @spec openspec/specs/avg-local-surface-retirement/spec.md#scenario-orphaned-oc-jobs-rows-are-cleaned-on-upgrade
 	 *
 	 * @return void
 	 */
