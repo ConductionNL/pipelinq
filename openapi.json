@@ -14675,37 +14675,6 @@
                 }
             }
         },
-        "/rapportage/pipeline-stats": {
-            "get": {
-                "operationId": "rapportage-get-pipeline-stats",
-                "summary": "Aggregate lead analytics for the Rapportage dashboard",
-                "description": "Aggregate lead analytics for the Rapportage dashboard. Available to any authenticated Nextcloud user (REQ-LM-009). The endpoint returns 401 for unauthenticated requests, 500 on aggregation failure with a static error string (no exception leakage). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "rapportage"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
-                    }
-                }
-            }
-        },
         "/rapportage/sla": {
             "get": {
                 "operationId": "reporting-get-sla",
