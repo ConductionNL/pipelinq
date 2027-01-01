@@ -45,7 +45,7 @@ class ExchangeRateControllerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($values[$key] ?? $default)
 		);
 
-		return new ExchangeRateController($this->createMock(IRequest::class), new ExchangeRateService($config));
+		return new ExchangeRateController($this->createStub(IRequest::class), new ExchangeRateService($config));
 	}//end controller()
 
 	/**

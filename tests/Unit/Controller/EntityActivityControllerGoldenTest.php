@@ -115,7 +115,7 @@ class EntityActivityControllerGoldenTest extends TestCase {
 			static fn (string $key, $default = null) => $given['query'][$key] ?? $default
 		);
 		$session = $this->createStub(IUserSession::class);
-		$session->method('getUser')->willReturn($given['user'] === true ? $this->createMock(IUser::class) : null);
+		$session->method('getUser')->willReturn($given['user'] === true ? $this->createStub(IUser::class) : null);
 		$service = $this->createStub(EntityActivityService::class);
 		$service->method('isAllowedEntityType')->willReturnCallback(
 			function (string $entityType) use (&$calls): bool {

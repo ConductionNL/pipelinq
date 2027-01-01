@@ -99,7 +99,13 @@ class CallAudioTranscriberTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getAppDataDirectoryName')->willReturn('appdata_x');
 		$root->method('get')->willThrowException(new NotFoundException());
-		$root->expects($this->any())->method('newFolder')->with('appdata_x/pipelinq/call-transcription')->willReturn($folder);
+		$root->method('newFolder')->willReturnCallback(
+			function (string $path) use ($folder) {
+				$this->assertSame('appdata_x/pipelinq/call-transcription', $path);
+
+				return $folder;
+			}
+		);
 
 		$manager = $this->createMock(IManager::class);
 		$manager->method('getAvailableTaskTypeIds')->willReturn(['core:audio2text']);

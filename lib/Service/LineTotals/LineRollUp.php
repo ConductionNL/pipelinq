@@ -32,6 +32,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LineRollUpInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Writes a quote's subtotal, VAT and total, or a lead's value, from every line on it.
@@ -95,7 +96,7 @@ class LineRollUp implements LineRollUpInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-line-totals-roll-up/tasks.md#task-1
 	 */
-	#[\Override]
+	#[Override]
 	public function apply(ObjectEntityInterface $line): void {
 		$parent = $this->parentOf(line: $line);
 		if ($parent === null) {

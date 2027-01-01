@@ -95,7 +95,7 @@ class SearchConsoleImportCommandTest extends TestCase {
 	#[DataProvider('cases')]
 	public function testOutcome(array $state, array $options, int $code, array $lines, array $imports): void {
 		$asked    = [];
-		$importer = $this->createMock(SearchConsoleImportService::class);
+		$importer = $this->createStub(SearchConsoleImportService::class);
 		$importer->method('hasKey')->willReturn($state['key']);
 		$importer->method('properties')->willReturn($state['properties']);
 		$importer->method('serviceAccountEmail')->willReturn('bot@sa.example');

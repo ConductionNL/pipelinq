@@ -55,7 +55,7 @@ class PortalCleanupCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRunFails(): void {
-		$cleanup = $this->createMock(PortalCleanupService::class);
+		$cleanup = $this->createStub(PortalCleanupService::class);
 		$cleanup->method('run')->willThrowException(new RuntimeException('lock held'));
 		$tester = new CommandTester(new PortalCleanupCommand($cleanup));
 

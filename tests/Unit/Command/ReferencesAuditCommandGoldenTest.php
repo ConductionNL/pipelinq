@@ -125,7 +125,7 @@ class ReferencesAuditCommandGoldenTest extends TestCase {
 	private function runCase(array $case, bool $write): array {
 		$this->calls = [];
 		$service = $this->objectService(case: $case);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($case, $service): object {
 				if (($case['noService'] ?? false) === true) {

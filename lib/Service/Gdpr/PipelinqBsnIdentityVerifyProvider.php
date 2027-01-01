@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyProvider;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyResult;
 use OCA\Pipelinq\Service\BsnValidationService;
 use OCA\Pipelinq\Service\HaalCentraalClient;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -119,7 +120,7 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function getProviderId(): string {
 		return self::PROVIDER_ID;
 	}//end getProviderId()
@@ -144,7 +145,7 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 *
 	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function verify(string $caseUuid, array $case): IdentityVerifyResult {
 		[$state, $message] = $this->verdict(caseUuid: $caseUuid, case: $case);
 

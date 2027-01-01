@@ -87,7 +87,7 @@ class BlastControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession = $this->createStub(IUserSession::class);
 		$this->objects = $this->buildObjectStore();
 	}//end setUp()
 
@@ -326,8 +326,8 @@ class BlastControllerTest extends TestCase {
 			mailTransportService: new MailTransportService(
 				container: $container,
 				appConfig: $appConfig,
-				mailer: $this->createMock(IMailer::class),
-				articleService: $this->createMock(ArticleService::class),
+				mailer: $this->createStub(IMailer::class),
+				articleService: $this->createStub(ArticleService::class),
 				connectorRegister: FakeSlugResolver::connectorRegister(),
 				logger: $logger,
 				addressRenderer: new PhysicalAddressRenderer(),

@@ -78,7 +78,7 @@ class SatisfactionControllerTest extends TestCase {
 		$this->dispatch->method('responseRate')->willReturn(['delivered' => 0, 'responded' => 0, 'rate' => 0.0]);
 
 		return new SatisfactionController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$this->aggregation,
 			$this->dispatch,
 		);

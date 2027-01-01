@@ -105,13 +105,13 @@ class CampaignEventControllerTest extends TestCase
         $zone->method('getTimeZone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
 
         $session = $this->createStub(type: IUserSession::class);
-        $session->method('getUser')->willReturn($signedIn === true ? $this->createMock(type: IUser::class) : null);
+        $session->method('getUser')->willReturn($signedIn === true ? $this->createStub(type: IUser::class) : null);
 
         return new CampaignEventController(
             request: $request,
             creator: new CampaignEventCreator(objectService: $objects, reader: $reader, appConfig: $config, timeZone: $zone),
             userSession: $session,
-            logger: $this->createMock(type: LoggerInterface::class)
+            logger: $this->createStub(type: LoggerInterface::class)
         );
 
     }//end controller()

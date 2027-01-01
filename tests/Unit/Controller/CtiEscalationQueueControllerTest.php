@@ -53,7 +53,7 @@ class CtiEscalationQueueControllerTest extends TestCase {
 		$cti->method('escalationQueues')->willReturn([['id' => 'vergunningen', 'label' => 'Vergunningen, tweede lijn']]);
 
 		return new CtiEscalationQueueController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			ctiService: $cti,
 			privilege: new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
 		);
