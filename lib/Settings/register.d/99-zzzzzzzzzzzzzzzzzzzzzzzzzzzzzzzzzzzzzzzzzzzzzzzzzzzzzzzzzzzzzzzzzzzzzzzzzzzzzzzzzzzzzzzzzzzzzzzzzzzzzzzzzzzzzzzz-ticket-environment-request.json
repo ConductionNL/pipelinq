@@ -1,0 +1,43 @@
+{
+  "$comment": "pipelinq#7019: an application for a new environment (request type aanvraag) records the organisation, the package, the number of users, the requested address and the data location, so the portal's three-step request (portaliq#6203, client-plan-order REQ-CPO-002) reaches Conduction complete. Plain strings and an integer, filled from the portal only. Additive. Named to merge after every other ticket fragment so its version wins: ticket 1.37.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.37.0",
+        "properties": {
+          "organisationName": {
+            "type": "string",
+            "title": "Organisation name",
+            "description": "For a request for a new environment: the organisation the environment is for, as the client entered it.",
+            "maxLength": 255
+          },
+          "package": {
+            "type": "string",
+            "title": "Package",
+            "description": "For a request for a new environment: the package the client chose, as a short key from the portal's package list.",
+            "maxLength": 64
+          },
+          "userCount": {
+            "type": "integer",
+            "title": "Number of users",
+            "description": "For a request for a new environment: how many users the client expects.",
+            "minimum": 1
+          },
+          "requestedAddress": {
+            "type": "string",
+            "title": "Requested address",
+            "description": "For a request for a new environment: the address name the client asked for, the part before the platform domain.",
+            "maxLength": 63
+          },
+          "dataLocation": {
+            "type": "string",
+            "title": "Data location",
+            "description": "For a request for a new environment: the country or region where the client wants the data stored, as a short key.",
+            "maxLength": 32
+          }
+        }
+      }
+    }
+  }
+}
