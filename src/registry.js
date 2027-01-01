@@ -1614,9 +1614,9 @@ const registry = {
 		_note: 'Competitor watches and their events (marketing-search-intelligence). Custom rather than a declarative index over watchEvent because the page joins three schemas in one read and shows each watch\'s LAST OUTCOME next to it, which is what tells "they published nothing" apart from "we could not read it"; a plain event list renders both as an empty table. It also carries a per-watch run action, and renders an unscored event as "not scored" rather than as a zero.',
 	},
 	SearchQueriesView: {
-		kind: 'page',
+		kind: 'section',
 		component: SearchQueriesView,
-		_note: 'Search Console top queries (marketing-campaign-attribution): one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries; empty state points at the Marketing traffic settings. Custom because the page is an aggregation, which no declarative index primitive expresses.',
+		_note: 'Body section of the declarative type:"dashboard" SearchQueries page (marketing-campaign-attribution): the Search Console top queries, one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries, with the keyword proposals, the competitor watches and the connection audit below. A section rather than an index widget because the table shows an aggregation and the empty state points at the Marketing traffic settings. The page owns the header.',
 	},
 
 	// --- Mobile timer (time-entry-mobile-offline 2.1, board PqMobile). ---
