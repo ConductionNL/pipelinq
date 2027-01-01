@@ -6171,6 +6171,40 @@
                 }
             }
         },
+        "/forecast/trend": {
+            "get": {
+                "operationId": "forecast-trend",
+                "summary": "The forecast trend of the current quarter: weekly series, commit movements, slipped deals and last quarter's accuracy",
+                "description": "The forecast trend of the current quarter: weekly series, commit movements, slipped deals and last quarter's accuracy, for one seller when ownerId is given. Reads level (default rep) and ownerId (optional) from the request; the period is the current fiscal quarter. Needs a signed-in Nextcloud user with read access at that level and at rep level.",
+                "tags": [
+                    "forecast"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/handoff/contract/{id}/availability": {
             "get": {
                 "operationId": "semantic-handoff-contract-availability",
