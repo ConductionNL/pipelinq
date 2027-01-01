@@ -1567,9 +1567,9 @@ const registry = {
 		_note: 'Engagement ranking per network (social-publishing). Custom because the ranking divides engagement by the follower count the daily pull recorded onto the account, which no single-schema declarative view expresses. Renders its table shell BEFORE the one request that fills it, which is the pipelinq#1781 rule: never await a per-object fan-out before painting.',
 	},
 	WeeklyReviewView: {
-		kind: 'page',
+		kind: 'section',
 		component: WeeklyReviewView,
-		_note: 'The weekly marketing review (marketing-integrated-campaigns, ADR-112): what moved, what to try and three topic ideas, from ONE GET /api/weekly-review. Reached as a card on the Reports page and never as a menu entry of its own. Custom because the response aggregates four collections into one narrative record and names the sources it could not read, which no declarative index or dashboard primitive expresses. It also renders the ADR-088 mark when an agent wrote the summary.',
+		_note: 'Body section of the declarative type:"dashboard" WeeklyReviewPage (marketing-integrated-campaigns, ADR-112): what moved, what to try and three topic ideas, from ONE GET /api/weekly-review, re-read on the page refresh signal (the page\'s Compose again action posts to the generate endpoint first). A section and not a stat, chart or table widget because the response aggregates four collections into one narrative record and names the sources it could not read. It also renders the ADR-088 mark when an agent wrote the summary.',
 	},
 	CampaignLandingPageWidget: {
 		kind: 'widget',
