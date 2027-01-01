@@ -92,7 +92,7 @@ class ContactPhotoReaderTest extends TestCase {
 			return $this->file;
 		});
 		$this->home = $this->createMock(Folder::class);
-		$this->home->method('get')->with(ContactPhotoReader::TEMP_FOLDER)->willReturn($this->folder);
+		$this->home->method('get')->willReturnMap([[ContactPhotoReader::TEMP_FOLDER, $this->folder]]);
 	}//end setUp()
 
 	/**
@@ -102,7 +102,7 @@ class ContactPhotoReaderTest extends TestCase {
 	 */
 	private function reader(): ContactPhotoReader {
 		$root = $this->createMock(IRootFolder::class);
-		$root->method('getUserFolder')->with('rep')->willReturn($this->home);
+		$root->method('getUserFolder')->willReturnMap([['rep', $this->home]]);
 
 		return new ContactPhotoReader(taskProcessing: $this->manager, rootFolder: $root, logger: $this->createMock(LoggerInterface::class));
 	}//end reader()

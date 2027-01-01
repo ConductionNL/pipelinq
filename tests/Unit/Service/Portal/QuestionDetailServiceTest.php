@@ -89,7 +89,9 @@ final class QuestionDetailServiceTest extends TestCase {
 	 */
 	private function service(?array $ticket): QuestionDetailService {
 		$reader = $this->createMock(MainRegisterReader::class);
-		$reader->method('find')->with('ticket', 't-9')->willReturn($ticket);
+		$reader->method('find')->willReturnCallback(
+			static fn (string $schema, string $id) => ($schema === 'ticket' && $id === 't-9') ? $ticket : null
+		);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 

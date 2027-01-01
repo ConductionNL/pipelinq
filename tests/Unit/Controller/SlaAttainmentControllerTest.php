@@ -204,7 +204,7 @@ class SlaAttainmentControllerTest extends TestCase {
 	 * @return SlaAttainmentController
 	 */
 	private function buildController(): SlaAttainmentController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -215,7 +215,7 @@ class SlaAttainmentControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$map = [
@@ -230,7 +230,7 @@ class SlaAttainmentControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		return new SlaAttainmentController(
 			request: $this->request,
@@ -257,7 +257,7 @@ class SlaAttainmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()

@@ -124,8 +124,7 @@ class BrokerCredentialReaderTest extends TestCase {
 	 */
 	private function serves(object $service): void {
 		$this->container->method('get')
-			->with('OCA\\OpenRegister\\Service\\ObjectService')
-			->willReturn($service);
+			->willReturnMap([['OCA\\OpenRegister\\Service\\ObjectService', $service]]);
 	}
 
 	/**

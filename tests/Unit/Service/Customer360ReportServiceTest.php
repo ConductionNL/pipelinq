@@ -383,7 +383,7 @@ class Customer360ReportServiceTest extends TestCase {
 			[2000, null, 'p2', 'intake'],
 			['Showing the first 4 of 5 leads (limit 4).'],
 		]]];
-		$pipeline = $this->createMock(ObjectEntityInterface::class);
+		$pipeline = $this->createStub(ObjectEntityInterface::class);
 		$pipeline->method('getObject')->willReturn(['stages' => [['name' => 'offer', 'probability' => 25], ['name' => 'deal', 'probability' => 80]]]);
 		$this->found = ['p1' => $pipeline];
 
@@ -431,7 +431,7 @@ class Customer360ReportServiceTest extends TestCase {
 			$documents[] = $document;
 		}
 
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->appConfig->method('getValueInt')->willReturn(9000);
 
 		$figures = $this->service(template: $template, documents: $documents)->commercial(period: 'month', leadFilter: []);
@@ -459,7 +459,7 @@ class Customer360ReportServiceTest extends TestCase {
 		$none = $this->service(template: $template, documents: [$document, $document, $document])->commercial(period: 'week', leadFilter: []);
 		$this->assertSame([null, null, null], [$none['wonShareOfOpen'], $none['targetRemaining'], $none['pipelineCover']]);
 
-		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig = $this->createStub(IAppConfig::class);
 		$this->appConfig->method('getValueInt')->willReturn(400);
 		$reached = $this->service(template: $template, documents: [$document, $document, $document])->commercial(period: 'week', leadFilter: []);
 		$this->assertSame([0.0, null], [$reached['targetRemaining'], $reached['pipelineCover']]);
@@ -504,9 +504,9 @@ class Customer360ReportServiceTest extends TestCase {
 			$document['sections'][] = ['key' => $part, 'groups' => $groups];
 		}
 
-		$named = $this->createMock(ObjectEntityInterface::class);
+		$named = $this->createStub(ObjectEntityInterface::class);
 		$named->method('getObject')->willReturn(['name' => 'Coffee']);
-		$unnamed = $this->createMock(ObjectEntityInterface::class);
+		$unnamed = $this->createStub(ObjectEntityInterface::class);
 		$unnamed->method('getObject')->willReturn(['name' => 'Tea']);
 		$this->found = ['cat-a' => $named, 'cat-b' => $unnamed];
 
@@ -604,11 +604,11 @@ class Customer360ReportServiceTest extends TestCase {
 	 * @return Customer360ReportService
 	 */
 	private function service(?array $template, array $documents): Customer360ReportService {
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('searchObjectsBySlug')->willReturn($template === null ? [] : [$template]);
 		$objects->method('find')->willReturnCallback(fn(int|string $id): ?ObjectEntityInterface => ($this->found[$id] ?? null));
 
-		$clock = $this->createMock(ITimeFactory::class);
+		$clock = $this->createStub(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturnCallback(static fn(): DateTime => new DateTime('2026-12-30 00:00:00'));
 
 		$periods = &$this->periods;
@@ -646,7 +646,7 @@ class Customer360ReportServiceTest extends TestCase {
 			}
 		};
 
-		$appConfig = ($this->appConfig ?? $this->createMock(IAppConfig::class));
+		$appConfig = ($this->appConfig ?? $this->createStub(IAppConfig::class));
 		$figures = new Customer360CommercialFigures(objectService: $objects, generator: $engine, clock: $clock, appConfig: $appConfig);
 
 		return new Customer360ReportService(objectService: $objects, generator: $engine, clock: $clock, commercialFigures: $figures);
