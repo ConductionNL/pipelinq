@@ -276,6 +276,7 @@ The system SHALL keep an append-only delivery audit log retained for the Archief
 9. **Conformance test**: A dedicated integration test (BerichtenboxIntegrationTest) MUST validate the outbound payload against the BBK 1.7 specification document; test failure blocks PR merge
 
 #### Scenario: BBK 1.7 Conformance
+@e2e exclude covered in part by LogiusConnectorTest::testUuidV4Format, LogiusConnectorTest::testTheBbkLimitsAreInclusive, LogiusConnectorTest::testValidateRejectsBrokenXhtml, LogiusConnectorTest::testValidateRejectsNonWhitelistedMime, LogiusConnectorTest::testValidateRejectsOversizedAttachments and LogiusConnectorTest::testSignatureVerifiesOverTheCanonicalBody (phpunit): the message id is a UUIDv4, a subject of 200 characters passes and 201 is refused, a body that is not strict XHTML is refused, only PDF, PNG and JPG attachments up to 25 MB in total pass, and the request is signed with the tenant's key; mutation: loosening either limit to a strict comparison fails the boundary test. Not covered: validating the payload against the BBK 1.7 specification document itself.
 
 **GIVEN** an outbound message payload is constructed
 

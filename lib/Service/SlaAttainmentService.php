@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SlaAttainmentServiceInterface;
 use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -97,7 +98,7 @@ class SlaAttainmentService implements SlaAttainmentServiceInterface {
 	 *
 	 * @spec exclude phpmd mechanical refactor
 	 */
-	#[\Override]
+	#[Override]
 	public function compute(array $params): array {
 		$bucket = self::validOption(params: $params, key: 'bucket');
 		$groupBy = self::validOption(params: $params, key: 'groupBy');

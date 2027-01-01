@@ -44,7 +44,7 @@ class ReviewRound3RegisterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$this->schemas = $config['components']['schemas'];

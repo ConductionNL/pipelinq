@@ -103,7 +103,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return MirroredCallReader The reader.
 	 */
 	private function mirror(): MirroredCallReader {
-		$mirror = $this->createMock(MirroredCallReader::class);
+		$mirror = $this->createStub(MirroredCallReader::class);
 		$mirror->method('isActive')->willReturn($this->mirrored !== false);
 		$mirror->method('openCallFor')->willReturnCallback(
 			function (string $agentId, ?int $now = null): ?array {
@@ -117,10 +117,10 @@ class IncomingCallFinderTest extends TestCase {
 	}//end mirror()
 
 	private function finder(array $config, array $rows): IncomingCallFinder {
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn($config);
 
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createStub(TicketService::class);
 		$tickets->method('findByType')->willReturnCallback(
 			function (string $ticketType, array $extraFilters = [], int $limit = 10000, array $sort = []) use ($rows): array {
 				$this->assertSame(TicketService::TYPE_CONTACTMOMENT, $ticketType);
@@ -166,7 +166,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTelephonyPlatformReadsNothing(): void {
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn([]);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');
@@ -182,7 +182,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testScreenPopSwitchedOffReadsNothing(): void {
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');
@@ -212,7 +212,7 @@ class IncomingCallFinderTest extends TestCase {
 			$this->mirrored = $mirrored;
 			$tickets = $this->createMock(type: TicketService::class);
 			$tickets->expects($this->never())->method('findByType');
-			$cti = $this->createMock(type: CtiService::class);
+			$cti = $this->createStub(type: CtiService::class);
 			$cti->method('loadConfig')->willReturn($config);
 			$finder = new IncomingCallFinder(ctiService: $cti, ticketService: $tickets, mirror: $this->mirror());
 
@@ -233,13 +233,13 @@ class IncomingCallFinderTest extends TestCase {
 	 */
 	public function testEachConfigurationReadIsRemembered(): void {
 		$this->mirrored = false;
-		$cti = $this->createMock(type: CtiService::class);
+		$cti = $this->createStub(type: CtiService::class);
 		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
 		$record = $this->createMock(type: ScreenPopRecord::class);
 		$record->expects($this->exactly(2))->method('remember')->with(['platform' => 'asterisk', 'screen_pop_enabled' => false]);
 		$finder = new IncomingCallFinder(
 			ctiService: $cti,
-			ticketService: $this->createMock(type: TicketService::class),
+			ticketService: $this->createStub(type: TicketService::class),
 			mirror: $this->mirror(),
 			record: $record
 		);
@@ -354,7 +354,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUidAsksNothing(): void {
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn(['platform' => 'asterisk']);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');
@@ -370,7 +370,7 @@ class IncomingCallFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFieldsReadExistOnTheTicketSchema(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 		$properties = ($register['components']['schemas']['ticket']['properties'] ?? []);
@@ -401,7 +401,7 @@ class IncomingCallFinderTest extends TestCase {
 			'startedAt' => gmdate('Y-m-d\TH:i:s\Z', (self::NOW - 5)),
 			'answeredAt' => '',
 		];
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn([]);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');
@@ -445,7 +445,7 @@ class IncomingCallFinderTest extends TestCase {
 
 		// Screen pop off: the mirror is active, and still nothing is read.
 		$this->mirrored = ['id' => 'mirror-row-1', 'fromNumber' => '+31201234567', 'startedAt' => $stamp(3), 'answeredAt' => ''];
-		$cti = $this->createMock(CtiService::class);
+		$cti = $this->createStub(CtiService::class);
 		$cti->method('loadConfig')->willReturn(['platform' => 'voys', 'screen_pop_enabled' => false]);
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->expects($this->never())->method('findByType');

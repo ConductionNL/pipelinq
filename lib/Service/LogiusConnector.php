@@ -42,6 +42,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SensitiveParameter;
@@ -542,7 +543,7 @@ class LogiusConnector implements LogiusConnectorInterface {
 	 * @return bool True iff the signature is valid.
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-BBK-010
 	 */
-	#[\Override]
+	#[Override]
 	public function handleWebhookSignature(IRequest $request, string $rawBody): bool {
 		$secret = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,

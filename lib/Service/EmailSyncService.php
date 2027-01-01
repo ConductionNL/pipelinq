@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Service;
 use DateTime;
 use OCA\Pipelinq\Kernel\Contracts\EmailSyncServiceInterface;
 use OCP\IConfig;
+use Override;
 
 /**
  * Service for email synchronization with CRM entities.
@@ -71,7 +72,7 @@ class EmailSyncService implements EmailSyncServiceInterface {
 	 * @return array<int> Array of mail account IDs.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-contact-comms/tasks.md#task-6
 	 */
-	#[\Override]
+	#[Override]
 	public function getSyncAccounts(string $userId): array {
 		$value = $this->config->getUserValue(
 			$userId,
@@ -97,7 +98,7 @@ class EmailSyncService implements EmailSyncServiceInterface {
 	 * @return bool True if sync is enabled.
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-contact-comms/tasks.md#task-7
 	 */
-	#[\Override]
+	#[Override]
 	public function isSyncEnabled(string $userId): bool {
 		$value = $this->config->getUserValue(
 			$userId,
@@ -181,7 +182,7 @@ class EmailSyncService implements EmailSyncServiceInterface {
 	 * @return void
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-contact-comms/tasks.md#task-10
 	 */
-	#[\Override]
+	#[Override]
 	public function updateLastSyncTime(string $userId): void {
 		$this->config->setUserValue(
 			$userId,

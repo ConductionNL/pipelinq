@@ -60,7 +60,7 @@ class BrpControllerShapesTest extends TestCase {
 	 * @return BrpController
 	 */
 	private function controller(ObjectServiceInterface $objects, LoggerInterface $logger): BrpController {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'reg-1',

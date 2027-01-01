@@ -287,7 +287,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 		$class = 'OCA\\Pipelinq\\Controller\\'.$controller;
 		$params = ($params + $this->sampleParameters(class: $class, action: $action) + self::FORGED);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -385,7 +385,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	 * @return object
 	 */
 	private function recorder(string $type): object {
-		$double = $this->createMock($type);
+		$double = $this->createStub($type);
 		foreach ((new ReflectionClass($type))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
 			if ($method->isConstructor() === true || $method->isStatic() === true || $method->isFinal() === true || $method->isDestructor() === true) {
 				continue;
@@ -519,11 +519,11 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	private function session(?string $uid): IUserSession {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end session()
@@ -534,7 +534,7 @@ class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $params = []): string => 't:'.vsprintf($text, (array)$params)
 		);

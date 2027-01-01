@@ -43,7 +43,7 @@ class RoadmapFeatureCatalogTest extends TestCase {
 		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn($cached);
 		$factory = $this->createMock(ICacheFactory::class);
-		$factory->method('createLocal')->with('pipelinq_features')->willReturn($cache);
+		$factory->method('createLocal')->willReturnMap([['pipelinq_features', $cache]]);
 
 		return new RoadmapFeatureCatalog(appManager: $appManager, cacheFactory: $factory);
 	}//end catalog()

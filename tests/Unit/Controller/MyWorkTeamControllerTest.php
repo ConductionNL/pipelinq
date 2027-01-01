@@ -50,11 +50,11 @@ class MyWorkTeamControllerTest extends TestCase {
 	private function controller(?string $uid, WorkScope $workScope, WorklistServiceInterface $worklist): MyWorkTeamController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(type: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new MyWorkTeamController(
@@ -74,7 +74,7 @@ class MyWorkTeamControllerTest extends TestCase {
 	 * @return WorkScope
 	 */
 	private function scope(array $available, array $team = []): WorkScope {
-		$scope = $this->createMock(type: WorkScope::class);
+		$scope = $this->createStub(type: WorkScope::class);
 		$scope->method('available')->willReturn($available);
 		$scope->method('team')->willReturn($team);
 		return $scope;

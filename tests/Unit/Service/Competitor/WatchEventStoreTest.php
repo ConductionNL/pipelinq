@@ -49,7 +49,7 @@ class WatchEventStoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->store = $this->createMock(ListObjectStore::class);
-		$this->store->method('schemaSlug')->with('watchEvent_schema', 'watchEvent')->willReturn('watch-event-v2');
+		$this->store->method('schemaSlug')->willReturnMap([['watchEvent_schema', 'watchEvent', 'watch-event-v2']]);
 		$this->store->method('idOf')->willReturnCallback(
 			static fn (?array $payload): string => (string)($payload['id'] ?? '')
 		);

@@ -56,6 +56,7 @@ use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
 use OCP\IAppConfig;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -153,7 +154,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
-	#[\Override]
+	#[Override]
 	public function processEvent(array $event, string $provider): bool {
 		$eventType = strtolower((string)($event['eventType'] ?? $event['event'] ?? ''));
 		if ($eventType === '') {
@@ -555,7 +556,7 @@ class WebhookProcessorService implements WebhookProcessorServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-05-jobs-and-webhooks/tasks.md#webhooks
 	 */
-	#[\Override]
+	#[Override]
 	public function normaliseSendGrid(array $event): array {
 		$type = strtolower((string)($event['event'] ?? ''));
 		if ($type === 'spamreport') {

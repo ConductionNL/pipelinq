@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ExportExecutionServiceInterface;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -96,7 +97,7 @@ class ExportExecutionService implements ExportExecutionServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-02
 	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-03
 	 */
-	#[\Override]
+	#[Override]
 	public function executeRun(array $run): array {
 		$pending = new PendingExportRun(run: $run);
 		$runId = $pending->runId();

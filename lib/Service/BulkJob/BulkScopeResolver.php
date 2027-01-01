@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Service\BulkJob;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
 
 /**
@@ -36,6 +37,8 @@ use OCP\IAppConfig;
  * @spec openspec/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
  */
 class BulkScopeResolver {
+	use ResolvesRegister;
+
 	/**
 	 * Constructor.
 	 *
@@ -55,7 +58,7 @@ class BulkScopeResolver {
 	 */
 	public function current(): BulkScope {
 		return new BulkScope(
-			register: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+			register: $this->resolvedRegisterId(),
 			schemas: [
 				$this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', ''),
 				$this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', ''),

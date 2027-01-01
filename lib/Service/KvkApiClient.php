@@ -27,6 +27,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\KvkApiClientInterface;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -112,7 +113,7 @@ class KvkApiClient implements KvkApiClientInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function companyByNumber(string $kvkNumber): array {
 		return ($this->getViaOpenRegister(path: 'company', query: ['kvkNumber' => $kvkNumber]) ?? []);
 	}//end companyByNumber()
@@ -126,7 +127,7 @@ class KvkApiClient implements KvkApiClientInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function searchByName(string $name): array {
 		return ($this->getViaOpenRegister(path: 'search', query: ['q' => $name, 'limit' => 10, 'page' => 1]) ?? []);
 	}//end searchByName()

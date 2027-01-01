@@ -98,12 +98,12 @@ class CrmAccessGroupsScenarioTest extends TestCase {
 	 * @return \OCP\AppFramework\Http\JSONResponse The answer.
 	 */
 	private function overviewFor(string $uid, array $groups, string $crmGroup, int $overviewCalls): \OCP\AppFramework\Http\JSONResponse {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groupManager = $this->createMock(type: IGroupManager::class);
+		$groupManager = $this->createStub(type: IGroupManager::class);
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $member, string $group): bool => ($member === $uid && in_array($group, $groups, true) === true)
 		);
@@ -111,7 +111,7 @@ class CrmAccessGroupsScenarioTest extends TestCase {
 			static fn (string $member): bool => ($member === $uid && in_array('admin', $groups, true) === true)
 		);
 
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				ObjectOwnerAccessPolicy::CRM_GROUP_KEY => $crmGroup,
@@ -119,7 +119,7 @@ class CrmAccessGroupsScenarioTest extends TestCase {
 			}
 		);
 
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => $default);
 
 		$customer360 = $this->createMock(type: Customer360ReportServiceInterface::class);

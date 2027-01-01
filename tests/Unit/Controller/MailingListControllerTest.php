@@ -80,7 +80,7 @@ class MailingListControllerTest extends TestCase
      */
     private function controller(array $params=[]): MailingListController
     {
-        $request = $this->createMock(IRequest::class);
+        $request = $this->createStub(IRequest::class);
         $request->method('getParam')->willReturnCallback(
             static fn (string $name, mixed $default=null): mixed => ($params[$name] ?? $default)
         );
@@ -97,7 +97,7 @@ class MailingListControllerTest extends TestCase
      */
     private function asCrmUser(string $uid='alice'): void
     {
-        $user = $this->createMock(IUser::class);
+        $user = $this->createStub(IUser::class);
         $user->method('getUID')->willReturn($uid);
         $this->session->method('getUser')->willReturn($user);
         $this->policy->method('isPrivileged')->willReturn(true);
@@ -117,7 +117,7 @@ class MailingListControllerTest extends TestCase
         $this->assertSame(403, $signedOut->getStatus());
         $this->assertSame(['error' => 'Forbidden'], $signedOut->getData());
 
-        $user = $this->createMock(IUser::class);
+        $user = $this->createStub(IUser::class);
         $user->method('getUID')->willReturn('bob');
         $this->session->method('getUser')->willReturn($user);
         $this->policy->method('isPrivileged')->willReturn(false);

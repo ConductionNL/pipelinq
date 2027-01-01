@@ -44,12 +44,11 @@ class LeadListConfigTest extends TestCase {
 	 * @return LeadListConfig
 	 */
 	private function configWith(string $stored, string $opening = ''): LeadListConfig {
-		$appConfig = $this->createMock(type: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueString')
-			->with('pipelinq', 'lead_stale_threshold_days', '')
-			->willReturn($stored);
+			->willReturnMap([['pipelinq', 'lead_stale_threshold_days', '', $stored]]);
 
-		$pipelineDefaults = $this->createMock(type: LeadPipelineDefault::class);
+		$pipelineDefaults = $this->createStub(type: LeadPipelineDefault::class);
 		$pipelineDefaults->method('openingPipelineId')->willReturn($opening);
 
 		return new LeadListConfig(appConfig: $appConfig, pipelineDefaults: $pipelineDefaults);
@@ -134,6 +133,31 @@ class LeadListConfigTest extends TestCase {
 	public function testOtherAppPagesAreNotServed(string $path): void {
 		$this->assertFalse(condition: $this->configWith(stored: '')->servesPath(path: $path));
 	}//end testOtherAppPagesAreNotServed()
+
+	/**
+	 * On this app's pages the values come with the pipeline; on another app's page there are none.
+	 *
+	 * @return void
+	 */
+	public function testValuesComeOnlyOnThisAppsPages(): void {
+		$config = $this->configWith(stored: '21', opening: 'p2');
+		$this->assertSame(
+			expected: ['lead_stale_threshold_days' => 21, 'defaultPipeline' => 'p2'],
+			actual: $config->valuesForPath(path: '/apps/pipelinq/leads')
+		);
+		$this->assertSame(expected: [], actual: $config->valuesForPath(path: '/apps/files/'));
+	}//end testValuesComeOnlyOnThisAppsPages()
+
+	/**
+	 * An app id that merely starts with this app's id is not this app.
+	 *
+	 * @return void
+	 */
+	public function testAnAppIdThatStartsWithOursIsNotServed(): void {
+		$config = $this->configWith(stored: '');
+		$this->assertFalse(condition: $config->servesPath(path: '/apps/pipelinqx/'));
+		$this->assertTrue(condition: $config->servesPath(path: '/apps/pipelinq'));
+	}//end testAnAppIdThatStartsWithOursIsNotServed()
 
 	/**
 	 * Paths of this app's pages.

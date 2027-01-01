@@ -69,7 +69,7 @@ class ConfiguredSigningKeyTest extends TestCase {
 	 */
 	public function testSigningKey(): void {
 		$stored = $this->createMock(IAppConfig::class);
-		$stored->method('getValueString')->with('pipelinq', 'signing_secret', '')->willReturn('kept');
+		$stored->expects($this->once())->method('getValueString')->with('pipelinq', 'signing_secret', '')->willReturn('kept');
 		$stored->expects($this->never())->method('setValueString');
 		$this->assertSame('kept', $this->host($stored, $this->createStub(ISecureRandom::class))->key());
 

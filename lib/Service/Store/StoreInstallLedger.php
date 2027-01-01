@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\StoreInstallLedgerInterface;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use Override;
 
 /**
  * The installed store items and the last registry check.
@@ -88,7 +89,7 @@ class StoreInstallLedger implements StoreInstallLedgerInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function record(string $slug, string $version): void {
 		$installed        = $this->installed();
 		$installed[$slug] = [
@@ -112,7 +113,7 @@ class StoreInstallLedger implements StoreInstallLedgerInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function annotate(array $cards): array {
 		$installed = $this->installed();
 		$annotated = [];
@@ -143,7 +144,7 @@ class StoreInstallLedger implements StoreInstallLedgerInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function markChecked(DateTimeInterface $when): void {
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::CHECKED_KEY, $when->format(format: DateTimeInterface::ATOM));
 	}//end markChecked()
@@ -155,7 +156,7 @@ class StoreInstallLedger implements StoreInstallLedgerInterface {
 	 *
 	 * @spec openspec/specs/pipelinq-store-surface/spec.md
 	 */
-	#[\Override]
+	#[Override]
 	public function checkedAt(): string {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::CHECKED_KEY, '');
 	}//end checkedAt()
