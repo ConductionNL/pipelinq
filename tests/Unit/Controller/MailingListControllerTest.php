@@ -152,7 +152,7 @@ class MailingListControllerTest extends TestCase
     {
         $this->asCrmUser();
         $this->lists->method('getMailingListById')->willReturnMap([['l1', ['id' => 'l1']], ['gone', null]]);
-        $this->queries->method('countsForList')->with('l1')->willReturn(['confirmed' => 3]);
+        $this->queries->method('countsForList')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['l1'], array_slice($args, 0, count(['l1']))) ?? ['confirmed' => 3]));
 
         $found = $this->controller()->show('l1');
         $this->assertSame(['list' => ['id' => 'l1'], 'counts' => ['confirmed' => 3]], $found->getData());
@@ -247,7 +247,7 @@ class MailingListControllerTest extends TestCase
         $this->asCrmUser();
         $this->queries->expects($this->once())->method('listSubscriptionsForList')->with('l1', 3, 10)
             ->willReturn(['data' => [['id' => 's1']], 'pagination' => ['page' => 3]]);
-        $this->queries->method('countsForList')->with('l1')->willReturn(['pending' => 1]);
+        $this->queries->method('countsForList')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['l1'], array_slice($args, 0, count(['l1']))) ?? ['pending' => 1]));
 
         $response = $this->controller()->subscriptions('l1', 3, 10);
 

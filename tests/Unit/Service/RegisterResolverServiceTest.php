@@ -55,8 +55,7 @@ class RegisterResolverServiceTest extends TestCase {
 	public function testResolveReturnsConfiguredRegisterId(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'register', '')
-			->willReturn('reg-42');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'register', ''], array_slice($args, 0, count([Application::APP_ID, 'register', '']))) ?? 'reg-42'));
 
 		$service = new RegisterResolverService(appConfig: $this->appConfig);
 
@@ -71,8 +70,7 @@ class RegisterResolverServiceTest extends TestCase {
 	public function testResolveReturnsEmptyFallbackWhenUnconfigured(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'register', '')
-			->willReturn('');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'register', ''], array_slice($args, 0, count([Application::APP_ID, 'register', '']))) ?? ''));
 
 		$service = new RegisterResolverService(appConfig: $this->appConfig);
 
@@ -90,8 +88,7 @@ class RegisterResolverServiceTest extends TestCase {
 	public function testAllLogicalNamesResolveToSameRegister(): void {
 		$this->appConfig
 			->method('getValueString')
-			->with(Application::APP_ID, 'register', '')
-			->willReturn('reg-shared');
+			->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([Application::APP_ID, 'register', ''], array_slice($args, 0, count([Application::APP_ID, 'register', '']))) ?? 'reg-shared'));
 
 		$service = new RegisterResolverService(appConfig: $this->appConfig);
 
