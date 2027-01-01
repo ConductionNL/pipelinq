@@ -819,8 +819,7 @@ class CtiService implements CtiServiceInterface {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-			return $this->configRecord(objectService: $objectService, target: $target);
+			return $this->configRecord(objectService: $this->container->get('OCA\\OpenRegister\\Service\\ObjectService'), target: $target);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'CTI loadConfig failed',
@@ -834,7 +833,7 @@ class CtiService implements CtiServiceInterface {
 	/**
 	 * The stored CTI config record, or an empty array when none exists.
 	 *
-	 * @param object                      $objectService The OpenRegister object service.
+	 * @param object                      $objectService The OR ObjectService.
 	 * @param array{0: string, 1: string} $target        The register and config schema.
 	 *
 	 * @return array<string, mixed>
