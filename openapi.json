@@ -4958,7 +4958,7 @@
             "get": {
                 "operationId": "kcc-agent-panel-show",
                 "summary": "The signed-in agent's open calls for the agent panel",
-                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
+                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The answer also carries `panel`: the caller and the open items as flat rows, each with the address it opens. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "kcc-agent-panel"
                 ],

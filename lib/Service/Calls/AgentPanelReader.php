@@ -47,6 +47,7 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 	public function __construct(
 		private MirroredCallReader $mirror,
 		private CallerResolver $resolver,
+		private AgentPanelRows $rows = new AgentPanelRows(),
 	) {
 	}//end __construct()
 
@@ -68,12 +69,12 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 	#[Override]
 	public function forAgent(string $userId, ?string $callId = null, ?int $now = null): array {
 		if ($this->mirror->isActive() === false) {
-			return ['enabled' => false, 'calls' => [], 'call' => null];
+			return ['enabled' => false, 'calls' => [], 'call' => null, 'panel' => $this->rows->forCall(call: null)];
 		}
 
 		$calls = $this->mirror->openCallsFor(agentId: $userId, now: $now);
 		if ($calls === []) {
-			return ['enabled' => true, 'calls' => [], 'call' => null];
+			return ['enabled' => true, 'calls' => [], 'call' => null, 'panel' => $this->rows->forCall(call: null)];
 		}
 
 		$focused = $this->focusedCall(calls: $calls, callId: $callId);
@@ -86,6 +87,7 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 				$calls
 			),
 			'call' => $focused,
+			'panel' => $this->rows->forCall(call: $focused),
 		];
 	}//end forAgent()
 

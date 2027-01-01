@@ -79,6 +79,7 @@ class AgentPanelReaderTest extends TestCase {
 		$this->assertSame(['callId', 'fromNumber', 'startedAt'], array_keys($answer['calls'][0]), 'The list carries no caller data.');
 		$this->assertSame('42', $answer['call']['callId']);
 		$this->assertSame($match, $answer['call']['inPipelinq']);
+		$this->assertSame(['caller', 'items'], array_keys($answer['panel']));
 	}//end testTheNewestCallIsFocusedAndLookedUpAsTheAgent()
 
 	/**
@@ -104,7 +105,7 @@ class AgentPanelReaderTest extends TestCase {
 		$resolver = $this->createMock(CallerResolver::class);
 		$resolver->expects($this->never())->method('inPipelinqForSignedInUser');
 
-		$this->assertSame(['enabled' => true, 'calls' => [], 'call' => null], $this->reader(calls: [], resolver: $resolver)->forAgent(userId: 'noor'));
-		$this->assertSame(['enabled' => false, 'calls' => [], 'call' => null], $this->reader(calls: [], resolver: $resolver, active: false)->forAgent(userId: 'noor'));
+		$this->assertSame(['enabled' => true, 'calls' => [], 'call' => null, 'panel' => ['caller' => null, 'items' => []]], $this->reader(calls: [], resolver: $resolver)->forAgent(userId: 'noor'));
+		$this->assertSame(['enabled' => false, 'calls' => [], 'call' => null, 'panel' => ['caller' => null, 'items' => []]], $this->reader(calls: [], resolver: $resolver, active: false)->forAgent(userId: 'noor'));
 	}//end testNoCallAndNoMirrorAnswerWithoutACall()
 }//end class
