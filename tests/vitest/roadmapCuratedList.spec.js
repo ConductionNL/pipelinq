@@ -15,17 +15,25 @@ import en from '../../l10n/source/en.json'
 import nl from '../../l10n/source/nl.json'
 import roadmap from '../../lib/Settings/roadmap.json'
 
-const view = readFileSync(
-	resolve(__dirname, '../../src/views/FeaturesRoadmapView.vue'),
+const application = readFileSync(
+	resolve(__dirname, '../../lib/AppInfo/Application.php'),
 	'utf8',
+)
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
 )
 
 describe('the curated roadmap (pl2 PqRoadmap)', () => {
-	it('hands the groups to the library page from the initial state', () => {
-		expect(view).toContain(':categories="categories"')
-		expect(view).toContain(
-			"loadState('pipelinq', 'features_roadmap_categories', null)",
+	it('hands the groups to the library page through the initial state', () => {
+		// The server provisions the groups; the library roadmap page reads that
+		// key when the manifest sets no config.categories (nextcloud-vue
+		// pl4-roadmap-flow), so the manifest must not override it.
+		expect(application).toContain(
+			"provideInitialState('features_roadmap_categories', $roadmap->categories())",
 		)
+		const page = manifest.pages.find((p) => p.id === 'FeaturesRoadmap')
+		expect(page.type).toBe('roadmap')
+		expect(page.config.categories).toBeUndefined()
 	})
 
 	it('names every group in English and Dutch', () => {
