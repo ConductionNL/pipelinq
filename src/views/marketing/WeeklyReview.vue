@@ -262,6 +262,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the review and listen for the page refresh.
+	 *
+	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
+	 */
 	mounted() {
 		this.load()
 		// The page's "Compose again" action and its Refresh both send this; the page waits for the reload.
@@ -271,6 +276,11 @@ export default {
 		subscribe('cn:page:refresh', this.onPageRefresh)
 	},
 
+	/**
+	 * Stop listening for the page refresh.
+	 *
+	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
+	 */
 	beforeUnmount() {
 		unsubscribe('cn:page:refresh', this.onPageRefresh)
 	},
