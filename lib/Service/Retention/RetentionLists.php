@@ -30,6 +30,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCP\IAppConfig;
 use Throwable;
 
@@ -61,13 +62,15 @@ class RetentionLists {
 	 * @param DestructionListRepositoryInterface $lists   OpenRegister's destruction lists.
 	 * @param DestructionReviewServiceInterface  $reviews Reads a list's entries.
 	 * @param ObjectServiceInterface             $objects OpenRegister's object service, for the ticket and lead counts.
-	 * @param IAppConfig                         $config  The app config holding the client and contact schema ids.
+	 * @param IAppConfig                         $config   The app config holding the client, contact, ticket and lead schema ids.
+	 * @param RegisterResolverServiceInterface   $register Finds the app's register, which the ticket and lead counts read.
 	 */
 	public function __construct(
 		private DestructionListRepositoryInterface $lists,
 		private DestructionReviewServiceInterface $reviews,
 		private ObjectServiceInterface $objects,
 		private IAppConfig $config,
+		private RegisterResolverServiceInterface $register,
 	) {
 	}//end __construct()
 
@@ -136,8 +139,8 @@ class RetentionLists {
 
 			if (in_array($schema, $clients, true) === true) {
 				$counts['clients']++;
-				$counts['tickets'] += $this->referencesTo(schema: 'ticket', clientId: (string) ($entry['uuid'] ?? ''));
-				$counts['leads']   += $this->referencesTo(schema: 'lead', clientId: (string) ($entry['uuid'] ?? ''));
+				$counts['tickets'] += $this->referencesTo(schemaKey: 'ticket_schema', clientId: (string) ($entry['uuid'] ?? ''));
+				$counts['leads']   += $this->referencesTo(schemaKey: 'lead_schema', clientId: (string) ($entry['uuid'] ?? ''));
 			}
 		}
 
@@ -162,20 +165,26 @@ class RetentionLists {
 	}//end identifiers()
 
 	/**
-	 * How many objects of a schema point at a client; a failed read counts as 0.
+	 * How many objects of a schema point at a client; a failed read, or an unset register or schema, counts as 0.
 	 *
-	 * @param string $schema   The schema slug (ticket or lead).
-	 * @param string $clientId The client's uuid.
+	 * OpenRegister answers a listing without a register with nothing, so the read names the app's register and
+	 * the configured schema id.
+	 *
+	 * @param string $schemaKey The app config key of the schema (ticket_schema or lead_schema).
+	 * @param string $clientId  The client's uuid.
 	 *
 	 * @return int The number of objects.
 	 */
-	private function referencesTo(string $schema, string $clientId): int {
-		if ($clientId === '') {
+	private function referencesTo(string $schemaKey, string $clientId): int {
+		$register = $this->register->resolve();
+		$schema   = $this->config->getValueString(AppIdentity::APP_ID, $schemaKey, '');
+		if ($clientId === '' || $register === '' || $schema === '') {
 			return 0;
 		}
 
 		try {
-			return count($this->objects->findAll(config: ['filters' => ['schema' => $schema, 'client' => $clientId], 'limit' => self::REFERENCE_LIMIT]));
+			$filters = ['register' => $register, 'schema' => $schema, 'client' => $clientId];
+			return count($this->objects->findAll(config: ['filters' => $filters, 'limit' => self::REFERENCE_LIMIT]));
 		} catch (Throwable) {
 			return 0;
 		}

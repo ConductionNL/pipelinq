@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Retention\RetentionLists;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -51,10 +52,13 @@ class RetentionListsTest extends TestCase {
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
 		$config        = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ['client_schema' => '11', 'contact_schema' => '12'][$key] ?? $default
+			static fn (string $app, string $key, string $default = ''): string => ['client_schema' => '11', 'contact_schema' => '12', 'ticket_schema' => '21', 'lead_schema' => '22'][$key] ?? $default
 		);
 
-		$this->service = new RetentionLists($this->lists, $this->reviews, $this->objects, $config);
+		$register = $this->createMock(RegisterResolverServiceInterface::class);
+		$register->method('resolve')->willReturn('5');
+
+		$this->service = new RetentionLists($this->lists, $this->reviews, $this->objects, $config, $register);
 	}
 
 	private function list(string $uuid, array $data): ObjectEntity&MockObject {
@@ -78,7 +82,11 @@ class RetentionListsTest extends TestCase {
 			}
 		);
 		$this->objects->method('findAll')->willReturnCallback(
-			static fn (array $config): array => $config['filters']['schema'] === 'ticket' ? [1, 2, 3] : [1]
+			static fn (array $config): array => match ([$config['filters']['register'], $config['filters']['schema']]) {
+				['5', '21'] => [1, 2, 3],
+				['5', '22'] => [1],
+				default => [],
+			}
 		);
 
 		$rows = $this->service->rows();
@@ -101,6 +109,25 @@ class RetentionListsTest extends TestCase {
 
 		$this->assertSame(0, $rows[0]['tickets']);
 		$this->assertTrue($rows[0]['canDecide']);
+	}
+
+	public function testWithoutARegisterNoTicketsOrLeadsAreCounted(): void {
+		$register = $this->createMock(RegisterResolverServiceInterface::class);
+		$register->method('resolve')->willReturn('');
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ['ticket_schema' => '21', 'lead_schema' => '22'][$key] ?? $default
+		);
+		$service = new RetentionLists($this->lists, $this->reviews, $this->objects, $config, $register);
+		$this->lists->method('findLists')->willReturn([$this->list('l1', ['status' => 'in_review', 'entries' => 'x'])]);
+		$this->reviews->method('entries')->willReturn([['schema' => 'client', 'uuid' => 'c1']]);
+		$this->objects->expects($this->never())->method('findAll');
+
+		$rows = $service->rows();
+
+		$this->assertSame(1, $rows[0]['clients']);
+		$this->assertSame(0, $rows[0]['tickets']);
+		$this->assertSame(0, $rows[0]['leads']);
 	}
 
 	public function testReportsWhetherOpenRegisterHasADestructionListRegister(): void {
