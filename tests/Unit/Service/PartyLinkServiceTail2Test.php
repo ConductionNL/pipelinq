@@ -140,7 +140,7 @@ class PartyLinkServiceTail2Test extends TestCase {
 	 * @return void
 	 */
 	public function testEndStampsValidUntilAndSaves(): void {
-		$this->objects->method('find')->with('l1')->willReturn($this->entity(['party' => 'p1', 'kind' => 'k']));
+		$this->objects->expects($this->once())->method('find')->with('l1')->willReturn($this->entity(data: ['party' => 'p1', 'kind' => 'k']));
 		$today = (new DateTimeImmutable('today'))->format('Y-m-d');
 		$this->objects->expects($this->once())->method('saveObject')->with(
 			['party' => 'p1', 'kind' => 'k', 'validUntil' => $today],

@@ -275,7 +275,7 @@ class UplListImporterTest extends TestCase {
 		} else {
 			$response = $this->createMock(IResponse::class);
 			$response->method('getBody')->willReturn($body);
-			$client->method('get')->with('https://upl.example.org/list.csv', ['timeout' => 60])->willReturn($response);
+			$client->expects($this->once())->method('get')->with('https://upl.example.org/list.csv', ['timeout' => 60])->willReturn($response);
 		}
 
 		$clients = $this->createMock(IClientService::class);
