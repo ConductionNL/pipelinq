@@ -82,11 +82,7 @@ final class AgentPanelRows {
 			$only = $matches[0];
 		}
 
-		$name = (string) ($call['callerName'] ?? '');
-		if ($name === '' && $only !== null) {
-			$name = (string) ($only['name'] ?? '');
-		}
-
+		$name    = $this->callerName(call: $call, only: $only);
 		if ($name !== '') {
 			return $this->knownCaller(name: $name, only: $only);
 		}
@@ -97,6 +93,23 @@ final class AgentPanelRows {
 
 		return null;
 	}//end caller()
+
+	/**
+	 * The name the telephony source resolved, else the name of the one matching record.
+	 *
+	 * @param array<string, mixed>      $call The focused call.
+	 * @param array<string, mixed>|null $only The single matching record, if any.
+	 *
+	 * @return string The name, or '' when there is none.
+	 */
+	private function callerName(array $call, ?array $only): string {
+		$name = (string) ($call['callerName'] ?? '');
+		if ($name === '' && $only !== null) {
+			return (string) ($only['name'] ?? '');
+		}
+
+		return $name;
+	}//end callerName()
 
 	/**
 	 * A caller with a name, linked to the one record that matches the number.
@@ -128,27 +141,37 @@ final class AgentPanelRows {
 	 * @return array<int, array<string, string>> The items.
 	 */
 	private function tickets(array $call): array {
-		$items = [];
+		$rows = [];
 		foreach ($this->listOf(value: $call['inPipelinq'] ?? null) as $match) {
 			foreach ($this->listOf(value: $match['openTickets'] ?? null) as $ticket) {
-				$id = (string) ($ticket['id'] ?? '');
-				if ($id === '') {
-					continue;
-				}
-
-				$title   = (string) ($ticket['title'] ?? '');
-				$items[] = [
-					'key'    => 'ticket:' . $id,
-					'kind'   => 'ticket',
-					'title'  => $this->orElse(value: $title, fallback: $id),
-					'source' => 'pipelinq',
-					'href'   => self::OWN_PATHS['ticket'] . rawurlencode($id),
-				];
+				$rows[] = $this->ticketRow(ticket: $ticket);
 			}
 		}
 
-		return $items;
+		return array_values(array_filter($rows));
 	}//end tickets()
+
+	/**
+	 * One open ticket as a row.
+	 *
+	 * @param array<string, mixed> $ticket The ticket.
+	 *
+	 * @return array<string, string> The row, or [] for a ticket without an id.
+	 */
+	private function ticketRow(array $ticket): array {
+		$id = (string) ($ticket['id'] ?? '');
+		if ($id === '') {
+			return [];
+		}
+
+		return [
+			'key'    => 'ticket:' . $id,
+			'kind'   => 'ticket',
+			'title'  => $this->orElse(value: (string) ($ticket['title'] ?? ''), fallback: $id),
+			'source' => 'pipelinq',
+			'href'   => self::OWN_PATHS['ticket'] . rawurlencode($id),
+		];
+	}//end ticketRow()
 
 	/**
 	 * The case references the telephony source carried; they have no page to open.
@@ -158,25 +181,37 @@ final class AgentPanelRows {
 	 * @return array<int, array<string, string>> The items.
 	 */
 	private function cases(array $call): array {
-		$items = [];
-		foreach ($this->listOf(value: $call['openCases'] ?? null) as $openCase) {
-			$reference = (string) ($openCase['reference'] ?? '');
-			if ($reference === '') {
-				continue;
-			}
+		$rows = array_map(
+			fn (array $openCase): array => $this->caseRow(openCase: $openCase),
+			$this->listOf(value: $call['openCases'] ?? null)
+		);
 
-			$source  = (string) ($openCase['source'] ?? '');
-			$items[] = [
-				'key'    => 'case:' . $source . ':' . $reference,
-				'kind'   => 'case',
-				'title'  => $reference,
-				'source' => $source,
-				'href'   => '',
-			];
+		return array_values(array_filter($rows));
+	}//end cases()
+
+	/**
+	 * One case reference as a row.
+	 *
+	 * @param array<string, mixed> $openCase The case reference.
+	 *
+	 * @return array<string, string> The row, or [] for one without a reference.
+	 */
+	private function caseRow(array $openCase): array {
+		$reference = (string) ($openCase['reference'] ?? '');
+		if ($reference === '') {
+			return [];
 		}
 
-		return $items;
-	}//end cases()
+		$source = (string) ($openCase['source'] ?? '');
+
+		return [
+			'key'    => 'case:' . $source . ':' . $reference,
+			'kind'   => 'case',
+			'title'  => $reference,
+			'source' => $source,
+			'href'   => '',
+		];
+	}//end caseRow()
 
 	/**
 	 * The caller's records in other apps, each opening in the owning app.
@@ -186,25 +221,36 @@ final class AgentPanelRows {
 	 * @return array<int, array<string, string>> The items.
 	 */
 	private function elsewhere(array $call): array {
-		$items = [];
-		foreach ($this->listOf(value: $call['elsewhere'] ?? null) as $match) {
-			$app = (string) ($match['app'] ?? '');
-			$id  = (string) ($match['id'] ?? '');
-			if ($app === '' || $id === '') {
-				continue;
-			}
+		$rows = array_map(
+			fn (array $match): array => $this->elsewhereRow(match: $match),
+			$this->listOf(value: $call['elsewhere'] ?? null)
+		);
 
-			$items[] = [
-				'key'    => 'elsewhere:' . $app . ':' . $id,
-				'kind'   => 'elsewhere',
-				'title'  => $this->orElse(value: (string) ($match['name'] ?? ''), fallback: $id),
-				'source' => $app,
-				'href'   => $this->elsewhereHref(match: $match),
-			];
+		return array_values(array_filter($rows));
+	}//end elsewhere()
+
+	/**
+	 * One record in another app as a row.
+	 *
+	 * @param array<string, mixed> $match The match elsewhere.
+	 *
+	 * @return array<string, string> The row, or [] for one without an app or id.
+	 */
+	private function elsewhereRow(array $match): array {
+		$app = (string) ($match['app'] ?? '');
+		$id  = (string) ($match['id'] ?? '');
+		if ($app === '' || $id === '') {
+			return [];
 		}
 
-		return $items;
-	}//end elsewhere()
+		return [
+			'key'    => 'elsewhere:' . $app . ':' . $id,
+			'kind'   => 'elsewhere',
+			'title'  => $this->orElse(value: (string) ($match['name'] ?? ''), fallback: $id),
+			'source' => $app,
+			'href'   => $this->elsewhereHref(match: $match),
+		];
+	}//end elsewhereRow()
 
 	/**
 	 * The page of a record in another app: the owning app's own page when it gave a safe local path, else the OpenRegister object page.
@@ -215,19 +261,39 @@ final class AgentPanelRows {
 	 */
 	private function elsewhereHref(array $match): string {
 		$url = $match['url'] ?? null;
-		if (is_string($url) === true && preg_match('/^\/[^\/\\\\]/', $url) === 1 && preg_match('/[\s{}]/', $url) !== 1) {
+		if (is_string($url) === true && $this->isSafeLocalPath(path: $url) === true) {
 			return $url;
 		}
 
-		$register = (string) ($match['register'] ?? '');
-		$schema   = (string) ($match['schema'] ?? '');
-		$id       = (string) ($match['id'] ?? '');
-		if ($register === '' || $schema === '' || $id === '') {
+		return $this->objectPage(match: $match);
+	}//end elsewhereHref()
+
+	/**
+	 * Whether a path is a local one with no host, whitespace or braces in it.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return bool True for a safe local path.
+	 */
+	private function isSafeLocalPath(string $path): bool {
+		return preg_match('/^\/[^\/\\\\]/', $path) === 1 && preg_match('/[\s{}]/', $path) !== 1;
+	}//end isSafeLocalPath()
+
+	/**
+	 * The OpenRegister object page of a match, from its register, schema and id.
+	 *
+	 * @param array<string, mixed> $match The match elsewhere.
+	 *
+	 * @return string The path, or '' when the match does not say where the row lives.
+	 */
+	private function objectPage(array $match): string {
+		$parts = [(string) ($match['register'] ?? ''), (string) ($match['schema'] ?? ''), (string) ($match['id'] ?? '')];
+		if (in_array('', $parts, true) === true) {
 			return '';
 		}
 
-		return '/apps/openregister/objects/' . rawurlencode($register) . '/' . rawurlencode($schema) . '/' . rawurlencode($id);
-	}//end elsewhereHref()
+		return '/apps/openregister/objects/' . implode('/', array_map('rawurlencode', $parts));
+	}//end objectPage()
 
 	/**
 	 * The value when it is not empty, else the fallback.

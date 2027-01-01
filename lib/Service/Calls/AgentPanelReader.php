@@ -82,14 +82,25 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 
 		return [
 			'enabled' => true,
-			'calls' => array_map(
-				static fn (array $call): array => ['callId' => $call['callId'], 'fromNumber' => $call['fromNumber'], 'startedAt' => $call['startedAt']],
-				$calls
-			),
+			'calls' => $this->callSummaries(calls: $calls),
 			'call' => $focused,
 			'panel' => $this->rows->forCall(call: $focused),
 		];
 	}//end forAgent()
+
+	/**
+	 * The open calls as the id, number and start the panel lists.
+	 *
+	 * @param array<int, array<string, mixed>> $calls The agent's open calls.
+	 *
+	 * @return array<int, array<string, string>> The summaries.
+	 */
+	private function callSummaries(array $calls): array {
+		return array_map(
+			static fn (array $call): array => ['callId' => $call['callId'], 'fromNumber' => $call['fromNumber'], 'startedAt' => $call['startedAt']],
+			$calls
+		);
+	}//end callSummaries()
 
 	/**
 	 * The open call a link asked to focus, or the newest when the id names none of the agent's calls.
