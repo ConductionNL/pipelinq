@@ -129,7 +129,7 @@ class PosRoleControllerTest extends TestCase {
 		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
-		$this->groupManager->method('isAdmin')->with($uid)->willReturn($admin);
+		$this->groupManager->method('isAdmin')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([$uid], $args) ?? $admin));
 	}//end signIn()
 
 	/**
@@ -156,7 +156,7 @@ class PosRoleControllerTest extends TestCase {
 	public function testANonAdminReadsRoles(): void {
 		$this->signIn(uid: 'cashier', admin: false);
 		$this->service->method('listRoles')->willReturn([['id' => 'r1']]);
-		$this->service->method('getRole')->with('r1')->willReturn(['id' => 'r1', 'name' => 'Cashier']);
+		$this->service->method('getRole')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['r1'], $args) ?? ['id' => 'r1', 'name' => 'Cashier']));
 
 		self::assertSame(expected: ['roles' => [['id' => 'r1']]], actual: $this->controller->index()->getData());
 		self::assertSame(

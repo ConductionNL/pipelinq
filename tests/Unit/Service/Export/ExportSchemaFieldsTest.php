@@ -263,7 +263,7 @@ class ExportSchemaFieldsTest extends TestCase {
 		};
 
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with('OCA\\OpenRegister\\Db\\SchemaMapper')->willReturn($mapper);
+		$container->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['OCA\\OpenRegister\\Db\\SchemaMapper'], $args) ?? $mapper));
 		return $container;
 	}//end container()
 }//end class
