@@ -3805,6 +3805,7 @@ OC.L10N.register(
         "The same delivery id within 24 hours returns the same run.": "Hetzelfde leveringskenmerk binnen 24 uur geeft dezelfde run terug.",
         "A wrong or missing signature answers 404 and starts no run.": "Een foute of ontbrekende handtekening antwoordt 404 en start geen run.",
         "A wrong or missing key answers 401 and starts no run.": "Een foute of ontbrekende sleutel antwoordt 401 en start geen run.",
+        "Loading failed for: {sets}": "Laden is mislukt voor: {sets}",
         "Camera details": "Cameragegevens",
         "No camera details": "Geen cameragegevens",
         "Date taken": "Opnamedatum",
