@@ -223,6 +223,8 @@ class PipelinqBsnIdentityVerifyProviderTest extends TestCase {
 	 * @param array<string,mixed>|null $answer The BRP answer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md#scenario-the-provider-returns-a-three-state-verify-result
 	 */
 	#[DataProvider('emptyBrpAnswers')]
 	public function testNoBrpRecordFails(?array $answer): void {

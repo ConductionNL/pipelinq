@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Gdpr;
 
+use OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider;
 use OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider;
 use OCA\Pipelinq\Service\GdprSeamProviders;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -58,7 +59,9 @@ class AvgSeamPackSelectorTest extends TestCase {
 		[$identity] = $this->boot();
 
 		$this->assertSame(expected: 'pipelinq-bsn-brp', actual: $selector);
-		$this->assertCount(expectedCount: 1, haystack: $identity->byId(id: $selector));
+		$found = $identity->byId(id: $selector);
+		$this->assertCount(expectedCount: 1, haystack: $found);
+		$this->assertInstanceOf(expected: DeferredBsnIdentityVerifyProvider::class, actual: $found[0]);
 	}//end testTheIdentityProviderIsFoundByTheNlPackSelector()
 
 	/**
