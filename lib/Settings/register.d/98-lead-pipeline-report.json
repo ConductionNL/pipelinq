@@ -1,0 +1,181 @@
+{
+  "components": {
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "lead-pipeline"
+        },
+        "name": "Lead pipeline",
+        "slug": "lead-pipeline",
+        "app": "pipelinq",
+        "description": "The lead pipeline report: per stage the number of leads, their value and their value weighted by win chance; per source the leads created in the period, how many were won, the conversion rate and the average won value; the open leads by the days since they last changed; and for the leads created in the period that were won or lost, the counts, the win rate, the average won and lost value and the average days to close.",
+        "dataSource": {
+          "register": "pipelinq",
+          "schema": "lead"
+        },
+        "parameters": [
+          {
+            "name": "pipeline",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "sections": [
+          {
+            "key": "stageValues",
+            "title": "Pipeline value per stage",
+            "type": "grouped",
+            "groupBy": "stage",
+            "dateField": "none",
+            "condition": "stage IS NOT NULL AND stage != ''",
+            "filters": {
+              "pipeline": {
+                "$param": "pipeline"
+              }
+            },
+            "metrics": [
+              {
+                "metric": "count",
+                "as": "count",
+                "label": "Leads"
+              },
+              {
+                "metric": "sum",
+                "field": "value",
+                "as": "totalValue",
+                "label": "Total value"
+              },
+              {
+                "expression": "SUMPRODUCT(value, qualificationScore) / 100",
+                "decimals": 2,
+                "as": "weightedValue",
+                "label": "Weighted value"
+              }
+            ]
+          },
+          {
+            "key": "sourcePerformance",
+            "title": "Leads per source",
+            "type": "grouped",
+            "groupBy": "source",
+            "dateField": "@self.created",
+            "metrics": [
+              {
+                "metric": "count",
+                "as": "total",
+                "label": "Leads"
+              },
+              {
+                "expression": "COUNT(status='won')",
+                "decimals": 0,
+                "as": "won",
+                "label": "Won"
+              },
+              {
+                "expression": "COUNT(status='won') / COUNT(*) * 100",
+                "decimals": 1,
+                "as": "conversionRate",
+                "label": "Conversion rate (%)"
+              },
+              {
+                "expression": "SUM(value, status='won') / COUNT(status='won')",
+                "decimals": 2,
+                "as": "avgWonValue",
+                "label": "Average won value"
+              }
+            ]
+          },
+          {
+            "key": "agingBuckets",
+            "title": "Open leads by days since their last change",
+            "type": "histogram",
+            "dateField": "none",
+            "condition": "status != 'won' AND status != 'lost'",
+            "dates": {
+              "later": "TODAY",
+              "earlier": "@self.updated",
+              "unit": "days"
+            },
+            "buckets": [
+              8,
+              15,
+              31
+            ]
+          },
+          {
+            "key": "winLoss",
+            "title": "Won and lost leads",
+            "type": "total",
+            "dateField": "@self.created",
+            "filters": {
+              "status": {
+                "in": [
+                  "won",
+                  "lost"
+                ]
+              }
+            },
+            "metrics": [
+              {
+                "expression": "COUNT(status='won')",
+                "decimals": 0,
+                "as": "wonCount",
+                "label": "Won"
+              },
+              {
+                "expression": "COUNT(status='lost')",
+                "decimals": 0,
+                "as": "lostCount",
+                "label": "Lost"
+              },
+              {
+                "expression": "COUNT(status='won') / COUNT(*) * 100",
+                "decimals": 1,
+                "as": "winRate",
+                "label": "Win rate (%)"
+              },
+              {
+                "expression": "SUM(value, status='won') / COUNT(status='won')",
+                "decimals": 2,
+                "as": "avgWonValue",
+                "label": "Average won value"
+              },
+              {
+                "expression": "SUM(value, status='lost') / COUNT(status='lost')",
+                "decimals": 2,
+                "as": "avgLostValue",
+                "label": "Average lost value"
+              }
+            ]
+          },
+          {
+            "key": "daysToClose",
+            "title": "Average days to close",
+            "type": "metric",
+            "dateField": "@self.created",
+            "filters": {
+              "status": {
+                "in": [
+                  "won",
+                  "lost"
+                ]
+              }
+            },
+            "expression": "DATEDIFF(@self.updated, @self.created, 'days')",
+            "decimals": 1,
+            "unit": "days"
+          }
+        ],
+        "formats": [
+          "pdf",
+          "xlsx",
+          "ods",
+          "csv",
+          "html"
+        ]
+      }
+    ]
+  }
+}
