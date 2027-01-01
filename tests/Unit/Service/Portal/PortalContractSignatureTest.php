@@ -72,7 +72,7 @@ class PortalContractSignatureTest extends TestCase {
 	}
 
 	public function testSigningMarksTheWaitingSignerAndRecordsNameAndDate(): void {
-		$this->contracts->method('find')->with('salesContract', 'k1')->willReturn($this->contract());
+		$this->contracts->method('find')->willReturnMap([['salesContract', 'k1', $this->contract()]]);
 		$saved = null;
 		$this->contracts->expects($this->once())->method('save')
 			->willReturnCallback(function (string $schema, array $data, ?string $id) use (&$saved): array {

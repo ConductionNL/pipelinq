@@ -37,7 +37,7 @@ class ContactMomentDraftTicketTest extends TestCase {
 	 * @return array<string, mixed> The merged ticket schema.
 	 */
 	private function ticketSchema(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
@@ -112,7 +112,7 @@ class ContactMomentDraftTicketTest extends TestCase {
 	 * @return void
 	 */
 	public function testThereIsNoSeparateDraftSchema(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
 

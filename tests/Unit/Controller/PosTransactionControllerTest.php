@@ -98,7 +98,7 @@ class PosTransactionControllerTest extends TestCase {
 		$this->service = $this->createMock(type: PosTransactionService::class);
 		$this->session = $this->createMock(type: IUserSession::class);
 		$this->logger = $this->createMock(type: LoggerInterface::class);
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new PosTransactionController(
@@ -118,7 +118,7 @@ class PosTransactionControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()

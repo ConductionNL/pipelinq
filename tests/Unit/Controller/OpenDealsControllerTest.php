@@ -57,7 +57,7 @@ class OpenDealsControllerTest extends TestCase {
 	 * @return OpenDealsController The controller.
 	 */
 	private function controller(array $params, ObjectServiceInterface $objects, array $config = [], bool $signedIn = true): OpenDealsController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => $params[$key] ?? $default
 		);
@@ -71,15 +71,15 @@ class OpenDealsControllerTest extends TestCase {
 			],
 			$config
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $values[$key] ?? $default
 		);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
@@ -165,7 +165,7 @@ class OpenDealsControllerTest extends TestCase {
 		$throwingFind->expects($this->never())->method('findAll');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(['client' => 'k-1'], $throwingFind)->index()->getStatus());
 
-		$throwingFindAll = $this->createMock(ObjectServiceInterface::class);
+		$throwingFindAll = $this->createStub(ObjectServiceInterface::class);
 		$throwingFindAll->method('find')->willReturn(new ObjectEntity());
 		$throwingFindAll->method('findAll')->willThrowException(new \RuntimeException('down'));
 		$unavailable = $this->controller(['client' => 'k-1'], $throwingFindAll)->index();

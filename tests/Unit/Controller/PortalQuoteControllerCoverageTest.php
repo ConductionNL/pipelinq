@@ -74,7 +74,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 	}
 
 	private function controller(): PortalQuoteController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => ($name === PortalAssertionVerifierInterface::HEADER ? 'jwt-token' : '')
 		);
@@ -83,7 +83,7 @@ class PortalQuoteControllerCoverageTest extends TestCase {
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-05T10:15:00+00:00'));
 
 		return new PortalQuoteController(

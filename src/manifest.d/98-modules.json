@@ -106,10 +106,6 @@
 								"route": "SocialPerformance"
 							},
 							{
-								"label": "Keywords",
-								"route": "KeywordIntelligence"
-							},
-							{
 								"label": "Competitors",
 								"route": "CompetitorWatches"
 							},

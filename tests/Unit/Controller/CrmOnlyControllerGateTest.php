@@ -165,15 +165,15 @@ final class CrmOnlyControllerGateTest extends TestCase {
 	 * @return object The controller.
 	 */
 	private function controller(ReflectionClass $class, string $caller, array &$counters): object {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($caller !== 'no session') {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('u-1');
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($caller === 'crm user');
 		$args = [];
 		foreach ($class->getConstructor()->getParameters() as $parameter) {

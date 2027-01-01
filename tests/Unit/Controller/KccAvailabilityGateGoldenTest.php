@@ -42,19 +42,19 @@ class KccAvailabilityGateGoldenTest extends TestCase {
 	 */
 	private function outcome(array $given): array {
 		$calls   = [];
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => array_key_exists('param', $given) === true && $key === 'isAvailable' ? $given['param'] : $default
 		);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user    = null;
 		if ($given['uid'] !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($given['uid']);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$service = $this->createMock(KccWerkplekService::class);
+		$service = $this->createStub(KccWerkplekService::class);
 		$service->method('setAvailability')->willReturnCallback(
 			function (string $uid, bool $available) use (&$calls, $given): array {
 				$calls[] = ['save', $uid, $available];
@@ -65,7 +65,7 @@ class KccAvailabilityGateGoldenTest extends TestCase {
 				return ['userId' => $uid, 'isAvailable' => $available];
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['error', 'warning', 'info', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use (&$calls, $level): void {

@@ -150,7 +150,7 @@ class MessagingSendGoldenTest extends TestCase {
 	private function runScenario(array $scenario): array {
 		$this->trace = [];
 		$params = ($scenario['params'] ?? []);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => (isset($params[$key]) === true ? $params[$key] : $default)
 		);
@@ -159,13 +159,13 @@ class MessagingSendGoldenTest extends TestCase {
 		$uid = (array_key_exists('user', $scenario) === true ? $scenario['user'] : 'agent');
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(
 			function (string $uid): bool {
 				$this->trace[] = ['isPrivileged' => $uid];
@@ -173,7 +173,7 @@ class MessagingSendGoldenTest extends TestCase {
 			}
 		);
 
-		$service = $this->createMock(MessagingService::class);
+		$service = $this->createStub(MessagingService::class);
 		$service->method('loadContact')->willReturnCallback(
 			function (string $contactId) use ($scenario): ?array {
 				$this->trace[] = ['loadContact' => $contactId];

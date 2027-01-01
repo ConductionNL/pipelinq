@@ -96,7 +96,7 @@ class ProgrammeControllerCycleTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(mixed $data): ObjectEntityInterface {
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 
 		return $entity;

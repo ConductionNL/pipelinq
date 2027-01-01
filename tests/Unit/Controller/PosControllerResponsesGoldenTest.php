@@ -168,11 +168,11 @@ class PosControllerResponsesGoldenTest extends TestCase {
 		$reflection = new ReflectionClass($class);
 		$controller = $reflection->newInstanceWithoutConstructor();
 
-		$session = $this->createMock(IUserSession::class);
-		$account = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$account = $this->createStub(IUser::class);
 		$account->method('getUID')->willReturn('cashier-1');
 		$session->method('getUser')->willReturn($user === true ? $account : null);
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 
 		foreach (['userSession' => $session, 'l10n' => $l10n, 'logger' => $logger ?? $this->createMock(LoggerInterface::class)] as $name => $value) {

@@ -50,7 +50,7 @@ class MyWorkActivityControllerTest extends TestCase {
 		$service = $this->createMock(type: RecentActivityServiceInterface::class);
 		$service->expects($this->atMost(allowedInvocations: 1))->method('forUser')->with('daan')->willReturn(value: $entries);
 
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
 			$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => $uid]);

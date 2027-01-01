@@ -290,18 +290,18 @@ class BrpLookupGoldenTest extends TestCase {
 			$params = [...self::FORGED, ...$params];
 		}
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 		$request->method('getParams')->willReturn($params);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn(self::ACTOR);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(($this->world['user'] === true ? $user : null));
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$config = [
@@ -312,7 +312,7 @@ class BrpLookupGoldenTest extends TestCase {
 			'client_schema' => 'schema-client',
 			...$this->world['config'],
 		];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
@@ -345,7 +345,7 @@ class BrpLookupGoldenTest extends TestCase {
 	 * @return mixed
 	 */
 	private function double(string $class, array $methods): mixed {
-		$mock = $this->createMock($class);
+		$mock = $this->createStub($class);
 		foreach ($methods as $method) {
 			$mock->method($method)->willReturnCallback(function (...$args) use ($class, $method) {
 				$this->record(name: $class . '::' . $method, args: $args);
@@ -482,7 +482,7 @@ class BrpLookupGoldenTest extends TestCase {
 		}
 
 		$member = in_array($groupId, $this->world['groups'], true);
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('inGroup')->willReturnCallback(function (IUser $user) use ($groupId, $member): bool {
 			$this->calls[] = ['IGroup::inGroup' => ['group' => $groupId, 'user' => 'user:' . $user->getUID()]];
 			return ($member === true && $user->getUID() === self::ACTOR);
@@ -552,7 +552,7 @@ class BrpLookupGoldenTest extends TestCase {
 			$data = [...$object, '@self' => ['id' => 'saved-' . $schema]];
 		}
 
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn($data);
 		return $entity;
 	}//end saved()
@@ -572,7 +572,7 @@ class BrpLookupGoldenTest extends TestCase {
 			return null;
 		}
 
-		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity = $this->createStub(ObjectEntityInterface::class);
 		$entity->method('jsonSerialize')->willReturn(($mode === 'empty' ? [] : ['uuid' => 'existing', 'name' => 'Bestaand']));
 		return $entity;
 	}//end found()

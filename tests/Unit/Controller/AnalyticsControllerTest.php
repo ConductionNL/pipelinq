@@ -104,7 +104,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOverviewReturnsOkWithKpiShape(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		// getUID() must be stubbed now that the CRM guard reads it — an
 		// unstubbed mock returns null, and IUser::getUID() is declared to
 		// return string, so the null is a test artefact rather than a shape
@@ -148,7 +148,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTrendsRejectsUnsupportedMetric(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		// getUID() must be stubbed now that the CRM guard reads it — an
 		// unstubbed mock returns null, and IUser::getUID() is declared to
 		// return string, so the null is a test artefact rather than a shape
@@ -170,7 +170,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTrendsReturnsOkWithSeries(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		// getUID() must be stubbed now that the CRM guard reads it — an
 		// unstubbed mock returns null, and IUser::getUID() is declared to
 		// return string, so the null is a test artefact rather than a shape
@@ -197,7 +197,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOverviewReturnsServerErrorOnFailure(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		// getUID() must be stubbed now that the CRM guard reads it — an
 		// unstubbed mock returns null, and IUser::getUID() is declared to
 		// return string, so the null is a test artefact rather than a shape
@@ -221,7 +221,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFunnelsReturnsBothFunnels(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		// getUID() must be stubbed now that the CRM guard reads it — an
 		// unstubbed mock returns null, and IUser::getUID() is declared to
 		// return string, so the null is a test artefact rather than a shape
@@ -250,7 +250,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @spec openspec/specs/leads-list-board-line/spec.md#requirement-the-weighted-forecast-follows-the-list
 	 */
 	public function testCommercialPassesTheListFilter(): void {
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 		$params = ['period' => 'month', 'filter' => ['pipeline' => 'sales', 'status' => 'open']];
@@ -272,7 +272,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCommercialTakesTheRealisedFiguresFromTheEngine(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
@@ -301,7 +301,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCommercialReturnsOkWithTheDocumentedKpiShape(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		// getUID() must be stubbed now that the CRM guard reads it — an
 		// unstubbed mock returns null, and IUser::getUID() is declared to
 		// return string, so the null is a test artefact rather than a shape
@@ -349,7 +349,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCommercialRejectsAnInvalidPeriod(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		// getUID() must be stubbed now that the CRM guard reads it — an
 		// unstubbed mock returns null, and IUser::getUID() is declared to
 		// return string, so the null is a test artefact rather than a shape
@@ -387,7 +387,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCommercialMapsBackendFailureToAStaticServerError(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		// getUID() must be stubbed now that the CRM guard reads it — an
 		// unstubbed mock returns null, and IUser::getUID() is declared to
 		// return string, so the null is a test artefact rather than a shape
@@ -412,7 +412,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -487,7 +487,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAColleagueOutsideTheCrmGroupsIsRefusedWith403(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('joe');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturn('month');
@@ -529,7 +529,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testExportDownloadsTheEnginesFile(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->request->method('getParam')->willReturnMap([['period', 'month', 'quarter'], ['format', 'csv', 'pdf']]);
@@ -549,7 +549,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testExportRefusesAnUnknownFormat(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->customer360->method('export')->willThrowException(new \InvalidArgumentException('Invalid format'));
@@ -566,7 +566,7 @@ class AnalyticsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testExportFailureIsAStaticServerError(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('test-user');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->customer360->method('export')->willThrowException(new \RuntimeException('secret detail'));

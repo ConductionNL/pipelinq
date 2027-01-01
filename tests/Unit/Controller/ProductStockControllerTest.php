@@ -113,7 +113,7 @@ class ProductStockControllerTest extends TestCase {
 	 * @return ProductStockController
 	 */
 	private function controller(bool $shillinq = true, bool $signedIn = true, string $slug = '', bool $brokenContainer = false): ProductStockController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($brokenContainer === true) {
 			$container->method('get')->willThrowException(new \RuntimeException('no OpenRegister'));
 		} else {
@@ -140,12 +140,12 @@ class ProductStockControllerTest extends TestCase {
 				return $this->installed;
 			}
 		};
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($slug);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($user);
