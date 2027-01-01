@@ -309,7 +309,7 @@ class DataDeletionServiceTest extends TestCase {
 		$audit->expects(self::once())->method('pseudonymise')->with('123456782')->willReturn(3);
 		$erasure = new BsnErasure(persons: $persons, optOuts: $optOuts, audit: $audit);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(BsnErasure::class)->willReturn($erasure);
+		$container->expects(self::once())->method('get')->with(BsnErasure::class)->willReturn($erasure);
 
 		$result = (new DataDeletionService(container: $container, logger: new NullLogger()))->eraseBsnData(rawBsn: '123456782');
 
