@@ -75,6 +75,53 @@ final class IdentityResolverTest extends TestCase {
 	}//end testAnUnconfiguredCollectionIsNotRead()
 
 	/**
+	 * A client whose email already matches an addressbook contact reuses that contact's UID,
+	 * stores it on the client and never makes a second contact through the vCard sync.
+	 *
+	 * @spec openspec/specs/unify-client-contact/spec.md#scenario-an-existing-contact-is-matched-not-duplicated-via-the-registry
+	 *
+	 * @return void
+	 */
+	public function testAnExistingContactIsMatchedAndNeverDuplicated(): void {
+		$service = new FakeIdentityObjectService();
+		$service->rows['client-s'] = [['id' => 'c1', 'email' => 'jan@example.nl']];
+		$tally = new IdentityTally();
+
+		$manager = new class() {
+			/**
+			 * @param string             $term       The pattern.
+			 * @param array<int, string> $properties The properties.
+			 * @param array<mixed>       $options    The options.
+			 *
+			 * @return array<int, array<string, string>>
+			 */
+			public function search(string $term, array $properties, array $options): array {
+				return [['UID' => 'u-existing']];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with('OCP\Contacts\IManager')->willReturn($manager);
+		$vcards = $this->createMock(ContactVcardServiceInterface::class);
+		$vcards->expects(self::never())->method('syncToContacts');
+		$logger   = $this->createMock(LoggerInterface::class);
+		$resolver = new IdentityResolver(
+			container: $container,
+			contactVcardService: $vcards,
+			appConfig: $this->createMock(IAppConfig::class),
+			store: new IdentityObjectStore(logger: $logger),
+			logger: $logger
+		);
+
+		$resolver->resolveClients(clients: new IdentityCollection(objectService: $service, register: 'r', schema: 'client-s'), tally: $tally);
+
+		self::assertSame(['c1' => 'u-existing'], $tally->clientUidByRef());
+		self::assertSame(1, $tally->summary(momentsRekeyed: 0)['clientsLinked']);
+		self::assertCount(1, $service->saved);
+		self::assertSame('u-existing', $service->saved[0][3]['contactsUid']);
+		self::assertSame('jan@example.nl', $service->saved[0][3]['email']);
+	}//end testAnExistingContactIsMatchedAndNeverDuplicated()
+
+	/**
 	 * A resolver without a Contacts manager, whose vCard sync answers $syncUid.
 	 *
 	 * @param string $syncUid The UID the vCard sync returns.
