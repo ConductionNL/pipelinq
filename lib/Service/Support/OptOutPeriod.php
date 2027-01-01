@@ -153,7 +153,8 @@ class OptOutPeriod {
 				return true;
 			}
 
-			if ($today > $endDt) {
+			// Compare calendar days: the flag still holds on its own end date.
+			if ($today->format('Y-m-d') > $endDt->format('Y-m-d')) {
 				return false;
 			}
 		}

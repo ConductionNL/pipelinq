@@ -95,4 +95,21 @@ class OptOutPeriodTest extends TestCase {
 		);
 		$this->assertSame(expected: [], actual: (new OptOutPeriod())->activeRestrictions(results: null));
 	}//end testActiveRestrictionsComeFromActiveRowsOnly()
+
+	/**
+	 * A flag still holds on its own end date and has ended the day after.
+	 *
+	 * @return void
+	 */
+	public function testAFlagHoldsOnItsEndDateAndEndsTheDayAfter(): void {
+		$rows = [
+			['effectiveDate' => '2020-01-01', 'endDate' => gmdate('Y-m-d'), 'limited' => ['commerciele-derden']],
+			['effectiveDate' => '2020-01-01', 'endDate' => gmdate('Y-m-d', time() - 86400), 'limited' => ['kerken']],
+		];
+
+		$this->assertSame(
+			expected: ['commerciele-derden'],
+			actual: (new OptOutPeriod())->activeRestrictions(results: $rows)
+		);
+	}//end testAFlagHoldsOnItsEndDateAndEndsTheDayAfter()
 }//end class
