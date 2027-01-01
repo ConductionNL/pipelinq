@@ -45,7 +45,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
  * "Now" is Wednesday 11 November 2026, 10:00 in Amsterdam: this week runs from
  * Monday 9 November 00:00 up to Monday 16 November 00:00, this month is November.
  *
- *
  * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
  */
 #[CoversClass(\OCA\Pipelinq\Service\BookingFiguresService::class)]
@@ -378,8 +377,6 @@ final class BookingFiguresServiceTest extends TestCase {
 	/**
 	 * Malformed vacations, assignment lists and assignment times add nothing
 	 * and break nothing.
-	 *
-	 * @covers \OCA\Pipelinq\Service\BookingFiguresService
 	 *
 	 * @return void
 	 */

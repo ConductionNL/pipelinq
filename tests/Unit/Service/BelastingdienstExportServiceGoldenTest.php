@@ -23,11 +23,13 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\BelastingdienstExportService;
 use OCA\Pipelinq\Service\KassakoppelingSignatureService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the XML and JSON bodies byte for byte and every manifest field.
  */
+#[CoversClass(\OCA\Pipelinq\Service\BelastingdienstExportService::class)]
 class BelastingdienstExportServiceGoldenTest extends TestCase {
 	/**
 	 * Entries over three registers, out of timestamp order, with every value type.
@@ -170,8 +172,6 @@ class BelastingdienstExportServiceGoldenTest extends TestCase {
 
 	/**
 	 * An entry the JSON encoder cannot write (invalid UTF-8) yields an empty object, not false.
-	 *
-	 * @covers \OCA\Pipelinq\Service\BelastingdienstExportService
 	 *
 	 * @return void
 	 */
