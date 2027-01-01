@@ -30,7 +30,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\SetupCheck\BackgroundServiceAccountCheck::class)]
 #[CoversClass(\OCA\Pipelinq\SetupCheck\ServiceAccountCheck::class)]
-#[UsesClass(\OCA\Pipelinq\AppInfo\Application::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Adapter\AdapterRegistrar::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\JobRegistrar::class)]

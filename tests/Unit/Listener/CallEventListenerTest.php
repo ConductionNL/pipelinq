@@ -36,7 +36,6 @@ require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 #[CoversClass(\OCA\Pipelinq\Listener\CallEventListener::class)]
-#[UsesClass(\OCA\Pipelinq\AppInfo\Application::class)]
 #[UsesClass(\OCA\Pipelinq\AppInfo\OpenRegisterAutoloader::class)]
 #[UsesClass(\OCA\Pipelinq\Adapter\AdapterRegistrar::class)]
 #[UsesClass(\OCA\Pipelinq\BackgroundJob\JobRegistrar::class)]
