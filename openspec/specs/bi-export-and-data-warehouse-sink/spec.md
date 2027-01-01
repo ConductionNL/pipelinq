@@ -45,6 +45,7 @@ Connection MUST be tested before saving.
 @e2e exclude covered by ExportJobServiceTest::testEnableJobRefusesInvalidDestination (phpunit): enabling a job whose destination is not valid answers 'Destination is invalid. Test connection first.' and saves nothing (mutation-checked on the guard)
 
 #### Scenario: Support all destination types
+@e2e exclude covered by ExportDestinationTypesTest::testTheDestinationSchemaOffersEveryType, ::testTheValidatorAcceptsEveryType and ::testATypeOutsideTheListIsRefused (phpunit): the exportDestination schema's type list, which the form offers, holds all seven types, and the validator accepts a destination of each and refuses any other
 
 - **GIVEN** a destination type field
 - **WHEN** the admin selects a type

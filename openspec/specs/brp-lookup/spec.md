@@ -79,6 +79,7 @@ When the source answers several people, the lookup MUST read the person whose `b
 pipelinq SHALL perform every BRP person lookup through integriq's `brp-haalcentraal` source. It SHALL NOT hold BRP connection settings, OAuth2 credentials or mTLS material, and SHALL NOT call Haal Centraal directly. When integriq is not installed or the source cannot answer, the lookup SHALL fail with a message that names integriq, and the failed attempt SHALL be written to the audit trail as today. Purpose (doelbinding), BSN validation, the Wet BRP audit trail, the cache, retention and who may look up SHALL stay in pipelinq.
 
 #### Scenario: A lookup reaches the BRP through integriq
+@e2e exclude covered by HaalCentraalClientTest::testLookupUsesOpenRegisterLeafWithMeta and BrpControllerTest::testLookupPersistsMetaIntoAuditRecord (phpunit): the lookup reaches integriq's source over the OpenRegister leaf with no direct call, and the controller answers the person and writes the brpLookupVerzoek audit record with the purpose binding, the source's correlation id and a hashed BSN; dropping that audit write fails the controller test. How the workplace shows the person is not covered
 
 - **GIVEN** integriq's `brp-haalcentraal` source is set up
 - **WHEN** an agent looks up a person on the customer workplace with a purpose
