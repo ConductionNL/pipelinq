@@ -49,7 +49,7 @@ class NotifierRecipientLanguageTest extends TestCase {
 			associative: true
 		)['translations'];
 
-		$l10n = $this->createMock(type: IL10N::class);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => vsprintf(
 				format: (string)($catalogue[$text] ?? $text),
@@ -60,7 +60,7 @@ class NotifierRecipientLanguageTest extends TestCase {
 		$factory->expects($this->once())->method('get')->with('pipelinq', 'nl')->willReturn($l10n);
 
 		$parsed = [];
-		$notification = $this->createMock(type: INotification::class);
+		$notification = $this->createStub(type: INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
 		$notification->method('getSubject')->willReturn('lead_assigned');
 		$notification->method('getSubjectParameters')->willReturn(['title' => 'Gemeente Utrecht']);
@@ -76,7 +76,7 @@ class NotifierRecipientLanguageTest extends TestCase {
 			$notification->method($setter)->willReturn($notification);
 		}
 
-		$urls = $this->createMock(type: IURLGenerator::class);
+		$urls = $this->createStub(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');
 
 		(new Notifier(l10nFactory: $factory, urlGenerator: $urls))->prepare(notification: $notification, languageCode: 'nl');
@@ -97,7 +97,7 @@ class NotifierRecipientLanguageTest extends TestCase {
 
 		$parsedByLanguage = [];
 		foreach (['nl' => $catalogue, 'en' => []] as $language => $translations) {
-			$l10n = $this->createMock(type: IL10N::class);
+			$l10n = $this->createStub(type: IL10N::class);
 			$l10n->method('t')->willReturnCallback(
 				static fn (string $text, array|string $parameters = []): string => vsprintf(
 					format: (string)($translations[$text] ?? $text),
@@ -108,7 +108,7 @@ class NotifierRecipientLanguageTest extends TestCase {
 			$factory->expects($this->once())->method('get')->with('pipelinq', $language)->willReturn($l10n);
 
 			$parsed = [];
-			$notification = $this->createMock(type: INotification::class);
+			$notification = $this->createStub(type: INotification::class);
 			$notification->method('getApp')->willReturn('pipelinq');
 			$notification->method('getSubject')->willReturn('lead_stage_changed');
 			$notification->method('getSubjectParameters')->willReturn(['title' => 'Gemeente Utrecht', 'stage' => 'Offerte']);
@@ -124,7 +124,7 @@ class NotifierRecipientLanguageTest extends TestCase {
 				$notification->method($setter)->willReturn($notification);
 			}
 
-			$urls = $this->createMock(type: IURLGenerator::class);
+			$urls = $this->createStub(type: IURLGenerator::class);
 			$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');
 
 			(new Notifier(l10nFactory: $factory, urlGenerator: $urls))->prepare(notification: $notification, languageCode: $language);
