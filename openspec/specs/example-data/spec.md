@@ -56,6 +56,7 @@ The app SHALL ship `lib/Settings/example-sets/<set>.json` fragments in the forma
 
 #### Scenario: The Zuiddrecht fragment validates statically
 
+@e2e exclude covered by ZuiddrechtFragmentTest::test_the_fragment_validates_clean (python unittest, tests/example-sets/test_validate_example_set.py): runs the validator against the fragment, the merged register schemas and OpenRegister's cast, and expects exit 0 and CLEAN; it needs an OpenRegister checkout (OPENREGISTER_ROOT, or a sibling openregister directory) and skips without one
 - **GIVEN** `lib/Settings/example-sets/zuiddrecht.json` and the cast in OpenRegister's `lib/Settings/example-sets/zuiddrecht.json`
 - **WHEN** `python3 -I tests/example-sets/validate_example_set.py` runs against the merged register schemas
 - **THEN** it SHALL report every object clean and exit 0
