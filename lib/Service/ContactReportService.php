@@ -347,32 +347,41 @@ class ContactReportService implements ContactReportServiceInterface {
 	 */
 	private function forecastFrom(float $average, DateTimeImmutable $today): array {
 		$days = [];
-		$total = 0;
 		$weekdays = 0;
 		for ($i = 1; $i <= self::FORECAST_DAYS; $i++) {
 			$day = $today->modify('+'.$i.' days');
-			$open = $this->calendar->isOpen(day: $day);
-			$expected = 0;
-			if ($open === true) {
-				$expected = (int)round($average);
-			}
-
+			$days[] = $this->forecastDay(day: $day, average: $average);
 			if ((int)$day->format('N') <= 5) {
 				$weekdays++;
 			}
-
-			$days[] = ['date' => $day->format('Y-m-d'), 'weekday' => $day->format('l'), 'open' => $open, 'expected' => $expected];
-			$total += $expected;
 		}
 
 		return [
 			'enoughHistory' => true,
 			'dailyAverage' => round($average, 1),
 			'days' => $days,
-			'total' => $total,
+			'total' => array_sum(array_column($days, 'expected')),
 			'normalWeekTotal' => (int)round($average) * $weekdays,
 		];
 	}//end forecastFrom()
+
+	/**
+	 * One forecast day: the average when the business is open, else nothing.
+	 *
+	 * @param DateTimeImmutable $day     The day.
+	 * @param float             $average The average per open day.
+	 *
+	 * @return array<string, mixed> The date, weekday, whether it is open and the expected contacts.
+	 */
+	private function forecastDay(DateTimeImmutable $day, float $average): array {
+		$open = $this->calendar->isOpen(day: $day);
+		$expected = 0;
+		if ($open === true) {
+			$expected = (int)round($average);
+		}
+
+		return ['date' => $day->format('Y-m-d'), 'weekday' => $day->format('l'), 'open' => $open, 'expected' => $expected];
+	}//end forecastDay()
 
 	/**
 	 * The summary rows: the period, the filters and the headline figures.

@@ -608,15 +608,26 @@ class ComplianceService implements ComplianceServiceInterface {
 		}
 
 		foreach ($records as $record) {
-			$withdrawn = trim((string)($record['withdrawnAt'] ?? ''));
-			$reason = (string)($record['withdrawnReason'] ?? '');
-			if ($withdrawn !== '' && in_array($reason, IntegriqMarketingConsent::BOUNCE_REASONS, true) === true) {
+			if ($this->isBounceRecord(record: $record) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isBounceWithdrawn()
+
+	/**
+	 * Whether a consent record was withdrawn because the address bounced.
+	 *
+	 * @param array<string, mixed>|null $record The consent record, or null when there is none.
+	 *
+	 * @return bool
+	 */
+	private function isBounceRecord(?array $record): bool {
+		$withdrawn = trim((string)($record['withdrawnAt'] ?? ''));
+		$reason = (string)($record['withdrawnReason'] ?? '');
+		return $withdrawn !== '' && in_array($reason, IntegriqMarketingConsent::BOUNCE_REASONS, true) === true;
+	}//end isBounceRecord()
 
 	/**
 	 * Whether a ConsentRecord, as stored, permits a marketing send.

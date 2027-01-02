@@ -1600,38 +1600,59 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 */
 	private function fetchLines(string $transactionId): array {
-		[$register, $schema] = $this->config(schemaKey: 'posTransactionLine_schema');
-
-		try {
-			// The register + schema scope MUST live under a nested `@self` block
-			// (OpenRegister's findAll treats flat `filters.register` /
-			// `filters.schema` as ordinary property filters, which match nothing
-			// and silently return zero rows — the bug that left the cart "empty"
-			// and every total at 0). Custom property filters (transaction) stay at
-			// the top of the filters array.
-			$results = $this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'@self' => [
-							'register' => $register,
-							'schema' => $schema,
-						],
-						'transaction' => $transactionId,
-					],
-				]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Pipelinq: failed to fetch POS lines', ['exception' => $e->getMessage()]);
-			return [];
-		}//end try
-
 		$lines = [];
-		foreach (($results ?? []) as $result) {
+		foreach ($this->findLineObjects(transactionId: $transactionId) as $result) {
 			$lines[] = $this->toArray(object: $result);
 		}
 
 		return $lines;
 	}//end fetchLines()
+
+	/**
+	 * Find the line objects of a transaction; a failed read gives none.
+	 *
+	 * @param string $transactionId The transaction UUID.
+	 *
+	 * @return iterable<mixed> The line objects.
+	 */
+	private function findLineObjects(string $transactionId): iterable {
+		$query = $this->lineQuery(transactionId: $transactionId);
+
+		try {
+			return ($this->getObjectService()->findAll(config: $query) ?? []);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Pipelinq: failed to fetch POS lines', ['exception' => $e->getMessage()]);
+			return [];
+		}//end try
+	}//end findLineObjects()
+
+	/**
+	 * The findAll config for the line objects of a transaction.
+	 *
+	 * The register + schema scope MUST live under a nested `@self` block
+	 * (OpenRegister's findAll treats flat `filters.register` /
+	 * `filters.schema` as ordinary property filters, which match nothing
+	 * and silently return zero rows — the bug that left the cart "empty"
+	 * and every total at 0). Custom property filters (transaction) stay at
+	 * the top of the filters array.
+	 *
+	 * @param string $transactionId The transaction UUID.
+	 *
+	 * @return array<string, mixed> The config.
+	 */
+	private function lineQuery(string $transactionId): array {
+		[$register, $schema] = $this->config(schemaKey: 'posTransactionLine_schema');
+
+		return [
+			'filters' => [
+				'@self' => [
+					'register' => $register,
+					'schema' => $schema,
+				],
+				'transaction' => $transactionId,
+			],
+		];
+	}//end lineQuery()
 
 	/**
 	 * Fetch all transactions in this app's register, optionally by status.

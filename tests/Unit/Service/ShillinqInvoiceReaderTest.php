@@ -393,6 +393,60 @@ class ShillinqInvoiceReaderTest extends TestCase {
 	}//end testAnUnavailableOpenRegisterAnswersNoToTheReadRight()
 
 	/**
+	 * When the register is found but its schema cannot be read, the caller may
+	 * not read and the log says so once.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSchemaLookupAnswersNoToTheReadRight(): void {
+		$registers = new class {
+
+			/**
+			 * @param int|string $id            The id or slug.
+			 * @param bool       $_rbac         Access flag.
+			 * @param bool       $_multitenancy Access flag.
+			 *
+			 * @return object The register.
+			 */
+			public function find(int|string $id, bool $_rbac = true, bool $_multitenancy = true): object {
+				return new class {
+
+					/**
+					 * @return array<int, int>
+					 */
+					public function getSchemas(): array {
+						return [41];
+					}//end getSchemas()
+				};
+			}//end find()
+		};
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($registers): object {
+				if ($id === 'OCA\\OpenRegister\\Db\\RegisterMapper') {
+					return $registers;
+				}
+
+				throw new \RuntimeException('no schema mapper');
+			}
+		);
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('ShillinqInvoiceReader: the invoice read right could not be checked', ['exception' => 'no schema mapper']);
+		$reader = new class ($container, $logger) extends ShillinqInvoiceReader {
+
+			/**
+			 * @return bool
+			 */
+			protected function probe(): bool {
+				return true;
+			}//end probe()
+		};
+
+		$this->assertFalse(condition: $reader->callerMayRead());
+	}//end testAFailingSchemaLookupAnswersNoToTheReadRight()
+
+	/**
 	 * A paid row that carries no id of any kind is dropped, not counted under an empty id.
 	 *
 	 * @return void

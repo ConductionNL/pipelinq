@@ -45,40 +45,55 @@ trait OrdersConsentRecords {
 	 * @return array<int, array<string, mixed>> The rows, newest first.
 	 */
 	private function newestFirst(array $matching): array {
+		usort($matching, static fn (array $a, array $b): int => self::compareRecordedAt(a: $a, b: $b));
+
+		return $matching;
+	}//end newestFirst()
+
+	/**
+	 * Order two records newest first by the instant they were recorded.
+	 *
+	 * @param array<string, mixed> $a The first row.
+	 * @param array<string, mixed> $b The second row.
+	 *
+	 * @return int Negative when $a is newer, positive when $b is, else the string order.
+	 */
+	private static function compareRecordedAt(array $a, array $b): int {
 		// Compare INSTANTS, not strings. A strcmp cannot order a record written
 		// at second resolution ('…T12:00:00Z') against one written at
 		// microsecond resolution in the same second ('…T12:00:00.123456Z'):
 		// 'Z' sorts after '.', so the older record would win. Parsing gives the
 		// right answer for either format, and for a mix of the two.
-		usort(
-			$matching,
-			static function (array $a, array $b): int {
-				$rawA = (string)($a['recordedAt'] ?? '');
-				$rawB = (string)($b['recordedAt'] ?? '');
-				$left = null;
-				$right = null;
-				try {
-					$left = new DateTimeImmutable($rawA);
-					$right = new DateTimeImmutable($rawB);
-				} catch (Throwable $e) {
-					unset($e);
-				}
+		$rawA = (string)($a['recordedAt'] ?? '');
+		$rawB = (string)($b['recordedAt'] ?? '');
+		$cmp  = self::compareInstants(rawA: $rawA, rawB: $rawB);
+		if ($cmp !== 0) {
+			return $cmp;
+		}
 
-				// Strtotime() would truncate to whole seconds and re-create the
-				// tie this fix exists to remove, so compare with microseconds.
-				if ($left !== null && $right !== null) {
-					$cmp = ($right->format('U.u') <=> $left->format('U.u'));
-					if ($cmp !== 0) {
-						return $cmp;
-					}
-				}
+		// Unparseable, or genuinely simultaneous to the microsecond:
+		// the string at least makes the order deterministic.
+		return strcmp($rawB, $rawA);
+	}//end compareRecordedAt()
 
-				// Unparseable, or genuinely simultaneous to the microsecond:
-				// the string at least makes the order deterministic.
-				return strcmp($rawB, $rawA);
-			}
-		);
+	/**
+	 * Compare two timestamps newest first, to the microsecond; 0 when either is unparseable or they tie.
+	 *
+	 * @param string $rawA The first timestamp.
+	 * @param string $rawB The second timestamp.
+	 *
+	 * @return int The comparison.
+	 */
+	private static function compareInstants(string $rawA, string $rawB): int {
+		try {
+			$left  = new DateTimeImmutable($rawA);
+			$right = new DateTimeImmutable($rawB);
+		} catch (Throwable) {
+			return 0;
+		}
 
-		return $matching;
-	}//end newestFirst()
+		// Strtotime() would truncate to whole seconds and re-create the
+		// tie this fix exists to remove, so compare with microseconds.
+		return ($right->format('U.u') <=> $left->format('U.u'));
+	}//end compareInstants()
 }//end trait
