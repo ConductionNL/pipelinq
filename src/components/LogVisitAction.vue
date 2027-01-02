@@ -26,7 +26,7 @@ import { NcButton } from '@nextcloud/vue'
 import MapMarkerCheckOutline from 'vue-material-design-icons/MapMarkerCheckOutline.vue'
 import LogVisitDialog from '../dialogs/LogVisitDialog.vue'
 import detailHeaderActionsMixin from '../mixins/detailHeaderActionsMixin.js'
-import { saveLoggedVisit, visitPayloadsFor } from '../services/visitSave.js'
+import { runVisitSave, saveLoggedVisit, visitPayloadsFor } from '../services/visitSave.js'
 import { useObjectStore } from '../store/modules/object.js'
 
 /**
@@ -119,19 +119,12 @@ export default {
 				this.visitClientId,
 				this.visitLeadId,
 			)
-			this.saving = true
-			this.error = ''
-			try {
+			await runVisitSave(this, async () => {
 				await saveLoggedVisit(store, payloads, (saved) => {
 					this.open = false
 					this.$emit('saved', saved)
 				})
-			} catch (e) {
-				this.error =
-					e?.message || t('pipelinq', 'The visit could not be saved.')
-			} finally {
-				this.saving = false
-			}
+			})
 		},
 	},
 }

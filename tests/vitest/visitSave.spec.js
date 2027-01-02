@@ -12,7 +12,7 @@ const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 
-const { saveLoggedVisit, visitPayloadsFor } = await import(
+const { runVisitSave, saveLoggedVisit, visitPayloadsFor } = await import(
 	'../../src/services/visitSave.js'
 )
 
@@ -107,5 +107,33 @@ describe('saveLoggedVisit', () => {
 			'The visit is saved, the follow-up task is not. Add it from the task list.',
 		)
 		expect(dialogs.showSuccess).not.toHaveBeenCalled()
+	})
+})
+
+describe('runVisitSave', () => {
+	it('holds saving while the work runs and clears it afterwards', async () => {
+		const host = { saving: false, error: 'old' }
+		let during
+		await runVisitSave(host, async () => {
+			during = { saving: host.saving, error: host.error }
+		})
+		expect(during).toEqual({ saving: true, error: '' })
+		expect(host).toEqual({ saving: false, error: '' })
+	})
+
+	it('puts the failure message on the host and clears saving', async () => {
+		const host = { saving: false, error: '' }
+		await runVisitSave(host, async () => {
+			throw new Error('Store refused')
+		})
+		expect(host).toEqual({ saving: false, error: 'Store refused' })
+	})
+
+	it('falls back to the generic message when the failure has none', async () => {
+		const host = { saving: false, error: '' }
+		await runVisitSave(host, async () => {
+			throw undefined
+		})
+		expect(host.error).toBe('The visit could not be saved.')
 	})
 })
