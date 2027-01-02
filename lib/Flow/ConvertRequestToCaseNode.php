@@ -144,7 +144,7 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	}//end convertItem()
 
 	/**
-	 * The handover call's named arguments: the request and the options the inputs name.
+	 * The handover call's named arguments: the request id and the conversion the inputs name.
 	 *
 	 * @param array  $inputs  The action's inputs.
 	 * @param string $id      The request id.
@@ -154,11 +154,13 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 	 */
 	private function options(array $inputs, string $id, array $request): array {
 		return [
-			'id'             => $id,
-			'request'        => $request,
-			'caseType'       => (string)($inputs['caseType'] ?? ''),
-			'keepOpen'       => filter_var(($inputs['keepOpen'] ?? false), FILTER_VALIDATE_BOOLEAN),
-			'informCustomer' => filter_var(($inputs['informCustomer'] ?? false), FILTER_VALIDATE_BOOLEAN),
+			'id'         => $id,
+			'conversion' => [
+				'request'        => $request,
+				'caseType'       => (string)($inputs['caseType'] ?? ''),
+				'keepOpen'       => filter_var(($inputs['keepOpen'] ?? false), FILTER_VALIDATE_BOOLEAN),
+				'informCustomer' => filter_var(($inputs['informCustomer'] ?? false), FILTER_VALIDATE_BOOLEAN),
+			],
 		];
 	}//end options()
 }//end class
