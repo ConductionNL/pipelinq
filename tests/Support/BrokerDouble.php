@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Support;
 
 use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\MockObject\Rule\InvocationOrder;
 use Throwable;
 
 /**
@@ -93,14 +93,14 @@ final class BrokerDouble {
 	 * Fail the test when the broker is called in either form.
 	 *
 	 * @param MockObject $broker  The mocked broker.
-	 * @param TestCase   $testCase The test, for its `never()` matcher.
+	 * @param InvocationOrder $never The test's `never()` matcher.
 	 *
 	 * @return void
 	 */
-	public static function neverCalled(MockObject $broker, TestCase $testCase): void {
-		$broker->expects($testCase->never())->method('request');
+	public static function neverCalled(MockObject $broker, InvocationOrder $never): void {
+		$broker->expects($never)->method('request');
 		if (method_exists(object_or_class: $broker, method: 'send') === true) {
-			$broker->expects($testCase->never())->method('send');
+			$broker->expects($never)->method('send');
 		}
 	}//end neverCalled()
 }//end class

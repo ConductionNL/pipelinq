@@ -128,7 +128,7 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testAnAccountWithNoCredentialIsNotConfigured(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		BrokerDouble::neverCalled(broker: $broker, testCase: $this);
+		BrokerDouble::neverCalled(broker: $broker, never: $this->never());
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: '  ',
@@ -194,7 +194,7 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testAServerErrorIsRetryable(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willReturn(['status' => 503, 'headers' => [], 'body' => '']);
+		BrokerDouble::reply(broker: $broker, reply: ['status' => 503, 'headers' => [], 'body' => '']);
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: 'cred-1',
@@ -213,11 +213,14 @@ class SocialBrokerGatewayTest extends TestCase {
 	 */
 	public function testASuccessCarriesTheDecodedBody(): void {
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willReturn([
-			'status' => 200,
-			'headers' => [],
-			'body' => '{"id":"109","url":"https://mastodon.nl/@conduction/109"}',
-		]);
+		BrokerDouble::reply(
+			broker: $broker,
+			reply: [
+				'status' => 200,
+				'headers' => [],
+				'body' => '{"id":"109","url":"https://mastodon.nl/@conduction/109"}',
+			]
+		);
 
 		$result = $this->gateway(broker: $broker)->request(
 			credentialRef: 'cred-1',
@@ -239,7 +242,8 @@ class SocialBrokerGatewayTest extends TestCase {
 	public function testACallerSuppliedAuthorizationHeaderNeverReachesTheBroker(): void {
 		$seen = [];
 		$broker = $this->createMock(CredentialBrokerService::class);
-		$broker->method('request')->willReturnCallback(
+		BrokerDouble::answer(
+			$broker,
 			static function (
 				string $credentialId,
 				string $appId,
