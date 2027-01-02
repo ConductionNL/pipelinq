@@ -258,7 +258,8 @@ class WebhookProcessorJob extends TimedJob {
 	 * Dispatch a webhook to the adapter matching its channel.
 	 *
 	 * @param string                $channel Channel identifier.
-	 * @param array<string, string> $inbound `rawBody` (raw request body), `signature` (provider signature header) and `providerId` (provider message identifier).
+	 * @param array<string, string> $inbound `rawBody` (raw request body), `signature` (provider signature header)
+	 *                                      and `providerId` (provider message identifier).
 	 *
 	 * @return array<string, mixed> Adapter result (unknownChannel when unmatched).
 	 */
