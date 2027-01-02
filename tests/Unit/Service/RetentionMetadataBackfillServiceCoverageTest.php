@@ -25,6 +25,10 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\Schema;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\RetentionMetadataBackfillService;
 use OCP\IAppConfig;
@@ -56,23 +60,35 @@ class RetentionMetadataBackfillServiceCoverageTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ['register' => 'reg', 'client_schema' => 'sch'][$key] ?? $default
 		);
-		$finder = new class {
+		$registers = new class {
 			/**
-			 * Find an entity.
+			 * Find a register.
 			 *
 			 * @param mixed ...$args Unused.
 			 *
-			 * @return object
+			 * @return Register
 			 */
-			public function find(mixed ...$args): object {
-				return new \stdClass();
+			public function find(mixed ...$args): Register {
+				return new Register(id: 3);
+			}
+		};
+		$schemas = new class {
+			/**
+			 * Find a schema.
+			 *
+			 * @param mixed ...$args Unused.
+			 *
+			 * @return Schema
+			 */
+			public function find(mixed ...$args): Schema {
+				return new Schema();
 			}
 		};
 		$byClass = [
 			'OCA\\OpenRegister\\Service\\RetentionService' => new \stdClass(),
 			'OCA\\OpenRegister\\Db\\MagicMapper' => $objects,
-			'OCA\\OpenRegister\\Db\\RegisterMapper' => $finder,
-			'OCA\\OpenRegister\\Db\\SchemaMapper' => $finder,
+			'OCA\\OpenRegister\\Db\\RegisterMapper' => $registers,
+			'OCA\\OpenRegister\\Db\\SchemaMapper' => $schemas,
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $class): object => $byClass[$class]);
@@ -111,11 +127,14 @@ class RetentionMetadataBackfillServiceCoverageTest extends TestCase {
 			/**
 			 * Fail to find the record.
 			 *
-			 * @param mixed ...$args Unused.
+			 * @param MagicIdentifierFind $find  The lookup.
+			 * @param RegisterSchema|null $table The table.
+			 * @param bool                $_rbac Unused.
+			 * @param bool                $_multitenancy Unused.
 			 *
 			 * @return object
 			 */
-			public function find(mixed ...$args): object {
+			public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table = null, bool $_rbac = true, bool $_multitenancy = true): object {
 				throw new RuntimeException('locked');
 			}
 		};

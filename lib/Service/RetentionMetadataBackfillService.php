@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RetentionBackfillServiceInterface;
@@ -227,7 +229,9 @@ class RetentionMetadataBackfillService implements RetentionBackfillServiceInterf
 	private function backfillRecord(array $scope, string $uuid): string {
 		$register = $scope['register'];
 		$schema = $scope['schema'];
-		$object = $scope['objects']->find($uuid, $register, $schema, false, false, false);
+		$find = new MagicIdentifierFind(identifier: $uuid, registerIdScope: $register->getId());
+		$table = new RegisterSchema(register: $register, schema: $schema);
+		$object = $scope['objects']->findObject(find: $find, table: $table, _rbac: false, _multitenancy: false);
 		if (self::isNominated(retention: $object->getRetention()) === true) {
 			return 'skipped';
 		}
