@@ -127,7 +127,7 @@ class CashShiftControllerTest extends TestCase {
 
 		$this->service->expects($this->once())
 			->method('openShift')
-			->with('kassa-01', 100.0, 'clerk', 'SHIFT-9', '')
+			->with(['drawer' => 'kassa-01', 'floatAmount' => 100.0, 'reference' => 'SHIFT-9', 'notes' => ''], 'clerk')
 			->willReturn(['id' => 'shift-9', 'status' => 'open']);
 
 		$response = $this->controller->open();
