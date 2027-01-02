@@ -141,6 +141,7 @@ class BrpDeathRecorderTest extends TestCase {
 					'register' => 'pipelinq',
 					'schema' => 'brpPersoon',
 				],
+				'limit' => 500,
 			]
 		)->willReturn([['id' => 'p-1', 'bsnHash' => 'h', 'gekoppeldContact' => 'c-1']]);
 		$contact = $this->createMock(ObjectEntityInterface::class);
