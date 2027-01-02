@@ -71,11 +71,13 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 
 <script>
 import PortalStatusMessage from '../components/PortalStatusMessage.vue'
+import portalActionMixin from '../../mixins/portalActionMixin.js'
 import { portalApi } from '../portalApi.js'
 
 export default {
 	name: 'PortalProfile',
 	components: { PortalStatusMessage },
+	mixins: [portalActionMixin],
 	data() {
 		return {
 			form: {
@@ -89,8 +91,6 @@ export default {
 			},
 
 			pendingEmail: '',
-			message: '',
-			error: '',
 		}
 	},
 
@@ -100,7 +100,7 @@ export default {
 
 	methods: {
 		async load() {
-			try {
+			await this.runPortalLoad(async () => {
 				const profile = await portalApi.profile()
 				this.form = {
 					displayName: profile.displayName || '',
@@ -112,22 +112,15 @@ export default {
 					accountType: profile.accountType || 'b2c',
 				}
 				this.pendingEmail = profile.pendingEmail || ''
-			} catch (e) {
-				this.error = e.message
-			}
+			})
 		},
 
 		async save() {
-			this.message = ''
-			this.error = ''
-			try {
+			await this.runPortalAction(async () => {
 				const updated = await portalApi.updateProfile({ ...this.form })
 				this.pendingEmail = updated.pendingEmail || ''
 				this.message = t('pipelinq', 'Your details have been saved.')
-			} catch (e) {
-				this.error =
-					e.message || t('pipelinq', 'Could not save your details.')
-			}
+			}, t('pipelinq', 'Could not save your details.'))
 		},
 	},
 }
