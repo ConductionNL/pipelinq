@@ -256,7 +256,7 @@ class ReportingService implements ReportingServiceInterface {
 		$all = count($moments);
 		$rows = [];
 		foreach (self::groupedBy(moments: $moments, field: 'channel') as $channel => $items) {
-			$rows[(string)$channel] = $this->channelRow(channel: (string)$channel, items: $items, all: $all);
+			$rows[(string)$channel] = $this->channelRow(group: ['channel' => (string)$channel, 'items' => $items], all: $all);
 		}
 
 		uasort($rows, static fn (array $a, array $b): int => $b['total'] <=> $a['total']);
@@ -266,18 +266,13 @@ class ReportingService implements ReportingServiceInterface {
 	/**
 	 * The comparison row of one channel.
 	 *
-	 * @param string                           $channel The channel.
-	 * @param array<int, array<string, mixed>> $items   The contact moments of the channel.
-	 * @param int                              $all     The contact moments over all channels.
+	 * @param array{channel: string, items: array<int, array<string, mixed>>} $group The channel and its contact moments.
+	 * @param int                                                             $all   The contact moments over all channels.
 	 *
 	 * @return array<string, mixed> The row.
 	 */
-	private function channelRow(string $channel, array $items, int $all): array {
-		$sla = $this->calculateSlaCompliance(
-			channel: $channel,
-			totalContacts: count($items),
-			withinSla: $this->countWithinSla(channel: $channel, moments: $items),
-		);
+	private function channelRow(array $group, int $all): array {
+		$items    = $group['items'];
 		$handling = $this->calculateAverageHandlingTime(durations: self::durationsOf(moments: $items));
 
 		return [
@@ -286,11 +281,26 @@ class ReportingService implements ReportingServiceInterface {
 			'fcrRate' => $this->calculateFcr(contactmomenten: $items),
 			'avgHandlingTime' => $handling,
 			'avgHandlingSeconds' => self::secondsOf(clock: $handling),
-			'slaCompliance' => $sla['compliance'],
-			'slaTarget' => $sla['target'],
-			'slaStatus' => $sla['status'],
-		];
+		] + $this->slaFields(channel: $group['channel'], items: $items);
 	}//end channelRow()
+
+	/**
+	 * The SLA part of a channel's comparison row.
+	 *
+	 * @param string                           $channel The channel.
+	 * @param array<int, array<string, mixed>> $items   The contact moments of the channel.
+	 *
+	 * @return array{slaCompliance: mixed, slaTarget: mixed, slaStatus: mixed} The compliance, target and status.
+	 */
+	private function slaFields(string $channel, array $items): array {
+		$sla = $this->calculateSlaCompliance(
+			channel: $channel,
+			totalContacts: count($items),
+			withinSla: $this->countWithinSla(channel: $channel, moments: $items),
+		);
+
+		return ['slaCompliance' => $sla['compliance'], 'slaTarget' => $sla['target'], 'slaStatus' => $sla['status']];
+	}//end slaFields()
 
 	/**
 	 * The window of equal length that ends the day before `from`; null when

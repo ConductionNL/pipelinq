@@ -169,6 +169,10 @@ class ShillinqInvoiceReader {
 	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
 	 */
 	private function grantedOnInvoiceSchema(): bool {
+		if (class_exists('OCA\OpenRegister\Service\ObjectService') === false) {
+			return false;
+		}
+
 		$schema = $this->invoiceSchema();
 		if ($schema === null) {
 			return false;

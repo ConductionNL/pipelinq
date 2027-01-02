@@ -817,11 +817,7 @@ class PosTenderService implements PosTenderServiceInterface {
 				continue;
 			}
 
-			$eventId = $this->emitSingleTenderPosted(
-				transactionUuid: $transactionId,
-				transactionReference: $reference,
-				tender: $tender
-			);
+			$eventId = $this->emitSingleTenderPosted(transactionUuid: $transactionId, transactionReference: $reference, tender: $tender);
 			if ($eventId !== '') {
 				$emitted[] = $eventId;
 			}

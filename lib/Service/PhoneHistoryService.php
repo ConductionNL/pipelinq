@@ -190,15 +190,9 @@ class PhoneHistoryService implements PhoneHistoryServiceInterface {
 	 */
 	private function findTicketRows(array $filters, int $limit): iterable {
 		try {
+			$scope = ['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()];
 			return $this->ticketService->getObjectService()->findAll(
-				[
-					'filters' => array_merge(
-						['register' => $this->ticketService->getRegisterId(), 'schema' => $this->ticketService->getSchemaId()],
-						$filters
-					),
-					'sort' => ['occurredAt' => 'desc'],
-					'limit' => $limit,
-				]
+				['filters' => array_merge($scope, $filters), 'sort' => ['occurredAt' => 'desc'], 'limit' => $limit]
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('Phone history: reading tickets failed', ['exception' => $e->getMessage()]);

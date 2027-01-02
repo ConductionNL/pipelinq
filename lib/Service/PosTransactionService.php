@@ -1625,17 +1625,8 @@ class PosTransactionService implements PosTransactionServiceInterface {
 			// and silently return zero rows — the bug that left the cart "empty"
 			// and every total at 0). Custom property filters (transaction) stay at
 			// the top of the filters array.
-			return ($this->getObjectService()->findAll(
-				config: [
-					'filters' => [
-						'@self' => [
-							'register' => $register,
-							'schema' => $schema,
-						],
-						'transaction' => $transactionId,
-					],
-				]
-			) ?? []);
+			$filters = ['@self' => ['register' => $register, 'schema' => $schema], 'transaction' => $transactionId];
+			return ($this->getObjectService()->findAll(config: ['filters' => $filters]) ?? []);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Pipelinq: failed to fetch POS lines', ['exception' => $e->getMessage()]);
 			return [];

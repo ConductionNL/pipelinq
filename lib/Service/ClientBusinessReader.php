@@ -108,6 +108,23 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 	 * @return array<string, string> The lines and the Shillinq link.
 	 */
 	private function lines(array $client, string $clientId): array {
+		return $this->recordLines(clientId: $clientId) + [
+			'invoicesLine'  => $this->invoicesLine(
+				customerRef: (string)($client['shillinqOrganisationRef'] ?? ''),
+				person: (($client['type'] ?? '') === 'person')
+			),
+			'shillinqUrl'   => $this->shillinqUrl(),
+		];
+	}//end lines()
+
+	/**
+	 * The leads, contracts and projects lines of a client.
+	 *
+	 * @param string $clientId The client's id.
+	 *
+	 * @return array{leadsLine: mixed, contractsLine: mixed, projectsLine: mixed} The three lines.
+	 */
+	private function recordLines(string $clientId): array {
 		$register = $this->registerResolver->resolve();
 		$leads    = $this->rows(
 			location: new RegisterSchema(register: $register, schema: $this->schema(key: 'lead_schema', default: 'lead')),
@@ -119,17 +136,9 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 		);
 		$projects = $this->rows(location: new RegisterSchema(register: 'planninq', schema: 'project'), filters: ['client' => $clientId]);
 
-		return [
-			'leadsLine'     => $this->leadsLine(leads: $leads),
-			'contractsLine' => $this->contractsLine(contracts: $contracts),
-			'projectsLine'  => $this->projectsLine(projects: $projects),
-			'invoicesLine'  => $this->invoicesLine(
-				customerRef: (string)($client['shillinqOrganisationRef'] ?? ''),
-				person: (($client['type'] ?? '') === 'person')
-			),
-			'shillinqUrl'   => $this->shillinqUrl(),
-		];
-	}//end lines()
+		return ['leadsLine' => $this->leadsLine(leads: $leads), 'contractsLine' => $this->contractsLine(contracts: $contracts)]
+			+ ['projectsLine' => $this->projectsLine(projects: $projects)];
+	}//end recordLines()
 
 	/**
 	 * "1 open lead: evenementenpakket, € 12.500", the largest first.
