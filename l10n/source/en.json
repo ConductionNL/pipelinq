@@ -12159,6 +12159,11 @@
         "Who is on the line and what is open for them.": "Who is on the line and what is open for them.",
         "No open items for this caller": "No open items for this caller",
         "No active call. The panel fills when a call comes in.": "No active call. The panel fills when a call comes in.",
-        "Calls are not mirrored on this instance, so the panel has nothing to show.": "Calls are not mirrored on this instance, so the panel has nothing to show."
+        "Calls are not mirrored on this instance, so the panel has nothing to show.": "Calls are not mirrored on this instance, so the panel has nothing to show.",
+        "All blasts": "All blasts",
+        "EUR, from deals a blast brought in": "EUR, from deals a blast brought in",
+        "Last year": "Last year",
+        "Opened and clicked from our own measurements, per blast, A/B test and deal": "Opened and clicked from our own measurements, per blast, A/B test and deal",
+        "brought in by a blast": "brought in by a blast"
     }
 }

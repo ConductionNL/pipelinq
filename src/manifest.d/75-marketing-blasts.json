@@ -666,7 +666,7 @@
 						"content": {
 							"label": "Attributed deals",
 							"caption": "brought in by a blast",
-							"icon": "Handshake",
+							"icon": "CashMultiple",
 							"format": {
 								"style": "number",
 								"decimals": 0
@@ -688,7 +688,7 @@
 						"content": {
 							"label": "Attributed value",
 							"caption": "EUR, from deals a blast brought in",
-							"icon": "CurrencyEur",
+							"icon": "ChartLine",
 							"format": {
 								"style": "number",
 								"decimals": 0

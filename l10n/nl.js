@@ -15707,7 +15707,12 @@ OC.L10N.register(
         "Who is on the line and what is open for them.": "Wie er aan de lijn is en wat er voor die persoon openstaat.",
         "No open items for this caller": "Geen openstaande items voor deze beller",
         "No active call. The panel fills when a call comes in.": "Geen actief gesprek. Het paneel vult zich zodra er een gesprek binnenkomt.",
-        "Calls are not mirrored on this instance, so the panel has nothing to show.": "Gesprekken worden op deze omgeving niet gespiegeld, dus het paneel heeft niets te tonen."
+        "Calls are not mirrored on this instance, so the panel has nothing to show.": "Gesprekken worden op deze omgeving niet gespiegeld, dus het paneel heeft niets te tonen.",
+        "All blasts": "Alle mailings",
+        "EUR, from deals a blast brought in": "EUR, uit deals die een mailing opleverde",
+        "Last year": "Afgelopen jaar",
+        "Opened and clicked from our own measurements, per blast, A/B test and deal": "Geopend en geklikt volgens onze eigen metingen, per mailing, A/B-test en deal",
+        "brought in by a blast": "binnengehaald door een mailing"
     },
     "nplurals=2; plural=(n != 1);"
 )
