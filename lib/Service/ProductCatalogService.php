@@ -606,15 +606,26 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @return array{product: array<string, mixed>, variantIndex: int|null}|null
 	 *                                                                           The match, or null when nothing matches.
 	 *
+	 * @throws AmbiguousBarcodeException When more than one product carries the barcode itself.
+	 *
 	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 */
 	public function matchProductByBarcode(array $products, string $barcode): ?array {
-		// Pass 1: top-level barcode match takes priority (short-circuit).
+		// Pass 1: a top-level barcode match takes priority; two of them are ambiguous.
+		$direct = [];
 		foreach ($products as $product) {
 			if (is_array($product) === true && (string)($product['barcode'] ?? '') === $barcode) {
-				return ['product' => $product, 'variantIndex' => null];
+				$direct[] = $product;
 			}
+		}
+
+		if (count($direct) > 1) {
+			throw new AmbiguousBarcodeException(barcode: $barcode, products: $direct);
+		}
+
+		if (count($direct) === 1) {
+			return ['product' => $direct[0], 'variantIndex' => null];
 		}
 
 		// Pass 2: active variant barcode match. Each element is guaranteed to be

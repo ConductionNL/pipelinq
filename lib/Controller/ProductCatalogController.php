@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\PosAccessPolicyInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProductCatalogServiceInterface;
+use OCA\Pipelinq\Service\AmbiguousBarcodeException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -86,9 +87,10 @@ class ProductCatalogController extends Controller {
 	/**
 	 * Look up a product by barcode (product or variant barcode).
 	 *
-	 * @return JSONResponse The matching product, or 404 when none matches.
+	 * @return JSONResponse The matching product, 404 when none matches, or 409 naming the products when more than one carries the barcode.
 	 *
 	 * @spec openspec/specs/pos-product-catalogue/spec.md
+	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 */
 	#[NoAdminRequired]
 	public function lookupBarcode(): JSONResponse {
@@ -99,9 +101,21 @@ class ProductCatalogController extends Controller {
 
 		$barcode = (string)$this->request->getParam('barcode', '');
 
-		return $this->run(
-			action: function () use ($barcode): array {
-				$product = $this->service->lookupByBarcode(barcode: $barcode);
+		return $this->posResponses()->run(
+			respond: function () use ($barcode): JSONResponse {
+				try {
+					$product = $this->service->lookupByBarcode(barcode: $barcode);
+				} catch (AmbiguousBarcodeException $e) {
+					return new JSONResponse(
+						[
+							'status' => 'ambiguous',
+							'barcode' => $e->getBarcode(),
+							'products' => $e->getProducts(),
+						],
+						Http::STATUS_CONFLICT
+					);
+				}
+
 				if ($product === null) {
 					throw new OCSNotFoundException(
 						$this->l10n->t('No product found for barcode %s', [$barcode])
@@ -115,9 +129,9 @@ class ProductCatalogController extends Controller {
 					$variantIndex = (int)$product['matchedVariantIndex'];
 				}
 
-				return ['product' => $product, 'variantIndex' => $variantIndex];
+				return new JSONResponse(['product' => $product, 'variantIndex' => $variantIndex]);
 			},
-			label: 'lookupBarcode'
+			logLabel: 'ProductCatalogController::lookupBarcode'
 		);
 	}//end lookupBarcode()
 

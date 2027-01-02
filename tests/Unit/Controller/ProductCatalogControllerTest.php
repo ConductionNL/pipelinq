@@ -38,6 +38,7 @@ use OCA\Pipelinq\Controller\ProductCatalogController;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\ProductCatalogService;
+use OCA\Pipelinq\Service\AmbiguousBarcodeException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -289,6 +290,31 @@ class ProductCatalogControllerTest extends TestCase {
 		$this->assertArrayNotHasKey('product', $data);
 		$this->assertStringContainsString('0000000000000', (string)$data['error']);
 	}//end testLookupBarcodeMaps404WhenNothingMatches()
+
+	/**
+	 * A barcode that two products carry answers 409 with both products named, not the first match.
+	 *
+	 * @return void
+	 */
+	public function testLookupBarcodeMaps409AndNamesBothProductsWhenTheBarcodeIsAmbiguous(): void {
+		$this->loginAs();
+		$this->withParams(['barcode' => '8712345000124']);
+		$this->service->method('lookupByBarcode')->willThrowException(
+			new AmbiguousBarcodeException(
+				barcode: '8712345000124',
+				products: [['id' => 'p-1', 'name' => 'Coffee'], ['id' => 'p-2', 'name' => 'Decaf']]
+			)
+		);
+
+		$response = $this->controller->lookupBarcode();
+		$data = $response->getData();
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('ambiguous', $data['status']);
+		$this->assertSame('8712345000124', $data['barcode']);
+		$this->assertSame([['id' => 'p-1', 'name' => 'Coffee'], ['id' => 'p-2', 'name' => 'Decaf']], $data['products']);
+		$this->assertArrayNotHasKey('product', $data);
+	}//end testLookupBarcodeMaps409AndNamesBothProductsWhenTheBarcodeIsAmbiguous()
 
 	/**
 	 * A malformed barcode is a client error (422), not a 500 or an empty 200.
