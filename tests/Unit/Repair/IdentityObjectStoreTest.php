@@ -75,6 +75,33 @@ final class IdentityObjectStoreTest extends TestCase {
 		self::assertSame(2, $service->systemRuns);
 	}//end testItSavesAsTheSystemUserUnderTheUuid()
 
+	public function testItSavesAResolvedContactsUidWithoutTheSelfBlock(): void {
+		$service = new FakeIdentityObjectService();
+		$store = new IdentityObjectStore(logger: $this->createMock(LoggerInterface::class));
+
+		$store->saveContactsUid(
+			collection: new IdentityCollection(objectService: $service, register: 'r', schema: 's'),
+			object: ['id' => 'o1', 'email' => 'a@example.nl', 'contactsUid' => 'u1', '@self' => ['id' => 'o1']]
+		);
+
+		self::assertSame([['r', 's', 'o1', ['id' => 'o1', 'email' => 'a@example.nl', 'contactsUid' => 'u1']]], $service->saved);
+	}//end testItSavesAResolvedContactsUidWithoutTheSelfBlock()
+
+	public function testAFailedContactsUidSaveIsLoggedNotThrown(): void {
+		$service = new FakeIdentityObjectService();
+		$service->failSaves = ['s'];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'Identity unify: failed to persist contactsUid on object',
+			['objectId' => 'o1', 'exceptionClass' => \RuntimeException::class, 'exception' => 'save refused']
+		);
+		$store = new IdentityObjectStore(logger: $logger);
+
+		$store->saveContactsUid(collection: new IdentityCollection(objectService: $service, register: 'r', schema: 's'), object: ['id' => 'o1', 'contactsUid' => 'u1']);
+
+		self::assertSame([], $service->saved);
+	}//end testAFailedContactsUidSaveIsLoggedNotThrown()
+
 	public function testSaveObjectSavesThePayloadUnderTheGivenUuid(): void {
 		$service = new FakeIdentityObjectService();
 		$store = new IdentityObjectStore(logger: $this->createMock(LoggerInterface::class));
