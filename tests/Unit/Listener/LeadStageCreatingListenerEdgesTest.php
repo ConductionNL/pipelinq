@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\Pipelinq\Listener\LeadStageCreatingListener::class)]
 #[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadPipelineChoice::class)]
 #[UsesClass(\OCA\Pipelinq\Service\RegisterResolverService::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\ResolvesRegister::class)]
 class LeadStageCreatingListenerEdgesTest extends TestCase {

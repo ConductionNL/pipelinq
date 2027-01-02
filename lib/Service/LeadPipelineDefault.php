@@ -4,7 +4,7 @@
  * Pipelinq LeadPipelineDefault.
  *
  * The pipeline a new lead lands in when nothing names one: the lead pipeline
- * marked default, else the first lead pipeline (LeadStagePlacer decides). A
+ * marked default, else the first lead pipeline (LeadPipelineChoice decides). A
  * lead's `pipeline` is required by its schema, and OpenRegister checks that
  * before LeadStageCreatingListener can fill it in, so a writer that cannot
  * choose a pipeline itself (a landing-page form) carries this one.
@@ -56,14 +56,14 @@ class LeadPipelineDefault {
 	 * @param IAppConfig         $appConfig The app config holding the register and pipeline schema ids.
 	 * @param ContainerInterface $container Resolves OpenRegister's ObjectService.
 	 * @param LoggerInterface    $logger    Logs a pipeline read that failed.
-	 * @param LeadStagePlacer    $placer    Picks the default lead pipeline.
+	 * @param LeadPipelineChoice $choice    Picks the default lead pipeline.
 	 * @param LeadOpeningPipelineChooser $chooser Chooses where a list opens from the open-lead counts.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly LeadStagePlacer $placer = new LeadStagePlacer(),
+		private readonly LeadPipelineChoice $choice = new LeadPipelineChoice(),
 		private readonly LeadOpeningPipelineChooser $chooser = new LeadOpeningPipelineChooser(),
 	) {
 	}//end __construct()
@@ -80,7 +80,7 @@ class LeadPipelineDefault {
 		$leadPipelines = array_values(
 			array_filter(
 				$this->pipelines(),
-				fn (array $pipeline): bool => $this->placer->appliesToLeads(pipeline: $pipeline)
+				fn (array $pipeline): bool => $this->choice->appliesToLeads(pipeline: $pipeline)
 			)
 		);
 		$openCounts    = $this->openCountsOf(pipelines: $leadPipelines);
@@ -144,7 +144,7 @@ class LeadPipelineDefault {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function pipelineId(): string {
-		$pipeline = $this->placer->defaultPipeline(pipelines: $this->pipelines());
+		$pipeline = $this->choice->defaultPipeline(pipelines: $this->pipelines());
 
 		return trim((string)($pipeline['id'] ?? ''));
 	}//end pipelineId()

@@ -5,8 +5,8 @@
  *
  * Decides where a lead goes when its pipeline no longer exists (pipelinq
  * review F1). Pure: it reads arrays and returns the fields to change. Kept
- * beside LeadStagePlacer, whose default pipeline and first open stage it
- * reuses, so neither class grows past its complexity budget.
+ * beside LeadStagePlacer, so neither class grows past its complexity budget;
+ * the default pipeline and its first open stage come from LeadPipelineChoice.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service
@@ -36,9 +36,11 @@ final class OrphanedLeadPlacer {
 	/**
 	 * Constructor.
 	 *
-	 * @param LeadStagePlacer $placer Picks the default pipeline and its first open stage.
+	 * @param LeadPipelineChoice $choice Picks the default pipeline and its first open stage.
+	 * @param LeadStagePlacer    $placer Stamps the moment the lead enters its new stage.
 	 */
 	public function __construct(
+		private readonly LeadPipelineChoice $choice = new LeadPipelineChoice(),
 		private readonly LeadStagePlacer $placer = new LeadStagePlacer(),
 	) {
 	}//end __construct()
@@ -67,7 +69,7 @@ final class OrphanedLeadPlacer {
 			return [];
 		}
 
-		$target = $this->placer->defaultPipeline(pipelines: $pipelines);
+		$target = $this->choice->defaultPipeline(pipelines: $pipelines);
 		if ($target === null) {
 			return [];
 		}
@@ -85,7 +87,7 @@ final class OrphanedLeadPlacer {
 	 */
 	private function movedTo(array $target, array $move): array {
 		$stage = $this->closedStageFor(pipeline: $target, status: $move['status']);
-		$stage ??= $this->placer->firstOpenStage(pipeline: $target);
+		$stage ??= $this->choice->firstOpenStage(pipeline: $target);
 
 		$patch = ['pipeline' => (string)$target['id']];
 		if ($stage !== null) {
@@ -137,7 +139,7 @@ final class OrphanedLeadPlacer {
 			(array)($pipeline['stages'] ?? []),
 			static fn ($stage): bool => self::isClosedStageOfKind(stage: $stage, wantWon: $wantWon)
 		);
-		return $this->placer->lowestStage(stages: $stages);
+		return $this->choice->lowestStage(stages: $stages);
 	}//end closedStageFor()
 
 	/**

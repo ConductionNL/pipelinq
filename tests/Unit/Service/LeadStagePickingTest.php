@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\LeadPipelineChoice;
 use OCA\Pipelinq\Service\LeadStagePlacer;
 use OCA\Pipelinq\Service\OrphanedLeadPlacer;
 use PHPUnit\Framework\TestCase;
@@ -60,7 +61,7 @@ class LeadStagePickingTest extends TestCase {
 	 * @return void
 	 */
 	public function testFirstOpenStage(): void {
-		$placer = new LeadStagePlacer();
+		$placer = new LeadPipelineChoice();
 		$this->assertSame(['name' => 'First', 'order' => 1], $placer->firstOpenStage(pipeline: $this->pipeline()));
 		$this->assertNull($placer->firstOpenStage(pipeline: ['stages' => [['name' => 'Done', 'isClosed' => true]]]));
 		$this->assertNull($placer->firstOpenStage(pipeline: []));
