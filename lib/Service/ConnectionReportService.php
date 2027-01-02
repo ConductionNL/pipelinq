@@ -181,13 +181,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 		}
 
 		try {
-			$event = $this->reportEvent(eventClass: $eventClass, report: $report);
-			if ($event === null) {
-				return false;
-			}
-
-			$this->eventDispatcher->dispatchTyped($event);
-			return true;
+			return $this->dispatchEvent(eventClass: $eventClass, report: $report);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: could not send a connection report to integriq',
@@ -196,6 +190,24 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 			return false;
 		}//end try
 	}//end dispatchReport()
+
+	/**
+	 * Build the status event of a report and dispatch it.
+	 *
+	 * @param class-string         $eventClass The event class integriq defines.
+	 * @param array<string, mixed> $report     The report to send.
+	 *
+	 * @return bool True when the event was dispatched.
+	 */
+	private function dispatchEvent(string $eventClass, array $report): bool {
+		$event = $this->reportEvent(eventClass: $eventClass, report: $report);
+		if ($event === null) {
+			return false;
+		}
+
+		$this->eventDispatcher->dispatchTyped($event);
+		return true;
+	}//end dispatchEvent()
 
 	/**
 	 * The status event of a report, or null when the class is not an event.

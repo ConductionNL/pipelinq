@@ -171,11 +171,22 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 			organisation: $dossier['organisation']
 		);
 
+		return $this->askedOf(saved: $saved);
+	}//end ask()
+
+	/**
+	 * The id and status of a saved question ticket.
+	 *
+	 * @param array<string, mixed> $saved The saved ticket object.
+	 *
+	 * @return array{id: string, status: string} The answer to the asker.
+	 */
+	private function askedOf(array $saved): array {
 		return [
 			'id' => $this->idOf(object: $saved),
 			'status' => (string)($saved['status'] ?? 'new'),
 		];
-	}//end ask()
+	}//end askedOf()
 
 	/**
 	 * The ticket a resident's question is saved as.
