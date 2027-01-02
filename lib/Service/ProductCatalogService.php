@@ -298,13 +298,14 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	private function resolveForClient(QuoteLine $line, array $client): array {
 		$product = $line->product;
 		$match = (new PriceListResolver())->select(
-			lists: $this->fetchPriceLists(),
-			client: $client,
-			productId: (string)($product['id'] ?? ($product['@self']['id'] ?? ($product['uuid'] ?? ''))),
-			variantSku: $line->variantSku,
-			quantity: $line->quantity,
-			currency: self::currencyCode(currency: $line->currency),
-			day: new DateTimeImmutable('today')
+			source: ['lists' => $this->fetchPriceLists(), 'client' => $client],
+			line: new PriceListLine(
+				productId: (string)($product['id'] ?? ($product['@self']['id'] ?? ($product['uuid'] ?? ''))),
+				sku: trim((string)$line->variantSku),
+				quantity: $line->quantity,
+				currency: self::currencyCode(currency: $line->currency),
+				day: new DateTimeImmutable('today')
+			)
 		);
 
 		if ($match === null) {
