@@ -52,10 +52,7 @@
 			<NcTextField
 				id="client-board-name"
 				:label="t('pipelinq', 'Name')"
-				labelOutside
-				:modelValue="form.name"
-				:error="!!shownErrors.name"
-				:helperText="shownErrors.name"
+				v-bind="textField('name')"
 				:maxlength="255"
 				data-testid="client-name-input"
 				@update:modelValue="(v) => (form.name = v)" />
@@ -67,10 +64,7 @@
 			<NcTextField
 				id="client-board-email"
 				:label="t('pipelinq', 'Email')"
-				labelOutside
-				:modelValue="form.email"
-				:error="!!shownErrors.email"
-				:helperText="shownErrors.email"
+				v-bind="textField('email')"
 				type="email"
 				data-testid="client-email-input"
 				@update:modelValue="(v) => (form.email = v)" />
@@ -82,10 +76,7 @@
 			<NcTextField
 				id="client-board-phone"
 				:label="t('pipelinq', 'Phone')"
-				labelOutside
-				:modelValue="form.phone"
-				:error="!!shownErrors.phone"
-				:helperText="shownErrors.phone"
+				v-bind="textField('phone')"
 				data-testid="client-phone-input"
 				@update:modelValue="(v) => (form.phone = v)" />
 		</div>
@@ -152,10 +143,7 @@
 			<NcTextField
 				id="client-board-website"
 				:label="t('pipelinq', 'Website')"
-				labelOutside
-				:modelValue="form.website"
-				:error="!!shownErrors.website"
-				:helperText="shownErrors.website"
+				v-bind="textField('website')"
 				data-testid="client-website-input"
 				@update:modelValue="(v) => (form.website = v)" />
 		</div>
@@ -232,11 +220,8 @@
 			<label for="client-name">{{ t('pipelinq', 'Name') }} *</label>
 			<NcTextField
 				id="client-name"
-				labelOutside
+				v-bind="textField('name')"
 				:label="t('pipelinq', 'Name')"
-				:modelValue="form.name"
-				:error="!!shownErrors.name"
-				:helperText="shownErrors.name"
 				:maxlength="255"
 				data-testid="client-name-input"
 				@update:modelValue="(v) => (form.name = v)" />
@@ -277,11 +262,8 @@
 				<label for="client-email">{{ t('pipelinq', 'Email') }}</label>
 				<NcTextField
 					id="client-email"
-					labelOutside
+					v-bind="textField('email')"
 					:label="t('pipelinq', 'Email')"
-					:modelValue="form.email"
-					:error="!!shownErrors.email"
-					:helperText="shownErrors.email"
 					type="email"
 					data-testid="client-email-input"
 					@update:modelValue="(v) => (form.email = v)" />
@@ -293,11 +275,8 @@
 				<label for="client-phone">{{ t('pipelinq', 'Phone') }}</label>
 				<NcTextField
 					id="client-phone"
-					labelOutside
+					v-bind="textField('phone')"
 					:label="t('pipelinq', 'Phone')"
-					:modelValue="form.phone"
-					:error="!!shownErrors.phone"
-					:helperText="shownErrors.phone"
 					data-testid="client-phone-input"
 					@update:modelValue="(v) => (form.phone = v)" />
 			</div>
@@ -305,11 +284,8 @@
 				<label for="client-website">{{ t('pipelinq', 'Website') }}</label>
 				<NcTextField
 					id="client-website"
-					labelOutside
+					v-bind="textField('website')"
 					:label="t('pipelinq', 'Website')"
-					:modelValue="form.website"
-					:error="!!shownErrors.website"
-					:helperText="shownErrors.website"
 					data-testid="client-website-input"
 					@update:modelValue="(v) => (form.website = v)" />
 			</div>
@@ -765,6 +741,21 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The bound props of a text field of the form: its value, and its error once one is shown.
+		 *
+		 * @param {string} key The form field.
+		 * @return {object}
+		 */
+		textField(key) {
+			return {
+				labelOutside: true,
+				modelValue: this.form[key],
+				error: !!this.shownErrors[key],
+				helperText: this.shownErrors[key],
+			}
+		},
+
 		/**
 		 * Ask for a client that already has this e-mail address or this name.
 		 *
