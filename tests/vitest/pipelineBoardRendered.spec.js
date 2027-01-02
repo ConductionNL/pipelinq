@@ -501,6 +501,45 @@ describe('the pipeline board as drawn', () => {
 		expect(second).toEqual([...first].reverse())
 	})
 
+	it('shows each item value in the list, an em-dash for a lead without one, and sorts on it', async () => {
+		boardItems.push(lead('e', 'New', { value: undefined }))
+		allLeads = [...boardItems]
+		const wrapper = await mountBoard()
+		wrapper.vm.viewMode = 'list'
+		await flushPromises()
+
+		const headers = wrapper.findAll('th')
+		const valueIndex = headers.findIndex((th) => th.text().startsWith('Value'))
+		expect(valueIndex).toBeGreaterThan(-1)
+
+		const valueOf = (title) =>
+			wrapper
+				.findAll('.list-row')
+				.find((r) => r.find('.list-title').text().startsWith(title))
+				.findAll('td')
+				[valueIndex].text()
+		expect(valueOf('Lead a')).toContain('100')
+		expect(valueOf('Lead e')).toBe('—')
+
+		await headers[valueIndex].find('button').trigger('click')
+		const ascending = wrapper.findAll('.list-row').map((r) =>
+			r
+				.find('.list-title')
+				.text()
+				.replace(/ Stale$/, ''),
+		)
+		expect(ascending).toEqual(['Lead e', 'Lead c', 'Lead a', 'Lead b', 'Lead d'])
+
+		await headers[valueIndex].find('button').trigger('click')
+		const descending = wrapper.findAll('.list-row').map((r) =>
+			r
+				.find('.list-title')
+				.text()
+				.replace(/ Stale$/, ''),
+		)
+		expect(descending).toEqual([...ascending].reverse())
+	})
+
 	it('links the cards view switch to the leads list through the router', async () => {
 		const resolve = vi.fn(() => ({ href: '/apps/pipelinq/leads' }))
 		const wrapper = await mountBoard({ $router: { resolve } })

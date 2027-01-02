@@ -34,6 +34,7 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 - AND entities without a totalsProperty (e.g., requests) MUST contribute EUR 0
 
 #### Scenario: List view shows value column
+@e2e exclude covered by tests/vitest/pipelineBoardRendered.spec.js 'shows each item value in the list, an em-dash for a lead without one, and sorts on it' (vitest): the list has a Value column with each item's value, a lead without a value shows an em-dash, and a click on the Value header sorts ascending and a second click descending
 - GIVEN the pipeline is in list view mode
 - THEN the Value column MUST be present and show individual item values
 - AND leads without a value MUST show an em-dash
