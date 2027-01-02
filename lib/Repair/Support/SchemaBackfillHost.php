@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Repair\Support;
 
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\ResolvesRegister;
+use OCP\Migration\IOutput;
 
 /**
  * For a repair step with an IAppConfig `$appConfig`, a ContainerInterface `$container`,
@@ -46,4 +47,28 @@ trait SchemaBackfillHost {
 	 * @var int
 	 */
 	private const BATCH_LIMIT = 10000;
+
+	/**
+	 * Open a backfill run: the configured register id and OpenRegister's ObjectService.
+	 *
+	 * @param IOutput $output      Output.
+	 * @param string  $skipMessage What to report when the step is not configured.
+	 * @param bool    $configured  False when a schema the step needs is not configured.
+	 *
+	 * @return array{register: string, objectService: object}|null Null when the run must stop, already reported.
+	 */
+	private function openBackfill(IOutput $output, string $skipMessage, bool $configured = true): ?array {
+		$register = $this->resolvedRegisterId();
+		if ($register === '' || $configured === false) {
+			$output->info($skipMessage);
+			return null;
+		}
+
+		$objectService = $this->objectServiceFor(output: $output);
+		if ($objectService === null) {
+			return null;
+		}
+
+		return ['register' => $register, 'objectService' => $objectService];
+	}//end openBackfill()
 }//end trait

@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\ArticleServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\AttributionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\BlastAudienceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingFiguresServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
@@ -149,6 +150,7 @@ use OCA\Pipelinq\Kernel\Contracts\MdmObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\MergedAwayCardInterface;
 use OCA\Pipelinq\Kernel\Contracts\MergedAwayStampInterface;
+use OCA\Pipelinq\Kernel\Contracts\MessagingContactReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\MessagingServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MockPipelineCleanupServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NaviServiceInterface;
@@ -228,7 +230,9 @@ use OCA\Pipelinq\Kernel\Contracts\SchemaSlugMapInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchConsoleImportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchQueryReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SegmentSignalsInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SettingsReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqStockReaderInterface;
@@ -271,6 +275,8 @@ use OCA\Pipelinq\Kernel\Contracts\UplListImporterInterface;
 use OCA\Pipelinq\Kernel\Contracts\VatRatesInterface;
 use OCA\Pipelinq\Kernel\Contracts\WalkInQueueServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WatchEventStoreInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebChatAgentInterface;
+use OCA\Pipelinq\Kernel\Contracts\WebChatVisitorInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormIntakeServiceInterface;
@@ -371,10 +377,14 @@ use OCA\Pipelinq\Service\Settings\SchemaSlugMap;
 use OCA\Pipelinq\Service\Sla\SlaEntitySweeper;
 use OCA\Pipelinq\Service\Sla\SlaSweepSource;
 use OCA\Pipelinq\Service\Social\ConnectionAuditService;
+use OCA\Pipelinq\Service\Social\SocialAdapterLookupInterface;
+use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialPublicationStore;
+use OCA\Pipelinq\Service\Social\SocialReadinessLookupInterface;
 use OCA\Pipelinq\Service\Store\StoreInstallLedger;
 use OCA\Pipelinq\Service\Store\StoreTemplateAssembler;
 use OCA\Pipelinq\Service\Upl\UplListImporter;
+use OCA\Pipelinq\Service\WebChat\WebChatService;
 use OCA\Pipelinq\Service\WebForm\FormsQuestionReader;
 use OCA\Pipelinq\Service\WebForm\HeldObjectDrain;
 use OCA\Pipelinq\Service\WebForm\WebFormBindingCheck;
@@ -484,6 +494,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(AvailabilityServiceInterface::class, AvailabilityService::class);
 		$context->registerServiceAlias(BerichtenboxServiceInterface::class, BerichtenboxService::class);
 		$context->registerServiceAlias(BlastServiceInterface::class, BlastService::class);
+		$context->registerServiceAlias(BlastAudienceInterface::class, BlastService::class);
 		$context->registerServiceAlias(BookingFiguresServiceInterface::class, BookingFiguresService::class);
 		$context->registerServiceAlias(BookingServiceInterface::class, BookingService::class);
 	}//end registerAliasesPart1()
@@ -680,6 +691,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(MergedAwayCardInterface::class, MergedAwayCard::class);
 		$context->registerServiceAlias(MergedAwayStampInterface::class, MergedAwayStamp::class);
 		$context->registerServiceAlias(MessagingServiceInterface::class, MessagingService::class);
+		$context->registerServiceAlias(MessagingContactReaderInterface::class, MessagingService::class);
 		$context->registerServiceAlias(MockPipelineCleanupServiceInterface::class, MockPipelineCleanupService::class);
 		$context->registerServiceAlias(NaviServiceInterface::class, NaviService::class);
 		$context->registerServiceAlias(NoteEventServiceInterface::class, NoteEventService::class);
@@ -801,8 +813,10 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart14(IRegistrationContext $context): void {
 		$context->registerServiceAlias(SegmentServiceInterface::class, SegmentService::class);
+		$context->registerServiceAlias(SegmentSignalsInterface::class, SegmentService::class);
 		$context->registerServiceAlias(SemanticHandoffServiceInterface::class, SemanticHandoffService::class);
 		$context->registerServiceAlias(SettingsServiceInterface::class, SettingsService::class);
+		$context->registerServiceAlias(SettingsReaderInterface::class, SettingsService::class);
 		$context->registerServiceAlias(ShillinqApServiceInterface::class, ShillinqApService::class);
 		$context->registerServiceAlias(ShillinqStockReaderInterface::class, ShillinqStockReader::class);
 		$context->registerServiceAlias(ShillinqWipServiceInterface::class, ShillinqWipService::class);
@@ -877,6 +891,8 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart17(IRegistrationContext $context): void {
 		$context->registerServiceAlias(WatchEventStoreInterface::class, WatchEventStore::class);
+		$context->registerServiceAlias(WebChatAgentInterface::class, WebChatService::class);
+		$context->registerServiceAlias(WebChatVisitorInterface::class, WebChatService::class);
 		$context->registerServiceAlias(WebFormBindingCheckInterface::class, WebFormBindingCheck::class);
 		$context->registerServiceAlias(WebFormFinderInterface::class, WebFormFinder::class);
 		$context->registerServiceAlias(WebFormIntakeServiceInterface::class, WebFormIntakeService::class);
@@ -892,7 +908,7 @@ final class ContractBindings {
 	}//end registerAliasesPart17()
 
 	/**
-	 * Alias contracts ZtcClientInterface to ZtcClientInterface (in registration order) to their implementations.
+	 * Alias contracts ZtcClientInterface and the two social adapter lookups (in registration order) to their implementations.
 	 *
 	 * @param IRegistrationContext $context Registration context
 	 *
@@ -902,6 +918,8 @@ final class ContractBindings {
 	 */
 	private function registerAliasesPart18(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ZtcClientInterface::class, ZtcClient::class);
+		$context->registerServiceAlias(SocialAdapterLookupInterface::class, SocialAdapterRegistry::class);
+		$context->registerServiceAlias(SocialReadinessLookupInterface::class, SocialAdapterRegistry::class);
 	}//end registerAliasesPart18()
 
 

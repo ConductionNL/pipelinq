@@ -78,4 +78,15 @@ interface MenuStructureInterface {
 	 * @spec openspec/specs/navigation-ia/spec.md#REQ-NIA-104
 	 */
 	public function normaliseModules(string $stored): string;
+
+	/**
+	 * The initial states of the structure and its modules, each normalised, keyed by state name.
+	 *
+	 * @param callable $read Gives the stored value of a state key: `fn (string $key): string`.
+	 *
+	 * @return array<string, string> The structure under KEY and the modules under MODULES_KEY.
+	 *
+	 * @spec openspec/specs/navigation-ia/spec.md#REQ-NIA-101
+	 */
+	public function statesFrom(callable $read): array;
 }//end interface

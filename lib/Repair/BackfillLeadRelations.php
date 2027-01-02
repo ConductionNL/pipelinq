@@ -169,23 +169,21 @@ class BackfillLeadRelations implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		$register = $this->resolvedRegisterId();
 		$leadSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		$pipelineSchema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'pipeline_schema', '');
 
-		if ($register === '' || $leadSchema === '') {
-			$output->info('BackfillLeadRelations: pipelinq register or lead schema not configured, skipping');
+		$run = $this->openBackfill(
+			output: $output,
+			skipMessage: 'BackfillLeadRelations: pipelinq register or lead schema not configured, skipping',
+			configured: $leadSchema !== ''
+		);
+		if ($run === null) {
 			return;
 		}
 
-		$objectService = $this->objectServiceFor(output: $output);
-		if ($objectService === null) {
-			return;
-		}
-
-		$context = ['register' => $register, 'schema' => $leadSchema];
+		$context = ['register' => $run['register'], 'schema' => $leadSchema];
 		$this->backfillAll(
-			store: ['objectService' => $objectService, 'context' => $context, 'pipelineSchema' => $pipelineSchema],
+			store: ['objectService' => $run['objectService'], 'context' => $context, 'pipelineSchema' => $pipelineSchema],
 			output: $output
 		);
 	}//end run()

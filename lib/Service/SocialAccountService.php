@@ -53,7 +53,7 @@ use OCA\Pipelinq\Kernel\Contracts\SocialAccountServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
-use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
+use OCA\Pipelinq\Service\Social\SocialReadinessLookupInterface;
 use OCA\Pipelinq\Service\Social\SocialReadiness;
 use OCA\Pipelinq\Service\Support\ClientWritableFields;
 use OCP\IGroupManager;
@@ -142,7 +142,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 * Constructor.
 	 *
 	 * @param ConfiguredListObjectStoreInterface $store The register-scoped object plumbing.
-	 * @param SocialAdapterRegistry $registry The network adapters and their readiness.
+	 * @param SocialReadinessLookupInterface $registry The network adapters and their readiness.
 	 * @param BrokerCredentialReader $credentials Metadata-only reads of a brokered credential.
 	 * @param ObjectOwnerAccessPolicy $policy Owner-or-privileged policy, for company accounts.
 	 * @param IGroupManager $groupManager Group manager, for the administrator half of the personal guard.
@@ -152,7 +152,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 */
 	public function __construct(
 		private readonly ConfiguredListObjectStoreInterface $store,
-		private readonly SocialAdapterRegistry $registry,
+		private readonly SocialReadinessLookupInterface $registry,
 		private readonly BrokerCredentialReader $credentials,
 		private readonly ObjectOwnerAccessPolicy $policy,
 		private readonly IGroupManager $groupManager,

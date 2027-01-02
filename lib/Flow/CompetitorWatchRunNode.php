@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
+use OCA\Pipelinq\Service\Support\CompetitorWatchSettings;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
@@ -221,7 +222,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 			return (int)$config['limit'];
 		}
 
-		return CompetitorWatchServiceInterface::DEFAULT_LIMIT;
+		return CompetitorWatchSettings::DEFAULT_LIMIT;
 	}//end limitOf()
 
 	/**

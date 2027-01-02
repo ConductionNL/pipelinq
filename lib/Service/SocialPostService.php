@@ -53,7 +53,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\SocialPostServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
-use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
+use OCA\Pipelinq\Service\Social\SocialAdapterLookupInterface;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use OCA\Pipelinq\Service\Social\SocialPublicationStore;
@@ -192,7 +192,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	 *
 	 * @param ConfiguredListObjectStoreInterface $store The register-scoped object plumbing.
 	 * @param SocialAccountService $accounts The accounts and their ownership guard.
-	 * @param SocialAdapterRegistry $registry The network adapters.
+	 * @param SocialAdapterLookupInterface $registry The network adapters.
 	 * @param SocialPublicationStore $publications The per-account result rows.
 	 * @param SocialAdvocacyService $advocacy The prepared-share path.
 	 * @param CampaignLinkDecorator $links The campaign UTM decorator the mailings already use.
@@ -205,7 +205,7 @@ class SocialPostService implements SocialPostServiceInterface {
 	public function __construct(
 		private readonly ConfiguredListObjectStoreInterface $store,
 		private readonly SocialAccountService $accounts,
-		private readonly SocialAdapterRegistry $registry,
+		private readonly SocialAdapterLookupInterface $registry,
 		private readonly SocialPublicationStore $publications,
 		private readonly SocialAdvocacyService $advocacy,
 		private readonly CampaignLinkDecorator $links,

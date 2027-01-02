@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SegmentSignalsInterface;
 use OCA\Pipelinq\Service\Marketing\SegmentObjectStore;
 use OCA\Pipelinq\Service\Marketing\SegmentNarrowing;
 use OCA\Pipelinq\Service\Marketing\SegmentRuleTree;
@@ -71,7 +72,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-02-segment-service/tasks.md#task-2.1
  */
-class SegmentService implements SegmentServiceInterface {
+class SegmentService implements SegmentServiceInterface, SegmentSignalsInterface {
 	use PayloadToArray;
 	use ContainerObjectService;
 	use SavedPayloadId;

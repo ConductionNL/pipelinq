@@ -28,12 +28,9 @@ namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Kernel\Contracts\TicketPhoneNumberInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
-use OCA\Pipelinq\Repair\Support\TicketBackfillRows;
-use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\JsonSerializableToArray;
+use OCA\Pipelinq\Repair\Support\TicketBackfillStep;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -46,16 +43,7 @@ use Throwable;
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
  */
-class BackfillTicketPhoneE164 implements IRepairStep {
-	use FirstAdminUser;
-	use TicketBackfillRows;
-	use JsonSerializableToArray;
-
-	/**
-	 * Tickets read per batch.
-	 */
-	public const BATCH_SIZE = 500;
-
+class BackfillTicketPhoneE164 extends TicketBackfillStep {
 	/**
 	 * Constructor.
 	 *
@@ -65,11 +53,12 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 	 * @param LoggerInterface   $logger        PSR logger.
 	 */
 	public function __construct(
-		private readonly TicketServiceInterface $ticketService,
+		TicketServiceInterface $ticketService,
 		private readonly TicketPhoneNumberInterface $phoneNumber,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
+		IGroupManager $groupManager,
+		LoggerInterface $logger,
 	) {
+		parent::__construct(ticketService: $ticketService, groupManager: $groupManager, logger: $logger);
 	}//end __construct()
 
 	/**

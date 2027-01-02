@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -58,14 +59,14 @@ class SystemAccountAddressBook {
 	/**
 	 * Constructor.
 	 *
-	 * @param SystemServiceAccount $account   The account that needs the book.
+	 * @param SystemAccountRunnerInterface $account   The account that needs the book.
 	 * @param ContainerInterface   $container Reaches the CardDAV backend.
 	 * @param LoggerInterface      $logger    PSR logger.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
-		private readonly SystemServiceAccount $account,
+		private readonly SystemAccountRunnerInterface $account,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {

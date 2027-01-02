@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalServiceAccount;
+use OCA\Pipelinq\Service\Support\PortalTenantDefaults;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -209,12 +210,12 @@ class PortalAdminController extends Controller {
 	 * @return string The tenant id.
 	 */
 	private function tenantId(): string {
-		$value = $this->request->getParam('tenantId', PortalTenantServiceInterface::DEFAULT_TENANT);
+		$value = $this->request->getParam('tenantId', PortalTenantDefaults::DEFAULT_TENANT);
 		if (is_string($value) === true && trim($value) !== '') {
 			return trim($value);
 		}
 
-		return PortalTenantServiceInterface::DEFAULT_TENANT;
+		return PortalTenantDefaults::DEFAULT_TENANT;
 	}//end tenantId()
 
 	/**

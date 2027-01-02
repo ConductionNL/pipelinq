@@ -37,7 +37,7 @@
 </template>
 
 <script>
-import { CnIndexPage, openRowTarget } from '@conduction/nextcloud-vue'
+import { CnIndexPage } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton } from '@nextcloud/vue'
 import { exportApi } from '../../services/exportApi.js'
@@ -82,11 +82,7 @@ export default {
 		 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 		 */
 		openDestination(row, event) {
-			openRowTarget(
-				event,
-				{ name: 'ExportDestinationDetail', params: { id: row.id } },
-				this.$router,
-			)
+			this.openRowRoute('ExportDestinationDetail', row, event)
 		},
 
 		/**
@@ -103,20 +99,19 @@ export default {
 		 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-destination-configuration-and-validation-req-bie-001
 		 */
 		async testConnection(row) {
-			this.busyId = row.id
-			try {
-				const result = await exportApi.testDestination(row.id)
-				if (result.valid) {
-					showSuccess(this.t('pipelinq', 'Connection valid'))
-				} else {
-					showError(this.t('pipelinq', 'Connection failed'))
+			await this.runRowAction(row, async () => {
+				try {
+					const result = await exportApi.testDestination(row.id)
+					if (result.valid) {
+						showSuccess(this.t('pipelinq', 'Connection valid'))
+					} else {
+						showError(this.t('pipelinq', 'Connection failed'))
+					}
+					await this.refresh()
+				} catch {
+					showError(this.t('pipelinq', 'Connection test failed'))
 				}
-				await this.refresh()
-			} catch {
-				showError(this.t('pipelinq', 'Connection test failed'))
-			} finally {
-				this.busyId = null
-			}
+			})
 		},
 	},
 }

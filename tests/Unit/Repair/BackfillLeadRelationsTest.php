@@ -124,6 +124,7 @@ class FakeBackfillObjectService {
  */
 #[CoversClass(\OCA\Pipelinq\Repair\BackfillLeadRelations::class)]
 #[UsesClass(\OCA\Pipelinq\Service\LeadStagePlacer::class)]
+#[UsesClass(\OCA\Pipelinq\Service\LeadPipelineChoice::class)]
 #[UsesClass(\OCA\Pipelinq\Repair\LeadBackfillPass::class)]
 #[UsesTrait(\OCA\Pipelinq\Repair\Support\ReadsSchemaRows::class)]
 #[UsesTrait(\OCA\Pipelinq\Util\SerialisedPayload::class)]

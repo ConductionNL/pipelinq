@@ -36,22 +36,7 @@ use OCA\Pipelinq\Service\Messaging\MessageRoute;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface MessagingServiceInterface {
-
-	/**
-	 * Load a contact / client object by id (per-object accessibility guard).
-	 *
-	 * Returns null when OpenRegister is absent, the register is unconfigured,
-	 * or the object does not exist — the caller treats null as "not accessible"
-	 * and refuses before any adapter is invoked (no-admin-idor).
-	 *
-	 * @param string $contactId Contact or client UUID.
-	 *
-	 * @return array<string, mixed>|null The object, or null.
-	 *
-	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-004-server-side-send-endpoint
-	 */
-	public function loadContact(string $contactId): ?array;
+interface MessagingServiceInterface extends MessagingContactReaderInterface {
 
 	/**
 	 * Load one channelMessage row through the register RBAC.
