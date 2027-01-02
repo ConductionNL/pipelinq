@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -93,11 +95,13 @@ class QuoteSigningDocumentCoverageTest extends TestCase {
 			}
 
 			/**
-			 * @param mixed ...$args Named args.
+			 * @param FileTarget $target The object.
+			 * @param FileUpload $upload The file.
 			 *
 			 * @return void
 			 */
-			public function addFile(...$args): void {
+			public function addFile(FileTarget $target, FileUpload $upload): void {
+				$args = ['objectEntity' => $target->object, 'registerId' => $target->registerId, 'fileName' => $upload->fileName, 'content' => $upload->content, 'share' => $upload->share, 'tags' => $upload->tags];
 				if ($this->failAdd === true) {
 					throw new RuntimeException('disk full');
 				}

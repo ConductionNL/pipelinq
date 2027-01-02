@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Ticket;
 
+use OCA\OpenRegister\Service\File\FileTarget;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Ticket\TicketUploads;
 use PHPUnit\Framework\TestCase;
@@ -277,18 +279,20 @@ class TicketUploadsTest extends TestCase {
 			}
 
 			/**
-			 * OpenRegister's published addFile contract.
+			 * OpenRegister's typed addFile contract.
 			 *
-			 * @param string        $objectEntity The object id.
-			 * @param string        $registerId   The register the object lives in.
-			 * @param string        $fileName     The name.
-			 * @param string        $content      The content.
-			 * @param bool          $share        Whether to share.
-			 * @param array<string> $tags         The tags.
+			 * @param FileTarget $target The object and its register.
+			 * @param FileUpload $upload The name, content, share toggle and tags.
 			 *
 			 * @return object The file.
 			 */
-			public function addFile(string $objectEntity, string $registerId, string $fileName, string $content, bool $share, array $tags): object {
+			public function addFile(FileTarget $target, FileUpload $upload): object {
+				$objectEntity = $target->object;
+				$registerId   = $target->registerId;
+				$fileName     = $upload->fileName;
+				$content      = $upload->content;
+				$share        = $upload->share;
+				$tags         = $upload->tags;
 				if ($this->fails === true) {
 					throw new RuntimeException('disk full');
 				}
