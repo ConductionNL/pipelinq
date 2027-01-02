@@ -8,7 +8,10 @@
  * `cn:page:refresh`, which the approval step in the page header sends after
  * a move.
  *
- * The section defines `load()`.
+ * The mixin also runs the read itself: `load()` skips a section without an
+ * id, keeps `loading` and `error` up to date and sets `loaded` once the first
+ * read ended. The section defines `readSection(id)`, which fetches and stores
+ * its data, and `loadFailedMessage()`, the error it shows when that throws.
  *
  * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
  */
@@ -26,6 +29,14 @@ export default {
 			type: String,
 			default: '',
 		},
+	},
+
+	data() {
+		return {
+			loading: false,
+			loaded: false,
+			error: '',
+		}
 	},
 
 	mounted() {
@@ -52,6 +63,31 @@ export default {
 			}
 			const context = this.cnSectionContext || {}
 			return context.objectId || context.id || ''
+		},
+
+		/**
+		 * Read the section's data for its post, when it has one.
+		 *
+		 * @return {Promise<void>} Resolves once the read ended, also when it failed.
+		 * @spec openspec/specs/social-posts/spec.md#requirement-one-post-carries-per-network-variants
+		 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
+		 */
+		async load() {
+			const id = this.effectiveId()
+			if (!id) {
+				return
+			}
+
+			this.loading = true
+			this.error = ''
+			try {
+				await this.readSection(id)
+			} catch {
+				this.error = this.loadFailedMessage()
+			} finally {
+				this.loading = false
+				this.loaded = true
+			}
 		},
 	},
 }
