@@ -12,9 +12,9 @@ use PHPUnit\Framework\TestCase;
 class FilterTest extends TestCase {
 	private Filter $filter;
 	protected function setUp(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$this->filter = new Filter($l10n, $urlGenerator);
 	}
 	public function testGetIdentifierReturnsPipelinq(): void {

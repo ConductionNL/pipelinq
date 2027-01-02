@@ -60,7 +60,7 @@ final class ClientCustomFieldPurgeJobTest extends TestCase {
 	public function testItClearsAsTheAdministrator(): void {
 		$user = $this->createMock(type: IUser::class);
 		$users = $this->createMock(type: IUserManager::class);
-		$users->method('get')->with('anouk')->willReturn($user);
+		$users->expects($this->atLeastOnce())->method('get')->with('anouk')->willReturn($user);
 		$session = $this->createMock(type: IUserSession::class);
 		$set = [];
 		$session->method('setUser')->willReturnCallback(

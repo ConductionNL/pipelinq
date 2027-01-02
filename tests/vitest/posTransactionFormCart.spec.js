@@ -141,6 +141,33 @@ describe('PosTransactionForm barcode', () => {
 		expect(ctx.barcode).toBe(' 8712 ')
 		expect(ctx.lines).toEqual([])
 	})
+
+	/**
+	 * @spec openspec/specs/pos-barcode-scan/spec.md#scenario-ambiguous-match-shows-dutch-error
+	 */
+	it('reports a barcode that more than one product carries and adds no line', async () => {
+		http.post.mockRejectedValue({
+			response: {
+				status: 409,
+				data: {
+					status: 'ambiguous',
+					barcode: '8712345000124',
+					products: [{ id: 'p-1' }, { id: 'p-2' }],
+				},
+			},
+		})
+		const ctx = context({ barcode: '8712345000124', scanMessage: 'old' })
+		await ctx.addFromBarcode()
+		expect(dialogs.showError).toHaveBeenCalledWith(
+			'Multiple products found for barcode 8712345000124',
+		)
+		expect(dialogs.showError).not.toHaveBeenCalledWith(
+			'No product found for barcode 8712345000124',
+		)
+		expect(ctx.scanMessage).toBe('')
+		expect(ctx.barcode).toBe('8712345000124')
+		expect(ctx.lines).toEqual([])
+	})
 })
 
 describe('PosTransactionForm lines', () => {

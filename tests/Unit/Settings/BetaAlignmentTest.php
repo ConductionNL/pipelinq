@@ -89,7 +89,7 @@ class BetaAlignmentTest extends TestCase {
 	public function testEveryIntroFeatureClaimIsTracedToCode(): void {
 		$intro = $this->read(path: 'docs/intro.md');
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appPath);
 		$schemas = ((new ConfigFileLoaderService($appManager))->loadConfigurationFile()['components']['schemas'] ?? []);
 

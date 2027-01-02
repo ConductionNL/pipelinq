@@ -100,7 +100,7 @@ class ExportRunControllerTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		$this->controller = new ExportRunController($this->request,
@@ -121,7 +121,7 @@ class ExportRunControllerTest extends TestCase {
 	 * @return ExportRunController The controller.
 	 */
 	private function controllerLoggingTo(LoggerInterface $logger): ExportRunController {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new ExportRunController($this->request,
@@ -148,7 +148,7 @@ class ExportRunControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->policy->method('isExportAdmin')->willReturn($isAdmin);
@@ -203,8 +203,8 @@ class ExportRunControllerTest extends TestCase {
 	 */
 	public function testShowRunReturnsRunAndSnapshots(): void {
 		$this->authenticate('analyst');
-		$this->runs->method('getRun')->with(runId: 'r1')->willReturn(['id' => 'r1', 'status' => 'succeeded']);
-		$this->runs->method('listSnapshots')->with(runId: 'r1')->willReturn([['pipelinqSchemaName' => 'client']]);
+		$this->runs->expects($this->once())->method('getRun')->with(runId: 'r1')->willReturn(['id' => 'r1', 'status' => 'succeeded']);
+		$this->runs->expects($this->once())->method('listSnapshots')->with(runId: 'r1')->willReturn([['pipelinqSchemaName' => 'client']]);
 
 		$response = $this->controller->showRun('r1');
 		$data = $response->getData();
@@ -222,7 +222,7 @@ class ExportRunControllerTest extends TestCase {
 	public function testRetryRunRequeuesFromJob(): void {
 		$this->authenticate('analyst');
 		$this->runs->method('getRun')->willReturn(['id' => 'r1', 'jobId' => 'job-1', 'status' => 'failed']);
-		$this->jobs->method('getJob')->with(id: 'job-1')->willReturn(['id' => 'job-1', 'mode' => 'full']);
+		$this->jobs->expects($this->once())->method('getJob')->with(id: 'job-1')->willReturn(['id' => 'job-1', 'mode' => 'full']);
 		$this->runs->expects($this->once())
 			->method('createPendingRun')
 			->willReturn(['id' => 'r2', 'status' => 'pending']);
@@ -258,7 +258,7 @@ class ExportRunControllerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('ExportRunController::showRun failed', ['exception' => 'disk full']);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('analyst-1');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->policy->expects($this->once())->method('isExportAdmin')->with('analyst-1')->willReturn(true);

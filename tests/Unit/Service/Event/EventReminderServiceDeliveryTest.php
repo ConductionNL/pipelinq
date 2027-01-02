@@ -119,7 +119,7 @@ class EventReminderServiceDeliveryTest extends TestCase
         );
 
         $mailer = $this->createMock(type: IMailer::class);
-        $mailer->method('validateMailAddress')->with('sanne@example.org')->willReturn(true);
+        $mailer->expects($this->once())->method('validateMailAddress')->with('sanne@example.org')->willReturn(true);
         $mailer->method('createMessage')->willReturn($message);
         $mailer->expects($this->once())->method('send')->with($message);
 

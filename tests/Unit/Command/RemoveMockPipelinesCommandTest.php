@@ -82,7 +82,7 @@ class RemoveMockPipelinesCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalOrAnErrorFailsTheCommand(): void {
-		$refused = $this->createMock(type: MockPipelineCleanupService::class);
+		$refused = $this->createStub(type: MockPipelineCleanupService::class);
 		$refused->method('run')->willReturn([
 			'removed'  => [],
 			'kept'     => [],
@@ -93,7 +93,7 @@ class RemoveMockPipelinesCommandTest extends TestCase {
 		$this->assertSame(expected: Command::FAILURE, actual: $tester->execute([]));
 		$this->assertStringContainsString(needle: 'OpenRegister refused to remove "[Demo] Sales pipeline"', haystack: $tester->getDisplay());
 
-		$broken = $this->createMock(type: MockPipelineCleanupService::class);
+		$broken = $this->createStub(type: MockPipelineCleanupService::class);
 		$broken->method('run')->willThrowException(new \RuntimeException('Pipelinq is not configured: register is empty'));
 		$tester = new CommandTester(new RemoveMockPipelinesCommand(cleanup: $broken));
 		$this->assertSame(expected: Command::FAILURE, actual: $tester->execute([]));

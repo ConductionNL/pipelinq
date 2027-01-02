@@ -154,8 +154,9 @@ class OptionalNullTest(unittest.TestCase):
     def test_an_optional_property_may_be_null(self):
         self.assertEqual([], self.errors({'name': 'x', 'verified': None}))
 
-    def test_a_nested_optional_property_may_be_null(self):
-        self.assertEqual([], self.errors({'name': 'x', 'nested': {'note': None}}))
+    def test_a_nested_optional_property_may_not_be_null(self):
+        # OpenRegister validates a nested object's properties as declared, so null is refused there.
+        self.assertEqual(["None is not of type 'string'"], self.errors({'name': 'x', 'nested': {'note': None}}))
 
     def test_a_required_property_may_not_be_null(self):
         self.assertEqual(1, len(self.errors({'name': None})))

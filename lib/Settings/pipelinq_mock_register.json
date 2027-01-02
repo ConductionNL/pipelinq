@@ -9159,6 +9159,133 @@
         "audience": [
           "resident"
         ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "appointmentLocation",
+          "slug": "appointmentlocation-stadskantoor"
+        },
+        "name": "Stadskantoor",
+        "status": "active",
+        "address": "Markt 1, 1234 AB Zuiddrecht",
+        "timeZone": "Europe/Amsterdam",
+        "openingHours": [
+          {
+            "day": "monday",
+            "openTime": "08:30",
+            "closeTime": "17:00"
+          },
+          {
+            "day": "tuesday",
+            "openTime": "08:30",
+            "closeTime": "17:00"
+          },
+          {
+            "day": "wednesday",
+            "openTime": "08:30",
+            "closeTime": "17:00"
+          },
+          {
+            "day": "thursday",
+            "openTime": "08:30",
+            "closeTime": "17:00"
+          },
+          {
+            "day": "friday",
+            "openTime": "08:30",
+            "closeTime": "17:00"
+          }
+        ],
+        "closingDays": [
+          {
+            "date": "2027-04-27",
+            "reason": "Koningsdag"
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "appointmentLocation",
+          "slug": "appointmentlocation-wijkpost-noord"
+        },
+        "name": "Wijkpost Noord",
+        "status": "active",
+        "address": "Noorderplein 5, 1234 CD Zuiddrecht",
+        "timeZone": "Europe/Amsterdam",
+        "openingHours": [
+          {
+            "day": "monday",
+            "openTime": "09:00",
+            "closeTime": "16:00"
+          },
+          {
+            "day": "tuesday",
+            "openTime": "09:00",
+            "closeTime": "16:00"
+          },
+          {
+            "day": "wednesday",
+            "openTime": "09:00",
+            "closeTime": "16:00"
+          },
+          {
+            "day": "thursday",
+            "openTime": "09:00",
+            "closeTime": "16:00"
+          },
+          {
+            "day": "friday",
+            "openTime": "09:00",
+            "closeTime": "16:00"
+          }
+        ],
+        "closingDays": [
+          {
+            "date": "2027-12-25",
+            "reason": "Eerste kerstdag"
+          }
+        ]
+      },
+      {
+        "@self": {
+          "register": "pipelinq",
+          "schema": "appointmentLocation",
+          "slug": "appointmentlocation-servicepunt-oost"
+        },
+        "name": "Servicepunt Oost",
+        "status": "active",
+        "address": "Oosterstraat 12, 1234 EF Zuiddrecht",
+        "timeZone": "Europe/Amsterdam",
+        "openingHours": [
+          {
+            "day": "monday",
+            "openTime": "10:00",
+            "closeTime": "15:00"
+          },
+          {
+            "day": "tuesday",
+            "openTime": "10:00",
+            "closeTime": "15:00"
+          },
+          {
+            "day": "wednesday",
+            "openTime": "10:00",
+            "closeTime": "15:00"
+          },
+          {
+            "day": "thursday",
+            "openTime": "10:00",
+            "closeTime": "15:00"
+          },
+          {
+            "day": "friday",
+            "openTime": "10:00",
+            "closeTime": "15:00"
+          }
+        ],
+        "closingDays": []
       }
     ]
   }

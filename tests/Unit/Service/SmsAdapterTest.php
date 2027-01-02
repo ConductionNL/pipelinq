@@ -1123,7 +1123,7 @@ class SmsAdapterTest extends TestCase {
 	public function testAnExhaustedHardStopBudgetRefusesTheSendWithoutCallingTheProvider(): void {
 		$provider = ['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'messagebird', 'priority' => 1];
 
-		$this->providerRepo->method('findByVendor')->with('sms', 'messagebird')->willReturn($provider);
+		$this->providerRepo->expects($this->once())->method('findByVendor')->with('sms', 'messagebird')->willReturn($provider);
 		$this->consentService->method('canSend')->willReturn(true);
 		$this->budgetService->expects($this->once())->method('canSend')->willReturn(false);
 		$this->providerFactory->expects($this->never())->method('create');

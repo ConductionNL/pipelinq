@@ -63,16 +63,16 @@ class UplImportCommandTest extends TestCase {
 	 * @return CommandTester
 	 */
 	private function tester(?string $failUri = null): CommandTester {
-		$response = $this->createMock(IResponse::class);
+		$response = $this->createStub(IResponse::class);
 		$response->method('getBody')->willReturn(self::CSV);
-		$client = $this->createMock(IClient::class);
+		$client = $this->createStub(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url) use ($response): IResponse {
 				$this->downloads[] = $url;
 				return $response;
 			}
 		);
-		$clients = $this->createMock(IClientService::class);
+		$clients = $this->createStub(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
 		$objectService = new class ($failUri) {
@@ -94,15 +94,15 @@ class UplImportCommandTest extends TestCase {
 				return $object;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
-		$importer = new UplListImporter(new UplListParser(), $clients, $appConfig, $container, $this->createMock(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
+		$importer = new UplListImporter(new UplListParser(), $clients, $appConfig, $container, $this->createStub(LoggerInterface::class), registerResolver: new RegisterResolverService(appConfig: $appConfig));
 
 		return new CommandTester(new UplImportCommand($importer));
 	}//end tester()

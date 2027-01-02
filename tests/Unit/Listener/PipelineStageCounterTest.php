@@ -43,9 +43,9 @@ class PipelineStageCounterTest extends TestCase {
 	 */
 	private function counter(): PipelineStageCounter {
 		return new PipelineStageCounter(
-			objectService: $this->createMock(ObjectServiceInterface::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			logger: $this->createMock(LoggerInterface::class)
+			objectService: $this->createStub(ObjectServiceInterface::class),
+			appConfig: $this->createStub(IAppConfig::class),
+			logger: $this->createStub(LoggerInterface::class)
 		);
 	}//end counter()
 

@@ -125,7 +125,6 @@ export function pipelineOptionLabel(pipeline) {
 		'pipelinq',
 		'{pipeline} ({types})',
 		{ pipeline: title, types: types.join(', ') },
-		undefined,
 		{ escape: false },
 	)
 }

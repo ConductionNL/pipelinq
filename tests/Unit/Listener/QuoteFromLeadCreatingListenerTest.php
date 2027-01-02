@@ -61,7 +61,7 @@ class QuoteFromLeadCreatingListenerTest extends TestCase {
 		);
 
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with(MainRegisterReaderInterface::class)->willReturn($reader);
+		$container->method('get')->willReturnMap([[MainRegisterReaderInterface::class, $reader]]);
 
 		return new QuoteFromLeadCreatingListener(appConfig: $config, container: $container);
 	}//end listener()

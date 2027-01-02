@@ -69,7 +69,16 @@ final class PortalRequestTypes {
 		'bug' => ['environment', 'affectedApp', 'noticedAt', 'impactScope'],
 		'storing' => ['environment', 'affectedApp', 'noticedAt', 'impactScope'],
 		'vraag' => ['environment', 'topic'],
-		'aanvraag' => ['environment', 'appToInstall', 'desiredStart'],
+		'aanvraag' => [
+			'environment',
+			'appToInstall',
+			'desiredStart',
+			'organisationName',
+			'package',
+			'userCount',
+			'requestedAddress',
+			'dataLocation',
+		],
 	];
 
 	/**
@@ -98,6 +107,71 @@ final class PortalRequestTypes {
 	];
 
 	/**
+	 * The packages a new environment can be asked for in, as board
+	 * commonground/Start names them.
+	 *
+	 * @var array<string, string>
+	 */
+	public const PACKAGES = [
+		'start' => 'Start',
+		'gemeente' => 'Gemeente',
+		'gemeentePlus' => 'Gemeente plus',
+	];
+
+	/**
+	 * Where the data of a new environment can be stored.
+	 *
+	 * @var array<string, string>
+	 */
+	public const DATA_LOCATIONS = [
+		'nl' => 'Nederland',
+		'eu' => 'Europese Unie',
+	];
+
+	/**
+	 * The fields the createRequest action adds for the request types, in form order.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FIELDS = [
+		'requestType',
+		'environment',
+		'affectedApp',
+		'topic',
+		'appToInstall',
+		'noticedAt',
+		'impactScope',
+		'desiredStart',
+		'organisationName',
+		'package',
+		'userCount',
+		'requestedAddress',
+		'dataLocation',
+	];
+
+	/**
+	 * Per field its label and help in the form, before the widgets and
+	 * conditions are added (fieldConfigs).
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	public const FIELD_CONFIGS = [
+		'requestType' => ['label' => 'Soort ticket'],
+		'environment' => ['label' => 'Waar gebeurde het?', 'help' => 'De omgeving waar het om gaat, of Anders of N.v.t.'],
+		'affectedApp' => ['label' => 'In welke app?', 'help' => 'De app die het niet goed doet.'],
+		'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
+		'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
+		'noticedAt' => ['label' => 'Wanneer zag je het?', 'input' => 'datetime'],
+		'impactScope' => ['label' => 'Hoeveel mensen last?', 'help' => "Alleen ik, een paar collega's, iedereen, of N.v.t."],
+		'desiredStart' => ['label' => 'Gewenste start', 'help' => 'Bij een aanvraag: vanaf wanneer je het nodig hebt.', 'input' => 'date'],
+		'organisationName' => ['label' => 'Naam van je organisatie', 'help' => 'Bij een nieuwe omgeving: voor wie de omgeving is.'],
+		'package' => ['label' => 'Pakket', 'help' => 'Bij een nieuwe omgeving.'],
+		'userCount' => ['label' => 'Aantal gebruikers', 'help' => 'Bij een nieuwe omgeving: hoeveel mensen gaan ermee werken.', 'input' => 'number'],
+		'requestedAddress' => ['label' => 'Gewenst adres', 'help' => 'Het deel voor het platformdomein, bijvoorbeeld noorderwaard.'],
+		'dataLocation' => ['label' => 'Waar staan je gegevens?', 'help' => 'Bij een nieuwe omgeving: het land of gebied van de opslag.'],
+	];
+
+	/**
 	 * The app and collection that offer a client its own environments.
 	 */
 	public const ENVIRONMENTS_APP = 'stackiq';
@@ -122,6 +196,8 @@ final class PortalRequestTypes {
 		'topic' => 'pills',
 		'appToInstall' => 'pills',
 		'impactScope' => 'pills',
+		'package' => 'pills',
+		'dataLocation' => 'pills',
 	];
 
 	/**
@@ -142,16 +218,7 @@ final class PortalRequestTypes {
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	public static function fields(): array {
-		return [
-			'requestType',
-			'environment',
-			'affectedApp',
-			'topic',
-			'appToInstall',
-			'noticedAt',
-			'impactScope',
-			'desiredStart',
-		];
+		return self::FIELDS;
 	}//end fields()
 
 	/**
@@ -261,16 +328,7 @@ final class PortalRequestTypes {
 	 * @spec openspec/changes/portal-request-types/specs/portal-contribution/spec.md#requirement-a-client-request-names-its-type-and-the-fields-of-that-type
 	 */
 	public static function fieldConfigs(): array {
-		return self::withEnvironmentOptions(configs: self::withTypeConditions(configs: [
-			'requestType' => ['label' => 'Soort ticket'],
-			'environment' => ['label' => 'Waar gebeurde het?', 'help' => 'De omgeving waar het om gaat, of Anders of N.v.t.'],
-			'affectedApp' => ['label' => 'In welke app?', 'help' => 'De app die het niet goed doet.'],
-			'topic' => ['label' => 'Onderwerp van je vraag', 'help' => 'Bij een vraag.'],
-			'appToInstall' => ['label' => 'App die je wilt laten installeren', 'help' => 'Bij een aanvraag.'],
-			'noticedAt' => ['label' => 'Wanneer zag je het?', 'input' => 'datetime'],
-			'impactScope' => ['label' => 'Hoeveel mensen last?', 'help' => "Alleen ik, een paar collega's, iedereen, of N.v.t."],
-			'desiredStart' => ['label' => 'Gewenste start', 'help' => 'Bij een aanvraag: vanaf wanneer je het nodig hebt.', 'input' => 'date'],
-		]));
+		return self::withEnvironmentOptions(configs: self::withTypeConditions(configs: self::FIELD_CONFIGS));
 	}//end fieldConfigs()
 
 	/**
@@ -374,6 +432,8 @@ final class PortalRequestTypes {
 			'topic' => self::provider(labels: self::TOPICS + self::ESCAPES),
 			'appToInstall' => self::provider(labels: $apps + self::ESCAPES),
 			'impactScope' => self::provider(labels: self::IMPACT_SCOPES),
+			'package' => self::provider(labels: self::PACKAGES + self::ESCAPES),
+			'dataLocation' => self::provider(labels: self::DATA_LOCATIONS + self::ESCAPES),
 		];
 	}//end optionsProviders()
 

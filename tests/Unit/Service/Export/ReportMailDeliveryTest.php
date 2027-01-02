@@ -116,7 +116,7 @@ class ReportMailDeliveryTest extends TestCase {
 		);
 		$factory = $this->createMock(IFactory::class);
 		$factory->method('getUserLanguage')->willReturn('nl');
-		$factory->method('get')->with('pipelinq', 'nl')->willReturn($l10n);
+		$factory->method('get')->willReturnMap([['pipelinq', 'nl', $l10n]]);
 
 		return new ReportMailDelivery(mailer: $this->mailer, userManager: $this->users, l10nFactory: $factory, logger: $this->logger);
 	}//end service()
@@ -132,7 +132,7 @@ class ReportMailDeliveryTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getEMailAddress')->willReturn($address);
 		$user->method('getDisplayName')->willReturn('Ann de Vries');
-		$this->users->method('get')->with('ann')->willReturn($user);
+		$this->users->method('get')->willReturnMap([['ann', $user]]);
 	}//end userWith()
 
 	/**

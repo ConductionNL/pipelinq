@@ -84,7 +84,7 @@ class AvgNlPolicyPackTest extends TestCase {
 	protected function setUp(): void {
 		$this->appPath = dirname(__DIR__, 3);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($this->appPath);
 
 		$config = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();

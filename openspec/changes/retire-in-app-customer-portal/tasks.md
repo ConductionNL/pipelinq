@@ -13,5 +13,5 @@
 
 - [ ] 2.1 #6320 removes the login and account rows
 - [ ] 2.2 #6321 removes the administration, tenant, delegation, audit, export and cleanup rows
-- [ ] 2.3 #6322 removes the data screens and their services, splits `PortalRequestAttachments`, narrows the page shell and `ResidentViewController`, and moves the receivers out of the in-app area
+- [ ] 2.3 #6322 removes the data screens and their services, splits `TicketUploads`, narrows the page shell and `ResidentViewController`, and moves the receivers out of the in-app area
 - [ ] 2.4 Archive this change once the three slices have merged

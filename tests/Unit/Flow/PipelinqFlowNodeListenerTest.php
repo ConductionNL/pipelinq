@@ -57,7 +57,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 	 */
 	private function recordingEvent(): RegisterFlowNodesEvent {
 		$this->registered = [];
-		$event = $this->createMock(type: RegisterFlowNodesEvent::class);
+		$event = $this->createStub(type: RegisterFlowNodesEvent::class);
 		$event->method('registerNode')->willReturnCallback(function (IFlowNode $node): void {
 			$this->registered[] = $node;
 		});
@@ -92,7 +92,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 	public function testRegistersEveryNode(): void {
 		$nodes = [];
 		foreach (PipelinqFlowNodeListener::nodeClasses() as $class) {
-			$nodes[$class] = $this->createMock(IFlowNode::class);
+			$nodes[$class] = $this->createStub(IFlowNode::class);
 		}
 
 		$container = $this->createMock(ContainerInterface::class);
@@ -112,9 +112,9 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSkipsANodeThatCannotBeBuilt(): void {
-		$first = $this->createMock(IFlowNode::class);
-		$third = $this->createMock(IFlowNode::class);
-		$container = $this->createMock(ContainerInterface::class);
+		$first = $this->createStub(IFlowNode::class);
+		$third = $this->createStub(IFlowNode::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($first, $third): IFlowNode {
 				if ($id === JourneyActionNode::class) {
@@ -145,6 +145,6 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
-		(new PipelinqFlowNodeListener($container, $this->createMock(LoggerInterface::class)))->handle(new Event());
+		(new PipelinqFlowNodeListener($container, $this->createStub(LoggerInterface::class)))->handle(new Event());
 	}//end testIgnoresOtherEvents()
 }//end class

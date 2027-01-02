@@ -44,7 +44,7 @@ final class ClientCustomFieldControllerTest extends TestCase {
 	 * @return ClientCustomFieldController
 	 */
 	private function controller(ClientCustomFieldServiceInterface $service, array $params = []): ClientCustomFieldController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key) => ($params[$key] ?? null));
 
 		return new ClientCustomFieldController(request: $request, fields: $service, userId: 'admin');
@@ -110,7 +110,7 @@ final class ClientCustomFieldControllerTest extends TestCase {
 	 */
 	public function testUsageAnswersTheCount(): void {
 		$service = $this->createMock(type: ClientCustomFieldServiceInterface::class);
-		$service->method('usage')->with('oudId')->willReturn(30);
+		$service->expects($this->once())->method('usage')->with('oudId')->willReturn(30);
 
 		$response = $this->controller(service: $service)->usage(key: 'oudId');
 

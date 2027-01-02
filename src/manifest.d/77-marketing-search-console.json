@@ -17,15 +17,98 @@
 	"pages": [
 		{
 			"id": "SearchQueries",
-			"_note": "Search insight, board PqSearchInsights: the Search Console top queries (marketing-campaign-attribution) with the keyword proposals, the competitor watches and the connection audit as sections below them. Custom rather than a declarative type:index over searchQueryDaily because the page shows an AGGREGATION (one row per query, clicks and impressions summed, impression-weighted position over a window) served by GET /api/marketing/search-queries, and an empty state that points to the settings when nothing is connected. Missing primitive: an aggregation-backed index page.",
+			"_note": "Search insight, board PqSearchInsights, as a declared type:dashboard page: the period is a page filter (`days`, a segmented control on the description line) written to the workspace, and the body is one tabs widget with the Search Console top queries, the keyword proposals, the competitor watches and the connection audit. Each tab is a registered widget that reads the period from the workspace (workspaceTabWidget). The top queries stay a component because the table shows an AGGREGATION (one row per query) from GET /api/marketing/search-queries and its empty state tells an unconnected property from an empty period.",
 			"route": "/marketing/search-queries",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Search insight",
-			"component": "SearchQueriesView",
 			"config": {
-				"register": "pipelinq",
-				"schema": "searchQueryDaily",
-				"documentationUrl": "https://pipelinq.conduction.nl"
+				"description": "Where residents find us in search engines, and what others publish · four pages under Marketing",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"pageFilters": [
+					{
+						"key": "days",
+						"label": "Period",
+						"type": "select",
+						"control": "segmented",
+						"placement": "description",
+						"default": 28,
+						"options": [
+							{
+								"value": 7,
+								"label": "Last 7 days"
+							},
+							{
+								"value": 28,
+								"label": "Last 28 days"
+							},
+							{
+								"value": 90,
+								"label": "Last 90 days"
+							}
+						]
+					}
+				],
+				"widgets": [
+					{
+						"id": "search-insight-tabs",
+						"type": "tabs",
+						"title": "Search insight",
+						"content": {
+							"ariaLabel": "Search insight",
+							"tabs": [
+								{
+									"widgetId": "search-queries",
+									"label": "Search queries"
+								},
+								{
+									"widgetId": "search-keywords",
+									"label": "Keywords"
+								},
+								{
+									"widgetId": "search-competitors",
+									"label": "Competitors"
+								},
+								{
+									"widgetId": "search-connections",
+									"label": "Connection audit"
+								}
+							]
+						}
+					},
+					{
+						"id": "search-queries",
+						"type": "SearchQueriesWidget",
+						"title": "Search queries"
+					},
+					{
+						"id": "search-keywords",
+						"type": "SearchKeywordsWidget",
+						"title": "Keywords",
+						"subtitle": "Suggestions from the search data: what to improve first"
+					},
+					{
+						"id": "search-competitors",
+						"type": "SearchCompetitorsWidget",
+						"title": "Competitors",
+						"subtitle": "Follows feeds, sitemaps, shares of pages, public fediverse timelines and saved searches"
+					},
+					{
+						"id": "search-connections",
+						"type": "SearchConnectionAuditWidget",
+						"title": "Connection audit"
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "search-insight-tabs",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					}
+				]
 			}
 		}
 	]

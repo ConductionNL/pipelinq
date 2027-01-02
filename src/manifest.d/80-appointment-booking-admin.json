@@ -19,6 +19,12 @@
 					"route": "Resources"
 				},
 				{
+					"id": "Locations",
+					"label": "Locations",
+					"icon": "MapMarkerCheckOutline",
+					"route": "Locations"
+				},
+				{
 					"id": "Bookings",
 					"label": "Bookings",
 					"icon": "Calendar",
@@ -49,7 +55,8 @@
 			"config": {
 				"pageTabs": [
 					{ "label": "Services", "route": "Services", "countFrom": { "register": "pipelinq", "schema": "appointmentService", "filter": {} } },
-					{ "label": "Resources", "route": "Resources", "countFrom": { "register": "pipelinq", "schema": "appointmentResource", "filter": {} } }
+					{ "label": "Resources", "route": "Resources", "countFrom": { "register": "pipelinq", "schema": "appointmentResource", "filter": {} } },
+					{ "label": "Locations", "route": "Locations", "countFrom": { "register": "pipelinq", "schema": "appointmentLocation", "filter": {} } }
 				],
 				"register": "pipelinq",
 				"schema": "appointmentService",
@@ -232,7 +239,8 @@
 			"config": {
 				"pageTabs": [
 					{ "label": "Services", "route": "Services", "countFrom": { "register": "pipelinq", "schema": "appointmentService", "filter": {} } },
-					{ "label": "Resources", "route": "Resources", "countFrom": { "register": "pipelinq", "schema": "appointmentResource", "filter": {} } }
+					{ "label": "Resources", "route": "Resources", "countFrom": { "register": "pipelinq", "schema": "appointmentResource", "filter": {} } },
+					{ "label": "Locations", "route": "Locations", "countFrom": { "register": "pipelinq", "schema": "appointmentLocation", "filter": {} } }
 				],
 				"register": "pipelinq",
 				"schema": "appointmentResource",
@@ -273,6 +281,39 @@
 			"config": {
 				"register": "pipelinq",
 				"schema": "appointmentResource"
+			}
+		},
+		{
+			"id": "Locations",
+			"_note": "Offices and desk locations (desk-appointments REQ-APT-DESK-005, task 5.2) as a declarative type:index page on the schema-driven form dialog: an office is stored as an appointmentLocation object with its address, time zone, opening hours and closing days.",
+			"route": "/locations",
+			"type": "index",
+			"title": "Locations",
+			"config": {
+				"pageTabs": [
+					{ "label": "Services", "route": "Services", "countFrom": { "register": "pipelinq", "schema": "appointmentService", "filter": {} } },
+					{ "label": "Resources", "route": "Resources", "countFrom": { "register": "pipelinq", "schema": "appointmentResource", "filter": {} } },
+					{ "label": "Locations", "route": "Locations", "countFrom": { "register": "pipelinq", "schema": "appointmentLocation", "filter": {} } }
+				],
+				"register": "pipelinq",
+				"schema": "appointmentLocation",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"showAdd": true,
+				"showFormDialog": true,
+				"showViewAction": false,
+				"showEditAction": true,
+				"showCopyAction": false,
+				"showDeleteAction": true,
+				"showMassImport": false,
+				"showMassExport": false,
+				"showMassCopy": false,
+				"showMassDelete": false,
+				"selectable": false,
+				"columns": [
+					"name",
+					"address",
+					{ "key": "status", "label": "Status", "widget": "badge", "widgetProps": { "colorMap": { "active": "success", "inactive": "default" } } }
+				]
 			}
 		},
 		{

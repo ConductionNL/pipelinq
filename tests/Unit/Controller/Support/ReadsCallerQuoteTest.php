@@ -49,15 +49,15 @@ class ReadsCallerQuoteTest extends TestCase {
 	private function read(?string $uid, ?array $quote, bool $may): array|JSONResponse {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(type: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$reader = $this->createMock(type: CallerObjectReaderInterface::class);
+		$reader = $this->createStub(type: CallerObjectReaderInterface::class);
 		$reader->method('read')->willReturn($quote);
-		$access = $this->createMock(type: QuoteLeadAccess::class);
+		$access = $this->createStub(type: QuoteLeadAccess::class);
 		$access->method('mayUseLead')->willReturn($may);
 
 		$host = new class($session, $reader, $access) {

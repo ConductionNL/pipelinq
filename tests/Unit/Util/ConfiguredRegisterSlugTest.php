@@ -45,7 +45,7 @@ class ConfiguredRegisterSlugTest extends TestCase {
 	 * @return object The host.
 	 */
 	private function host(string $value): object {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => ($app === 'pipelinq' ? $value : 'wrong-app')
 		);

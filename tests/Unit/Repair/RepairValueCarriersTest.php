@@ -74,7 +74,7 @@ class RepairValueCarriersTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlugRenameRunKeepsOutputAndMove(): void {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$move   = new SlugMove('a', 'b');
 		$run    = new SlugRenameRun($output, $move);
 

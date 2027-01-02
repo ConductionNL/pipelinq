@@ -49,7 +49,7 @@ const pages = {}
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	for (const name of ['ExportDestinations', 'ExportRuns', 'ExportJobs']) {
+	for (const name of ['ExportDestinations', 'ExportJobs']) {
 		pages[name] = (await import(`../../src/views/export/${name}.vue`)).default
 	}
 }, 60000)
@@ -139,83 +139,6 @@ describe('ExportDestinations', () => {
 		mocks.exportApi.testDestination.mockRejectedValue(new Error('500'))
 		await page().methods.testConnection.call(ctx, { id: 'd-1' })
 		expect(mocks.showError).toHaveBeenCalledWith('Connection test failed')
-		expect(ctx.refresh).not.toHaveBeenCalled()
-		expect(ctx.busyId).toBe(null)
-	})
-})
-
-describe('ExportRuns', () => {
-	const page = () => pages.ExportRuns
-
-	it('asks for the run list view, newest start first', () => {
-		expect(page().setup()).toEqual({
-			schema: 'exportRun',
-			options: {
-				sidebarState: 'sidebar-state',
-				objectStore: 'object-store',
-				defaultSort: { key: 'startedAt', order: 'desc' },
-			},
-		})
-	})
-
-	it('shows its columns in order', () => {
-		expect(page().computed.visibleColumns.call({})).toEqual([
-			'jobId',
-			'status',
-			'rowCount',
-			'byteCount',
-			'startedAt',
-			'endedAt',
-		])
-	})
-
-	it('retries only failed, partial and skipped runs', () => {
-		const canRetry = page().methods.canRetry
-		expect(
-			[
-				'failed',
-				'partial',
-				'skipped_overlap',
-				'succeeded',
-				'running',
-				'pending',
-				undefined,
-			].map((status) => canRetry({ status })),
-		).toEqual([true, true, true, false, false, false, false])
-	})
-
-	it('opens a run', () => {
-		const ctx = context()
-		page().methods.openRun.call(ctx, { id: 'r-1' }, undefined)
-		expect(mocks.openRowTarget).toHaveBeenCalledWith(
-			undefined,
-			{ name: 'ExportRunDetail', params: { id: 'r-1' } },
-			ctx.$router,
-		)
-	})
-
-	it('queues a retry, refreshes and frees the row', async () => {
-		const ctx = context()
-		mocks.exportApi.retryRun.mockImplementation(async () =>
-			expect(ctx.busyId).toBe('r-1'),
-		)
-		await page().methods.retry.call(ctx, { id: 'r-1' })
-		expect(mocks.exportApi.retryRun).toHaveBeenCalledWith('r-1')
-		expect(mocks.showSuccess).toHaveBeenCalledWith('A new run has been queued')
-		expect(ctx.refresh).toHaveBeenCalledTimes(1)
-		expect(ctx.busyId).toBe(null)
-	})
-
-	it('shows the server message of a failed retry, or a fallback', async () => {
-		const ctx = context()
-		mocks.exportApi.retryRun.mockRejectedValueOnce(new Error('Job is disabled'))
-		await page().methods.retry.call(ctx, { id: 'r-1' })
-		mocks.exportApi.retryRun.mockRejectedValueOnce(new Error(''))
-		await page().methods.retry.call(ctx, { id: 'r-2' })
-		expect(mocks.showError.mock.calls).toEqual([
-			['Job is disabled'],
-			['Could not retry the run'],
-		])
 		expect(ctx.refresh).not.toHaveBeenCalled()
 		expect(ctx.busyId).toBe(null)
 	})

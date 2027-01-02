@@ -21,22 +21,20 @@ namespace OCA\OpenRegister\Event;
 
 use OCP\EventDispatcher\Event;
 
+use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
+
 /**
- * Minimal DataSubjectErasedEvent stub.
+ * Minimal DataSubjectErasedEvent stub, with the constructor of the real event.
  */
 class DataSubjectErasedEvent extends Event {
 	/**
 	 * Constructor.
 	 *
-	 * @param string               $subjectId The erased subject value.
-	 * @param string|null          $type      The type filter of the request.
-	 * @param string               $eraseMode The erase mode.
-	 * @param array<string, mixed> $summary   The erasure summary.
+	 * @param ErasureRequest       $request The erasure as requested.
+	 * @param array<string, mixed> $summary The erasure summary.
 	 */
 	public function __construct(
-		private readonly string $subjectId,
-		private readonly ?string $type = null,
-		private readonly string $eraseMode = 'pseudonymise',
+		private readonly ErasureRequest $request,
 		private readonly array $summary = [],
 	) {
 		parent::__construct();
@@ -48,7 +46,7 @@ class DataSubjectErasedEvent extends Event {
 	 * @return string The subject.
 	 */
 	public function getSubjectId(): string {
-		return $this->subjectId;
+		return $this->request->subjectId;
 	}//end getSubjectId()
 
 	/**
@@ -57,7 +55,7 @@ class DataSubjectErasedEvent extends Event {
 	 * @return string|null The type.
 	 */
 	public function getType(): ?string {
-		return $this->type;
+		return $this->request->type;
 	}//end getType()
 
 	/**
@@ -66,7 +64,7 @@ class DataSubjectErasedEvent extends Event {
 	 * @return string The mode.
 	 */
 	public function getEraseMode(): string {
-		return $this->eraseMode;
+		return (string)($this->summary['eraseMode'] ?? $this->request->eraseMode);
 	}//end getEraseMode()
 
 	/**

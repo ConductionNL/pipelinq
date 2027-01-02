@@ -284,6 +284,10 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @return string The encoded token (URL-safe base64-free, slash-free payload).
 	 *
+	 * @psalm-suppress TaintedHardcodedSecret The key is read from the app config by
+	 * linkSecret(); psalm 7.59 reads the app id in its unreadable-config fallback as a
+	 * hardcoded secret, but that fallback is only reached when random_bytes() fails.
+	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	public function signLinkToken(string $bookingId, string $action, int $expiresAt): string {

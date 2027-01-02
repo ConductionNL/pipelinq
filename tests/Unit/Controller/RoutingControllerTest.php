@@ -85,8 +85,8 @@ class RoutingControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->request = $this->createStub(IRequest::class);
 		$this->objects = $this->buildObjectStore();
 	}//end setUp()
 
@@ -246,7 +246,7 @@ class RoutingControllerTest extends TestCase {
 	 * @return RoutingController
 	 */
 	private function buildController(): RoutingController {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
@@ -257,7 +257,7 @@ class RoutingControllerTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				$map = [
@@ -272,7 +272,7 @@ class RoutingControllerTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		return new RoutingController(
 			request: $this->request,
@@ -300,7 +300,7 @@ class RoutingControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('agent-1');
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -570,14 +570,14 @@ class RoutingControllerTest extends TestCase {
 		// is the boundary under test. Throwing from the injected ObjectService
 		// would not do: RoutingService catches find()/findAll() itself and
 		// degrades to `noMatch`, a 200.
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(
 			new \RuntimeException('postgres: FATAL password authentication failed')
 		);
 
-		$failing = $this->createMock(ObjectServiceInterface::class);
+		$failing = $this->createStub(ObjectServiceInterface::class);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$controller = new RoutingController(
 			request: $this->request,
 			routingService: new RoutingService(
@@ -611,13 +611,13 @@ class RoutingControllerTest extends TestCase {
 	public function testGetSuggestionsLogsTheFailureWithItsEntity(): void {
 		$this->signIn();
 		$this->withParams(['entityType' => 'lead', 'entityId' => 'lead-7']);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$failure = new \RuntimeException('postgres down');
 		$appConfig->method('getValueString')->willThrowException($failure);
-		$objects = $this->createMock(ObjectServiceInterface::class);
-		$quiet = $this->createMock(LoggerInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
+		$quiet = $this->createStub(LoggerInterface::class);
 		$logged = [];
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$logged): void {
 				$logged[] = [$message, $context];

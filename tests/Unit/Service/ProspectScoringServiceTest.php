@@ -43,6 +43,32 @@ class ProspectScoringServiceTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * A score falls in the band the list shows: high above 70, medium from 40, low below.
+	 *
+	 * @return void
+	 */
+	public function testBandBoundaries(): void {
+		$this->assertSame(
+			expected: ['low', 'low', 'medium', 'medium', 'medium', 'high', 'high'],
+			actual: array_map(
+				callback: static fn (int $score): string => ProspectScoringService::band(score: $score),
+				array: [0, 39, 40, 55, 70, 71, 100]
+			)
+		);
+	}//end testBandBoundaries()
+
+	/**
+	 * A scored prospect carries the band of its own score.
+	 *
+	 * @return void
+	 */
+	public function testScoredProspectCarriesItsBand(): void {
+		$scored = $this->service->score(prospect: [], criteria: []);
+
+		$this->assertSame(expected: ProspectScoringService::band(score: $scored['fitScore']), actual: $scored['scoreBand']);
+	}//end testScoredProspectCarriesItsBand()
+
+	/**
 	 * Test that a perfect prospect gets the maximum score of 100.
 	 *
 	 * @return void
@@ -266,7 +292,7 @@ class ProspectScoringServiceTest extends TestCase {
 		);
 		$this->assertSame(
 			['name' => 'Acme', 'sbiCode' => '6201', 'employeeCount' => 50, 'address' => ['province' => 'utrecht'], 'legalForm' => ' bv', 'isActive' => true, 'fitScore' => 100,
-				'fitBreakdown' => ['sbiMatch' => 30, 'employeeMatch' => 25, 'locationMatch' => 20, 'legalFormMatch' => 15, 'activeMatch' => 10]],
+				'fitBreakdown' => ['sbiMatch' => 30, 'employeeMatch' => 25, 'locationMatch' => 20, 'legalFormMatch' => 15, 'activeMatch' => 10], 'scoreBand' => 'high'],
 			$scored
 		);
 

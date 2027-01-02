@@ -65,7 +65,7 @@ class HealthControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$config = $this->createMock(type: IConfig::class);
-		$config->method('getAppValue')->with('pipelinq', 'installed_version', '')->willReturn('1.4.0');
+		$config->method('getAppValue')->willReturnMap([['pipelinq', 'installed_version', '', '1.4.0']]);
 		$this->container = $this->createMock(type: ContainerInterface::class);
 
 		$this->controller = new HealthController(

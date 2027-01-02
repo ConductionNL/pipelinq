@@ -80,7 +80,7 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 	 */
 	#[DataProvider('widgets')]
 	public function testScriptEntryIsABuiltBundle(string $class, string $entry): void {
-		$widget = new $class($this->createMock(IL10N::class));
+		$widget = new $class($this->createStub(IL10N::class));
 		$method = new ReflectionMethod($widget, 'scriptEntry');
 
 		$this->assertSame($entry, $method->invoke($widget));
@@ -101,7 +101,7 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 	public function testScriptEntriesAreDistinct(): void {
 		$entries = [];
 		foreach (self::widgets() as [$class]) {
-			$widget    = new $class($this->createMock(IL10N::class));
+			$widget    = new $class($this->createStub(IL10N::class));
 			$entries[] = (new ReflectionMethod($widget, 'scriptEntry'))->invoke($widget);
 		}
 

@@ -600,6 +600,20 @@ The system tag CRUD and assignment implemented in this app MUST provide the oper
 - WHEN a caller invokes one of the documented operations for system tag CRUD and assignment
 - THEN the operation MUST execute and return a result consistent with the current implementation
 
+#### Scenario: Renaming a missing tag returns 404
+
+- GIVEN a tag id that no longer exists
+- WHEN it is renamed through the tag API
+- THEN the answer is 404 with a not-found message and no tag is created
+@e2e exclude covered by SystemTagActionsTest::testRenameOfAMissingTagAnswers404 and SystemTagCrudServiceLifecycleTest::testRenameOfAMissingTagThrowsAndCreatesNothing (phpunit): a missing tag id answers 404 and createTag is never called.
+
+#### Scenario: A tag shared by lead sources and request channels survives removal from one
+
+- GIVEN a tag assigned to both lead sources and request channels
+- WHEN it is unassigned from one of them
+- THEN the tag is kept and the other list still shows it
+@e2e exclude covered by SystemTagCrudServiceLifecycleTest::testUnassignKeepsATagAnotherTypeStillUses and testUnassignDeletesATagNoOtherTypeUses (phpunit): a tag another type still uses is kept, an unshared tag is deleted.
+
 ---
 
 ### Requirement: System tag management — results derived from current CRM state

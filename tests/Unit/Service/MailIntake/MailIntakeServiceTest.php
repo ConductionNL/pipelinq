@@ -77,7 +77,7 @@ final class MailIntakeServiceTest extends TestCase {
 		$this->accounts->method('mailboxes')->willReturn([
 			['id' => 3, 'address' => 'Service@Gemeente.nl', 'name' => 'Service', 'owner' => 'functional'],
 		]);
-		$this->config->method('getValueString')->with('pipelinq', 'inboundMail.cursor.3', '0')->willReturn('10');
+		$this->config->method('getValueString')->willReturnMap([['pipelinq', 'inboundMail.cursor.3', '0', '10']]);
 		$this->intake->method('tryReceive')->willReturnCallback(function (array $message): string {
 			$this->received[] = $message;
 			return 'ticket-' . $message['threadKey'];
@@ -95,7 +95,7 @@ final class MailIntakeServiceTest extends TestCase {
 			self::row(id: 12, thread: 'root-a', subject: 'Re: Bestelling'),
 		]);
 		$this->reader->method('senderOf')->willReturn('info@bakkerij.nl');
-		$this->matcher->method('matchEmailToEntities')->with('info@bakkerij.nl')->willReturn([
+		$this->matcher->expects($this->exactly(count: 2))->method('matchEmailToEntities')->with('info@bakkerij.nl')->willReturn([
 			['entityType' => 'contact', 'entityId' => 'contact-1'],
 			['entityType' => 'client', 'entityId' => 'client-1'],
 			['entityType' => 'lead', 'entityId' => 'lead-1'],
@@ -125,7 +125,7 @@ final class MailIntakeServiceTest extends TestCase {
 	 */
 	public function testMailFromAMailboxsOwnAddressOpensNoTicketButTheCursorStillAdvances(): void {
 		$this->reader->method('inboxSince')->willReturn([self::row(id: 15, thread: 'root-b', subject: 'Antwoord')]);
-		$this->reader->method('senderOf')->with(15)->willReturn('service@gemeente.nl');
+		$this->reader->method('senderOf')->willReturnMap([[15, 'service@gemeente.nl']]);
 		$this->intake->expects($this->never())->method('tryReceive');
 		$this->matcher->expects($this->never())->method('linkMessageTo');
 		$this->config->expects($this->once())->method('setValueString')->with('pipelinq', 'inboundMail.cursor.3', '15');
@@ -147,7 +147,7 @@ final class MailIntakeServiceTest extends TestCase {
 		);
 		$this->reader->method('senderOf')->willReturn('piet@example.org');
 		$this->matcher->method('matchEmailToEntities')->willReturn([]);
-		$this->matcher->method('matchDomainToOrganization')->with('example.org')->willReturn(['entityType' => 'client', 'entityId' => 'org-1']);
+		$this->matcher->method('matchDomainToOrganization')->willReturnMap([['example.org', ['entityType' => 'client', 'entityId' => 'org-1']]]);
 		$links = [];
 		$this->matcher->method(
 			'linkMessageTo'

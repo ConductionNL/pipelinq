@@ -228,7 +228,7 @@ class TicketBackfillRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testATicketIsSavedAsTheFirstAdmin(): void {
-		$admin = $this->createMock(type: IUser::class);
+		$admin = $this->createStub(type: IUser::class);
 		$host  = $this->host(admin: $admin);
 
 		$host->call('saveTicket', ['@self' => ['id' => 'x'], 'phone' => '+31201234567'], 't-9');

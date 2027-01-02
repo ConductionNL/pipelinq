@@ -93,6 +93,7 @@ class LoyaltyKpiParityTest extends TestCase {
 				'activeAccounts' => 4,
 				'tierDistribution' => ['gold' => 2, 'silver' => 2, 'unassigned' => 1],
 				'outstandingPoints' => 157,
+				'estimatedLiability' => 1.57,
 				'pointsIssued' => 300,
 				'pointsRedeemed' => 50,
 				'pointsExpired' => 20,
@@ -102,6 +103,19 @@ class LoyaltyKpiParityTest extends TestCase {
 			$new
 		);
 	}//end testTheTemplateGivesTheOldFigures()
+
+	/**
+	 * A programme's point value is bound into the template and prices the liability as the old route did.
+	 *
+	 * @return void
+	 */
+	public function testThePointValuePricesTheLiability(): void {
+		$old = self::oldFigures(accounts: self::ACCOUNTS, ledger: self::LEDGER, pointValue: 0.05);
+		$new = $this->reader(accounts: self::ACCOUNTS, ledger: self::LEDGER)->figures(query: ['programmeId' => self::PROGRAMME, 'pointValue' => 0.05]);
+
+		self::assertSame($old['estimatedLiability'], $new['estimatedLiability']);
+		self::assertSame(7.85, $new['estimatedLiability']);
+	}//end testThePointValuePricesTheLiability()
 
 	/**
 	 * With nothing issued both rates are zero in the old and the new code.
@@ -162,7 +176,7 @@ class LoyaltyKpiParityTest extends TestCase {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function oldFigures(array $accounts, array $ledger): array {
+	private static function oldFigures(array $accounts, array $ledger, float $pointValue=0.01): array {
 		$active = 0;
 		$tiers  = [];
 		$outstanding = 0;
@@ -196,6 +210,7 @@ class LoyaltyKpiParityTest extends TestCase {
 			'activeAccounts' => $active,
 			'tierDistribution' => $tiers,
 			'outstandingPoints' => $outstanding,
+			'estimatedLiability' => round((float)$outstanding * $pointValue, 2),
 			'pointsIssued' => $issued,
 			'pointsRedeemed' => $redeemed,
 			'pointsExpired' => $expired,

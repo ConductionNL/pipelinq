@@ -113,7 +113,7 @@ class CompetitorWatchControllerTest extends TestCase
     public function testIndexListsEventsNewestFirst(): void
     {
         $this->privilege->method('refusal')->willReturn(null);
-        $this->egress->method('isConfigured')->with('competitor.egress_source')->willReturn(true);
+        $this->egress->expects($this->once())->method('isConfigured')->with('competitor.egress_source')->willReturn(true);
         $this->watches->method('competitors')->willReturn([['id' => 'c1']]);
         $this->watches->method('watches')->willReturn([['id' => 'w1']]);
         $this->events->method('all')->willReturn(
@@ -184,7 +184,7 @@ class CompetitorWatchControllerTest extends TestCase
     public function testRunOfAnUnknownWatchIsNotFound(): void
     {
         $this->privilege->method('refusal')->willReturn(null);
-        $this->watches->method('watch')->with('nope')->willReturn(null);
+        $this->watches->expects($this->once())->method('watch')->with('nope')->willReturn(null);
         $this->watches->expects($this->never())->method('runOne');
 
         $response = $this->controller()->run('nope');
@@ -203,7 +203,7 @@ class CompetitorWatchControllerTest extends TestCase
         $watch = ['id' => 'w1', 'url' => 'https://competitor.example'];
         $this->privilege->method('refusal')->willReturn(null);
         $this->privilege->method('actingUserId')->willReturn('alice');
-        $this->watches->method('watch')->with('w1')->willReturn($watch);
+        $this->watches->expects($this->once())->method('watch')->with('w1')->willReturn($watch);
         $this->watches->expects($this->once())->method('runOne')->with($watch, 'alice')
             ->willReturn(['written' => 1]);
 

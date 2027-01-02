@@ -69,7 +69,7 @@ class McpAnswerEdgeCasesTest extends TestCase {
 			}
 		};
 
-		$answer = new McpAnswer(logger: $this->createMock(type: LoggerInterface::class));
+		$answer = new McpAnswer(logger: $this->createStub(type: LoggerInterface::class));
 
 		$this->assertSame(['id' => 'lead-7', 'title' => 'Acme'], $answer->toArray(item: $entity));
 	}
@@ -79,7 +79,7 @@ class McpAnswerEdgeCasesTest extends TestCase {
 		$plain->id    = 'lead-1';
 		$plain->value = 10;
 
-		$answer = new McpAnswer(logger: $this->createMock(type: LoggerInterface::class));
+		$answer = new McpAnswer(logger: $this->createStub(type: LoggerInterface::class));
 
 		$this->assertSame(['id' => 'lead-1', 'value' => 10], $answer->toArray(item: $plain));
 		$this->assertSame(['lead-1'], $answer->toArray(item: 'lead-1'));

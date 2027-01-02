@@ -73,7 +73,7 @@ active ──(window opens)──► expiring ──(lead won)──► renewed 
 
 - Backend: `ContractService` (guards, numbering, successor draft),
   `RenewalEngineService` (window detection, lead automation, reconciliation),
-  `RecurringRevenueService` (MRR/ARR/churn aggregation), `RenewalWindowJob`
+  `ContractFiguresReader` (MRR/ARR/churn from the engine template `contract-figures`), `RenewalWindowJob`
   (nightly `TimedJob`), `ContractController` (create + guarded transition +
   metrics; per-object IDOR authorization; ADR-022: no CRUD pass-throughs).
 - Frontend: declarative `contract` index/detail pages + nav (manifest fragment).

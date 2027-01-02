@@ -55,7 +55,7 @@
 	margin: -1px;
 }
 
-/* Tab bar (PortalDashboard.vue) — uses native button + role=tab + roving
+/* Tab bar (the in-app portal views) — uses native button + role=tab + roving
  * tabindex. The active tab gets the primary brand colour. */
 .portal-tabs {
 	display: flex;
@@ -171,4 +171,11 @@
 	.cn-widget-wrapper--borderless
 	.cn-widget-wrapper__content:not(#cn-ground-a):not(#cn-ground-b) {
 	background: transparent;
+}
+
+/* Overdue lead rows on the declared Leads index page (REQ-LM-004 Scenario 11),
+   from the page's rowClass rule. An inset box-shadow, not border-left, so the
+   row's cells do not shift; a selected row keeps the selection accent. */
+.cn-index-page .lead-overdue:not(.cn-table-row--selected) {
+	box-shadow: inset 3px 0 0 0 var(--color-element-error);
 }

@@ -78,7 +78,7 @@ class PosBookkeepingControllerTest extends TestCase {
 		$this->service = $this->createMock(PosBookkeepingService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(fn (string $text): string => $text);
 
 		$this->controller = new PosBookkeepingController($this->request,
@@ -97,7 +97,7 @@ class PosBookkeepingControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end loginAs()

@@ -18,7 +18,7 @@
  * straight onto the .vue file rather than onto the manifest renderer:
  *
  *   /export/destinations       ExportDestinationsView   ExportDestinations.vue
- *   /export/destinations/new   ExportDestinationFormView ExportDestinationForm.vue
+ *   /export/destinations/new   manifest form page (ExportDestinationNew)
  *   /export/jobs/new           ExportJobFormView        ExportJobForm.vue
  *   /export/runs               ExportRunsView           ExportRuns.vue
  *   /export/runs/:id           ExportRunDetailView      ExportRunDetail.vue
@@ -103,38 +103,33 @@ test('ExportDestinations: /export/destinations mounts src/views/export/ExportDes
 	await expect(indexTitle(page)).toHaveText('Export destinations')
 })
 
-// ── src/views/export/ExportDestinationForm.vue — `/export/destinations/new` ───
-test('ExportDestinationForm: /export/destinations/new mounts src/views/export/ExportDestinationForm.vue', async ({
+// ── ExportDestinationNew / ExportDestinationDetail — manifest form pages ──────
+// Both routes are `type: "form"` pages over the exportDestination schema
+// (story pipelinq#6996); no host-app view is mounted for them any more.
+test('ExportDestinationNew: /export/destinations/new is a manifest form page with type-conditional fields', async ({
 	page,
 }) => {
 	await openSpaRoute(page, '/export/destinations/new')
 
-	const detail = content(page).locator('[data-testid="cn-detail-page"]').first()
-	await expect(detail).toBeVisible({ timeout: 15000 })
-	// ⚠️ THIS HEADING'S SOURCE HAS CHANGED — read before editing the literal.
-	//
-	// This file used to record the opposite rule: that a manifest page `title`
-	// reaches CnDetailPage as a fallthrough attribute on a single-root
-	// component and beats the component's own `:title`. Run 33253937930
-	// measured the reverse — `33 × locator resolved to <h2
-	// class="cn-detail-page__title">New destination</h2>`, i.e. the
-	// COMPONENT's binding is what renders — so `src/manifest.json` (page
-	// `ExportDestinationNew`) is no longer the string the user sees here.
-	//
-	// Nothing else in the suite can see that flip: this was the only page
-	// whose manifest title and component literal disagreed. The
-	// `/cash-register-audit/:id` case looks like a counter-example but is
-	// not — its own comment says it asserts the COMPONENT's fallback, which
-	// merely happens to equal the manifest title.
-	//
-	// The component now says 'New export destination' too, so both layers
-	// agree and the heading is right whichever one wins. That does mean this
-	// assertion no longer discriminates between them: if you need to know
-	// which layer renders, make them disagree deliberately rather than
-	// reading this test's result as an answer.
-	await expect(detail.locator('.cn-detail-page__title')).toHaveText(
-		'New export destination',
-	)
+	const form = content(page).locator('[data-testid="cn-form-page"]').first()
+	await expect(form).toBeVisible({ timeout: 15000 })
+	await expect(form).toHaveAttribute('data-mode', 'create')
+	await expect(content(page).locator('[data-testid="cn-detail-page"]')).toHaveCount(0)
+	// The default transport is s3, so the credential fields show.
+	await expect(form.getByLabel('OpenConnector source ID')).toBeVisible()
+	await expect(form.getByLabel('Path template')).toBeVisible()
+})
+
+test('ExportDestinationDetail: an unknown destination id shows the load refusal, not a form', async ({
+	page,
+}) => {
+	await openSpaRoute(page, '/export/destinations/00000000-0000-0000-0000-000000000000')
+
+	const form = content(page).locator('[data-testid="cn-form-page"]').first()
+	await expect(form).toBeVisible({ timeout: 15000 })
+	await expect(form).toHaveAttribute('data-mode', 'edit')
+	await expect(form.locator('[data-testid="cn-form-page-record-refused"]')).toBeVisible({ timeout: 15000 })
+	await expect(form.locator('form')).toHaveCount(0)
 })
 
 // ── src/views/export/ExportJobForm.vue — route `/export/jobs/new` ─────────────
@@ -150,8 +145,8 @@ test('ExportJobForm: /export/jobs/new mounts src/views/export/ExportJobForm.vue'
 	)
 })
 
-// ── src/views/export/ExportRuns.vue — route `/export/runs` ────────────────────
-test('ExportRuns: /export/runs mounts src/views/export/ExportRuns.vue', async ({
+// ── declared index page — route `/export/runs` ────────────────────
+test('ExportRuns: /export/runs is the declared export run index', async ({
 	page,
 }) => {
 	await openSpaRoute(page, '/export/runs')
