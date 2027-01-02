@@ -131,6 +131,7 @@ import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import AdminDeleteConfirm from './AdminDeleteConfirm.vue'
 import RowEditDeleteButtons from './RowEditDeleteButtons.vue'
+import adminEditListMixin from '../../mixins/adminEditListMixin.js'
 import * as records from '../../services/recordTemplateAdmin.js'
 
 /**
@@ -152,6 +153,8 @@ export default {
 		NcTextField,
 		RowEditDeleteButtons,
 	},
+
+	mixins: [adminEditListMixin],
 
 	props: {
 		/** The section's heading, in the reader's language. */
@@ -190,12 +193,6 @@ export default {
 		return {
 			templates: [],
 			form: records.formOf(null, this.fields),
-			editing: null,
-			removing: null,
-			loading: true,
-			saving: false,
-			message: '',
-			error: '',
 		}
 	},
 
