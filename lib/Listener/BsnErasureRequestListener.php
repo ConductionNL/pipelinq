@@ -35,9 +35,15 @@ use OCA\Pipelinq\Service\DataDeletionService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
+use Psr\Log\LoggerInterface;
 
 /**
  * A carried-out erasure of a BSN runs the BSN erasure.
+ *
+ * OpenRegister dispatches the event after every real erasure, whatever its
+ * summary says. When the summary reports held, withheld or failed objects, or
+ * says the erasure is not complete, the citizen's data is still kept there, so
+ * the BSN rows are kept too; a later erasure, once the hold lifts, runs them.
  *
  * A failed delete is not caught here: DataDeletionService logs it, rethrows, and
  * leaves the audit hashes as they were, and the event dispatcher records the failure.
@@ -51,10 +57,12 @@ class BsnErasureRequestListener implements IEventListener {
 	 *
 	 * @param DataDeletionService  $deletion   Runs the BSN erasure.
 	 * @param BsnValidationService $validation Tells a BSN from any other subject value.
+	 * @param LoggerInterface      $logger     Records a skipped erasure, never the BSN.
 	 */
 	public function __construct(
 		private readonly DataDeletionService $deletion,
 		private readonly BsnValidationService $validation,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -78,6 +86,43 @@ class BsnErasureRequestListener implements IEventListener {
 			return;
 		}
 
+		$kept = $this->keptBack(summary: $event->getSummary());
+		if ($kept !== []) {
+			$this->logger->warning(
+				'Pipelinq: the BSN erasure is skipped because OpenRegister kept data back',
+				['kept' => $kept]
+			);
+
+			return;
+		}
+
 		$this->deletion->eraseBsnData(rawBsn: $subject);
 	}//end handle()
+
+	/**
+	 * What OpenRegister kept back or failed to erase, as a count per bucket.
+	 *
+	 * An erasure the summary calls incomplete without naming a bucket still counts as kept back.
+	 *
+	 * @param array<string, mixed> $summary The erasure summary of the event.
+	 *
+	 * @return array<string, int> Objects per bucket that is not empty; empty when everything was erased.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function keptBack(array $summary): array {
+		$kept = [];
+		foreach (['held', 'withheld', 'failed'] as $bucket) {
+			$count = count((array)($summary[$bucket] ?? []));
+			if ($count > 0) {
+				$kept[$bucket] = $count;
+			}
+		}
+
+		if ($kept === [] && ($summary['complete'] ?? true) === false) {
+			$kept['incomplete'] = 1;
+		}
+
+		return $kept;
+	}//end keptBack()
 }//end class
