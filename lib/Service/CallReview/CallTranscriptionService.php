@@ -200,6 +200,23 @@ class CallTranscriptionService implements CallTranscriptionServiceInterface {
 			return null;
 		}
 
+		$ticket = $this->findTicket(ticketId: $ticketId);
+		if ($ticket === []) {
+			return null;
+		}
+
+		$ticket['id'] = (string) ($ticket['id'] ?? $ticketId);
+		return $ticket;
+	}//end ticket()
+
+	/**
+	 * Read the contact moment from the object service; empty when it is absent or unreadable.
+	 *
+	 * @param string $ticketId The contact moment's id.
+	 *
+	 * @return array<string,mixed> The contact moment, or [].
+	 */
+	private function findTicket(string $ticketId): array {
 		try {
 			$found = $this->ticketService->getObjectService()->find(
 				id: $ticketId,
@@ -212,17 +229,11 @@ class CallTranscriptionService implements CallTranscriptionServiceInterface {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('CallTranscriptionService: the contact moment could not be read', ['ticket' => $ticketId, 'exception' => $e->getMessage()]);
-			return null;
+			return [];
 		}
 
-		$ticket = $this->toArray(value: $found);
-		if ($ticket === []) {
-			return null;
-		}
-
-		$ticket['id'] = (string) ($ticket['id'] ?? $ticketId);
-		return $ticket;
-	}//end ticket()
+		return $this->toArray(value: $found);
+	}//end findTicket()
 
 	/**
 	 * Store the outcome on the contact moment, as the system.
