@@ -48,14 +48,17 @@ trait PosControllerResponses {
 	}//end requireUserId()
 
 	/**
-	 * Run an action for the signed-in user, or answer 401 when there is none.
+	 * Run a lifecycle action as the acting user, or answer the 401.
 	 *
-	 * The host class provides `run(callable $action, string $label)`.
+	 * The host class provides `run(callable $action, string $label)`; the
+	 * action receives the acting user UID.
 	 *
-	 * @param callable $action Receives the user id and returns the response data.
+	 * @param callable $action The action, called with the acting user UID.
 	 * @param string   $label  A short label for log context.
 	 *
-	 * @return JSONResponse The response.
+	 * @return JSONResponse The action's response, or a 401.
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
 	private function runAsUser(callable $action, string $label): JSONResponse {
 		$uid = $this->requireUserId();

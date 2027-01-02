@@ -190,6 +190,30 @@ class ActivityTimelineController extends Controller {
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-entries-must-be-available-via-api
 	 */
 	public function getTimeline(): JSONResponse {
+		$target = $this->requestedTarget();
+		if ($target instanceof JSONResponse) {
+			return $target;
+		}
+
+		['entityType' => $entityType, 'entityId' => $entityId] = $target;
+
+		$params = [
+			'from' => $this->request->getParam('from'),
+			'to' => $this->request->getParam('to'),
+			'types' => $this->request->getParam('types'),
+			'_page' => $this->request->getParam('_page'),
+			'_limit' => $this->request->getParam('_limit'),
+		];
+
+		return $this->loadTimeline(entityType: $entityType, entityId: $entityId, params: $params);
+	}//end getTimeline()
+
+	/**
+	 * The entity the request names, or the response that refuses it.
+	 *
+	 * @return array{entityType: string, entityId: string}|JSONResponse
+	 */
+	private function requestedTarget(): array|JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
@@ -207,16 +231,8 @@ class ActivityTimelineController extends Controller {
 			return $notFound;
 		}
 
-		$params = [
-			'from' => $this->request->getParam('from'),
-			'to' => $this->request->getParam('to'),
-			'types' => $this->request->getParam('types'),
-			'_page' => $this->request->getParam('_page'),
-			'_limit' => $this->request->getParam('_limit'),
-		];
-
-		return $this->loadTimeline(entityType: $entityType, entityId: $entityId, params: $params);
-	}//end getTimeline()
+		return ['entityType' => $entityType, 'entityId' => $entityId];
+	}//end requestedTarget()
 
 	/**
 	 * Load the merged timeline; a failure is logged and answered with a 500.
@@ -250,22 +266,12 @@ class ActivityTimelineController extends Controller {
 	 * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-support-manual-entries
 	 */
 	public function getWorklog(): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		$target = $this->requestedTarget();
+		if ($target instanceof JSONResponse) {
+			return $target;
 		}
 
-		$entityType = (string)$this->request->getParam('entityType', '');
-		$entityId = (string)$this->request->getParam('entityId', '');
-
-		if ($entityType === '' || $entityId === '') {
-			return new JSONResponse(['message' => 'entityType and entityId are required'], Http::STATUS_BAD_REQUEST);
-		}
-
-		$notFound = $this->entityNotFound(entityId: $entityId, userId: $user->getUID());
-		if ($notFound !== null) {
-			return $notFound;
-		}
+		['entityType' => $entityType, 'entityId' => $entityId] = $target;
 
 		$params = ['_page' => $this->request->getParam('_page'), '_limit' => $this->request->getParam('_limit')];
 

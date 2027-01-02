@@ -87,10 +87,7 @@ class DeliveryAuditLogger {
 		?DateTimeInterface $retentionUntil = null,
 		string $actor = 'system',
 	): void {
-		$entry = new DeliveryAuditEntry(
-			messageId: $messageId, event: 'queued', payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor
-		);
-		$this->writeEvent(entry: $entry);
+		$this->logPlain(event: 'queued', messageId: $messageId, payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor);
 	}//end logQueued()
 
 	/**
@@ -123,10 +120,7 @@ class DeliveryAuditLogger {
 		?DateTimeInterface $retentionUntil = null,
 		string $actor = 'system',
 	): void {
-		$entry = new DeliveryAuditEntry(
-			messageId: $messageId, event: 'read', payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor
-		);
-		$this->writeEvent(entry: $entry);
+		$this->logPlain(event: 'read', messageId: $messageId, payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor);
 	}//end logRead()
 
 	/**
@@ -172,10 +166,7 @@ class DeliveryAuditLogger {
 		?DateTimeInterface $retentionUntil = null,
 		string $actor = 'system',
 	): void {
-		$entry = new DeliveryAuditEntry(
-			messageId: $replyId, event: 'reply-received', payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor
-		);
-		$this->writeEvent(entry: $entry);
+		$this->logPlain(event: 'reply-received', messageId: $replyId, payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor);
 	}//end logReplyReceived()
 
 	/**
@@ -208,11 +199,31 @@ class DeliveryAuditLogger {
 		?DateTimeInterface $retentionUntil = null,
 		string $actor = 'system',
 	): void {
-		$entry = new DeliveryAuditEntry(
-			messageId: $messageId, event: 'opted-out', payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor
-		);
-		$this->writeEvent(entry: $entry);
+		$this->logPlain(event: 'opted-out', messageId: $messageId, payloadHash: $payloadHash, retentionUntil: $retentionUntil, actor: $actor);
 	}//end logOptedOut()
+
+	/**
+	 * Write an event that carries only the message, its hash, retention and actor.
+	 *
+	 * @param string                 $event          Event tag.
+	 * @param string                 $messageId      Message UUID.
+	 * @param string                 $payloadHash    SHA-256 of the body.
+	 * @param DateTimeInterface|null $retentionUntil Retention.
+	 * @param string                 $actor          Actor.
+	 *
+	 * @return void
+	 */
+	private function logPlain(string $event, string $messageId, string $payloadHash, ?DateTimeInterface $retentionUntil, string $actor): void {
+		$this->writeEvent(
+			entry: new DeliveryAuditEntry(
+				messageId: $messageId,
+				event: $event,
+				payloadHash: $payloadHash,
+				retentionUntil: $retentionUntil,
+				actor: $actor
+			)
+		);
+	}//end logPlain()
 
 	/**
 	 * Calculate retentionUntil per the zaak's selectielijst class.

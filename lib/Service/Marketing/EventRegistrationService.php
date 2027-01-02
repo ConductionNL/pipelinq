@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\EventRegistrationServiceInterface;
-use OCA\Pipelinq\Service\TouchpointService;
+use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
 
@@ -69,14 +69,14 @@ class EventRegistrationService implements EventRegistrationServiceInterface {
 	 * Constructor.
 	 *
 	 * @param ListObjectStore   $store       The object store.
-	 * @param TouchpointService $touchpoints Where attendance is counted.
+	 * @param TouchpointServiceInterface $touchpoints Where attendance is counted.
 	 * @param ITimeFactory      $time        The clock.
 	 *
 	 * @spec openspec/changes/marketing-events/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
 	public function __construct(
 		private ListObjectStore $store,
-		private TouchpointService $touchpoints,
+		private TouchpointServiceInterface $touchpoints,
 		private ITimeFactory $time,
 	) {
 	}//end __construct()
