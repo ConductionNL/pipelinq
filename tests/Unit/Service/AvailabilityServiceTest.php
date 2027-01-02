@@ -28,6 +28,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\AvailabilityService;
+use OCA\Pipelinq\Service\LocationSlotRequest;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
@@ -81,6 +82,7 @@ class AvailabilityServiceTest extends TestCase {
 					'booking_schema' => 'appointmentBooking',
 					'service_schema' => 'appointmentService',
 					'availability_cache_schema' => 'availability-cache',
+					'location_schema' => 'appointmentLocation',
 				];
 				return ($values[$key] ?? $default);
 			}
@@ -603,4 +605,97 @@ class AvailabilityServiceTest extends TestCase {
 		$this->assertSame(expected: 3, actual: $service->invalidateForResourceTypes(resourceTypes: []));
 		$this->assertSame(expected: ['room-1', 'staff-1', 'car-1'], actual: $asked);
 	}//end testInvalidateForResourceTypesExpiresTheMatchingResources()
-}//end class
+
+	/**
+	 * A location object as OpenRegister returns it.
+	 *
+	 * @param array<string, mixed> $overrides Fields that replace the defaults.
+	 *
+	 * @return ObjectEntity
+	 */
+	private static function location(array $overrides = []): ObjectEntity {
+		return self::entity(array_merge([
+			'@self' => ['id' => 'loc-kantoor'],
+			'name' => 'Stadskantoor',
+			'status' => 'active',
+			'openingHours' => [['day' => 'monday', 'openTime' => '10:00', 'closeTime' => '12:00']],
+			'closingDays' => [],
+		], $overrides));
+	}//end location()
+
+	/**
+	 * Build a service whose find() answers per id.
+	 *
+	 * @param array<string, ObjectEntity> $byId The entity each id returns.
+	 *
+	 * @return AvailabilityService
+	 */
+	private function serviceWith(array $byId): AvailabilityService {
+		$object = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('find')->willReturnCallback(
+			static fn ($id = null, $options = null) => ($byId[(string)$id] ?? null)
+		);
+		$object->method('findAll')->willReturn([]);
+
+		return $this->buildService(objectService: $object)[0];
+	}//end serviceWith()
+
+	/**
+	 * Scenario: a closing day offers no slots (REQ-APT-DESK-002).
+	 *
+	 * @return void
+	 */
+	public function testAClosingDayOffersNoSlots(): void {
+		$location = self::location(['closingDays' => [['date' => '2026-06-01', 'reason' => 'Training day']]]);
+		$service = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH), 'loc-kantoor' => $location]);
+
+		$slots = $service->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30));
+
+		$this->assertSame(expected: [], actual: $slots);
+	}//end testAClosingDayOffersNoSlots()
+
+	/**
+	 * Scenario: a desk at another office does not count (REQ-APT-DESK-002).
+	 *
+	 * @return void
+	 */
+	public function testADeskAtAnotherOfficeDoesNotCount(): void {
+		$noord = array_merge(self::RESOURCE_SARAH, ['locationId' => 'loc-noord']);
+		$service = $this->serviceWith(['res-sarah' => self::entity($noord), 'loc-kantoor' => self::location()]);
+
+		$slots = $service->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30));
+
+		$this->assertSame(expected: [], actual: $slots);
+	}//end testADeskAtAnotherOfficeDoesNotCount()
+
+	/**
+	 * An open location keeps only the slots inside its opening hours.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenLocationKeepsOnlySlotsInsideItsHours(): void {
+		$service = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH), 'loc-kantoor' => self::location()]);
+
+		$slots = $service->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30));
+
+		$this->assertSame(expected: '10:00', actual: $slots[0]['startTime']);
+		$this->assertSame(expected: '11:30', actual: $slots[(count($slots) - 1)]['startTime']);
+		$this->assertSame(expected: '12:00', actual: $slots[(count($slots) - 1)]['endTime']);
+	}//end testAnOpenLocationKeepsOnlySlotsInsideItsHours()
+
+	/**
+	 * A resource that is not tied to an office works at every office; an inactive or unknown location offers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUntiedResourceWorksAnywhereButAnInactiveLocationOffersNothing(): void {
+		$open = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH), 'loc-kantoor' => self::location()]);
+		$this->assertNotEmpty(actual: $open->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30)));
+
+		$inactive = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH), 'loc-kantoor' => self::location(['status' => 'inactive'])]);
+		$this->assertSame(expected: [], actual: $inactive->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-kantoor', date: '2026-06-01', durationMinutes: 30)));
+
+		$unknown = $this->serviceWith(['res-sarah' => self::entity(self::RESOURCE_SARAH)]);
+		$this->assertSame(expected: [], actual: $unknown->computeAvailabilityAtLocation(request: new LocationSlotRequest(resourceId: 'res-sarah', locationId: 'loc-none', date: '2026-06-01', durationMinutes: 30)));
+	}//end testAnUntiedResourceWorksAnywhereButAnInactiveLocationOffersNothing()
+}

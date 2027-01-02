@@ -162,6 +162,7 @@ class SettingsLoadService {
 		'appointmentBooking',
 		'walkInTicket',
 		'availabilityCache',
+		'appointmentLocation',
 		// Expense-to-Shillinq accounts-payable sync (expense-shillinq-ap).
 		'billableExpense',
 		// Marketing segmentation & blast (marketing-segmentation-blast).
@@ -426,6 +427,8 @@ class SettingsLoadService {
 		'appointmentBooking' => 'booking_schema',
 		// The bookable service, same reasoning as the booking above.
 		'appointmentService' => 'service_schema',
+		// The desk-appointment office, same reasoning as the service above.
+		'appointmentLocation' => 'location_schema',
 		// The CRM task, same reasoning as the appointment schemas above.
 		'crmTask' => 'task_schema',
 		// The last two colliding slugs; keys stay as persisted.
