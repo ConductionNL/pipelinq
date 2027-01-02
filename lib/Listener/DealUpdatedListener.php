@@ -296,16 +296,4 @@ class DealUpdatedListener extends DeferringObjectListener implements IEventListe
 		$reverted['forecast_category'] = ($oldData['forecast_category'] ?? ForecastDealServiceInterface::DEFAULT_CATEGORY);
 		return $reverted;
 	}//end reverted()
-
-	/**
-	 * Whether the entity belongs to the lead (deal) schema.
-	 *
-	 * @param object $entity The object entity.
-	 *
-	 * @return bool True when the entity is a lead.
-	 */
-	private function isLead(object $entity): bool {
-		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $entity->getSchema());
-		return $entityType === 'lead';
-	}//end isLead()
 }//end class
