@@ -894,6 +894,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         // Marketing — Blasts (marketing-segmentation-and-blast chain member 06).
         // Specific routes precede any wildcard {slug} routes (ADR-016).
+        // One read for the Blast performance page (pipelinq#7113); before /api/blasts/{id}.
+        ['name' => 'blastPerformance#overview', 'url' => '/api/blasts/performance', 'verb' => 'GET'],
         ['name' => 'blast#index',      'url' => '/api/blasts',                     'verb' => 'GET'],
         ['name' => 'blast#create',     'url' => '/api/blasts',                     'verb' => 'POST'],
         ['name' => 'blast#send',       'url' => '/api/blasts/{id}/send',           'verb' => 'POST'],
