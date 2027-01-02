@@ -29,10 +29,14 @@ use OCA\Pipelinq\Controller\AnalyticsController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\AnalyticsService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -98,9 +102,29 @@ class AnalyticsControllerTest extends TestCase {
 		return new AnalyticsController(
 			request: $this->request,
 			analyticsService: $this->service,
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $this->logger,
 		);
+	}
+
+	/**
+	 * Call an endpoint as a request does: the CRM privilege middleware runs first, with the real check.
+	 *
+	 * @param AnalyticsController $controller The controller.
+	 * @param string              $method     The endpoint method.
+	 * @param bool                $privileged Whether the signed-in caller is CRM staff.
+	 *
+	 * @return JSONResponse The refusal the middleware answers, or the endpoint's response.
+	 */
+	private function dispatch(AnalyticsController $controller, string $method, bool $privileged = true): JSONResponse {
+		$check = new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged, 'mayAccess' => $privileged]));
+		$middleware = new CrmPrivilegeMiddleware(check: $check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $controller->$method();
 	}
 
 	/**
@@ -142,7 +166,7 @@ class AnalyticsControllerTest extends TestCase {
 	public function testOverviewReturnsUnauthorizedWithoutSession(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$response = $this->buildController()->overview();
+		$response = $this->dispatch($this->buildController(), 'overview');
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame('Unauthorized', $response->getData()['message']);
 	}
@@ -399,7 +423,6 @@ class AnalyticsControllerTest extends TestCase {
 				objectService: $store,
 				registerResolver: new RegisterResolverService(appConfig: $appConfig),
 			),
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			logger: $this->logger,
 		);
 	}
@@ -509,7 +532,7 @@ class AnalyticsControllerTest extends TestCase {
 	public function testCommercialReturnsUnauthorizedWithoutSession(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$response = $this->buildController()->commercial();
+		$response = $this->dispatch($this->buildController(), 'commercial');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['message' => 'Unauthorized'], $response->getData());
@@ -729,12 +752,11 @@ class AnalyticsControllerTest extends TestCase {
 		$controller = new AnalyticsController(
 			request: $this->request,
 			analyticsService: $this->service,
-			privilege: new CrmPrivilegeCheck($this->userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => false, 'mayAccess' => false])),
 			logger: $this->logger,
 		);
 
 		foreach (['overview', 'trends', 'funnels'] as $action) {
-			$response = $controller->$action();
+			$response = $this->dispatch($controller, $action, false);
 			$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus(), $action);
 			$this->assertSame(['message' => 'Forbidden'], $response->getData(), $action);
 		}
@@ -750,7 +772,7 @@ class AnalyticsControllerTest extends TestCase {
 		$this->service->expects($this->never())->method('getTrends');
 		$this->service->expects($this->never())->method('getFunnels');
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->trends()->getStatus());
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->funnels()->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->dispatch($this->buildController(), 'trends')->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->dispatch($this->buildController(), 'funnels')->getStatus());
 	}//end testTrendsAndFunnelsFailuresAreStaticServerErrors()
 }
