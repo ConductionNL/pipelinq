@@ -191,7 +191,7 @@ class ObjectEventListenerTicketTest extends TestCase {
 	}//end testANewTicketNotifiesItsAssignee()
 
 	/**
-	 * A reassigned ticket tells the new assignee and records the assignment.
+	 * A reassigned ticket tells the new assignee and the previous one, and records the assignment.
 	 *
 	 * @return void
 	 */
@@ -203,7 +203,10 @@ class ObjectEventListenerTicketTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: [['bob', 'ticket', '42', 'ticket_assigned']], actual: $this->notices);
+		$this->assertSame(
+			expected: [['bob', 'ticket', '42', 'ticket_assigned'], ['anna', 'ticket', '42', 'ticket_reassigned_away']],
+			actual: $this->notices
+		);
 		$this->assertSame(expected: [['ticket_assigned', 'ticket', 42]], actual: $this->activities);
 	}//end testAReassignedTicketNotifiesTheNewAssignee()
 

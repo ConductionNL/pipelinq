@@ -559,6 +559,8 @@
         "Task assigned: {title}": "Taak toegewezen: {title}",
         "Task reassigned to you: %s": "Taak aan u overgedragen: %s",
         "Task reassigned to you: {title}": "Taak aan u overgedragen: {title}",
+        "Request '%1$s' has been reassigned to %2$s": "Verzoek '%1$s' is overgedragen aan %2$s",
+        "Request '{title}' has been reassigned to {newAssignee}": "Verzoek '{title}' is overgedragen aan {newAssignee}",
         "Task completed: %1$s (%2$s)": "Taak afgerond: %1$s (%2$s)",
         "Task completed: {title}": "Taak afgerond: {title}",
         "Task expired: %1$s (deadline: %2$s)": "Taak verlopen: %1$s (deadline: %2$s)",

@@ -74,6 +74,7 @@ class NotificationService implements NotificationServiceInterface {
 		'lead_assigned' => 'notify_assignments',
 		'request_assigned' => 'notify_assignments',
 		'ticket_assigned' => 'notify_assignments',
+		'ticket_reassigned_away' => 'notify_assignments',
 		'task_assigned' => 'notify_assignments',
 		'task_reassigned' => 'notify_assignments',
 		'lead_stage_changed' => 'notify_stage_status',
@@ -141,6 +142,37 @@ class NotificationService implements NotificationServiceInterface {
 		$about = new NoticedObject(objectType: $entityType, objectId: $objectId);
 		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyAssignment()
+
+	/**
+	 * Tell the previous handler of a request that it moved, and to whom.
+	 *
+	 * Only requests (tickets) are told; the previous handler is not told when they made the change themself.
+	 *
+	 * @param ObjectEventTarget $target The object and its new assignee.
+	 * @param string $previousAssignee The user ID the object was assigned to before.
+	 * @param string $author The user who reassigned it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/request-management/spec.md#scenario-notification-on-reassignment
+	 */
+	public function notifyReassignedAway(ObjectEventTarget $target, string $previousAssignee, string $author): void {
+		if ($target->entityType !== 'ticket') {
+			return;
+		}
+
+		$notice = new UserNotice(
+			subject: 'ticket_reassigned_away',
+			parameters: [
+				'title' => $target->title,
+				'entityType' => $target->entityType,
+				'author' => $author,
+				'newAssignee' => $target->assignee,
+			]
+		);
+		$about = new NoticedObject(objectType: $target->entityType, objectId: $target->objectId);
+		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $previousAssignee, object: $about));
+	}//end notifyReassignedAway()
 
 	/**
 	 * Notify a user about a task completion.

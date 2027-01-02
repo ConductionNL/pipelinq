@@ -66,7 +66,8 @@ class ObjectUpdateDiffService {
 			entityType: $change['entityType'],
 			title: $change['title'],
 			objectId: $change['objectId'],
-			assignee: $assignee
+			assignee: $assignee,
+			previousAssignee: (string) ($change['old']['assignee'] ?? '')
 		);
 	}//end dispatchAssigneeChangeIfNeeded()
 

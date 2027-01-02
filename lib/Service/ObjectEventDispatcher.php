@@ -95,17 +95,24 @@ class ObjectEventDispatcher {
 	 * @param string $title The entity title.
 	 * @param string $objectId The object ID.
 	 * @param string $assignee The new assignee user ID.
+	 * @param string $previousAssignee The user ID the object was assigned to before, or '' for a first assignment.
 	 *
 	 * @return void
 	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-events/tasks.md#task-3
+	 * @spec   openspec/specs/request-management/spec.md#scenario-notification-on-reassignment
 	 */
 	public function dispatchAssigneeChange(
 		string $entityType,
 		string $title,
 		string $objectId,
 		string $assignee,
+		string $previousAssignee = '',
 	): void {
-		$this->publishAssigned(target: new ObjectEventTarget(title: $title, objectId: $objectId, assignee: $assignee, entityType: $entityType));
+		$target = new ObjectEventTarget(title: $title, objectId: $objectId, assignee: $assignee, entityType: $entityType);
+		$this->publishAssigned(target: $target);
+		if ($previousAssignee !== '') {
+			$this->notifyService->notifyReassignedAway(target: $target, previousAssignee: $previousAssignee, author: $this->getCurrentUser());
+		}
 	}//end dispatchAssigneeChange()
 
 	/**

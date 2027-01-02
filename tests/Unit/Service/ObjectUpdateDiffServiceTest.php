@@ -61,7 +61,7 @@ class ObjectUpdateDiffServiceTest extends TestCase {
 	public function testAssigneeChangeDispatches(): void {
 		$this->dispatcher->expects($this->once())
 			->method('dispatchAssigneeChange')
-			->with('lead', 'Deal', '123', 'user2');
+			->with('lead', 'Deal', '123', 'user2', 'user1');
 
 		$this->service->dispatchAssigneeChangeIfNeeded(
 			change: [

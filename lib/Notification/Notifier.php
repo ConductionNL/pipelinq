@@ -48,6 +48,7 @@ class Notifier implements INotifier {
 		'lead_assigned' => 'assignment',
 		'request_assigned' => 'assignment',
 		'ticket_assigned' => 'assignment',
+		'ticket_reassigned_away' => 'assignment',
 		'task_assigned' => 'assignment',
 		'task_reassigned' => 'assignment',
 		'lead_lost' => 'assignment',
@@ -262,6 +263,7 @@ class Notifier implements INotifier {
 			'lead_assigned' => [$l->t('Lead assigned: %s', [$title]), $l->t('Lead assigned: {title}')],
 			'request_assigned' => [$l->t('Request assigned: %s', [$title]), $l->t('Request assigned: {title}')],
 			'ticket_assigned' => [$l->t('Ticket assigned: %s', [$title]), $l->t('Ticket assigned: {title}')],
+			'ticket_reassigned_away' => $this->reassignedAwayTexts(l: $l, title: $title, params: (array)$context['params']),
 			'task_assigned' => [$l->t('Task assigned: %s', [$title]), $l->t('Task assigned: {title}')],
 			'task_reassigned' => [$l->t('Task reassigned to you: %s', [$title]), $l->t('Task reassigned to you: {title}')],
 			default => [$l->t('Deal lost: %s', [$title]), $l->t('Deal lost: {title}')],
@@ -273,6 +275,24 @@ class Notifier implements INotifier {
 			$this->applyTaskAssignmentMessage(notification: $notification, l: $l, params: (array)$context['params']);
 		}
 	}//end applyAssignmentSubject()
+
+	/**
+	 * The texts of a request that moved to a colleague: plain, and with the title as a link.
+	 *
+	 * @param IL10N                $l      The translator.
+	 * @param string               $title  The request title.
+	 * @param array<string, mixed> $params The notification's parameters; `newAssignee` is who has the request now.
+	 *
+	 * @return array{0: string, 1: string} The plain and the rich subject.
+	 */
+	private function reassignedAwayTexts(IL10N $l, string $title, array $params): array {
+		$newAssignee = (string)($params['newAssignee'] ?? '');
+
+		return [
+			$l->t('Request \'%1$s\' has been reassigned to %2$s', [$title, $newAssignee]),
+			str_replace('{newAssignee}', $newAssignee, $l->t('Request \'{title}\' has been reassigned to {newAssignee}')),
+		];
+	}//end reassignedAwayTexts()
 
 	/**
 	 * The message of a task assigned or reassigned: its deadline and, when

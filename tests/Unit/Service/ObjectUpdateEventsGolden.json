@@ -6,7 +6,8 @@
                 "entityType": "lead",
                 "title": "Deal",
                 "objectId": "42",
-                "assignee": "bob"
+                "assignee": "bob",
+                "previousAssignee": "ann"
             }
         }
     ],
@@ -47,7 +48,8 @@
                 "entityType": "lead",
                 "title": "Deal",
                 "objectId": "42",
-                "assignee": "bob"
+                "assignee": "bob",
+                "previousAssignee": "ann"
             }
         },
         {
@@ -66,7 +68,8 @@
                 "entityType": "ticket",
                 "title": "Deal",
                 "objectId": "42",
-                "assignee": "bob"
+                "assignee": "bob",
+                "previousAssignee": "ann"
             }
         }
     ],
@@ -90,7 +93,8 @@
                 "entityType": "ticket",
                 "title": "Deal",
                 "objectId": "42",
-                "assignee": "bob"
+                "assignee": "bob",
+                "previousAssignee": "ann"
             }
         },
         {
@@ -117,7 +121,8 @@
                 "entityType": "contact",
                 "title": "Deal",
                 "objectId": "42",
-                "assignee": "bob"
+                "assignee": "bob",
+                "previousAssignee": "ann"
             }
         }
     ],
@@ -132,7 +137,8 @@
                 "entityType": "contact",
                 "title": "Deal",
                 "objectId": "42",
-                "assignee": "bob"
+                "assignee": "bob",
+                "previousAssignee": "ann"
             }
         }
     ],
@@ -150,7 +156,8 @@
                 "entityType": "lead",
                 "title": "Deal",
                 "objectId": "42",
-                "assignee": "ann"
+                "assignee": "ann",
+                "previousAssignee": ""
             }
         },
         {
