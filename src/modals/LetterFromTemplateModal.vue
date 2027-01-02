@@ -713,36 +713,10 @@ export default {
 }
 </script>
 
+<style scoped src="./templateModalLayout.css"></style>
+
 <style scoped lang="scss">
 @use '../assets/scss/shared-rules.scss' as *;
-
-.letter-modal {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	min-height: 120px;
-}
-
-.letter-modal__error {
-	color: var(--color-error-text, var(--color-error));
-}
-
-.letter-modal__fields {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-}
-
-.letter-modal__field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.letter-modal__label {
-	font-size: 14px;
-	font-weight: 600;
-}
 
 .letter-modal__optional {
 	font-weight: 400;

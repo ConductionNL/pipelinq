@@ -306,35 +306,9 @@ export default {
 }
 </script>
 
+<style scoped src="./templateModalLayout.css"></style>
+
 <style scoped lang="scss">
-.quote-modal {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	min-height: 120px;
-}
-
-.quote-modal__error {
-	color: var(--color-error-text, var(--color-error));
-}
-
-.quote-modal__fields {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-}
-
-.quote-modal__field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.quote-modal__label {
-	font-size: 14px;
-	font-weight: 600;
-}
-
 .quote-modal__hint {
 	color: var(--color-text-maxcontrast);
 }

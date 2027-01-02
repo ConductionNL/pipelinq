@@ -1,0 +1,41 @@
+/*
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * The layout the send-quote and letter-from-template dialogs share: the
+ * column, the error line, and a labelled field in a two-column grid. Each
+ * dialog loads it as a scoped style before its own.
+ */
+
+.quote-modal,
+.letter-modal {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-height: 120px;
+}
+
+.quote-modal__error,
+.letter-modal__error {
+	color: var(--color-error-text, var(--color-error));
+}
+
+.quote-modal__fields,
+.letter-modal__fields {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+.quote-modal__field,
+.letter-modal__field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.quote-modal__label,
+.letter-modal__label {
+	font-size: 14px;
+	font-weight: 600;
+}
