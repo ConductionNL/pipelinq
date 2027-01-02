@@ -54,6 +54,7 @@ use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
 use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
+use OCA\Pipelinq\Service\Worklist\WorkScopeName;
 use OCA\Pipelinq\Service\Worklist\WorkSummary;
 use OCA\Pipelinq\Service\Worklist\WorkTicketReads;
 use OCA\Pipelinq\Util\PayloadToArray;
@@ -232,7 +233,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
 	#[Override]
-	public function getMine(string $userId, ?int $limit=null, string $scope=WorkScope::MINE, string $member=''): array {
+	public function getMine(string $userId, ?int $limit=null, string $scope=WorkScopeName::MINE, string $member=''): array {
 		$leads    = [];
 		$requests = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope, member: $member) as $filter) {
@@ -479,7 +480,7 @@ class WorklistService implements WorklistServiceInterface {
 	private function listedItems(string $userId, array $view, array $list): array {
 		$filters = $this->workScope->assigneeFilters(
 			userId: $userId,
-			scope: (string)($view['scope'] ?? WorkScope::MINE),
+			scope: (string)($view['scope'] ?? WorkScopeName::MINE),
 			member: (string)($view['member'] ?? '')
 		);
 		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
@@ -523,7 +524,7 @@ class WorklistService implements WorklistServiceInterface {
 	private function groupedSections(string $userId, array $view, array $items): array {
 		return [
 			'buckets' => (new WorkBuckets())->grouped(items: $items),
-			'week'    => $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE)),
+			'week'    => $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScopeName::MINE)),
 			'text'    => $this->headerSentence(userId: $userId, view: $view, items: $items),
 		];
 	}//end groupedSections()
