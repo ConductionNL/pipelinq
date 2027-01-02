@@ -229,6 +229,7 @@ use OCA\Pipelinq\Kernel\Contracts\SearchConsoleImportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SearchQueryReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SegmentServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SettingsReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ShillinqStockReaderInterface;
@@ -803,6 +804,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(SegmentServiceInterface::class, SegmentService::class);
 		$context->registerServiceAlias(SemanticHandoffServiceInterface::class, SemanticHandoffService::class);
 		$context->registerServiceAlias(SettingsServiceInterface::class, SettingsService::class);
+		$context->registerServiceAlias(SettingsReaderInterface::class, SettingsService::class);
 		$context->registerServiceAlias(ShillinqApServiceInterface::class, ShillinqApService::class);
 		$context->registerServiceAlias(ShillinqStockReaderInterface::class, ShillinqStockReader::class);
 		$context->registerServiceAlias(ShillinqWipServiceInterface::class, ShillinqWipService::class);

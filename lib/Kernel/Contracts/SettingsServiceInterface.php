@@ -33,7 +33,7 @@ namespace OCA\Pipelinq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface SettingsServiceInterface {
+interface SettingsServiceInterface extends SettingsReaderInterface {
 
 	/**
 	 * Create default pipelines if none exist.
@@ -54,15 +54,6 @@ interface SettingsServiceInterface {
 	 * @spec openspec/specs/skill-routing/spec.md
 	 */
 	public function createDefaultSkills(): void;
-
-	/**
-	 * Get all Pipelinq settings.
-	 *
-	 * @return array The settings as key-value pairs.
-	 *
-	 * @spec openspec/specs/admin-settings/spec.md
-	 */
-	public function getSettings(): array;
 
 	/**
 	 * Get user settings for the given user.
