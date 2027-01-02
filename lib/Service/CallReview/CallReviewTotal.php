@@ -56,14 +56,8 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 		$weights = 0.0;
 		foreach ($criteria as $criterion) {
 			$criterion = (array)$criterion;
-			$key = (string)($criterion['key'] ?? '');
-			if (isset($byKey[$key]) === false) {
-				continue;
-			}
-
-			$score = $byKey[$key];
-			$scale = (int)($criterion['scale'] ?? 5);
-			if ($score < 1 || $score > $scale) {
+			$score = $this->scoreWithinScale(criterion: $criterion, byKey: $byKey);
+			if ($score === null) {
 				continue;
 			}
 
@@ -104,6 +98,30 @@ final class CallReviewTotal implements CallReviewTotalInterface {
 
 		return 'agreed';
 	}//end statusOf()
+
+	/**
+	 * The score given for a criterion, or null when it has none or it lies
+	 * outside the criterion's scale (1 up to `scale`, default 5).
+	 *
+	 * @param array<string, mixed> $criterion The criterion: `{key, weight, scale}`.
+	 * @param array<string, int>   $byKey     The scores per criterion key.
+	 *
+	 * @return int|null The score.
+	 */
+	private function scoreWithinScale(array $criterion, array $byKey): ?int {
+		$key = (string)($criterion['key'] ?? '');
+		if (isset($byKey[$key]) === false) {
+			return null;
+		}
+
+		$score = $byKey[$key];
+		$scale = (int)($criterion['scale'] ?? 5);
+		if ($score < 1 || $score > $scale) {
+			return null;
+		}
+
+		return $score;
+	}//end scoreWithinScale()
 
 	/**
 	 * The integer score per criterion key; a later score for a key wins.
