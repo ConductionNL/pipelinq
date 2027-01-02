@@ -76,23 +76,14 @@ import { NcLoadingIcon } from '@nextcloud/vue'
 import XWikiArticleList from './XWikiArticleList.vue'
 import XWikiArticleViewer from './XWikiArticleViewer.vue'
 import debouncedRefreshMixin from '../../mixins/debouncedRefreshMixin.js'
+import xwikiSearchMixin from '../../mixins/xwikiSearchMixin.js'
 import { useXwikiStore } from '../../store/modules/xwiki.js'
 
 export default {
 	name: 'XWikiSidebarTab',
 	components: { NcLoadingIcon, XWikiArticleList, XWikiArticleViewer },
-	mixins: [debouncedRefreshMixin],
+	mixins: [debouncedRefreshMixin, xwikiSearchMixin],
 	props: {
-		space: {
-			type: String,
-			default: '',
-		},
-
-		tags: {
-			type: Array,
-			default: () => [],
-		},
-
 		contextQuery: {
 			type: String,
 			default: '',
@@ -124,12 +115,7 @@ export default {
 
 	methods: {
 		async refresh() {
-			await this.store.search({
-				q: this.searchTerm,
-				space: this.space,
-				tags: this.tags,
-				limit: this.limit,
-			})
+			await this.searchArticles(this.searchTerm, this.limit)
 		},
 
 		setMode(mode) {
