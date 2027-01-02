@@ -106,7 +106,14 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			]
 		);
 
-		$this->audit->log(accountId: $accountId, tenantId: $tenantId, eventType: 'account-close', outcome: 'pending-verification');
+		$this->audit->log(
+			event: new PortalAuditEvent(
+				accountId: $accountId,
+				tenantId: $tenantId,
+				eventType: 'account-close',
+				outcome: 'pending-verification'
+			)
+		);
 	}//end requestClosure()
 
 	/**
@@ -135,7 +142,14 @@ class PortalAccountService implements PortalAccountServiceInterface {
 			$this->l10n->t('Your portal account has been closed'),
 			$this->l10n->t('Your account is closed. You can no longer sign in.')
 		);
-		$this->audit->log(accountId: $accountId, tenantId: $tenantId, eventType: 'account-close', outcome: 'success');
+		$this->audit->log(
+			event: new PortalAuditEvent(
+				accountId: $accountId,
+				tenantId: $tenantId,
+				eventType: 'account-close',
+				outcome: 'success'
+			)
+		);
 	}//end close()
 
 	/**

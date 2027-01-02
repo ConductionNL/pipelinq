@@ -141,7 +141,14 @@ class PortalExportService implements PortalExportServiceInterface {
 			token: (string)$signed['token']
 		);
 
-		$this->audit->log(accountId: $accountId, tenantId: $tenantId, eventType: 'data-export-requested', outcome: 'success');
+		$this->audit->log(
+			event: new PortalAuditEvent(
+				accountId: $accountId,
+				tenantId: $tenantId,
+				eventType: 'data-export-requested',
+				outcome: 'success'
+			)
+		);
 
 		return ['downloadUrl' => $signed['path'], 'expiresAt' => $signed['expiresAt']];
 	}//end requestExport()
