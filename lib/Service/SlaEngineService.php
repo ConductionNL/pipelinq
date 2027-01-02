@@ -1080,21 +1080,20 @@ class SlaEngineService implements SlaEngineServiceInterface {
 	 * @return array<int, string> Notified actor identifiers / markers.
 	 */
 	private function sendWhatsApp(array $route, array $content): array {
-		[$adapter, $recipient] = [$route['adapter'], $route['recipient']];
 		try {
-			$outcome = $adapter->send(
-				contact: $recipient->contact,
+			$outcome = $route['adapter']->send(
+				contact: $route['recipient']->contact,
 				body: $content['body'],
 				templateId: $content['templateId'],
 				parameters: [],
-				context: $recipient->context
+				context: $route['recipient']->context
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('SlaEngineService: WhatsApp escalation dispatch threw', ['error' => $e->getMessage()]);
 			return ['failed:whatsapp'];
 		}
 
-		return $recipient->marker(channel: 'whatsapp', outcome: $outcome);
+		return $route['recipient']->marker(channel: 'whatsapp', outcome: $outcome);
 	}//end sendWhatsApp()
 
 	/**

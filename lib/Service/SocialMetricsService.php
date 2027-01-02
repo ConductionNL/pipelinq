@@ -169,9 +169,8 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 	 * @return bool True when fresh numbers were stored.
 	 */
 	private function pullAndStore(array $publication, array $source): bool {
-		$read       = $source['read'];
-		$externalId = trim((string)($publication['externalId'] ?? ''));
-		$result     = $this->read(read: $read, account: $source['account']);
+		$read   = $source['read'];
+		$result = $this->read(read: $read, account: $source['account']);
 		if ($result->accepted === false) {
 			return $this->rejectPull(result: $result, accountId: (string)($publication['accountId'] ?? ''));
 		}
@@ -179,7 +178,7 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 		return $this->storeMetrics(
 			publication: $publication,
 			reading: [
-				'metrics' => $read->adapter->normaliseMetrics(payload: $result->body, externalId: $externalId),
+				'metrics' => $read->adapter->normaliseMetrics(payload: $result->body, externalId: trim((string)($publication['externalId'] ?? ''))),
 				'rawMetrics' => $result->body,
 				'cost' => $read->adapter->costPerRead(),
 			]

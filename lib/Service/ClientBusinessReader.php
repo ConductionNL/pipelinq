@@ -136,11 +136,8 @@ class ClientBusinessReader implements ClientBusinessReaderInterface {
 		);
 		$projects = $this->rows(location: new RegisterSchema(register: 'planninq', schema: 'project'), filters: ['client' => $clientId]);
 
-		return [
-			'leadsLine'     => $this->leadsLine(leads: $leads),
-			'contractsLine' => $this->contractsLine(contracts: $contracts),
-			'projectsLine'  => $this->projectsLine(projects: $projects),
-		];
+		return ['leadsLine' => $this->leadsLine(leads: $leads), 'contractsLine' => $this->contractsLine(contracts: $contracts)]
+			+ ['projectsLine' => $this->projectsLine(projects: $projects)];
 	}//end recordLines()
 
 	/**
