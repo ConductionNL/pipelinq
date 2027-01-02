@@ -252,19 +252,9 @@ class NotesController extends Controller {
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
 	public function list(string $objectType, string $objectId): JSONResponse {
-		// Notes hang off CRM records and are read by objectType/objectId from
-		// the request — a CRM capability. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
+		$refusal = ($this->crmRefusal() ?? $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId));
 		if ($refusal !== null) {
 			return $refusal;
-		}
-
-		if (in_array($objectType, NotesServiceInterface::VALID_TYPES, true) === false) {
-			return new JSONResponse(['error' => $this->l10n->t('Invalid object type')], 400);
-		}
-
-		if ($this->objectExists(objectType: $objectType, objectId: $objectId) === false) {
-			return new JSONResponse(['error' => $this->l10n->t('Object not found')], Http::STATUS_NOT_FOUND);
 		}
 
 		try {
@@ -292,13 +282,35 @@ class NotesController extends Controller {
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
 	public function create(string $objectType, string $objectId): JSONResponse {
-		// Notes hang off CRM records and are read by objectType/objectId from
-		// the request — a CRM capability. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
+		$refusal = ($this->crmRefusal() ?? $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId));
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		return $this->addNoteFromRequest(objectType: $objectType, objectId: $objectId);
+	}//end create()
+
+	/**
+	 * The refusal for a caller without the CRM capability, or null.
+	 *
+	 * Notes hang off CRM records and are read by objectType/objectId from the
+	 * request, so they are a CRM capability. Admins bypass.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the caller may go on.
+	 */
+	private function crmRefusal(): ?JSONResponse {
+		return $this->privilege->translatedRefusal($this->l10n);
+	}//end crmRefusal()
+
+	/**
+	 * The refusal for an unknown object type or a missing object, or null.
+	 *
+	 * @param string $objectType The object type.
+	 * @param string $objectId   The object ID.
+	 *
+	 * @return JSONResponse|null The 400 or 404 response, or null when the object exists.
+	 */
+	private function unknownObjectRefusal(string $objectType, string $objectId): ?JSONResponse {
 		if (in_array($objectType, NotesServiceInterface::VALID_TYPES, true) === false) {
 			return new JSONResponse(['error' => $this->l10n->t('Invalid object type')], 400);
 		}
@@ -307,8 +319,8 @@ class NotesController extends Controller {
 			return new JSONResponse(['error' => $this->l10n->t('Object not found')], Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->addNoteFromRequest(objectType: $objectType, objectId: $objectId);
-	}//end create()
+		return null;
+	}//end unknownObjectRefusal()
 
 	/**
 	 * Add the requested note to an authorised object and trigger its note events.
@@ -354,7 +366,7 @@ class NotesController extends Controller {
 	public function deleteAll(string $objectType, string $objectId): JSONResponse {
 		// Notes hang off CRM records and are read by objectType/objectId from
 		// the request — a CRM capability. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
+		$refusal = $this->crmRefusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -365,12 +377,9 @@ class NotesController extends Controller {
 			return new JSONResponse(['error' => $this->l10n->t('Admin privileges required')], Http::STATUS_FORBIDDEN);
 		}
 
-		if (in_array($objectType, NotesServiceInterface::VALID_TYPES, true) === false) {
-			return new JSONResponse(['error' => $this->l10n->t('Invalid object type')], 400);
-		}
-
-		if ($this->objectExists(objectType: $objectType, objectId: $objectId) === false) {
-			return new JSONResponse(['error' => $this->l10n->t('Object not found')], Http::STATUS_NOT_FOUND);
+		$refusal = $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		return $this->deleteAllNotes(objectType: $objectType, objectId: $objectId);
@@ -408,7 +417,7 @@ class NotesController extends Controller {
 	public function deleteSingle(int $noteId): JSONResponse {
 		// Notes hang off CRM records and are read by objectType/objectId from
 		// the request — a CRM capability. Admins bypass.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
+		$refusal = $this->crmRefusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}

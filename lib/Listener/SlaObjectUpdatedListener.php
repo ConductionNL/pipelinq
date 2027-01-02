@@ -37,6 +37,7 @@ use OCA\Pipelinq\Service\Sla\MergesBreachEvents;
 use OCA\Pipelinq\Service\Sla\SlaEscalationRun;
 use OCA\Pipelinq\Service\Sla\SlaTrackedObject;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
+use OCA\Pipelinq\Util\ChecksOwnDeferredWrite;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -79,6 +80,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
+	use ChecksOwnDeferredWrite;
 	use ResolvesRegister;
 	use MergesBreachEvents;
 	use SlaTrackedObjectStore;
@@ -216,11 +218,6 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * @return array{handler: string, uuid: string, schema: string, type: string}|null
 	 *
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DeferredWorkGuard is a process-scoped
-	 *  re-entrancy guard: its `$inFlight` map MUST be shared across every listener
-	 *  instance in the request, which is exactly what an injected per-instance
-	 *  service cannot give. Static is the mechanism, not an accident.
 	 */
 	private function queueEntry(string $uuid, string $schemaId, string $type): array|null {
 		if ($uuid === '' || $schemaId === '') {
@@ -229,7 +226,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		// See the class docblock — without this the deferred write re-enters
 		// here and enqueues a job that re-enters again, for ever.
-		if (DeferredWorkGuard::isRunning(key: DeferredWorkGuard::key(handler: self::HANDLER_KEY, uuid: $uuid)) === true) {
+		if ($this->isOwnDeferredWriteRunning(uuid: $uuid) === true) {
 			return null;
 		}
 

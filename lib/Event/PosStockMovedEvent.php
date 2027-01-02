@@ -47,6 +47,8 @@ use OCP\EventDispatcher\Event;
  * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
  */
 class PosStockMovedEvent extends Event {
+	use PosCloudEventEnvelope;
+
 	/**
 	 * Constructor.
 	 *
@@ -67,39 +69,6 @@ class PosStockMovedEvent extends Event {
 	) {
 		parent::__construct();
 	}//end __construct()
-
-	/**
-	 * The CloudEvents id (stable per emission).
-	 *
-	 * @return string The event id.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
-	 */
-	public function getEventId(): string {
-		return $this->eventId;
-	}//end getEventId()
-
-	/**
-	 * The settled transaction UUID — the shared idempotency key (`posTxnId`).
-	 *
-	 * @return string The transaction UUID.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
-	 */
-	public function getTransactionUuid(): string {
-		return $this->transactionUuid;
-	}//end getTransactionUuid()
-
-	/**
-	 * The human-readable transaction reference (e.g. TXN-2026-0001).
-	 *
-	 * @return string The reference.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
-	 */
-	public function getTransactionReference(): string {
-		return $this->transactionReference;
-	}//end getTransactionReference()
 
 	/**
 	 * The shillinq administration/tenant id this sale posts to.
@@ -124,17 +93,6 @@ class PosStockMovedEvent extends Event {
 	}//end getLines()
 
 	/**
-	 * The ISO 8601 UTC emission timestamp.
-	 *
-	 * @return string The timestamp.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
-	 */
-	public function getEmittedAt(): string {
-		return $this->emittedAt;
-	}//end getEmittedAt()
-
-	/**
 	 * CloudEvents-shaped payload for the `nl.pipelinq.pos.stock.moved` event.
 	 *
 	 * @return array<string, mixed> The CloudEvents envelope.
@@ -142,20 +100,16 @@ class PosStockMovedEvent extends Event {
 	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function toCloudEvent(): array {
-		return [
-			'specversion' => '1.0',
-			'type' => 'nl.pipelinq.pos.stock.moved',
-			'source' => '/apps/pipelinq/pos/stock',
-			'id' => $this->eventId,
-			'time' => $this->emittedAt,
-			'datacontenttype' => 'application/json',
-			'data' => [
+		return $this->cloudEnvelope(
+			type: 'nl.pipelinq.pos.stock.moved',
+			source: '/apps/pipelinq/pos/stock',
+			data: [
 				'posTxnId' => $this->transactionUuid,
 				'transactionReference' => $this->transactionReference,
 				'administrationId' => $this->administrationId,
 				'lines' => array_map(static fn (array $line): array => self::lineData(line: $line), $this->lines),
-			],
-		];
+			]
+		);
 	}//end toCloudEvent()
 
 	/**

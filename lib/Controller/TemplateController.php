@@ -167,9 +167,9 @@ class TemplateController extends Controller {
 			return $uid;
 		}
 
-		$template = $this->complianceService->getTemplateById(templateId: $id);
-		if ($template === null) {
-			return $this->notFound();
+		$template = $this->templateOrNotFound(id: $id);
+		if ($template instanceof JSONResponse) {
+			return $template;
 		}
 
 		return new JSONResponse($template);
@@ -220,9 +220,9 @@ class TemplateController extends Controller {
 			return $uid;
 		}
 
-		$template = $this->complianceService->getTemplateById(templateId: $id);
-		if ($template === null) {
-			return $this->notFound();
+		$template = $this->templateOrNotFound(id: $id);
+		if ($template instanceof JSONResponse) {
+			return $template;
 		}
 
 		return new JSONResponse($this->templatePreview(template: $template));
@@ -412,9 +412,9 @@ class TemplateController extends Controller {
 			return $uid;
 		}
 
-		$template = $this->complianceService->getTemplateById(templateId: $id);
-		if ($template === null) {
-			return $this->notFound();
+		$template = $this->templateOrNotFound(id: $id);
+		if ($template instanceof JSONResponse) {
+			return $template;
 		}
 
 		$channel = (string)$this->request->getParam('channel', (string)($template['channel'] ?? 'email'));
@@ -530,6 +530,22 @@ class TemplateController extends Controller {
 
 		return new JSONResponse($result['template'] ?? null, $successStatus);
 	}//end renderResult()
+
+	/**
+	 * The template with that id or slug, or the 404 response when there is none.
+	 *
+	 * @param string $id Template UUID or slug.
+	 *
+	 * @return array<string, mixed>|JSONResponse The template, or the 404 response.
+	 */
+	private function templateOrNotFound(string $id): array|JSONResponse {
+		$template = $this->complianceService->getTemplateById(templateId: $id);
+		if ($template === null) {
+			return $this->notFound();
+		}
+
+		return $template;
+	}//end templateOrNotFound()
 
 	/**
 	 * Generic 404 response.

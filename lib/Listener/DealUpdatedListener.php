@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCA\Pipelinq\Listener\Support\DeferringObjectListener;
+use OCA\Pipelinq\Util\ChecksOwnDeferredWrite;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -68,6 +69,7 @@ use Override;
  * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
  */
 class DealUpdatedListener extends DeferringObjectListener implements IEventListener, DeferredObjectWork {
+	use ChecksOwnDeferredWrite;
 	use ResolvesRegister;
 	use ConfiguredSchemaObjectRead;
 	use ConfiguredSchemaObjectWrite;
@@ -145,11 +147,6 @@ class DealUpdatedListener extends DeferringObjectListener implements IEventListe
 	 * @param ObjectUpdatedEvent $event The update event.
 	 *
 	 * @return array{0: string, 1: mixed, 2: mixed}|null The uuid, old entity and new entity.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DeferredWorkGuard is a process-scoped
-	 *  re-entrancy guard: its `$inFlight` map MUST be shared across every listener
-	 *  instance in the request, which is exactly what an injected per-instance
-	 *  service cannot give. Static is the mechanism, not an accident.
 	 */
 	private function correctableLead(ObjectUpdatedEvent $event): array|null {
 		$newEntity = $event->getNewObject();
@@ -165,7 +162,7 @@ class DealUpdatedListener extends DeferringObjectListener implements IEventListe
 
 		// Our own deferred correction re-enters this listener. Deferring again
 		// would enqueue another job whose write re-enters again — a cron loop.
-		if (DeferredWorkGuard::isRunning(key: DeferredWorkGuard::key(handler: self::HANDLER_KEY, uuid: $uuid)) === true) {
+		if ($this->isOwnDeferredWriteRunning(uuid: $uuid) === true) {
 			return null;
 		}
 

@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\Support\SlaTrackedObjectStore;
 use OCA\Pipelinq\Listener\Support\DeferringObjectListener;
+use OCA\Pipelinq\Util\ChecksOwnDeferredWrite;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -65,6 +66,7 @@ use Throwable;
  * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-attainment-reporting
  */
 class SlaObjectCreatedListener extends DeferringObjectListener implements IEventListener, DeferredObjectWork {
+	use ChecksOwnDeferredWrite;
 	use ResolvesRegister;
 	use SlaTrackedObjectStore;
 
@@ -162,11 +164,6 @@ class SlaObjectCreatedListener extends DeferringObjectListener implements IEvent
 	 * @param string $type     The SLA type.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DeferredWorkGuard is a process-scoped
-	 *  re-entrancy guard: its `$inFlight` map MUST be shared across every listener
-	 *  instance in the request, which is exactly what an injected per-instance
-	 *  service cannot give. Static is the mechanism, not an accident.
 	 */
 	private function deferSlaInit(string $uuid, string $schemaId, string $type): void {
 		if ($uuid === '' || $schemaId === '') {
@@ -175,7 +172,7 @@ class SlaObjectCreatedListener extends DeferringObjectListener implements IEvent
 
 		// Our own slaStatus write re-enters the SLA listeners; deferring
 		// again from inside the deferred pass would be a cron loop.
-		if (DeferredWorkGuard::isRunning(key: DeferredWorkGuard::key(handler: self::HANDLER_KEY, uuid: $uuid)) === true) {
+		if ($this->isOwnDeferredWriteRunning(uuid: $uuid) === true) {
 			return;
 		}
 
