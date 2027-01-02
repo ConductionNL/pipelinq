@@ -2,7 +2,7 @@
 
 ### Requirement: Leads and tickets are readable by staff only
 
-The shipped register SHALL grant read, update and delete on `lead` and `ticket` to the configured staff group and the pipelinq system account only, never to `authenticated`. The staff group SHALL come from the app config key `staff_group`, default `sales`. `create` on `lead` SHALL keep `public` for the website forms. A portal account SHALL read the tickets of its own client organisation and no ticket of another organisation, and SHALL read no leads.
+The shipped register SHALL grant read, update and delete on `lead` and `ticket` to the configured staff group and the pipelinq system account only, never to `authenticated`. The staff group SHALL be `sales` plus the configured CRM group that RegisterAccessSync writes. `create` on `lead` SHALL keep `public` for the website forms. A portal account SHALL read the tickets of its own client organisation and no ticket of another organisation, and SHALL read no leads.
 
 #### Scenario: A portal account cannot read leads
 - **GIVEN** pipelinq installed with its shipped register and a signed-in portal (client) account

@@ -1,13 +1,13 @@
 # Leads and tickets are staff-only by default, also after an update
 
 ## Why
-The default rights pipelinq ships for leads and tickets should be the narrow ones: staff read, update and delete them, the public web forms create them, and a portal customer reads only the tickets of their own client organisation. Today the base register still lists broad rights for `lead`, the narrowing depends on a later register.d fragment, and the staff group is the literal name `sales`. Rights narrowed on an instance should also stay narrowed when pipelinq is updated and its register is imported again.
+The default rights pipelinq ships for leads and tickets should be the narrow ones: staff read, update and delete them, the public web forms create them, and a portal customer reads only the tickets of their own client organisation. Most of this is on main already (openspec/specs/register-access): `99-zzz-register-access.json` narrows lead and ticket to the staff group `sales` and the system account, `RegisterAccessSync` adds the configured CRM group (`ObjectOwnerAccessPolicy::CRM_GROUP_KEY`) wherever the staff group is granted, and the repair step `DropStaleAuthenticatedGrants` removes plain `authenticated` grants after the register import. Two gaps remain: the base `lead` block in `pipelinq_register.json` still lists `authenticated`, so the narrowing depends on fragment order and the repair step, and a portal customer has no rule for reading the tickets of their own client organisation.
 
 ## What changes
 - The base `lead` schema in `lib/Settings/pipelinq_register.json` no longer lists `authenticated` for read, update or delete; `create` keeps `public` so the website forms keep working.
-- The staff group is read from app config (`staff_group`, default `sales`), set on the admin settings page, instead of a literal group name in the register.
+- Keep the existing configurable CRM group as the staff group setting (already an admin setting); no second key.
 - A portal account reads the tickets of its own client organisation and none of another organisation; leads stay staff-only.
-- A repair step on update re-applies the staff-only rights, so an import never grants `authenticated` read, update or delete on lead or ticket again.
+- Extend the existing `DropStaleAuthenticatedGrants` tests with lead and ticket, so an update is proven not to grant `authenticated` read, update or delete on them again.
 - The other schemas holding other organisations' data (client, contact, request, contactMoment) are checked for the same pattern.
 
 ## Out of scope
