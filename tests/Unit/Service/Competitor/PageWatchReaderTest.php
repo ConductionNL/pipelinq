@@ -94,10 +94,8 @@ class PageWatchReaderTest extends TestCase {
 		$this->egress->method('readUrl')->willReturn(EgressResult::success(body: $body));
 
 		return $this->reader->read(
-			url: 'https://example.org/nieuws',
-			selector: '#news',
-			fingerprint: $fingerprint,
-			lineFingerprints: $lines
+			page: ['url' => 'https://example.org/nieuws', 'selector' => '#news', 'sourceId' => ''],
+			previous: ['fingerprint' => $fingerprint, 'lineFingerprints' => $lines]
 		);
 	}//end readOnce()
 
@@ -145,10 +143,8 @@ class PageWatchReaderTest extends TestCase {
 		);
 
 		$outcome = $this->reader->read(
-			url: 'https://example.org/nieuws',
-			selector: '#news',
-			fingerprint: '',
-			lineFingerprints: []
+			page: ['url' => 'https://example.org/nieuws', 'selector' => '#news', 'sourceId' => ''],
+			previous: ['fingerprint' => '', 'lineFingerprints' => []]
 		);
 
 		$this->assertFalse($outcome->succeeded());
@@ -295,10 +291,8 @@ class PageWatchReaderTest extends TestCase {
 		);
 
 		$outcome = $this->reader->read(
-			url: 'https://example.org/nieuws',
-			selector: '#news',
-			fingerprint: '',
-			lineFingerprints: []
+			page: ['url' => 'https://example.org/nieuws', 'selector' => '#news', 'sourceId' => ''],
+			previous: ['fingerprint' => '', 'lineFingerprints' => []]
 		);
 
 		$this->assertFalse($outcome->succeeded());
