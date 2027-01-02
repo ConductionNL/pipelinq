@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Calls;
 
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -113,7 +113,7 @@ class ElsewhereResolver {
 	private function match(object $seam, array $identifier): array {
 		try {
 			// The app id lets OpenRegister log a match on a reveal-only identifier (a BSN) against pipelinq.
-			$rows = $seam->findByIdentifier($identifier['kind'], $identifier['value'], self::KINDS, Application::APP_ID);
+			$rows = $seam->findByIdentifier($identifier['kind'], $identifier['value'], self::KINDS, AppIdentity::APP_ID);
 		} catch (Throwable $e) {
 			$this->logger->warning('ElsewhereResolver: the identifier match failed', ['kind' => $identifier['kind'], 'exception' => $e->getMessage()]);
 			return [];
@@ -122,7 +122,7 @@ class ElsewhereResolver {
 		$matches = [];
 		foreach ((array)$rows as $row) {
 			$match = self::matchOf(row: $row);
-			if ($match !== null && $match['app'] !== Application::APP_ID) {
+			if ($match !== null && $match['app'] !== AppIdentity::APP_ID) {
 				$matches[] = $match;
 			}
 		}
