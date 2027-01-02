@@ -929,6 +929,18 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['unresolved:' . $notify];
 		}
 
+		return $this->notifyActor(escalation: $escalation, actor: $actor);
+	}//end dispatchNextcloudNotification()
+
+	/**
+	 * Send the breach notification to an actor; a send that throws is logged and marked failed.
+	 *
+	 * @param SlaEscalation $escalation The escalation.
+	 * @param string        $actor      The user to notify.
+	 *
+	 * @return array<int, string> The notified actor, or the failure marker.
+	 */
+	private function notifyActor(SlaEscalation $escalation, string $actor): array {
 		try {
 			$this->notifications->notify($this->breachNotification(escalation: $escalation, actor: $actor));
 		} catch (Throwable $e) {
@@ -940,7 +952,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 		}
 
 		return [$actor];
-	}//end dispatchNextcloudNotification()
+	}//end notifyActor()
 
 	/**
 	 * The Nextcloud notification that tells an actor an SLA level was breached.
@@ -1055,8 +1067,20 @@ class SlaEngineService implements SlaEngineServiceInterface {
 			return ['template-missing:whatsapp'];
 		}
 
+		return $this->sendWhatsApp(recipient: $recipient, content: $content + ['adapter' => $adapter]);
+	}//end dispatchWhatsAppEscalation()
+
+	/**
+	 * Send a WhatsApp escalation through the adapter; a send that throws is logged and marked failed.
+	 *
+	 * @param SlaRecipient                                                  $recipient The recipient.
+	 * @param array{body: string, templateId: string|null, adapter: object} $content   The body, the template and the WhatsApp adapter.
+	 *
+	 * @return array<int, string> Notified actor identifiers / markers.
+	 */
+	private function sendWhatsApp(SlaRecipient $recipient, array $content): array {
 		try {
-			$outcome = $adapter->send(
+			$outcome = $content['adapter']->send(
 				contact: $recipient->contact,
 				body: $content['body'],
 				templateId: $content['templateId'],
@@ -1069,7 +1093,7 @@ class SlaEngineService implements SlaEngineServiceInterface {
 		}
 
 		return $recipient->marker(channel: 'whatsapp', outcome: $outcome);
-	}//end dispatchWhatsAppEscalation()
+	}//end sendWhatsApp()
 
 	/**
 	 * The body and template of a WhatsApp escalation: the template when the policy names one, else a session message.

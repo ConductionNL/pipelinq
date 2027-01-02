@@ -207,24 +207,34 @@ class ContactmomentService implements ContactmomentServiceInterface {
 		}
 
 		[$channel, $title] = $this->inboundChannelAndTitle(platform: $platform, phone: $phone);
-		$payload = [
+		$metadata = ['platform' => $platform, 'direction' => 'inbound', 'from' => $phone, 'messageId' => $messageId];
+
+		return $this->saveTicket(
+			payload: $this->inboundPayload(message: ['title' => $title, 'channel' => $channel, 'body' => $body], metadata: $metadata),
+			config: $config
+		);
+	}//end recordInboundFromUnknownNumber()
+
+	/**
+	 * The ticket payload of an inbound message.
+	 *
+	 * @param array<string, string> $message  The ticket title, the channel and the message text.
+	 * @param array<string, string> $metadata The channel metadata.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function inboundPayload(array $message, array $metadata): array {
+		return [
 			'ticketType' => TicketService::TYPE_CONTACTMOMENT,
-			'title' => $title,
-			'description' => $body,
-			'channel' => $channel,
+			'title' => $message['title'],
+			'description' => $message['body'],
+			'channel' => $message['channel'],
 			'direction' => 'inbound',
 			'status' => 'new',
 			'occurredAt' => gmdate('Y-m-d\TH:i:s\Z'),
-			'channelMetadata' => [
-				'platform' => $platform,
-				'direction' => 'inbound',
-				'from' => $phone,
-				'messageId' => $messageId,
-			],
+			'channelMetadata' => $metadata,
 		];
-
-		return $this->saveTicket(payload: $payload, config: $config);
-	}//end recordInboundFromUnknownNumber()
+	}//end inboundPayload()
 
 	/**
 	 * The ticket register and schema, or null (logged) when they are unconfigured.

@@ -154,14 +154,7 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 		$updated = 0;
 		$failed = [];
 		foreach ($this->linked->all() as $record) {
-			$uid = null;
-			try {
-				$uid = $this->syncService->syncToContacts(objectType: $record['type'], objectId: $record['id']);
-			} catch (\Throwable $e) {
-				$this->logger->warning('Pipelinq: a linked record was not written back', ['exception' => $e->getMessage()]);
-			}
-
-			if ($uid === null) {
+			if ($this->writeBack(record: $record) === false) {
 				$failed[] = ['name' => $record['name']];
 				continue;
 			}
@@ -179,6 +172,24 @@ class ContactSyncSettingsService implements ContactSyncSettingsServiceInterface 
 
 		return $run;
 	}//end run()
+
+	/**
+	 * Write one linked record back to the address book; a failure is logged.
+	 *
+	 * @param array<string, mixed> $record The linked record (type, id, name).
+	 *
+	 * @return bool True when the record was written back.
+	 */
+	private function writeBack(array $record): bool {
+		try {
+			$uid = $this->syncService->syncToContacts(objectType: $record['type'], objectId: $record['id']);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Pipelinq: a linked record was not written back', ['exception' => $e->getMessage()]);
+			return false;
+		}
+
+		return $uid !== null;
+	}//end writeBack()
 
 	/**
 	 * The last full run a user started, or null before the first.

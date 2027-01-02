@@ -181,13 +181,8 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 		}
 
 		try {
-			$event = new $eventClass(
-				app: AppIdentity::APP_ID,
-				key: $report['key'],
-				status: $report['status'],
-				message: $report['message'],
-			);
-			if ($event instanceof Event === false) {
+			$event = $this->reportEvent(eventClass: $eventClass, report: $report);
+			if ($event === null) {
 				return false;
 			}
 
@@ -201,6 +196,28 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 			return false;
 		}//end try
 	}//end dispatchReport()
+
+	/**
+	 * The status event of a report, or null when the class is not an event.
+	 *
+	 * @param class-string         $eventClass The event class integriq defines.
+	 * @param array<string, mixed> $report     The report.
+	 *
+	 * @return Event|null The event.
+	 */
+	private function reportEvent(string $eventClass, array $report): ?Event {
+		$event = new $eventClass(
+			app: AppIdentity::APP_ID,
+			key: $report['key'],
+			status: $report['status'],
+			message: $report['message'],
+		);
+		if ($event instanceof Event === false) {
+			return null;
+		}
+
+		return $event;
+	}//end reportEvent()
 
 	/**
 	 * Whether the key or the status is outside the contract; the refusal is logged.
