@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -47,7 +48,7 @@ class DefaultPipelineService {
 	 * @param PipelineStageData $stageData The stage data provider.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
-	 * @param SystemServiceAccount $systemAccount The account the writes run as when nobody is signed in.
+	 * @param SystemAccountRunnerInterface $systemAccount The account the writes run as when nobody is signed in.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
@@ -55,7 +56,7 @@ class DefaultPipelineService {
 		private PipelineStageData $stageData,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly SystemServiceAccount $systemAccount,
+		private readonly SystemAccountRunnerInterface $systemAccount,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
 	}//end __construct()

@@ -22,8 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCP\IUser;
+use RuntimeException;
+
 /**
- * Contract of the run-as-current-or-system seam of SystemServiceAccount.
+ * Contract of the system account: running work as it, and reading it.
  *
  * @spec exclude Structural contract, no functional requirement.
  */
@@ -39,4 +42,26 @@ interface SystemAccountRunnerInterface {
 	 * @spec openspec/specs/pipeline/spec.md
 	 */
 	public function runAsCurrentOrSystem(callable $operation): mixed;
+
+	/**
+	 * Run an operation as the system account, whoever is signed in, restoring the previous user afterwards.
+	 *
+	 * @param callable $operation The work to run.
+	 *
+	 * @return mixed What the operation returns.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-1.3
+	 */
+	public function runAsSystem(callable $operation): mixed;
+
+	/**
+	 * The system account, created disabled on first use.
+	 *
+	 * @return IUser The account.
+	 *
+	 * @throws RuntimeException When the account cannot be created.
+	 *
+	 * @spec openspec/specs/pipeline/spec.md
+	 */
+	public function account(): IUser;
 }//end interface

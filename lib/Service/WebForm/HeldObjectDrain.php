@@ -43,7 +43,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\Contracts\HeldObjectDrainInterface;
-use OCA\Pipelinq\Service\SystemServiceAccount;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use Override;
 use Throwable;
 
@@ -74,7 +74,7 @@ class HeldObjectDrain implements HeldObjectDrainInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 * @param WebFormFinder          $finder        Finds the published form for a key.
 	 * @param WebFormIntakeService   $intake        Submits into the form's destination.
-	 * @param SystemServiceAccount   $account       The account a delivered held object is deleted as.
+	 * @param SystemAccountRunnerInterface   $account       The account a delivered held object is deleted as.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
@@ -82,7 +82,7 @@ class HeldObjectDrain implements HeldObjectDrainInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly WebFormFinder $finder,
 		private readonly WebFormIntakeService $intake,
-		private readonly SystemServiceAccount $account,
+		private readonly SystemAccountRunnerInterface $account,
 	) {
 
 	}//end __construct()

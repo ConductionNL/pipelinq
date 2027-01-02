@@ -49,8 +49,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\WebForm;
 
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\WebFormIntakeServiceInterface;
-use OCA\Pipelinq\Service\SystemServiceAccount;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -112,7 +112,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 *
 	 * @param WebFormFinder                $finder    Finds the published form for a key.
 	 * @param ContainerInterface           $container Reaches OpenRegister's FormSubmitService.
-	 * @param SystemServiceAccount         $account   The account every submit is written as.
+	 * @param SystemAccountRunnerInterface         $account   The account every submit is written as.
 	 * @param LoggerInterface              $logger    Logger. Submitted personal data MUST NOT be written here.
 	 * @param SubmitFollowUps|null         $followUps The stored submit's campaign touch and its count for the Intake forms list.
 	 * @param LeadFormWrites|null          $leads     Readies the writes of a form that creates a lead.
@@ -122,7 +122,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	public function __construct(
 		private readonly WebFormFinder $finder,
 		private readonly ContainerInterface $container,
-		private readonly SystemServiceAccount $account,
+		private readonly SystemAccountRunnerInterface $account,
 		private readonly LoggerInterface $logger,
 		private readonly ?SubmitFollowUps $followUps=null,
 		private readonly ?LeadFormWrites $leads=null,
