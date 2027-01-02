@@ -148,7 +148,7 @@ class DataDeletionService {
 	 *
 	 * @return array{persons: int, optOuts: int, auditRecords: int} Rows touched per kind.
 	 *
-	 * @throws RuntimeException When a delete fails; the audit records are then left as they were.
+	 * @throws RuntimeException When the pseudonym secret is missing, a delete fails or the audit records cannot be pseudonymised.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
@@ -174,7 +174,7 @@ class DataDeletionService {
 	 *
 	 * @return array{persons: int, optOuts: int, auditRecords: int} Rows touched per kind.
 	 *
-	 * @throws RuntimeException When a delete fails; the audit records are then left as they were.
+	 * @throws RuntimeException When the pseudonym secret is missing, a delete fails or the audit records cannot be pseudonymised.
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
 	 */
@@ -185,8 +185,8 @@ class DataDeletionService {
 		try {
 			return $this->container->get(BsnErasure::class)->erase(rawBsn: $rawBsn);
 		} catch (Throwable $e) {
-			$this->logger->error('Pipelinq: AVG BSN erasure failed, the audit trail was left as it was', ['error' => $e->getMessage()]);
-			throw new RuntimeException('The BSN erasure failed; nothing was pseudonymised.', 0, $e);
+			$this->logger->error('Pipelinq: AVG BSN erasure failed', ['error' => $e->getMessage()]);
+			throw new RuntimeException('The BSN erasure failed and is not complete: ' . $e->getMessage(), 0, $e);
 		}
 	}//end runBsnErasure()
 
