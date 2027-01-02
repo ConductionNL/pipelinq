@@ -43,6 +43,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NrcNotificationListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\ZgwApiClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\ZgwRegisterAccessInterface;
+use OCA\Pipelinq\Service\Zgw\ZgwSchema;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -163,7 +164,7 @@ class ZgwNotificationController extends Controller {
 	 * @return array<string, mixed>|null Matching abonnement, or null.
 	 */
 	private function resolveAbonnementByBearer(string $token): ?array {
-		$rows = $this->registers->findAll(ZgwRegisterAccessInterface::SCHEMA_ABONN, ['active' => true]);
+		$rows = $this->registers->findAll(ZgwSchema::SUBSCRIPTION, ['active' => true]);
 		foreach ($rows as $row) {
 			if ((bool)($row['active'] ?? false) === false) {
 				continue;

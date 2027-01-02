@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Kernel\Contracts;
 
+use OCA\Pipelinq\Service\Zgw\ZgwSchema;
+
 /**
  * Contract of ZgwRegisterAccess.
  *
@@ -35,11 +37,11 @@ namespace OCA\Pipelinq\Kernel\Contracts;
  */
 interface ZgwRegisterAccessInterface {
 
-	public const SCHEMA_ENDPOINT = 'zgwEndpoint';
+	public const SCHEMA_ENDPOINT = ZgwSchema::ENDPOINT;
 
-	public const SCHEMA_ABONN = 'nrcAbonnement';
+	public const SCHEMA_ABONN = ZgwSchema::SUBSCRIPTION;
 
-	public const SCHEMA_MAPPING = 'zgwResourceMapping';
+	public const SCHEMA_MAPPING = ZgwSchema::MAPPING;
 
 	/**
 	 * Look up a single object by UUID or slug.
