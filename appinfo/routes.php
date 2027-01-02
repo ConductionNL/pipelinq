@@ -521,21 +521,9 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // PortalRequestGuard. Static routes precede {id} wildcards (ADR-016).
         // ---------------------------------------------------------------------
 
-        // Public (pre-login) tenant branding.
-        ['name' => 'portalTenant#config', 'url' => '/portal/api/tenant-config', 'verb' => 'GET'],
-
 
         // Profile + account lifecycle.
 
-        // Own audit trail.
-        ['name' => 'portalAudit#index', 'url' => '/portal/api/audit-events', 'verb' => 'GET'],
-
-        // Delegations (B2B). Static before {id}.
-        ['name' => 'portalDelegation#index',   'url' => '/portal/api/delegations',      'verb' => 'GET'],
-        ['name' => 'portalDelegation#create',  'url' => '/portal/api/delegations',      'verb' => 'POST'],
-        ['name' => 'portalDelegation#destroy', 'url' => '/portal/api/delegations/{id}', 'verb' => 'DELETE'],
-
-        // The signed download link, as in the data export mail.
         ['name' => 'portalDocument#download', 'url' => '/portal/api/documents/{token}/download',  'verb' => 'GET'],
 
         // Forecast roll-up API (snapshot export + manager overrides). Static
@@ -551,15 +539,6 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         // Deal value conversion for LeadDetail: rate, source and date (pipeline-live-exchange-rates).
         ['name' => 'exchangeRate#convert', 'url' => '/api/exchange-rates/convert', 'verb' => 'GET'],
-
-        // Admin / DPO (Nextcloud admin only; no #[PublicPage] — admin-default).
-        ['name' => 'portalAdmin#getConfig',    'url' => '/portal/api/admin/tenant-config', 'verb' => 'GET'],
-        ['name' => 'portalAdmin#saveConfig',   'url' => '/portal/api/admin/tenant-config', 'verb' => 'POST'],
-        ['name' => 'portalAdmin#accounts',     'url' => '/portal/api/admin/accounts',      'verb' => 'GET'],
-        ['name' => 'portalAdmin#tenants',      'url' => '/portal/api/admin/tenants',       'verb' => 'GET'],
-        ['name' => 'portalAdmin#auditEvents',  'url' => '/portal/api/admin/audit-events',  'verb' => 'GET'],
-        ['name' => 'portalAdmin#getServiceAccount',  'url' => '/portal/api/admin/service-account', 'verb' => 'GET'],
-        ['name' => 'portalAdmin#saveServiceAccount', 'url' => '/portal/api/admin/service-account', 'verb' => 'PUT'],
 
         // Appointment booking portal (anonymous customer self-booking; ADR-005 /
         // ADR-016). Lives under /portal/api/booking/* so the portalPage SPA

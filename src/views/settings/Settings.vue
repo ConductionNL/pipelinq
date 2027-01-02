@@ -1,6 +1,6 @@
 <template>
 	<!-- Boards PqAdmin, PqAdminConnections, PqAdminPointOfSale,
-	     PqAdminMarketing and PqAdminPortal: the library admin shell draws
+	     and PqAdminMarketing: the library admin shell draws
 	     the title, the path and the Documentatie button, then a tab strip.
 	     Algemeen holds the version card and the sections in the board's
 	     order; each other tab holds one part of the page. `lazyTabs` mounts
@@ -72,12 +72,6 @@
 				@configChange="onConfigChange"
 				@sectionSaved="onSectionSaved" />
 		</template>
-
-		<template #tab-portal>
-			<!-- Customer portal tenant config, accounts and audit trail
-			     (pipelinq#2041). Admin only, like the endpoints it calls. -->
-			<PortalSettings v-if="isAdmin && isConfigured" />
-		</template>
 	</CnAdminSettingsShell>
 </template>
 
@@ -85,7 +79,6 @@
 import { CnAdminSettingsShell } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
-import PortalSettings from '../../components/admin/PortalSettings.vue'
 import ConnectionsTab from './tabs/ConnectionsTab.vue'
 import GeneralTab from './tabs/GeneralTab.vue'
 import IntegrationsTab from './tabs/IntegrationsTab.vue'
@@ -97,7 +90,7 @@ import { PosCustomerSettingsSection } from '../admin/posCustomerSettingsSection.
 
 /**
  * The admin page's tabs (boards PqAdmin, PqAdminConnections,
- * PqAdminPointOfSale, PqAdminMarketing, PqAdminPortal): the strip label, the
+ * PqAdminPointOfSale, PqAdminMarketing): the strip label, the
  * page title and the line after the path while the tab is open. The strings
  * are catalogue keys, translated where they are read.
  */
@@ -137,12 +130,6 @@ const ADMIN_TABS = [
 		label: 'Marketing and data',
 		title: 'Pipelinq settings: marketing and data',
 		note: 'Marketing, prospects and export',
-	},
-	{
-		id: 'portal',
-		label: 'Customer portal',
-		title: 'Customer portal',
-		note: 'Each portal has its own domain, look and tabs',
 	},
 ]
 
@@ -202,7 +189,6 @@ export default {
 		GeneralTab,
 		IntegrationsTab,
 		MarketingTab,
-		PortalSettings,
 		PosCustomerSettingsSection,
 		PosTab,
 	},

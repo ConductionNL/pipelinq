@@ -170,7 +170,6 @@ use OCA\Pipelinq\Kernel\Contracts\PhysicalAddressRendererInterface;
 use OCA\Pipelinq\Kernel\Contracts\PointsLedgerServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalAuditServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalCleanupServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalDelegationServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalExportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalInvoiceServiceInterface;
@@ -332,7 +331,6 @@ use OCA\Pipelinq\Service\Portal\DocumentSigningService;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalAccountService;
 use OCA\Pipelinq\Service\Portal\PortalAuditService;
-use OCA\Pipelinq\Service\Portal\PortalCleanupService;
 use OCA\Pipelinq\Service\Portal\PortalDelegationService;
 use OCA\Pipelinq\Service\Portal\PortalExportService;
 use OCA\Pipelinq\Service\Portal\PortalInvoiceService;
@@ -955,7 +953,6 @@ final class ContractBindings {
 	private function registerPortalContracts(IRegistrationContext $context): void {
 		$context->registerServiceAlias(PortalAccountServiceInterface::class, PortalAccountService::class);
 		$context->registerServiceAlias(PortalAuditServiceInterface::class, PortalAuditService::class);
-		$context->registerServiceAlias(PortalCleanupServiceInterface::class, PortalCleanupService::class);
 		$context->registerServiceAlias(PortalDelegationServiceInterface::class, PortalDelegationService::class);
 		$context->registerServiceAlias(PortalExportServiceInterface::class, PortalExportService::class);
 		$context->registerServiceAlias(PortalInvoiceServiceInterface::class, PortalInvoiceService::class);

@@ -16,7 +16,6 @@ for (const view of [
 	'../../src/views/portal/BookingConfirmationPage.vue',
 	'../../src/views/portal/BookingPortal.vue',
 	'../../src/views/surveys/PublicSurveyForm.vue',
-	'../../src/portal/views/PortalDelegations.vue',
 ]) {
 	vi.doMock(view, () => ({ default: { name: view } }))
 }
