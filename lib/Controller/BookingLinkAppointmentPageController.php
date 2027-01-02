@@ -113,7 +113,7 @@ class BookingLinkAppointmentPageController extends Controller {
 				return $this->invalid();
 			}
 
-			return $this->page(token: $token, ref: $ref, found: $found);
+			return $this->page(link: ['token' => $token, 'ref' => $ref], found: $found);
 		} catch (Throwable) {
 			return $this->failed();
 		}
@@ -184,7 +184,7 @@ class BookingLinkAppointmentPageController extends Controller {
 			return $this->invalid();
 		}
 
-		return $this->page(token: $token, ref: $ref, found: $found, status: Http::STATUS_BAD_REQUEST);
+		return $this->page(link: ['token' => $token, 'ref' => $ref, 'status' => Http::STATUS_BAD_REQUEST], found: $found);
 	}//end unchanged()
 
 	/**
@@ -200,47 +200,46 @@ class BookingLinkAppointmentPageController extends Controller {
 		$ref = $link['ref'];
 		$found = $this->appointments->lookup(token: $token, ref: $ref);
 		if ($outcome === BookingLinkAppointments::CANCELLED_NOW) {
-			return $this->page(token: $token, ref: $ref, found: ['state' => BookingLinkAppointments::CANCELLED_NOW] + $found);
+			return $this->page(link: ['token' => $token, 'ref' => $ref], found: ['state' => BookingLinkAppointments::CANCELLED_NOW] + $found);
 		}
 
-		return $this->page(token: $token, ref: $ref, found: $found, status: Http::STATUS_CONFLICT);
+		return $this->page(link: ['token' => $token, 'ref' => $ref, 'status' => Http::STATUS_CONFLICT], found: $found);
 	}//end afterCancel()
 
 	/**
 	 * Render the appointment page.
 	 *
-	 * @param string               $token  The token from the link.
-	 * @param string               $ref    The booking's reference.
+	 * @param array{token: string, ref: string, status?: int} $link  The `token` from the link, the booking's `ref`erence
+	 *                                     and the HTTP `status` (200 when absent).
 	 * @param array<string, mixed> $found  The appointment as `BookingLinkAppointments::lookup()` gave it; its
 	 *                                     `state` picks what the page offers.
-	 * @param int                  $status The HTTP status.
 	 *
 	 * @return TemplateResponse The page.
 	 */
-	private function page(string $token, string $ref, array $found, int $status=Http::STATUS_OK): TemplateResponse {
+	private function page(array $link, array $found): TemplateResponse {
 		$state = match ((string)$found['state']) {
 			BookingLinkAppointments::OPEN => 'appointment',
 			BookingLinkAppointments::CANCELLED_NOW => 'cancelled',
 			default => 'closed',
 		};
-		$parameters = $this->parameters(token: $token, ref: $ref, found: $found, state: $state);
+		$parameters = $this->parameters(link: ($link + ['state' => $state]), found: $found);
 
 		$response = new TemplateResponse(AppIdentity::APP_ID, self::TEMPLATE, $parameters, TemplateResponse::RENDER_AS_GUEST);
-		$response->setStatus($status);
+		$response->setStatus(($link['status'] ?? Http::STATUS_OK));
 		return $response;
 	}//end page()
 
 	/**
 	 * The template parameters of the appointment page.
 	 *
-	 * @param string               $token The token from the link.
-	 * @param string               $ref   The appointment reference.
+	 * @param array{token: string, ref: string, state: string} $link  The `token` from the link, the appointment `ref`erence
+	 *                                    and the page `state`.
 	 * @param array<string, mixed> $found The appointment lookup result.
-	 * @param string               $state The page state.
 	 *
 	 * @return array<string, mixed> The parameters.
 	 */
-	private function parameters(string $token, string $ref, array $found, string $state): array {
+	private function parameters(array $link, array $found): array {
+		['token' => $token, 'ref' => $ref, 'state' => $state] = $link;
 		$appointment = (array)$found['appointment'];
 		$zone = (string)$found['zone'];
 		$slot = ['start' => (string)$appointment['start'], 'end' => (string)$appointment['end']];
