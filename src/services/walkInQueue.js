@@ -106,15 +106,20 @@ export function createWalkInHandlers({
 				{ status: 'abandoned', leftAt: now().toISOString() },
 				translate('pipelinq', 'Marked as left.'),
 			),
-		walkInCallNext: async () => {
+		walkInCallNext: async (scope = {}) => {
 			let next
+			const params = {
+				status: 'waiting',
+				_order: { arrivedAt: 'asc' },
+				_limit: 1,
+			}
+			// With an office, only that office's queue is called from.
+			if (scope.locationId) {
+				params.locationId = scope.locationId
+			}
 			try {
 				const response = await http.get(generateUrl(walkInPath()), {
-					params: {
-						status: 'waiting',
-						_order: { arrivedAt: 'asc' },
-						_limit: 1,
-					},
+					params,
 				})
 				next = response?.data?.results?.[0] || null
 			} catch {

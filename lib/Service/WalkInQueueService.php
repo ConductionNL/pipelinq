@@ -206,7 +206,7 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	}//end createTicket()
 
 	/**
-	 * The customer, phone, service and its estimatedReadyAt of a new ticket, each only when given.
+	 * The customer, office, phone, service and its estimatedReadyAt of a new ticket, each only when given.
 	 *
 	 * @param array<string, mixed> $data The create input.
 	 *
@@ -217,6 +217,11 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 		$customerId = trim((string)($data['customerId'] ?? ''));
 		if ($customerId !== '') {
 			$fields['customerId'] = $customerId;
+		}
+
+		$locationId = trim((string)($data['locationId'] ?? ''));
+		if ($locationId !== '') {
+			$fields['locationId'] = $locationId;
 		}
 
 		$phone = trim((string)($data['phone'] ?? ''));
@@ -255,14 +260,18 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 * (optional) assignedResourceId. Returns the ticket UUID, or empty when the
 	 * queue is empty.
 	 *
+	 * With a location, only the tickets taken at that office are considered, so an
+	 * employee at one office never calls in a customer waiting at another.
+	 *
 	 * @param string $assignedResourceId Optional resource id taking the ticket.
+	 * @param string $locationId         Optional office whose queue is called from; '' for every office.
 	 *
 	 * @return string The transitioned ticket UUID, or '' when the queue is empty.
 	 *
-	 * @spec openspec/specs/appointment-booking/spec.md
+	 * @spec openspec/changes/desk-appointments/specs/appointment-booking/spec.md
 	 */
-	public function callNext(string $assignedResourceId = ''): string {
-		$waiting = $this->listByStatus(status: 'waiting');
+	public function callNext(string $assignedResourceId = '', string $locationId = ''): string {
+		$waiting = $this->listByStatus(status: 'waiting', locationId: trim($locationId));
 		if ($waiting === []) {
 			return '';
 		}
@@ -624,13 +633,19 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	/**
 	 * Read all tickets with a given status (best-effort, capped by QUEUE_PAGE_SIZE).
 	 *
-	 * @param string $status One of self::STATUSES.
+	 * @param string $status     One of self::STATUSES.
+	 * @param string $locationId Only the tickets taken at this office; '' for every office.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function listByStatus(string $status): array {
+	private function listByStatus(string $status, string $locationId = ''): array {
+		$filters = ['status' => $status];
+		if ($locationId !== '') {
+			$filters['locationId'] = $locationId;
+		}
+
 		return ($this->ticketRows(
-			query: ['filters' => ['status' => $status]],
+			query: ['filters' => $filters],
 			onFailure: fn () => $this->logger->warning('Pipelinq: walk-in queue lookup failed', ['status' => $status])
 		) ?? []);
 	}//end listByStatus()
