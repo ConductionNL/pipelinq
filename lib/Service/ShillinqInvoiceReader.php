@@ -170,21 +170,23 @@ class ShillinqInvoiceReader {
 	}//end callerMayRead()
 
 	/**
-	 * The invoice schema of the Shillinq register, or null when the register holds none.
+	 * The invoice schema of the Shillinq register, or null when the register
+	 * holds none or cannot be read.
 	 *
 	 * @return mixed The schema entity.
 	 */
 	private function invoiceSchema(): mixed {
-		$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
-			id: self::SHILLINQ_REGISTER,
-			_rbac: false,
-			_multitenancy: false
-		);
+		try {
+			$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(id: self::SHILLINQ_REGISTER, _rbac: false, _multitenancy: false);
 
-		return $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
-			slug: self::AR_INVOICE_SCHEMA,
-			schemaIds: $register->getSchemas()
-		);
+			return $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
+				slug: self::AR_INVOICE_SCHEMA,
+				schemaIds: $register->getSchemas()
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('ShillinqInvoiceReader: the invoice schema could not be read', ['exception' => $e->getMessage()]);
+			return null;
+		}
 	}//end invoiceSchema()
 
 	/**
