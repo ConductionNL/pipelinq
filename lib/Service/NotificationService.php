@@ -74,6 +74,7 @@ class NotificationService implements NotificationServiceInterface {
 		'lead_assigned' => 'notify_assignments',
 		'request_assigned' => 'notify_assignments',
 		'ticket_assigned' => 'notify_assignments',
+		'ticket_reassigned_away' => 'notify_assignments',
 		'task_assigned' => 'notify_assignments',
 		'task_reassigned' => 'notify_assignments',
 		'lead_stage_changed' => 'notify_stage_status',
@@ -141,6 +142,20 @@ class NotificationService implements NotificationServiceInterface {
 		$about = new NoticedObject(objectType: $entityType, objectId: $objectId);
 		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
 	}//end notifyAssignment()
+
+	/**
+	 * Tell the previous handler of a request that it moved; not when they made the change themself.
+	 *
+	 * @param NoticeRecipient $recipient The previous handler and the request.
+	 * @param UserNotice $notice The `ticket_reassigned_away` notice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/request-management/spec.md#scenario-notification-on-reassignment
+	 */
+	public function notifyReassignedAway(NoticeRecipient $recipient, UserNotice $notice): void {
+		$this->notifyUnlessAuthor(notice: $notice, recipient: $recipient);
+	}//end notifyReassignedAway()
 
 	/**
 	 * Notify a user about a task completion.

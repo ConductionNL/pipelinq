@@ -51,6 +51,7 @@ class NotificationDeclarationSplitTest extends TestCase {
 	private const IMPERATIVE_DISPATCHERS = [
 		'notifyAssignment',
 		'notifyNoteAdded',
+		'notifyReassignedAway',
 		'notifyStageChange',
 		'notifyStatusChange',
 		'notifyTaskAssigned',

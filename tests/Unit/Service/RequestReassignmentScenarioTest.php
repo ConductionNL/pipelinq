@@ -56,10 +56,11 @@ class RequestReassignmentScenarioTest extends TestCase {
 	 * Run the reassignment of "Storing waterleiding" from jan to maria by admin.
 	 *
 	 * @param ActivityService $activity The activity double.
+	 * @param string          $previous The previous handler.
 	 *
 	 * @return void
 	 */
-	private function reassign(ActivityService $activity): void {
+	private function reassign(ActivityService $activity, string $previous = 'jan'): void {
 		$manager = $this->createMock(type: IManager::class);
 		$manager->method('createNotification')->willReturnCallback(fn (): INotification => $this->notification());
 		$manager->method('notify')->willReturnCallback(
@@ -83,7 +84,7 @@ class RequestReassignmentScenarioTest extends TestCase {
 		(new ObjectUpdateDiffService())->dispatchAssigneeChangeIfNeeded(
 			change: [
 				'new' => ['assignee' => 'maria'],
-				'old' => ['assignee' => 'jan'],
+				'old' => ['assignee' => $previous],
 				'entityType' => 'ticket',
 				'title' => 'Storing waterleiding',
 				'objectId' => 'req-1',
@@ -138,19 +139,44 @@ class RequestReassignmentScenarioTest extends TestCase {
 	}//end notification()
 
 	/**
-	 * Maria is told she was assigned the request, by admin; Jan is told nothing.
+	 * Maria is told she was assigned the request, by admin; Jan is told it moved to Maria.
 	 *
 	 * @return void
 	 */
-	public function testTheNewHandlerIsNotifiedOfTheRequest(): void {
+	public function testBothHandlersAreNotifiedOfTheReassignment(): void {
 		$this->reassign(activity: $this->createMock(type: ActivityService::class));
 
 		$this->assertSame(
-			expected: [['maria', 'ticket_assigned', ['title' => 'Storing waterleiding', 'entityType' => 'ticket', 'author' => 'admin']]],
+			expected: [
+				['maria', 'ticket_assigned', ['title' => 'Storing waterleiding', 'entityType' => 'ticket', 'author' => 'admin']],
+				['jan', 'ticket_reassigned_away', ['title' => 'Storing waterleiding', 'entityType' => 'ticket', 'author' => 'admin', 'newAssignee' => 'maria']],
+			],
 			actual: $this->sent,
-			message: 'one notification, to the new handler; the previous handler is not notified (not built)'
+			message: 'the new handler is told of the assignment and the previous handler of the move, each once'
 		);
-	}//end testTheNewHandlerIsNotifiedOfTheRequest()
+	}//end testBothHandlersAreNotifiedOfTheReassignment()
+
+	/**
+	 * A request that gets its first assignee tells nobody else; a handler who reassigns away from themself is not told.
+	 *
+	 * @return void
+	 */
+	public function testNoOneIsToldOfAFirstAssignmentOrOfTheirOwnChange(): void {
+		$this->reassign(activity: $this->createMock(type: ActivityService::class), previous: '');
+		$this->assertSame(
+			expected: ['maria'],
+			actual: array_column(array: $this->sent, column_key: 0),
+			message: 'a first assignment notifies only the new handler'
+		);
+
+		$this->sent = [];
+		$this->reassign(activity: $this->createMock(type: ActivityService::class), previous: 'admin');
+		$this->assertSame(
+			expected: ['maria'],
+			actual: array_column(array: $this->sent, column_key: 0),
+			message: 'the author reassigning away from themself is not told'
+		);
+	}//end testNoOneIsToldOfAFirstAssignmentOrOfTheirOwnChange()
 
 	/**
 	 * The reassignment is published to the activity stream with the new handler.
