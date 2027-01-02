@@ -1600,6 +1600,22 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.1
 	 */
 	private function fetchLines(string $transactionId): array {
+		$lines = [];
+		foreach ($this->findLineObjects(transactionId: $transactionId) as $result) {
+			$lines[] = $this->toArray(object: $result);
+		}
+
+		return $lines;
+	}//end fetchLines()
+
+	/**
+	 * Find the line objects of a transaction; a failed read gives none.
+	 *
+	 * @param string $transactionId The transaction UUID.
+	 *
+	 * @return iterable<mixed> The line objects.
+	 */
+	private function findLineObjects(string $transactionId): iterable {
 		[$register, $schema] = $this->config(schemaKey: 'posTransactionLine_schema');
 
 		try {
@@ -1609,7 +1625,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 			// and silently return zero rows — the bug that left the cart "empty"
 			// and every total at 0). Custom property filters (transaction) stay at
 			// the top of the filters array.
-			$results = $this->getObjectService()->findAll(
+			return ($this->getObjectService()->findAll(
 				config: [
 					'filters' => [
 						'@self' => [
@@ -1619,19 +1635,12 @@ class PosTransactionService implements PosTransactionServiceInterface {
 						'transaction' => $transactionId,
 					],
 				]
-			);
+			) ?? []);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Pipelinq: failed to fetch POS lines', ['exception' => $e->getMessage()]);
 			return [];
 		}//end try
-
-		$lines = [];
-		foreach (($results ?? []) as $result) {
-			$lines[] = $this->toArray(object: $result);
-		}
-
-		return $lines;
-	}//end fetchLines()
+	}//end findLineObjects()
 
 	/**
 	 * Fetch all transactions in this app's register, optionally by status.

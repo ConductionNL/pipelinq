@@ -151,15 +151,7 @@ class ShillinqInvoiceReader {
 		}
 
 		try {
-			$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
-				id: self::SHILLINQ_REGISTER,
-				_rbac: false,
-				_multitenancy: false
-			);
-			$schema   = $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
-				slug: self::AR_INVOICE_SCHEMA,
-				schemaIds: $register->getSchemas()
-			);
+			$schema = $this->invoiceSchema();
 			if ($schema === null) {
 				return false;
 			}
@@ -176,6 +168,24 @@ class ShillinqInvoiceReader {
 			return false;
 		}//end try
 	}//end callerMayRead()
+
+	/**
+	 * The invoice schema of the Shillinq register, or null when the register holds none.
+	 *
+	 * @return mixed The schema entity.
+	 */
+	private function invoiceSchema(): mixed {
+		$register = $this->container->get('OCA\OpenRegister\Db\RegisterMapper')->find(
+			id: self::SHILLINQ_REGISTER,
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		return $this->container->get('OCA\OpenRegister\Db\SchemaMapper')->findBySlugInIds(
+			slug: self::AR_INVOICE_SCHEMA,
+			schemaIds: $register->getSchemas()
+		);
+	}//end invoiceSchema()
 
 	/**
 	 * Ask the handler for read on the schema, in the shape it takes.
