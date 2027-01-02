@@ -57,7 +57,8 @@ class BlastPerformanceController extends Controller {
 	 * GET /api/blasts/performance: `overview` has one row per blast sent in
 	 * the period, `abTests` one row per A/B pair with its chi-square verdict,
 	 * and `attribution` the deals attributed per blast and in total. Only
-	 * blasts the caller may read count.
+	 * blasts the caller may read count. The query parameter `days`, how many
+	 * days back from today the period starts, stands in for an empty `from`.
 	 *
 	 * @param string|null $from Period start `YYYY-MM-DD`; open when empty.
 	 * @param string|null $to   Period end `YYYY-MM-DD`, inclusive; open when empty.
@@ -74,6 +75,28 @@ class BlastPerformanceController extends Controller {
 			return $uid;
 		}
 
-		return new JSONResponse($this->overview->forPeriod(from: $from, to: $to));
+		return new JSONResponse($this->overview->forPeriod(from: $this->periodStart(from: $from), to: $to));
 	}//end overview()
+
+	/**
+	 * The period start: `from` when given, else `days` back from today, else open.
+	 *
+	 * @param string|null $from The `from` parameter.
+	 *
+	 * @return string|null The day `YYYY-MM-DD`, or null when open.
+	 *
+	 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+	 */
+	private function periodStart(?string $from): ?string {
+		if ($from !== null && $from !== '') {
+			return $from;
+		}
+
+		$days = (int)$this->request->getParam('days', 0);
+		if ($days > 0) {
+			return gmdate('Y-m-d', (time() - ($days * 86400)));
+		}
+
+		return $from;
+	}//end periodStart()
 }//end class

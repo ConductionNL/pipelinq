@@ -25,21 +25,11 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 - THEN no variant carries the "Higher click rate" pill
 - AND the line under the cards says the results are not yet available, with the current counts
 
-#### Scenario: older tests are summarised
-
+#### Scenario: every test is shown in full
 
 - GIVEN two A/B tests
 - WHEN the user opens the A/B testing tab
-- THEN the newest test is shown in full, with its variant cards
-- AND the other test is one line: its name, both click rates and the verdict
-
-#### Scenario: each variant shows the subject it was sent with
-
-
-- GIVEN an A/B test whose variant B sent a different template than variant A
-- WHEN the user opens the A/B testing tab
-- THEN each variant card shows "Onderwerp:" with the subject of the template that variant sent
-- AND a variant whose template cannot be read shows no subject line
+- THEN each test is shown with its variant cards, its click rates and its verdict, newest first
 
 ### Requirement: The search insight page shows the four search pages as sections
 

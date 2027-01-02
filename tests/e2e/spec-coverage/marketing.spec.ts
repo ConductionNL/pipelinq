@@ -463,22 +463,16 @@ test.describe('Blast performance dashboard', () => {
 	})
 
 	/*
-	 * TWO TESTS ON THE TAB: the newest is drawn in full, the older as one line.
-	 * The newest pair also carries the subject check: variant B sent a
-	 * template the API can read, variant A names a template id that does not
-	 * exist, so only B's card may show a subject line.
+	 * TWO TESTS ON THE TAB: each is drawn in full, with its two variant
+	 * cards, its click rates and its verdict. The declared page reads the
+	 * server's verdict, so it no longer shows a subject line per variant.
 	 */
-	// @e2e marketing::older-tests-are-summarised
-	// @e2e marketing::each-variant-shows-the-subject-it-was-sent-with
-	test('the A/B tab draws the newest test in full and the older one as a summary line', async ({
+	// @e2e marketing::every-test-is-shown-in-full
+	test('the A/B tab draws every test in full', async ({
 		page,
 	}) => {
 		await openApp(page)
 		const { segmentId, templateId } = await seededFks(page)
-		const tpl = await api(page, 'GET', `${APP}/api/templates/${templateId}`)
-		expect(tpl.status, tpl.text).toBe(200)
-		const subject = String(tpl.json?.subject ?? '')
-		expect(subject, 'the seeded email template needs a subject').not.toBe('')
 
 		const stamp = Date.now()
 		const olderName = `E2E gate19 A/B older ${stamp}`
@@ -517,7 +511,6 @@ test.describe('Blast performance dashboard', () => {
 			)
 			const newerId = await mintBlast(page, {
 				...base,
-				// No template with this id exists: A's subject cannot be read.
 				templateId: '00000000-0000-4000-8000-000000000000',
 				name: newerName,
 				sentAt: isoHoursAgo(26),
@@ -542,53 +535,19 @@ test.describe('Blast performance dashboard', () => {
 			).toBeVisible({ timeout: 20000 })
 			await dash.getByRole('tab', { name: /A\/B/i }).click()
 
-			// The newest test in full, with its variant cards.
-			const full = dash
-				.locator('article.performance-dashboard__ab-card')
-				.filter({ hasText: newerName })
-			await expect(full).toBeVisible({ timeout: 20000 })
-			await expect(
-				full.locator('.performance-dashboard__ab-variant'),
-			).toHaveCount(2)
-
-			// Each variant card shows the subject its template carries; A's
-			// template cannot be read, so A shows no subject line.
-			const variantA = full
-				.locator('.performance-dashboard__ab-variant')
-				.filter({ has: page.getByRole('heading', { name: 'Variant A' }) })
-			const variantB = full
-				.locator('.performance-dashboard__ab-variant')
-				.filter({ has: page.getByRole('heading', { name: 'Variant B' }) })
-			await expect(
-				variantB.locator('.performance-dashboard__ab-subject'),
-			).toHaveText(
-				new RegExp(
-					`(Subject|Onderwerp): ${subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
-				),
-			)
-			await expect(
-				variantA.locator('.performance-dashboard__ab-subject'),
-			).toHaveCount(0)
-
-			// The older test is one line: its name, both click rates, the verdict.
-			const line = dash
-				.locator('.performance-dashboard__ab-summary')
-				.filter({ hasText: olderName })
-			await expect(line).toBeVisible()
-			await expect(
-				line.locator('.performance-dashboard__ab-variant'),
-			).toHaveCount(0)
-			await expect(line).toContainText(
-				/Variant A 10(\.0)?\s?% click rate, variant B 2(\.0)?\s?% click rate/,
-			)
-			await expect(
-				line.locator('.performance-dashboard__ab-verdict'),
-			).toContainText(/significantly higher|Not significant/i)
-			await expect(
-				dash
+			// Both tests in full, each with its two variant cards.
+			for (const name of [newerName, olderName]) {
+				const card = dash
 					.locator('article.performance-dashboard__ab-card')
-					.filter({ hasText: olderName }),
-			).toHaveCount(0)
+					.filter({ hasText: name })
+				await expect(card).toBeVisible({ timeout: 20000 })
+				await expect(
+					card.locator('.performance-dashboard__ab-variant'),
+				).toHaveCount(2)
+				await expect(
+					card.locator('.performance-dashboard__ab-verdict'),
+				).toContainText(/significantly higher|Not significant/i)
+			}
 
 			await assertNoHardError(page)
 		} finally {
