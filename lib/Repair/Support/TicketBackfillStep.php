@@ -30,8 +30,10 @@ use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\FirstAdminUser;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCP\IGroupManager;
+use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * A repair step that reads the tickets in batches and saves the ones it changes.
@@ -66,4 +68,64 @@ abstract class TicketBackfillStep implements IRepairStep {
 		protected readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Walk the tickets, skipping the step when the ticket surface is not configured.
+	 *
+	 * @param IOutput                       $output     Output.
+	 * @param string                        $skipNotice Said when the surface is not configured.
+	 * @param array<string,int>             $tally      Outcome names, each at zero.
+	 * @param callable(array<string,mixed>):string $backfill   Handles one ticket, returns its outcome name.
+	 * @param callable(array<string,int>):string   $summary    Builds the closing line from the tally.
+	 *
+	 * @return void
+	 */
+	protected function backfillTickets(IOutput $output, string $skipNotice, array $tally, callable $backfill, callable $summary): void {
+		if ($this->ticketService->isConfigured() === false) {
+			$output->info($skipNotice);
+			return;
+		}
+
+		$this->eachTicket(
+			visit: function (array $row) use (&$tally, $backfill): void {
+				$tally[$backfill($row)]++;
+			}
+		);
+
+		$output->info($summary($tally));
+	}//end backfillTickets()
+
+	/**
+	 * The uuid of a ticket row, or an empty string when it has none.
+	 *
+	 * @param array<string,mixed> $row The ticket.
+	 *
+	 * @return string
+	 */
+	protected function ticketUuid(array $row): string {
+		return (string) ($row['id'] ?? ($row['uuid'] ?? ''));
+	}//end ticketUuid()
+
+	/**
+	 * Build a ticket row and save it, logging a failure instead of throwing.
+	 *
+	 * @param string                        $uuid    The ticket's uuid.
+	 * @param string                        $label   The step name used in the log line.
+	 * @param callable():array<string,mixed> $prepare Returns the row to save; may throw.
+	 *
+	 * @return bool True when saved.
+	 */
+	protected function trySaveTicket(string $uuid, string $label, callable $prepare): bool {
+		try {
+			$this->saveTicket(row: $prepare(), uuid: $uuid);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				$label.': failed to save ticket',
+				['uuid' => $uuid, 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		return true;
+	}//end trySaveTicket()
 }//end class
