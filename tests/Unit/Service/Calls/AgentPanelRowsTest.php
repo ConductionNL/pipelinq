@@ -32,7 +32,7 @@ class AgentPanelRowsTest extends TestCase {
 
 		$this->assertSame(expected: 'No active call. The panel fills when a call comes in.', actual: $rows['caller']['name']);
 		$this->assertSame(expected: [], actual: $rows['items']);
-		$this->assertStringStartsWith(prefix: 'Calls are not mirrored', string: (new AgentPanelRows())->forCall(call: null, mirrored: false)['caller']['name']);
+		$this->assertStringStartsWith(prefix: 'Calls are not mirrored', string: (new AgentPanelRows())->forCall(call: null, absence: AgentPanelRows::ABSENT_UNMIRRORED)['caller']['name']);
 	}//end testNoCallGivesNothing()
 
 	/**

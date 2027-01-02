@@ -34,6 +34,16 @@ use OCP\IL10N;
 final class AgentPanelRows {
 
 	/**
+	 * There is no call open for the agent.
+	 */
+	public const ABSENT_IDLE = 'idle';
+
+	/**
+	 * Calls are not mirrored on this instance.
+	 */
+	public const ABSENT_UNMIRRORED = 'unmirrored';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N|null $l10n Translates the states the panel names; null leaves the English.
@@ -58,15 +68,15 @@ final class AgentPanelRows {
 	 * Who is on the line, and the open items of the call.
 	 *
 	 * @param array<string, mixed>|null $call     The focused call, or null without one.
-	 * @param bool                      $mirrored Whether calls are mirrored on this instance; only read without a call.
+	 * @param string                    $absence  Why there is no call (an ABSENT_* constant); read only without one.
 	 *
 	 * @return array{caller: array<string, mixed>, items: array<int, array<string, string>>} The rows.
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
-	public function forCall(?array $call, bool $mirrored = true): array {
+	public function forCall(?array $call, string $absence = self::ABSENT_IDLE): array {
 		if ($call === null) {
-			return ['caller' => $this->stateCaller(text: $this->noCallText(mirrored: $mirrored)), 'items' => []];
+			return ['caller' => $this->stateCaller(text: $this->noCallText(absence: $absence)), 'items' => []];
 		}
 
 		return [
@@ -101,7 +111,7 @@ final class AgentPanelRows {
 		}
 
 		if (count($matches) > 1) {
-			return $this->stateCaller(text: $this->text(text: 'Several clients or contacts have this number'), several: true);
+			return ['several' => true] + $this->stateCaller(text: $this->text(text: 'Several clients or contacts have this number'));
 		}
 
 		return $this->stateCaller(text: $this->text(text: 'Unknown caller'));
@@ -110,24 +120,23 @@ final class AgentPanelRows {
 	/**
 	 * A caller row that carries a state in place of a name.
 	 *
-	 * @param string $text    The text the panel shows.
-	 * @param bool   $several Whether several records match the number.
+	 * @param string $text The text the panel shows.
 	 *
 	 * @return array<string, mixed> The caller row.
 	 */
-	private function stateCaller(string $text, bool $several = false): array {
-		return ['name' => $text, 'type' => '', 'href' => '', 'several' => $several];
+	private function stateCaller(string $text): array {
+		return ['name' => $text, 'type' => '', 'href' => '', 'several' => false];
 	}//end stateCaller()
 
 	/**
 	 * Why there is no call to show.
 	 *
-	 * @param bool $mirrored Whether calls are mirrored on this instance.
+	 * @param string $absence Why there is no call.
 	 *
 	 * @return string The text.
 	 */
-	private function noCallText(bool $mirrored): string {
-		if ($mirrored === false) {
+	private function noCallText(string $absence): string {
+		if ($absence === self::ABSENT_UNMIRRORED) {
 			return $this->text(text: 'Calls are not mirrored on this instance, so the panel has nothing to show.');
 		}
 
