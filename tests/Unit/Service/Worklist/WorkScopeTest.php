@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Worklist;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
+use OCA\Pipelinq\Service\Worklist\WorkScopeName;
 use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -194,5 +195,17 @@ class WorkScopeTest extends TestCase {
 				$this->assertSame(expected: 'Unknown scope', actual: $e->getMessage());
 			}
 		}
+	}
+
+	/**
+	 * The scope names live in WorkScopeName, and WorkScope keeps the same names for existing callers.
+	 *
+	 * @return void
+	 */
+	public function testTheScopeNamesAreTheSameOnBothClasses(): void {
+		$this->assertSame(expected: ['mine', 'team', 'organisation'], actual: [WorkScopeName::MINE, WorkScopeName::TEAM, WorkScopeName::ORGANISATION]);
+		$this->assertSame(expected: WorkScopeName::MINE, actual: WorkScope::MINE);
+		$this->assertSame(expected: WorkScopeName::TEAM, actual: WorkScope::TEAM);
+		$this->assertSame(expected: WorkScopeName::ORGANISATION, actual: WorkScope::ORGANISATION);
 	}
 }

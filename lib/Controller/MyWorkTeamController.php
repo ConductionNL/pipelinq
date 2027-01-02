@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
+use OCA\Pipelinq\Service\Worklist\WorkScopeName;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -50,9 +51,9 @@ class MyWorkTeamController extends Controller {
 	 * @var array<string, string>
 	 */
 	private const SCOPE_LABELS = [
-		WorkScope::MINE => 'My items',
-		WorkScope::TEAM => 'Team',
-		WorkScope::ORGANISATION => 'Organisation',
+		WorkScopeName::MINE => 'My items',
+		WorkScopeName::TEAM => 'Team',
+		WorkScopeName::ORGANISATION => 'Organisation',
 	];
 
 	/**
@@ -97,7 +98,7 @@ class MyWorkTeamController extends Controller {
 
 		$members = [];
 		try {
-			if (in_array(WorkScope::TEAM, $scopes, true) === true) {
+			if (in_array(WorkScopeName::TEAM, $scopes, true) === true) {
 				$members = $this->members(userId: $userId);
 			}
 		} catch (\RuntimeException $e) {
@@ -117,7 +118,7 @@ class MyWorkTeamController extends Controller {
 	 */
 	private function members(string $userId): array {
 		$open = [];
-		foreach ($this->worklistService->items(userId: $userId, view: ['scope' => WorkScope::TEAM])['items'] as $item) {
+		foreach ($this->worklistService->items(userId: $userId, view: ['scope' => WorkScopeName::TEAM])['items'] as $item) {
 			$record   = (array)($item['record'] ?? []);
 			$assignee = (string)($record['assignee'] ?? ($record['assigneeUserId'] ?? ''));
 			$open[$assignee] = (($open[$assignee] ?? 0) + 1);
