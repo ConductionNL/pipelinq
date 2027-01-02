@@ -107,3 +107,61 @@ export function replaceTag(store, renamed) {
 		store.tags[index] = renamed.tag
 	}
 }
+
+/**
+ * Add a tag to a settings list and to the store's `tags`, keeping a failure in `error`.
+ *
+ * @param {object} store The store.
+ * @param {string} url The list URL.
+ * @param {{name: string, noun: string}} added The tag name, and what the list holds in the singular, such as "source".
+ * @return {Promise<object>} The tag the server answered.
+ */
+export function addSettingsTag(store, url, added) {
+	return keepingError(store, async () => {
+		const data = await sendSettingsTagChange(url, {
+			method: 'POST',
+			body: { name: added.name },
+			failure: `Failed to add ${added.noun}`,
+		})
+		store.tags.push(data.tag)
+		return data.tag
+	})
+}
+
+/**
+ * Remove a tag from a settings list and from the store's `tags`, keeping a failure in `error`.
+ *
+ * @param {object} store The store.
+ * @param {string} url The list URL.
+ * @param {{id: string, noun: string}} removed The tag id, and what the list holds in the singular.
+ * @return {Promise<void>}
+ */
+export async function removeSettingsTag(store, url, removed) {
+	await keepingError(store, async () => {
+		await sendSettingsTagChange(`${url}/${removed.id}`, {
+			method: 'DELETE',
+			failure: `Failed to remove ${removed.noun}`,
+		})
+		store.tags = store.tags.filter((t) => t.id !== removed.id)
+	})
+}
+
+/**
+ * Rename a tag of a settings list and in the store's `tags`, keeping a failure in `error`.
+ *
+ * @param {object} store The store.
+ * @param {string} url The list URL.
+ * @param {{id: string, name: string, noun: string}} renamed The tag id, its new name, and what the list holds in the singular.
+ * @return {Promise<object>} The tag the server answered.
+ */
+export function renameSettingsTag(store, url, renamed) {
+	return keepingError(store, async () => {
+		const data = await sendSettingsTagChange(`${url}/${renamed.id}`, {
+			method: 'PUT',
+			body: { name: renamed.name },
+			failure: `Failed to rename ${renamed.noun}`,
+		})
+		replaceTag(store, { id: renamed.id, tag: data.tag })
+		return data.tag
+	})
+}
