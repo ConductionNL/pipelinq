@@ -125,17 +125,10 @@ trait ReadsMetaConversations {
 	 * @return array{conversationId: string, messageId: string, text: string, fromId: string, fromName: string, createdAt: int}|null
 	 */
 	private function visitorMessage(array $message, string $conversationId, string $pageId): ?array {
-		$from   = $message['from'] ?? [];
-		$fromId = '';
-		$name   = '';
-		if (is_array($from) === true) {
-			$fromId = trim((string) ($from['id'] ?? ''));
-			$name   = trim((string) ($from['name'] ?? ($from['username'] ?? '')));
-		}
-
+		[$fromId, $name] = $this->sender(message: $message);
 		$text = trim((string) ($message['message'] ?? ''));
 		$sentAt = strtotime((string) ($message['created_time'] ?? ''));
-		if ($fromId === '' || $fromId === $pageId || $text === '' || $sentAt === false) {
+		if ($this->isVisitorMessage(fromId: $fromId, pageId: $pageId, text: $text, sentAt: $sentAt) === false) {
 			return null;
 		}
 
@@ -145,9 +138,42 @@ trait ReadsMetaConversations {
 			'text' => $text,
 			'fromId' => $fromId,
 			'fromName' => $name,
-			'createdAt' => $sentAt,
+			'createdAt' => (int) $sentAt,
 		];
 	}//end visitorMessage()
+
+	/**
+	 * Who sent the message: the sender's id and display name.
+	 *
+	 * @param array<string, mixed> $message The Graph API message.
+	 *
+	 * @return array{0: string, 1: string} The sender id and name, '' for what the message lacks.
+	 */
+	private function sender(array $message): array {
+		$from = ($message['from'] ?? []);
+		if (is_array($from) === false) {
+			return ['', ''];
+		}
+
+		return [
+			trim((string) ($from['id'] ?? '')),
+			trim((string) ($from['name'] ?? ($from['username'] ?? ''))),
+		];
+	}//end sender()
+
+	/**
+	 * Whether the message is a visitor's: it has a sender other than the page, a text and a time.
+	 *
+	 * @param string    $fromId The sender id.
+	 * @param string    $pageId The page's own id.
+	 * @param string    $text   The message text.
+	 * @param int|false $sentAt The parsed creation time.
+	 *
+	 * @return bool True for a visitor message.
+	 */
+	private function isVisitorMessage(string $fromId, string $pageId, string $text, int|false $sentAt): bool {
+		return $fromId !== '' && $fromId !== $pageId && $text !== '' && $sentAt !== false;
+	}//end isVisitorMessage()
 
 	/**
 	 * The arrays in a value that should be a list; none when it is not one.
