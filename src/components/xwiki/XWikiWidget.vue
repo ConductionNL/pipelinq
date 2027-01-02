@@ -60,11 +60,13 @@
 import { NcLoadingIcon } from '@nextcloud/vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import XWikiArticleList from './XWikiArticleList.vue'
+import debouncedRefreshMixin from '../../mixins/debouncedRefreshMixin.js'
 import { useXwikiStore } from '../../store/modules/xwiki.js'
 
 export default {
 	name: 'XWikiWidget',
 	components: { Magnify, NcLoadingIcon, XWikiArticleList },
+	mixins: [debouncedRefreshMixin],
 	props: {
 		space: {
 			type: String,
@@ -114,7 +116,6 @@ export default {
 	data() {
 		return {
 			localQuery: this.query,
-			debounceHandle: null,
 		}
 	},
 
@@ -142,13 +143,6 @@ export default {
 				tags: this.tags,
 				limit: this.limit + 1,
 			})
-		},
-
-		onSearchInput() {
-			if (this.debounceHandle) clearTimeout(this.debounceHandle)
-			this.debounceHandle = setTimeout(() => {
-				this.refresh()
-			}, 300)
 		},
 	},
 }
