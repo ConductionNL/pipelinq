@@ -23,13 +23,9 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\ProspectAbroadController;
 use OCA\Pipelinq\Kernel\Contracts\CompanyAbroadSearchInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,17 +45,12 @@ class ProspectAbroadRefusalReasonTest extends TestCase {
 		$search = $this->createMock(type: CompanyAbroadSearchInterface::class);
 		$search->expects($this->never())->method('search');
 
-		$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => 'agent-1']);
 		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$controller = new ProspectAbroadController(
 			request: $this->createMock(type: IRequest::class),
 			search: $search,
-			privilege: new CrmPrivilegeCheck(
-				userSession: $this->createConfiguredMock(type: IUserSession::class, configuration: ['getUser' => $user]),
-				policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => true])
-			),
 			l10n: $l10n,
 		);
 

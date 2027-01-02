@@ -15,6 +15,8 @@ use OCA\Pipelinq\Controller\ProspectAbroadController;
 use OCA\Pipelinq\Kernel\Contracts\CompanyAbroadSearchInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -32,9 +34,19 @@ use PHPUnit\Framework\Attributes\UsesClass;
  */
 #[CoversClass(\OCA\Pipelinq\Controller\ProspectAbroadController::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\CrmPrivilegeRefused::class)]
+#[UsesClass(\OCA\Pipelinq\Middleware\CrmPrivileged::class)]
 #[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class ProspectAbroadControllerTest extends TestCase {
+
+	/**
+	 * The privilege middleware of the controller built last.
+	 *
+	 * @var CrmPrivilegeMiddleware
+	 */
+	private CrmPrivilegeMiddleware $middleware;
 	/**
 	 * Build the controller.
 	 *
@@ -53,13 +65,37 @@ class ProspectAbroadControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
+		$this->middleware = new CrmPrivilegeMiddleware(
+			check: new CrmPrivilegeCheck(
+				userSession: $this->createConfiguredMock(type: IUserSession::class, configuration: ['getUser' => $user]),
+				policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => $privileged])
+			),
+			l10n: $l10n
+		);
+
 		return new ProspectAbroadController(
 			$this->createMock(IRequest::class),
 			$search,
-			new CrmPrivilegeCheck($this->createConfiguredMock(IUserSession::class, ['getUser' => $user]), $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
 			$l10n,
 		);
 	}//end controller()
+
+	/**
+	 * The status CrmPrivilegeMiddleware answers for search(), or null when it lets it run.
+	 *
+	 * @param ProspectAbroadController $controller The controller.
+	 *
+	 * @return int|null The refusal's status.
+	 */
+	private function refusedStatus(ProspectAbroadController $controller): ?int {
+		try {
+			$this->middleware->beforeController($controller, 'search');
+		} catch (CrmPrivilegeRefused $refused) {
+			return $this->middleware->afterException($controller, 'search', $refused)->getStatus();
+		}
+
+		return null;
+	}//end refusedStatus()
 
 	/**
 	 * The route names this controller and method.
@@ -105,7 +141,8 @@ class ProspectAbroadControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->search(name: str_repeat('a', 121), country: 'DE')->getStatus());
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->search(name: 'Aachen', country: 'NL')->getStatus());
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->search(name: 'Aachen', country: 'XX')->getStatus());
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(search: $search, uid: null)->search(name: 'Aachen', country: 'DE')->getStatus());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(search: $search, uid: 'visitor', privileged: false)->search(name: 'Aachen', country: 'DE')->getStatus());
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->refusedStatus(controller: $this->controller(search: $search, uid: null)));
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->refusedStatus(controller: $this->controller(search: $search, uid: 'visitor', privileged: false)));
+		$this->assertNull(actual: $this->refusedStatus(controller: $this->controller(search: $search, uid: 'agent-1')));
 	}//end testBadInputAndOutsidersAreRefused()
 }//end class

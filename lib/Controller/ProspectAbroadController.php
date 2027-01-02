@@ -25,7 +25,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CompanyAbroadSearchInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCA\Pipelinq\Service\CompanyAbroadSearch;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -50,13 +50,11 @@ class ProspectAbroadController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param CompanyAbroadSearchInterface $search Searches a country's company register.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param IL10N $l10n Translations.
 	 */
 	public function __construct(
 		IRequest $request,
 		private CompanyAbroadSearchInterface $search,
-		private CrmPrivilegeCheck $privilege,
 		private IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -73,13 +71,9 @@ class ProspectAbroadController extends Controller {
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function search(string $name = '', string $country = ''): JSONResponse {
-		// Prospects are customer data, as the prospect list is.
-		$refusal = $this->privilege->translatedRefusal($this->l10n);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
+		// Prospects are customer data, as the prospect list is; #[CrmPrivileged] refuses outsiders first.
 		$name = trim($name);
 		if ($name === '' || mb_strlen($name) > self::MAX_NAME) {
 			return new JSONResponse(['message' => $this->l10n->t('Type the name of the company.')], Http::STATUS_BAD_REQUEST);
