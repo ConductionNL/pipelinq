@@ -19,10 +19,16 @@ describe('admin add buttons', () => {
 	it.each([
 		'src/views/settings/TagManager.vue',
 		'src/views/settings/ProductCategoryManager.vue',
-		'src/components/admin/SkillSettings.vue',
-		'src/components/admin/AgentProfileSettings.vue',
+		'src/components/admin/AddRowButton.vue',
 	])('%s draws the plus icon', (file) => {
 		expect(read(file)).toContain('<Plus :size="20" />')
+	})
+
+	it.each([
+		'src/components/admin/SkillSettings.vue',
+		'src/components/admin/AgentProfileSettings.vue',
+	])('%s adds its row through the shared button with the plus', (file) => {
+		expect(read(file)).toContain('<AddRowButton')
 	})
 
 	it('reads without a typed plus, in Dutch', () => {
