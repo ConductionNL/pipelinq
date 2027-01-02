@@ -256,28 +256,41 @@ class ReportingService implements ReportingServiceInterface {
 		$all = count($moments);
 		$rows = [];
 		foreach (self::groupedBy(moments: $moments, field: 'channel') as $channel => $items) {
-			$channel = (string)$channel;
-			$sla = $this->calculateSlaCompliance(
-				channel: $channel,
-				totalContacts: count($items),
-				withinSla: $this->countWithinSla(channel: $channel, moments: $items),
-			);
-			$handling = $this->calculateAverageHandlingTime(durations: self::durationsOf(moments: $items));
-			$rows[$channel] = [
-				'total' => count($items),
-				'share' => self::percentOf(part: count($items), total: $all),
-				'fcrRate' => $this->calculateFcr(contactmomenten: $items),
-				'avgHandlingTime' => $handling,
-				'avgHandlingSeconds' => self::secondsOf(clock: $handling),
-				'slaCompliance' => $sla['compliance'],
-				'slaTarget' => $sla['target'],
-				'slaStatus' => $sla['status'],
-			];
+			$rows[(string)$channel] = $this->channelRow(channel: (string)$channel, items: $items, all: $all);
 		}
 
 		uasort($rows, static fn (array $a, array $b): int => $b['total'] <=> $a['total']);
 		return $rows;
 	}//end channelComparison()
+
+	/**
+	 * The comparison row of one channel.
+	 *
+	 * @param string                           $channel The channel.
+	 * @param array<int, array<string, mixed>> $items   The contact moments of the channel.
+	 * @param int                              $all     The contact moments over all channels.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function channelRow(string $channel, array $items, int $all): array {
+		$sla = $this->calculateSlaCompliance(
+			channel: $channel,
+			totalContacts: count($items),
+			withinSla: $this->countWithinSla(channel: $channel, moments: $items),
+		);
+		$handling = $this->calculateAverageHandlingTime(durations: self::durationsOf(moments: $items));
+
+		return [
+			'total' => count($items),
+			'share' => self::percentOf(part: count($items), total: $all),
+			'fcrRate' => $this->calculateFcr(contactmomenten: $items),
+			'avgHandlingTime' => $handling,
+			'avgHandlingSeconds' => self::secondsOf(clock: $handling),
+			'slaCompliance' => $sla['compliance'],
+			'slaTarget' => $sla['target'],
+			'slaStatus' => $sla['status'],
+		];
+	}//end channelRow()
 
 	/**
 	 * The window of equal length that ends the day before `from`; null when
