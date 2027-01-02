@@ -27,7 +27,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TeamLoadServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -48,13 +48,11 @@ class TeamLoadController extends Controller {
 	 *
 	 * @param IRequest                $request      The request.
 	 * @param TeamLoadServiceInterface         $teamLoad     The team's load.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 * @param LoggerInterface         $logger       The logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly TeamLoadServiceInterface $teamLoad,
-		private readonly CrmPrivilegeCheck $privilege,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -71,12 +69,8 @@ class TeamLoadController extends Controller {
 	 * @spec openspec/changes/archive/2026-05-11-skill-routing/tasks.md#task-1.3
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_MESSAGE)]
 	public function index(): JSONResponse {
-		$refusal = $this->privilege->refusalAsMessage();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		try {
 			$rows = $this->teamLoad->getTeamLoad();
 		} catch (Throwable $e) {
