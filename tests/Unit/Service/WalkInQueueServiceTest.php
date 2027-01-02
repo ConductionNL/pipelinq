@@ -278,6 +278,93 @@ class WalkInQueueServiceTest extends TestCase {
 	}//end testCallNextReturnsEmptyWhenQueueIsEmpty()
 
 	/**
+	 * The callNext() call asks only for the waiting tickets of the office it is given,
+	 * and calls the oldest of those (REQ-APT-DESK-005).
+	 *
+	 * @return void
+	 */
+	public function testCallNextWithLocationReadsOnlyThatOfficesQueue(): void {
+		$rows = [
+			['@self' => ['id' => 't-late'], 'status' => 'waiting', 'locationId' => 'loc-stadskantoor', 'arrivedAt' => '2026-06-15T10:30:00+00:00'],
+			['@self' => ['id' => 't-early'], 'status' => 'waiting', 'locationId' => 'loc-stadskantoor', 'arrivedAt' => '2026-06-15T10:05:00+00:00'],
+		];
+
+		$seenFilters = null;
+		$object      = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('findAll')->willReturnCallback(
+			function (array $config) use (&$seenFilters, $rows): array {
+				$seenFilters = $config['filters'];
+				return $rows;
+			}
+		);
+
+		$capturedUuid = null;
+		$object->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array|object $payload, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$capturedUuid): ObjectEntityInterface {
+				$capturedUuid = $options->uuid;
+				return self::entity(['@self' => ['id' => $options->uuid]]);
+			}
+		);
+
+		[$walkIn] = $this->buildService(objectService: $object);
+
+		$next = $walkIn->callNext(locationId: ' loc-stadskantoor ');
+
+		$this->assertSame(expected: ['status' => 'waiting', 'locationId' => 'loc-stadskantoor'], actual: $seenFilters);
+		$this->assertSame(expected: 't-early', actual: $next);
+		$this->assertSame(expected: 't-early', actual: $capturedUuid);
+
+	}//end testCallNextWithLocationReadsOnlyThatOfficesQueue()
+
+	/**
+	 * The callNext() call without a location reads the queue of every office.
+	 *
+	 * @return void
+	 */
+	public function testCallNextWithoutLocationDoesNotFilterOnLocation(): void {
+		$seenFilters = null;
+		$object      = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('findAll')->willReturnCallback(
+			function (array $config) use (&$seenFilters): array {
+				$seenFilters = $config['filters'];
+				return [];
+			}
+		);
+
+		[$walkIn] = $this->buildService(objectService: $object);
+
+		$this->assertSame(expected: '', actual: $walkIn->callNext());
+		$this->assertSame(expected: ['status' => 'waiting'], actual: $seenFilters);
+
+	}//end testCallNextWithoutLocationDoesNotFilterOnLocation()
+
+	/**
+	 * The createTicket() call records the office the ticket was taken at, and leaves
+	 * the field out when none is given.
+	 *
+	 * @return void
+	 */
+	public function testCreateTicketRecordsItsLocation(): void {
+		$payloads = [];
+		$object   = $this->createMock(type: ObjectServiceInterface::class);
+		$object->method('saveObject')->willReturnCallback(
+			function (array|object $payload, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$payloads): ObjectEntityInterface {
+				$payloads[] = $payload;
+				return self::entity(['@self' => ['id' => 't-' . count($payloads)]]);
+			}
+		);
+
+		[$walkIn] = $this->buildService(objectService: $object);
+
+		$walkIn->createTicket(data: ['displayName' => 'Mw. de Vries', 'locationId' => ' loc-wijkpost ']);
+		$walkIn->createTicket(data: ['displayName' => 'Dhr. Bakker']);
+
+		$this->assertSame(expected: 'loc-wijkpost', actual: $payloads[0]['locationId']);
+		$this->assertArrayNotHasKey(key: 'locationId', array: $payloads[1]);
+
+	}//end testCreateTicketRecordsItsLocation()
+
+	/**
 	 * The serveTicket() call transitions called -> served and stamps actualServedAt.
 	 *
 	 * @return void

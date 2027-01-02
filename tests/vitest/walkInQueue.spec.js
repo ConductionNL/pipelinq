@@ -143,6 +143,31 @@ describe('Call next', () => {
 		expect(deps.showSuccess).toHaveBeenCalledWith('Customer called.')
 	})
 
+	it('reads only the queue of the office it is given', async () => {
+		const { deps, handlers } = setup({
+			get: vi.fn().mockResolvedValue({
+				data: { results: [{ id: 'near', status: 'waiting' }] },
+			}),
+		})
+		expect(
+			await handlers.walkInCallNext({ locationId: 'loc-stadskantoor' }),
+		).toBe(true)
+		expect(deps.http.get.mock.calls[0][1].params).toMatchObject({
+			status: 'waiting',
+			locationId: 'loc-stadskantoor',
+		})
+	})
+
+	it('reads every office when no office is given', async () => {
+		const { deps, handlers } = setup({
+			get: vi.fn().mockResolvedValue({ data: { results: [] } }),
+		})
+		await handlers.walkInCallNext()
+		expect(deps.http.get.mock.calls[0][1].params).not.toHaveProperty(
+			'locationId',
+		)
+	})
+
 	it('says so when nobody waits', async () => {
 		const { deps, handlers } = setup({
 			get: vi.fn().mockResolvedValue({ data: { results: [] } }),
