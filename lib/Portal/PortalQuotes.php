@@ -239,18 +239,27 @@ final class PortalQuotes {
 			'schema' => 'salesQuoteLine',
 			'scopeField' => 'quote',
 			'scopeClaim' => 'clientId',
-			'via' => [
-				'register' => 'pipelinq',
-				'schema' => 'salesQuote',
-				'scopeField' => 'client',
-				'targetField' => 'id',
-				'match' => 'scopeField',
-			],
+			'via' => self::linesVia(),
 			'label' => 'Wat je krijgt',
 			'listable' => true,
 			'fields' => ['quote', 'name', 'description', 'quantity', 'unitPrice', 'discount', 'total', 'sortOrder'],
 		] + self::linesDisplay();
 	}//end linesCollection()
+
+	/**
+	 * The one-hop scope of a quote line: it is the client's when its quote's client is.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function linesVia(): array {
+		return [
+			'register' => 'pipelinq',
+			'schema' => 'salesQuote',
+			'scopeField' => 'client',
+			'targetField' => 'id',
+			'match' => 'scopeField',
+		];
+	}//end linesVia()
 
 	/**
 	 * How the quote lines are listed, summed and sorted.
