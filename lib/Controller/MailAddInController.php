@@ -146,11 +146,15 @@ class MailAddInController extends Controller {
 
 		try {
 			$logged = $this->openMail->logMail(
-				entityType: (string)$this->request->getParam('entityType', ''),
-				entityId: (string)$this->request->getParam('entityId', ''),
-				subject: (string)$this->request->getParam('subject', ''),
-				sentAt: (string)$this->request->getParam('sentAt', ''),
-				preview: (string)$this->request->getParam('preview', ''),
+				target: [
+					'entityType' => (string)$this->request->getParam('entityType', ''),
+					'entityId' => (string)$this->request->getParam('entityId', ''),
+				],
+				mail: [
+					'subject' => (string)$this->request->getParam('subject', ''),
+					'sentAt' => (string)$this->request->getParam('sentAt', ''),
+					'preview' => (string)$this->request->getParam('preview', ''),
+				]
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);

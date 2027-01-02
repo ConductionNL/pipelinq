@@ -132,12 +132,12 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 			'lookup of no address' => [static fn (OpenMailService $s) => $s->lookup('anna at example'), InvalidArgumentException::class, 'email is not an email address'],
 			'sender without a name' => [static fn (OpenMailService $s) => $s->addSender('  ', 'anna@example.nl'), InvalidArgumentException::class, 'A name and an email address are required.'],
 			'sender on an unreadable client' => [static fn (OpenMailService $s) => $s->addSender('Anna', 'anna@example.nl', 'c-unknown'), OutOfBoundsException::class, 'client not found'],
-			'log on a lead' => [static fn (OpenMailService $s) => $s->logMail('lead', self::ANNA, '', '', ''), InvalidArgumentException::class, 'entityType must be contact or client, with an entityId'],
-			'log without an id' => [static fn (OpenMailService $s) => $s->logMail('contact', '   ', 'Offerte', 'now', ''), InvalidArgumentException::class, 'entityType must be contact or client, with an entityId'],
-			'log on an unreadable record' => [static fn (OpenMailService $s) => $s->logMail('client', 'c-unknown', '', '', ''), OutOfBoundsException::class, 'record not found'],
-			'log without a subject' => [static fn (OpenMailService $s) => $s->logMail('contact', self::ANNA, ' ', '', ''), InvalidArgumentException::class, 'subject is required'],
-			'log without a date' => [static fn (OpenMailService $s) => $s->logMail('contact', self::ANNA, 'Offerte', '  ', ''), InvalidArgumentException::class, 'sentAt is required'],
-			'log with no date' => [static fn (OpenMailService $s) => $s->logMail('contact', self::ANNA, 'Offerte', 'yesterday-ish', ''), InvalidArgumentException::class, 'sentAt is not a date and time'],
+			'log on a lead' => [static fn (OpenMailService $s) => $s->logMail(['entityType' => 'lead', 'entityId' => self::ANNA], ['subject' => '', 'sentAt' => '', 'preview' => '']), InvalidArgumentException::class, 'entityType must be contact or client, with an entityId'],
+			'log without an id' => [static fn (OpenMailService $s) => $s->logMail(['entityType' => 'contact', 'entityId' => '   '], ['subject' => 'Offerte', 'sentAt' => 'now', 'preview' => '']), InvalidArgumentException::class, 'entityType must be contact or client, with an entityId'],
+			'log on an unreadable record' => [static fn (OpenMailService $s) => $s->logMail(['entityType' => 'client', 'entityId' => 'c-unknown'], ['subject' => '', 'sentAt' => '', 'preview' => '']), OutOfBoundsException::class, 'record not found'],
+			'log without a subject' => [static fn (OpenMailService $s) => $s->logMail(['entityType' => 'contact', 'entityId' => self::ANNA], ['subject' => ' ', 'sentAt' => '', 'preview' => '']), InvalidArgumentException::class, 'subject is required'],
+			'log without a date' => [static fn (OpenMailService $s) => $s->logMail(['entityType' => 'contact', 'entityId' => self::ANNA], ['subject' => 'Offerte', 'sentAt' => '  ', 'preview' => '']), InvalidArgumentException::class, 'sentAt is required'],
+			'log with no date' => [static fn (OpenMailService $s) => $s->logMail(['entityType' => 'contact', 'entityId' => self::ANNA], ['subject' => 'Offerte', 'sentAt' => 'yesterday-ish', 'preview' => '']), InvalidArgumentException::class, 'sentAt is not a date and time'],
 		];
 	}
 
@@ -212,7 +212,7 @@ class OpenMailServiceEdgeCasesTest extends TestCase {
 		$service        = $this->service();
 		$this->readable = ['contact/'.self::ANNA => ['name' => 'Anna', 'client' => '']];
 
-		$logged = $service->logMail('contact', self::ANNA, 'Offerte', '12 October 2026 09:30 +01:00', '');
+		$logged = $service->logMail(['entityType' => 'contact', 'entityId' => self::ANNA], ['subject' => 'Offerte', 'sentAt' => '12 October 2026 09:30 +01:00', 'preview' => '']);
 
 		$this->assertSame('cm-7', $logged['id']);
 		$this->assertSame(self::ANNA, $this->saved[0]['contact']);

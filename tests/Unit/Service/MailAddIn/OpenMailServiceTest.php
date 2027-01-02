@@ -292,7 +292,7 @@ class OpenMailServiceTest extends TestCase {
 		$service = $this->service();
 		$this->readable = ['contact/' . self::ANNA => ['name' => 'Anna Bakker', 'client' => self::BAKKERIJ]];
 
-		$logged = $service->logMail('contact', self::ANNA, ' Offerte brood ', '2026-10-12T09:30:00+02:00', str_repeat('é', 1500));
+		$logged = $service->logMail(['entityType' => 'contact', 'entityId' => self::ANNA], ['subject' => ' Offerte brood ', 'sentAt' => '2026-10-12T09:30:00+02:00', 'preview' => str_repeat('é', 1500)]);
 
 		$this->assertCount(1, $this->saved);
 		$payload = $this->saved[0]['object'];
@@ -324,7 +324,7 @@ class OpenMailServiceTest extends TestCase {
 		$service = $this->service();
 		$this->readable = ['client/' . self::BAKKERIJ => ['name' => 'Bakkerij de Korenschoof']];
 
-		$service->logMail('client', self::BAKKERIJ, str_repeat('a', 300), '2026-10-12 09:30', '  ');
+		$service->logMail(['entityType' => 'client', 'entityId' => self::BAKKERIJ], ['subject' => str_repeat('a', 300), 'sentAt' => '2026-10-12 09:30', 'preview' => '  ']);
 
 		$payload = $this->saved[0]['object'];
 		$this->assertSame(self::BAKKERIJ, $payload['client']);
@@ -343,7 +343,7 @@ class OpenMailServiceTest extends TestCase {
 		$service = $this->service();
 
 		try {
-			$service->logMail('contact', self::ANNA, 'Offerte', '2026-10-12T09:30:00Z', 'tekst');
+			$service->logMail(['entityType' => 'contact', 'entityId' => self::ANNA], ['subject' => 'Offerte', 'sentAt' => '2026-10-12T09:30:00Z', 'preview' => 'tekst']);
 			$this->fail('The log was accepted.');
 		} catch (OutOfBoundsException $e) {
 			$this->assertSame([], $this->saved);
@@ -366,7 +366,7 @@ class OpenMailServiceTest extends TestCase {
 		$this->readable = ['contact/' . self::ANNA => ['name' => 'Anna Bakker']];
 
 		try {
-			$service->logMail($type, self::ANNA, $subject, $sentAt, 'tekst');
+			$service->logMail(['entityType' => $type, 'entityId' => self::ANNA], ['subject' => $subject, 'sentAt' => $sentAt, 'preview' => 'tekst']);
 			$this->fail('The log was accepted.');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame([], $this->saved);
@@ -459,7 +459,7 @@ class OpenMailServiceTest extends TestCase {
 		);
 		$this->assertSame(['matches' => [], 'organisation' => null], $service->lookup('iemand@elders.nl'));
 
-		$logged = $service->logMail('contact', ' ' . self::ANNA . ' ', 'Offerte', '2026-10-12T09:30:00Z', ' kort ');
+		$logged = $service->logMail(['entityType' => 'contact', 'entityId' => ' ' . self::ANNA . ' '], ['subject' => 'Offerte', 'sentAt' => '2026-10-12T09:30:00Z', 'preview' => ' kort ']);
 		$this->assertSame(['id', 'contact', 'title', 'channel', 'direction', 'occurredAt', 'description'], array_slice(array_keys($logged), 0, 7));
 		$this->assertSame(['cm-1', self::ANNA, 'Offerte', 'email', 'inbound', '2026-10-12T09:30:00+00:00', 'kort'], array_slice(array_values($logged), 0, 7));
 	}//end testTheSummaryAndLogEdges()

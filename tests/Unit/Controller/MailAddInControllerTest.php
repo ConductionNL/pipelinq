@@ -243,7 +243,7 @@ class MailAddInControllerTest extends TestCase {
 
 		$controller = $this->controller(params: $params);
 		$this->openMail->expects($this->once())->method('logMail')
-			->with('contact', 'c-1', 'Offerte', '2026-10-12T09:30:00Z', 'Beste')->willReturn(['id' => 'cm-1']);
+			->with(['entityType' => 'contact', 'entityId' => 'c-1'], ['subject' => 'Offerte', 'sentAt' => '2026-10-12T09:30:00Z', 'preview' => 'Beste'])->willReturn(['id' => 'cm-1']);
 		$response = $controller->log();
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 		$this->assertSame(['contactMoment' => ['id' => 'cm-1']], $response->getData());
