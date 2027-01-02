@@ -74,8 +74,7 @@ class ContactVcardWriterService {
 	 */
 	public function writeToAddressBook(array $properties, array $objData, string $objectType): ?string {
 		$existingUid = $objData['contactsUid'] ?? null;
-		$objectId = (string)($objData['id'] ?? $objData['@self']['id'] ?? '');
-		$write = (new VcardWrite(properties: $properties, existingUid: $existingUid))->withMintKey(objectId: $objectId);
+		$write = (new VcardWrite(properties: $properties, existingUid: $existingUid))->withObject(objData: $objData);
 		$target = $this->writableTarget(write: $write, noBooksMessage: 'Pipelinq: No addressbooks available for sync');
 		if ($target === null) {
 			return null;
@@ -230,13 +229,28 @@ class ContactVcardWriterService {
 			return [$book, $properties];
 		}
 
+		return $this->missingCardTarget(addressBooks: $addressBooks, write: $write);
+	}//end linkedOrWritableTarget()
+
+	/**
+	 * The target for a linked card no addressbook holds: a card under a fresh UID when the write may mint one, else under the same UID.
+	 *
+	 * @param array<int, mixed> $addressBooks The user's addressbooks.
+	 * @param VcardWrite        $write        The vCard properties and the linked card UID.
+	 *
+	 * @return array{0: mixed, 1: array<string, mixed>}|null The addressbook and properties.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md
+	 */
+	private function missingCardTarget(array $addressBooks, VcardWrite $write): array|null {
 		if ($write->mintKey !== null) {
-			$fresh = new VcardWrite(properties: $write->properties, existingUid: $write->freshUid());
-			return $this->linkedOrWritableTarget(addressBooks: $addressBooks, write: $fresh);
+			return $this->linkedOrWritableTarget(addressBooks: $addressBooks, write: $write->replacement());
 		}
 
+		$properties = $write->properties;
+		$properties['UID'] = $write->existingUid;
 		return $this->firstWritableTarget(addressBooks: $addressBooks, properties: $properties);
-	}//end linkedOrWritableTarget()
+	}//end missingCardTarget()
 
 	/**
 	 * The first writable addressbook; null (logged) when there is none.

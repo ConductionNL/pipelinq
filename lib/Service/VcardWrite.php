@@ -44,6 +44,8 @@ final class VcardWrite {
 	 *
 	 * @param array<string, mixed> $properties  The vCard properties.
 	 * @param string|null          $existingUid The linked card UID, if any.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
 	public function __construct(
 		public readonly array $properties,
@@ -52,20 +54,34 @@ final class VcardWrite {
 	}//end __construct()
 
 	/**
-	 * The same write, minting a fresh UID from this object id when the linked card is gone.
+	 * The same write, minting a fresh UID from the object's id when the linked card is gone.
 	 *
-	 * @param string $objectId The Pipelinq object id; empty keeps the UID.
+	 * @param array<string, mixed> $objData The Pipelinq object data; without an id the UID is kept.
 	 *
 	 * @return self The write with the key set.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md
 	 */
-	public function withMintKey(string $objectId): self {
+	public function withObject(array $objData): self {
 		$copy = clone $this;
+		$objectId = (string)($objData['id'] ?? $objData['@self']['id'] ?? '');
 		if ($objectId !== '') {
 			$copy->mintKey = $objectId;
 		}
 
 		return $copy;
-	}//end withMintKey()
+	}//end withObject()
+
+	/**
+	 * The write for the replacement card: same properties, the fresh UID, no further minting.
+	 *
+	 * @return self The replacement write.
+	 *
+	 * @spec openspec/specs/contacts-sync/spec.md
+	 */
+	public function replacement(): self {
+		return new self(properties: $this->properties, existingUid: $this->freshUid());
+	}//end replacement()
 
 	/**
 	 * The UID of the replacement for a linked card that is gone.
