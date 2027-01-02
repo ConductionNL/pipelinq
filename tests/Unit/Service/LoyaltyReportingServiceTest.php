@@ -376,8 +376,6 @@ class LoyaltyReportingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTierReportIsRefusedWithoutTheTemplate(): void {
-		$this->accounts = [['currentTierId' => 'silver'], ['currentTierId' => 'silver'], []];
-
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('The report template loyalty is not installed');
 

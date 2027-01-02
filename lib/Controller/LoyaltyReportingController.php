@@ -31,10 +31,12 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\LoyaltyKpiReader;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use RuntimeException;
 
 /**
  * Loyalty reporting REST controller.
@@ -84,9 +86,11 @@ class LoyaltyReportingController extends Controller {
 	): JSONResponse|DataDownloadResponse {
 		// Loyalty reporting is a CRM capability, not an any-authenticated-user
 		// one. Admins bypass; see ObjectOwnerAccessPolicy.
-		return $this->privilege->refusal() ?? $this->kpisResponse(
-			query: ['programmeId' => $programmeId] + $this->reportingWindow(window: ['from' => $from, 'to' => $to], days: $days),
-			format: $format
+		return $this->privilege->refusal() ?? $this->answeredByEngine(
+			answer: fn (): JSONResponse|DataDownloadResponse => $this->kpisResponse(
+				query: ['programmeId' => $programmeId] + $this->reportingWindow(window: ['from' => $from, 'to' => $to], days: $days),
+				format: $format
+			)
 		);
 	}//end kpis()
 
@@ -166,7 +170,9 @@ class LoyaltyReportingController extends Controller {
 			return $refusal;
 		}
 
-		return new JSONResponse($this->reportingService->getLiabilitySnapshot(programmeId: $programmeId));
+		return $this->answeredByEngine(
+			answer: fn (): JSONResponse => new JSONResponse($this->reportingService->getLiabilitySnapshot(programmeId: $programmeId))
+		);
 	}//end liability()
 
 	/**
@@ -193,8 +199,25 @@ class LoyaltyReportingController extends Controller {
 			return $refusal;
 		}
 
-		return $this->tiersResponse(programmeId: $programmeId, format: $format);
+		return $this->answeredByEngine(
+			answer: fn (): JSONResponse|DataDownloadResponse => $this->tiersResponse(programmeId: $programmeId, format: $format)
+		);
 	}//end tierDistribution()
+
+	/**
+	 * Run a read of the report engine and answer 503 when the engine cannot render.
+	 *
+	 * @param callable $answer The read, returning the response.
+	 *
+	 * @return JSONResponse|DataDownloadResponse The read's response, or 503 with a message.
+	 */
+	private function answeredByEngine(callable $answer): JSONResponse|DataDownloadResponse {
+		try {
+			return $answer();
+		} catch (RuntimeException $exception) {
+			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+	}//end answeredByEngine()
 
 	/**
 	 * The tier report as JSON, or as a file from the report engine.
