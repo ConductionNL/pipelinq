@@ -643,7 +643,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 			return ['product' => $direct[0], 'variantIndex' => null];
 		}
 
-		return $this->variantMatch(products: $products, barcode: $barcode);
+		return $this->firstVariantMatch(products: $products, barcode: $barcode);
 	}//end matchProductByBarcode()
 
 	/**
@@ -677,7 +677,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 *
 	 * @spec openspec/specs/pos-barcode-scan/spec.md
 	 */
-	private function variantMatch(array $products, string $barcode): ?array {
+	private function firstVariantMatch(array $products, string $barcode): ?array {
 		foreach ($products as $product) {
 			$match = $this->variantMatch(product: $product, barcode: $barcode);
 			if ($match !== null) {
@@ -686,7 +686,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 		}
 
 		return null;
-	}//end variantMatch()
+	}//end firstVariantMatch()
 
 	/**
 	 * The match for a product whose active variant carries the barcode, with
