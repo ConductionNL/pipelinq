@@ -195,25 +195,6 @@ export default {
 <style scoped lang="scss">
 @use '../../assets/scss/shared-rules.scss' as *;
 
-.skill-settings {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
-.skill-item {
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	padding: 12px 16px;
-}
-
-.skill-item__display {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-}
-
 .skill-title {
 	font-weight: 700;
 }
@@ -231,26 +212,10 @@ export default {
 	@include meta-line;
 }
 
-.skill-item__actions {
-	display: flex;
-	gap: 4px;
-	flex-shrink: 0;
-}
-
-.skill-item__edit {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
 .edit-field input,
 .edit-field textarea {
 	padding: 6px 8px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius);
-}
-
-.skill-add {
-	margin-top: 8px;
 }
 </style>

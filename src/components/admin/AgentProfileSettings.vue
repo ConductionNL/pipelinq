@@ -291,25 +291,6 @@ export default {
 <style scoped lang="scss">
 @use '../../assets/scss/shared-rules.scss' as *;
 
-.agent-settings {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
-.agent-item {
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	padding: 12px 16px;
-}
-
-.agent-item__display {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-}
-
 .agent-name {
 	font-weight: 700;
 }
@@ -320,18 +301,6 @@ export default {
 
 .agent-meta {
 	@include meta-line;
-}
-
-.agent-item__actions {
-	display: flex;
-	gap: 4px;
-	flex-shrink: 0;
-}
-
-.agent-item__edit {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
 }
 
 .edit-field input[type='text'],
@@ -358,9 +327,5 @@ export default {
 	gap: 4px;
 	font-size: 13px;
 	font-weight: normal !important;
-}
-
-.agent-add {
-	margin-top: 8px;
 }
 </style>
