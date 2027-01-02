@@ -504,36 +504,54 @@ class PortalContributionProvider {
 	 */
 	private function customerCollections(): array {
 		return [
-			[
-				'id' => 'customerLoyalty',
-				'register' => self::REGISTER,
-				'schema' => 'customerLoyaltyAccount',
-				'scopeField' => 'customerId',
-				'scopeClaim' => 'customerUid',
-				'label' => 'Mijn klantenkaart',
-				'listable' => true,
-			],
-			[
-				'id' => 'customerBookings',
-				'register' => self::REGISTER,
-				'schema' => 'appointmentBooking',
-				'scopeField' => 'customerId',
-				'scopeClaim' => 'customerUid',
-				'label' => 'Mijn afspraken',
-				'listable' => true,
-				'minTrust' => 'substantial',
-				'fields' => [
-					'serviceId',
-					'startAt',
-					'endAt',
-					'status',
-					'notes',
-					'depositAmount',
-					'depositPaidAt',
-				],
-			],
+			$this->loyaltyCollection(),
+			$this->bookingsCollection(),
 		];
 	}//end customerCollections()
+
+	/**
+	 * The customer's loyalty card collection.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function loyaltyCollection(): array {
+		return [
+			'id' => 'customerLoyalty',
+			'register' => self::REGISTER,
+			'schema' => 'customerLoyaltyAccount',
+			'scopeField' => 'customerId',
+			'scopeClaim' => 'customerUid',
+			'label' => 'Mijn klantenkaart',
+			'listable' => true,
+		];
+	}//end loyaltyCollection()
+
+	/**
+	 * The customer's appointments collection.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function bookingsCollection(): array {
+		return [
+			'id' => 'customerBookings',
+			'register' => self::REGISTER,
+			'schema' => 'appointmentBooking',
+			'scopeField' => 'customerId',
+			'scopeClaim' => 'customerUid',
+			'label' => 'Mijn afspraken',
+			'listable' => true,
+			'minTrust' => 'substantial',
+			'fields' => [
+				'serviceId',
+				'startAt',
+				'endAt',
+				'status',
+				'notes',
+				'depositAmount',
+				'depositPaidAt',
+			],
+		];
+	}//end bookingsCollection()
 
 	/**
 	 * Manifest for the `citizen` audience (a resident on the municipal portal).
@@ -595,6 +613,16 @@ class PortalContributionProvider {
 				'portalReplies',
 				'subjectReference',
 			],
+		] + $this->questionsDisplay();
+	}//end questionsCollection()
+
+	/**
+	 * How the questions collection lists and opens a question.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function questionsDisplay(): array {
+		return [
 			'columns' => [
 				['field' => 'title', 'label' => 'Onderwerp'],
 				['field' => 'status', 'label' => 'Status', 'render' => 'badge', 'valueLabels' => self::QUESTION_STATUS_LABELS],
@@ -611,7 +639,7 @@ class PortalContributionProvider {
 			'itemList' => ['label' => 'Waar je vraag over gaat', 'provider' => 'questionDossierItems'],
 			'defaultSort' => ['field' => 'occurredAt', 'direction' => 'desc'],
 		];
-	}//end questionsCollection()
+	}//end questionsDisplay()
 
 	/**
 	 * The question actions.
@@ -759,42 +787,60 @@ class PortalContributionProvider {
 	 */
 	private function ownTicketActions(): array {
 		return [
-			[
-				'id' => 'createOwnRequest',
-				'type' => 'create',
-				'label' => 'Een verzoek indienen',
-				'register' => self::REGISTER,
-				'schema' => 'ticket',
-				'defaults' => ['ticketType' => 'request', 'channel' => 'web'],
-				'scopeField' => 'portalSubject',
-				'fields' => ['title', 'description', 'category'],
-				'fieldConfigs' => [
-					'title' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat je verzoek over?'],
-					'description' => ['label' => 'Omschrijving', 'required' => true, 'size' => 'full', 'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk'],
-					'category' => ['label' => 'Categorie'],
-				],
-				'submitLabel' => 'Verzoek indienen',
-				'successMessage' => 'Je verzoek is ingediend',
-			],
-			[
-				'id' => 'createOwnComplaint',
-				'type' => 'create',
-				'label' => 'Een klacht indienen',
-				'register' => self::REGISTER,
-				'schema' => 'ticket',
-				'defaults' => ['ticketType' => 'complaint', 'channel' => 'web'],
-				'scopeField' => 'portalSubject',
-				'fields' => ['title', 'description', 'complaintCategory'],
-				'fieldConfigs' => [
-					'title' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat je klacht over?'],
-					'description' => ['label' => 'Omschrijving', 'required' => true, 'size' => 'full', 'placeholder' => 'Wat ging er mis?'],
-					'complaintCategory' => ['label' => 'Soort klacht'],
-				],
-				'submitLabel' => 'Klacht indienen',
-				'successMessage' => 'Je klacht is ingediend',
-			],
+			$this->createRequestAction(),
+			$this->createComplaintAction(),
 		];
 	}//end ownTicketActions()
+
+	/**
+	 * The action that files a request.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function createRequestAction(): array {
+		return [
+			'id' => 'createOwnRequest',
+			'type' => 'create',
+			'label' => 'Een verzoek indienen',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			'defaults' => ['ticketType' => 'request', 'channel' => 'web'],
+			'scopeField' => 'portalSubject',
+			'fields' => ['title', 'description', 'category'],
+			'fieldConfigs' => [
+				'title' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat je verzoek over?'],
+				'description' => ['label' => 'Omschrijving', 'required' => true, 'size' => 'full', 'placeholder' => 'Beschrijf je verzoek zo volledig mogelijk'],
+				'category' => ['label' => 'Categorie'],
+			],
+			'submitLabel' => 'Verzoek indienen',
+			'successMessage' => 'Je verzoek is ingediend',
+		];
+	}//end createRequestAction()
+
+	/**
+	 * The action that files a complaint.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function createComplaintAction(): array {
+		return [
+			'id' => 'createOwnComplaint',
+			'type' => 'create',
+			'label' => 'Een klacht indienen',
+			'register' => self::REGISTER,
+			'schema' => 'ticket',
+			'defaults' => ['ticketType' => 'complaint', 'channel' => 'web'],
+			'scopeField' => 'portalSubject',
+			'fields' => ['title', 'description', 'complaintCategory'],
+			'fieldConfigs' => [
+				'title' => ['label' => 'Onderwerp', 'required' => true, 'size' => 'large', 'placeholder' => 'Waar gaat je klacht over?'],
+				'description' => ['label' => 'Omschrijving', 'required' => true, 'size' => 'full', 'placeholder' => 'Wat ging er mis?'],
+				'complaintCategory' => ['label' => 'Soort klacht'],
+			],
+			'submitLabel' => 'Klacht indienen',
+			'successMessage' => 'Je klacht is ingediend',
+		];
+	}//end createComplaintAction()
 
 	/**
 	 * The resident's own requests and complaints pages: the form, then the list.
@@ -805,36 +851,54 @@ class PortalContributionProvider {
 	 */
 	private function ownTicketPages(): array {
 		return [
-			[
-				'id' => 'requests',
-				'label' => 'Mijn verzoeken',
-				'group' => self::GROUP_CONTACT,
-				'icon' => 'MessageText',
-				'blocks' => [
-					[
-						'type' => 'richText',
-						'markdown' => 'Dien een nieuw verzoek in of bekijk de status van je lopende verzoeken.',
-					],
-					['type' => 'action', 'action' => 'createOwnRequest'],
-					['type' => 'collection', 'collection' => 'ownRequests'],
-				],
-			],
-			[
-				'id' => 'complaints',
-				'label' => 'Mijn klachten',
-				'group' => self::GROUP_CONTACT,
-				'icon' => 'AlertCircle',
-				'blocks' => [
-					[
-						'type' => 'richText',
-						'markdown' => 'Dien een klacht in of bekijk hoe het met je klachten staat.',
-					],
-					['type' => 'action', 'action' => 'createOwnComplaint'],
-					['type' => 'collection', 'collection' => 'ownComplaints'],
-				],
-			],
+			$this->requestsPage(),
+			$this->complaintsPage(),
 		];
 	}//end ownTicketPages()
+
+	/**
+	 * The page listing the own requests.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function requestsPage(): array {
+		return [
+			'id' => 'requests',
+			'label' => 'Mijn verzoeken',
+			'group' => self::GROUP_CONTACT,
+			'icon' => 'MessageText',
+			'blocks' => [
+				[
+					'type' => 'richText',
+					'markdown' => 'Dien een nieuw verzoek in of bekijk de status van je lopende verzoeken.',
+				],
+				['type' => 'action', 'action' => 'createOwnRequest'],
+				['type' => 'collection', 'collection' => 'ownRequests'],
+			],
+		];
+	}//end requestsPage()
+
+	/**
+	 * The page listing the own complaints.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function complaintsPage(): array {
+		return [
+			'id' => 'complaints',
+			'label' => 'Mijn klachten',
+			'group' => self::GROUP_CONTACT,
+			'icon' => 'AlertCircle',
+			'blocks' => [
+				[
+					'type' => 'richText',
+					'markdown' => 'Dien een klacht in of bekijk hoe het met je klachten staat.',
+				],
+				['type' => 'action', 'action' => 'createOwnComplaint'],
+				['type' => 'collection', 'collection' => 'ownComplaints'],
+			],
+		];
+	}//end complaintsPage()
 
 	/**
 	 * Whether opencatalogi, which holds the resident's dossiers, is installed.

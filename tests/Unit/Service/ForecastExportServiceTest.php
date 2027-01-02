@@ -174,7 +174,7 @@ class ForecastExportServiceTest extends TestCase {
 			objectService: $this->fakeObjectService($rows),
 		);
 
-		$result = $service->exportSnapshots(periodId: 'p1', level: 'rep', ownerId: null, limit: 2, offset: 1);
+		$result = $service->exportSnapshots(scope: ['periodId' => 'p1', 'level' => 'rep', 'ownerId' => null], window: ['limit' => 2, 'offset' => 1]);
 
 		// Total counts all 4 rep snapshots, not just the page.
 		$this->assertSame(4, $result['total']);
@@ -211,13 +211,13 @@ class ForecastExportServiceTest extends TestCase {
 			objectService: $this->fakeObjectService(rows: $rows),
 		);
 
-		$result = $service->exportSnapshots(periodId: 'Q2-2026', level: 'rep', ownerId: 'john.doe', limit: 50, offset: 0);
+		$result = $service->exportSnapshots(scope: ['periodId' => 'Q2-2026', 'level' => 'rep', 'ownerId' => 'john.doe'], window: ['limit' => 50, 'offset' => 0]);
 
 		$this->assertSame(expected: 2, actual: $result['total']);
 		$this->assertSame(expected: ['john.doe', 'john.doe'], actual: array_column(array: $result['snapshots'], column_key: 'owner_id'));
 		$this->assertSame(expected: ['2026-04-06', '2026-04-13'], actual: array_column(array: $result['snapshots'], column_key: 'as_of_date'));
 
-		$all = $service->exportSnapshots(periodId: 'Q2-2026', level: 'rep', ownerId: null, limit: 50, offset: 0);
+		$all = $service->exportSnapshots(scope: ['periodId' => 'Q2-2026', 'level' => 'rep', 'ownerId' => null], window: ['limit' => 50, 'offset' => 0]);
 		$this->assertSame(expected: 4, actual: $all['total']);
 
 	}//end testAnOwnerFilterReturnsThatOwnersSnapshotsOnly()
@@ -244,7 +244,7 @@ class ForecastExportServiceTest extends TestCase {
 			objectService: $this->fakeObjectService($rows),
 		);
 
-		$snapshots = $service->exportSnapshots(periodId: 'p1', level: 'rep', ownerId: null, limit: 10, offset: 0)['snapshots'];
+		$snapshots = $service->exportSnapshots(scope: ['periodId' => 'p1', 'level' => 'rep', 'ownerId' => null], window: ['limit' => 10, 'offset' => 0])['snapshots'];
 		$this->assertSame(['USD' => $usd], $snapshots[0]['exchange_rates']);
 		$this->assertSame([], $snapshots[1]['exchange_rates']);
 	}//end testExchangeRatesPassThrough()
@@ -284,7 +284,7 @@ class ForecastExportServiceTest extends TestCase {
 			objectService: $this->fakeObjectService($rows),
 		);
 
-		$snapshots = $service->exportSnapshots(periodId: 'p1', level: 'rep', ownerId: null, limit: 10, offset: 0)['snapshots'];
+		$snapshots = $service->exportSnapshots(scope: ['periodId' => 'p1', 'level' => 'rep', 'ownerId' => null], window: ['limit' => 10, 'offset' => 0])['snapshots'];
 		$this->assertSame(50000.0, $snapshots[0]['commit']);
 		$this->assertNull($snapshots[0]['commit_override_reason']);
 		$this->assertSame(60000.0, $snapshots[1]['commit']);

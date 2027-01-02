@@ -264,14 +264,26 @@ class ActivityItemNormalizer {
 			'user' => $this->stringOrNull(value: ($object['assignee'] ?? null)),
 			'entityType' => $origin->entityType,
 			'entityId' => $origin->entityId,
-			'metadata' => [
-				'channel' => $channel,
-				'direction' => $this->stringOrNull(value: ($object['direction'] ?? null)),
-				'duration' => $this->stringOrNull(value: ($object['duration'] ?? null)),
-				'outcome' => $this->stringOrNull(value: ($object['outcome'] ?? null)),
-			],
+			'metadata' => $this->interactionMetadata(object: $object, channel: $channel),
 		];
 	}//end normalizeInteraction()
+
+	/**
+	 * The channel, direction, duration and outcome of an interaction.
+	 *
+	 * @param array<string, mixed> $object  The interaction object.
+	 * @param string               $channel The channel it was held on.
+	 *
+	 * @return array<string, string|null> The metadata.
+	 */
+	private function interactionMetadata(array $object, string $channel): array {
+		return [
+			'channel' => $channel,
+			'direction' => $this->stringOrNull(value: ($object['direction'] ?? null)),
+			'duration' => $this->stringOrNull(value: ($object['duration'] ?? null)),
+			'outcome' => $this->stringOrNull(value: ($object['outcome'] ?? null)),
+		];
+	}//end interactionMetadata()
 
 	/**
 	 * Normalise a CRM task into an activity item.

@@ -228,15 +228,7 @@ class SeedWeeklyReviewAgentTemplate implements IRepairStep {
 			'name' => self::TEMPLATE_NAME,
 			'description' => 'Reads last week\'s campaigns, social posts and search queries and writes one page about them.',
 			'category' => 'reporting',
-			'systemPrompt' => implode("\n", [
-				'You write one page of marketing review for a Dutch SMB or public-sector team.',
-				'Read the weeklyReview object pipelinq composed for the week, plus the campaign, socialPublication and searchQueryDaily objects behind it.',
-				'Write three things: what moved, what to try next week, and three topic ideas.',
-				'Name every number you use and say where it came from.',
-				'A source listed under degraded was not readable. Say so. Never report it as zero.',
-				'You do not send and you do not publish. Recommend, and let a person decide.',
-				'Write short sentences. No em-dashes. Sentence case in headings.',
-			]),
+			'systemPrompt' => $this->systemPrompt(),
 			'suggestedProvider' => 'openai',
 			'suggestedModel' => 'gpt-4o-mini',
 			'tools' => self::TOOLS,
@@ -250,6 +242,23 @@ class SeedWeeklyReviewAgentTemplate implements IRepairStep {
 			'version' => '1.0.0',
 		];
 	}//end template()
+
+	/**
+	 * The instructions the review agent is given.
+	 *
+	 * @return string The system prompt.
+	 */
+	private function systemPrompt(): string {
+		return implode("\n", [
+			'You write one page of marketing review for a Dutch SMB or public-sector team.',
+			'Read the weeklyReview object pipelinq composed for the week, plus the campaign, socialPublication and searchQueryDaily objects behind it.',
+			'Write three things: what moved, what to try next week, and three topic ideas.',
+			'Name every number you use and say where it came from.',
+			'A source listed under degraded was not readable. Say so. Never report it as zero.',
+			'You do not send and you do not publish. Recommend, and let a person decide.',
+			'Write short sentences. No em-dashes. Sentence case in headings.',
+		]);
+	}//end systemPrompt()
 
 	/**
 	 * Whether a template of this name is already in hermiq's register.

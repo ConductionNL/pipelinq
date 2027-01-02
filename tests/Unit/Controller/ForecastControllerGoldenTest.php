@@ -256,9 +256,9 @@ class ForecastControllerGoldenTest extends TestCase {
 	private function exportService(): ForecastExportService {
 		$service = $this->createStub(ForecastExportService::class);
 		$service->method('exportSnapshots')->willReturnCallback(
-			function (string $periodId, string $level, ?string $ownerId, int $limit, int $offset): array {
-				$this->trace[] = ['exportSnapshots' => [$periodId, $level, $ownerId, $limit, $offset]];
-				return ['snapshots' => [['owner_id' => 'rep-bob', 'commit' => 1000.5]], 'total' => 7, 'limit' => $limit, 'offset' => $offset];
+			function (array $scope, array $window): array {
+				$this->trace[] = ['exportSnapshots' => [$scope['periodId'], $scope['level'], $scope['ownerId'], $window['limit'], $window['offset']]];
+				return ['snapshots' => [['owner_id' => 'rep-bob', 'commit' => 1000.5]], 'total' => 7, 'limit' => $window['limit'], 'offset' => $window['offset']];
 			}
 		);
 		$service->method('toCsv')->willReturnCallback(

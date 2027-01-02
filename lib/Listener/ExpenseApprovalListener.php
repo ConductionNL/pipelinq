@@ -328,6 +328,20 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 			)
 		);
 
+		$this->syncApproval(uuid: $uuid, data: $data, approvedBy: $approvedBy, approvedAt: $approvedAt);
+	}//end dispatchApproval()
+
+	/**
+	 * Mark the expense pending, hand it to the AP service and record the outcome.
+	 *
+	 * @param string $uuid       The expense uuid.
+	 * @param array<string, mixed> $data The expense data.
+	 * @param string $approvedBy Who approved it.
+	 * @param string $approvedAt When it was approved.
+	 *
+	 * @return void
+	 */
+	private function syncApproval(string $uuid, array $data, string $approvedBy, string $approvedAt): void {
 		// Mark pending and persist before the dispatch begins (REQ-AP-002 Scenario 4).
 		$data['apSyncStatus'] = 'pending';
 		$this->persist(uuid: $uuid, data: $data);
@@ -346,7 +360,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 		}
 
 		$this->markFailed(uuid: $uuid, data: $data);
-	}//end dispatchApproval()
+	}//end syncApproval()
 
 	/**
 	 * Dispatch failed after retries (REQ-AP-003 Scenario 10): mark failed and notify admins.

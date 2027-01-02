@@ -161,23 +161,38 @@ class RelationshipEndsGuard implements IEventListener {
 			return null;
 		}
 
-		$end  = $this->wrongEnd(declared: $declared, actual: $actual);
+		$end = $this->wrongEnd(declared: $declared, actual: $actual);
+
+		return [
+			'message' => $this->kindMessage(type: $type, declared: $declared, actual: $actual, end: $end),
+			'end'     => $end,
+		];
+	}//end kindRefusal()
+
+	/**
+	 * The refusal sentence naming the end whose kind is wrong.
+	 *
+	 * @param string $type     The relationship type.
+	 * @param array  $declared The kinds the type declares.
+	 * @param array  $actual   The kinds the contacts have.
+	 * @param string $end      The end that is wrong.
+	 *
+	 * @return string The message.
+	 */
+	private function kindMessage(string $type, array $declared, array $actual, string $end): string {
 		$side = 'to';
 		if ($end === 'fromContact') {
 			$side = 'from';
 		}
 
-		return [
-			'message' => sprintf(
-				'A "%s" relationship needs %s at %s, not %s.',
-				$type,
-				$this->kindName(kind: $declared[$side]),
-				$end,
-				$this->kindName(kind: $actual[$side])
-			),
-			'end' => $end,
-		];
-	}//end kindRefusal()
+		return sprintf(
+			'A "%s" relationship needs %s at %s, not %s.',
+			$type,
+			$this->kindName(kind: $declared[$side]),
+			$end,
+			$this->kindName(kind: $actual[$side])
+		);
+	}//end kindMessage()
 
 	/**
 	 * Whether the stored ends are the declared kinds, in either order.

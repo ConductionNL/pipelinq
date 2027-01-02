@@ -76,11 +76,11 @@ class UrlWatchReaders {
 				sourceId: $sourceId
 			),
 			'page' => $this->pages->read(
-				url: $target,
-				selector: trim((string)($watch['selector'] ?? '')),
-				fingerprint: trim((string)($watch['fingerprint'] ?? '')),
-				lineFingerprints: array_map('strval', (array)($watch['lineFingerprints'] ?? [])),
-				sourceId: $sourceId
+				page: ['url' => $target, 'selector' => trim((string)($watch['selector'] ?? '')), 'sourceId' => $sourceId],
+				previous: [
+					'fingerprint' => trim((string)($watch['fingerprint'] ?? '')),
+					'lineFingerprints' => array_map('strval', (array)($watch['lineFingerprints'] ?? [])),
+				]
 			),
 			default => WatchOutcome::failed(
 				outcome: EgressResult::NOT_CONFIGURED,
