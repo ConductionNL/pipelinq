@@ -187,6 +187,26 @@ class DataDeletionService {
 		string $rawBsn,
 		array $summary,
 	): ?array {
+		$kept = $this->keptBack(summary: $summary);
+		if ($kept !== []) {
+			$this->logger->warning('Pipelinq: the BSN erasure is skipped because OpenRegister kept data back', ['kept' => $kept]);
+
+			return null;
+		}
+
+		return $this->eraseBsnData(rawBsn: $rawBsn);
+	}//end eraseBsnDataUnlessKeptBack()
+
+	/**
+	 * What OpenRegister kept back, as a count per bucket; an incomplete summary without a bucket counts as one.
+	 *
+	 * @param array<string, mixed> $summary The erasure summary of OpenRegister.
+	 *
+	 * @return array<string, int> Objects per bucket that is not empty; empty when everything was erased.
+	 *
+	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-008-02
+	 */
+	private function keptBack(array $summary): array {
 		$kept = [];
 		foreach (['held', 'withheld', 'failed'] as $bucket) {
 			$count = count((array)($summary[$bucket] ?? []));
@@ -199,14 +219,8 @@ class DataDeletionService {
 			$kept['incomplete'] = 1;
 		}
 
-		if ($kept !== []) {
-			$this->logger->warning('Pipelinq: the BSN erasure is skipped because OpenRegister kept data back', ['kept' => $kept]);
-
-			return null;
-		}
-
-		return $this->eraseBsnData(rawBsn: $rawBsn);
-	}//end eraseBsnDataUnlessKeptBack()
+		return $kept;
+	}//end keptBack()
 
 	/**
 	 * Run the BSN erasure; a failure is logged and rethrown without a completed line.
