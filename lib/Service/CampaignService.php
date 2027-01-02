@@ -41,7 +41,7 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CampaignServiceInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCP\IAppConfig;
 use Override;
 
@@ -110,14 +110,14 @@ class CampaignService implements CampaignServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object access.
 	 * @param IAppConfig $appConfig Pipelinq app config.
 	 * @param CampaignLinkDecorator $decorator Owns the slug rule a campaign value is minted with.
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private IAppConfig $appConfig,
 		private CampaignLinkDecorator $decorator,
 	) {

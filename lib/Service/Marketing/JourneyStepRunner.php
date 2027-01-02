@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\JourneyStepRunnerInterface;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\SegmentService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -76,7 +77,7 @@ class JourneyStepRunner implements JourneyStepRunnerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object plumbing.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object plumbing.
 	 * @param JourneyService $journeys Journeys and their run ledger.
 	 * @param ComplianceService $compliance The consent and suppression gate.
 	 * @param SegmentService $segments Segment membership.
@@ -87,7 +88,7 @@ class JourneyStepRunner implements JourneyStepRunnerInterface {
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-refuses-a-send-without-consent-and-names-the-contact
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private JourneyService $journeys,
 		private ComplianceService $compliance,
 		private SegmentService $segments,

@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Competitor;
 
 use OCA\Pipelinq\Kernel\Contracts\WatchEventStoreInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
 
@@ -61,13 +61,13 @@ class WatchEventStore implements WatchEventStoreInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object access.
 	 * @param ITimeFactory $time Time factory for the first-sighting stamp.
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-event-is-written-once-per-watch-and-url
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private ITimeFactory $time,
 	) {
 	}//end __construct()

@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 
 /**
  * CampaignAttributionService: first touch, last touch, linear, and the close.
@@ -107,14 +107,14 @@ class CampaignAttributionService {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object access.
 	 * @param TouchpointServiceInterface $touchpoints The touchpoint log.
 	 * @param ShillinqInvoiceReader $invoices Paid AR invoices, read only.
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-attribution-is-computed-at-report-time-in-three-models
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private TouchpointServiceInterface $touchpoints,
 		private ShillinqInvoiceReader $invoices,
 	) {

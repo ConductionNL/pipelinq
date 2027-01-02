@@ -38,7 +38,7 @@ namespace OCA\Pipelinq\Service\WebForm;
 
 use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
 use OCA\Pipelinq\Service\CampaignService;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -88,7 +88,7 @@ class SubmissionTouchRecorder {
 	 *
 	 * @param TouchpointServiceInterface $touchpoints Appends the touchpoint and updates the touches.
 	 * @param CampaignService   $campaigns   Resolves a campaign by its campaign value.
-	 * @param ListObjectStore   $store       Finds the contact by email address.
+	 * @param ConfiguredListObjectStoreInterface   $store       Finds the contact by email address.
 	 * @param LoggerInterface   $logger      Logger. Submitted personal data MUST NOT be written here.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
@@ -96,7 +96,7 @@ class SubmissionTouchRecorder {
 	public function __construct(
 		private readonly TouchpointServiceInterface $touchpoints,
 		private readonly CampaignService $campaigns,
-		private readonly ListObjectStore $store,
+		private readonly ConfiguredListObjectStoreInterface $store,
 		private readonly LoggerInterface $logger,
 	) {
 

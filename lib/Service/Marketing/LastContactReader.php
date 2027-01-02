@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 
 /**
  * LastContactReader: the latest contact moment of one client.
@@ -36,12 +37,12 @@ class LastContactReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object plumbing.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object plumbing.
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-customers-last-contact-is-a-derived-segment-field
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 	) {
 	}//end __construct()
 
