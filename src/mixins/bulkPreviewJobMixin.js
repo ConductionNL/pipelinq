@@ -4,6 +4,7 @@
 import { dispatchObjectsChanged } from '@conduction/nextcloud-vue'
 import { showInfo, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
+import { translatePlural as n } from '@nextcloud/l10n'
 import {
 	commitJob,
 	refusalReason,
@@ -25,6 +26,20 @@ import {
  */
 export default {
 	computed: {
+		/**
+		 * The dialog's eyebrow: how many records are selected.
+		 *
+		 * @return {string}
+		 */
+		selectionEyebrow() {
+			return n(
+				'pipelinq',
+				'%n record selected',
+				'%n records selected',
+				this.selectedIds.length,
+			)
+		},
+
 		/**
 		 * The props of the dialog's BulkPreviewActions footer.
 		 *

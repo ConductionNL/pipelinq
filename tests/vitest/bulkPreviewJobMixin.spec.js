@@ -15,6 +15,10 @@ const scopes = vi.fn()
 vi.mock('@nextcloud/dialogs', () => ({ showInfo: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@conduction/nextcloud-vue', () => ({ dispatchObjectsChanged: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
+vi.mock('@nextcloud/l10n', () => ({
+	translatePlural: (app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', String(count)),
+}))
 vi.mock('../../src/services/bulkJobs.js', () => ({
 	commitJob: vi.fn(),
 	refusalReason: (error, fallback) => error.reason ?? fallback,
@@ -115,5 +119,14 @@ describe('bulkPreviewJobMixin', () => {
 
 		expect(createPreviewJob).toHaveBeenCalledTimes(1)
 		expect(ctx.emitted).toEqual(['close', 'close'])
+	})
+})
+
+describe('bulkPreviewJobMixin.selectionEyebrow', () => {
+	it('counts the selected records, singular for one', () => {
+		const eyebrow = mixin.computed.selectionEyebrow
+		expect(eyebrow.call({ selectedIds: ['a'] })).toBe('1 record selected')
+		expect(eyebrow.call({ selectedIds: ['a', 'b', 'c'] })).toBe('3 records selected')
+		expect(eyebrow.call({ selectedIds: [] })).toBe('0 records selected')
 	})
 })
