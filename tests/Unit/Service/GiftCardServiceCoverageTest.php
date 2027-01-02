@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Service\GiftCardService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\IAppConfig;
@@ -182,7 +183,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 		$this->objects->expects($this->never())->method('saveObject');
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'Initial balance must be positive.');
-		$this->service()->issueGiftCard(programmeId: 'prog-1', initialBalance: 0.0);
+		$this->service()->issueGiftCard(new GiftCardIssue(programmeId: 'prog-1', initialBalance: 0.0));
 	}//end testIssueRefusesNonPositiveBalance()
 
 	/**
@@ -193,7 +194,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 	public function testIssueRefusesNegativeBalance(): void {
 		$this->objects->expects($this->never())->method('saveObject');
 		$this->expectExceptionMessage(message: 'Initial balance must be positive.');
-		$this->service()->issueGiftCard(programmeId: null, initialBalance: -5.0);
+		$this->service()->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: -5.0));
 	}//end testIssueRefusesNegativeBalance()
 
 	/**
@@ -214,11 +215,13 @@ class GiftCardServiceCoverageTest extends TestCase {
 
 		$before = $this->stamp(modifier: 'now');
 		$result = $this->service()->issueGiftCard(
-			programmeId: 'prog-1',
-			initialBalance: 25.5,
-			expiryDays: 30,
-			channel: 'gifted',
-			issuedIn: 'Anna'
+			new GiftCardIssue(
+				programmeId: 'prog-1',
+				initialBalance: 25.5,
+				expiryDays: 30,
+				channel: 'gifted',
+				issuedIn: 'Anna'
+			)
 		);
 
 		$this->assertCount(expectedCount: 2, haystack: $this->saved);
@@ -261,7 +264,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 		$this->objects->method('findAll')->willReturn([]);
 		$this->recordSaves(assignedId: 'card-2');
 
-		$this->service()->issueGiftCard(programmeId: null, initialBalance: 10.0);
+		$this->service()->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: 10.0));
 
 		$card = $this->saved[0][0];
 		$this->assertNull(actual: $card['programmeId']);
@@ -290,7 +293,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 		);
 		$this->recordSaves(assignedId: 'card-3');
 
-		$this->service()->issueGiftCard(programmeId: null, initialBalance: 5.0);
+		$this->service()->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: 5.0));
 
 		$this->assertSame(expected: $serials[2], actual: $this->saved[0][0]['serial']);
 	}//end testIssueRetriesOnSerialCollision()
@@ -305,7 +308,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 		$this->objects->expects($this->never())->method('saveObject');
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'Failed to generate unique gift card serial after 10 retries.');
-		$this->service()->issueGiftCard(programmeId: null, initialBalance: 5.0);
+		$this->service()->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: 5.0));
 	}//end testIssueGivesUpAfterTenCollisions()
 
 	/**
@@ -318,7 +321,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 		$this->objects->expects($this->never())->method('saveObject');
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'GiftCard schema is not configured.');
-		$this->service(config: ['giftCard_schema' => ''])->issueGiftCard(programmeId: null, initialBalance: 5.0);
+		$this->service(config: ['giftCard_schema' => ''])->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: 5.0));
 	}//end testIssueRefusesWhenCardSchemaUnconfigured()
 
 	/**
@@ -330,7 +333,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 		$this->objects->method('findAll')->willReturn([]);
 		$this->recordSaves(assignedId: 'card-4');
 
-		$result = $this->service(config: ['giftCardTransaction_schema' => ''])->issueGiftCard(programmeId: null, initialBalance: 5.0);
+		$result = $this->service(config: ['giftCardTransaction_schema' => ''])->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: 5.0));
 
 		$this->assertCount(expectedCount: 1, haystack: $this->saved);
 		$this->assertSame(expected: 'card', actual: $this->saved[0][2]);
@@ -361,7 +364,7 @@ class GiftCardServiceCoverageTest extends TestCase {
 			['giftCardId' => 'card-5', 'type' => 'issue', 'exception' => 'tx store down']
 		);
 
-		$result = $this->service()->issueGiftCard(programmeId: null, initialBalance: 5.0);
+		$result = $this->service()->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: 5.0));
 		$this->assertSame(expected: 'card-5', actual: $result['card']['giftCardId']);
 	}//end testIssueSurvivesTransactionLogFailure()
 

@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Service\GiftCardRedemption;
 use OCA\Pipelinq\Service\GiftCardService;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -188,7 +189,7 @@ class GiftCardServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testIssuingStoresTheCardAndLedgersTheIssue(): void {
-		$issued = $this->service()->issueGiftCard(programmeId: 'prog-1', initialBalance: 50.0, expiryDays: 30, channel: 'promotion', issuedIn: 'store-1');
+		$issued = $this->service()->issueGiftCard(new GiftCardIssue(programmeId: 'prog-1', initialBalance: 50.0, expiryDays: 30, channel: 'promotion', issuedIn: 'store-1'));
 
 		self::assertMatchesRegularExpression('/^\d{6}$/', $issued['pin']);
 		$card = $issued['card'];
@@ -215,7 +216,7 @@ class GiftCardServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Initial balance must be positive.');
 
-		$this->service()->issueGiftCard(programmeId: null, initialBalance: 0.0);
+		$this->service()->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: 0.0));
 	}//end testIssuingWithoutABalanceIsRefused()
 
 	/**
@@ -228,7 +229,7 @@ class GiftCardServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('GiftCard schema is not configured.');
 
-		$this->service()->issueGiftCard(programmeId: null, initialBalance: 10.0);
+		$this->service()->issueGiftCard(new GiftCardIssue(programmeId: null, initialBalance: 10.0));
 	}//end testIssuingWithoutConfigurationIsRefused()
 
 	/**

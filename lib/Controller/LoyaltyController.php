@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\PointsLedgerServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RedemptionServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -426,11 +427,13 @@ class LoyaltyController extends Controller {
 		$issuedIn = $this->nonEmptyStringParam(key: 'issuedIn');
 		return $this->answerOrBadRequest(
 			answer: fn (): array => $this->giftCardService->issueGiftCard(
-				programmeId: $programmeId,
-				initialBalance: $initialBalance,
-				expiryDays: $expiryDays,
-				channel: $channel,
-				issuedIn: $issuedIn
+				issue: new GiftCardIssue(
+					programmeId: $programmeId,
+					initialBalance: $initialBalance,
+					expiryDays: $expiryDays,
+					channel: $channel,
+					issuedIn: $issuedIn
+				)
 			)
 		);
 	}//end issueGiftCard()
