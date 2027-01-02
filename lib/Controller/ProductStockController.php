@@ -94,10 +94,22 @@ class ProductStockController extends Controller {
 			return new JSONResponse($this->untrackedStock(unit: $unit));
 		}
 
+		return new JSONResponse($this->trackedStock(product: $product, unit: $unit));
+	}//end show()
+
+	/**
+	 * The stock answer for a product whose stock is tracked, as shillinq reports it.
+	 *
+	 * @param array<string, mixed> $product The product, read as the caller.
+	 * @param string               $unit    The product's unit of measure.
+	 *
+	 * @return array<string, mixed> Shillinq's stock figures, marked tracked and with the unit.
+	 */
+	private function trackedStock(array $product, string $unit): array {
 		$stock = $this->reader->stockFor(productId: (string)($product['productId'] ?? ''), sku: (string)($product['sku'] ?? ''));
 
-		return new JSONResponse(array_merge($stock, ['tracked' => true, 'unit' => $unit]));
-	}//end show()
+		return array_merge($stock, ['tracked' => true, 'unit' => $unit]);
+	}//end trackedStock()
 
 	/**
 	 * The stock answer for a product whose stock is not tracked.
