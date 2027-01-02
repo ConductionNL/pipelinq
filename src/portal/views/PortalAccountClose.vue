@@ -29,9 +29,12 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 			</button>
 		</template>
 
-		<p v-if="closed" role="status" aria-live="polite" class="portal-success">
-			{{ t('pipelinq', 'Your account is closed. You can no longer sign in.') }}
-		</p>
+		<PortalStatusMessage
+			:message="
+				closed
+					? t('pipelinq', 'Your account is closed. You can no longer sign in.')
+					: ''
+			" />
 		<p v-if="error" role="alert" class="portal-error">
 			{{ error }}
 		</p>
@@ -39,6 +42,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 </template>
 
 <script>
+import PortalStatusMessage from '../components/PortalStatusMessage.vue'
 import { clearToken, portalApi } from '../portalApi.js'
 
 /**
@@ -50,6 +54,7 @@ import { clearToken, portalApi } from '../portalApi.js'
  */
 export default {
 	name: 'PortalAccountClose',
+	components: { PortalStatusMessage },
 	data() {
 		const params = new URLSearchParams(window.location.search)
 		return {

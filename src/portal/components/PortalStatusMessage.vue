@@ -3,15 +3,16 @@
   - SPDX-FileCopyrightText: 2027 Conduction B.V.
   -
   - The confirmation a portal form shows after it did what was asked,
-  - announced politely to screen readers. Nothing when there is no message.
+  - announced politely to screen readers. Nothing when there is no message
+  - and no slot content; the default slot replaces the message text (a link).
   -->
 <template>
 	<p
-		v-if="message"
+		v-if="message || $slots.default"
 		role="status"
 		aria-live="polite"
 		class="portal-success">
-		{{ message }}
+		<slot>{{ message }}</slot>
 	</p>
 </template>
 
