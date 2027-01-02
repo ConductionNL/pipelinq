@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob;
+use OCA\Pipelinq\BackgroundJob\RegisterJobContext;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -79,11 +80,8 @@ class AvailabilityCacheRefreshJobTest extends TestCase {
 
 		$job = new AvailabilityCacheRefreshJob(
 			time: $time,
-			container: $container,
-			appConfig: $appConfig,
-			availabilityService: $availability,
-			logger: $logger,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			context: new RegisterJobContext(container: $container, appConfig: $appConfig, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+			availabilityService: $availability
 		);
 
 		return [$job, $objectService, $availability, $logger];

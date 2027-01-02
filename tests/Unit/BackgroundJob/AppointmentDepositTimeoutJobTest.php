@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\BackgroundJob\AppointmentDepositTimeoutJob;
+use OCA\Pipelinq\BackgroundJob\RegisterJobContext;
 use OCA\Pipelinq\Service\AppointmentDepositService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -87,11 +88,8 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 
 		return new AppointmentDepositTimeoutJob(
 			time: $time,
-			container: $container,
-			appConfig: $appConfig,
-			depositService: $depositService,
-			logger: $logger,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig)
+			context: new RegisterJobContext(container: $container, appConfig: $appConfig, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+			depositService: $depositService
 		);
 	}//end buildJob()
 
@@ -293,11 +291,8 @@ class AppointmentDepositTimeoutJobTest extends TestCase {
 			);
 			$quiet = new AppointmentDepositTimeoutJob(
 				time: $this->createMock(type: ITimeFactory::class),
-				container: $container,
-				appConfig: $appConfig,
-				depositService: $this->createMock(type: AppointmentDepositService::class),
-				logger: $logger,
-				registerResolver: new RegisterResolverService(appConfig: $appConfig)
+				context: new RegisterJobContext(container: $container, appConfig: $appConfig, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+				depositService: $this->createMock(type: AppointmentDepositService::class)
 			);
 			$this->assertSame([], (new ReflectionMethod(objectOrMethod: $quiet, method: 'loadPendingDeposits'))->invoke($quiet));
 		}

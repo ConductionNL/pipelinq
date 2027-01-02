@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob;
+use OCA\Pipelinq\BackgroundJob\RegisterJobContext;
 use OCA\Pipelinq\Service\AvailabilityService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -104,11 +105,8 @@ final class AvailabilityCacheRefreshGoldenTest extends TestCase {
 
 		$job = new AvailabilityCacheRefreshJob(
 			time: $this->createMock(ITimeFactory::class),
-			container: $container,
-			appConfig: $appConfig,
-			availabilityService: $availability,
-			logger: $logger,
-			registerResolver: new RegisterResolverService(appConfig: $appConfig),
+			context: new RegisterJobContext(container: $container, appConfig: $appConfig, logger: $logger, registerResolver: new RegisterResolverService(appConfig: $appConfig)),
+			availabilityService: $availability
 		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 		return $this->events;
