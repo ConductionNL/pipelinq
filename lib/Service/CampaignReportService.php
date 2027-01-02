@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\CampaignReportServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
@@ -257,7 +258,7 @@ class CampaignReportService implements CampaignReportServiceInterface {
 	 */
 	public function engagement(array $touchpoints): array {
 		$counts = [];
-		foreach (TouchpointService::KINDS as $kind) {
+		foreach (TouchpointServiceInterface::KINDS as $kind) {
 			$counts[$kind] = 0;
 		}
 
