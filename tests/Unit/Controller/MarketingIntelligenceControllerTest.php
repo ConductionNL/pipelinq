@@ -76,6 +76,13 @@ use UnexpectedValueException;
 class MarketingIntelligenceControllerTest extends TestCase {
 
 	/**
+	 * The CRM privilege check of the last competitor controller built.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $competitorCheck;
+
+	/**
 	 * How many times `KeywordTargetService::confirm()` was called.
 	 *
 	 * @var int
@@ -351,15 +358,38 @@ class MarketingIntelligenceControllerTest extends TestCase {
 		$egress = $this->createMock(ConnectorEgress::class);
 		$egress->method('isConfigured')->willReturn($configured);
 
+		$session = $this->session(signedIn: $signedIn);
+		$this->competitorCheck = new CrmPrivilegeCheck($session, $this->policy(privileged: $privileged));
+
 		return new CompetitorWatchController(
 			appName: 'pipelinq',
 			request: $this->createMock(IRequest::class),
 			watches: $watches,
 			events: $events,
 			egress: $egress,
-			privilege: new CrmPrivilegeCheck($this->session(signedIn: $signedIn), $this->policy(privileged: $privileged))
+			userSession: $session
 		);
 	}//end competitors()
+
+	/**
+	 * A competitor action as a request runs it: the CRM privilege middleware first, with the check of the last controller built.
+	 *
+	 * @param CompetitorWatchController $controller The controller.
+	 * @param string                    $method     The action's method name.
+	 * @param callable                  $call       Calls the action.
+	 *
+	 * @return JSONResponse The refusal the middleware answers, or the action's response.
+	 */
+	private function competitorDispatch(CompetitorWatchController $controller, string $method, callable $call): JSONResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->competitorCheck, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $call();
+	}//end competitorDispatch()
 
 	/**
 	 * The competitor endpoints refuse an anonymous and an unprivileged
@@ -370,15 +400,15 @@ class MarketingIntelligenceControllerTest extends TestCase {
 	public function testTheCompetitorEndpointsRefuseAnUnprivilegedCaller(): void {
 		$this->assertSame(
 			Http::STATUS_UNAUTHORIZED,
-			$this->competitors(signedIn: false)->index()->getStatus()
+			$this->competitorDispatch($c = $this->competitors(signedIn: false), 'index', static fn () => $c->index())->getStatus()
 		);
 		$this->assertSame(
 			Http::STATUS_FORBIDDEN,
-			$this->competitors(privileged: false)->index()->getStatus()
+			$this->competitorDispatch($c = $this->competitors(privileged: false), 'index', static fn () => $c->index())->getStatus()
 		);
 		$this->assertSame(
 			Http::STATUS_FORBIDDEN,
-			$this->competitors(privileged: false)->run(id: 'w1')->getStatus()
+			$this->competitorDispatch($c = $this->competitors(privileged: false), 'run', static fn () => $c->run(id: 'w1'))->getStatus()
 		);
 	}//end testTheCompetitorEndpointsRefuseAnUnprivilegedCaller()
 
