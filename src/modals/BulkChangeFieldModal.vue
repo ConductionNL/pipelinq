@@ -12,14 +12,7 @@
 <template>
 	<CnDialog
 		:name="t('pipelinq', 'Change a field')"
-		:eyebrow="
-			n(
-				'pipelinq',
-				'%n record selected',
-				'%n records selected',
-				selectedIds.length,
-			)
-		"
+		:eyebrow="selectionEyebrow"
 		size="normal"
 		:noClose="committing"
 		data-testid="bulk-change-field-dialog"
