@@ -183,8 +183,8 @@ class PortalAccountControllerTest extends TestCase {
 	private function mailService() {
 		$mail = $this->createMock(PortalMailService::class);
 		$mail->method('sendTokenLink')->willReturnCallback(
-			function (string $recipient, string $route, string $token): bool {
-				$this->mails[] = [$recipient, $token];
+			function (string $recipient, array $link): bool {
+				$this->mails[] = [$recipient, $link['token']];
 				return true;
 			}
 		);

@@ -469,8 +469,8 @@ class PortalAuthControllerTest extends TestCase {
 		$mailed = [];
 		$mail = $this->createMock(PortalMailService::class);
 		$mail->method('sendTokenLink')->willReturnCallback(
-			static function (string $to, string $path, string $token) use (&$mailed): bool {
-				$mailed[] = $token;
+			static function (string $to, array $link) use (&$mailed): bool {
+				$mailed[] = $link['token'];
 				return true;
 			}
 		);
