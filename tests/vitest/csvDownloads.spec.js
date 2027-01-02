@@ -38,7 +38,7 @@ let searchQueries
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	blastResults = (await import('../../src/views/blasts/BlastPerformanceSection.vue'))
+	blastResults = (await import('../../src/views/blasts/PerformanceDashboard.vue'))
 		.default
 	searchQueries = (await import('../../src/views/marketing/SearchQueries.vue'))
 		.default
@@ -105,7 +105,7 @@ describe('downloadCsv', () => {
 describe('the pages that download CSV', () => {
 	it('blast results: the overview columns as blast-performance.csv', () => {
 		const view = blastResults
-		const sortedRows = [
+		const sortedOverviewRows = [
 			{
 				name: 'May "news"',
 				segmentName: 'All',
@@ -116,7 +116,7 @@ describe('the pages that download CSV', () => {
 				unsubscribed: 1,
 			},
 		]
-		view.methods.downloadOverview.call({ sortedRows })
+		view.methods.downloadOverview.call({ sortedOverviewRows })
 		expect(saved.parts).toEqual([
 			'﻿name;segmentName;status;sent;openRate;clickRate;unsubscribed\n"May ""news""";All;sent;10;0.5;;1',
 		])

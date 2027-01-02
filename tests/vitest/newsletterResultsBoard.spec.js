@@ -2,12 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The A/B arithmetic behind the newsletter results page (boards
- * PqNewsletterABTest); the page itself is a declared dashboard.
+ * The newsletter results page as boards PqNewsletterPerformance (Overzicht),
+ * PqNewsletterABTest and PqNewsletterAttribution draw it.
  *
  * @spec openspec/specs/marketing/spec.md
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
 	abTemplateIds,
@@ -17,6 +19,11 @@ import {
 	variantStats,
 	wholePercent,
 } from '../../src/services/abTest.js'
+
+const view = readFileSync(
+	resolve(__dirname, '../../src/views/blasts/PerformanceDashboard.vue'),
+	'utf8',
+)
 
 describe('A/B arithmetic', () => {
 	it("reads delivered, clicked, click rate and the subject of the variant's template", () => {
@@ -72,5 +79,68 @@ describe('A/B arithmetic', () => {
 	it('prints rates as whole percentages, as the board does', () => {
 		expect(wholePercent(0.5812)).toBe('58%')
 		expect(wholePercent(Number.NaN)).toBe('—')
+	})
+})
+
+describe('the page header (board PqNewsletterPerformance)', () => {
+	it('is a CnPageHeader titled as the board, with Download and buildiq beside it', () => {
+		expect(view).toMatch(/<CnPageHeader[\s\S]*?'Results of your sends'/)
+		expect(view).toMatch(
+			/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/,
+		)
+		expect(view).not.toMatch(/<h2>\{\{ t\('pipelinq', 'Blast performance'\)/)
+	})
+
+	it('takes the page look', () => {
+		expect(view).toMatch(/:class="lookClass"/)
+		expect(view).toMatch(/useLook\(\)/)
+	})
+
+	it('puts an Actions menu beside the tab strip, outside the tablist', () => {
+		expect(view).toMatch(/<template #nav-end>[\s\S]*?<CnActionsMenu/)
+	})
+
+	it('colours the status pill by status', () => {
+		expect(view).toMatch(/:colorKey="row.status"/)
+		expect(view).toMatch(/sent: 'success'/)
+	})
+})
+
+describe('the A/B-test tab (board PqNewsletterABTest)', () => {
+	it('draws the variant cards with the subject and the higher-click-rate pill', () => {
+		expect(view).toMatch(/performance-dashboard__ab-variant--winner/)
+		expect(view).toMatch(/'Higher click rate'/)
+		expect(view).toMatch(/'Subject: \{subject\}'/)
+	})
+
+	it('marks a winner only once each variant has at least 500 delivered and a day has passed', () => {
+		expect(view).toMatch(/const AB_MIN_DELIVERED = 500/)
+		expect(view).toMatch(
+			/const winner = eligible \? higherVariant\(a, b\) : null/,
+		)
+		expect(view).toMatch(
+			/v-if="!pair.eligible"[\s\S]*?'Results not yet available/,
+		)
+	})
+
+	it("reads each variant's subject from its template, since a blast has no subject of its own", () => {
+		expect(view).toMatch(/fetchTemplateSubjects\(\)/)
+		expect(view).toMatch(/variantStats\(parent, this\.templateSubjects\)/)
+		expect(view).toMatch(/variantStats\(variant, this\.templateSubjects\)/)
+	})
+
+	it('shows the first test in full and every later one as a summary line', () => {
+		expect(view).toMatch(/performance-dashboard__ab-summary/)
+	})
+})
+
+describe('the Toeschrijving tab (board PqNewsletterAttribution)', () => {
+	it('titles the attribution table and explains the traffic table', () => {
+		expect(view).toMatch(
+			/performance-dashboard__section-title[\s\S]*?'Attribution to deals'/,
+		)
+		expect(view).toMatch(
+			/'Portal sessions that came in through a link in the mail'/,
+		)
 	})
 })
