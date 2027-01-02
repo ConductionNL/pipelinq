@@ -683,12 +683,7 @@ class IngestProductVendorMaster implements IRepairStep {
 	 * @return void
 	 */
 	private function writeSourceRecord(array $store, SourceRecordLink $link): void {
-		$sourceRecordSchemaId = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'sourceRecord_schema',
-			''
-		);
-
+		$sourceRecordSchemaId = $this->sourceRecordSchemaId();
 		if ($sourceRecordSchemaId === '') {
 			// SourceRecord schema may not be configured; this is non-fatal.
 			return;
@@ -705,6 +700,15 @@ class IngestProductVendorMaster implements IRepairStep {
 			$this->logSourceRecordFailure(link: $link, error: $e);
 		}//end try
 	}//end writeSourceRecord()
+
+	/**
+	 * The configured sourceRecord schema ID, or an empty string when none is configured.
+	 *
+	 * @return string The schema ID.
+	 */
+	private function sourceRecordSchemaId(): string {
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'sourceRecord_schema', '');
+	}//end sourceRecordSchemaId()
 
 	/**
 	 * Log a failed provenance write; it is non-fatal.

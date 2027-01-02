@@ -183,6 +183,21 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The fields a resident sees of their own question.
+	 *
+	 * @var array<int, string>
+	 */
+	private const QUESTION_FIELDS = [
+		'title',
+		'description',
+		'status',
+		'occurredAt',
+		'customerMessage',
+		'portalReplies',
+		'subjectReference',
+	];
+
+	/**
 	 * The ticket status words in each other language the portal can read,
 	 * keyed by language (a ticket's timeline in English).
 	 *
@@ -604,15 +619,7 @@ class PortalContributionProvider {
 			'scopeField' => 'portalSubject',
 			'label' => 'Mijn vragen',
 			'listable' => true,
-			'fields' => [
-				'title',
-				'description',
-				'status',
-				'occurredAt',
-				'customerMessage',
-				'portalReplies',
-				'subjectReference',
-			],
+			'fields' => self::QUESTION_FIELDS,
 		] + $this->questionsDisplay();
 	}//end questionsCollection()
 

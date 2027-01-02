@@ -251,12 +251,8 @@ class ActivityItemNormalizer {
 		// Ticket field names (unify-ticket-supertype): subject -> title,
 		// summary -> description, contactedAt -> occurredAt, agent -> assignee.
 		$channel = (string)($object['channel'] ?? '');
-		$type = 'interaction';
-		if ($channel === 'worklog') {
-			$type = 'worklog';
-		}
 		return [
-			'type' => $type,
+			'type' => $this->interactionType(channel: $channel),
 			'id' => $id,
 			'title' => (string)($object['title'] ?? $object['description'] ?? ''),
 			'description' => (string)($object['description'] ?? ''),
@@ -267,6 +263,21 @@ class ActivityItemNormalizer {
 			'metadata' => $this->interactionMetadata(object: $object, channel: $channel),
 		];
 	}//end normalizeInteraction()
+
+	/**
+	 * The activity type of a contact moment: a worklog on the worklog channel, else an interaction.
+	 *
+	 * @param string $channel The channel the contact moment was held on.
+	 *
+	 * @return string The activity type.
+	 */
+	private function interactionType(string $channel): string {
+		if ($channel === 'worklog') {
+			return 'worklog';
+		}
+
+		return 'interaction';
+	}//end interactionType()
 
 	/**
 	 * The channel, direction, duration and outcome of an interaction.

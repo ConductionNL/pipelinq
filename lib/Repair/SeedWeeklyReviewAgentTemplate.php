@@ -89,6 +89,17 @@ class SeedWeeklyReviewAgentTemplate implements IRepairStep {
 	public const TOOLS = ['openregister.searchObjects'];
 
 	/**
+	 * When the review agent runs: Monday 09:00, delivered in Talk.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SCHEDULE = [
+		'kind' => 'cron',
+		'cronExpr' => '0 9 * * 1',
+		'deliver' => 'talk',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppManager $appManager The app manager.
@@ -232,11 +243,7 @@ class SeedWeeklyReviewAgentTemplate implements IRepairStep {
 			'suggestedProvider' => 'openai',
 			'suggestedModel' => 'gpt-4o-mini',
 			'tools' => self::TOOLS,
-			'suggestedSchedule' => [
-				'kind' => 'cron',
-				'cronExpr' => '0 9 * * 1',
-				'deliver' => 'talk',
-			],
+			'suggestedSchedule' => self::SCHEDULE,
 			'state' => 'active',
 			'source' => 'local',
 			'version' => '1.0.0',
