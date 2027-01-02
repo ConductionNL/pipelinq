@@ -956,6 +956,7 @@ export default {
 		 * Add a line: from the scanned or typed barcode when there is one,
 		 * else an empty line to fill in.
 		 *
+		 * @spec openspec/specs/pos-barcode-scan/spec.md
 		 * @return {Promise<void>}
 		 */
 		async addFromBarcode() {
