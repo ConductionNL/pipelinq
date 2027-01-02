@@ -357,7 +357,7 @@ class MessagingController extends Controller {
 	private function recordConsent(ConsentChange $change): void {
 		if ($change->action === 'opt-in') {
 			$this->consentService->recordOptIn(
-				subject: new ConsentSubject(contactId: $change->contactId, channel: $change->channel),
+				subject: new ConsentSubject(contactId: $change->contactId, channel: $change->channel, address: ''),
 				grounds: [
 					'source' => $change->source,
 					'evidence' => $change->evidence,
@@ -368,7 +368,7 @@ class MessagingController extends Controller {
 		}
 
 		$this->consentService->recordOptOut(
-			subject: new ConsentSubject(contactId: $change->contactId, channel: $change->channel),
+			subject: new ConsentSubject(contactId: $change->contactId, channel: $change->channel, address: ''),
 			grounds: [
 				'source' => $change->source,
 				'evidence' => $change->evidence,

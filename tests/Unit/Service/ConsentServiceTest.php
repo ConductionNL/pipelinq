@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ConsentService;
+use OCA\Pipelinq\Service\Consent\ConsentSubject;
 use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Tests\Unit\Support\FakeIntegriq;
@@ -230,7 +231,7 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCanSendIsFalseForOptedOut(): void {
-		$this->service->recordOptOut('contact-1', 'sms', 'keyword-stop', 'stop body');
+		$this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'keyword-stop', 'evidence' => 'stop body']);
 		$this->assertFalse($this->service->canSend('contact-1', 'sms'));
 	}//end testCanSendIsFalseForOptedOut()
 
@@ -241,7 +242,7 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCanSendIsPerChannel(): void {
-		$this->service->recordOptOut('contact-1', 'sms', 'keyword-stop', 'stop sms');
+		$this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'keyword-stop', 'evidence' => 'stop sms']);
 		$this->assertFalse($this->service->canSend('contact-1', 'sms'));
 		$this->assertTrue($this->service->canSend('contact-1', 'whatsapp'));
 	}//end testCanSendIsPerChannel()
@@ -260,8 +261,8 @@ class ConsentServiceTest extends TestCase {
 		// five. recordedAt now carries microseconds and the comparison parses
 		// instants, so two changes in the same second order correctly and the
 		// back-to-back calls below are the stronger test.
-		$this->service->recordOptOut('contact-1', 'sms', 'keyword-stop', 'stop');
-		$this->service->recordOptIn('contact-1', 'sms', 'chat-reply', 'JA');
+		$this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'keyword-stop', 'evidence' => 'stop']);
+		$this->service->recordOptIn(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'chat-reply', 'evidence' => 'JA']);
 
 		$this->assertTrue($this->service->canSend('contact-1', 'sms'));
 		$this->assertCount(2, $this->objectService->store);
@@ -273,9 +274,9 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeleteForContactRemovesAllRecords(): void {
-		$this->service->recordOptOut('contact-1', 'sms', 'keyword-stop', 'stop');
-		$this->service->recordOptIn('contact-1', 'sms', 'admin-override', 'admin');
-		$this->service->recordOptOut('contact-2', 'whatsapp', 'admin-override', 'admin');
+		$this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'keyword-stop', 'evidence' => 'stop']);
+		$this->service->recordOptIn(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'admin-override', 'evidence' => 'admin']);
+		$this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-2', channel: 'whatsapp', address: ''), grounds: ['source' => 'admin-override', 'evidence' => 'admin']);
 
 		$deleted = $this->service->deleteForContact('contact-1');
 
@@ -296,12 +297,12 @@ class ConsentServiceTest extends TestCase {
 		// No record → blocked (unlike canSend which defaults to allow).
 		$this->assertFalse($this->service->canSendBusinessInitiated('contact-1', 'whatsapp'));
 
-		$this->service->recordOptIn('contact-1', 'whatsapp', 'webform', 'signed up', 'consent');
+		$this->service->recordOptIn(subject: new ConsentSubject(contactId: 'contact-1', channel: 'whatsapp', address: ''), grounds: ['source' => 'webform', 'evidence' => 'signed up', 'legalBasis' => 'consent']);
 		$this->assertTrue($this->service->canSendBusinessInitiated('contact-1', 'whatsapp'));
 
 		// A later opt-out flips it back to blocked.
 		sleep(1);
-		$this->service->recordOptOut('contact-1', 'whatsapp', 'admin-override', 'withdrew', 'consent');
+		$this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-1', channel: 'whatsapp', address: ''), grounds: ['source' => 'admin-override', 'evidence' => 'withdrew', 'legalBasis' => 'consent']);
 		$this->assertFalse($this->service->canSendBusinessInitiated('contact-1', 'whatsapp'));
 	}//end testBusinessInitiatedRequiresOptIn()
 
@@ -315,11 +316,11 @@ class ConsentServiceTest extends TestCase {
 	public function testLatestStateReflectsNewestRecord(): void {
 		$this->assertSame('unknown', $this->service->latestState('contact-9', 'sms'));
 
-		$this->service->recordOptIn('contact-9', 'sms', 'webform', 'opted in', 'consent');
+		$this->service->recordOptIn(subject: new ConsentSubject(contactId: 'contact-9', channel: 'sms', address: ''), grounds: ['source' => 'webform', 'evidence' => 'opted in', 'legalBasis' => 'consent']);
 		$this->assertSame('opted-in', $this->service->latestState('contact-9', 'sms'));
 
 		sleep(1);
-		$this->service->recordOptOut('contact-9', 'sms', 'keyword-stop', 'STOP', 'consent');
+		$this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-9', channel: 'sms', address: ''), grounds: ['source' => 'keyword-stop', 'evidence' => 'STOP', 'legalBasis' => 'consent']);
 		$this->assertSame('opted-out', $this->service->latestState('contact-9', 'sms'));
 	}//end testLatestStateReflectsNewestRecord()
 
@@ -331,7 +332,7 @@ class ConsentServiceTest extends TestCase {
 	 * @spec openspec/changes/outbound-messaging-provider-wiring/specs/outbound-messaging/spec.md#requirement-req-om-005--consent-gating-and-recording
 	 */
 	public function testLegalBasisPersisted(): void {
-		$saved = $this->service->recordOptIn('contact-3', 'whatsapp', 'webform', 'evidence', 'legitimate-interest');
+		$saved = $this->service->recordOptIn(subject: new ConsentSubject(contactId: 'contact-3', channel: 'whatsapp', address: ''), grounds: ['source' => 'webform', 'evidence' => 'evidence', 'legalBasis' => 'legitimate-interest']);
 		$this->assertIsArray($saved);
 		$this->assertSame('legitimate-interest', $saved['legalBasis']);
 	}//end testLegalBasisPersisted()
@@ -343,7 +344,7 @@ class ConsentServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function testAfterTheCutoverIntegriqDecides(): void {
-		$this->service->recordOptIn('contact-1', 'sms', 'webform', 'yes', 'consent');
+		$this->service->recordOptIn(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'webform', 'evidence' => 'yes', 'legalBasis' => 'consent']);
 		$this->store = 'integriq';
 		$this->integriq->seed(['address' => '+31612345678', 'state' => 'opted-out', 'scope' => 'channel', 'channel' => 'sms']);
 
@@ -435,7 +436,7 @@ class ConsentServiceTest extends TestCase {
 	 */
 	public function testAStopAfterTheCutoverGoesToIntegriqOnly(): void {
 		$this->store = 'integriq';
-		$saved = $this->service->recordOptOut('contact-1', 'sms', 'keyword-stop', 'STOP', 'consent');
+		$saved = $this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'keyword-stop', 'evidence' => 'STOP', 'legalBasis' => 'consent']);
 
 		$this->assertSame('integriq', $saved['store']);
 		$this->assertSame([], $this->objectService->store);
@@ -457,7 +458,7 @@ class ConsentServiceTest extends TestCase {
 	 */
 	public function testAStopFromAnUnknownNumberGoesToIntegriqByAddress(): void {
 		$this->store = 'integriq';
-		$saved = $this->service->recordOptOut('', 'sms', 'keyword-stop', 'STOP', 'consent', '+31699990000');
+		$saved = $this->service->recordOptOut(subject: new ConsentSubject(contactId: '', channel: 'sms', address: '+31699990000'), grounds: ['source' => 'keyword-stop', 'evidence' => 'STOP', 'legalBasis' => 'consent']);
 
 		$this->assertSame('integriq', $saved['store'] ?? null);
 		$rows = $this->integriq->rowsFor('+31699990000');
@@ -479,7 +480,7 @@ class ConsentServiceTest extends TestCase {
 		$this->cutoverAt = (string)(time() - 60);
 		$this->integriq->changeMode = FakeIntegriq::MODE_UNHANDLED;
 
-		$saved = $this->service->recordOptOut('contact-1', 'sms', 'keyword-stop', 'STOP', 'consent');
+		$saved = $this->service->recordOptOut(subject: new ConsentSubject(contactId: 'contact-1', channel: 'sms', address: ''), grounds: ['source' => 'keyword-stop', 'evidence' => 'STOP', 'legalBasis' => 'consent']);
 		$this->assertSame('opted-out', $saved['state']);
 		$this->assertCount(1, $this->objectService->store);
 		$this->assertSame([], $this->integriq->rows);
