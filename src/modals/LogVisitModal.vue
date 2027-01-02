@@ -21,12 +21,11 @@
 
 <script>
 import axios from '@nextcloud/axios'
-import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import LogVisitDialog from '../dialogs/LogVisitDialog.vue'
 import leadModalMixin from '../mixins/leadModalMixin.js'
-import { buildVisitPayloads, linkTaskToContactMoment } from '../services/visitLog.js'
+import { saveLoggedVisit, visitPayloadsFor } from '../services/visitSave.js'
 import { useObjectStore } from '../store/modules/object.js'
 
 export default {
@@ -73,44 +72,15 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const { ticket, task } = buildVisitPayloads({
-					...input,
-					clientId: (await this.clientOfLead()) || undefined,
-					leadId: this.resolvedLeadId || undefined,
-					userId: window.OC?.getCurrentUser?.()?.uid,
-					title: t('pipelinq', 'Visit'),
-					taskSubject: t('pipelinq', 'Follow up on the visit'),
+				const payloads = visitPayloadsFor(
+					input,
+					await this.clientOfLead(),
+					this.resolvedLeadId,
+				)
+				await saveLoggedVisit(store, payloads, () => {
+					emit('cn:page:refresh', {})
+					this.$emit('close')
 				})
-				const saved = await store.saveObject('ticket', ticket)
-				if (!saved) {
-					throw new Error(t('pipelinq', 'The visit could not be saved.'))
-				}
-				emit('cn:page:refresh', {})
-				this.$emit('close')
-				// The visit is stored now; a failed task must not invite a second save.
-				let taskSaved = true
-				if (task) {
-					try {
-						taskSaved = Boolean(
-							await store.saveObject(
-								'crmTask',
-								linkTaskToContactMoment(task, saved),
-							),
-						)
-					} catch {
-						taskSaved = false
-					}
-				}
-				if (!taskSaved) {
-					showError(
-						t(
-							'pipelinq',
-							'The visit is saved, the follow-up task is not. Add it from the task list.',
-						),
-					)
-					return
-				}
-				showSuccess(t('pipelinq', 'Visit logged'))
 			} catch (e) {
 				this.error =
 					e?.message || t('pipelinq', 'The visit could not be saved.')
