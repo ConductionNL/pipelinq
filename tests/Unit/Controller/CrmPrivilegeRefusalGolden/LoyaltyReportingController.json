@@ -33,9 +33,7 @@
             },
             {
                 "LoyaltyReportingServiceInterface::getKpis": [
-                    "sample-programmeId",
-                    "sample-from",
-                    "sample-to"
+                    "sample-programmeId"
                 ]
             }
         ]

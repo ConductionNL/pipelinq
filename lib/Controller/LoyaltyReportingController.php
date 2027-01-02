@@ -64,31 +64,70 @@ class LoyaltyReportingController extends Controller {
 	/**
 	 * GET KPIs for a programme.
 	 *
+	 * The query holds `from` and `to` (ISO-8601 date bounds), `days` (without `from`: the last this
+	 * many days, ending today) and `format` (`csv` downloads the KPIs as a CSV file; `xlsx`, `ods`,
+	 * `html` or `pdf` download the report engine's file).
+	 *
 	 * @param string $programmeId The programme UUID.
-	 * @param ?string $from ISO-8601 date lower bound.
-	 * @param ?string $to ISO-8601 date upper bound.
-	 * @param ?int $days Without `from`: the last this many days, ending today.
-	 * @param string $format `csv` downloads the KPIs as a CSV file; `xlsx`, `ods`, `html` or `pdf` download the report engine's file.
 	 *
 	 * @return JSONResponse|DataDownloadResponse
 	 *
 	 * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-008-01
 	 */
 	#[NoAdminRequired]
-	public function kpis(
-		string $programmeId,
-		?string $from = null,
-		?string $to = null,
-		?int $days = null,
-		string $format = 'json',
-	): JSONResponse|DataDownloadResponse {
+	public function kpis(string $programmeId): JSONResponse|DataDownloadResponse {
 		// Loyalty reporting is a CRM capability, not an any-authenticated-user
 		// one. Admins bypass; see ObjectOwnerAccessPolicy.
 		return $this->privilege->refusal() ?? $this->kpisResponse(
-			query: ['programmeId' => $programmeId] + $this->reportingWindow(window: ['from' => $from, 'to' => $to], days: $days),
-			format: $format
+			query: ['programmeId' => $programmeId] + $this->requestedWindow(),
+			format: (string)$this->request->getParam('format', 'json')
 		);
 	}//end kpis()
+
+	/**
+	 * The window the query asks for: `from` and `to`, or the last `days` days.
+	 *
+	 * @return array{from: string|null, to: string|null} The window start and end.
+	 */
+	private function requestedWindow(): array {
+		$days = $this->queryText(key: 'days');
+
+		return $this->reportingWindow(
+			window: ['from' => $this->queryText(key: 'from'), 'to' => $this->queryText(key: 'to')],
+			days: $this->daysOrNull(days: $days)
+		);
+	}//end requestedWindow()
+
+	/**
+	 * The trailing days as a number, or null when the query gave none.
+	 *
+	 * @param string|null $days The `days` query value.
+	 *
+	 * @return int|null The number of days.
+	 */
+	private function daysOrNull(?string $days): ?int {
+		if ($days === null) {
+			return null;
+		}
+
+		return (int)$days;
+	}//end daysOrNull()
+
+	/**
+	 * A query value as text, or null when the query leaves it out.
+	 *
+	 * @param string $key The query key.
+	 *
+	 * @return string|null The value.
+	 */
+	private function queryText(string $key): ?string {
+		$value = $this->request->getParam($key);
+		if ($value === null) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end queryText()
 
 	/**
 	 * The requested window, or the last `days` days when no start is given.

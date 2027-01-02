@@ -76,6 +76,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 		bool $authenticated = true,
 		string $uid = 'programme-manager',
 		bool $privileged = true,
+		array $query = [],
 	): LoyaltyReportingController {
 		$userSession = $this->createMock(IUserSession::class);
 		if ($authenticated === true) {
@@ -86,7 +87,12 @@ class LoyaltyReportingControllerTest extends TestCase {
 			$userSession->method('getUser')->willReturn(null);
 		}
 
-		return new LoyaltyReportingController($this->createMock(IRequest::class),
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($query[$key] ?? $default)
+		);
+
+		return new LoyaltyReportingController($request,
 			$reportingService,
 			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(
 				ObjectOwnerAccessPolicy::class,
@@ -584,11 +590,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 			programme: ['pointValue' => 0.04]
 		);
 
-		$response = $this->buildController($service)->kpis(
-			programmeId: 'prog-1',
-			from: '2026-01-01',
-			to: '2026-06-30'
-		);
+		$response = $this->buildController($service, query: ['from' => '2026-01-01', 'to' => '2026-06-30'])->kpis(programmeId: 'prog-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 
@@ -612,7 +614,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 	public function testKpisReadsTheLastDaysWindow(): void {
 		$service = $this->realReportingService(accounts: []);
 
-		$response = $this->buildController($service)->kpis(programmeId: 'prog-1', days: 90);
+		$response = $this->buildController($service, query: ['days' => '90'])->kpis(programmeId: 'prog-1');
 
 		$today = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
 		$this->assertSame(
@@ -629,7 +631,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 	public function testKpisPrefersAnExplicitWindowOverDays(): void {
 		$service = $this->realReportingService(accounts: []);
 
-		$response = $this->buildController($service)->kpis(programmeId: 'prog-1', from: '2026-01-01', to: '2026-03-31', days: 30);
+		$response = $this->buildController($service, query: ['from' => '2026-01-01', 'to' => '2026-03-31', 'days' => '30'])->kpis(programmeId: 'prog-1');
 
 		$this->assertSame(['from' => '2026-01-01', 'to' => '2026-03-31'], $response->getData()['period']);
 	}//end testKpisPrefersAnExplicitWindowOverDays()
@@ -647,7 +649,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 			programme: ['pointValue' => 0.05]
 		);
 
-		$response = $this->buildController($service)->kpis(programmeId: 'prog-1', format: 'csv');
+		$response = $this->buildController($service, query: ['format' => 'csv'])->kpis(programmeId: 'prog-1');
 
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);
 		$csv = $response->render();
@@ -670,7 +672,7 @@ class LoyaltyReportingControllerTest extends TestCase {
 			->with(['programmeId' => 'prog-1', 'from' => '2026-01-01', 'to' => '2026-03-31'], 'xlsx')
 			->willReturn(['mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'filename' => 'loyalty.xlsx', 'bytes' => 'XLSX']);
 
-		$response = $this->buildController($service)->kpis(programmeId: 'prog-1', from: '2026-01-01', to: '2026-03-31', format: 'XLSX');
+		$response = $this->buildController($service, query: ['from' => '2026-01-01', 'to' => '2026-03-31', 'format' => 'XLSX'])->kpis(programmeId: 'prog-1');
 
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);
 		$this->assertSame('XLSX', $response->render());
