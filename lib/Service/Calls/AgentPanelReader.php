@@ -70,7 +70,8 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 	#[Override]
 	public function forAgent(string $userId, ?string $callId = null, ?int $now = null): array {
 		if ($this->mirror->isActive() === false) {
-			return ['enabled' => false, 'calls' => [], 'call' => null, 'panel' => $this->rows->forCall(call: null, absence: AgentPanelRows::ABSENT_UNMIRRORED)];
+			$panel = $this->rows->forCall(call: null, absence: AgentPanelRows::ABSENT_UNMIRRORED);
+			return ['enabled' => false, 'calls' => [], 'call' => null, 'panel' => $panel];
 		}
 
 		$calls = $this->mirror->openCallsFor(agentId: $userId, now: $now);
