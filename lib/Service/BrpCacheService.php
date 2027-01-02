@@ -133,7 +133,7 @@ class BrpCacheService implements BrpCacheServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-03
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of is a pure stateless helper.
 	 */
 	#[Override]
 	public function invalidate(

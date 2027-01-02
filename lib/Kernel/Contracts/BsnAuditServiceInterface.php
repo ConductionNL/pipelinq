@@ -52,7 +52,7 @@ interface BsnAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-005-01
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::mask is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnMask::of is a pure stateless helper.
 	 */
 	public function recordLookup(string $actor, LookupAudit $lookup): string;
 
