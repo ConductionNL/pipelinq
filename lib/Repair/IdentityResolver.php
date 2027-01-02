@@ -225,11 +225,9 @@ final class IdentityResolver {
 	 */
 	private function persistContactsUid(IdentityCollection $collection, array $object): void {
 		$objectId = self::objectIdOf(object: $object);
-		$payload  = $object;
-		unset($payload['@self']);
 
 		try {
-			$this->store->save(collection: $collection, record: new IdentityRecord(object: $payload, uuid: $objectId));
+			$this->store->saveObject(collection: $collection, object: $object);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Identity unify: failed to persist contactsUid on object',

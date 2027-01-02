@@ -6,4 +6,10 @@ The body stays one section, `SearchQueriesView`, registered as `kind: "section"`
 
 The hand-written page chrome is gone from the view: the page header and the buildiq edit button. The Download of the query rows moves into the search queries card, beside the period control.
 
-Not done in this slice: folding the four sections into tabs, and declaring the top queries table as a widget. Both wait for an aggregation-backed table primitive in the shared library; the story stays open for them.
+## Second slice: tabs and a page filter
+
+The four sections become tabs of one declared `tabs` widget: Search queries, Keywords, Competitors and Connection audit. The period is a page filter (`days`, a segmented control on the description line) that the dashboard writes into its workspace. Each tab is a registered `kind: "widget"` built with `workspaceTabWidget`, a small factory that reads the page's workspace and passes the period to the wrapped component as a prop, so `KeywordIntelligence` follows the period the reader picked in the header as it did when the host view passed it.
+
+`SearchQueriesView` is no longer a body section. It is reduced to the Search queries tab: the top queries table with its Download and its two empty states, taking the period as a prop. The connection audit moves to its own component, `ConnectionAuditSection`. The keyword proposals and the competitor watches keep their components, mounted embedded.
+
+The top queries stay a component rather than an endpoint-bound `object-table`: the empty state tells an unconnected Search Console property apart from an empty period and points at the Marketing traffic settings, which the declared table cannot express. `@conduction/nextcloud-vue` is bumped to 2.313.0-dev.97 for the page filter and tabs behaviour on dashboards.

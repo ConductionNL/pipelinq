@@ -1,0 +1,16 @@
+{
+  "change": "declarative-pages-g3-2-kcc-agent-panel",
+  "project": "pipelinq",
+  "repo": "ConductionNL/pipelinq",
+  "base_branch": "main",
+  "tracking_issue": 6881,
+  "feature_branch": "feature/6881/declarative-pages-g3-2-kcc-agent-panel",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Bump @conduction/nextcloud-vue", "status": "done"},
+    {"id": 2, "title": "The endpoint answers the caller and the open items as rows", "status": "done"},
+    {"id": 3, "title": "Declare KccAgentPanel as a dashboard page", "status": "done"},
+    {"id": 4, "title": "Delete KccAgentPanelView and the browser-side row code", "status": "done"},
+    {"id": 5, "title": "Manifest assertion (Playwright check still to do)", "status": "done"}
+  ]
+}

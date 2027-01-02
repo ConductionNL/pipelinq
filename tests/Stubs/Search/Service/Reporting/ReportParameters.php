@@ -49,9 +49,10 @@ if (class_exists(ReportParameters::class) === false) {
 				}
 			}
 
-			$bound = $this->replace(node: $template, values: $values);
+			$complete = $this->withDefaults(template: $template, values: $values);
+			$bound = $this->replace(node: $template, values: $complete);
 
-			return $this->expressions(node: $bound, values: $this->withDefaults(template: $template, values: $values));
+			return $this->expressions(node: $bound, values: $complete);
 		}//end bind()
 
 		/**

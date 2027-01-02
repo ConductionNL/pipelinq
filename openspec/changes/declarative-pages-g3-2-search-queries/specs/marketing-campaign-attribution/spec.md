@@ -4,15 +4,23 @@
 
 ### Requirement: The search insight page is manifest config
 
-The page `SearchQueries` on `/marketing/search-queries` SHALL be a manifest entry of type `dashboard` with no grid widgets. Its body SHALL be the one section `SearchQueriesView`, which reads `GET /api/marketing/search-queries` and shows the top queries with the keyword proposals, the competitor watches and the connection audit below them. `SearchQueriesView` SHALL no longer be a routed `type: "custom"` page and SHALL draw no page header of its own. The Download of the query rows SHALL stay reachable from the page.
+The page `SearchQueries` on `/marketing/search-queries` SHALL be a manifest entry of type `dashboard` whose body is one `tabs` widget with the tabs Search queries, Keywords, Competitors and Connection audit, in that order, and no body sections. The period SHALL be a page filter (`days`: 7, 28 or 90 days, default 28) that every tab reading a period follows. The Search queries tab SHALL read `GET /api/marketing/search-queries` for the top queries and keep the Download of the query rows. `SearchQueriesView` SHALL no longer be a routed `type: "custom"` page and SHALL draw no page header of its own.
 
 #### Scenario: A marketer opens the page
 
 - GIVEN Search Console rows imported for the last 28 days
 - WHEN a marketer opens `/marketing/search-queries`
-- THEN the page shows the shared header titled Search insight, and the body shows the period control, Download, the top queries, the keywords, the competitors and the connection audit
+- THEN the page shows the shared header titled Search insight with the period filter, and the Search queries tab shows Download and the top queries, beside the tabs Keywords, Competitors and Connection audit
 
-@e2e exclude covered by searchInsightHub.spec.js (the manifest entry, the section registration and the Download placement) and searchQueriesRendered.spec.js (the body) in vitest; a Playwright scenario waits for a running stack (story 6877).
+@e2e exclude covered by searchInsightHub.spec.js (the manifest entry, the tabs and their registered widgets) and searchQueriesRendered.spec.js (the Search queries and Connection audit tabs) in vitest; marketing-search-intelligence.spec.ts opens the Keywords tab in Playwright.
+
+#### Scenario: The period filter reaches the tabs
+
+- GIVEN the page open on the default period of 28 days
+- WHEN the marketer picks Last 7 days in the period filter
+- THEN the Search queries tab reads the queries of the last 7 days and the Keywords tab reads its proposals for the same period
+
+@e2e exclude covered by workspaceTabWidget.spec.js (the workspace value reaches the wrapped component and follows a change) and searchQueriesRendered.spec.js (a changed period reloads the queries) in vitest.
 
 #### Scenario: The same rights check
 

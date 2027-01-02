@@ -134,7 +134,7 @@ test.describe('Search intelligence pages', () => {
 		const entry = await revealNavEntry(page, 'Search insight')
 		await expect(entry).toBeVisible({ timeout: 15000 })
 
-		// One proposals request serves the whole page: four sections, one read.
+		// One proposals request serves the Keywords tab.
 		const requests: string[] = []
 		page.on('request', (request) => {
 			if (request.url().includes('/api/marketing/keyword-proposals')) {
@@ -143,12 +143,11 @@ test.describe('Search intelligence pages', () => {
 		})
 
 		await entry.click()
-		await expect(page.getByTestId('search-insight-keywords')).toBeVisible({
-			timeout: 15000,
-		})
-		await expect(page.getByRole('heading', { name: 'Keywords' })).toBeVisible({
-			timeout: 15000,
-		})
+		// The proposals are the Keywords tab of the declared page
+		// (declarative-pages-g3-2-search-queries).
+		const tab = page.getByRole('tab', { name: 'Keywords' })
+		await expect(tab).toBeVisible({ timeout: 15000 })
+		await tab.click()
 
 		// The CI seed (DemoSeedService, `search` section) imports search rows,
 		// so the page shows its buckets there; an instance without search data
