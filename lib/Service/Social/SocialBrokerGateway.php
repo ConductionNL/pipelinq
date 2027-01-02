@@ -254,33 +254,26 @@ class SocialBrokerGateway {
 	/**
 	 * Make one call to a network through the broker.
 	 *
-	 * @param string $credentialRef The broker credential UUID stored on the account.
-	 * @param string $method The HTTP method the network's API documents.
-	 * @param string $path The provider-relative PATH. Never a URL: the host is the broker's.
-	 * @param array<string, string> $headers Extra headers, minus the ones the broker owns.
-	 * @param string|null $body The raw request body, or null.
-	 * @param string|null $actingUserId The account owner, asserted on the sessionless job path (ADR-099).
+	 * @param SocialGatewayRequest $request The credential, the network's method and path, and the rest of the call.
 	 *
 	 * @return SocialGatewayResult What came back, or which of the six failures happened.
 	 *
 	 * @spec openspec/specs/social-posts/spec.md#requirement-publishing-runs-on-a-timed-job-one-account-at-a-time
 	 */
-	public function request(
-		string $credentialRef,
-		string $method,
-		string $path,
-		array $headers = [],
-		?string $body = null,
-		?string $actingUserId = null,
-	): SocialGatewayResult {
-		$refusal = $this->requestRefusal(credentialRef: $credentialRef);
+	public function request(SocialGatewayRequest $request): SocialGatewayResult {
+		$refusal = $this->requestRefusal(credentialRef: $request->credentialRef);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		return $this->callBroker(
-			call: new BrokeredCall(method: $method, path: $path),
-			request: ['credentialRef' => $credentialRef, 'headers' => $headers, 'body' => $body, 'actingUserId' => $actingUserId]
+			call: new BrokeredCall(method: $request->method, path: $request->path),
+			request: [
+				'credentialRef' => $request->credentialRef,
+				'headers'       => $request->headers,
+				'body'          => $request->body,
+				'actingUserId'  => $request->actingUserId,
+			]
 		);
 	}//end request()
 

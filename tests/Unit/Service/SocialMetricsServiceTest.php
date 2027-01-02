@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Social\MastodonAdapter;
 use OCA\Pipelinq\Service\Social\SocialAdapterCall;
 use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use OCA\Pipelinq\Service\Social\SocialPublicationStore;
@@ -127,31 +128,19 @@ class SocialMetricsServiceTest extends TestCase {
 			}
 
 			/**
-			 * @param string $credentialRef The credential.
-			 * @param string $method The method.
-			 * @param string $path The path.
-			 * @param array<string, string> $headers The headers.
-			 * @param string|null $body The body.
-			 * @param string|null $actingUserId The acting user.
+			 * @param SocialGatewayRequest $request The request.
 			 * @return SocialGatewayResult The scripted answer.
 			 */
-			public function request(
-				string $credentialRef,
-				string $method,
-				string $path,
-				array $headers = [],
-				?string $body = null,
-				?string $actingUserId = null,
-			): SocialGatewayResult {
+			public function request(SocialGatewayRequest $request): SocialGatewayResult {
 				foreach ($this->answers as $prefix => $answer) {
-					if (str_starts_with($path, $prefix) === true) {
+					if (str_starts_with($request->path, $prefix) === true) {
 						return $answer;
 					}
 				}
 
 				return SocialGatewayResult::failed(
 					code: SocialGatewayResult::UNAVAILABLE,
-					reason: 'unscripted path: ' . $path,
+					reason: 'unscripted path: ' . $request->path,
 				);
 			}
 		};

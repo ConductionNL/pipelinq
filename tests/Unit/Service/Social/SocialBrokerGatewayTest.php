@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialRelinkRequiredException;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -93,9 +94,11 @@ class SocialBrokerGatewayTest extends TestCase {
 		$broker->method('request')->willThrowException(new CredentialRelinkRequiredException());
 
 		$result = $this->gateway(broker: $broker)->request(
-			credentialRef: 'cred-1',
-			method: 'POST',
-			path: '/api/v1/statuses',
+			request: new SocialGatewayRequest(
+				credentialRef: 'cred-1',
+				method: 'POST',
+				path: '/api/v1/statuses',
+			),
 		);
 
 		$this->assertFalse($result->accepted);
@@ -112,9 +115,11 @@ class SocialBrokerGatewayTest extends TestCase {
 		$broker->method('request')->willThrowException(new CredentialAccessDeniedException());
 
 		$result = $this->gateway(broker: $broker)->request(
-			credentialRef: 'cred-1',
-			method: 'POST',
-			path: '/api/v1/statuses',
+			request: new SocialGatewayRequest(
+				credentialRef: 'cred-1',
+				method: 'POST',
+				path: '/api/v1/statuses',
+			),
 		);
 
 		$this->assertSame(SocialGatewayResult::NOT_PERMITTED, $result->failureCode);
@@ -130,9 +135,11 @@ class SocialBrokerGatewayTest extends TestCase {
 		$broker->expects($this->never())->method('request');
 
 		$result = $this->gateway(broker: $broker)->request(
-			credentialRef: '  ',
-			method: 'POST',
-			path: '/api/v1/statuses',
+			request: new SocialGatewayRequest(
+				credentialRef: '  ',
+				method: 'POST',
+				path: '/api/v1/statuses',
+			),
 		);
 
 		$this->assertSame(SocialGatewayResult::NOT_CONFIGURED, $result->failureCode);
@@ -153,9 +160,11 @@ class SocialBrokerGatewayTest extends TestCase {
 		]);
 
 		$result = $this->gateway(broker: $broker)->request(
-			credentialRef: 'cred-1',
-			method: 'POST',
-			path: '/2/tweets',
+			request: new SocialGatewayRequest(
+				credentialRef: 'cred-1',
+				method: 'POST',
+				path: '/2/tweets',
+			),
 		);
 
 		$this->assertSame(SocialGatewayResult::REJECTED_BY_NETWORK, $result->failureCode);
@@ -174,9 +183,11 @@ class SocialBrokerGatewayTest extends TestCase {
 		$broker->method('request')->willReturn(['status' => 401, 'headers' => [], 'body' => '{}']);
 
 		$result = $this->gateway(broker: $broker)->request(
-			credentialRef: 'cred-1',
-			method: 'POST',
-			path: '/2/tweets',
+			request: new SocialGatewayRequest(
+				credentialRef: 'cred-1',
+				method: 'POST',
+				path: '/2/tweets',
+			),
 		);
 
 		$this->assertSame(SocialGatewayResult::RELINK_NEEDED, $result->failureCode);
@@ -193,9 +204,11 @@ class SocialBrokerGatewayTest extends TestCase {
 		$broker->method('request')->willReturn(['status' => 503, 'headers' => [], 'body' => '']);
 
 		$result = $this->gateway(broker: $broker)->request(
-			credentialRef: 'cred-1',
-			method: 'POST',
-			path: '/2/tweets',
+			request: new SocialGatewayRequest(
+				credentialRef: 'cred-1',
+				method: 'POST',
+				path: '/2/tweets',
+			),
 		);
 
 		$this->assertSame(SocialGatewayResult::UNAVAILABLE, $result->failureCode);
@@ -216,9 +229,11 @@ class SocialBrokerGatewayTest extends TestCase {
 		]);
 
 		$result = $this->gateway(broker: $broker)->request(
-			credentialRef: 'cred-1',
-			method: 'POST',
-			path: '/api/v1/statuses',
+			request: new SocialGatewayRequest(
+				credentialRef: 'cred-1',
+				method: 'POST',
+				path: '/api/v1/statuses',
+			),
 		);
 
 		$this->assertTrue($result->accepted);
@@ -252,10 +267,12 @@ class SocialBrokerGatewayTest extends TestCase {
 		);
 
 		$this->gateway(broker: $broker)->request(
-			credentialRef: 'cred-1',
-			method: 'POST',
-			path: '/api/v1/statuses',
-			headers: ['Authorization' => 'Bearer YOUR_TOKEN_HERE', 'Content-Type' => 'application/json'],
+			request: new SocialGatewayRequest(
+				credentialRef: 'cred-1',
+				method: 'POST',
+				path: '/api/v1/statuses',
+				headers: ['Authorization' => 'Bearer YOUR_TOKEN_HERE', 'Content-Type' => 'application/json'],
+			),
 		);
 
 		$this->assertArrayNotHasKey('Authorization', $seen);
@@ -401,7 +418,7 @@ class SocialBrokerGatewayTest extends TestCase {
 			$container = $this->createMock(ContainerInterface::class);
 			$container->method('get')->willReturn($broker);
 
-			$result = (new SocialBrokerGateway($container, $logger))->request(credentialRef: 'cred-1', method: 'post', path: '/p');
+			$result = (new SocialBrokerGateway($container, $logger))->request(request: new SocialGatewayRequest(credentialRef: 'cred-1', method: 'post', path: '/p'));
 
 			$this->assertSame($code, $result->failureCode);
 			if ($reason !== null) {

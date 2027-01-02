@@ -45,6 +45,7 @@ use OCA\Pipelinq\Service\Social\LinkedInAdapter;
 use OCA\Pipelinq\Service\Social\MastodonAdapter;
 use OCA\Pipelinq\Service\Social\SocialAdapterCall;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
@@ -102,28 +103,16 @@ class SocialAdapterRequestShapeTest extends TestCase {
 			}
 
 			/**
-			 * @param string $credentialRef The credential.
-			 * @param string $method The method.
-			 * @param string $path The path.
-			 * @param array<string, string> $headers The headers.
-			 * @param string|null $body The body.
-			 * @param string|null $actingUserId The acting user.
+			 * @param SocialGatewayRequest $request The request.
 			 * @return SocialGatewayResult The scripted answer.
 			 */
-			public function request(
-				string $credentialRef,
-				string $method,
-				string $path,
-				array $headers = [],
-				?string $body = null,
-				?string $actingUserId = null,
-			): SocialGatewayResult {
+			public function request(SocialGatewayRequest $request): SocialGatewayResult {
 				$this->seen[] = [
-					'method' => $method,
-					'path' => $path,
-					'headers' => $headers,
-					'body' => $body,
-					'actingUserId' => $actingUserId,
+					'method' => $request->method,
+					'path' => $request->path,
+					'headers' => $request->headers,
+					'body' => $request->body,
+					'actingUserId' => $request->actingUserId,
 				];
 
 				return (array_shift($this->answers) ?? SocialGatewayResult::failed(

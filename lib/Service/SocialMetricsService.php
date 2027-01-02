@@ -53,6 +53,7 @@ use OCA\Pipelinq\Service\Social\NetworkTotals;
 use OCA\Pipelinq\Service\Social\SocialAdapterCall;
 use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialNetworkAdapter;
 use OCA\Pipelinq\Service\Social\SocialPublicationStore;
@@ -512,12 +513,14 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 		}
 
 		return $this->gateway->request(
-			credentialRef: (string)($account['credentialRef'] ?? ''),
-			method: $call->method,
-			path: $call->path,
-			headers: $call->requestHeaders(),
-			body: $call->body(),
-			actingUserId: $acting,
+			request: new SocialGatewayRequest(
+				credentialRef: (string)($account['credentialRef'] ?? ''),
+				method: $call->method,
+				path: $call->path,
+				headers: $call->requestHeaders(),
+				body: $call->body(),
+				actingUserId: $acting,
+			),
 		);
 	}//end brokered()
 }//end class

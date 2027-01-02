@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use OCA\Pipelinq\Service\Social\XAdapter;
@@ -128,12 +129,7 @@ class XAdapterTest extends TestCase {
 		$this->gateway->expects($this->once())
 			->method('request')
 			->with(
-				'cred-x',
-				'POST',
-				'/2/tweets',
-				['Content-Type' => 'application/json'],
-				'{"text":"Nieuw\n\nhttps://conduction.nl"}',
-				'ruben',
+				$this->callback(static fn (SocialGatewayRequest $request): bool => $request->credentialRef === 'cred-x' && $request->method === 'POST' && $request->path === '/2/tweets' && $request->headers === ['Content-Type' => 'application/json'] && $request->body === '{"text":"Nieuw\n\nhttps://conduction.nl"}' && $request->actingUserId === 'ruben')
 			)
 			->willReturn(SocialGatewayResult::succeeded(status: 201, body: ['data' => ['id' => '1790']]));
 

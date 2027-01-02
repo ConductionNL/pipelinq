@@ -20,6 +20,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 
 use OCA\Pipelinq\Service\Social\LinkedInAdapter;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\TestCase;
@@ -61,14 +62,7 @@ class LinkedInAdapterCoverageTest extends TestCase {
 				return ['state' => SocialBrokerGateway::READY, 'reason' => ''];
 			}
 
-			public function request(
-				string $credentialRef,
-				string $method,
-				string $path,
-				array $headers = [],
-				?string $body = null,
-				?string $actingUserId = null,
-			): SocialGatewayResult {
+			public function request(SocialGatewayRequest $request): SocialGatewayResult {
 				return SocialGatewayResult::succeeded(status: 201, body: $this->body);
 			}
 		};

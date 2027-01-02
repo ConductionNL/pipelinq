@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 
 use OCA\Pipelinq\Service\Social\BlueskyAdapter;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -108,12 +109,7 @@ class BlueskyAdapterTest extends TestCase {
 		$this->gateway->expects($this->once())
 			->method('request')
 			->with(
-				'cred-1',
-				'POST',
-				'/xrpc/com.atproto.repo.createRecord',
-				['Content-Type' => 'application/json'],
-				$this->isString(),
-				'ruben',
+				$this->callback(static fn (SocialGatewayRequest $request): bool => $request->credentialRef === 'cred-1' && $request->method === 'POST' && $request->path === '/xrpc/com.atproto.repo.createRecord' && $request->headers === ['Content-Type' => 'application/json'] && is_string($request->body) && $request->actingUserId === 'ruben')
 			)
 			->willReturn(SocialGatewayResult::succeeded(status: 200, body: ['uri' => 'at://did:plc:abc/app.bsky.feed.post/3kxyz']));
 
