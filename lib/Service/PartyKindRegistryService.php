@@ -120,17 +120,24 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 	#[Override]
 	public function kindsFor(string $recordType): array {
 		$vocabulary = $this->vocabulary();
-		$declared = $this->acceptanceFor(recordType: $recordType);
-
+		$declared   = $this->acceptanceFor(recordType: $recordType);
 		if ($declared === null) {
-			return array_values(
-				array_filter(
-					$vocabulary,
-					static fn (array $kind): bool => ($kind['active'] ?? true) !== false
-				)
-			);
+			return array_values(array_filter($vocabulary, static fn (array $kind): bool => ($kind['active'] ?? true) !== false));
 		}
 
+		return $this->declaredKinds(recordType: $recordType, declared: $declared, vocabulary: $vocabulary);
+	}//end kindsFor()
+
+	/**
+	 * The vocabulary kinds a record type declared, in declared order; an unknown code is logged and skipped.
+	 *
+	 * @param string                           $recordType The `<app>:<schema>:<type>` literal.
+	 * @param array<int, string>               $declared   The declared codes.
+	 * @param array<string, array<string,mixed>> $vocabulary The kinds by code.
+	 *
+	 * @return array<int, array<string, mixed>> The offered kinds, in order.
+	 */
+	private function declaredKinds(string $recordType, array $declared, array $vocabulary): array {
 		$offered = [];
 		foreach ($declared as $code) {
 			$kind = ($vocabulary[$code] ?? null);
@@ -146,7 +153,7 @@ class PartyKindRegistryService implements PartyKindRegistryServiceInterface {
 		}
 
 		return $offered;
-	}//end kindsFor()
+	}//end declaredKinds()
 
 	/**
 	 * The ordered kinds a record type declared, or null when it declared none.
