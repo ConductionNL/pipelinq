@@ -52,7 +52,7 @@ trait TicketBackfillRows {
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function eachTicket(callable $visit): void {
+	protected function eachTicket(callable $visit): void {
 		$offset = 0;
 		do {
 			$rows = $this->batch(offset: $offset);
@@ -119,7 +119,7 @@ trait TicketBackfillRows {
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function saveTicket(array $row, string $uuid): void {
+	protected function saveTicket(array $row, string $uuid): void {
 		$this->ticketService->getObjectService()->saveObject(
 			object: $this->ticketService->sanitizeForSave(payload: $row),
 			options: new ObjectSaveOptions(
