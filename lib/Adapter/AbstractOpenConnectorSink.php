@@ -153,7 +153,7 @@ abstract class AbstractOpenConnectorSink implements ExportSinkInterface {
 	/**
 	 * Transfer the file bytes to the destination via OpenConnector.
 	 *
-	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $target The resolved credentials and the destination configuration.
+	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $target The resolved credentials and the destination.
 	 * @param array{remotePath: string, contents: string}                                  $file   The remote object key/path and the bytes to write.
 	 *
 	 * @return array<string, mixed> The transfer result metadata.

@@ -80,7 +80,8 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	/**
 	 * Write the file onto the destination's SFTP server.
 	 *
-	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $target The destination, naming its source; the credentials are not read, Integriq reads the password or key from the credential broker.
+	 * @param array{credentials: array<string, mixed>, destination: array<string, mixed>} $target The destination, naming its source.
+	 *                                                                                     The credentials are not read: Integriq reads the password or key from the credential broker.
 	 * @param array{remotePath: string, contents: string}                                  $file   The file's path under the source's root path and the bytes.
 	 *
 	 * @return array<string, mixed> `{remotePath}`.
