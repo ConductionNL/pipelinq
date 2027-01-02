@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyPaymentServiceInterface;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use Override;
 use RuntimeException;
 
@@ -102,7 +104,10 @@ class LoyaltyPaymentService implements LoyaltyPaymentServiceInterface {
 
 		$source = ['posTransactionId' => $posTransactionId, 'kind' => 'pos-payment'];
 		$this->ledgerService->forOperation(operationId: 'pos-payment:'.$posTransactionId)
-			->debitPoints(accountId: $accountId, amount: $points, redemptionId: $posTransactionId, sourceDocument: $source, processedBy: 'pos-payment');
+			->debitPoints(
+				posting: new PointsPosting(accountId: $accountId, amount: $points, redemptionId: $posTransactionId),
+				origin: new LedgerOrigin(ruleId: null, sourceDocument: $source, processedBy: 'pos-payment')
+			);
 
 		return [
 			'points'         => $points,

@@ -32,9 +32,11 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LoyaltyEngineServiceInterface;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
 use OCA\Pipelinq\Service\Loyalty\LoyaltyPurchase;
 use OCA\Pipelinq\Service\Loyalty\PointsCreditRun;
 use OCA\Pipelinq\Service\Loyalty\PointsGrant;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
@@ -396,11 +398,12 @@ class LoyaltyEngineService implements LoyaltyEngineServiceInterface {
 	 */
 	private function creditAndFinalize(PointsCreditRun $run, PointsGrant $grant): array {
 		$ledgerEntry = $this->ledgerService->forOperation(operationId: $run->operationId())->creditPoints(
-			accountId: $run->accountId,
-			amount: $grant->points,
-			ruleId: $this->extractUuid(object: $grant->rule),
-			sourceDocument: $run->sourceDocument(),
-			processedBy: $run->processedBy()
+			posting: new PointsPosting(accountId: $run->accountId, amount: $grant->points),
+			origin: new LedgerOrigin(
+				ruleId: $this->extractUuid(object: $grant->rule),
+				sourceDocument: $run->sourceDocument(),
+				processedBy: $run->processedBy()
+			)
 		);
 
 		// Re-evaluate tier.

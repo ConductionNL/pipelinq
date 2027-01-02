@@ -25,6 +25,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\PointsLedgerService;
 use OCP\IAppConfig;
@@ -172,7 +174,7 @@ class PointsLedgerServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACredit(): void {
-		$entry = $this->ledger()->creditPoints(accountId: 'acc-1', amount: 25, ruleId: 'rule-9', sourceDocument: ['receipt' => 'r-1'], processedBy: 'pos');
+		$entry = $this->ledger()->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 25), origin: new LedgerOrigin(ruleId: 'rule-9', sourceDocument: ['receipt' => 'r-1'], processedBy: 'pos'));
 
 		self::assertSame('credit', $entry['type']);
 		self::assertSame(25, $entry['count']);
@@ -192,7 +194,7 @@ class PointsLedgerServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testADebit(): void {
-		$entry = $this->ledger()->debitPoints(accountId: 'acc-1', amount: 40, redemptionId: 'red-1', sourceDocument: ['optionId' => 'o'], processedBy: 'redemption-service');
+		$entry = $this->ledger()->debitPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 40, redemptionId: 'red-1'), origin: new LedgerOrigin(ruleId: null, sourceDocument: ['optionId' => 'o'], processedBy: 'redemption-service'));
 
 		self::assertSame('debit', $entry['type']);
 		self::assertSame(-40, $entry['count']);
@@ -209,7 +211,7 @@ class PointsLedgerServiceTest extends TestCase {
 	public function testADebitIsRefused(): void {
 		$ledger = $this->ledger();
 		try {
-			$ledger->debitPoints(accountId: 'acc-1', amount: 101, redemptionId: 'r', sourceDocument: [], processedBy: 'p');
+			$ledger->debitPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 101, redemptionId: 'r'), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p'));
 			self::fail('an overdraft went through');
 		} catch (RuntimeException $e) {
 			self::assertSame('Insufficient balance.', $e->getMessage());
@@ -217,7 +219,7 @@ class PointsLedgerServiceTest extends TestCase {
 
 		$this->balance = null;
 		try {
-			$ledger->debitPoints(accountId: 'acc-1', amount: 1, redemptionId: 'r', sourceDocument: [], processedBy: 'p');
+			$ledger->debitPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 1, redemptionId: 'r'), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p'));
 			self::fail('a debit on no account went through');
 		} catch (RuntimeException $e) {
 			self::assertSame('Account not found.', $e->getMessage());
@@ -259,8 +261,8 @@ class PointsLedgerServiceTest extends TestCase {
 	public function testAmountsAreChecked(): void {
 		$ledger = $this->ledger();
 		$refusals = [
-			'Credit amount must be positive.' => static fn () => $ledger->creditPoints(accountId: 'a', amount: 0, ruleId: null, sourceDocument: [], processedBy: 'p'),
-			'Debit amount must be positive.' => static fn () => $ledger->debitPoints(accountId: 'a', amount: -1, redemptionId: 'r', sourceDocument: [], processedBy: 'p'),
+			'Credit amount must be positive.' => static fn () => $ledger->creditPoints(posting: new PointsPosting(accountId: 'a', amount: 0), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p')),
+			'Debit amount must be positive.' => static fn () => $ledger->debitPoints(posting: new PointsPosting(accountId: 'a', amount: -1, redemptionId: 'r'), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p')),
 			'Expiry amount must be positive.' => static fn () => $ledger->expirePoints(accountId: 'a', amount: 0, reason: 'x'),
 			'Adjustment delta cannot be zero.' => static fn () => $ledger->adjustPoints(accountId: 'a', delta: 0, reason: 'x', processedBy: 'p'),
 			'Refund amount must be positive.' => static fn () => $ledger->refundPoints(accountId: 'a', amount: 0, redemptionId: 'r', processedBy: 'p'),
@@ -288,7 +290,7 @@ class PointsLedgerServiceTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Another points movement on this account is in progress; try again.');
-		$this->ledger()->creditPoints(accountId: 'acc-1', amount: 5, ruleId: null, sourceDocument: [], processedBy: 'p');
+		$this->ledger()->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 5), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p'));
 	}//end testALockedAccountIsRefused()
 
 	/**
@@ -299,8 +301,8 @@ class PointsLedgerServiceTest extends TestCase {
 	public function testAnOperationMovesPointsOnce(): void {
 		$ledger = $this->ledger()->forOperation(operationId: 'order:o-7');
 
-		$first = $ledger->creditPoints(accountId: 'acc-1', amount: 10, ruleId: null, sourceDocument: [], processedBy: 'p');
-		$retry = $ledger->creditPoints(accountId: 'acc-1', amount: 10, ruleId: null, sourceDocument: [], processedBy: 'p');
+		$first = $ledger->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 10), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p'));
+		$retry = $ledger->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 10), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p'));
 
 		self::assertSame('order:o-7', $first['operationId']);
 		self::assertSame($first['balanceAfter'], $retry['balanceAfter']);
@@ -315,10 +317,10 @@ class PointsLedgerServiceTest extends TestCase {
 	 */
 	public function testAnOperationCannotBeReusedForAnotherMovement(): void {
 		$ledger = $this->ledger()->forOperation(operationId: 'op-1');
-		$ledger->creditPoints(accountId: 'acc-1', amount: 10, ruleId: null, sourceDocument: [], processedBy: 'p');
+		$ledger->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 10), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p'));
 
 		$this->expectExceptionMessage('Operation op-1 was already used for another movement.');
-		$ledger->creditPoints(accountId: 'acc-1', amount: 11, ruleId: null, sourceDocument: [], processedBy: 'p');
+		$ledger->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 11), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p'));
 	}//end testAnOperationCannotBeReusedForAnotherMovement()
 
 	/**
@@ -330,7 +332,7 @@ class PointsLedgerServiceTest extends TestCase {
 		$ledger = $this->ledger();
 		$ledger->forOperation(operationId: 'op-2');
 
-		self::assertArrayNotHasKey('operationId', $ledger->creditPoints(accountId: 'acc-1', amount: 1, ruleId: null, sourceDocument: [], processedBy: 'p'));
+		self::assertArrayNotHasKey('operationId', $ledger->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 1), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p')));
 	}//end testForOperationLeavesTheOriginalAlone()
 
 	/**
@@ -342,7 +344,7 @@ class PointsLedgerServiceTest extends TestCase {
 		$this->configured = false;
 
 		$this->expectExceptionMessage('PointsLedgerEntry schema is not configured.');
-		$this->ledger()->creditPoints(accountId: 'acc-1', amount: 1, ruleId: null, sourceDocument: [], processedBy: 'p');
+		$this->ledger()->creditPoints(posting: new PointsPosting(accountId: 'acc-1', amount: 1), origin: new LedgerOrigin(ruleId: null, sourceDocument: [], processedBy: 'p'));
 	}//end testWithoutConfigurationNothingIsWritten()
 
 	/**

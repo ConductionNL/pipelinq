@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\Loyalty\LedgerOrigin;
+use OCA\Pipelinq\Service\Loyalty\PointsPosting;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
 use OCA\Pipelinq\Service\LoyaltyPaymentService;
 use OCA\Pipelinq\Service\LoyaltyProgrammeService;
@@ -94,11 +96,8 @@ class LoyaltyPaymentServiceTest extends TestCase {
 		$this->ledger->expects($this->once())
 			->method('debitPoints')
 			->with(
-				'acc-1',
-				200,
-				'tx-1',
-				['posTransactionId' => 'tx-1', 'kind' => 'pos-payment'],
-				'pos-payment'
+				$this->callback(static fn (PointsPosting $posting): bool => $posting->accountId === 'acc-1' && $posting->amount === 200 && $posting->redemptionId === 'tx-1'),
+				$this->callback(static fn (LedgerOrigin $origin): bool => $origin->sourceDocument === ['posTransactionId' => 'tx-1', 'kind' => 'pos-payment'] && $origin->processedBy === 'pos-payment')
 			)
 			->willReturn([]);
 
