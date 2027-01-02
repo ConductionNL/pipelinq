@@ -279,7 +279,7 @@ class PortalContributionProvider {
 	 * for any audience pipelinq does not serve (fail-closed; the registry
 	 * already filters by audience, but a provider must not rely on that).
 	 * The question actions of the Woo journey are endpoint actions: portaliq
-	 * forwards them with a signed assertion that PortalQuestionController
+	 * forwards them with a signed assertion that EndpointQuestionController
 	 * verifies before it checks who owns the dossier.
 	 *
 	 * @param array<string, mixed> $subject The resolved portal subject.

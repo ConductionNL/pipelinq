@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The customer portal's shell: which routes are public, the guard that sends
- * a visitor without a live session to the widget page, and the app frame that loads
+ * The customer portal's shell: which routes are public, the guard that stops
+ * a visitor without a live session at a private route, and the app frame that loads
  * the tenant's branding. The session is the real portalApi
  * token in sessionStorage; only the network calls are stubbed.
  *
@@ -35,12 +35,9 @@ vi.mock('../../src/views/portal/BookingPortal.vue', () => view('BookingPortal'))
 vi.mock('../../src/views/surveys/PublicSurveyForm.vue', () =>
 	view('PublicSurveyForm'),
 )
-vi.mock('../../src/portal/views/PortalDashboard.vue', () => view('PortalDashboard'))
 vi.mock('../../src/portal/views/PortalDelegations.vue', () =>
 	view('PortalDelegations'),
 )
-vi.mock('../../src/portal/views/PortalRequests.vue', () => view('PortalRequests'))
-vi.mock('../../src/portal/views/PortalWidget.vue', () => view('PortalWidget'))
 
 const { installPortalGuard, isAuthenticated, portalRoutes } =
 	await import('../../src/portal/portalRoutes.js')
@@ -101,20 +98,17 @@ afterEach(() => {
 })
 
 describe('portal routes', () => {
-	it('opens on the dashboard and keeps the widget, booking and survey public', () => {
-		expect(portalRoutes[0]).toEqual({ path: '/', redirect: '/dashboard' })
+	it('opens on the delegations page and keeps booking and survey public', () => {
+		expect(portalRoutes[0]).toEqual({ path: '/', redirect: '/delegations' })
 		const isPublic = Object.fromEntries(
 			portalRoutes
 				.filter((r) => r.component)
 				.map((r) => [r.path, r.meta?.public === true]),
 		)
 		expect(isPublic).toEqual({
-			'/widget': true,
 			'/book/:serviceSlug': true,
 			'/booking-confirmation/:bookingId': true,
 			'/survey/:token': true,
-			'/dashboard': false,
-			'/requests': false,
 			'/delegations': false,
 		})
 	})
@@ -133,19 +127,19 @@ describe('portal session', () => {
 	})
 
 	it('lets anyone through to a public route', () => {
-		expect(guard({ path: '/widget', meta: { public: true } })).toBeUndefined()
+		expect(guard({ path: '/survey/x', meta: { public: true } })).toBeUndefined()
 	})
 
-	it('sends a visitor without a live session to the widget page', () => {
-		expect(guard({ path: '/dashboard', meta: {} })).toBe('/widget')
-		expect(guard({ path: '/dashboard' })).toBe('/widget')
+	it('stops a visitor without a live session at a private route', () => {
+		expect(guard({ path: '/delegations', meta: {} })).toBe(false)
+		expect(guard({ path: '/delegations' })).toBe(false)
 		setToken('tok', '2026-06-01T11:59:59Z')
-		expect(guard({ path: '/dashboard', meta: {} })).toBe('/widget')
+		expect(guard({ path: '/delegations', meta: {} })).toBe(false)
 	})
 
 	it('lets a signed-in visitor through to a private route', () => {
 		setToken('tok', '2026-06-02T00:00:00Z')
-		expect(guard({ path: '/dashboard', meta: {} })).toBeUndefined()
+		expect(guard({ path: '/delegations', meta: {} })).toBeUndefined()
 	})
 })
 

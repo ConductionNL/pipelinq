@@ -130,6 +130,9 @@ describe('ticket handover history', () => {
 		expect(statusRules.find((rule) => rule.to === 'closed').label).toBe(
 			'Closed by {actor}',
 		)
+		expect(
+			statusRules.find((rule) => rule.to === 'awaiting_customer').label,
+		).toBe('Waiting for the customer by {actor}')
 	})
 
 	it('words a change to a field without a label as "Updated by"', () => {

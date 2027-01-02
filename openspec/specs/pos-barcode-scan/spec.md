@@ -69,7 +69,7 @@ The till MUST NOT offer a camera scan mode: the `BarcodeDetector` camera overlay
 
 ### Requirement: REQ-PBS-004: Product lookup by barcode
 
-`POST /apps/pipelinq/api/products/barcode-lookup` (`ProductCatalogController::lookupBarcode` over `ProductCatalogService::lookupByBarcode`) MUST resolve a scanned barcode to a `product` of this app's register and product schema. The (untrusted) value is trimmed and validated for length (at most 64) and charset (`[A-Za-z0-9 .-]`) before anything is read. A hit answers 200 `{ product, variantIndex }` (`variantIndex` null on a top-level match); nothing found answers 404; an invalid value answers 422.
+`POST /apps/pipelinq/api/products/barcode-lookup` (`ProductCatalogController::lookupBarcode` over `ProductCatalogService::lookupByBarcode`) MUST resolve a scanned barcode to a `product` of this app's register and product schema. The (untrusted) value is trimmed and validated for length (at most 64) and charset (`[A-Za-z0-9 .-]`) before anything is read. A hit answers 200 `{ product, variantIndex }` (`variantIndex` null on a top-level match); nothing found answers 404; a barcode that more than one product carries answers 409 `{ status: "ambiguous", barcode, products }`; an invalid value answers 422.
 
 #### Scenario: Barcode matches a product directly
 @e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeTopLevel (phpunit): with Shampoo Keratine carrying barcode 8710919041022 the match is that product with variantIndex null; ProductCatalogControllerTest::testLookupBarcodeReturnsProductWithNullVariantIndexOnTopLevelMatch asserts the 200 answer { product, variantIndex: null }.
@@ -102,12 +102,12 @@ The till MUST NOT offer a camera scan mode: the `BarcodeDetector` camera overlay
 - AND the till MUST show the "No product found for barcode {barcode}" feedback
 
 #### Scenario: Ambiguous match returns ambiguous
-@e2e exclude spec drift, no test can hold: `ProductCatalogService::matchProductByBarcode` returns the first match and `lookupByBarcode` answers 200, 404 or 422 only, so two products sharing a barcode never give `ambiguous`; the composable this names was removed (posBookingsDeadCode.spec.js). The scenario needs rewriting, or ambiguity detection added to the lookup, as for 'Ambiguous match shows Dutch error' below
+@e2e exclude covered by ProductCatalogServiceTest::testMatchProductByBarcodeRefusesABarcodeTwoProductsCarry and ProductCatalogControllerTest::testLookupBarcodeMaps409AndNamesBothProductsWhenTheBarcodeIsAmbiguous (phpunit): two products sharing barcode 8712345000124 give no first match; the lookup answers 409 with both products named.
 
-- GIVEN two `product` objects share the same barcode value (data integrity error in catalogue)
-- WHEN `lookupByBarcode(thatBarcode)` is called
-- THEN the composable MUST return `{ status: 'ambiguous' }`
-- AND the caller MUST display the "Meerdere producten gevonden" error message
+- GIVEN two `product` objects carry the same barcode value (a data integrity error in the catalogue)
+- WHEN the till posts that barcode to the barcode lookup
+- THEN the answer MUST be 409 `{ status: "ambiguous", barcode, products: [{ id, name }, ...] }` naming every product that carries it
+- AND no product MUST be returned as the match
 
 ---
 
@@ -161,10 +161,12 @@ The sale page MUST tell the cashier what a scan did: a found product goes on the
 - AND the scanned code MUST stay in the barcode field and no line MUST be added
 
 #### Scenario: Ambiguous match shows Dutch error
-@e2e exclude spec drift, no test can hold: the till never reports an ambiguous scan. `lookupByBarcode` answers 200, 404 or 422 only and returns the first match, and `PosTransactionForm.vue` shows only 'No product found for barcode {barcode}'. The string 'Multiple products found for barcode {barcode}' sits in the catalogue and is used nowhere. The scenario needs rewriting, or ambiguity detection added to the lookup
+@e2e exclude covered by posTransactionFormCart.spec.js::PosTransactionForm barcode reports a barcode that more than one product carries and adds no line (vitest): a 409 `ambiguous` answer shows 'Multiple products found for barcode 8712345000124', adds no line and keeps the code in the field.
 
-- GIVEN a scan returns `{ status: 'ambiguous' }`
-- THEN the view MUST display `t('pipelinq', 'Multiple products found for barcode {barcode}', { barcode })`
+- GIVEN the lookup answers `ambiguous` for a scanned barcode
+- WHEN the cashier scans that barcode on the sale page
+- THEN the sale page MUST display `t('pipelinq', 'Multiple products found for barcode {barcode}', { barcode })`
+- AND no line MUST be added and the scanned code MUST stay in the barcode field
 
 #### Scenario: Loading state shown during lookup
 @e2e exclude spec drift, no test can hold: `BarcodeScanner.vue` and `useBarcodeProductLookup` were removed (asserted by posBookingsDeadCode.spec.js), and the barcode field is not disabled while a lookup runs. The scenario needs rewriting against the sale page's barcode field

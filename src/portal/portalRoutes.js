@@ -14,15 +14,11 @@
 import BookingConfirmationPage from '../views/portal/BookingConfirmationPage.vue'
 import BookingPortal from '../views/portal/BookingPortal.vue'
 import PublicSurveyForm from '../views/surveys/PublicSurveyForm.vue'
-import PortalDashboard from './views/PortalDashboard.vue'
 import PortalDelegations from './views/PortalDelegations.vue'
-import PortalRequests from './views/PortalRequests.vue'
-import PortalWidget from './views/PortalWidget.vue'
 import { getExpiry, getToken } from './portalApi.js'
 
 export const portalRoutes = [
-	{ path: '/', redirect: '/dashboard' },
-	{ path: '/widget', component: PortalWidget, meta: { public: true } },
+	{ path: '/', redirect: '/delegations' },
 	// Public appointment-booking portal (member 06) — no portal session required.
 	{ path: '/book/:serviceSlug', component: BookingPortal, meta: { public: true } },
 	{
@@ -33,8 +29,6 @@ export const portalRoutes = [
 	// The satisfaction survey an invitation links to: the token is the
 	// authorisation, so the route is public (customer-satisfaction-closed-loop).
 	{ path: '/survey/:token', component: PublicSurveyForm, meta: { public: true } },
-	{ path: '/dashboard', component: PortalDashboard },
-	{ path: '/requests', component: PortalRequests },
 	{ path: '/delegations', component: PortalDelegations },
 ]
 
@@ -64,7 +58,7 @@ export function installPortalGuard(router) {
 			return
 		}
 		if (!isAuthenticated()) {
-			next('/widget')
+			next(false)
 			return
 		}
 		next()
