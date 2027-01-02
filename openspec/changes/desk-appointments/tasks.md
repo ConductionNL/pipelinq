@@ -14,7 +14,7 @@
 
 ## 3. Availability
 
-- [ ] 3.1 Slots respect the location's opening hours, closing days and status, and the resources' location (REQ-APT-DESK-002).
+- [x] 3.1 Slots respect the location's opening hours, closing days and status, and the resources' location (REQ-APT-DESK-002).
 - [ ] 3.2 The duration grows per extra person; more than `maxPersons` is refused (REQ-APT-DESK-002).
 
 ## 4. Public booking flow

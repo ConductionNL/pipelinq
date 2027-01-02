@@ -97,6 +97,13 @@ class AvailabilityService implements AvailabilityServiceInterface {
 	public const BOOKING_SCHEMA_KEY = 'booking_schema';
 
 	/**
+	 * App-config key for the appointment location schema id/slug.
+	 *
+	 * @var string
+	 */
+	public const LOCATION_SCHEMA_KEY = 'location_schema';
+
+	/**
 	 * App-config key for the AvailabilityCache schema id/slug.
 	 *
 	 * @var string
@@ -191,6 +198,62 @@ class AvailabilityService implements AvailabilityServiceInterface {
 
 		return $this->freeSlots(aligned: $aligned, hours: $hours, blocked: $blocked, duration: $serviceDurationMinutes);
 	}//end computeAvailability()
+
+	/**
+	 * Free slots of a resource at one location: only while the location is open
+	 * and the resource works there (REQ-APT-DESK-002).
+	 *
+	 * @param string $resourceId Resource UUID/slug.
+	 * @param string $locationId Location UUID/slug.
+	 * @param string $date       ISO date `YYYY-MM-DD`.
+	 * @param int    $serviceDurationMinutes Service duration in minutes.
+	 *
+	 * @return array<int, array{startTime: string, endTime: string, durationMinutes: int}>
+	 *
+	 * @spec openspec/specs/appointment-booking/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.LongVariable) $serviceDurationMinutes is a public named-argument param; renaming breaks callers.
+	 */
+	public function computeAvailabilityAtLocation(string $resourceId, string $locationId, string $date, int $serviceDurationMinutes): array {
+		$location = $this->loadLocation(locationId: $locationId);
+		$resource = $this->loadResource(resourceId: $resourceId);
+		if ($location === null || $resource === null || LocationOpening::resourceWorksAt(resource: $resource, locationId: $locationId) === false) {
+			return [];
+		}
+
+		$window = LocationOpening::windowFor(location: $location, weekDay: $this->weekDayFor(date: $date), date: $date);
+		if ($window === null) {
+			return [];
+		}
+
+		$slots = $this->computeAvailability(resourceId: $resourceId, date: $date, serviceDurationMinutes: $serviceDurationMinutes);
+
+		return LocationOpening::clip(slots: $slots, window: $window);
+	}//end computeAvailabilityAtLocation()
+
+	/**
+	 * Read a location as an array, or null when there is none to read.
+	 *
+	 * @param string $locationId Location id; empty yields null.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function loadLocation(string $locationId): array|null {
+		$register = $this->registerId();
+		$schema = $this->schemaId(key: self::LOCATION_SCHEMA_KEY);
+		if ($locationId === '' || $register === '' || $schema === '') {
+			return null;
+		}
+
+		try {
+			$found = $this->getObjectService()->find(id: $locationId, options: new ObjectFindOptions(register: $register, schema: $schema));
+		} catch (\Throwable $e) {
+			$this->logger->warning('Pipelinq: location lookup failed', ['location' => $locationId]);
+			return null;
+		}
+
+		return $this->toArray(object: $found);
+	}//end loadLocation()
 
 	/**
 	 * The aligned slot starts that leave room for the duration and overlap no block.

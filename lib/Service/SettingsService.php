@@ -131,6 +131,7 @@ class SettingsService implements SettingsServiceInterface {
 		'booking_schema',
 		'walkInTicket_schema',
 		'availabilityCache_schema',
+		'location_schema',
 		// Berichtenbox bridge (burgerportaal-mijnoverheid-bridge).
 		'berichtenboxMessage_schema',
 		'berichtenboxReply_schema',
