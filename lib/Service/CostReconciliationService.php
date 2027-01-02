@@ -32,6 +32,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CostReconciliationServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
+use OCA\Pipelinq\Util\ConfiguredTenantId;
 use OCA\Pipelinq\Util\ContainerObjectService;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCA\Pipelinq\Util\SavedPayloadId;
@@ -56,6 +57,7 @@ use Throwable;
 class CostReconciliationService implements CostReconciliationServiceInterface {
 	use PayloadToArray;
 	use ConfiguredRegisterSlug;
+	use ConfiguredTenantId;
 	use SavedPayloadId;
 	use ContainerObjectService;
 
@@ -77,6 +79,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 	 * @param MessagingExchangeRateService $exchangeRate Rate service.
 	 * @param LoggerInterface $logger Logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
+	 * @param BudgetService $budgetService The budget a reconciled cost is added to.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
 	 */
@@ -86,6 +89,7 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 		private MessagingExchangeRateService $exchangeRate,
 		private LoggerInterface $logger,
 		private readonly RegisterResolverServiceInterface $registerResolver,
+		private readonly BudgetService $budgetService,
 	) {
 	}//end __construct()
 
@@ -156,11 +160,40 @@ class CostReconciliationService implements CostReconciliationServiceInterface {
 		}
 
 		if ($this->saveReconciled(objectService: $objectService, row: $converted) === true) {
+			$this->addToBudget(row: $converted);
 			return 'reconciled';
 		}
 
 		return 'scanned';
 	}//end reconcileRow()
+
+	/**
+	 * Add a reconciled row's EUR cost to its provider's budget; a failure is logged, not thrown.
+	 *
+	 * The row was saved with the pending flag cleared, so a later sweep does not pick it up
+	 * again and the cost is added once.
+	 *
+	 * @param array<string, mixed> $row The reconciled message row.
+	 *
+	 * @return void
+	 */
+	private function addToBudget(array $row): void {
+		$providerId = (string)($row['providerId'] ?? '');
+		if ($providerId === '') {
+			return;
+		}
+
+		try {
+			$this->budgetService->recordCost(
+				charge: new ProviderCost(tenantId: $this->getTenantId(), providerId: $providerId, costEur: (float)($row['costEur'] ?? 0.0))
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'CostReconciliationService.reconcile: adding the cost to the budget failed',
+				['providerId' => $providerId, 'exception' => $e->getMessage()]
+			);
+		}
+	}//end addToBudget()
 
 	/**
 	 * Whether a message row's cost still waits for currency conversion.

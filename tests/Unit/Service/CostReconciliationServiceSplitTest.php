@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\BudgetService;
 use OCA\Pipelinq\Service\CostReconciliationService;
 use OCA\Pipelinq\Service\MessagingExchangeRateService;
 use OCA\Pipelinq\Service\RegisterResolverService;
@@ -180,7 +181,7 @@ final class CostReconciliationServiceSplitTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
 
-		return new CostReconciliationService($container, $appConfig, $this->rates, $this->logger, new RegisterResolverService($appConfig));
+		return new CostReconciliationService($container, $appConfig, $this->rates, $this->logger, new RegisterResolverService($appConfig), $this->createMock(BudgetService::class));
 
 	}//end service()
 
