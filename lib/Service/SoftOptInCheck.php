@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Service\Support\OptInModes;
 use OCP\Mail\IMailer;
 
 /**
@@ -56,7 +57,7 @@ final class SoftOptInCheck {
 			return 'Not found';
 		}
 
-		if ((string)($list['optInMode'] ?? '') !== MailingListService::OPT_IN_SOFT) {
+		if ((string)($list['optInMode'] ?? '') !== OptInModes::SOFT) {
 			return 'This list uses double opt-in, so a subscriber has to confirm the link themselves';
 		}
 
