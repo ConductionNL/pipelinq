@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\Pipelinq\Controller\ContactSyncController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\ContactDataBuilder;
 use OCA\Pipelinq\Service\ContactImportService;
 use OCA\Pipelinq\Service\ContactLinkedUidsService;
@@ -35,6 +37,7 @@ use OCA\Pipelinq\Service\ContactVcardService;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCA\Pipelinq\Service\VcardRevision;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\Contacts\IManager as IContactsManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -95,7 +98,7 @@ class ContactSyncControllerTest extends TestCase {
 		$this->controller = new ContactSyncController($this->request,
 			$this->syncService,
 			$this->createConfiguredMock(ContactSyncSettingsService::class, ['writesBack' => true]),
-			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
+			$userSession,
 			$l10n,
 			$logger,
 		);
@@ -232,11 +235,35 @@ class ContactSyncControllerTest extends TestCase {
 		return new ContactSyncController($this->createMock(IRequest::class),
 			$this->syncService,
 			$this->createConfiguredMock(ContactSyncSettingsService::class, ['writesBack' => true]),
-			new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
+			$session,
 			$l10n,
 			$this->createMock(LoggerInterface::class),
 		);
 	}//end anonymousController()
+
+	/**
+	 * What the CRM privilege middleware answers an anonymous caller before an action runs, with the real check.
+	 *
+	 * @param string $method The action's method name.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function anonymousRefusal(string $method): JSONResponse {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$check = new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]));
+		$middleware = new CrmPrivilegeMiddleware(check: $check, l10n: $l10n);
+		$controller = $this->anonymousController();
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		$this->fail(message: $method . '() must be refused before it runs.');
+	}//end anonymousRefusal()
 
 	// ------------------------------------------------------------------
 	// import — POST /api/contacts-sync/import
@@ -250,7 +277,7 @@ class ContactSyncControllerTest extends TestCase {
 	public function testImportRejectsAnonymousCaller(): void {
 		$this->syncService->expects($this->never())->method('importContact');
 
-		$response = $this->anonymousController()->import();
+		$response = $this->anonymousRefusal('import');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -488,7 +515,7 @@ class ContactSyncControllerTest extends TestCase {
 	public function testWriteBackRejectsAnonymousCaller(): void {
 		$this->syncService->expects($this->never())->method('syncToContacts');
 
-		$response = $this->anonymousController()->writeBack();
+		$response = $this->anonymousRefusal('writeBack');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -509,7 +536,7 @@ class ContactSyncControllerTest extends TestCase {
 		$controller = new ContactSyncController($this->request,
 			$this->syncService,
 			$this->createConfiguredMock(ContactSyncSettingsService::class, ['writesBack' => false]),
-			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
+			$userSession,
 			$l10n,
 			$this->createMock(LoggerInterface::class),
 		);
@@ -836,7 +863,7 @@ class ContactSyncControllerTest extends TestCase {
 			$controller = new ContactSyncController($request,
 				$service,
 				$this->createConfiguredMock(ContactSyncSettingsService::class, ['writesBack' => true]),
-				new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
+				$session,
 				$l10n,
 				$logger,
 			);

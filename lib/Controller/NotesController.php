@@ -30,7 +30,7 @@ use OCA\Pipelinq\Kernel\Contracts\NoteEventServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NotesServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -38,6 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -88,7 +89,7 @@ class NotesController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param NotesServiceInterface $notesService The notes service.
 	 * @param NoteEventServiceInterface $noteEventService The note event service.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IUserSession $userSession The session, for the acting user.
 	 * @param IL10N $l10n The localization service.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectService $objectService OpenRegister's object service.
@@ -104,7 +105,7 @@ class NotesController extends Controller {
 		IRequest $request,
 		private NotesServiceInterface $notesService,
 		private NoteEventServiceInterface $noteEventService,
-		private CrmPrivilegeCheck $privilege,
+		private IUserSession $userSession,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
 		private ObjectService $objectService,
@@ -251,8 +252,9 @@ class NotesController extends Controller {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function list(string $objectType, string $objectId): JSONResponse {
-		$refusal = ($this->crmRefusal() ?? $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId));
+		$refusal = $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -281,26 +283,15 @@ class NotesController extends Controller {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function create(string $objectType, string $objectId): JSONResponse {
-		$refusal = ($this->crmRefusal() ?? $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId));
+		$refusal = $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		return $this->addNoteFromRequest(objectType: $objectType, objectId: $objectId);
 	}//end create()
-
-	/**
-	 * The refusal for a caller without the CRM capability, or null.
-	 *
-	 * Notes hang off CRM records and are read by objectType/objectId from the
-	 * request, so they are a CRM capability. Admins bypass.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the caller may go on.
-	 */
-	private function crmRefusal(): ?JSONResponse {
-		return $this->privilege->translatedRefusal($this->l10n);
-	}//end crmRefusal()
 
 	/**
 	 * The refusal for an unknown object type or a missing object, or null.
@@ -363,15 +354,9 @@ class NotesController extends Controller {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function deleteAll(string $objectType, string $objectId): JSONResponse {
-		// Notes hang off CRM records and are read by objectType/objectId from
-		// the request — a CRM capability. Admins bypass.
-		$refusal = $this->crmRefusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$uid = $this->privilege->actingUserId();
+		$uid = ($this->userSession->getUser()?->getUID() ?? '');
 
 		if ($this->groupManager->isAdmin($uid) === false) {
 			return new JSONResponse(['error' => $this->l10n->t('Admin privileges required')], Http::STATUS_FORBIDDEN);
@@ -414,14 +399,8 @@ class NotesController extends Controller {
 	 *
 	 * @spec openspec/specs/entity-notes/spec.md
 	 */
+	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function deleteSingle(int $noteId): JSONResponse {
-		// Notes hang off CRM records and are read by objectType/objectId from
-		// the request — a CRM capability. Admins bypass.
-		$refusal = $this->crmRefusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		try {
 			$this->notesService->deleteNote(noteId: $noteId);
 			return new JSONResponse(['success' => true]);

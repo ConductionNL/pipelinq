@@ -26,11 +26,14 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\NotesController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\NoteEventService;
 use OCA\Pipelinq\Service\NotesService;
 use OCA\Pipelinq\Service\SettingsService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -50,6 +53,39 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(\OCA\Pipelinq\Controller\NotesController::class)]
 #[UsesClass(\OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck::class)]
 class NotesControllerCoverageTest extends TestCase {
+
+	/**
+	 * The CRM privilege check of the last controller built.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $check;
+
+	/**
+	 * The translator of the last controller built.
+	 *
+	 * @var IL10N
+	 */
+	private IL10N $l10n;
+
+	/**
+	 * What the CRM privilege middleware answers before an action runs, with the real check.
+	 *
+	 * @param NotesController $controller The controller.
+	 * @param string          $method     The action's method name.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refusal(NotesController $controller, string $method): JSONResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->check, l10n: $this->l10n);
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		$this->fail(message: $method . '() must be refused before it runs.');
+	}//end refusal()
 
 	/**
 	 * Notes service double.
@@ -139,11 +175,14 @@ class NotesControllerCoverageTest extends TestCase {
 				schema: (string)$options?->schema,
 			)
 		);
+		$this->check = new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged]));
+		$this->l10n = $l10n;
+
 		return new NotesController(
 			$this->request,
 			$this->notes,
 			$this->events,
-			new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
+			$session,
 			$l10n,
 			$this->logger,
 			$objects,
@@ -266,9 +305,9 @@ class NotesControllerCoverageTest extends TestCase {
 	public function testTheCrmRightIsCheckedFirst(): void {
 		$this->notes->expects($this->never())->method('getNotes');
 
-		$this->assertSame(401, $this->controller(uid: null)->list('pipelinq_client', 'c-1')->getStatus());
-		$this->assertSame(403, $this->controller(privileged: false)->create('pipelinq_client', 'c-1')->getStatus());
-		$this->assertSame(403, $this->controller(privileged: false)->deleteSingle(3)->getStatus());
+		$this->assertSame(401, $this->refusal($this->controller(uid: null), 'list')->getStatus());
+		$this->assertSame(403, $this->refusal($this->controller(privileged: false), 'create')->getStatus());
+		$this->assertSame(403, $this->refusal($this->controller(privileged: false), 'deleteSingle')->getStatus());
 		$this->assertSame([], $this->finds);
 	}//end testTheCrmRightIsCheckedFirst()
 

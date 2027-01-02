@@ -25,11 +25,12 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AgentPanelReaderInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * The agent panel's data endpoint.
@@ -41,12 +42,12 @@ class KccAgentPanelController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request.
-	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
+	 * @param IUserSession $userSession The session, for the acting user.
 	 * @param AgentPanelReaderInterface $panel Reads the agent's open calls and the focused caller.
 	 */
 	public function __construct(
 		IRequest $request,
-		private CrmPrivilegeCheck $privilege,
+		private IUserSession $userSession,
 		private AgentPanelReaderInterface $panel,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -65,15 +66,10 @@ class KccAgentPanelController extends Controller {
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
 	#[NoAdminRequired]
+	#[CrmPrivileged]
 	public function show(?string $callId = null): JSONResponse {
-		// A caller's number and their open items are CRM data.
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		return new JSONResponse(
-			$this->panel->forAgent(userId: $this->privilege->actingUserId(), callId: $callId)
+			$this->panel->forAgent(userId: ($this->userSession->getUser()?->getUID() ?? ''), callId: $callId)
 		);
 	}//end show()
 }//end class

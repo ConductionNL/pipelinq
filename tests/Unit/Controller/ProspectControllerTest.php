@@ -20,14 +20,10 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\ProspectController;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ProspectDiscoveryService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,16 +70,11 @@ class ProspectControllerTest extends TestCase {
 	 */
 	private function setUpController(IRequest $request): void {
 		$this->discoveryService = $this->createMock(ProspectDiscoveryService::class);
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('test-user');
-		$userSession->method('getUser')->willReturn($user);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		$this->controller = new ProspectController($request,
 			$this->discoveryService,
-			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])),
 			$l10n,
 		);
 	}//end setUpController()

@@ -22,6 +22,8 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\ContactSyncSettingsController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\ContactSyncSettingsService;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
@@ -36,6 +38,20 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/contacts-sync/spec.md
  */
 class ContactSyncSettingsControllerTest extends TestCase {
+
+	/**
+	 * The CRM privilege check of the last controller built.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $check;
+
+	/**
+	 * The translator of the last controller built.
+	 *
+	 * @var IL10N
+	 */
+	private IL10N $l10n;
 	/**
 	 * A controller for a signed-in user.
 	 *
@@ -53,10 +69,13 @@ class ContactSyncSettingsControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
+		$this->check = new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged]));
+		$this->l10n = $l10n;
+
 		return new ContactSyncSettingsController(
 			$request,
 			$settings,
-			new CrmPrivilegeCheck($session, $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
+			$session,
 			$l10n,
 		);
 	}//end controller()
@@ -99,7 +118,14 @@ class ContactSyncSettingsControllerTest extends TestCase {
 		$settings = $this->createMock(ContactSyncSettingsService::class);
 		$settings->expects($this->never())->method('run');
 
-		$response = $this->controller(settings: $settings, privileged: false)->run();
+		$controller = $this->controller(settings: $settings, privileged: false);
+		$middleware = new CrmPrivilegeMiddleware(check: $this->check, l10n: $this->l10n);
+		try {
+			$middleware->beforeController($controller, 'run');
+			$this->fail(message: 'run() must be refused before it runs.');
+		} catch (CrmPrivilegeRefused $refused) {
+			$response = $middleware->afterException($controller, 'run', $refused);
+		}
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}//end testARunNeedsTheCrmCapability()

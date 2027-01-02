@@ -30,9 +30,12 @@ use OCA\Pipelinq\Kernel\Contracts\ContactReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\ContactReport\ContactReportFilter;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -87,6 +90,26 @@ final class ContactReportControllerTest extends TestCase {
 	}//end privilege()
 
 	/**
+	 * Call an endpoint as a request does: the CRM privilege middleware runs first, with the real check for the caller.
+	 *
+	 * @param ContactReportController|ReportingController $controller The controller.
+	 * @param string                                      $method     The endpoint method.
+	 * @param string|null                                 $caller     The signed-in uid, or null for no session.
+	 *
+	 * @return JSONResponse|DataDownloadResponse The refusal the middleware answers, or the endpoint's response.
+	 */
+	private function dispatch(ContactReportController|ReportingController $controller, string $method, ?string $caller): JSONResponse|DataDownloadResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->privilege(caller: $caller), l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $controller->$method();
+	}//end dispatch()
+
+	/**
 	 * A request answering the given query.
 	 *
 	 * @param array<string, mixed> $query The query.
@@ -110,7 +133,7 @@ final class ContactReportControllerTest extends TestCase {
 	 * @return ContactReportController The controller.
 	 */
 	private function controller(?string $caller, array $query): ContactReportController {
-		return new ContactReportController(request: $this->request(query: $query), report: $this->report, privilege: $this->privilege(caller: $caller));
+		return new ContactReportController(request: $this->request(query: $query), report: $this->report);
 	}//end controller()
 
 	/**
@@ -134,8 +157,8 @@ final class ContactReportControllerTest extends TestCase {
 		$this->report->expects($this->never())->method($this->anything());
 		$query = ['from' => '2026-11-09', 'to' => '2026-11-15'];
 
-		$forbidden = $this->controller(caller: 'intern', query: $query)->$action();
-		$anonymous = $this->controller(caller: null, query: $query)->$action();
+		$forbidden = $this->dispatch($this->controller(caller: 'intern', query: $query), $action, 'intern');
+		$anonymous = $this->dispatch($this->controller(caller: null, query: $query), $action, null);
 
 		$this->assertSame(403, $forbidden->getStatus());
 		$this->assertSame(['message' => 'Forbidden'], $forbidden->getData());
@@ -223,7 +246,6 @@ final class ContactReportControllerTest extends TestCase {
 		return new ReportingController(
 			request: $this->request(query: $query),
 			reportingService: $reporting,
-			privilege: $this->privilege(caller: $caller),
 			contactReport: $this->report,
 		);
 	}//end exporter()
@@ -288,7 +310,7 @@ final class ContactReportControllerTest extends TestCase {
 		$this->report->expects($this->never())->method($this->anything());
 		$reporting = $this->createMock(ReportingServiceInterface::class);
 
-		$response = $this->exporter(caller: 'intern', query: ['from' => '2026-11-09', 'to' => '2026-11-15', 'format' => 'xlsx'], reporting: $reporting)->exportCsv();
+		$response = $this->dispatch($this->exporter(caller: 'intern', query: ['from' => '2026-11-09', 'to' => '2026-11-15', 'format' => 'xlsx'], reporting: $reporting), 'exportCsv', 'intern');
 
 		$this->assertSame(403, $response->getStatus());
 	}//end testExportFormatsAreRefusedWithoutThePrivilege()

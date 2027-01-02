@@ -42,6 +42,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Controller\LoyaltyController;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\GiftCardIssue;
 use OCA\Pipelinq\Service\GiftCardService;
 use OCA\Pipelinq\Service\LoyaltyAccountService;
@@ -77,6 +79,40 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  *  per registered endpoint.
  */
 class LoyaltyControllerTest extends TestCase {
+
+	/**
+	 * The CRM privilege check of the last controller built.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $check;
+
+	/**
+	 * The translator of the last controller built.
+	 *
+	 * @var IL10N
+	 */
+	private IL10N $l10n;
+
+	/**
+	 * Call an action as a request does: the CRM privilege middleware runs first, with the real check.
+	 *
+	 * @param LoyaltyController $controller The controller.
+	 * @param string            $method     The action's method name.
+	 * @param callable          $call       Calls the action.
+	 *
+	 * @return JSONResponse The refusal the middleware answers, or the action's response.
+	 */
+	private function guarded(LoyaltyController $controller, string $method, callable $call): JSONResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->check, l10n: $this->l10n);
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $call();
+	}//end guarded()
 	/**
 	 * Build the controller with a programmed GiftCardService mock and request params.
 	 *
@@ -137,6 +173,11 @@ class LoyaltyControllerTest extends TestCase {
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
+		$this->check = new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(
+			ObjectOwnerAccessPolicy::class,
+			['isPrivileged' => $privileged, 'mayAccess' => $privileged]
+		));
+		$this->l10n = $l10n;
 
 		return new LoyaltyController($request,
 			($accountService ?? $this->createMock(LoyaltyAccountService::class)),
@@ -144,12 +185,8 @@ class LoyaltyControllerTest extends TestCase {
 			($redemptionService ?? $this->createMock(RedemptionService::class)),
 			($giftCardService ?? $this->createMock(GiftCardService::class)),
 			($programmeService ?? $this->createMock(LoyaltyProgrammeService::class)),
-			new CrmPrivilegeCheck($userSession, $this->createConfiguredMock(
-				ObjectOwnerAccessPolicy::class,
-				['isPrivileged' => $privileged, 'mayAccess' => $privileged]
-			)),
+			$userSession,
 			$l10n
-		
 		);
 	}//end buildController()
 
@@ -321,7 +358,7 @@ class LoyaltyControllerTest extends TestCase {
 		$accountService->expects($this->never())->method('getAccount');
 
 		$controller = $this->buildController(accountService: $accountService, authenticated: false);
-		$response = $controller->getAccount(accountId: 'acc-1');
+		$response = $this->guarded($controller, 'getAccount', static fn () => $controller->getAccount(accountId: 'acc-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -355,7 +392,7 @@ class LoyaltyControllerTest extends TestCase {
 			uid: 'mallory',
 			privileged: false
 		);
-		$response = $controller->getAccount(accountId: 'acc-victim');
+		$response = $this->guarded($controller, 'getAccount', static fn () => $controller->getAccount(accountId: 'acc-victim'));
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertArrayNotHasKey('currentBalance', $response->getData());
@@ -424,7 +461,7 @@ class LoyaltyControllerTest extends TestCase {
 		$ledgerService->expects($this->never())->method('getLedgerHistory');
 
 		$controller = $this->buildController(ledgerService: $ledgerService, authenticated: false);
-		$response = $controller->getAccountHistory(accountId: 'acc-1');
+		$response = $this->guarded($controller, 'getAccountHistory', static fn () => $controller->getAccountHistory(accountId: 'acc-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -447,7 +484,7 @@ class LoyaltyControllerTest extends TestCase {
 			uid: 'mallory',
 			privileged: false
 		);
-		$response = $controller->getAccountHistory(accountId: 'acc-victim');
+		$response = $this->guarded($controller, 'getAccountHistory', static fn () => $controller->getAccountHistory(accountId: 'acc-victim'));
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertArrayNotHasKey('entries', $response->getData());
@@ -498,7 +535,7 @@ class LoyaltyControllerTest extends TestCase {
 		$redemptionService->expects($this->never())->method('getValidRedemptionOptions');
 
 		$controller = $this->buildController(redemptionService: $redemptionService, authenticated: false);
-		$response = $controller->getRedemptionOptions(programmeId: 'prog-1', accountId: 'acc-1');
+		$response = $this->guarded($controller, 'getRedemptionOptions', static fn () => $controller->getRedemptionOptions(programmeId: 'prog-1', accountId: 'acc-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -622,7 +659,7 @@ class LoyaltyControllerTest extends TestCase {
 		$redemptionService->expects($this->never())->method('initiateRedemption');
 
 		$controller = $this->buildController(redemptionService: $redemptionService, authenticated: false);
-		$response = $controller->initiateRedemption(accountId: 'acc-1', optionId: 'opt-1');
+		$response = $this->guarded($controller, 'initiateRedemption', static fn () => $controller->initiateRedemption(accountId: 'acc-1', optionId: 'opt-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -653,7 +690,7 @@ class LoyaltyControllerTest extends TestCase {
 		);
 
 		$controller = $this->realRedemptionController($store, privileged: false);
-		$response = $controller->initiateRedemption(accountId: 'acc-victim', optionId: 'opt-1');
+		$response = $this->guarded($controller, 'initiateRedemption', static fn () => $controller->initiateRedemption(accountId: 'acc-victim', optionId: 'opt-1'));
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		// Run over the REAL services and a real store, so the balance is the
@@ -724,7 +761,7 @@ class LoyaltyControllerTest extends TestCase {
 		$redemptionService->expects($this->never())->method('validateCode');
 
 		$controller = $this->buildController(redemptionService: $redemptionService, authenticated: false);
-		$response = $controller->lookupRedemptionCode(code: 'RDM-DEADBEEF');
+		$response = $this->guarded($controller, 'lookupRedemptionCode', static fn () => $controller->lookupRedemptionCode(code: 'RDM-DEADBEEF'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -849,7 +886,7 @@ class LoyaltyControllerTest extends TestCase {
 		$redemptionService->expects($this->never())->method('markRedemptionUsed');
 
 		$controller = $this->buildController(redemptionService: $redemptionService, authenticated: false);
-		$response = $controller->useRedemptionCode(code: 'RDM-DEADBEEF');
+		$response = $this->guarded($controller, 'useRedemptionCode', static fn () => $controller->useRedemptionCode(code: 'RDM-DEADBEEF'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -960,7 +997,7 @@ class LoyaltyControllerTest extends TestCase {
 			params: ['serial' => 'GC-00000042', 'pin' => '123456'],
 			authenticated: false
 		);
-		$response = $controller->lookupGiftCard();
+		$response = $this->guarded($controller, 'lookupGiftCard', static fn () => $controller->lookupGiftCard());
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -1173,7 +1210,7 @@ class LoyaltyControllerTest extends TestCase {
 			params: ['giftCardId' => 'gc-1', 'pin' => '123456', 'amount' => '15'],
 			authenticated: false
 		);
-		$response = $controller->redeemGiftCard();
+		$response = $this->guarded($controller, 'redeemGiftCard', static fn () => $controller->redeemGiftCard());
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -1267,7 +1304,7 @@ class LoyaltyControllerTest extends TestCase {
 		$giftCardService->expects($this->never())->method('activateGiftCard');
 
 		$controller = $this->buildController(giftCardService: $giftCardService, authenticated: false);
-		$response = $controller->activateGiftCard(giftCardId: 'gc-1');
+		$response = $this->guarded($controller, 'activateGiftCard', static fn () => $controller->activateGiftCard(giftCardId: 'gc-1'));
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
@@ -1346,7 +1383,7 @@ class LoyaltyControllerTest extends TestCase {
 			authenticated: false
 		);
 
-		$response = $controller->issueGiftCard();
+		$response = $this->guarded($controller, 'issueGiftCard', static fn () => $controller->issueGiftCard());
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 	}//end testIssueGiftCardRequiresAuthentication()
 

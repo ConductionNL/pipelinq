@@ -30,7 +30,11 @@ use OCA\Pipelinq\Controller\ReportingController;
 use OCA\Pipelinq\Kernel\Contracts\ContactReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCA\Pipelinq\Service\ReportingService;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -41,6 +45,32 @@ use RuntimeException;
  * Pins the gate, the period validation, the report and the failure answer of every period report.
  */
 final class ReportingPeriodActionsGoldenTest extends TestCase {
+
+	/**
+	 * The CRM privilege check of the last controller built.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $check;
+
+	/**
+	 * Call an endpoint as a request does: the CRM privilege middleware runs first, with the real check.
+	 *
+	 * @param ReportingController $controller The controller.
+	 * @param string              $method     The endpoint method.
+	 *
+	 * @return JSONResponse The refusal the middleware answers, or the endpoint's response.
+	 */
+	private function dispatch(ReportingController $controller, string $method): JSONResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $controller->$method();
+	}//end dispatch()
 	/**
 	 * Every case, per report: [caller, query, service throws, expected status, expected body].
 	 *
@@ -79,7 +109,7 @@ final class ReportingPeriodActionsGoldenTest extends TestCase {
 				$calls = [];
 				$controller = $this->controller(caller: $caller, query: $query, service: $this->service(throws: $throws, calls: $calls));
 
-				$response = $controller->$action();
+				$response = $this->dispatch($controller, $action);
 
 				$label = $action.' / '.$name;
 				$this->assertSame([$status, ($body ?? $okBody)], [$response->getStatus(), $response->getData()], $label);
@@ -155,7 +185,9 @@ final class ReportingPeriodActionsGoldenTest extends TestCase {
 			static fn (string $key, mixed $default = null): mixed => ($query[$key] ?? $default)
 		);
 
-		return new ReportingController($request, $service, new CrmPrivilegeCheck($session, $policy), $this->createMock(ContactReportServiceInterface::class));
+		$this->check = new CrmPrivilegeCheck($session, $policy);
+
+		return new ReportingController($request, $service, $this->createMock(ContactReportServiceInterface::class));
 	}//end controller()
 
 	/**

@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Portal\ContractSigningOffer;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * The employee's side of contract signing: offer a contract to the client for signing.
@@ -57,12 +57,12 @@ class ContractSigningController extends Controller {
 	 *
 	 * @param IRequest             $request  The request.
 	 * @param ContractSigningOffer $offer     Makes a contract ready for signing.
-	 * @param CrmPrivilegeCheck    $privilege The session user.
+	 * @param IUserSession    $userSession The session user.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ContractSigningOffer $offer,
-		private readonly CrmPrivilegeCheck $privilege,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -78,7 +78,7 @@ class ContractSigningController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function offerSignature(string $id = ''): JSONResponse {
-		$uid = $this->privilege->actingUserId();
+		$uid = ($this->userSession->getUser()?->getUID() ?? '');
 		if ($uid === '') {
 			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}

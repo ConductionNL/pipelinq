@@ -28,13 +28,14 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CtiServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\DialLineReaderInterface;
-use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * Click-to-dial from the agent's own line.
@@ -47,7 +48,7 @@ class OwnLineDialController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                $request    The HTTP request.
-	 * @param CrmPrivilegeCheck       $privilege  The session user and the CRM privilege check.
+	 * @param IUserSession       $userSession The session, for the acting user.
 	 * @param DialLineReaderInterface $dialLines  Says whether a call can be placed from an agent's line.
 	 * @param CtiServiceInterface     $ctiService Places the call through the telephony platform.
 	 *
@@ -55,7 +56,7 @@ class OwnLineDialController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private CrmPrivilegeCheck $privilege,
+		private IUserSession $userSession,
 		private DialLineReaderInterface $dialLines,
 		private CtiServiceInterface $ctiService,
 	) {
@@ -76,13 +77,9 @@ class OwnLineDialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 30, period: 60)]
+	#[CrmPrivileged]
 	public function call(): JSONResponse {
-		$refusal = $this->privilege->refusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$uid = $this->privilege->actingUserId();
+		$uid = ($this->userSession->getUser()?->getUID() ?? '');
 		$line = $this->dialLines->forAgent(userId: $uid);
 		$refusal = $this->lineRefusal(line: $line);
 		if ($refusal !== null) {
