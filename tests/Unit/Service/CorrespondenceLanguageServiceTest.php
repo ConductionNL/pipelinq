@@ -281,6 +281,24 @@ class CorrespondenceLanguageServiceTest extends TestCase {
 	}//end testThePreferenceIsSavedIntoTheClientSchemaUnderThePartysId()
 
 	/**
+	 * A party with no preference that is set to en holds correspondenceLanguage en on its record afterwards.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parties/spec.md#scenario-a-party-states-a-preference
+	 */
+	public function testAPartyStatesAPreference(): void {
+		$this->parties = ['p1' => ['uuid' => 'party-uuid-1', 'name' => 'Jansen']];
+
+		$result = $this->service()->setPreference(partyId: 'p1', tag: 'en');
+
+		$this->assertSame(expected: 200, actual: $result['status']);
+		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$this->assertSame(expected: 'en', actual: $this->written[0]['correspondenceLanguage']);
+		$this->assertSame(expected: 'Jansen', actual: $this->written[0]['name']);
+	}//end testAPartyStatesAPreference()
+
+	/**
 	 * Clearing a preference stays possible.
 	 *
 	 * @return void
