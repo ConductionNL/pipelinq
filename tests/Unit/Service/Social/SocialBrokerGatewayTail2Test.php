@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -61,7 +62,7 @@ class SocialBrokerGatewayTail2Test extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		$result = (new SocialBrokerGateway($container, $logger))->request(credentialRef: 'cred-1', method: 'post', path: '/statuses');
+		$result = (new SocialBrokerGateway($container, $logger))->request(request: new SocialGatewayRequest(credentialRef: 'cred-1', method: 'post', path: '/statuses'));
 
 		$this->assertFalse($result->accepted);
 		$this->assertSame(SocialGatewayResult::UNAVAILABLE, $result->failureCode);
@@ -96,7 +97,7 @@ class SocialBrokerGatewayTail2Test extends TestCase {
 			['method' => 'GET', 'path' => '/me', 'type' => \RuntimeException::class]
 		);
 
-		$result = (new SocialBrokerGateway($container, $logger))->request(credentialRef: 'cred-1', method: 'get', path: '/me');
+		$result = (new SocialBrokerGateway($container, $logger))->request(request: new SocialGatewayRequest(credentialRef: 'cred-1', method: 'get', path: '/me'));
 
 		$this->assertFalse($result->accepted);
 		$this->assertSame(SocialGatewayResult::UNAVAILABLE, $result->failureCode);

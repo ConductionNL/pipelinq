@@ -25,6 +25,7 @@ use OCA\Pipelinq\Service\Social\FacebookPageAdapter;
 use OCA\Pipelinq\Service\Social\InstagramBusinessAdapter;
 use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialInboxService;
 use OCA\Pipelinq\Service\SocialAccountService;
@@ -158,15 +159,8 @@ final class SocialInboxServiceTest extends TestCase {
 	 */
 	private function answer(SocialGatewayResult $result): void {
 		$this->gateway->method('request')->willReturnCallback(
-			function (
-				string $credentialRef,
-				string $method,
-				string $path,
-				array $headers = [],
-				?string $body = null,
-				?string $actingUserId = null
-			) use ($result): SocialGatewayResult {
-				$this->calls[] = ['method' => $method, 'path' => $path, 'actingUserId' => $actingUserId];
+			function (SocialGatewayRequest $request) use ($result): SocialGatewayResult {
+				$this->calls[] = ['method' => $request->method, 'path' => $request->path, 'actingUserId' => $request->actingUserId];
 				return $result;
 			}
 		);

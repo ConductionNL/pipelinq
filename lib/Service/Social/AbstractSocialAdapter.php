@@ -232,12 +232,14 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 */
 	protected function send(SocialAdapterCall $call, SocialPublishRequest $request): SocialGatewayResult {
 		return $this->gateway->request(
-			credentialRef: $request->credentialRef,
-			method: $call->method,
-			path: $call->path,
-			headers: $call->requestHeaders(),
-			body: $call->body(),
-			actingUserId: $request->actingUserId,
+			request: new SocialGatewayRequest(
+				credentialRef: $request->credentialRef,
+				method: $call->method,
+				path: $call->path,
+				headers: $call->requestHeaders(),
+				body: $call->body(),
+				actingUserId: $request->actingUserId,
+			),
 		);
 	}//end send()
 

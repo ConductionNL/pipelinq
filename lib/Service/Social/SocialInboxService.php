@@ -141,12 +141,14 @@ class SocialInboxService {
 	 */
 	private function fetch(array $account, SocialAdapterCall $call): SocialGatewayResult {
 		return $this->gateway->request(
-			credentialRef: (string) $account['credentialRef'],
-			method: $call->method,
-			path: $call->path,
-			headers: $call->requestHeaders(),
-			body: $call->body(),
-			actingUserId: $this->ownerOf(account: $account),
+			request: new SocialGatewayRequest(
+				credentialRef: (string) $account['credentialRef'],
+				method: $call->method,
+				path: $call->path,
+				headers: $call->requestHeaders(),
+				body: $call->body(),
+				actingUserId: $this->ownerOf(account: $account),
+			),
 		);
 	}//end fetch()
 

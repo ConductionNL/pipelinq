@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Social;
 use OCA\Pipelinq\Service\Social\AbstractSocialAdapter;
 use OCA\Pipelinq\Service\Social\BlueskyAdapter;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialGatewayRequest;
 use OCA\Pipelinq\Service\Social\SocialGatewayResult;
 use OCA\Pipelinq\Service\Social\SocialPublishRequest;
 use OCA\Pipelinq\Service\Social\XAdapter;
@@ -86,16 +87,11 @@ class BlueskyAndXAdapterTest extends TestCase {
 			}
 
 			/**
-			 * @param string                $credentialRef The credential.
-			 * @param string                $method        The method.
-			 * @param string                $path          The path.
-			 * @param array<string, string> $headers       The headers.
-			 * @param string|null           $body          The body.
-			 * @param string|null           $actingUserId  The acting user.
+			 * @param SocialGatewayRequest $request The request.
 			 * @return SocialGatewayResult
 			 */
-			public function request(string $credentialRef, string $method, string $path, array $headers = [], ?string $body = null, ?string $actingUserId = null): SocialGatewayResult {
-				$this->seen[] = ['credentialRef' => $credentialRef, 'method' => $method, 'path' => $path, 'body' => $body, 'actingUserId' => $actingUserId];
+			public function request(SocialGatewayRequest $request): SocialGatewayResult {
+				$this->seen[] = ['credentialRef' => $request->credentialRef, 'method' => $request->method, 'path' => $request->path, 'body' => $request->body, 'actingUserId' => $request->actingUserId];
 
 				return array_shift($this->answers);
 			}
