@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\OrphanedLeadRepairServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
@@ -58,14 +59,14 @@ class OrphanedLeadRepairService implements OrphanedLeadRepairServiceInterface {
 	 *
 	 * @param IAppConfig             $appConfig     Register and schema ids.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
-	 * @param SystemServiceAccount   $systemAccount The account the writes run as when nobody is signed in.
+	 * @param SystemAccountRunnerInterface   $systemAccount The account the writes run as when nobody is signed in.
 	 * @param OrphanedLeadPlacer     $placer        Decides the pipeline and stage.
 	 * @param LoggerInterface        $logger        The logger.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly SystemServiceAccount $systemAccount,
+		private readonly SystemAccountRunnerInterface $systemAccount,
 		private readonly OrphanedLeadPlacer $placer,
 		private readonly LoggerInterface $logger,
 	) {

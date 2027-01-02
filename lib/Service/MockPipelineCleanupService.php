@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MockPipelineCleanupServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCP\IAppConfig;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -85,14 +86,14 @@ class MockPipelineCleanupService implements MockPipelineCleanupServiceInterface 
 	 * @param IAppConfig             $appConfig     The app config.
 	 * @param PipelineStageData      $stageData     The shipped default pipelines.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
-	 * @param SystemServiceAccount   $systemAccount The account the writes run as when nobody is signed in.
+	 * @param SystemAccountRunnerInterface   $systemAccount The account the writes run as when nobody is signed in.
 	 * @param LoggerInterface        $logger        The logger.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly PipelineStageData $stageData,
 		private readonly ObjectServiceInterface $objectService,
-		private readonly SystemServiceAccount $systemAccount,
+		private readonly SystemAccountRunnerInterface $systemAccount,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
