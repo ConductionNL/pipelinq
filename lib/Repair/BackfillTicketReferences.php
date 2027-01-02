@@ -103,17 +103,12 @@ class BackfillTicketReferences implements IRepairStep {
 			return;
 		}
 
-		$tally  = ['numbered' => 0, 'unchanged' => 0, 'failed' => 0];
-		$offset = 0;
-		do {
-			$rows = $this->batch(offset: $offset);
-			$read = count($rows);
-			foreach ($rows as $row) {
+		$tally = ['numbered' => 0, 'unchanged' => 0, 'failed' => 0];
+		$this->eachTicket(
+			visit: function (array $row) use (&$tally): void {
 				$tally[$this->backfill(row: $row)]++;
 			}
-
-			$offset += self::BATCH_SIZE;
-		} while ($read === self::BATCH_SIZE);
+		);
 
 		$output->info(
 			sprintf(
