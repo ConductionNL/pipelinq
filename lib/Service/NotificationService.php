@@ -144,34 +144,17 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyAssignment()
 
 	/**
-	 * Tell the previous handler of a request that it moved, and to whom.
+	 * Tell the previous handler of a request that it moved; not when they made the change themself.
 	 *
-	 * Only requests (tickets) are told; the previous handler is not told when they made the change themself.
-	 *
-	 * @param ObjectEventTarget $target The object and its new assignee.
-	 * @param string $previousAssignee The user ID the object was assigned to before.
-	 * @param string $author The user who reassigned it.
+	 * @param NoticeRecipient $recipient The previous handler and the request.
+	 * @param UserNotice $notice The `ticket_reassigned_away` notice.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/request-management/spec.md#scenario-notification-on-reassignment
 	 */
-	public function notifyReassignedAway(ObjectEventTarget $target, string $previousAssignee, string $author): void {
-		if ($target->entityType !== 'ticket') {
-			return;
-		}
-
-		$notice = new UserNotice(
-			subject: 'ticket_reassigned_away',
-			parameters: [
-				'title' => $target->title,
-				'entityType' => $target->entityType,
-				'author' => $author,
-				'newAssignee' => $target->assignee,
-			]
-		);
-		$about = new NoticedObject(objectType: $target->entityType, objectId: $target->objectId);
-		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $previousAssignee, object: $about));
+	public function notifyReassignedAway(NoticeRecipient $recipient, UserNotice $notice): void {
+		$this->notifyUnlessAuthor(notice: $notice, recipient: $recipient);
 	}//end notifyReassignedAway()
 
 	/**

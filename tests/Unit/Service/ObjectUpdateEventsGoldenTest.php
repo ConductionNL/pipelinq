@@ -153,7 +153,7 @@ class ObjectUpdateEventsGoldenTest extends TestCase {
 
 		$dispatcher = $this->createMock(type: ObjectEventDispatcher::class);
 		$methods = [
-			'dispatchAssigneeChange' => ['entityType', 'title', 'objectId', 'assignee', 'previousAssignee'],
+			'dispatchAssigneeChange' => ['entityType', 'title', 'objectId', 'assignee'],
 			'dispatchStageChange' => ['title', 'objectId', 'newStage', 'assignee'],
 			'dispatchStatusChange' => ['title', 'objectId', 'newStatus', 'assignee'],
 			'dispatchDealWon' => ['title', 'value', 'objectId', 'assignee'],
