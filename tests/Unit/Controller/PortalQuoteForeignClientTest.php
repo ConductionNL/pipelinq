@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit test for PortalQuoteController: another client's quote stays out of reach.
+ * Unit test for EndpointQuoteController: another client's quote stays out of reach.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Controller
@@ -26,10 +26,10 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCA\Pipelinq\Controller\PortalQuoteController;
+use OCA\Pipelinq\Controller\EndpointQuoteController;
 use OCA\Pipelinq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\Portal\PortalQuoteAcceptance;
+use OCA\Pipelinq\Service\Endpoint\EndpointQuoteAcceptance;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
@@ -59,14 +59,14 @@ class PortalQuoteForeignClientTest extends TestCase {
 			'statementTerms'   => true,
 			'statementPayment' => true,
 		];
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getHeader')->willReturn('jwt-token');
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
 
-		$verifier = $this->createMock(type: PortalAssertionVerifierInterface::class);
+		$verifier = $this->createStub(type: PortalAssertionVerifierInterface::class);
 		$verifier->method('verify')->willReturn(['audience' => 'client', 'clientId' => 'client-ahmed']);
 
 		$quotes = $this->createMock(type: MainRegisterReader::class);
@@ -76,13 +76,13 @@ class PortalQuoteForeignClientTest extends TestCase {
 		$engine = $this->createMock(type: TransitionEngine::class);
 		$engine->expects($this->never())->method('transitionAsSystem');
 
-		$time = $this->createMock(type: ITimeFactory::class);
+		$time = $this->createStub(type: ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-12-05T10:15:00+00:00'));
 
-		$controller = new PortalQuoteController(
+		$controller = new EndpointQuoteController(
 			request: $request,
 			verifier: $verifier,
-			acceptance: new PortalQuoteAcceptance(quotes: $quotes, engine: $engine, time: $time),
+			acceptance: new EndpointQuoteAcceptance(quotes: $quotes, engine: $engine, time: $time),
 			throttler: $this->createMock(type: IThrottler::class),
 			logger: new NullLogger(),
 		);

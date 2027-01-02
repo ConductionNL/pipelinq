@@ -71,7 +71,7 @@ class StageLimitGuardTest extends TestCase {
 			] + $extra
 		);
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createStub(ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($pipeline);
 		$objects->method('count')->willReturnCallback(
 			static function (array $config) use (&$counted, $inStage): int {
@@ -80,12 +80,12 @@ class StageLimitGuardTest extends TestCase {
 			}
 		);
 
-		$schemaMap = $this->createMock(SchemaMapService::class);
+		$schemaMap = $this->createStub(SchemaMapService::class);
 		$schemaMap->method('resolveEntityType')->willReturnCallback(
 			static fn (?string $id): ?string => ['s-lead' => 'lead', 's-ticket' => 'ticket'][$id] ?? null
 		);
 
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'r-1',
@@ -95,10 +95,10 @@ class StageLimitGuardTest extends TestCase {
 			][$key] ?? $default
 		);
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		return new StageLimitGuard($schemaMap, $l10n, new PipelineStageCounter($objects, $config, $this->createMock(LoggerInterface::class)));
+		return new StageLimitGuard($schemaMap, $l10n, new PipelineStageCounter($objects, $config, $this->createStub(LoggerInterface::class)));
 	}//end guard()
 
 	/**

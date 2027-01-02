@@ -18,11 +18,13 @@ use OCA\Pipelinq\Service\Calls\CallerResolver;
 use OCA\Pipelinq\Service\Calls\MirroredCallReader;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which call the panel focuses, and that the caller is looked up as the agent.
  */
 #[CoversClass(\OCA\Pipelinq\Service\Calls\AgentPanelReader::class)]
+#[UsesClass(\OCA\Pipelinq\Service\Calls\AgentPanelRows::class)]
 class AgentPanelReaderTest extends TestCase {
 	/**
 	 * One open call as MirroredCallReader::openCallsFor() answers it.
@@ -57,7 +59,7 @@ class AgentPanelReaderTest extends TestCase {
 	private function reader(array $calls, CallerResolver $resolver, bool $active = true): AgentPanelReader {
 		$mirror = $this->createMock(MirroredCallReader::class);
 		$mirror->method('isActive')->willReturn($active);
-		$mirror->method('openCallsFor')->with('noor')->willReturn($calls);
+		$mirror->method('openCallsFor')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['noor'], array_slice($args, 0, count(['noor']))) ?? $calls));
 
 		return new AgentPanelReader($mirror, $resolver);
 	}//end reader()
@@ -79,6 +81,7 @@ class AgentPanelReaderTest extends TestCase {
 		$this->assertSame(['callId', 'fromNumber', 'startedAt'], array_keys($answer['calls'][0]), 'The list carries no caller data.');
 		$this->assertSame('42', $answer['call']['callId']);
 		$this->assertSame($match, $answer['call']['inPipelinq']);
+		$this->assertSame(['caller', 'items'], array_keys($answer['panel']));
 	}//end testTheNewestCallIsFocusedAndLookedUpAsTheAgent()
 
 	/**
@@ -104,7 +107,13 @@ class AgentPanelReaderTest extends TestCase {
 		$resolver = $this->createMock(CallerResolver::class);
 		$resolver->expects($this->never())->method('inPipelinqForSignedInUser');
 
-		$this->assertSame(['enabled' => true, 'calls' => [], 'call' => null], $this->reader(calls: [], resolver: $resolver)->forAgent(userId: 'noor'));
-		$this->assertSame(['enabled' => false, 'calls' => [], 'call' => null], $this->reader(calls: [], resolver: $resolver, active: false)->forAgent(userId: 'noor'));
+		$idle = $this->reader(calls: [], resolver: $resolver)->forAgent(userId: 'noor');
+		$off  = $this->reader(calls: [], resolver: $resolver, active: false)->forAgent(userId: 'noor');
+
+		$this->assertSame(['enabled' => true, 'calls' => [], 'call' => null], array_diff_key($idle, ['panel' => 1]));
+		$this->assertSame(['enabled' => false, 'calls' => [], 'call' => null], array_diff_key($off, ['panel' => 1]));
+		$this->assertSame('No active call. The panel fills when a call comes in.', $idle['panel']['caller']['name']);
+		$this->assertSame('Calls are not mirrored on this instance, so the panel has nothing to show.', $off['panel']['caller']['name']);
+		$this->assertSame([], $idle['panel']['items']);
 	}//end testNoCallAndNoMirrorAnswerWithoutACall()
 }//end class

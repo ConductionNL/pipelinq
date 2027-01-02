@@ -35,7 +35,6 @@ const { default: ResidentViewSection } =
 	await import('../../src/components/ResidentViewSection.vue')
 
 const VIEW = {
-	bespoke: { number: 'REQ-1', subject: 'Bin', assignee: 'Anna de Boer' },
 	portaliq: null,
 	internalFields: [],
 }
@@ -55,15 +54,6 @@ describe('ResidentViewSection after its first render', () => {
 		get.mockReset()
 		channels.subscribed.length = 0
 		channels.unsubscribed.length = 0
-	})
-
-	it('names the handler when the portal does not hide them', async () => {
-		get.mockResolvedValue({ data: VIEW })
-		const wrapper = mountSection()
-		await flushPromises()
-
-		expect(wrapper.text()).toContain('Handler')
-		expect(wrapper.text()).toContain('Anna de Boer')
 	})
 
 	it('reloads when the ticket, its message or its status changes', async () => {

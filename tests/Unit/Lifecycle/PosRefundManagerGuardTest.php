@@ -181,7 +181,7 @@ class PosRefundManagerGuardTest extends TestCase {
 		);
 
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Service\ObjectService', $this->objects]]);
 
 		return new PosRefundManagerGuard(
 			policy: new PosAccessPolicy(appConfig: $appConfig, groupManager: $groupManager),

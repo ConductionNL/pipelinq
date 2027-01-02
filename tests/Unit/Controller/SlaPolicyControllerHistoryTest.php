@@ -90,7 +90,7 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 		);
 
 		$container = $this->createMock(type: ContainerInterface::class);
-		$container->method('get')->with(ObjectService::class)->willReturn($objectService);
+		$container->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame([ObjectService::class], array_slice($args, 0, count([ObjectService::class]))) ?? $objectService));
 
 		$userSession = $this->createMock(type: IUserSession::class);
 		if ($signedIn === true) {

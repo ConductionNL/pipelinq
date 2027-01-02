@@ -377,7 +377,7 @@ class SlaObjectCreatedListenerTest extends TestCase {
 	 */
 	public function testNoPolicyMeansNoEnvelope(): void {
 		$this->objects->stored = ['slaTier' => 'silver', 'customerTier' => 'gold', 'organisationId' => 'org-2'];
-		$this->engine->method('resolvePolicyForObject')
+		$this->engine->expects($this->once())->method('resolvePolicyForObject')
 			->with('request', 'ticket-1', ['tier' => 'silver', 'organisationId' => 'org-2', 'contractId' => ''])
 			->willReturn(null);
 		$this->engine->expects($this->never())->method('initialiseStatus');

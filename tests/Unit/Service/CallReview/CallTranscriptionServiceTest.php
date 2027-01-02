@@ -144,7 +144,7 @@ class CallTranscriptionServiceTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getAppDataDirectoryName')->willReturn('appdata_x');
 		if ($folderExists === true) {
-			$root->method('get')->with('appdata_x/pipelinq/call-transcription')->willReturn($folder);
+			$root->method('get')->willReturnCallback(fn (mixed ...$args) => ($this->assertSame(['appdata_x/pipelinq/call-transcription'], array_slice($args, 0, count(['appdata_x/pipelinq/call-transcription']))) ?? $folder));
 		} else {
 			$root->method('get')->willThrowException(new NotFoundException());
 			$root->expects($this->once())->method('newFolder')->with('appdata_x/pipelinq/call-transcription')->willReturn($folder);

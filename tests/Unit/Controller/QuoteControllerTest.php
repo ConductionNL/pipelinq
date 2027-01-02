@@ -108,21 +108,21 @@ class QuoteControllerTest extends TestCase {
 	 * @return QuoteController
 	 */
 	private function controller(array $params = [], ?string $uid = 'sanne'): QuoteController {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 
-		$session = $this->createMock(type: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(type: IUser::class);
+			$user = $this->createStub(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$config = $this->createMock(type: IAppConfig::class);
+		$config = $this->createStub(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '7',
@@ -133,7 +133,7 @@ class QuoteControllerTest extends TestCase {
 		);
 
 		$leads         = $this->leads;
-		$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createStub(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id) use ($leads): ?ObjectEntity {
 				if (isset($leads[$id]) === false) {
@@ -146,10 +146,10 @@ class QuoteControllerTest extends TestCase {
 				return $entity;
 			}
 		);
-		$container = $this->createMock(type: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$groups = $this->createMock(type: IGroupManager::class);
+		$groups = $this->createStub(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn($this->privileged);
 
 		return new QuoteController(

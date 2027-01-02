@@ -1,0 +1,10 @@
+{
+  "change": "zgw-spec-openconnector-scope",
+  "tracking_issue": 6799,
+  "feature_branch": "feature/6799/zgw-spec-openconnector-scope",
+  "tasks": [
+    { "id": 1, "title": "Remove or re-scope the write scenarios, citing ADR-085", "status": "done" },
+    { "id": 2, "title": "Describe what addStatus and the clock-skew rejection do today", "status": "done" },
+    { "id": 3, "title": "Coverage report before and after", "status": "done" }
+  ]
+}

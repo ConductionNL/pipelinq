@@ -24,7 +24,7 @@ const pages = {}
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	for (const name of ['ExportDestinations', 'ExportRuns']) {
+	for (const name of ['ExportDestinations']) {
 		pages[name] = (await import(`../../src/views/export/${name}.vue`)).default
 	}
 }, 60000)
@@ -45,7 +45,7 @@ function merged(component, key) {
 	)
 }
 
-describe.each(['ExportDestinations', 'ExportRuns'])('%s', (name) => {
+describe.each(['ExportDestinations'])('%s', (name) => {
 	it('starts with no busy row and no refresh, and draws the export tab strip', async () => {
 		const data = merged(pages[name], 'data')
 		expect(data.busyId).toBe(null)

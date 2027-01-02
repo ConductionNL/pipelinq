@@ -27,6 +27,7 @@ use OCA\Pipelinq\Kernel\Contracts\SystemTagServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
+use OCP\SystemTag\TagNotFoundException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -97,7 +98,7 @@ final class SystemTagActions {
 	 * @param string $id   The tag ID.
 	 * @param string $name The new name.
 	 *
-	 * @return JSONResponse The renamed tag, or 400 with the service's message.
+	 * @return JSONResponse The renamed tag, 404 when the tag no longer exists, or 400 with the service's message.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
@@ -109,6 +110,8 @@ final class SystemTagActions {
 				newName: $name
 			);
 			return new JSONResponse(['success' => true, 'tag' => $tag]);
+		} catch (TagNotFoundException) {
+			return new JSONResponse(['success' => false, 'message' => 'Tag not found'], Http::STATUS_NOT_FOUND);
 		} catch (\InvalidArgumentException|\RuntimeException $e) {
 			return new JSONResponse(['success' => false, 'message' => $e->getMessage()], 400);
 		}

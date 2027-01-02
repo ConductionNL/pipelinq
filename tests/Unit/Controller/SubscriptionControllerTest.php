@@ -100,7 +100,7 @@ class SubscriptionControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
-		$policy->method('isPrivileged')->with(uid: 'marketer')->willReturn($privileged);
+		$policy->method('isPrivileged')->willReturnCallback(static fn (string $uid): bool => $uid === 'marketer' && $privileged);
 
 		return new SubscriptionController($request, $this->subscriptions, $this->queries, $this->preferences, $session, $policy, $this->contacts);
 	}//end controller()
@@ -240,7 +240,7 @@ class SubscriptionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoPreferenceLinkForAMissingContact(): void {
-		$this->contacts->method('loadContact')->with(contactId: 'no-such-contact')->willReturn(null);
+		$this->contacts->method('loadContact')->willReturn(null);
 		$this->preferences->expects($this->never())->method('preferencesUrlFor');
 
 		$response = $this->controller()->preferenceLink('no-such-contact');

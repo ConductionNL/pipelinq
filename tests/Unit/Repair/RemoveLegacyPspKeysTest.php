@@ -48,7 +48,7 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 	 */
 	private function runStep(array $stored, array $undeletable = []): array {
 		$events = [];
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
@@ -60,7 +60,7 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 				}
 			}
 		);
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(
 				static function (string $message) use ($level, &$events): void {
@@ -69,7 +69,7 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 			);
 		}
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			static function (string $message, array $context = []) use (&$events): void {
 				$events[] = ['log.error', $message, $context];
@@ -121,7 +121,7 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 	 * @return void
 	 */
 	public function testNameSaysWhatIsRemoved(): void {
-		$step = new RemoveLegacyPspKeys($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
+		$step = new RemoveLegacyPspKeys($this->createStub(IAppConfig::class), $this->createMock(LoggerInterface::class));
 
 		$this->assertSame('Remove the legacy app-held PSP API keys (they live in the credential broker now)', $step->getName());
 	}//end testNameSaysWhatIsRemoved()

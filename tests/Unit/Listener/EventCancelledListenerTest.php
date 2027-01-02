@@ -149,7 +149,7 @@ class EventCancelledListenerTest extends TestCase {
 	 */
 	public function testTheJobTellsEveryoneWithAPlaceOrWaiting(): void {
 		$event = ['id' => 'event-1', 'title' => 'Webinar', 'signupStatus' => 'cancelled'];
-		$this->registrations->method('event')->with('event-1')->willReturn($event);
+		$this->registrations->expects($this->atLeastOnce())->method('event')->with('event-1')->willReturn($event);
 		$this->registrations->expects(self::exactly(2))->method('registrationsWithStatus')->willReturnCallback(
 			static fn (string $eventId, string $status): array => [
 				'confirmed' => [['id' => 'r-1', 'email' => 'a@example.org'], ['id' => 'r-2', 'email' => 'b@example.org']],

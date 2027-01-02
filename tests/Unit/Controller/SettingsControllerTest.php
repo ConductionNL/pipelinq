@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SettingsController;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
+use OCA\Pipelinq\Service\Cti\ScreenPopRecord;
 use OCA\Pipelinq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
@@ -46,14 +47,14 @@ class SettingsControllerTest extends TestCase {
 	private SettingsController $controller;
 
 	/**
-	 * Mock settings service.
+	 * Stub settings service.
 	 *
 	 * @var SettingsService
 	 */
 	private SettingsService $settingsService;
 
 	/**
-	 * Mock container.
+	 * Stub container.
 	 *
 	 * @var ContainerInterface
 	 */
@@ -65,35 +66,41 @@ class SettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(type: IRequest::class);
-		$container = $this->createMock(type: ContainerInterface::class);
-		$this->container = $container;
-		$appManager = $this->createMock(type: IAppManager::class);
-		$groupManager = $this->createMock(type: IGroupManager::class);
-		$this->settingsService = $this->createMock(type: SettingsService::class);
-		$userSession = $this->createMock(type: IUserSession::class);
-		$l10n = $this->createMock(type: IL10N::class);
+		$this->settingsService = $this->createStub(type: SettingsService::class);
+		$this->container       = $this->createStub(type: ContainerInterface::class);
+		$this->controller      = $this->controllerWith(container: $this->container);
+	}//end setUp()
 
+	/**
+	 * A controller for a signed-in admin over the given container.
+	 *
+	 * @param ContainerInterface $container The container the controller reads services from.
+	 *
+	 * @return SettingsController The controller.
+	 */
+	private function controllerWith(ContainerInterface $container): SettingsController {
+		$appManager = $this->createStub(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
+		$groupManager = $this->createStub(type: IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(true);
-
-		$user = $this->createMock(type: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
+		$userSession = $this->createStub(type: IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
+		$l10n = $this->createStub(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$logger = $this->createMock(type: LoggerInterface::class);
 
-		$this->controller = new SettingsController(
-			request: $request,
+		return new SettingsController(
+			request: $this->createStub(type: IRequest::class),
 			container: $container,
 			appManager: $appManager,
 			groupManager: $groupManager,
 			settingsService: $this->settingsService,
 			userSession: $userSession,
 			l10n: $l10n,
-			logger: $logger,
+			logger: $this->createStub(type: LoggerInterface::class),
 		);
-	}//end setUp()
+	}//end controllerWith()
 
 	/**
 	 * Test index returns settings.
@@ -121,7 +128,7 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testIndexSaysWhetherTheScreenPopCanBeOn(): void {
 		$this->settingsService->method('getSettings')->willReturn([]);
-		$finder = $this->createMock(type: IncomingCallFinderInterface::class);
+		$finder = $this->createStub(type: IncomingCallFinderInterface::class);
 		$finder->method('isPossible')->willReturnOnConsecutiveCalls(false, true);
 		$this->container->method('get')->willReturnCallback(
 			static function (string $id) use ($finder): object {
@@ -160,15 +167,43 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testPageAnswerReadsNoOpenRegisterBackedService(): void {
 		$this->settingsService->method('getSettings')->willReturn(['register' => '1', 'lead_stale_threshold_days' => '9']);
-		$this->container->expects($this->never())->method('get');
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(ScreenPopRecord::class)
+			->willThrowException(new \RuntimeException(message: 'not registered'));
 
-		$answer = $this->controller->pageAnswer();
+		$answer = $this->controllerWith(container: $container)->pageAnswer();
 
 		$this->assertArrayNotHasKey(key: 'screenPopPossible', array: $answer);
 		$this->assertSame(expected: ['register' => '1', 'lead_stale_threshold_days' => '9'], actual: $answer['config']);
 		$this->assertSame(expected: 9, actual: $answer['leadStaleThresholdDays']);
 		$this->assertTrue(condition: $answer['isAdmin']);
 	}//end testPageAnswerReadsNoOpenRegisterBackedService()
+
+	/**
+	 * The page carries the recorded screen pop answer, so the card need not ask; with no record it leaves the key out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testPageAnswerCarriesTheRecordedScreenPop(): void {
+		$this->settingsService->method('getSettings')->willReturn([]);
+		$record = $this->createStub(type: ScreenPopRecord::class);
+		$record->method('possible')->willReturnOnConsecutiveCalls(false, true, null);
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($record): object {
+				if ($id !== ScreenPopRecord::class) {
+					throw new \RuntimeException(message: 'unexpected ' . $id);
+				}
+
+				return $record;
+			}
+		);
+
+		$this->assertFalse(condition: $this->controller->pageAnswer()['screenPopPossible']);
+		$this->assertTrue(condition: $this->controller->pageAnswer()['screenPopPossible']);
+		$this->assertArrayNotHasKey(key: 'screenPopPossible', array: $this->controller->pageAnswer());
+	}//end testPageAnswerCarriesTheRecordedScreenPop()
 
 	/**
 	 * Test getUserSettings returns user settings.
@@ -214,10 +249,15 @@ class SettingsControllerTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	public function testReimportReportsSuccessWhenNothingWasRejected(): void {
-		$this->settingsService->method('loadSettings')->with(true)->willReturn([
-			'registers' => [['id' => 18]],
-			'schemas' => [['id' => 47], ['id' => 72]],
-			'failed' => ['schemas' => []],
+		$this->settingsService->method('loadSettings')->willReturnMap([
+			[
+				true,
+				[
+					'registers' => [['id' => 18]],
+					'schemas' => [['id' => 47], ['id' => 72]],
+					'failed' => ['schemas' => []],
+				],
+			],
 		]);
 		$this->settingsService->method('getSettings')->willReturn(['register' => '18']);
 

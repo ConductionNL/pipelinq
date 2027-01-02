@@ -51,15 +51,15 @@ class TicketWooRequestControllerTest extends TestCase {
 	 * @return TicketWooRequestController
 	 */
 	private function controller(bool $signedIn, bool $privileged, ?array $ticket, array $result = ['status' => 'converted']): TicketWooRequestController {
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('kcc-anna');
 		$session->method('getUser')->willReturn(($signedIn === true) ? $user : null);
 
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn($privileged);
 
-		$tickets = $this->createMock(MainRegisterReader::class);
+		$tickets = $this->createStub(MainRegisterReader::class);
 		$tickets->method('findAsCaller')->willReturn($ticket);
 
 		$conversion = $this->createMock(WooRequestConversionService::class);
@@ -122,13 +122,13 @@ class TicketWooRequestControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	public function testAnUnreachableRegisterIsUnavailable(): void {
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('kcc-anna');
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn(true);
-		$tickets = $this->createMock(MainRegisterReader::class);
+		$tickets = $this->createStub(MainRegisterReader::class);
 		$tickets->method('findAsCaller')->willThrowException(new \RuntimeException('Main register schema is not configured.'));
 		$conversion = $this->createMock(WooRequestConversionService::class);
 		$conversion->expects($this->never())->method('convert');
@@ -150,13 +150,13 @@ class TicketWooRequestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConversionFailureIsUnavailable(): void {
-		$session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$session = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('kcc-anna');
 		$session->method('getUser')->willReturn($user);
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn(true);
-		$tickets = $this->createMock(MainRegisterReader::class);
+		$tickets = $this->createStub(MainRegisterReader::class);
 		$tickets->method('findAsCaller')->willReturn(['id' => 't-9']);
 		$conversion = $this->createMock(WooRequestConversionService::class);
 		$conversion->expects($this->once())->method('convert')->with('t-9', ['id' => 't-9'])

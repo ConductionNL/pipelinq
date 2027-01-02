@@ -42,7 +42,7 @@ class EnquiryDrainCommandReportLinesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryRowKindIsPrinted(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (['register' => '20', 'enquiry_schema' => '26'][$key] ?? $default)
 		);

@@ -43,14 +43,12 @@ class ChatAssistantTest extends TestCase {
 	 * @return ChatAssistant
 	 */
 	private function assistant(?object $entryPoint): ChatAssistant {
-		$container = $this->createMock(type: ContainerInterface::class);
-		if ($entryPoint === null) {
-			$container->method('get')->willThrowException(new RuntimeException('not installed'));
-		} else {
-			$container->method('get')->with(ChatAssistant::ENTRY_POINT)->willReturn($entryPoint);
-		}
+		$container = $this->createStub(type: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($entryPoint !== null && $id === ChatAssistant::ENTRY_POINT) ? $entryPoint : throw new RuntimeException('not installed')
+		);
 
-		return new ChatAssistant(container: $container, logger: $this->createMock(type: LoggerInterface::class));
+		return new ChatAssistant(container: $container, logger: $this->createStub(type: LoggerInterface::class));
 	}//end assistant()
 
 	/**

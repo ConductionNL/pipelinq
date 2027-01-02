@@ -109,14 +109,14 @@ final class GroupAccessPoliciesGoldenTest extends TestCase {
 	 * @return object The policy.
 	 */
 	private function policy(string $name, ?string $setting): object {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($setting): string {
 				$this->calls[] = ['getValueString', $app, $key, $default];
 				return ($setting ?? $default);
 			}
 		);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(
 			function (string $uid): bool {
 				$this->calls[] = ['isAdmin', $uid];

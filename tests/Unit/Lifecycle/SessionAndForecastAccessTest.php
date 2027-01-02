@@ -137,7 +137,7 @@ class SessionAndForecastAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedReadIsLogged(): void {
-		$this->policy->method('canRead')->with('ann', 'company', null)->willReturn(false);
+		$this->policy->expects($this->once())->method('canRead')->with('ann', 'company', null)->willReturn(false);
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with('Pipelinq: forecast read denied', ['uid' => 'ann', 'forecastLevel' => 'company', 'ownerId' => null]);

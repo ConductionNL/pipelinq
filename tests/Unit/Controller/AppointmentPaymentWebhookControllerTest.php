@@ -294,10 +294,10 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 			'handler fails' => ['{"bookingId":"b-3","status":"paid"}', null, new \RuntimeException('db down'), [200, ['ok' => true, 'outcome' => 'deferred']], [['warning', 'AppointmentPaymentWebhookController: callback handler failed', ['booking' => 'b-3']]], [['b-3', 'paid']]],
 		];
 		foreach ($cases as $name => [$body, $signature, $outcome, $answer, $logs, $calls]) {
-			$request = $this->createMock(IRequest::class);
+			$request = $this->createStub(IRequest::class);
 			$request->method('getHeader')->willReturn($signature ?? hash_hmac('sha256', $body, $secret));
 			$request->method('getRemoteAddress')->willReturn('10.0.0.1');
-			$deposit = $this->createMock(AppointmentDepositService::class);
+			$deposit = $this->createStub(AppointmentDepositService::class);
 			$seen = [];
 			$deposit->method('handlePaymentCallback')->willReturnCallback(
 				static function (string $bookingId, string $status) use ($outcome, &$seen): string {
@@ -310,7 +310,7 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 				}
 			);
 			$lines = [];
-			$logger = $this->createMock(LoggerInterface::class);
+			$logger = $this->createStub(LoggerInterface::class);
 			$logger->method('warning')->willReturnCallback(
 				static function (string $message, array $context = []) use (&$lines): void {
 					$lines[] = ['warning', $message, $context];

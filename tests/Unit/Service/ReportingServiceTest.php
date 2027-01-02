@@ -217,6 +217,7 @@ class ReportingServiceTest extends TestCase {
 	 */
 	public function testGetSlaTargetReadFromConfig(): void {
 		$this->appConfig
+			->expects($this->once())
 			->method('getValueString')
 			->with('pipelinq', 'sla_telefoon_target_percent', '90')
 			->willReturn('85');

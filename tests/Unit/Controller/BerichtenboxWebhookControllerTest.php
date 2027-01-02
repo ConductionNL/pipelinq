@@ -79,13 +79,13 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadReceiptInvalidSignature(): void {
-		$logius = $this->createMock(LogiusConnector::class);
+		$logius = $this->createStub(LogiusConnector::class);
 		$logius->method('handleWebhookSignature')->willReturn(false);
 
 		$bb = $this->createMock(BerichtenboxService::class);
 		$bb->expects($this->never())->method('handleReadReceipt');
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$controller = $this->buildController($request, $bb, $logius, '{}');
 		$response = $controller->readReceipt();
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
@@ -97,7 +97,7 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadReceiptSuccess(): void {
-		$logius = $this->createMock(LogiusConnector::class);
+		$logius = $this->createStub(LogiusConnector::class);
 		$logius->method('handleWebhookSignature')->willReturn(true);
 
 		$bb = $this->createMock(BerichtenboxService::class);
@@ -106,7 +106,7 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 			->with('logius-1', '2026-06-01T00:00:00Z')
 			->willReturn(true);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$body = json_encode(['logiusMessageId' => 'logius-1', 'readAt' => '2026-06-01T00:00:00Z']);
 		$controller = $this->buildController($request, $bb, $logius, $body);
 		$response = $controller->readReceipt();
@@ -122,10 +122,10 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadReceiptMissingFields(): void {
-		$logius = $this->createMock(LogiusConnector::class);
+		$logius = $this->createStub(LogiusConnector::class);
 		$logius->method('handleWebhookSignature')->willReturn(true);
 		$bb = $this->createMock(BerichtenboxService::class);
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 
 		$controller = $this->buildController($request, $bb, $logius, '{}');
 		$response = $controller->readReceipt();
@@ -138,7 +138,7 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testInboundReplySuccess(): void {
-		$logius = $this->createMock(LogiusConnector::class);
+		$logius = $this->createStub(LogiusConnector::class);
 		$logius->method('handleWebhookSignature')->willReturn(true);
 
 		$bb = $this->createMock(BerichtenboxService::class);
@@ -149,7 +149,7 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 				'createdInteractionId' => 'cm-1',
 			]);
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$body = json_encode([
 			'parentMessageId' => 'msg-1',
 			'logiusReplyId' => 'lr-1',
@@ -168,14 +168,14 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testInboundReplyHandlerFailure(): void {
-		$logius = $this->createMock(LogiusConnector::class);
+		$logius = $this->createStub(LogiusConnector::class);
 		$logius->method('handleWebhookSignature')->willReturn(true);
 
 		$bb = $this->createMock(BerichtenboxService::class);
 		$bb->method('handleInboundReply')
 			->willThrowException(new \RuntimeException('boom'));
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$body = json_encode([
 			'parentMessageId' => 'msg-1',
 			'logiusReplyId' => 'lr-1',
@@ -192,7 +192,7 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadRawBodyFallsBackToRequestParams(): void {
-		$request = $this->createMock(type: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParams')->willReturnOnConsecutiveCalls(
 			['logiusMessageId' => 'm-1', 'readAt' => '2026-01-01T00:00:00Z'],
 			['bad' => "\xB1\x31"]

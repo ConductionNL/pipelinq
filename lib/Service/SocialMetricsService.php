@@ -366,11 +366,15 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 		$engagement = $this->engagementOf(metrics: $metrics);
 		$audience = (int)($followers[(string)($publication['accountId'] ?? '')] ?? 0);
 
+		$rate = $this->rateOf(engagement: $engagement, audience: $audience);
+
 		return $this->identityOf(publication: $publication) + [
+			'networkLabel' => NetworkTotals::labelOf(network: (string)($publication['network'] ?? '')),
 			'metrics' => $metrics,
 			'engagement' => $engagement,
 			'followerCount' => $audience,
-			'engagementRate' => $this->rateOf(engagement: $engagement, audience: $audience),
+			'engagementRate' => $rate,
+			'engagementPercent' => $this->percentOf(rate: $rate),
 		];
 	}//end rankRow()
 
@@ -441,6 +445,21 @@ class SocialMetricsService implements SocialMetricsServiceInterface {
 
 		return null;
 	}//end rateOf()
+
+	/**
+	 * A rate as the percentage a table shows, or null when there is no rate.
+	 *
+	 * @param float|null $rate The engagement rate, a fraction.
+	 *
+	 * @return float|null The rate times 100, to two decimals.
+	 */
+	private function percentOf(?float $rate): ?float {
+		if ($rate === null) {
+			return null;
+		}
+
+		return round(($rate * 100.0), 2);
+	}//end percentOf()
 
 	/**
 	 * Make one metered read through the broker.

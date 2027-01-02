@@ -44,13 +44,13 @@ class CrmUserGuardTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 
@@ -65,7 +65,7 @@ class CrmUserGuardTest extends TestCase {
 	 * @return ObjectOwnerAccessPolicy
 	 */
 	private function policy(array $privileged): ObjectOwnerAccessPolicy {
-		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy = $this->createStub(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturnCallback(static fn (string $uid): bool => in_array($uid, $privileged, true));
 
 		return $policy;

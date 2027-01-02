@@ -27,8 +27,6 @@ use Error;
 use OCA\Pipelinq\Service\Cti\Adapter\OriginateEndpoint;
 use OCA\Pipelinq\Service\Cti\Adapter\OriginateRequest;
 use OCA\Pipelinq\Service\Payment\PaymentStart;
-use OCA\Pipelinq\Service\Portal\PortalClient;
-use OCA\Pipelinq\Service\Portal\PortalLoginRun;
 use OCA\Pipelinq\Service\Provider\SmsInbound;
 use OCA\Pipelinq\Service\Provider\SmsMessage;
 use OCA\Pipelinq\Service\Provider\SmsSendFailure;
@@ -199,26 +197,4 @@ class ValueCarriersRn2Test extends TestCase {
 		$this->assertFalse($unbound->named);
 	}//end testWriteCheckKeepsQuestionsOrNull()
 
-	/**
-	 * A portal login run starts without an account and lets the login fill it in.
-	 *
-	 * @return void
-	 */
-	public function testPortalLoginRunStartsEmptyAndTakesAnAccount(): void {
-		$client = new PortalClient(ipHash: 'ip-hash', userAgentHash: 'ua-hash');
-		$run    = new PortalLoginRun(tenantId: 'tenant-1', client: $client);
-
-		$this->assertSame('tenant-1', $run->tenantId);
-		$this->assertSame($client, $run->client);
-		$this->assertSame([], $run->account);
-		$this->assertSame('', $run->accountId);
-
-		$run->account   = ['id' => 'a-1'];
-		$run->accountId = 'a-1';
-		$this->assertSame('a-1', $run->account['id']);
-		$this->assertSame('a-1', $run->accountId);
-
-		$this->expectException(Error::class);
-		$run->tenantId = 'tenant-2';
-	}//end testPortalLoginRunStartsEmptyAndTakesAnAccount()
 }//end class

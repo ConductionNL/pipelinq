@@ -33,7 +33,8 @@ use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * A task assigned, reassigned, completed or expired carries its deadline or result in the notification's message.
+ * A task assigned, reassigned, completed or expired carries its deadline or result in the notification's message;
+ * a request that moved to a colleague names who has it now.
  */
 #[CoversClass(\OCA\Pipelinq\Notification\Notifier::class)]
 class NotifierAssignmentMessageTest extends TestCase {
@@ -57,7 +58,7 @@ class NotifierAssignmentMessageTest extends TestCase {
 	 */
 	private function prepare(string $subject, array $params, string $objectType, string $objectId): array {
 		$this->calls = [];
-		$notification = $this->createMock(INotification::class);
+		$notification = $this->createStub(INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
 		$notification->method('getSubject')->willReturn($subject);
 		$notification->method('getSubjectParameters')->willReturn($params);
@@ -72,7 +73,7 @@ class NotifierAssignmentMessageTest extends TestCase {
 			);
 		}
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
@@ -80,10 +81,10 @@ class NotifierAssignmentMessageTest extends TestCase {
 			// Nextcloud's L10N::l() formats only a \DateTime; any other object becomes timestamp 0.
 			static fn (string $type, mixed $data): string => $data instanceof \DateTime ? $type.' '.$data->format('Y-m-d H:i') : $type.' 1970-01-01 00:00'
 		);
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createStub(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createStub(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');
 
 		(new Notifier(l10nFactory: $factory, urlGenerator: $urls))->prepare(notification: $notification, languageCode: 'nl');
@@ -182,4 +183,21 @@ class NotifierAssignmentMessageTest extends TestCase {
 		$calls = $this->prepare(subject: 'task_assigned', params: ['title' => 'Bellen', 'client' => 'Bakkerij'], objectType: 'task', objectId: 'task-10');
 		$this->assertSame(['Client: Bakkerij'], $calls['setParsedMessage']);
 	}//end testAnAssignedTaskNamesItsClient()
+
+	/**
+	 * The previous handler of a request is told which colleague has it now.
+	 *
+	 * @return void
+	 */
+	public function testAReassignedAwayRequestNamesTheNewHandler(): void {
+		$calls = $this->prepare(
+			subject: 'ticket_reassigned_away',
+			params: ['title' => 'Storing waterleiding', 'entityType' => 'ticket', 'author' => 'admin', 'newAssignee' => 'maria'],
+			objectType: 'ticket',
+			objectId: 'req-1'
+		);
+
+		$this->assertSame(["Request 'Storing waterleiding' has been reassigned to maria"], $calls['setParsedSubject']);
+		$this->assertSame(["Request '{title}' has been reassigned to maria", ['title' => ['type' => 'highlight', 'id' => 'req-1', 'name' => 'Storing waterleiding']]], $calls['setRichSubject']);
+	}//end testAReassignedAwayRequestNamesTheNewHandler()
 }//end class

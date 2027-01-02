@@ -85,7 +85,7 @@ class ResolvesRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnswersEmptyWhenUnconfigured(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 
 		$this->assertSame('', self::host($appConfig)->register());

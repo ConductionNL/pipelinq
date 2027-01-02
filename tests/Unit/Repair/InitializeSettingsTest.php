@@ -151,7 +151,7 @@ class InitializeSettingsTest extends TestCase {
 	 */
 	private function recordingOutput(): IOutput {
 		$calls = $this->calls;
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$output->method('startProgress')->willReturnCallback(static function (int $max = 0) use ($calls): void {
 			$calls[] = ['start', $max];
 		});
@@ -186,7 +186,7 @@ class InitializeSettingsTest extends TestCase {
 			}
 		};
 
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createStub(SettingsService::class);
 		$settings->method('loadSettings')->willReturnCallback(static function (bool $force = false) use ($calls, $fail): array {
 			$calls[] = ['loadSettings', $force];
 			$fail('loadSettings');
@@ -202,19 +202,19 @@ class InitializeSettingsTest extends TestCase {
 			$fail('createDefaultSkills');
 			return [];
 		});
-		$tags = $this->createMock(SystemTagService::class);
+		$tags = $this->createStub(SystemTagService::class);
 		$tags->method('ensureDefaults')->willReturnCallback(static function (string $objectType, array $defaults) use ($calls, $fail) {
 			$calls[] = ['ensureDefaults', $objectType, $defaults];
 			$fail('ensureDefaults');
 			return [];
 		});
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $id === SystemTagServiceInterface::class ? $tags : $settings);
-		$apps = $this->createMock(IAppManager::class);
+		$apps = $this->createStub(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn($installed);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(static function (string $message, array $context = []) use ($calls, $level): void {
 				$calls[] = ['log:' . $level, $message, $context];

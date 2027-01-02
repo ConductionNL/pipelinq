@@ -49,7 +49,7 @@ class PortalPageControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->controller = new PortalPageController($this->createMock(IRequest::class));
+		$this->controller = new PortalPageController($this->createStub(IRequest::class));
 	}//end setUp()
 
 	/**

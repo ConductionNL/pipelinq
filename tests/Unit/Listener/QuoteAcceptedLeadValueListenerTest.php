@@ -50,7 +50,7 @@ class QuoteAcceptedLeadValueListenerTest extends TestCase {
 	 * @return QuoteAcceptedLeadValueListener The listener.
 	 */
 	private function listener(?array $lead): QuoteAcceptedLeadValueListener {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => 'r', 'salesQuote_schema' => 's-quote', 'lead_schema' => 's-lead'][$key] ?? $default
 		);
@@ -101,9 +101,9 @@ class QuoteAcceptedLeadValueListenerTest extends TestCase {
 				$this->saves[] = ['object' => $object, 'schema' => $options->target->schema, 'uuid' => $options->uuid];
 			}//end saveObject()
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		return new QuoteAcceptedLeadValueListener($config, $container, $this->createMock(LoggerInterface::class));
+		return new QuoteAcceptedLeadValueListener($config, $container, $this->createStub(LoggerInterface::class));
 	}//end listener()
 
 	/**

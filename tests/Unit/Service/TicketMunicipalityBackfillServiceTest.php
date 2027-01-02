@@ -157,8 +157,16 @@ class TicketMunicipalityBackfillServiceTest extends TestCase {
 
 		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn(['admin' => $this->admin]);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($group);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('get')->willReturnCallback(
+			static function (string $groupId) use ($group): ?IGroup {
+				if ($groupId === 'admin') {
+					return $group;
+				}
+
+				return null;
+			}
+		);
 
 		return new TicketMunicipalityBackfillService(
 			appConfig: $appConfig,

@@ -150,7 +150,7 @@ class EmptyVariableCounterTest extends TestCase {
 	 */
 	public function testTheReportResolvesTheAudienceOnTheTemplatesChannel(): void {
 		$counter = $this->counter(names: ['c-1' => 'Anna']);
-		$this->templates->method('getTemplateById')->with('welcome')->willReturn(
+		$this->templates->expects(self::once())->method('getTemplateById')->with('welcome')->willReturn(
 			['subject' => 'Dear {{preferredName}}', 'bodyText' => '{{city}}', 'channel' => 'sms']
 		);
 		$this->audiences->expects(self::once())->method('audienceRecipients')
