@@ -207,6 +207,10 @@ class PageWatchReader {
 	 * @param string                                                          $fragment The fragment as read now.
 	 *
 	 * @return array{changed: bool, fingerprint: string, lineFingerprints: array<int, string>, summary: string, added: array<int, string>, removed: int}
+	 *
+	 * @psalm-suppress TaintedTimingComparison The fingerprints are hashes of a public page fragment, compared
+	 * only to tell whether it changed since the last read. Neither is a secret or a credential, so how long
+	 * the comparison takes reveals nothing an attacker could use.
 	 */
 	private function diffAgainst(array $previous, string $fragment): array {
 		$current = $this->currentLines(fragment: $fragment);
