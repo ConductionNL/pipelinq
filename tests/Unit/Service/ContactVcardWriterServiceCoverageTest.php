@@ -336,7 +336,7 @@ class ContactVcardWriterServiceCoverageTest extends TestCase {
 			->willThrowException(new RuntimeException('save failed'));
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Pipelinq: Failed to store contactsUid back on object',
-			['exception' => 'save failed']
+			['exception' => 'save failed', 'id' => 'o']
 		);
 
 		$this->assertSame('u-7', $this->service([$book])->writeToAddressBook(['FN' => 'A'], ['id' => 'o'], 'client'));
