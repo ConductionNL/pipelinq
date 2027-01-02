@@ -120,7 +120,6 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
-import { getLanguage } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppSettingsSection,
@@ -130,6 +129,7 @@ import {
 	NcNoteCard,
 } from '@nextcloud/vue'
 import ContactImportDialog from '../../dialogs/ContactImportDialog.vue'
+import { formatRunTime } from '../../utils/runTime.js'
 
 const BASE = '/apps/pipelinq/api/contacts-sync'
 
@@ -166,13 +166,7 @@ export default {
 			if (!run || !run.at) {
 				return this.t('pipelinq', 'Never')
 			}
-			const when = new Date(run.at)
-			const shown = Number.isNaN(when.getTime())
-				? run.at
-				: when.toLocaleString(getLanguage(), {
-						dateStyle: 'medium',
-						timeStyle: 'short',
-					})
+			const shown = formatRunTime(run.at)
 			const updated = Number(run.updated) || 0
 			return this.n(
 				'pipelinq',
@@ -282,6 +276,8 @@ export default {
 }
 </script>
 
+<style scoped src="./syncFacts.css"></style>
+
 <style scoped>
 .contacts-sync {
 	display: flex;
@@ -295,21 +291,7 @@ export default {
 }
 
 .contacts-sync__facts {
-	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 4px 16px;
 	margin: 0;
-}
-
-.contacts-sync__facts dt,
-.contacts-sync__facts dd {
-	margin: 0;
-	/* Nextcloud's server.css gives every dt and dd 12px padding, and dt a
-	   130px width aligned to the end; the board draws compact rows. */
-	width: auto;
-	padding: 0;
-	text-align: start;
-	white-space: normal;
 }
 
 .contacts-sync__actions {

@@ -121,7 +121,6 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { getLanguage } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppSettingsSection,
@@ -130,6 +129,7 @@ import {
 	NcLoadingIcon,
 	NcTextField,
 } from '@nextcloud/vue'
+import { formatRunTime } from '../../utils/runTime.js'
 
 const BASE = '/apps/pipelinq/api/sync/email'
 
@@ -165,13 +165,7 @@ export default {
 			if (!this.status.lastRunAt) {
 				return this.t('pipelinq', 'Never')
 			}
-			const when = new Date(this.status.lastRunAt)
-			return Number.isNaN(when.getTime())
-				? this.status.lastRunAt
-				: when.toLocaleString(getLanguage(), {
-						dateStyle: 'medium',
-						timeStyle: 'short',
-					})
+			return formatRunTime(this.status.lastRunAt)
 		},
 	},
 
@@ -319,6 +313,8 @@ export default {
 }
 </script>
 
+<style scoped src="./syncFacts.css"></style>
+
 <style scoped>
 .email-calendar {
 	display: flex;
@@ -338,21 +334,7 @@ export default {
 }
 
 .email-calendar__facts {
-	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 4px 16px;
 	margin: 8px 0 0;
-}
-
-.email-calendar__facts dt,
-.email-calendar__facts dd {
-	margin: 0;
-	/* Nextcloud's server.css gives every dt and dd 12px padding, and dt a
-	   130px width aligned to the end; the board draws compact rows. */
-	width: auto;
-	padding: 0;
-	text-align: start;
-	white-space: normal;
 }
 
 .email-calendar__facts dt {
