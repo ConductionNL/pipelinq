@@ -48,12 +48,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SocialAccountServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCA\Pipelinq\Service\Social\SocialAdapterRegistry;
-use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
+use OCA\Pipelinq\Service\Social\SocialReadiness;
 use OCA\Pipelinq\Service\Support\ClientWritableFields;
 use OCP\IGroupManager;
 use Override;
@@ -294,7 +295,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 		$readiness = $this->registry->readinessFor(network: $owner['network']);
 		$account['status'] = self::STATUS_PENDING;
 		$account['statusReason'] = '';
-		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
+		if ($readiness['state'] === SocialReadiness::NOT_CONFIGURED) {
 			$account['status'] = self::STATUS_NOT_CONFIGURED;
 			$account['statusReason'] = $readiness['reason'];
 		}
@@ -338,7 +339,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	private function connectParameters(array $account, array $request): array {
 		$network = (string)($account['network'] ?? '');
 		$readiness = $this->registry->readinessFor(network: $network);
-		if ($readiness['state'] === SocialBrokerGateway::NOT_CONFIGURED) {
+		if ($readiness['state'] === SocialReadiness::NOT_CONFIGURED) {
 			// Refuse, and say what is missing. The account is left as it is: a
 			// row sitting in `pending` would read as a connection under way.
 			$this->store->save(
@@ -394,7 +395,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 		return [
 			'provider' => $this->registry->providerFor(network: $network),
 			'scope' => $scope,
-			'allowedApps' => [SocialBrokerGateway::APP_ID],
+			'allowedApps' => [AppIdentity::APP_ID],
 			'name' => trim((string)($account['displayName'] ?? $account['handle'] ?? $network)),
 		];
 	}//end connectFor()
