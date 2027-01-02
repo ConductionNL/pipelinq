@@ -293,7 +293,26 @@ class ContractService implements ContractServiceInterface {
 	 */
 	#[Override]
 	public function buildSuccessorDraft(array $predecessor): array {
-		$successorStart = $this->dayAfter(date: (string)($predecessor['endDate'] ?? ''));
+		return $this->carriedTerms(predecessor: $predecessor)
+			+ ['startDate' => $this->dayAfter(date: (string)($predecessor['endDate'] ?? ''))]
+			+ $this->carriedRenewal(predecessor: $predecessor)
+			+ [
+				'status' => 'draft',
+				'ownerId' => (string)($predecessor['ownerId'] ?? ''),
+				'predecessorContractRef' => (string)($predecessor['id'] ?? ($predecessor['uuid'] ?? '')),
+				'renewalLeadOutcome' => '',
+				'noticeReminderSent' => false,
+			];
+	}//end buildSuccessorDraft()
+
+	/**
+	 * The commercial terms a successor draft takes over from its predecessor.
+	 *
+	 * @param array<string, mixed> $predecessor The predecessor contract.
+	 *
+	 * @return array<string, mixed> Title, client, lines, billing interval, value and currency.
+	 */
+	private function carriedTerms(array $predecessor): array {
 		$valuePerInterval = (float)($predecessor['valuePerInterval'] ?? 0);
 
 		return [
@@ -304,16 +323,22 @@ class ContractService implements ContractServiceInterface {
 			'valuePerInterval' => $valuePerInterval,
 			'value' => $valuePerInterval,
 			'currency' => (string)($predecessor['currency'] ?? 'EUR'),
-			'startDate' => $successorStart,
+		];
+	}//end carriedTerms()
+
+	/**
+	 * The renewal settings a successor draft takes over from its predecessor.
+	 *
+	 * @param array<string, mixed> $predecessor The predecessor contract.
+	 *
+	 * @return array<string, mixed> Auto-renew and the notice period in days.
+	 */
+	private function carriedRenewal(array $predecessor): array {
+		return [
 			'autoRenew' => (bool)($predecessor['autoRenew'] ?? false),
 			'noticePeriodDays' => (int)($predecessor['noticePeriodDays'] ?? 0),
-			'status' => 'draft',
-			'ownerId' => (string)($predecessor['ownerId'] ?? ''),
-			'predecessorContractRef' => (string)($predecessor['id'] ?? ($predecessor['uuid'] ?? '')),
-			'renewalLeadOutcome' => '',
-			'noticeReminderSent' => false,
 		];
-	}//end buildSuccessorDraft()
+	}//end carriedRenewal()
 
 	/**
 	 * The day after a date.
