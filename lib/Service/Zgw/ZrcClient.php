@@ -119,9 +119,7 @@ class ZrcClient implements ZrcClientInterface {
 		$client = $this->requireClient(endpoint: $endpoint);
 
 		$response = $this->api->callComponent(
-			componentUrl: $url,
-			method: 'GET',
-			path: '',
+			request: new ZgwRequest(componentUrl: $url, method: 'GET', path: ''),
 			client: $client
 		);
 
@@ -176,11 +174,8 @@ class ZrcClient implements ZrcClientInterface {
 		);
 
 		$response = $this->api->callComponent(
-			componentUrl: $zrcUrl,
-			method: 'POST',
-			path: '/statussen',
-			client: $client,
-			body: $body
+			request: new ZgwRequest(componentUrl: $zrcUrl, method: 'POST', path: '/statussen', body: $body),
+			client: $client
 		);
 
 		return (string)($response['headers']['location'] ?? $response['body']['url'] ?? '');
@@ -199,9 +194,7 @@ class ZrcClient implements ZrcClientInterface {
 	public function getStatus(array $endpoint, string $statusUrl): array {
 		$client = $this->requireClient(endpoint: $endpoint);
 		$response = $this->api->callComponent(
-			componentUrl: $statusUrl,
-			method: 'GET',
-			path: '',
+			request: new ZgwRequest(componentUrl: $statusUrl, method: 'GET', path: ''),
 			client: $client
 		);
 		return $response['body'];
@@ -268,11 +261,13 @@ class ZrcClient implements ZrcClientInterface {
 	 */
 	private function listRollen(ZrcConnection $zrc, InitiatorLink $link): mixed {
 		$existing = $this->api->callComponent(
-			componentUrl: $zrc->url,
-			method: 'GET',
-			path: '/rollen',
-			client: $zrc->client,
-			query: ['zaak' => $link->caseUrl(), 'betrokkeneType' => self::contactIdentification(contact: $link->rol->contact)[0]]
+			request: new ZgwRequest(
+				componentUrl: $zrc->url,
+				method: 'GET',
+				path: '/rollen',
+				query: ['zaak' => $link->caseUrl(), 'betrokkeneType' => self::contactIdentification(contact: $link->rol->contact)[0]]
+			),
+			client: $zrc->client
 		);
 
 		return $existing['body']['results'] ?? $existing['body'];
@@ -341,11 +336,8 @@ class ZrcClient implements ZrcClientInterface {
 		];
 
 		$response = $this->api->callComponent(
-			componentUrl: $zrc->url,
-			method: 'POST',
-			path: '/rollen',
-			client: $zrc->client,
-			body: $body
+			request: new ZgwRequest(componentUrl: $zrc->url, method: 'POST', path: '/rollen', body: $body),
+			client: $zrc->client
 		);
 
 		return (string)($response['headers']['location'] ?? $response['body']['url'] ?? '');

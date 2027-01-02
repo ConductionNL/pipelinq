@@ -150,13 +150,8 @@ class ZgwApiClient implements ZgwApiClientInterface {
 	 * map. The headers map is keyed lowercase for case-insensitive lookup
 	 * (e.g. `etag`, `location`).
 	 *
-	 * @param string $componentUrl Component base URL (no trailing slash).
-	 * @param string $method HTTP method (GET/POST/PATCH/PUT/DELETE).
-	 * @param string $path Path appended to the base URL (with leading slash).
+	 * @param ZgwRequest $request The component URL, method, path, body, extra headers and query.
 	 * @param array<string, mixed> $client ZgwClient record.
-	 * @param array<string, mixed>|null $body Optional JSON-encodable body.
-	 * @param array<string, string> $extraHeaders Extra headers (e.g. If-Match).
-	 * @param array<string, string|int> $query Optional query parameters.
 	 *
 	 * @return array{status:int, body:array<string,mixed>, headers:array<string,string>}
 	 *
@@ -166,20 +161,13 @@ class ZgwApiClient implements ZgwApiClientInterface {
 	 *
 	 * @spec openspec/specs/zgw-api-bridge/spec.md#REQ-ZGW-001
 	 */
-	public function callComponent(
-		string $componentUrl,
-		string $method,
-		string $path,
-		array $client,
-		?array $body = null,
-		array $extraHeaders = [],
-		array $query = [],
-	): array {
+	public function callComponent(ZgwRequest $request, array $client): array {
 		$jwt = $this->mintJwt(client: $client, expiresIn: (int)($client['tokenLifespanSeconds'] ?? 3600));
-		$url = self::withQuery(url: rtrim($componentUrl, '/') . '/' . ltrim($path, '/'), query: $query);
-		$options = $this->requestOptions(headers: array_merge(['Authorization' => 'Bearer ' . $jwt], self::DEFAULT_HEADERS, $extraHeaders), body: $body);
+		$url = self::withQuery(url: rtrim($request->componentUrl, '/') . '/' . ltrim($request->path, '/'), query: $request->query);
+		$headers = array_merge(['Authorization' => 'Bearer ' . $jwt], self::DEFAULT_HEADERS, $request->extraHeaders);
+		$options = $this->requestOptions(headers: $headers, body: $request->body);
 
-		return $this->send(method: $method, request: ['url' => $url, 'options' => $options]);
+		return $this->send(method: $request->method, request: ['url' => $url, 'options' => $options]);
 	}//end callComponent()
 
 	/**

@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\Zgw\RolAssignment;
 use OCA\Pipelinq\Service\Zgw\RolType;
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
 use OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use OCA\Pipelinq\Service\Zgw\ZrcClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -89,9 +90,9 @@ class ZrcClientTest extends TestCase {
 		$api->expects(self::once())
 			->method('callComponent')
 			->willReturnCallback(
-				static function (string $componentUrl, string $method, string $path, array $client): array {
-					if ($method !== 'GET' || $path !== '/rollen') {
-						throw new \RuntimeException('unexpected ' . $method . ' ' . $path);
+				static function (ZgwRequest $request, array $client): array {
+					if ($request->method !== 'GET' || $request->path !== '/rollen') {
+						throw new \RuntimeException('unexpected ' . $request->method . ' ' . $request->path);
 					}
 					return [
 						'status' => 200,

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Zgw;
 
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
 use OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use OCA\Pipelinq\Service\Zgw\ZgwResourceNotFoundException;
 use OCA\Pipelinq\Service\Zgw\ZtcClient;
 use OCP\IAppConfig;
@@ -199,8 +200,8 @@ class ZtcLookupGoldenTest extends TestCase {
 		$answers = $case['answers'];
 		$api = $this->createMock(type: ZgwApiClient::class);
 		$api->method('callComponent')->willReturnCallback(
-			function (mixed ...$args) use (&$answers): array {
-				$this->calls[] = ['callComponent' => $args];
+			function (ZgwRequest $request, array $client) use (&$answers): array {
+				$this->calls[] = ['callComponent' => [$request->componentUrl, $request->method, $request->path, $client, $request->body, $request->extraHeaders, $request->query]];
 				$answer = array_shift($answers);
 				if ($answer === '404') {
 					throw new ZgwResourceNotFoundException(url: 'gone');
