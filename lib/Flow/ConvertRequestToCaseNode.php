@@ -112,12 +112,11 @@ class ConvertRequestToCaseNode implements ICallFlowNode {
 		}
 
 		$inputs = (array)($call->context['inputs'] ?? []);
-		$out    = [];
-		foreach ($call->items as $item) {
-			$out[] = $this->convertItem(item: $item, inputs: $inputs);
-		}
 
-		return $out;
+		return $this->convertEach(
+			call: $call,
+			convert: fn (mixed $item): array => $this->convertItem(item: $item, inputs: $inputs)
+		);
 	}//end execute()
 
 	/**

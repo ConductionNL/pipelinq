@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Flow;
 
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\Pipelinq\Flow\ConvertRequestToCaseNode;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Handover\SemanticHandover;
@@ -110,4 +111,29 @@ class HandoverNodeShellTest extends TestCase {
 		$this->node->validateConfig(['anything' => 'goes']);
 		$this->addToAssertionCount(1);
 	}//end testAnyConfigIsAccepted()
+
+	/**
+	 * Every item is converted in order and the converted items are returned in the same order.
+	 *
+	 * @return void
+	 */
+	public function testConvertEachReturnsTheConvertedItemsInOrder(): void {
+		$call   = new FlowNodeCall(items: ['a', 'b', 'c']);
+		$method = new \ReflectionMethod(ConvertRequestToCaseNode::class, 'convertEach');
+
+		$out = $method->invoke($this->node, $call, fn (mixed $item): array => ['item' => $item.'!']);
+
+		$this->assertSame([['item' => 'a!'], ['item' => 'b!'], ['item' => 'c!']], $out);
+	}//end testConvertEachReturnsTheConvertedItemsInOrder()
+
+	/**
+	 * A call without items converts nothing and returns an empty list.
+	 *
+	 * @return void
+	 */
+	public function testConvertEachWithoutItemsReturnsNothing(): void {
+		$method = new \ReflectionMethod(ConvertRequestToCaseNode::class, 'convertEach');
+
+		$this->assertSame([], $method->invoke($this->node, new FlowNodeCall(items: []), fn (mixed $item): array => [$item]));
+	}//end testConvertEachWithoutItemsReturnsNothing()
 }//end class
