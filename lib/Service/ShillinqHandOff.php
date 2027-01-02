@@ -85,6 +85,8 @@ abstract class ShillinqHandOff {
 	 * The shared Shillinq CloudEvent delivery on this service's container and logger.
 	 *
 	 * @return ShillinqCloudEvents The delivery.
+	 *
+	 * @spec openspec/specs/time-approval-workflow/spec.md#requirement-approved-time-entries-are-emitted-to-shillinqs-time-intake
 	 */
 	protected function cloudEvents(): ShillinqCloudEvents {
 		return new ShillinqCloudEvents(container: $this->container, logger: $this->logger);
