@@ -40,6 +40,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceSourceProvider;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\JsonSerializableToArray;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\IAppConfig;
@@ -102,8 +103,8 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 * @var array<string, string>
 	 */
 	private const SOURCE_TICKET_TYPES = [
-		'ticket_request' => TicketService::TYPE_REQUEST,
-		'ticket_contactmoment' => TicketService::TYPE_CONTACTMOMENT,
+		'ticket_request' => TicketServiceInterface::TYPE_REQUEST,
+		'ticket_contactmoment' => TicketServiceInterface::TYPE_CONTACTMOMENT,
 	];
 
 	/**
@@ -121,7 +122,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly ?TicketService $ticketService = null,
+		private readonly ?TicketServiceInterface $ticketService = null,
 	) {
 	}//end __construct()
 
@@ -314,12 +315,12 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	/**
 	 * The ticket supertype resolver: the one given, or the container's.
 	 *
-	 * @return TicketService The resolver.
+	 * @return TicketServiceInterface The resolver.
 	 *
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
 	 */
-	private function tickets(): TicketService {
-		return $this->ticketService ?? $this->container->get(TicketService::class);
+	private function tickets(): TicketServiceInterface {
+		return $this->ticketService ?? $this->container->get(TicketServiceInterface::class);
 	}//end tickets()
 
 	/**

@@ -66,16 +66,16 @@ class KvkCompanyLookup {
 	public function company(string $number): array {
 		$rows = $this->leaf->kvkCompany(kvkNumber: $number);
 		if ($rows === null) {
-			return ['checkStatus' => ClientIdentifierChecks::STATUS_UNAVAILABLE, 'company' => null];
+			return ['checkStatus' => ClientIdentifierStatus::UNAVAILABLE, 'company' => null];
 		}
 
 		foreach ($rows as $row) {
 			if ((string)($row['kvkNummer'] ?? '') === $number) {
-				return ['checkStatus' => ClientIdentifierChecks::STATUS_VALID, 'company' => $row];
+				return ['checkStatus' => ClientIdentifierStatus::VALID, 'company' => $row];
 			}
 		}
 
-		return ['checkStatus' => ClientIdentifierChecks::STATUS_INVALID, 'company' => null];
+		return ['checkStatus' => ClientIdentifierStatus::INVALID, 'company' => null];
 	}//end company()
 
 	/**

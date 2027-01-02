@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\RefusesInvalidWebhookSignature;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
 use OCP\AppFramework\Controller;
@@ -57,6 +58,8 @@ use Throwable;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
 class AppointmentPaymentWebhookController extends Controller {
+	use RefusesInvalidWebhookSignature;
+
 	/**
 	 * Constructor.
 	 *
@@ -137,16 +140,7 @@ class AppointmentPaymentWebhookController extends Controller {
 			return null;
 		}
 
-		$this->logger->warning(
-			'AppointmentPaymentWebhookController: invalid signature',
-			['ip' => $this->request->getRemoteAddress()]
-		);
-		// 422 — matches BlastWebhookController convention; signals
-		// signature failure without surfacing session-auth status.
-		return new JSONResponse(
-			['error' => 'Invalid webhook signature'],
-			Http::STATUS_UNPROCESSABLE_ENTITY
-		);
+		return $this->invalidSignatureRefusal(logMessage: 'AppointmentPaymentWebhookController: invalid signature');
 	}//end signatureRefusal()
 
 	/**

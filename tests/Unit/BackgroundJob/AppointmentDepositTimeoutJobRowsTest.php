@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\AppointmentDepositTimeoutJob;
+use OCA\Pipelinq\BackgroundJob\RegisterJobContext;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -79,7 +80,7 @@ class AppointmentDepositTimeoutJobRowsTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ['register' => 'pipelinq', 'booking_schema' => 'booking'][$key] ?? $default
 		);
 
-		$job = new AppointmentDepositTimeoutJob($this->createMock(ITimeFactory::class), $container, $config, $deposits, $this->createMock(LoggerInterface::class), new RegisterResolverService($config));
+		$job = new AppointmentDepositTimeoutJob($this->createMock(ITimeFactory::class), new RegisterJobContext($container, $config, $this->createMock(LoggerInterface::class), new RegisterResolverService($config)), $deposits);
 		$method = new \ReflectionMethod($job, 'run');
 		$method->invoke($job, null);
 	}//end runWith()

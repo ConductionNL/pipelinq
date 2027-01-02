@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\NotificationService;
 use OCA\Pipelinq\Service\ObjectEventDispatcher;
 use OCA\Pipelinq\Service\ObjectEventTarget;
@@ -84,11 +85,8 @@ class ObjectEventDispatcherStatusChangeTest extends TestCase {
 			newStatus: 'completed'
 		);
 		$this->notifyService->expects($this->once())->method('notifyStatusChange')->with(
-			title: 'Storing waterleiding',
-			newStatus: 'completed',
-			assigneeUserId: 'jan',
-			objectId: '456',
-			author: 'admin'
+			new ObjectNotice(title: 'Storing waterleiding', recipientId: 'jan', objectId: '456', author: 'admin'),
+			'completed'
 		);
 
 		$this->dispatcher->dispatchStatusChange('Storing waterleiding', '456', 'completed', 'jan');

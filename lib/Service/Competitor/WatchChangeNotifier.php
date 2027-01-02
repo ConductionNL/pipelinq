@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Competitor;
 
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\NotificationService;
 
 /**
@@ -52,11 +52,11 @@ class WatchChangeNotifier {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore     $store         Reads the competitor the watch belongs to.
+	 * @param ConfiguredListObjectStoreInterface     $store         Reads the competitor the watch belongs to.
 	 * @param NotificationService $notifications Sends the notification.
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private NotificationService $notifications,
 	) {
 	}//end __construct()

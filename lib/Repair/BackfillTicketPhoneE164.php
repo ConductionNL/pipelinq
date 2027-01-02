@@ -28,15 +28,11 @@ namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Kernel\Contracts\TicketPhoneNumberInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
-use OCA\Pipelinq\Repair\Support\TicketBackfillRows;
-use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\JsonSerializableToArray;
+use OCA\Pipelinq\Repair\Support\TicketBackfillStep;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Walks the tickets in batches and stores the number each is about in E.164
@@ -46,16 +42,7 @@ use Throwable;
  *
  * @spec openspec/changes/contact-moments-phone-lookup/tasks.md#task-1.3
  */
-class BackfillTicketPhoneE164 implements IRepairStep {
-	use FirstAdminUser;
-	use TicketBackfillRows;
-	use JsonSerializableToArray;
-
-	/**
-	 * Tickets read per batch.
-	 */
-	public const BATCH_SIZE = 500;
-
+class BackfillTicketPhoneE164 extends TicketBackfillStep {
 	/**
 	 * Constructor.
 	 *
@@ -65,11 +52,12 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 	 * @param LoggerInterface   $logger        PSR logger.
 	 */
 	public function __construct(
-		private readonly TicketServiceInterface $ticketService,
+		TicketServiceInterface $ticketService,
 		private readonly TicketPhoneNumberInterface $phoneNumber,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
+		IGroupManager $groupManager,
+		LoggerInterface $logger,
 	) {
+		parent::__construct(ticketService: $ticketService, groupManager: $groupManager, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -95,25 +83,16 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		if ($this->ticketService->isConfigured() === false) {
-			$output->info('Ticket surface not configured — skipping the ticket phone backfill.');
-			return;
-		}
-
-		$tally  = ['updated' => 0, 'unchanged' => 0];
-		$offset = 0;
-		do {
-			$rows = $this->batch(offset: $offset);
-			foreach ($rows as $row) {
-				$tally[$this->backfill(row: $row)]++;
-			}
-
-			$offset += self::BATCH_SIZE;
-			$more    = (count($rows) === self::BATCH_SIZE);
-		} while ($more === true);
-
-		$output->info(
-			sprintf('Ticket phone numbers: %d stored in E.164, %d unchanged.', $tally['updated'], $tally['unchanged'])
+		$this->backfillTickets(
+			output: $output,
+			skipNotice: 'Ticket surface not configured — skipping the ticket phone backfill.',
+			tally: ['updated' => 0, 'unchanged' => 0],
+			backfill: fn (array $row): string => $this->backfill(row: $row),
+			summary: static fn (array $tally): string => sprintf(
+				'Ticket phone numbers: %d stored in E.164, %d unchanged.',
+				$tally['updated'],
+				$tally['unchanged']
+			)
 		);
 	}//end run()
 
@@ -126,20 +105,14 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 	 */
 	private function backfill(array $row): string {
 		$e164 = $this->phoneNumber->e164(ticket: $row);
-		$uuid = (string) ($row['id'] ?? ($row['uuid'] ?? ''));
+		$uuid = $this->ticketUuid(row: $row);
 		if ($e164 === null || $uuid === '' || ($row[TicketPhoneNumberInterface::FIELD] ?? null) === $e164) {
 			return 'unchanged';
 		}
 
 		$row[TicketPhoneNumberInterface::FIELD] = $e164;
 
-		try {
-			$this->saveTicket(row: $row, uuid: $uuid);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'BackfillTicketPhoneE164: failed to save ticket',
-				['uuid' => $uuid, 'exception' => $e->getMessage()]
-			);
+		if ($this->trySaveTicket(uuid: $uuid, label: 'BackfillTicketPhoneE164', prepare: static fn (): array => $row) === false) {
 			return 'unchanged';
 		}
 

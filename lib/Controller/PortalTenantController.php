@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalTenantReaderInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
@@ -52,13 +52,13 @@ class PortalTenantController extends PortalApiController {
 	 * @param IRequest $request The request.
 	 * @param PortalRequestGuardInterface $guard The portal guard.
 	 * @param LoggerInterface $logger The logger.
-	 * @param PortalTenantServiceInterface $tenant The tenant service.
+	 * @param PortalTenantReaderInterface $tenant The tenant service.
 	 */
 	public function __construct(
 		IRequest $request,
 		PortalRequestGuardInterface $guard,
 		LoggerInterface $logger,
-		private PortalTenantServiceInterface $tenant,
+		private PortalTenantReaderInterface $tenant,
 	) {
 		parent::__construct(request: $request, guard: $guard, logger: $logger);
 	}//end __construct()

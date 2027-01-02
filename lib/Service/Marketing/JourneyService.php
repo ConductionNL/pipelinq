@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\JourneyServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -77,7 +78,7 @@ class JourneyService implements JourneyServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object plumbing.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object plumbing.
 	 * @param JourneyFlowCompiler $compiler Journey to flow document.
 	 * @param ContainerInterface $container DI container, for the duck-typed flow engine.
 	 * @param ITimeFactory $time Clock.
@@ -86,7 +87,7 @@ class JourneyService implements JourneyServiceInterface {
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-journey-is-an-openregister-flow-and-pipelinq-ships-no-scheduler
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private JourneyFlowCompiler $compiler,
 		private ContainerInterface $container,
 		private ITimeFactory $time,

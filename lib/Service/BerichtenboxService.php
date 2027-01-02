@@ -40,6 +40,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Berichtenbox\CaseStatusMessage;
 use OCA\Pipelinq\Service\Berichtenbox\MessageOptions;
 use OCA\Pipelinq\Util\OptionalPayloadToArray;
@@ -115,7 +116,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @param EmailFallbackSender $emailFallback Email fallback sender.
 	 * @param DeliveryAuditLogger $auditLogger Audit logger.
 	 * @param DutchHolidayCalendar $holidayCalendar Working-day helper.
-	 * @param TicketService $ticketService Resolver for the unified ticket schema.
+	 * @param TicketServiceInterface $ticketService Resolver for the unified ticket schema.
 	 * @param LoggerInterface $logger NC logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
 	 *
@@ -135,7 +136,7 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 		private readonly EmailFallbackSender $emailFallback,
 		private readonly DeliveryAuditLogger $auditLogger,
 		private readonly DutchHolidayCalendar $holidayCalendar,
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 	) {

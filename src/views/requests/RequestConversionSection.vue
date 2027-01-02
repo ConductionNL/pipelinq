@@ -65,6 +65,7 @@
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import ConvertToCaseDialog from '../../dialogs/ConvertToCaseDialog.vue'
+import handoffSectionMixin from '../../mixins/handoffSectionMixin.js'
 import {
 	handoffAvailability,
 	handoffRefusal,
@@ -72,7 +73,6 @@ import {
 	postHandoff,
 } from '../../services/semanticHandoffApi.js'
 import { useObjectStore } from '../../store/modules/object.js'
-import { sectionObjectId } from '../../utils/sectionContext.js'
 
 /**
  * @param {?{caseType: (string|undefined), keepOpen: (boolean|undefined), informCustomer: (boolean|undefined)}} choice What the dialog asked.
@@ -116,9 +116,7 @@ export default {
 		NcNoteCard,
 	},
 
-	inject: {
-		cnSectionContext: { default: null },
-	},
+	mixins: [handoffSectionMixin],
 
 	props: {
 		/** The request id (token-resolved from `@objectId` by CnBodySections). */
@@ -132,9 +130,6 @@ export default {
 
 	data() {
 		return {
-			loading: false,
-			busy: false,
-			availability: { ...DEFAULT_AVAILABILITY },
 			dialogOpen: false,
 			ticket: {},
 			requester: '',
@@ -143,12 +138,9 @@ export default {
 	},
 
 	computed: {
-		/** The resolved request id — prop wins, else the injected section context. */
-		/**
-		 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
-		 */
-		resolvedId() {
-			return this.requestId || sectionObjectId(this.cnSectionContext)
+		/** The request id from the section's own prop. */
+		ownId() {
+			return this.requestId
 		},
 
 		/**
@@ -171,18 +163,6 @@ export default {
 		/** Whether this section has anything to render at all (else it stays hidden). */
 		hasContent() {
 			return this.showConvertButton || this.isConverted
-		},
-	},
-
-	watch: {
-		resolvedId: {
-			immediate: true,
-			/**
-			 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
-			 */
-			handler() {
-				this.loadAvailability()
-			},
 		},
 	},
 
@@ -212,30 +192,26 @@ export default {
 			}
 		},
 
+		/** Nothing on offer: what the section shows before and without an answer. */
+		emptyAvailability() {
+			return { ...DEFAULT_AVAILABILITY }
+		},
+
 		/**
-		 * Fetch the current conversion availability for this request.
+		 * What the conversion handoff offers for this request.
 		 *
+		 * @param {string} id The request id.
+		 * @return {Promise<object>} The availability.
 		 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
 		 */
-		async loadAvailability() {
-			if (!this.resolvedId) {
-				this.availability = { ...DEFAULT_AVAILABILITY }
-				return
-			}
-			this.loading = true
-			try {
-				const data = await handoffAvailability('request', this.resolvedId)
-				this.availability = {
-					available: !!data.available,
-					status: data.status || '',
-					canConvert: !!data.canConvert,
-					caseReference: data.caseReference || '',
-					caseTypeSource: data.caseTypeSource || null,
-				}
-			} catch {
-				this.availability = { ...DEFAULT_AVAILABILITY }
-			} finally {
-				this.loading = false
+		async fetchAvailability(id) {
+			const data = await handoffAvailability('request', id)
+			return {
+				available: !!data.available,
+				status: data.status || '',
+				canConvert: !!data.canConvert,
+				caseReference: data.caseReference || '',
+				caseTypeSource: data.caseTypeSource || null,
 			}
 		},
 
@@ -321,26 +297,10 @@ export default {
 }
 </script>
 
+<style scoped src="../handoffSectionLayout.css"></style>
+
 <style scoped lang="scss">
 @use '../../assets/scss/shared-rules.scss' as *;
-
-.request-conversion-section {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
-
-.request-conversion-section__reference {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.request-conversion-section__reference-label {
-	color: var(--color-text-maxcontrast);
-	font-size: 13px;
-}
 
 .request-conversion-section__reference-value {
 	@include reference-value;

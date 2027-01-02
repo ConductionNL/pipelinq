@@ -25,16 +25,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosTransactionServiceInterface;
+use OCA\Pipelinq\Controller\Support\PosControllerContext;
 use OCA\Pipelinq\Controller\Support\PosControllerResponses;
-use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * Controller for POS transaction lifecycle endpoints.
@@ -52,7 +48,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-05-31-pos-transaction-core/tasks.md#2.2
  * @spec openspec/changes/archive/2026-06-01-pos-lifecycle-guard-adoption/tasks.md#3.1
  */
-class PosTransactionController extends Controller {
+class PosTransactionController extends PosLifecycleController {
 	use PosControllerResponses;
 
 	/**
@@ -60,18 +56,14 @@ class PosTransactionController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param PosTransactionServiceInterface $service The POS transaction service.
-	 * @param IUserSession $userSession The user session.
-	 * @param IL10N $l10n The localization service.
-	 * @param LoggerInterface $logger The logger.
+	 * @param PosControllerContext $context The user session, translator and logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private PosTransactionServiceInterface $service,
-		private IUserSession $userSession,
-		private IL10N $l10n,
-		private LoggerInterface $logger,
+		PosControllerContext $context,
 	) {
-		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		parent::__construct(request: $request, context: $context);
 	}//end __construct()
 
 	/**
@@ -85,13 +77,8 @@ class PosTransactionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function confirm(string $id): JSONResponse {
-		$uid = $this->requireUserId();
-		if ($uid instanceof JSONResponse) {
-			return $uid;
-		}
-
-		return $this->run(
-			action: fn (): array => $this->service->confirmTransaction(id: $id, userId: $uid),
+		return $this->runAsUser(
+			action: fn (string $uid): array => $this->service->confirmTransaction(id: $id, userId: $uid),
 			label: 'confirm'
 		);
 	}//end confirm()
@@ -107,13 +94,8 @@ class PosTransactionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function settle(string $id): JSONResponse {
-		$uid = $this->requireUserId();
-		if ($uid instanceof JSONResponse) {
-			return $uid;
-		}
-
-		return $this->run(
-			action: fn (): array => $this->service->settleTransaction(id: $id, userId: $uid),
+		return $this->runAsUser(
+			action: fn (string $uid): array => $this->service->settleTransaction(id: $id, userId: $uid),
 			label: 'settle'
 		);
 	}//end settle()
@@ -129,14 +111,9 @@ class PosTransactionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function refund(string $id): JSONResponse {
-		$uid = $this->requireUserId();
-		if ($uid instanceof JSONResponse) {
-			return $uid;
-		}
-
 		$reason = (string)$this->request->getParam('reason', '');
-		return $this->run(
-			action: fn (): array => $this->service->refundTransaction(id: $id, reason: $reason, userId: $uid),
+		return $this->runAsUser(
+			action: fn (string $uid): array => $this->service->refundTransaction(id: $id, reason: $reason, userId: $uid),
 			label: 'refund'
 		);
 	}//end refund()
@@ -152,13 +129,8 @@ class PosTransactionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function park(string $id): JSONResponse {
-		$uid = $this->requireUserId();
-		if ($uid instanceof JSONResponse) {
-			return $uid;
-		}
-
-		return $this->run(
-			action: fn (): array => $this->service->parkTransaction(id: $id, userId: $uid),
+		return $this->runAsUser(
+			action: fn (string $uid): array => $this->service->parkTransaction(id: $id, userId: $uid),
 			label: 'park'
 		);
 	}//end park()
@@ -174,13 +146,8 @@ class PosTransactionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function resume(string $id): JSONResponse {
-		$uid = $this->requireUserId();
-		if ($uid instanceof JSONResponse) {
-			return $uid;
-		}
-
-		return $this->run(
-			action: fn (): array => $this->service->resumeTransaction(id: $id, userId: $uid),
+		return $this->runAsUser(
+			action: fn (string $uid): array => $this->service->resumeTransaction(id: $id, userId: $uid),
 			label: 'resume'
 		);
 	}//end resume()

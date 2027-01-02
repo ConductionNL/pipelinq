@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\NoteEventServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\NotesServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SettingsReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Middleware\CrmPrivileged;
 use OCP\AppFramework\Controller;
@@ -94,7 +94,7 @@ class NotesController extends Controller {
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectService $objectService OpenRegister's object service.
 	 * @param IGroupManager $groupManager The group manager.
-	 * @param SettingsServiceInterface $settingsService The settings service.
+	 * @param SettingsReaderInterface $settingsService The settings service.
 	 * @param TicketServiceInterface $ticketService The unified ticket resolver.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud controllers are wired
@@ -110,7 +110,7 @@ class NotesController extends Controller {
 		private LoggerInterface $logger,
 		private ObjectService $objectService,
 		private IGroupManager $groupManager,
-		private SettingsServiceInterface $settingsService,
+		private SettingsReaderInterface $settingsService,
 		private TicketServiceInterface $ticketService,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -148,7 +148,7 @@ class NotesController extends Controller {
 	 * cannot be read fails closed, mirroring objectExists()'s contract.
 	 *
 	 * @param mixed $object The object returned by OpenRegister.
-	 * @param string $ticketType The expected TicketService::TYPE_* value.
+	 * @param string $ticketType The expected TicketServiceInterface::TYPE_* value.
 	 *
 	 * @return bool Whether the object is a ticket of that subtype.
 	 */
@@ -254,12 +254,9 @@ class NotesController extends Controller {
 	 */
 	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function list(string $objectType, string $objectId): JSONResponse {
-		if (in_array($objectType, NotesServiceInterface::VALID_TYPES, true) === false) {
-			return new JSONResponse(['error' => $this->l10n->t('Invalid object type')], 400);
-		}
-
-		if ($this->objectExists(objectType: $objectType, objectId: $objectId) === false) {
-			return new JSONResponse(['error' => $this->l10n->t('Object not found')], Http::STATUS_NOT_FOUND);
+		$refusal = $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -288,6 +285,23 @@ class NotesController extends Controller {
 	 */
 	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function create(string $objectType, string $objectId): JSONResponse {
+		$refusal = $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->addNoteFromRequest(objectType: $objectType, objectId: $objectId);
+	}//end create()
+
+	/**
+	 * The refusal for an unknown object type or a missing object, or null.
+	 *
+	 * @param string $objectType The object type.
+	 * @param string $objectId   The object ID.
+	 *
+	 * @return JSONResponse|null The 400 or 404 response, or null when the object exists.
+	 */
+	private function unknownObjectRefusal(string $objectType, string $objectId): ?JSONResponse {
 		if (in_array($objectType, NotesServiceInterface::VALID_TYPES, true) === false) {
 			return new JSONResponse(['error' => $this->l10n->t('Invalid object type')], 400);
 		}
@@ -296,8 +310,8 @@ class NotesController extends Controller {
 			return new JSONResponse(['error' => $this->l10n->t('Object not found')], Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->addNoteFromRequest(objectType: $objectType, objectId: $objectId);
-	}//end create()
+		return null;
+	}//end unknownObjectRefusal()
 
 	/**
 	 * Add the requested note to an authorised object and trigger its note events.
@@ -342,18 +356,15 @@ class NotesController extends Controller {
 	 */
 	#[CrmPrivileged(shape: CrmPrivileged::SHAPE_TRANSLATED)]
 	public function deleteAll(string $objectType, string $objectId): JSONResponse {
-		$uid = $this->userSession->getUser()?->getUID() ?? '';
+		$uid = ($this->userSession->getUser()?->getUID() ?? '');
 
 		if ($this->groupManager->isAdmin($uid) === false) {
 			return new JSONResponse(['error' => $this->l10n->t('Admin privileges required')], Http::STATUS_FORBIDDEN);
 		}
 
-		if (in_array($objectType, NotesServiceInterface::VALID_TYPES, true) === false) {
-			return new JSONResponse(['error' => $this->l10n->t('Invalid object type')], 400);
-		}
-
-		if ($this->objectExists(objectType: $objectType, objectId: $objectId) === false) {
-			return new JSONResponse(['error' => $this->l10n->t('Object not found')], Http::STATUS_NOT_FOUND);
+		$refusal = $this->unknownObjectRefusal(objectType: $objectType, objectId: $objectId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		return $this->deleteAllNotes(objectType: $objectType, objectId: $objectId);

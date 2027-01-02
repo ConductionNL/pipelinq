@@ -55,13 +55,13 @@
 <script>
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import handoffSectionMixin from '../../mixins/handoffSectionMixin.js'
 import {
 	handoffAvailability,
 	handoffRefusal,
 	noLongerAvailable,
 	postHandoff,
 } from '../../services/semanticHandoffApi.js'
-import { sectionObjectId } from '../../utils/sectionContext.js'
 
 const DEFAULT_AVAILABILITY = {
 	available: false,
@@ -90,9 +90,7 @@ export default {
 		NcNoteCard,
 	},
 
-	inject: {
-		cnSectionContext: { default: null },
-	},
+	mixins: [handoffSectionMixin],
 
 	props: {
 		/** The contract id (token-resolved from `@objectId` by CnBodySections). */
@@ -106,20 +104,14 @@ export default {
 
 	data() {
 		return {
-			loading: false,
-			busy: false,
-			availability: { ...DEFAULT_AVAILABILITY },
 			lastInvoiceReference: '',
 		}
 	},
 
 	computed: {
-		/** The resolved contract id — prop wins, else the injected section context. */
-		/**
-		 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-to-invoicing-handoff-emit
-		 */
-		resolvedId() {
-			return this.contractId || sectionObjectId(this.cnSectionContext)
+		/** The contract id from the section's own prop. */
+		ownId() {
+			return this.contractId
 		},
 
 		/** Shown only when an ns#Invoice implementer exists AND the contract is active. */
@@ -133,42 +125,30 @@ export default {
 		},
 	},
 
-	watch: {
-		resolvedId: {
-			immediate: true,
-			/**
-			 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-to-invoicing-handoff-emit
-			 */
-			handler() {
-				this.lastInvoiceReference = ''
-				this.loadAvailability()
-			},
-		},
-	},
-
 	methods: {
+		/** Nothing on offer: what the section shows before and without an answer. */
+		emptyAvailability() {
+			return { ...DEFAULT_AVAILABILITY }
+		},
+
+		/** Drop the reference of an earlier send when the contract changes. */
+		resetResult() {
+			this.lastInvoiceReference = ''
+		},
+
 		/**
-		 * Fetch the current send-to-invoicing availability for this contract.
+		 * What the send-to-invoicing handoff offers for this contract.
 		 *
+		 * @param {string} id The contract id.
+		 * @return {Promise<object>} The availability.
 		 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-to-invoicing-handoff-emit
 		 */
-		async loadAvailability() {
-			if (!this.resolvedId) {
-				this.availability = { ...DEFAULT_AVAILABILITY }
-				return
-			}
-			this.loading = true
-			try {
-				const data = await handoffAvailability('contract', this.resolvedId)
-				this.availability = {
-					available: !!data.available,
-					status: data.status || '',
-					canSend: !!data.canSend,
-				}
-			} catch {
-				this.availability = { ...DEFAULT_AVAILABILITY }
-			} finally {
-				this.loading = false
+		async fetchAvailability(id) {
+			const data = await handoffAvailability('contract', id)
+			return {
+				available: !!data.available,
+				status: data.status || '',
+				canSend: !!data.canSend,
 			}
 		},
 
@@ -246,26 +226,10 @@ export default {
 }
 </script>
 
+<style scoped src="../handoffSectionLayout.css"></style>
+
 <style scoped lang="scss">
 @use '../../assets/scss/shared-rules.scss' as *;
-
-.contract-invoicing-section {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
-
-.contract-invoicing-section__reference {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.contract-invoicing-section__reference-label {
-	color: var(--color-text-maxcontrast);
-	font-size: 13px;
-}
 
 .contract-invoicing-section__reference-value {
 	@include reference-value;

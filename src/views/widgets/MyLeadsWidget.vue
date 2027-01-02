@@ -12,6 +12,7 @@ import LeadListTable from './LeadListTable.vue'
 import { formatDate, formatMoney } from '../../services/localeUtils.js'
 import { fetchRegisteredObjects } from '../../services/objectFetch.js'
 import { toText } from '../../utils/widgetText.js'
+import { leadListRow } from './leadListRow.js'
 import listWidgetMixin from './listWidgetMixin.js'
 
 export default {
@@ -42,19 +43,13 @@ export default {
 					: ''
 				// Stage and value, as the board's widget line ("Voorstel · € 5.312");
 				// the stored priority code ("normal") is not shown.
-				const subParts = [
+				return leadListRow(lead, [
 					toText(lead.stage),
 					lead.value
 						? formatMoney(lead.value, lead.currency || undefined)
 						: '',
 					dueStr ? (isOverdue ? '⚠ ' + dueStr : dueStr) : '',
-				].filter(Boolean)
-
-				return {
-					id: lead.id,
-					mainText: toText(lead.title) || t('pipelinq', 'Untitled lead'),
-					subText: subParts.join(' · '),
-				}
+				])
 			})
 		},
 	},

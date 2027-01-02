@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\BackgroundJob;
 
 use OCA\Pipelinq\BackgroundJob\AvailabilityCacheRefreshJob;
+use OCA\Pipelinq\BackgroundJob\RegisterJobContext;
 use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
 use OCA\Pipelinq\Service\RegisterResolverService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -54,7 +55,7 @@ class AvailabilityCacheRefreshJobLookupTest extends TestCase {
 		$availability = $this->createMock(AvailabilityServiceInterface::class);
 		$availability->expects($this->never())->method('invalidateCache');
 
-		$job = new AvailabilityCacheRefreshJob($this->createMock(ITimeFactory::class), $container, $config, $availability, $logger, new RegisterResolverService($config));
+		$job = new AvailabilityCacheRefreshJob($this->createMock(ITimeFactory::class), new RegisterJobContext($container, $config, $logger, new RegisterResolverService($config)), $availability);
 		$method = new \ReflectionMethod($job, 'run');
 		$method->invoke($job, null);
 

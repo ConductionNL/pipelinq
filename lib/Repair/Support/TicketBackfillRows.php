@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use Throwable;
 
 /**
- * One batch of tickets read, and one ticket saved, with RBAC and
+ * Every ticket read in batches, and one ticket saved, with RBAC and
  * multitenancy off and as the first admin: a repair step has no session,
  * and an RBAC-filtered read would see only what an anonymous caller may.
  * The host provides a TicketServiceInterface `$ticketService`, a
@@ -42,6 +42,28 @@ use Throwable;
  * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
  */
 trait TicketBackfillRows {
+
+	/**
+	 * Hand every ticket to `$visit`, one batch at a time, until a batch comes back short.
+	 *
+	 * @param callable(array<string, mixed>): void $visit Called once per ticket.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
+	 */
+	protected function eachTicket(callable $visit): void {
+		$offset = 0;
+		do {
+			$rows = $this->batch(offset: $offset);
+			foreach ($rows as $row) {
+				$visit($row);
+			}
+
+			$offset += self::BATCH_SIZE;
+			$more    = (count($rows) === self::BATCH_SIZE);
+		} while ($more === true);
+	}//end eachTicket()
 
 	/**
 	 * One batch of tickets as arrays; an unreadable batch is logged and empty.
@@ -97,7 +119,7 @@ trait TicketBackfillRows {
 	 *
 	 * @spec exclude shared plumbing of the classes that use it, no spec surface of its own.
 	 */
-	private function saveTicket(array $row, string $uuid): void {
+	protected function saveTicket(array $row, string $uuid): void {
 		$this->ticketService->getObjectService()->saveObject(
 			object: $this->ticketService->sanitizeForSave(payload: $row),
 			options: new ObjectSaveOptions(

@@ -24,7 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 
 /**
  * LastContactReader: the latest contact moment of one client.
@@ -36,12 +37,12 @@ class LastContactReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object plumbing.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object plumbing.
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-a-customers-last-contact-is-a-derived-segment-field
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 	) {
 	}//end __construct()
 
@@ -60,7 +61,7 @@ class LastContactReader {
 	public function forClient(string $clientId): ?string {
 		$rows = $this->store->findAll(
 			schemaSlug: $this->store->schemaSlug('ticket_schema', 'ticket'),
-			filters: ['client' => $clientId, 'ticketType' => TicketService::TYPE_CONTACTMOMENT]
+			filters: ['client' => $clientId, 'ticketType' => TicketServiceInterface::TYPE_CONTACTMOMENT]
 		);
 
 		$latest = null;
@@ -107,7 +108,7 @@ class LastContactReader {
 	 * @return bool
 	 */
 	private function isClientMoment(array $row, string $clientId): bool {
-		return (string)($row['client'] ?? '') === $clientId && (string)($row['ticketType'] ?? '') === TicketService::TYPE_CONTACTMOMENT;
+		return (string)($row['client'] ?? '') === $clientId && (string)($row['ticketType'] ?? '') === TicketServiceInterface::TYPE_CONTACTMOMENT;
 	}//end isClientMoment()
 
 	/**

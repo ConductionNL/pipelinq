@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Worklist;
 
 use JsonSerializable;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -48,11 +48,11 @@ class WorkTicketReads {
 	/**
 	 * Constructor.
 	 *
-	 * @param TicketService   $tickets The resolver of the unified ticket schema.
+	 * @param TicketServiceInterface   $tickets The resolver of the unified ticket schema.
 	 * @param LoggerInterface $logger  The logger.
 	 */
 	public function __construct(
-		private readonly TicketService $tickets,
+		private readonly TicketServiceInterface $tickets,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -63,7 +63,7 @@ class WorkTicketReads {
 	 * Fail-soft like findByType(): an unprovisioned ticket schema or an
 	 * unreachable OpenRegister answers every subtype with no rows.
 	 *
-	 * @param array<int, string>   $ticketTypes  TicketService::TYPE_* constants.
+	 * @param array<int, string>   $ticketTypes  TicketServiceInterface::TYPE_* constants.
 	 * @param array<string, mixed> $extraFilters Additional equality filters.
 	 * @param int                  $limit        Max rows per subtype.
 	 *

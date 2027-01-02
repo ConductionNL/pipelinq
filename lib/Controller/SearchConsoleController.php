@@ -68,10 +68,8 @@ class SearchConsoleController extends Controller {
 	 * data, a CRM capability, so the same privilege check as the blast
 	 * endpoints applies. Admins bypass via the policy.
 	 *
-	 * @param string|null $from Window start `YYYY-MM-DD`.
-	 * @param string|null $to Window end `YYYY-MM-DD`.
-	 * @param int $limit Rows to return.
-	 * @param string|null $property Restrict to one property.
+	 * The query holds `from` and `to` (the window, `YYYY-MM-DD`), `limit` (rows to return, 50 by
+	 * default) and `property` (restrict to one property).
 	 *
 	 * @return JSONResponse `{from, to, rows[], totalQueries, configured, properties[], serviceAccountEmail, lastImportAt}`.
 	 *
@@ -79,11 +77,33 @@ class SearchConsoleController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[CrmPrivileged]
-	public function index(?string $from = null, ?string $to = null, int $limit = 50, ?string $property = null): JSONResponse {
-		$result = $this->report->topQueries(from: $from, to: $to, limit: $limit, property: $property);
+	public function index(): JSONResponse {
+		$result = $this->report->topQueries(
+			from: $this->queryValue(key: 'from'),
+			to: $this->queryValue(key: 'to'),
+			limit: (int)$this->request->getParam('limit', 50),
+			property: $this->queryValue(key: 'property')
+		);
 
 		return new JSONResponse($this->withImportState(result: $result));
 	}//end index()
+
+	/**
+	 * A query value, or null when the query leaves it out.
+	 *
+	 * @param string $key The query key.
+	 *
+	 * @return string|null The value.
+	 */
+	private function queryValue(string $key): ?string {
+		$value = $this->request->getParam($key);
+
+		if ($value === null) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end queryValue()
 
 	/**
 	 * The report with the importer's configuration and last import added.

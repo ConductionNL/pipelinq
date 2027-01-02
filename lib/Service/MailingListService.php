@@ -33,8 +33,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\MailingListServiceInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\Marketing\ListPage;
+use OCA\Pipelinq\Service\Support\OptInModes;
 use Override;
 
 /**
@@ -48,7 +49,7 @@ class MailingListService implements MailingListServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const OPT_IN_DOUBLE = 'double';
+	public const OPT_IN_DOUBLE = OptInModes::DOUBLE;
 
 	/**
 	 * Opt-in mode additionally permitting an existing customer to be
@@ -56,7 +57,7 @@ class MailingListService implements MailingListServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const OPT_IN_SOFT = 'soft';
+	public const OPT_IN_SOFT = OptInModes::SOFT;
 
 	/**
 	 * Default MailingList schema slug, matching the register fragment.
@@ -82,12 +83,12 @@ class MailingListService implements MailingListServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped, session-free object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped, session-free object access.
 	 *
 	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 	) {
 	}//end __construct()
 

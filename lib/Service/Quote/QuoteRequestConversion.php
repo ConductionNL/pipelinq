@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Util\StoredReference;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -54,14 +54,14 @@ class QuoteRequestConversion {
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objects   OpenRegister's object service.
-	 * @param TicketService          $tickets   The ticket register.
+	 * @param TicketServiceInterface          $tickets   The ticket register.
 	 * @param IAppConfig             $appConfig App config, source of the register and schema ids.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 * @param TransitionEngine|null  $lifecycle Runs the quote's toOrder transition.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objects,
-		private readonly TicketService $tickets,
+		private readonly TicketServiceInterface $tickets,
 		private readonly IAppConfig $appConfig,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 		private readonly ?TransitionEngine $lifecycle=null,
@@ -106,9 +106,27 @@ class QuoteRequestConversion {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
 	 */
 	public static function requestFrom(string $quoteId, array $quote, array $lines): array {
-		$title  = trim((string) ($quote['title'] ?? ''));
-		$number = trim((string) ($quote['number'] ?? ''));
+		$title   = trim((string) ($quote['title'] ?? ''));
+		$request = [
+			'title'       => self::heading(title: $title, number: trim((string) ($quote['number'] ?? ''))),
+			'description' => self::description(title: $title, lines: $lines, currency: (string) ($quote['currency'] ?? 'EUR')),
+			'status'      => 'new',
+			'priority'    => 'normal',
+			'quote'       => $quoteId,
+		];
 
+		return $request + self::references(quote: $quote);
+	}//end requestFrom()
+
+	/**
+	 * The request's title: the quote title (or 'Quote') and its number in brackets.
+	 *
+	 * @param string $title  The quote title, trimmed.
+	 * @param string $number The quote number, trimmed.
+	 *
+	 * @return string The heading.
+	 */
+	private static function heading(string $title, string $number): string {
 		$heading = $title;
 		if ($heading === '') {
 			$heading = 'Quote';
@@ -118,22 +136,27 @@ class QuoteRequestConversion {
 			$heading .= ' ('.$number.')';
 		}
 
-		$request = [
-			'title'       => $heading,
-			'description' => self::description(title: $title, lines: $lines, currency: (string) ($quote['currency'] ?? 'EUR')),
-			'status'      => 'new',
-			'priority'    => 'normal',
-			'quote'       => $quoteId,
-		];
+		return $heading;
+	}//end heading()
+
+	/**
+	 * The client, contact and lead the quote names, as references.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return array<string, string> The references that are not empty, by field.
+	 */
+	private static function references(array $quote): array {
+		$found = [];
 		foreach (['client', 'contact', 'lead'] as $field) {
 			$value = self::reference(value: $quote[$field] ?? '');
 			if ($value !== '') {
-				$request[$field] = $value;
+				$found[$field] = $value;
 			}
 		}
 
-		return $request;
-	}//end requestFrom()
+		return $found;
+	}//end references()
 
 	/**
 	 * The request's description: the quote title and one row per line.

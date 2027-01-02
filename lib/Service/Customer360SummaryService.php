@@ -32,6 +32,7 @@ use Exception;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\Customer360SummaryServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Support\CastingSerialisedToArray;
 use OCP\IAppConfig;
 use Override;
@@ -81,9 +82,9 @@ class Customer360SummaryService implements Customer360SummaryServiceInterface {
 	 * @var array<int, string>
 	 */
 	private const AWAITING_TICKET_TYPES = [
-		TicketService::TYPE_REQUEST,
-		TicketService::TYPE_COMPLAINT,
-		TicketService::TYPE_MELDING,
+		TicketServiceInterface::TYPE_REQUEST,
+		TicketServiceInterface::TYPE_COMPLAINT,
+		TicketServiceInterface::TYPE_MELDING,
 	];
 
 	/**
@@ -109,7 +110,7 @@ class Customer360SummaryService implements Customer360SummaryServiceInterface {
 	 *
 	 * @param RegisterResolverService $registerResolver Resolves the pipelinq register id.
 	 * @param IAppConfig $appConfig App config (schema slugs).
-	 * @param TicketService $ticketService Unified ticket resolver (unify-ticket-supertype).
+	 * @param TicketServiceInterface $ticketService Unified ticket resolver (unify-ticket-supertype).
 	 * @param ActivityTimelineService $activityTimeline Merged activity timeline (last-activity lookup).
 	 * @param LoggerInterface $logger Logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
@@ -117,7 +118,7 @@ class Customer360SummaryService implements Customer360SummaryServiceInterface {
 	public function __construct(
 		private readonly RegisterResolverService $registerResolver,
 		private readonly IAppConfig $appConfig,
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly ActivityTimelineService $activityTimeline,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
@@ -211,7 +212,7 @@ class Customer360SummaryService implements Customer360SummaryServiceInterface {
 		$slaBreached = 0;
 		$slaAtRisk = 0;
 
-		foreach (TicketService::TYPES as $ticketType) {
+		foreach (TicketServiceInterface::TYPES as $ticketType) {
 			$tickets = $this->ticketService->findByType($ticketType, ['client' => $clientId, 'status' => self::OPEN_TICKET_STATUSES]);
 			$openTicketsByType[$ticketType] = count($tickets);
 

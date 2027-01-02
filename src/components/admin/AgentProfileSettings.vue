@@ -126,24 +126,12 @@
 							</label>
 						</div>
 					</div>
-					<div class="edit-actions">
-						<NcButton @click="cancelEdit">
-							{{ t('pipelinq', 'Cancel') }}
-						</NcButton>
-						<NcButton variant="primary" @click="saveEdit">
-							{{ t('pipelinq', 'Save') }}
-						</NcButton>
-					</div>
+					<InlineEditActions @cancel="cancelEdit" @save="saveEdit" />
 				</div>
 			</div>
 
 			<div class="agent-add">
-				<NcButton @click="addProfile">
-					<template #icon>
-						<Plus :size="20" />
-					</template>
-					{{ t('pipelinq', 'Add agent profile') }}
-				</NcButton>
+				<AddRowButton :label="t('pipelinq', 'Add agent profile')" @add="addProfile" />
 			</div>
 		</div>
 		<CnDeleteDialog
@@ -160,7 +148,8 @@
 <script>
 import { CnDeleteDialog, CnStatusBadge } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon, NcSettingsSection } from '@nextcloud/vue'
-import Plus from 'vue-material-design-icons/Plus.vue'
+import AddRowButton from './AddRowButton.vue'
+import InlineEditActions from './InlineEditActions.vue'
 import { useAgentProfilesStore } from '../../store/modules/agentProfiles.js'
 import { useSkillsStore } from '../../store/modules/skills.js'
 import { profileToSave } from '../../utils/agentProfileForm.js'
@@ -169,8 +158,9 @@ import inlineEditRowsMixin from './inlineEditRowsMixin.js'
 export default {
 	name: 'AgentProfileSettings',
 	components: {
-		Plus,
+		AddRowButton,
 		CnDeleteDialog,
+		InlineEditActions,
 		CnStatusBadge,
 		NcButton,
 		NcLoadingIcon,
@@ -290,16 +280,7 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-a-delete-on-the-admin-page-asks-in-a-dialog
 		 */
 		async confirmDelete() {
-			const deleted = await this.profilesStore.deleteProfile(this.deleting.id)
-			this.$refs.deleteDialog?.setResult(
-				deleted
-					? { success: true }
-					: {
-							error:
-								this.profilesStore.error
-								|| t('pipelinq', 'Deleting failed.'),
-						},
-			)
+			await this.settleDelete(this.profilesStore, (id) => this.profilesStore.deleteProfile(id))
 		},
 	},
 }
@@ -309,25 +290,6 @@ export default {
 
 <style scoped lang="scss">
 @use '../../assets/scss/shared-rules.scss' as *;
-
-.agent-settings {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
-.agent-item {
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	padding: 12px 16px;
-}
-
-.agent-item__display {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-}
 
 .agent-name {
 	font-weight: 700;
@@ -339,18 +301,6 @@ export default {
 
 .agent-meta {
 	@include meta-line;
-}
-
-.agent-item__actions {
-	display: flex;
-	gap: 4px;
-	flex-shrink: 0;
-}
-
-.agent-item__edit {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
 }
 
 .edit-field input[type='text'],
@@ -377,9 +327,5 @@ export default {
 	gap: 4px;
 	font-size: 13px;
 	font-weight: normal !important;
-}
-
-.agent-add {
-	margin-top: 8px;
 }
 </style>

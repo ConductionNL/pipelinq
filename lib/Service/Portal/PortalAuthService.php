@@ -211,15 +211,17 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 */
 	private function auditUnknownAccount(PortalLoginRun $run): void {
 		$this->audit->log(
-			null,
-			$run->tenantId,
-			'login-failure',
-			'denied',
-			[
-				'reason' => 'unknown-account',
-				'ipHash' => $run->client->ipHash,
-				'userAgentHash' => $run->client->userAgentHash,
-			]
+			event: new PortalAuditEvent(
+				accountId: null,
+				tenantId: $run->tenantId,
+				eventType: 'login-failure',
+				outcome: 'denied',
+				details: [
+					'reason' => 'unknown-account',
+					'ipHash' => $run->client->ipHash,
+					'userAgentHash' => $run->client->userAgentHash,
+				]
+			)
 		);
 	}//end auditUnknownAccount()
 
@@ -290,11 +292,13 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 */
 	private function auditDenied(PortalLoginRun $run, string $reason): void {
 		$this->audit->log(
-			accountId: $run->accountId,
-			tenantId: $run->tenantId,
-			eventType: 'login-failure',
-			outcome: 'denied',
-			details: ['reason' => $reason]
+			event: new PortalAuditEvent(
+				accountId: $run->accountId,
+				tenantId: $run->tenantId,
+				eventType: 'login-failure',
+				outcome: 'denied',
+				details: ['reason' => $reason]
+			)
 		);
 	}//end auditDenied()
 
@@ -494,16 +498,18 @@ class PortalAuthService implements PortalAuthServiceInterface {
 		$attempts = $account['failedLoginAttempts'];
 		$this->repository->save(self::SCHEMA, $account, $run->accountId);
 		$this->audit->log(
-			$run->accountId,
-			$run->tenantId,
-			'login-failure',
-			'denied',
-			[
-				'reason' => 'invalid-password',
-				'failedAttemptCount' => $attempts,
-				'ipHash' => $run->client->ipHash,
-				'userAgentHash' => $run->client->userAgentHash,
-			]
+			event: new PortalAuditEvent(
+				accountId: $run->accountId,
+				tenantId: $run->tenantId,
+				eventType: 'login-failure',
+				outcome: 'denied',
+				details: [
+					'reason' => 'invalid-password',
+					'failedAttemptCount' => $attempts,
+					'ipHash' => $run->client->ipHash,
+					'userAgentHash' => $run->client->userAgentHash,
+				]
+			)
 		);
 	}//end registerFailure()
 
@@ -554,14 +560,16 @@ class PortalAuthService implements PortalAuthServiceInterface {
 		$account['lastLoginAt'] = $this->time->getDateTime()->format(DATE_ATOM);
 		$this->repository->save(self::SCHEMA, $account, $run->accountId);
 		$this->audit->log(
-			$run->accountId,
-			$run->tenantId,
-			'login-success',
-			'success',
-			[
-				'ipHash' => $run->client->ipHash,
-				'userAgentHash' => $run->client->userAgentHash,
-			]
+			event: new PortalAuditEvent(
+				accountId: $run->accountId,
+				tenantId: $run->tenantId,
+				eventType: 'login-success',
+				outcome: 'success',
+				details: [
+					'ipHash' => $run->client->ipHash,
+					'userAgentHash' => $run->client->userAgentHash,
+				]
+			)
 		);
 	}//end recordLogin()
 

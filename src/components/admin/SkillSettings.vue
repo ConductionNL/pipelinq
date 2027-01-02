@@ -69,24 +69,12 @@
 							{{ t('pipelinq', 'Active') }}
 						</label>
 					</div>
-					<div class="edit-actions">
-						<NcButton @click="cancelEdit">
-							{{ t('pipelinq', 'Cancel') }}
-						</NcButton>
-						<NcButton variant="primary" @click="saveEdit">
-							{{ t('pipelinq', 'Save') }}
-						</NcButton>
-					</div>
+					<InlineEditActions @cancel="cancelEdit" @save="saveEdit" />
 				</div>
 			</div>
 
 			<div class="skill-add">
-				<NcButton @click="addSkill">
-					<template #icon>
-						<Plus :size="20" />
-					</template>
-					{{ t('pipelinq', 'Add skill') }}
-				</NcButton>
+				<AddRowButton :label="t('pipelinq', 'Add skill')" @add="addSkill" />
 			</div>
 		</div>
 		<CnDeleteDialog
@@ -103,15 +91,17 @@
 <script>
 import { CnDeleteDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon, NcSettingsSection } from '@nextcloud/vue'
-import Plus from 'vue-material-design-icons/Plus.vue'
+import AddRowButton from './AddRowButton.vue'
+import InlineEditActions from './InlineEditActions.vue'
 import { useSkillsStore } from '../../store/modules/skills.js'
 import inlineEditRowsMixin from './inlineEditRowsMixin.js'
 
 export default {
 	name: 'SkillSettings',
 	components: {
-		Plus,
+		AddRowButton,
 		CnDeleteDialog,
+		InlineEditActions,
 		NcButton,
 		NcLoadingIcon,
 		NcSettingsSection,
@@ -194,16 +184,7 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-a-delete-on-the-admin-page-asks-in-a-dialog
 		 */
 		async confirmDelete() {
-			const deleted = await this.skillsStore.deleteSkill(this.deleting.id)
-			this.$refs.deleteDialog?.setResult(
-				deleted
-					? { success: true }
-					: {
-							error:
-								this.skillsStore.error
-								|| t('pipelinq', 'Deleting failed.'),
-						},
-			)
+			await this.settleDelete(this.skillsStore, (id) => this.skillsStore.deleteSkill(id))
 		},
 	},
 }
@@ -213,25 +194,6 @@ export default {
 
 <style scoped lang="scss">
 @use '../../assets/scss/shared-rules.scss' as *;
-
-.skill-settings {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
-.skill-item {
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius);
-	padding: 12px 16px;
-}
-
-.skill-item__display {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-}
 
 .skill-title {
 	font-weight: 700;
@@ -250,26 +212,10 @@ export default {
 	@include meta-line;
 }
 
-.skill-item__actions {
-	display: flex;
-	gap: 4px;
-	flex-shrink: 0;
-}
-
-.skill-item__edit {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
 .edit-field input,
 .edit-field textarea {
 	padding: 6px 8px;
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius);
-}
-
-.skill-add {
-	margin-top: 8px;
 }
 </style>

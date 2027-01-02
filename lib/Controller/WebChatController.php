@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\WebChatVisitorInterface;
 use OCA\Pipelinq\Service\WebChat\WebChatRefusal;
-use OCA\Pipelinq\Service\WebChat\WebChatService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -48,12 +48,12 @@ class WebChatController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest        $request The request.
-	 * @param WebChatService  $chat    The chat.
+	 * @param WebChatVisitorInterface  $chat    The chat.
 	 * @param LoggerInterface $logger  Where an unexpected failure is logged.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly WebChatService $chat,
+		private readonly WebChatVisitorInterface $chat,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

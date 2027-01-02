@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\PreferenceCentreServiceInterface;
 use OCA\Pipelinq\Service\ListTokenService;
 use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Service\SubscriptionService;
+use OCA\Pipelinq\Service\SubscriptionState;
 use Override;
 
 /**
@@ -139,7 +140,7 @@ class PreferenceCentreService implements PreferenceCentreServiceInterface {
 				'id' => $projection['id'],
 				'name' => $projection['name'],
 				'description' => $projection['description'],
-				'subscribed' => (($states[$projection['id']] ?? '') === SubscriptionService::STATE_CONFIRMED),
+				'subscribed' => (($states[$projection['id']] ?? '') === SubscriptionState::CONFIRMED),
 			];
 		}
 

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Cti\DispositionRequest;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -74,14 +75,14 @@ class CtiDispositionService {
 	 *
 	 * @param ContainerInterface $container Container for OR lookups.
 	 * @param IAppConfig $appConfig App config.
-	 * @param TicketService $ticketService Unified ticket resolver.
+	 * @param TicketServiceInterface $ticketService Unified ticket resolver.
 	 * @param EscalationQueues $queues The escalation queues.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
-		private TicketService $ticketService,
+		private TicketServiceInterface $ticketService,
 		private EscalationQueues $queues,
 		private LoggerInterface $logger,
 	) {
@@ -205,7 +206,7 @@ class CtiDispositionService {
 
 		try {
 			$this->ticketService->save(
-				ticketType: TicketService::TYPE_CONTACTMOMENT,
+				ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
 				payload: [
 					'disposition_subject' => $disposition->subject,
 					'disposition_outcome' => $disposition->outcome,

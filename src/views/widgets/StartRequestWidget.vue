@@ -76,7 +76,6 @@ import { initializeStores } from '../../store/store.js'
 import { toText } from '../../utils/widgetText.js'
 import createWidgetMixin from './createWidgetMixin.js'
 import {
-	createWidgetObject,
 	optionValue,
 	readWidgetObjects,
 	widgetObjectsUrl,
@@ -195,24 +194,14 @@ export default {
 			}
 			// A request is a `ticket` with ticketType 'request'; `requestedAt` became
 			// `occurredAt` (unify-ticket-supertype).
-			if (!this.config?.ticket) {
-				console.error('Ticket schema not configured')
-				return
-			}
-
-			this.submitting = true
-			try {
-				const id = await createWidgetObject(this.config.ticket, {
-					body: requestBody(this.form, this.selectedClient),
-					failure: 'Failed to create request',
-				})
-				this.successLink = generateUrl('/apps/pipelinq/tickets/' + id)
-				this.success = true
-			} catch (err) {
-				console.error('StartRequestWidget create error:', err)
-			} finally {
-				this.submitting = false
-			}
+			await this.submitCreated({
+				schema: 'ticket',
+				name: 'Ticket',
+				widget: 'StartRequestWidget',
+				path: '/apps/pipelinq/tickets/',
+				body: () => requestBody(this.form, this.selectedClient),
+				failure: 'Failed to create request',
+			})
 		},
 
 		/**
@@ -225,10 +214,7 @@ export default {
 				priority: 'normal',
 				channel: null,
 			}
-			this.selectedClient = null
-			this.submitted = false
-			this.success = false
-			this.successLink = ''
+			this.clearSubmitState()
 			this.fetchRecentRequests()
 		},
 

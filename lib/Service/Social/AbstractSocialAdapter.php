@@ -210,7 +210,7 @@ abstract class AbstractSocialAdapter implements SocialNetworkAdapter {
 	 */
 	protected function refuseWhenNotConfigured(): ?SocialPublishOutcome {
 		$readiness = $this->gateway->readiness(brokerProvider: $this->brokerProvider());
-		if ($readiness['state'] !== SocialBrokerGateway::NOT_CONFIGURED) {
+		if ($readiness['state'] !== SocialReadiness::NOT_CONFIGURED) {
 			return null;
 		}
 

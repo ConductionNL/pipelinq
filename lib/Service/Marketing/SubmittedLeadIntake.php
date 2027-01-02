@@ -41,7 +41,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\SubmittedLeadIntakeInterface;
 use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
-use OCA\Pipelinq\Service\TouchpointService;
+use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
 use Override;
 
 /**
@@ -69,14 +69,14 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 * Constructor.
 	 *
 	 * @param SystemObjectStoreInterface $store Register-scoped object access as the system account, access checks on.
-	 * @param TouchpointService $touchpoints The touchpoint log and its nonce guard.
+	 * @param TouchpointServiceInterface $touchpoints The touchpoint log and its nonce guard.
 	 * @param SubmitterIdentity|null $identity Gives a created contact or client its Nextcloud contact.
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function __construct(
 		private readonly SystemObjectStoreInterface $store,
-		private readonly TouchpointService $touchpoints,
+		private readonly TouchpointServiceInterface $touchpoints,
 		private readonly ?SubmitterIdentity $identity=null,
 	) {
 	}//end __construct()

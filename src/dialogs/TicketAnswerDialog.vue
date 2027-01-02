@@ -59,7 +59,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import Send from 'vue-material-design-icons/Send.vue'
 import CustomerReplySection from '../components/CustomerReplySection.vue'
-import { useObjectStore } from '../store/modules/object.js'
+import ticketPageDialogMixin from '../mixins/ticketPageDialogMixin.js'
 
 /**
  * The Answer dialog on a ticket.
@@ -69,29 +69,18 @@ import { useObjectStore } from '../store/modules/object.js'
 export default {
 	name: 'TicketAnswerDialog',
 	components: { CnDialog, CustomerReplySection, NcButton, Send },
+	mixins: [ticketPageDialogMixin],
 
 	emits: ['close'],
 
 	data() {
 		return {
 			replyState: { canSave: false, busy: false, waitForCustomer: true },
-			ticket: null,
 			clientName: '',
 		}
 	},
 
 	computed: {
-		/**
-		 * The ticket the page is on.
-		 *
-		 * @return {string} The id from the route, or an empty string.
-		 * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-001
-		 */
-		ticketId() {
-			const id = this.$route?.params?.id
-			return typeof id === 'string' ? id : ''
-		},
-
 		/**
 		 * The line above the title: "Answer · PQ-2026-0417".
 		 *
@@ -131,22 +120,15 @@ export default {
 		 * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-001
 		 */
 		async loadTicket() {
-			if (!this.ticketId) {
-				return
-			}
-			const store = useObjectStore()
-			try {
-				this.ticket =
-					(await store.fetchObject('ticket', this.ticketId)) || null
+			await this.readPageTicket(async (store) => {
 				const clientId = this.ticket?.client
 				if (typeof clientId === 'string' && clientId !== '') {
 					const client = await store.fetchObject('client', clientId)
 					this.clientName = client?.name || ''
 				}
-			} catch {
-				this.ticket = null
-			}
+			})
 		},
+
 
 		/**
 		 * Send the answer the section holds, and set the status when the box is ticked.

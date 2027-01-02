@@ -221,6 +221,10 @@ import MapMarkerOutline from 'vue-material-design-icons/MapMarkerOutline.vue'
 import ProgressCheck from 'vue-material-design-icons/ProgressCheck.vue'
 import { currencyOr } from '../../services/reportingCurrency.js'
 import { createUserDisplayNameFormatter } from '../../services/userDisplayName.js'
+import {
+	bookingAssignments,
+	readAssignedResources,
+} from '../../utils/bookingResources.js'
 import { slotLabel, timeRange } from '../../utils/bookingTime.js'
 import {
 	BOOKING_STATUS_LABELS,
@@ -397,9 +401,7 @@ export default {
 		},
 
 		assignments() {
-			return Array.isArray(this.booking.resourceAssignments)
-				? this.booking.resourceAssignments
-				: []
+			return bookingAssignments(this.booking)
 		},
 
 		/**
@@ -645,27 +647,17 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async loadResourceNames() {
-			// De-duplicate resource ids: a booking has one assignment row
-			// per step/time-slot, so the same resource recurs across rows.
-			const resourceIds = [
-				...new Set(
-					(this.assignments || [])
-						.map((a) => a?.resourceId)
-						.filter(Boolean),
-				),
-			].filter((id) => !this.resourceLookup[id])
-			for (const id of resourceIds) {
-				const resource = await this.objectStore.fetchObject(
-					'appointmentResource',
-					id,
-				)
-				if (resource?.name) {
+			await readAssignedResources(
+				this.objectStore,
+				this.assignments || [],
+				this.resourceLookup,
+				(id, resource) => {
 					this.resourceLookup = {
 						...this.resourceLookup,
 						[id]: resource.name,
 					}
-				}
-			}
+				},
+			)
 		},
 	},
 }

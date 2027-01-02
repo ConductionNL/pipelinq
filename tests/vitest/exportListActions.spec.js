@@ -46,12 +46,14 @@ vi.mock('../../src/modals/ExportTestRunModal.vue', () => ({ default: {} }))
 vi.mock('../../src/components/FullExportSection.vue', () => ({ default: {} }))
 
 const pages = {}
+let mixinMethods = {}
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
 	for (const name of ['ExportDestinations', 'ExportRuns', 'ExportJobs']) {
 		pages[name] = (await import(`../../src/views/export/${name}.vue`)).default
 	}
+	mixinMethods = (await import('../../src/views/export/exportListMixin.js')).default.methods
 }, 60000)
 
 beforeEach(() => {
@@ -66,6 +68,7 @@ beforeEach(() => {
  */
 function context(extra = {}) {
 	return {
+		...mixinMethods,
 		t: globalThis.t,
 		$router: { push: vi.fn() },
 		refresh: vi.fn(async () => {}),

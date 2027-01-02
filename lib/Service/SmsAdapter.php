@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\ChannelProviderRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SmsAdapterInterface;
 use OCA\Pipelinq\Service\Consent\ConsentSubject;
@@ -127,7 +128,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 *
 	 * @param ContainerInterface $container DI container.
 	 * @param IAppConfig $appConfig App config.
-	 * @param ChannelProviderRepository $providerRepo Provider read-side.
+	 * @param ChannelProviderRepositoryInterface $providerRepo Provider read-side.
 	 * @param SmsProviderFactory $providerFactory Vendor client factory.
 	 * @param ConsentService $consentService Opt-out gate.
 	 * @param BudgetService $budgetService Budget gate.
@@ -141,7 +142,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	public function __construct(
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
-		private ChannelProviderRepository $providerRepo,
+		private ChannelProviderRepositoryInterface $providerRepo,
 		private SmsProviderFactory $providerFactory,
 		private ConsentService $consentService,
 		private BudgetService $budgetService,

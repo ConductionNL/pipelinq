@@ -46,7 +46,8 @@ namespace OCA\Pipelinq\Flow;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
-use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchRunnerInterface;
+use OCA\Pipelinq\Service\Support\CompetitorWatchSettings;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
@@ -83,14 +84,14 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 	 *
 	 * @param IL10N $l10n Palette strings.
 	 * @param IURLGenerator $urls Palette icon.
-	 * @param CompetitorWatchServiceInterface $watches The service that does the work.
+	 * @param CompetitorWatchRunnerInterface $watches The service that does the work.
 	 *
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
-		private readonly CompetitorWatchServiceInterface $watches,
+		private readonly CompetitorWatchRunnerInterface $watches,
 	) {
 	}//end __construct()
 
@@ -221,7 +222,7 @@ class CompetitorWatchRunNode implements ICallFlowNode {
 			return (int)$config['limit'];
 		}
 
-		return CompetitorWatchServiceInterface::DEFAULT_LIMIT;
+		return CompetitorWatchSettings::DEFAULT_LIMIT;
 	}//end limitOf()
 
 	/**

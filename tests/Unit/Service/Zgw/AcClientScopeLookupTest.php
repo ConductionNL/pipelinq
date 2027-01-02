@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Zgw;
 use OCA\Pipelinq\Service\Zgw\AcClient;
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
 use OCA\Pipelinq\Service\Zgw\ZgwRegisterAccess;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -115,7 +116,10 @@ class AcClientScopeLookupTest extends TestCase {
 			->willReturn($client);
 		$this->api->expects(self::once())
 			->method('callComponent')
-			->with('https://ac.example', 'GET', '/autorisaties', $client)
+			->with(
+				self::callback(static fn (ZgwRequest $r): bool => $r->componentUrl === 'https://ac.example' && $r->method === 'GET' && $r->path === '/autorisaties'),
+				$client
+			)
 			->willReturn(['body' => ['results' => [['clientIds' => ['pipelinq'], 'caseType' => 'https://zt/1', 'scopes' => ['zaken.aanmaken']]]]]);
 
 		$ac = $this->ac();

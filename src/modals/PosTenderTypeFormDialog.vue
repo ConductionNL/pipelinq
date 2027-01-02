@@ -75,15 +75,12 @@
 			</p>
 		</div>
 		<template #actions>
-			<NcButton :disabled="saving" @click="$emit('close')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="saving || !canSave"
-				@click="submit">
-				{{ saving ? t('pipelinq', 'Saving…') : t('pipelinq', 'Save') }}
-			</NcButton>
+			<PosDialogActions
+				:submitLabel="t('pipelinq', 'Save')"
+				:saving="saving"
+				:blocked="!canSave"
+				@cancel="$emit('close')"
+				@submit="submit" />
 		</template>
 	</CnDialog>
 </template>
@@ -93,14 +90,15 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
+import PosDialogActions from '../components/pos/PosDialogActions.vue'
 import { posRecordId } from '../services/posRecordId.js'
 
 export default {
 	name: 'PosTenderTypeFormDialog',
 	components: {
-		NcButton,
 		NcCheckboxRadioSwitch,
+		PosDialogActions,
 		CnDialog,
 		NcTextField,
 	},

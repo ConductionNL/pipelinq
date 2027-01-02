@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConnectorEgressInterface;
 use OCA\Pipelinq\Kernel\Contracts\WatchEventStoreInterface;
 use OCA\Pipelinq\Middleware\CrmPrivileged;
+use OCA\Pipelinq\Service\Support\CompetitorWatchSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -90,7 +91,7 @@ class CompetitorWatchController extends Controller {
 	#[NoAdminRequired]
 	#[CrmPrivileged]
 	public function index(): JSONResponse {
-		$configured = $this->egress->isConfigured(configKey: CompetitorWatchServiceInterface::SOURCE_KEY);
+		$configured = $this->egress->isConfigured(configKey: CompetitorWatchSettings::SOURCE_KEY);
 		$reason = '';
 		if ($configured === false) {
 			$reason = 'No egress source is configured for competitor watches, so nothing is read.';

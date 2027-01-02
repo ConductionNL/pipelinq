@@ -233,12 +233,10 @@ class MessagingController extends Controller {
 	/**
 	 * Record a consent opt-in / opt-out from the send surface (REQ-OM-005).
 	 *
-	 * @param string $contactId Contact UUID.
-	 * @param string $channel `sms` or `whatsapp`.
-	 * @param string $action `opt-in` or `opt-out`.
-	 * @param string $source Source enum (manual / webform / ...).
-	 * @param string $evidence Mandatory audit-trail evidence.
-	 * @param string $legalBasis Mandatory GDPR legal basis.
+	 * Request parameters: `contactId`, the contact UUID; `channel`, `sms` or `whatsapp`;
+	 * `action`, `opt-in` or `opt-out`; `source`, the source enum (manual / webform / ..., `manual`
+	 * by default); `evidence`, the mandatory audit-trail evidence; `legalBasis`, the mandatory
+	 * GDPR legal basis. All are strings.
 	 *
 	 * @return JSONResponse The recorded state.
 	 *
@@ -251,21 +249,30 @@ class MessagingController extends Controller {
 	 * paths multiplicatively, so one guard doubles it without adding depth.
 	 */
 	#[NoAdminRequired]
-	public function consent(
-		string $contactId = '',
-		string $channel = '',
-		string $action = '',
-		string $source = 'manual',
-		string $evidence = '',
-		string $legalBasis = '',
-	): JSONResponse {
+	public function consent(): JSONResponse {
 		return $this->consentResponse(
 			change: new ConsentChange(
-				contactId: $contactId, channel: $channel, action: $action,
-				source: $source, evidence: $evidence, legalBasis: $legalBasis
+				contactId: $this->textParameter(key: 'contactId'),
+				channel: $this->textParameter(key: 'channel'),
+				action: $this->textParameter(key: 'action'),
+				source: $this->textParameter(key: 'source', default: 'manual'),
+				evidence: $this->textParameter(key: 'evidence'),
+				legalBasis: $this->textParameter(key: 'legalBasis')
 			)
 		);
 	}//end consent()
+
+	/**
+	 * A request parameter as text.
+	 *
+	 * @param string $key     The parameter name.
+	 * @param string $default What to use when the request leaves it out.
+	 *
+	 * @return string The value.
+	 */
+	private function textParameter(string $key, string $default = ''): string {
+		return (string)$this->request->getParam($key, $default);
+	}//end textParameter()
 
 	/**
 	 * Guard, validate and record a consent change, answering with the recorded state.

@@ -98,7 +98,24 @@ const { default: ContractInvoicingSection } =
  * @param {object} [extra] Anything else on `this`.
  * @return {object} The context.
  */
-function context(comp, props = {}, extra = {}) {
+/** The options of a section with the ones its mixins bring, as the component runs them. */
+function withMixins(comp) {
+	const parts = [...(comp.mixins || []), comp]
+	return {
+		methods: Object.assign({}, ...parts.map((p) => p.methods || {})),
+		computed: Object.assign({}, ...parts.map((p) => p.computed || {})),
+		watch: Object.assign({}, ...parts.map((p) => p.watch || {})),
+		data() {
+			return Object.assign(
+				{},
+				...parts.map((p) => (p.data ? p.data.call(this) : {})),
+			)
+		},
+	}
+}
+
+function context(section, props = {}, extra = {}) {
+	const comp = withMixins(section)
 	const ctx = {
 		$emit: vi.fn(),
 		$nextTick: (fn) => fn(),
@@ -399,7 +416,7 @@ describe('ContractInvoicingSection', () => {
 		const s = section({ cnSectionContext: { objectId: 'k1' } })
 		http.get.mockResolvedValueOnce({ data: { available: 1, canSend: 1 } })
 		s.lastInvoiceReference = 'old'
-		ContractInvoicingSection.watch.resolvedId.handler.call(s)
+		withMixins(ContractInvoicingSection).watch.resolvedId.handler.call(s)
 		await tick()
 		expect([
 			http.get.mock.calls[0][0],

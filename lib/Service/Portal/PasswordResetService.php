@@ -174,7 +174,14 @@ class PasswordResetService implements PasswordResetServiceInterface {
 
 		// A password reset invalidates every existing session.
 		$this->sessions->revokeAllForAccount(accountId: $accountId, reason: 'password-reset');
-		$this->audit->log(accountId: $accountId, tenantId: $tenantId, eventType: 'password-reset', outcome: 'success');
+		$this->audit->log(
+			event: new PortalAuditEvent(
+				accountId: $accountId,
+				tenantId: $tenantId,
+				eventType: 'password-reset',
+				outcome: 'success'
+			)
+		);
 	}//end reset()
 
 	/**

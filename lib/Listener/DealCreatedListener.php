@@ -24,22 +24,19 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectRead;
 use OCA\Pipelinq\Listener\Support\ConfiguredSchemaObjectWrite;
 use OCA\Pipelinq\Listener\Support\DefersObjectWork;
+use OCA\Pipelinq\Listener\Support\DeferringObjectListener;
+use OCA\Pipelinq\Util\ChecksOwnDeferredWrite;
 use OCA\Pipelinq\Util\ResolvesRegister;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IAppConfig;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Listener that assigns the default forecast category to new deals.
@@ -74,7 +71,8 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/event-listener-work-placement/spec.md#requirement-deferred-post-event-work-runs-in-one-actor-forwarded-job
  */
-class DealCreatedListener implements IEventListener, DeferredObjectWork {
+class DealCreatedListener extends DeferringObjectListener implements IEventListener, DeferredObjectWork {
+	use ChecksOwnDeferredWrite;
 	use ResolvesRegister;
 	use ConfiguredSchemaObjectRead;
 	use ConfiguredSchemaObjectWrite;
@@ -115,29 +113,6 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	private const ROTATION_STAMPED_FIELDS = ['assignmentReason'];
 
 	/**
-	 * Constructor.
-	 *
-	 * The forecast deal service and lead rotation are resolved from the
-	 * container in the deferred run only: this listener runs on every object
-	 * create of every app, and building them for the rest is work nobody
-	 * asked for.
-	 *
-	 * @param SchemaMapServiceInterface $schemaMapService The schema map service.
-	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService, deal service and rotation lookup).
-	 * @param IAppConfig $appConfig The app configuration.
-	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
-	 * @param LoggerInterface $logger The logger.
-	 */
-	public function __construct(
-		private SchemaMapServiceInterface $schemaMapService,
-		private ContainerInterface $container,
-		private IAppConfig $appConfig,
-		private ListenerDeferralService $deferral,
-		private LoggerInterface $logger,
-	) {
-	}//end __construct()
-
-	/**
 	 * Handle an object-created event.
 	 *
 	 * Does no work: filters to the lead schema and queues the backstop.
@@ -147,11 +122,6 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	 * @return void
 	 *
 	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-001-01
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DeferredWorkGuard is a process-scoped
-	 *  re-entrancy guard: its `$inFlight` map MUST be shared across every listener
-	 *  instance in the request, which is exactly what an injected per-instance
-	 *  service cannot give. Static is the mechanism, not an accident.
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -171,7 +141,7 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 
 		// Our own deferred re-save re-enters this listener. Deferring again
 		// would enqueue another job whose write re-enters again — a cron loop.
-		if (DeferredWorkGuard::isRunning(key: DeferredWorkGuard::key(handler: self::HANDLER_KEY, uuid: $uuid)) === true) {
+		if ($this->isOwnDeferredWriteRunning(uuid: $uuid) === true) {
 			return;
 		}
 

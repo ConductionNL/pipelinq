@@ -98,34 +98,70 @@ class BillingLineBookingBackfill {
 	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function run(): array {
-		$result = ['status' => 'done', 'booked' => 0, 'skipped' => 0, 'refused' => 0, 'failed' => 0];
 		if ($this->bookings->isAvailable() === false) {
-			$result['status'] = 'no-humaniq';
-			return $result;
+			return $this->outcome(status: 'no-humaniq');
 		}
 
 		$objects = $this->objectService();
 		if ($objects === null) {
-			$result['status'] = 'no-openregister';
-			return $result;
+			return $this->outcome(status: 'no-openregister');
 		}
 
+		$rows = $this->readLines(objects: $objects);
+		if ($rows === null) {
+			return $this->outcome(status: 'read-failed');
+		}
+
+		return $this->bookAll(objects: $objects, rows: $rows);
+	}//end run()
+
+	/**
+	 * A run result with every counter at zero.
+	 *
+	 * @param string $status How the run ended.
+	 *
+	 * @return array{status: string, booked: int, skipped: int, refused: int, failed: int} The result.
+	 */
+	private function outcome(string $status): array {
+		return ['status' => $status, 'booked' => 0, 'skipped' => 0, 'refused' => 0, 'failed' => 0];
+	}//end outcome()
+
+	/**
+	 * Read the billing lines, or null when the read failed.
+	 *
+	 * @param object $objects OpenRegister's object service.
+	 *
+	 * @return iterable<mixed>|null The rows.
+	 */
+	private function readLines(object $objects): ?iterable {
 		$reader = new ObjectPageReader(objectService: $objects, withRights: false);
 		$reader->maxRows = self::MAX_LINES;
 		$rows = $reader->readAll(filters: ['register' => self::REGISTER, 'schema' => self::SCHEMA]);
 		if ($reader->failure !== null) {
 			$this->logger->info('BillingLineBookingBackfill: the billing lines could not be read', ['exception' => $reader->failure->getMessage()]);
-			$result['status'] = 'read-failed';
-			return $result;
+			return null;
 		}
 
+		return $rows;
+	}//end readLines()
+
+	/**
+	 * Book every line and count the outcomes.
+	 *
+	 * @param object          $objects OpenRegister's object service.
+	 * @param iterable<mixed> $rows    The billing-line rows.
+	 *
+	 * @return array{status: string, booked: int, skipped: int, refused: int, failed: int} The result.
+	 */
+	private function bookAll(object $objects, iterable $rows): array {
+		$result = $this->outcome(status: 'done');
 		foreach ($rows as $row) {
 			$outcome = $this->book(objects: $objects, line: $this->lineOf(row: $row));
 			$result[$outcome] = ($result[$outcome] + 1);
 		}
 
 		return $result;
-	}//end run()
+	}//end bookAll()
 
 	/**
 	 * OpenRegister's object service, or null when OpenRegister is not there.

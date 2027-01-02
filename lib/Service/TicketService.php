@@ -237,6 +237,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
+	#[Override]
 	public function detectTypeInText(string $text): ?string {
 		$lower = mb_strtolower($text);
 		foreach (self::TYPE_VOCABULARY as $ticketType => $pattern) {
@@ -517,7 +518,31 @@ class TicketService implements TicketServiceInterface {
 		?string $status = null,
 	): array {
 		$id = trim($id);
-		$changes = $this->records()->filled(
+		$changes = $this->filledChanges(title: $title, fields: [$description, $priority, $assignee, $client]);
+		$refusal = $this->updateRefusal(id: $id, changes: $changes, status: $status);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$stored = $this->storedTicket(id: $id);
+		if (isset($stored['error']) === true) {
+			return $stored;
+		}
+
+		return $this->writeTicket(ticketType: (string)($stored['ticketType'] ?? ''), payload: array_merge($stored, $changes), uuid: $id);
+	}//end updateTicket()
+
+	/**
+	 * The fields an update sets: the ones that were given.
+	 *
+	 * @param string|null                $title  New title.
+	 * @param array<int, string|null>    $fields New description, priority, handler and client uuid, in that order.
+	 *
+	 * @return array<string, mixed> The filled fields.
+	 */
+	private function filledChanges(?string $title, array $fields): array {
+		[$description, $priority, $assignee, $client] = $fields;
+		return $this->records()->filled(
 			fields: [
 				'title' => trim((string)$title),
 				'description' => $description,
@@ -526,24 +551,24 @@ class TicketService implements TicketServiceInterface {
 				'client' => $client,
 			]
 		);
-		$refusal = $this->updateRefusal(id: $id, changes: $changes, status: $status);
-		if ($refusal !== null) {
-			return $refusal;
-		}
+	}//end filledChanges()
 
-		$stored = $this->records()->stored(
+	/**
+	 * Read a ticket for an update.
+	 *
+	 * @param string $id The ticket uuid.
+	 *
+	 * @return array<string, mixed> The stored ticket, or the `not_found` error envelope.
+	 */
+	private function storedTicket(string $id): array {
+		return $this->records()->stored(
 			find: fn (): mixed => $this->getObjectService()->find(
 				id: $id,
 				options: new ObjectFindOptions(register: $this->getRegisterId(), schema: $this->getSchemaId())
 			),
 			subject: 'ticket'
 		);
-		if (isset($stored['error']) === true) {
-			return $stored;
-		}
-
-		return $this->writeTicket(ticketType: (string)($stored['ticketType'] ?? ''), payload: array_merge($stored, $changes), uuid: $id);
-	}//end updateTicket()
+	}//end storedTicket()
 
 	/**
 	 * The refusal for an updateTicket() call (a bad id or change, a status, or

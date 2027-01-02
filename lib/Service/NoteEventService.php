@@ -168,11 +168,8 @@ class NoteEventService implements NoteEventServiceInterface {
 
 		if ($assignee !== '') {
 			$this->notificationService->notifyNoteAdded(
-				entityType: $about->objectType,
-				entityTitle: $entityTitle,
-				assigneeUserId: $assignee,
-				objectId: $about->objectId,
-				author: $author
+				notice: new ObjectNotice(title: $entityTitle, recipientId: $assignee, objectId: $about->objectId, author: $author),
+				entityType: $about->objectType
 			);
 		}
 	}//end publishNoteActivity()

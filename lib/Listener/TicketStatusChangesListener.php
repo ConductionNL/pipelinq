@@ -26,10 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Listener;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
 use Override;
 
 /**
@@ -47,7 +43,7 @@ use Override;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
  */
-class TicketStatusChangesListener extends TicketSaveListener {
+class TicketStatusChangesListener extends ClockedTicketSaveListener {
 
 	/**
 	 * The property that holds the history.
@@ -55,18 +51,6 @@ class TicketStatusChangesListener extends TicketSaveListener {
 	 * @var string
 	 */
 	public const FIELD = 'statusChanges';
-
-	/**
-	 * Constructor.
-	 *
-	 * @param IAppConfig   $appConfig App config, source of the ticket schema id.
-	 * @param ITimeFactory $time      The clock.
-	 */
-	public function __construct(
-		private readonly IAppConfig $appConfig,
-		private readonly ITimeFactory $time,
-	) {
-	}//end __construct()
 
 	/**
 	 * Append the new status to the history on the event when it changed.
@@ -93,7 +77,7 @@ class TicketStatusChangesListener extends TicketSaveListener {
 
 		$changes[] = [
 			'status' => $status,
-			'at'     => (new DateTimeImmutable('@'.$this->time->getTime()))->format(DateTimeInterface::ATOM),
+			'at'     => $this->now(),
 		];
 
 		$save->merge(fields: [self::FIELD => $changes]);
@@ -140,16 +124,4 @@ class TicketStatusChangesListener extends TicketSaveListener {
 
 		return trim((string)$value);
 	}//end text()
-
-	/**
-	 * The app configuration that names the ticket schema.
-	 *
-	 * @return IAppConfig The app configuration.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-the-status-timeline-of-one-organisation-ticket
-	 */
-	#[Override]
-	protected function config(): IAppConfig {
-		return $this->appConfig;
-	}//end config()
 }//end class

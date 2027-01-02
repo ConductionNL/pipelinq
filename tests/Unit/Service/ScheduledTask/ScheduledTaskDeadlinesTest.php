@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\ScheduledTask;
 
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\ScheduledTask\ScheduledTaskDeadlines;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -128,11 +129,8 @@ class ScheduledTaskDeadlinesTest extends TestCase {
 
 	public function testTheAssigneeIsToldAboutTheTask(): void {
 		$this->notifications->expects($this->once())->method('notifyAssignment')->with(
-			'task',
-			'Call back',
-			'anna',
-			'task-1',
-			'system'
+			new ObjectNotice(title: 'Call back', recipientId: 'anna', objectId: 'task-1', author: 'system'),
+			'task'
 		);
 
 		$this->deadlines->notifyAssignee(['id' => 'task-1', 'subject' => 'Call back', 'assigneeUserId' => 'anna']);
@@ -140,7 +138,7 @@ class ScheduledTaskDeadlinesTest extends TestCase {
 	}//end testTheAssigneeIsToldAboutTheTask()
 
 	public function testAnUntitledTaskIsCalledScheduledTask(): void {
-		$this->notifications->expects($this->once())->method('notifyAssignment')->with('task', 'Scheduled task', 'anna', '', 'system');
+		$this->notifications->expects($this->once())->method('notifyAssignment')->with(new ObjectNotice(title: 'Scheduled task', recipientId: 'anna', objectId: '', author: 'system'), 'task');
 
 		$this->deadlines->notifyAssignee(['assigneeUserId' => 'anna']);
 

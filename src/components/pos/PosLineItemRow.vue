@@ -19,10 +19,7 @@
 		</td>
 		<td class="pos-line-row__num">{{ formatNumber(line.discount) }}%</td>
 		<td class="pos-line-row__num">{{ formatNumber(line.taxRate) }}%</td>
-		<td class="pos-line-row__total">
-			{{ formatEur(readTotal) }}
-		</td>
-		<td class="pos-line-row__actions">
+		<PosLineRowTail :total="formatEur(readTotal)" @remove="$emit('remove')">
 			<NcButton
 				variant="tertiary"
 				:aria-label="
@@ -34,15 +31,7 @@
 					<Pencil :size="18" />
 				</template>
 			</NcButton>
-			<NcButton
-				variant="tertiary"
-				:aria-label="t('pipelinq', 'Remove line')"
-				@click="$emit('remove')">
-				<template #icon>
-					<Delete :size="18" />
-				</template>
-			</NcButton>
-		</td>
+		</PosLineRowTail>
 	</tr>
 	<tr
 		v-else
@@ -99,10 +88,7 @@
 				:clearable="false"
 				@update:modelValue="onTaxRateSelect" />
 		</td>
-		<td class="pos-line-row__total">
-			{{ formatEur(readTotal) }}
-		</td>
-		<td class="pos-line-row__actions">
+		<PosLineRowTail :total="formatEur(readTotal)" @remove="$emit('remove')">
 			<NcButton
 				variant="tertiary"
 				:aria-label="t('pipelinq', 'Done editing the line')"
@@ -112,23 +98,15 @@
 					<Check :size="18" />
 				</template>
 			</NcButton>
-			<NcButton
-				variant="tertiary"
-				:aria-label="t('pipelinq', 'Remove line')"
-				@click="$emit('remove')">
-				<template #icon>
-					<Delete :size="18" />
-				</template>
-			</NcButton>
-		</td>
+		</PosLineRowTail>
 	</tr>
 </template>
 
 <script>
 import { NcButton, NcInputField, NcSelect, NcTextField } from '@nextcloud/vue'
 import Check from 'vue-material-design-icons/Check.vue'
-import Delete from 'vue-material-design-icons/Delete.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import PosLineRowTail from './PosLineRowTail.vue'
 import { getUserLocale } from '../../services/localeUtils.js'
 import { formatEur } from '../../services/posTotals.js'
 
@@ -140,8 +118,8 @@ export default {
 		NcInputField,
 		NcButton,
 		Check,
-		Delete,
 		Pencil,
+		PosLineRowTail,
 	},
 
 	props: {

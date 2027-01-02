@@ -30,8 +30,9 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalTenantReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
+use OCA\Pipelinq\Service\Support\PortalTenantDefaults;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -76,7 +77,7 @@ class ResidentViewController extends Controller {
 	 * @param TicketServiceInterface              $tickets  Register and schema of the ticket supertype, and OpenRegister.
 	 * @param PortalRequestServiceInterface       $requests The resident portal's request presenter.
 	 * @param PortalContributionInterface $portal   pipelinq's contribution to portaliq.
-	 * @param PortalTenantServiceInterface        $tenants  The portal tenant settings.
+	 * @param PortalTenantReaderInterface        $tenants  The portal tenant settings.
 	 * @param IAppManager                $apps     Whether portaliq is installed.
 	 */
 	public function __construct(
@@ -84,7 +85,7 @@ class ResidentViewController extends Controller {
 		private readonly TicketServiceInterface $tickets,
 		private readonly PortalRequestServiceInterface $requests,
 		private readonly PortalContributionInterface $portal,
-		private readonly PortalTenantServiceInterface $tenants,
+		private readonly PortalTenantReaderInterface $tenants,
 		private readonly IAppManager $apps,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -118,7 +119,7 @@ class ResidentViewController extends Controller {
 		}
 
 		$data   = $ticket->getObject();
-		$expose = ($this->tenants->getConfig(PortalTenantServiceInterface::DEFAULT_TENANT)['exposeAssigneeName'] ?? false) === true;
+		$expose = ($this->tenants->getConfig(PortalTenantDefaults::DEFAULT_TENANT)['exposeAssigneeName'] ?? false) === true;
 
 		$bespoke = $this->requests->previewDetail(ticket: $data, exposeAssigneeName: $expose);
 		$shown   = $this->bespokeShown(bespoke: $bespoke, expose: $expose);

@@ -94,6 +94,25 @@ describe('TagManager.saveNew', () => {
 	})
 })
 
+describe('TagManager.runSave', () => {
+	it('clears the old error and says the save went through', async () => {
+		const ctx = tagCtx({})
+		const save = vi.fn(async () => {})
+		expect(await tagManager.methods.runSave.call(ctx, save)).toBe(true)
+		expect(save).toHaveBeenCalledTimes(1)
+		expect(ctx.error).toBeNull()
+	})
+
+	it('shows the error of a failed save and says it did not go through', async () => {
+		const ctx = tagCtx({})
+		const save = async () => {
+			throw new Error('Taken elsewhere')
+		}
+		expect(await tagManager.methods.runSave.call(ctx, save)).toBe(false)
+		expect(ctx.error).toBe('Taken elsewhere')
+	})
+})
+
 describe('TagManager.saveRename', () => {
 	it('renames to a free name, or to its own name in another case', async () => {
 		const ctx = tagCtx({ editingId: 1, editName: ' BEURS ' })

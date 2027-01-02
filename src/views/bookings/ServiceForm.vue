@@ -198,24 +198,18 @@
 				label="label" />
 		</div>
 
-		<div class="service-form__actions">
-			<NcButton
-				variant="primary"
-				:disabled="!isValid"
-				data-testid="service-form-save"
-				@click="onSave">
-				{{ t('pipelinq', 'Save') }}
-			</NcButton>
-			<NcButton data-testid="service-form-cancel" @click="$emit('cancel')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-		</div>
+		<BookingFormActions
+			testidPrefix="service-form"
+			:disabled="!isValid"
+			@save="onSave"
+			@cancel="$emit('cancel')" />
 	</div>
 </template>
 
 <script>
 import { translate } from '@nextcloud/l10n'
-import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcSelect, NcTextField } from '@nextcloud/vue'
+import BookingFormActions from '../../components/bookings/BookingFormActions.vue'
 import RequiredNameField from '../../components/bookings/RequiredNameField.vue'
 import ServiceStepsEditor from '../../components/bookings/ServiceStepsEditor.vue'
 import { reportingCurrency } from '../../services/reportingCurrency.js'
@@ -226,7 +220,7 @@ import { commaList, populateFormWatcher } from '../../utils/formFields.js'
 export default {
 	name: 'ServiceForm',
 	components: {
-		NcButton,
+		BookingFormActions,
 		NcSelect,
 		NcTextField,
 		RequiredNameField,
@@ -406,12 +400,6 @@ export default {
 
 .form-group textarea {
 	@include textarea-field;
-}
-
-.service-form__actions {
-	display: flex;
-	gap: 12px;
-	margin-top: 24px;
 }
 </style>
 

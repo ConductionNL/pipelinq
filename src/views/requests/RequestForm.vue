@@ -390,6 +390,28 @@ import { useRequestChannelsStore } from '../../store/modules/requestChannels.js'
 import { fieldsOr, withoutEmptyFields } from '../../utils/formFields.js'
 
 /**
+ * The fields of a new request, as the form opens them.
+ *
+ * @return {object} A fresh form, never shared between forms.
+ * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-requests-ui/tasks.md#task-42
+ */
+function emptyForm() {
+	return {
+		title: '',
+		description: '',
+		status: 'new',
+		priority: 'normal',
+		channel: null,
+		category: '',
+		occurredAt: null,
+		client: null,
+		contact: null,
+		pipeline: null,
+		stage: null,
+	}
+}
+
+/**
  * An existing request as the form edits it.
  *
  * @param {object} request The stored request.
@@ -399,19 +421,7 @@ import { fieldsOr, withoutEmptyFields } from '../../utils/formFields.js'
 function formFromRequest(request) {
 	return {
 		id: request.id,
-		...fieldsOr(request, {
-			title: '',
-			description: '',
-			status: 'new',
-			priority: 'normal',
-			channel: null,
-			category: '',
-			occurredAt: null,
-			client: null,
-			contact: null,
-			pipeline: null,
-			stage: null,
-		}),
+		...fieldsOr(request, emptyForm()),
 	}
 }
 
@@ -467,19 +477,7 @@ export default {
 		return {
 			/** The tenant's ticketCategory objects, read when the form opens. */
 			ticketCategories: [],
-			form: {
-				title: '',
-				description: '',
-				status: 'new',
-				priority: 'normal',
-				channel: null,
-				category: '',
-				occurredAt: null,
-				client: null,
-				contact: null,
-				pipeline: null,
-				stage: null,
-			},
+			form: emptyForm(),
 
 			showMore: false,
 			titleTouched: false,

@@ -34,7 +34,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Util\StoredReference;
 use Override;
 
@@ -61,18 +61,6 @@ class TouchpointService implements TouchpointServiceInterface {
 	public const SCHEMA_CONFIG_KEY = 'touchpoint_schema';
 
 	/**
-	 * The interaction kinds a touchpoint may carry.
-	 *
-	 * @var array<int, string>
-	 */
-	public const KINDS = ['click', 'visit', 'submit', 'reply', 'attend'];
-
-	/**
-	 * The contact schema a submission's touches are written on.
-	 */
-	public const CONTACT_SLUG = 'contact';
-
-	/**
 	 * The client schema a submission's touches are written on.
 	 */
 	public const CLIENT_SLUG = 'client';
@@ -80,12 +68,12 @@ class TouchpointService implements TouchpointServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object access.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object access.
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 	) {
 	}//end __construct()
 

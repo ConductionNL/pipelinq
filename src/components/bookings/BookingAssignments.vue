@@ -63,6 +63,10 @@
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { NcLoadingIcon } from '@nextcloud/vue'
 import { getUserLocale } from '../../services/localeUtils.js'
+import {
+	bookingAssignments,
+	readAssignedResources,
+} from '../../utils/bookingResources.js'
 import { timeOfDay } from '../../utils/bookingTime.js'
 import bookingSectionMixin from './bookingSectionMixin.js'
 
@@ -78,9 +82,7 @@ export default {
 		 * @return {Array<object>}
 		 */
 		assignments() {
-			return Array.isArray(this.booking.resourceAssignments)
-				? this.booking.resourceAssignments
-				: []
+			return bookingAssignments(this.booking)
 		},
 
 		/**
@@ -180,24 +182,17 @@ export default {
 		 * @spec openspec/specs/appointment-booking/spec.md
 		 */
 		async loadResourceNames() {
-			// A booking has one assignment row per step, so a resource recurs.
-			const ids = [
-				...new Set(
-					this.assignments.map((a) => a?.resourceId).filter(Boolean),
-				),
-			].filter((id) => !this.resourceLookup[id])
-			for (const id of ids) {
-				const resource = await this.objectStore.fetchObject(
-					'appointmentResource',
-					id,
-				)
-				if (resource?.name) {
+			await readAssignedResources(
+				this.objectStore,
+				this.assignments,
+				this.resourceLookup,
+				(id, resource) => {
 					this.resourceLookup = {
 						...this.resourceLookup,
 						[id]: { name: resource.name, type: resource.type },
 					}
-				}
-			}
+				},
+			)
 		},
 	},
 }

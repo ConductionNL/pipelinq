@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
+use OCA\Pipelinq\Service\Portal\PortalAuditEvent;
 use OCA\Pipelinq\Service\Portal\PortalAuditService;
 use OCA\Pipelinq\Service\Portal\PortalCleanupService;
 use OCP\IAppConfig;
@@ -46,8 +47,8 @@ class PortalCleanupServiceTest extends TestCase {
 		$audits = [];
 		$audit = $this->createMock(PortalAuditService::class);
 		$audit->method('log')->willReturnCallback(
-			static function (...$args) use (&$audits): void {
-				$audits[] = $args;
+			static function (PortalAuditEvent $event) use (&$audits): void {
+				$audits[] = [$event->accountId, $event->tenantId, $event->eventType, $event->outcome, $event->details];
 			}
 		);
 

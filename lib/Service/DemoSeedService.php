@@ -51,9 +51,11 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\Pipelinq\Kernel\Contracts\DemoSeedServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Demo\DemoMarketingSeeder;
 use OCA\Pipelinq\Service\Demo\DemoSeedContext;
 use OCA\Pipelinq\Service\Demo\DemoSeedTarget;
+use OCA\Pipelinq\Service\Demo\DemoSeedMarker;
 use OCA\Pipelinq\Service\Demo\DemoSeedValues;
 use OCA\Pipelinq\Service\Demo\DemoSeedWriter;
 use OCA\Pipelinq\Service\Support\IndexesDemoLookups;
@@ -77,7 +79,7 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const DEMO_PREFIX = DemoSeedValues::DEMO_PREFIX;
+	public const DEMO_PREFIX = DemoSeedMarker::PREFIX;
 
 	/**
 	 * App-config key holding the unified ticket schema id.
@@ -148,9 +150,9 @@ class DemoSeedService implements DemoSeedServiceInterface {
 		'pipelines' => ['pipeline_schema', 'title', null],
 		'products' => ['product_schema', 'name', null],
 		'leads' => ['lead_schema', 'title', null],
-		'requests' => [self::TICKET_SCHEMA_KEY, 'title', TicketService::TYPE_REQUEST],
-		'complaints' => [self::TICKET_SCHEMA_KEY, 'title', TicketService::TYPE_COMPLAINT],
-		'contactmomenten' => [self::TICKET_SCHEMA_KEY, 'title', TicketService::TYPE_CONTACTMOMENT],
+		'requests' => [self::TICKET_SCHEMA_KEY, 'title', TicketServiceInterface::TYPE_REQUEST],
+		'complaints' => [self::TICKET_SCHEMA_KEY, 'title', TicketServiceInterface::TYPE_COMPLAINT],
+		'contactmomenten' => [self::TICKET_SCHEMA_KEY, 'title', TicketServiceInterface::TYPE_CONTACTMOMENT],
 		'tasks' => ['task_schema', 'subject', null],
 		'contracts' => ['contract_schema', 'title', null],
 		'appointmentServices' => ['service_schema', 'name', null],
@@ -183,8 +185,8 @@ class DemoSeedService implements DemoSeedServiceInterface {
 	 * @var array<string, array<string, string>>
 	 */
 	private const TICKET_FIELD_MAP = [
-		TicketService::TYPE_REQUEST => ['requestedAt' => 'occurredAt'],
-		TicketService::TYPE_CONTACTMOMENT => [
+		TicketServiceInterface::TYPE_REQUEST => ['requestedAt' => 'occurredAt'],
+		TicketServiceInterface::TYPE_CONTACTMOMENT => [
 			'subject' => 'title',
 			'summary' => 'description',
 			'contactedAt' => 'occurredAt',

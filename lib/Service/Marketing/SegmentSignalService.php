@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 
 /**
  * SegmentSignalService: derived segment fields, and whether they resolve.
@@ -225,14 +226,14 @@ class SegmentSignalService {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Register-scoped object plumbing.
+	 * @param ConfiguredListObjectStoreInterface $store Register-scoped object plumbing.
 	 * @param BookkeepingSignals $bookkeeping The six shillinq-derived fields.
 	 * @param ITimeFactory $time Clock.
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-bookkeeping-supplies-six-segment-fields-and-pipelinq-stores-none-of-them
 	 */
 	public function __construct(
-		private ListObjectStore $store,
+		private ConfiguredListObjectStoreInterface $store,
 		private BookkeepingSignals $bookkeeping,
 		private ITimeFactory $time,
 	) {

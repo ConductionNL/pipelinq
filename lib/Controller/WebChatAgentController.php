@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\WebChatAgentInterface;
 use OCA\Pipelinq\Service\WebChat\WebChatRefusal;
-use OCA\Pipelinq\Service\WebChat\WebChatService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -54,13 +54,13 @@ class WebChatAgentController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest        $request     The request.
-	 * @param WebChatService  $chat        The chat.
+	 * @param WebChatAgentInterface  $chat        The chat.
 	 * @param IUserSession    $userSession The colleague.
 	 * @param LoggerInterface $logger      Where an unexpected failure is logged.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly WebChatService $chat,
+		private readonly WebChatAgentInterface $chat,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {

@@ -26,8 +26,8 @@ namespace OCA\Pipelinq\Service\Support;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\DeliveryAuditEntry;
-use OCA\Pipelinq\Service\TicketService;
 use RuntimeException;
 
 /**
@@ -140,7 +140,27 @@ trait BerichtenboxReplyLinking {
 			throw new RuntimeException('Contactmoment register or schema not configured.');
 		}
 
-		$payload = [
+		$saved = $this->ticketService->save(
+			ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT,
+			payload: $this->replyContactmomentPayload(parent: $parent, reply: $reply),
+			uuid: null
+		);
+		$savedArray = $this->toArray(object: $saved);
+		$this->routeContactmoment(saved: $savedArray);
+
+		return (string)($savedArray['uuid'] ?? $savedArray['id'] ?? '');
+	}//end createContactmomentFromReply()
+
+	/**
+	 * The ticket fields of the Contactmoment a reply becomes.
+	 *
+	 * @param array $parent Parent BerichtenboxMessage.
+	 * @param array $reply  Reply payload.
+	 *
+	 * @return array<string, string> The ticket payload.
+	 */
+	private function replyContactmomentPayload(array $parent, array $reply): array {
+		return [
 			'title' => 'Re: ' . ((string)($parent['subject'] ?? '')),
 			'description' => (string)($reply['bodyText'] ?? ''),
 			'channel' => 'berichtenbox',
@@ -153,21 +173,22 @@ trait BerichtenboxReplyLinking {
 			'parentMessageId' => (string)($parent['uuid'] ?? ''),
 			'berichtenboxReplyId' => (string)($reply['uuid'] ?? ''),
 		];
+	}//end replyContactmomentPayload()
 
-		$saved = $this->ticketService->save(
-			ticketType: TicketService::TYPE_CONTACTMOMENT,
-			payload: $payload,
-			uuid: null
-		);
-		$savedArray = $this->toArray(object: $saved);
-		$uuid = (string)($savedArray['uuid'] ?? $savedArray['id'] ?? '');
-
+	/**
+	 * Route the saved Contactmoment through skill-routing when that service exists.
+	 *
+	 * @param array $saved The saved Contactmoment.
+	 *
+	 * @return void
+	 */
+	private function routeContactmoment(array $saved): void {
 		// Routing — best-effort; the skill-routing service is optional in dev.
 		try {
 			if ($this->container->has('OCA\\Pipelinq\\Service\\QueueRoutingService') === true) {
 				$router = $this->container->get('OCA\\Pipelinq\\Service\\QueueRoutingService');
 				if (method_exists($router, 'route') === true) {
-					$router->route($savedArray);
+					$router->route($saved);
 				}
 			}
 		} catch (\Throwable $e) {
@@ -176,7 +197,5 @@ trait BerichtenboxReplyLinking {
 				['exception' => $e->getMessage()]
 			);
 		}
-
-		return $uuid;
-	}//end createContactmomentFromReply()
+	}//end routeContactmoment()
 }//end trait

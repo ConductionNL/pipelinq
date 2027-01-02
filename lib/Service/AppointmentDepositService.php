@@ -46,6 +46,7 @@ use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\ByteTruncate;
 use OCA\Pipelinq\Service\Support\CentsAsDecimal;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
+use OCA\Pipelinq\Service\Support\BookingConfigKeys;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use Override;
@@ -463,7 +464,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 			$this->bookingService->cancelBooking(
 				bookingId: $bookingId,
 				reason: 'Deposit not paid within 15 minutes',
-				cancelledBy: BookingService::ACTOR_SYSTEM
+				cancelledBy: BookingConfigKeys::ACTOR_SYSTEM
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -588,7 +589,7 @@ class AppointmentDepositService implements AppointmentDepositServiceInterface {
 	 */
 	private function markDepositPaid(string $bookingId): void {
 		$register = $this->registerResolver->resolve();
-		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, BookingService::BOOKING_SCHEMA_KEY, '');
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, BookingConfigKeys::BOOKING_SCHEMA_KEY, '');
 		if ($register === '' || $schema === '') {
 			return;
 		}

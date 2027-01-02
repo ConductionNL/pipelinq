@@ -37,6 +37,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\Contracts\DossierQuestionServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IURLGenerator;
@@ -199,7 +200,7 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 	 */
 	private function questionTicket(string $subjectRef, array $text, array $snapshot): array {
 		return [
-			'ticketType' => TicketService::TYPE_REQUEST,
+			'ticketType' => TicketServiceInterface::TYPE_REQUEST,
 			'title' => $text['title'],
 			'description' => $text['question'],
 			'channel' => self::CHANNEL_PORTAL,

@@ -33,7 +33,7 @@ namespace OCA\Pipelinq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface CompetitorWatchServiceInterface {
+interface CompetitorWatchServiceInterface extends CompetitorWatchRunnerInterface {
 
 	/**
 	 * App-config key naming the OpenConnector source competitor reads leave
@@ -44,13 +44,6 @@ interface CompetitorWatchServiceInterface {
 	public const SOURCE_KEY = 'competitor.egress_source';
 
 	/**
-	 * Watches run in one pass, at most.
-	 *
-	 * @var int
-	 */
-	public const DEFAULT_LIMIT = 25;
-
-	/**
 	 * Every competitor.
 	 *
 	 * @return array<int, array<string, mixed>> The competitors.
@@ -58,18 +51,6 @@ interface CompetitorWatchServiceInterface {
 	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-competitors-page-shows-what-changed-and-says-what-did-not-run
 	 */
 	public function competitors(): array;
-
-	/**
-	 * Run every due watch, one failure at a time.
-	 *
-	 * @param int $limit How many watches at most.
-	 * @param string|null $actingUserId The identity the run acts as.
-	 *
-	 * @return array{watches: int, events: int, failures: array<string, string>}
-	 *
-	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
-	 */
-	public function runDue(int $limit = self::DEFAULT_LIMIT, ?string $actingUserId = null): array;
 
 	/**
 	 * Run one watch and record what it saw.

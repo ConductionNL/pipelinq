@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\PosTransactionController;
+use OCA\Pipelinq\Controller\Support\PosControllerContext;
 use OCA\Pipelinq\Service\InvalidTenderException;
 use OCA\Pipelinq\Service\PosTransactionService;
 use OCP\AppFramework\Http;
@@ -104,9 +105,7 @@ class PosTransactionControllerTest extends TestCase {
 		$this->controller = new PosTransactionController(
 			request: $this->request,
 			service: $this->service,
-			userSession: $this->session,
-			l10n: $l10n,
-			logger: $this->logger
+			context: new PosControllerContext(userSession: $this->session, l10n: $l10n, logger: $this->logger)
 		);
 	}//end setUp()
 

@@ -30,9 +30,9 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CallerObjectReaderInterface;
-use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
+use OCA\Pipelinq\Kernel\Contracts\LetterRenderIntoInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\QuoteService;
-use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -79,9 +79,9 @@ class QuoteSender {
 	 * Constructor.
 	 *
 	 * @param QuoteService                 $quotes        Totals per VAT rate, the number and the recipient.
-	 * @param FilinqLetterAdapterInterface $letters       filinq's side: renders the PDF and files a copy.
+	 * @param LetterRenderIntoInterface $letters       filinq's side: renders the PDF and files a copy.
 	 * @param QuoteMailer                  $mailer        Mails the PDF.
-	 * @param TicketService                $tickets       Stores the contact moment.
+	 * @param TicketServiceInterface                $tickets       Stores the contact moment.
 	 * @param CallerObjectReaderInterface  $reader        Reads the client, contact and products as the caller.
 	 * @param ObjectServiceInterface       $objectService OpenRegister's object service, for the lead's lines.
 	 * @param IAppConfig                   $appConfig     The register and schema ids.
@@ -91,9 +91,9 @@ class QuoteSender {
 	 */
 	public function __construct(
 		private readonly QuoteService $quotes,
-		private readonly FilinqLetterAdapterInterface $letters,
+		private readonly LetterRenderIntoInterface $letters,
 		private readonly QuoteMailer $mailer,
-		private readonly TicketService $tickets,
+		private readonly TicketServiceInterface $tickets,
 		private readonly CallerObjectReaderInterface $reader,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
@@ -375,6 +375,28 @@ class QuoteSender {
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
 	public function contactMomentPayload(array $target, SentQuote $quote, array $recipient, DateTimeImmutable $occurredAt): array {
+		$payload = [
+			'lead'        => $target['leadId'],
+			'title'       => mb_substr($this->l10n->t('Quote %s', [$quote->number]), 0, 255),
+			'direction'   => 'outbound',
+			'channel'     => self::QUOTE_CHANNEL,
+			'outcome'     => 'handled',
+			'description' => $this->momentDescription(quote: $quote, recipient: $recipient),
+			'occurredAt'  => $occurredAt->format('c'),
+		];
+
+		return ($payload + $this->momentRelations(target: $target));
+	}//end contactMomentPayload()
+
+	/**
+	 * The description of a sent quote's contact moment: number, recipient, total, validity and the copy in Files.
+	 *
+	 * @param SentQuote                                          $quote     The sent quote.
+	 * @param array{email: string, name: string, source: string} $recipient Who it went to.
+	 *
+	 * @return string The description.
+	 */
+	private function momentDescription(SentQuote $quote, array $recipient): string {
 		$description = $this->l10n->t(
 			'Quote %1$s sent to %2$s, total EUR %3$s including VAT, valid until %4$s.',
 			[$quote->number, $recipient['email'], number_format($quote->totalInclVat, 2, '.', ''), $quote->validUntil]
@@ -383,25 +405,28 @@ class QuoteSender {
 			$description .= ' '.$this->l10n->t('A copy is filed at %s.', [$quote->path]);
 		}
 
-		$payload = [
-			'lead'        => $target['leadId'],
-			'title'       => mb_substr($this->l10n->t('Quote %s', [$quote->number]), 0, 255),
-			'direction'   => 'outbound',
-			'channel'     => self::QUOTE_CHANNEL,
-			'outcome'     => 'handled',
-			'description' => $description,
-			'occurredAt'  => $occurredAt->format('c'),
-		];
+		return $description;
+	}//end momentDescription()
+
+	/**
+	 * The client and contact a contact moment is filed on, each only when the sender may read it.
+	 *
+	 * @param array{leadId: string, contactId: string|null, clientId: string|null} $target The lead id and its readable contact and client ids.
+	 *
+	 * @return array<string, string> The `client` and `contact` fields that apply.
+	 */
+	private function momentRelations(array $target): array {
+		$relations = [];
 		if ($target['clientId'] !== null) {
-			$payload['client'] = $target['clientId'];
+			$relations['client'] = $target['clientId'];
 		}
 
 		if ($target['contactId'] !== null) {
-			$payload['contact'] = $target['contactId'];
+			$relations['contact'] = $target['contactId'];
 		}
 
-		return $payload;
-	}//end contactMomentPayload()
+		return $relations;
+	}//end momentRelations()
 
 	/**
 	 * What the template reads beside the records: the quote, its totals, the lines it was made from,
@@ -695,7 +720,7 @@ class QuoteSender {
 	 */
 	private function log(array $payload, string $number): ?string {
 		try {
-			$saved = $this->tickets->save(ticketType: TicketService::TYPE_CONTACTMOMENT, payload: $payload);
+			$saved = $this->tickets->save(ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT, payload: $payload);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Pipelinq: the quote was sent but its contact moment was not saved',

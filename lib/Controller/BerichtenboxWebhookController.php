@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Controller\Support\RefusesInvalidWebhookSignature;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LogiusConnectorInterface;
@@ -52,6 +53,8 @@ use Throwable;
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
 class BerichtenboxWebhookController extends Controller {
+	use RefusesInvalidWebhookSignature;
+
 	/**
 	 * Constructor.
 	 *
@@ -163,14 +166,7 @@ class BerichtenboxWebhookController extends Controller {
 	private function signedPayload(string $webhook): array|JSONResponse {
 		$rawBody = $this->readRawBody();
 		if ($this->logius->handleWebhookSignature($this->request, $rawBody) === false) {
-			$this->logger->warning(
-				'Berichtenbox ' . $webhook . ' webhook: invalid signature.',
-				['ip' => $this->request->getRemoteAddress()]
-			);
-			return new JSONResponse(
-				['error' => 'Invalid webhook signature'],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return $this->invalidSignatureRefusal(logMessage: 'Berichtenbox ' . $webhook . ' webhook: invalid signature.');
 		}
 
 		$payload = json_decode($rawBody, true);

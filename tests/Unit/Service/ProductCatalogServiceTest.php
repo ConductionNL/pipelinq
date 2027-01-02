@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\ProductCatalogService;
+use OCA\Pipelinq\Service\QuoteLine;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -202,7 +203,7 @@ class ProductCatalogServiceTest extends TestCase {
 			],
 		];
 
-		$result = $this->service->resolveEffectivePrice($product, 6.0);
+		$result = $this->service->resolveEffectivePrice(new QuoteLine(product: $product, quantity: 6.0, variantSku: null, currency: null));
 
 		$this->assertSame(4.75, $result['unitPrice']);
 		$this->assertSame('tier', $result['source']);
@@ -225,7 +226,7 @@ class ProductCatalogServiceTest extends TestCase {
 			],
 		];
 
-		$result = $this->service->resolveEffectivePrice($product, 2.0);
+		$result = $this->service->resolveEffectivePrice(new QuoteLine(product: $product, quantity: 2.0, variantSku: null, currency: null));
 
 		$this->assertSame(5.49, $result['unitPrice']);
 		$this->assertSame('tier', $result['source']);
@@ -246,13 +247,13 @@ class ProductCatalogServiceTest extends TestCase {
 			],
 		];
 
-		$result = $this->service->resolveEffectivePrice($product, 1.0, 'TSH-L-ZWA');
+		$result = $this->service->resolveEffectivePrice(new QuoteLine(product: $product, quantity: 1.0, variantSku: 'TSH-L-ZWA', currency: null));
 
 		$this->assertSame(21.95, $result['unitPrice']);
 		$this->assertSame('variant', $result['source']);
 
 		// The other variant keeps its own price: only the overridden one changes.
-		$other = $this->service->resolveEffectivePrice($product, 1.0, 'TSH-L-WIT');
+		$other = $this->service->resolveEffectivePrice(new QuoteLine(product: $product, quantity: 1.0, variantSku: 'TSH-L-WIT', currency: null));
 		$this->assertSame(19.95, $other['unitPrice']);
 	}//end testResolveEffectivePriceUsesVariantOverride()
 
@@ -273,8 +274,8 @@ class ProductCatalogServiceTest extends TestCase {
 			],
 		];
 
-		$small = $this->service->resolveEffectivePrice(product: $product, quantity: 1.0, variantSku: 'WS-S');
-		$medium = $this->service->resolveEffectivePrice(product: $product, quantity: 1.0, variantSku: 'WS-M');
+		$small = $this->service->resolveEffectivePrice(new QuoteLine(product: $product, quantity: 1.0, variantSku: 'WS-S', currency: null));
+		$medium = $this->service->resolveEffectivePrice(new QuoteLine(product: $product, quantity: 1.0, variantSku: 'WS-M', currency: null));
 
 		$this->assertSame(expected: [25.0, 'base'], actual: [$small['unitPrice'], $small['source']]);
 		$this->assertSame(expected: [27.5, 'variant'], actual: [$medium['unitPrice'], $medium['source']]);
@@ -294,7 +295,7 @@ class ProductCatalogServiceTest extends TestCase {
 		];
 
 		$this->expectException(OCSBadRequestException::class);
-		$this->service->resolveEffectivePrice($product, 1.0, 'TSH-L-ZWA');
+		$this->service->resolveEffectivePrice(new QuoteLine(product: $product, quantity: 1.0, variantSku: 'TSH-L-ZWA', currency: null));
 	}//end testResolveEffectivePriceRejectsInactiveVariant()
 
 	/**
@@ -305,7 +306,7 @@ class ProductCatalogServiceTest extends TestCase {
 	public function testResolveEffectivePriceVrijgesteldZeroRate(): void {
 		$product = ['unitPrice' => 125.00, 'vatClass' => 'exempt'];
 
-		$result = $this->service->resolveEffectivePrice($product, 1.0);
+		$result = $this->service->resolveEffectivePrice(new QuoteLine(product: $product, quantity: 1.0, variantSku: null, currency: null));
 
 		$this->assertSame(0, $result['taxRate']);
 		$this->assertSame('exempt', $result['vatClass']);
@@ -513,36 +514,36 @@ class ProductCatalogServiceTest extends TestCase {
 
 		$this->assertSame(
 			['unitPrice' => 3.33, 'source' => 'tier', 'tierLabel' => 'Any', 'quantity' => 2.0, 'vatClass' => '', 'taxRate' => 21],
-			$this->service->resolveEffectivePrice(['unitPrice' => -4, 'priceTiers' => $tiers], 2.0)
+			$this->service->resolveEffectivePrice(new QuoteLine(product: ['unitPrice' => -4, 'priceTiers' => $tiers], quantity: 2.0, variantSku: null, currency: null))
 		);
 		$this->assertSame(
 			['unitPrice' => 0.0, 'source' => 'base', 'tierLabel' => '', 'quantity' => 0.0, 'vatClass' => '', 'taxRate' => 21],
-			$this->service->resolveEffectivePrice(['unitPrice' => -4, 'priceTiers' => $tiers], -2.0)
+			$this->service->resolveEffectivePrice(new QuoteLine(product: ['unitPrice' => -4, 'priceTiers' => $tiers], quantity: -2.0, variantSku: null, currency: null))
 		);
 		$this->assertSame(
 			['unitPrice' => 7.5, 'source' => 'base', 'tierLabel' => '', 'quantity' => 2.0, 'vatClass' => 'low', 'taxRate' => 9],
-			$this->service->resolveEffectivePrice(['unitPrice' => 7.499, 'vatClass' => 'low', 'priceTiers' => $tiers], 2.0, '')
+			$this->service->resolveEffectivePrice(new QuoteLine(product: ['unitPrice' => 7.499, 'vatClass' => 'low', 'priceTiers' => $tiers], quantity: 2.0, variantSku: '', currency: null))
 		);
 
 		$variants = [['sku' => 'V1', 'unitPrice' => 9.0], ['sku' => 'V2']];
 		$this->assertSame(
 			['unitPrice' => 9.0, 'source' => 'variant', 'tierLabel' => '', 'quantity' => 1.0, 'vatClass' => '', 'taxRate' => 21],
-			$this->service->resolveEffectivePrice(['unitPrice' => 5, 'variants' => $variants, 'priceTiers' => $tiers], 1.0, 'V1')
+			$this->service->resolveEffectivePrice(new QuoteLine(product: ['unitPrice' => 5, 'variants' => $variants, 'priceTiers' => $tiers], quantity: 1.0, variantSku: 'V1', currency: null))
 		);
 		$this->assertSame(
 			['unitPrice' => 5.0, 'source' => 'base', 'tierLabel' => '', 'quantity' => 1.0, 'vatClass' => '', 'taxRate' => 21],
-			$this->service->resolveEffectivePrice(['unitPrice' => 5, 'variants' => $variants, 'priceTiers' => $tiers], 1.0, 'V2')
+			$this->service->resolveEffectivePrice(new QuoteLine(product: ['unitPrice' => 5, 'variants' => $variants, 'priceTiers' => $tiers], quantity: 1.0, variantSku: 'V2', currency: null))
 		);
 		$this->assertSame(
 			['unitPrice' => 5.0, 'source' => 'tier', 'tierLabel' => '', 'quantity' => 1.0, 'vatClass' => '', 'taxRate' => 21],
-			$this->service->resolveEffectivePrice(['unitPrice' => 5, 'priceTiers' => [['minQuantity' => 1]]], 1.0)
+			$this->service->resolveEffectivePrice(new QuoteLine(product: ['unitPrice' => 5, 'priceTiers' => [['minQuantity' => 1]]], quantity: 1.0, variantSku: null, currency: null))
 		);
 		$this->assertSame(
 			['unitPrice' => 5.0, 'source' => 'base', 'tierLabel' => '', 'quantity' => 0.5, 'vatClass' => '', 'taxRate' => 21],
-			$this->service->resolveEffectivePrice(['unitPrice' => 5, 'priceTiers' => [['minQuantity' => 1, 'unitPrice' => 1]]], 0.5)
+			$this->service->resolveEffectivePrice(new QuoteLine(product: ['unitPrice' => 5, 'priceTiers' => [['minQuantity' => 1, 'unitPrice' => 1]]], quantity: 0.5, variantSku: null, currency: null))
 		);
 
 		$this->expectException(\OCP\AppFramework\OCS\OCSNotFoundException::class);
-		$this->service->resolveEffectivePrice(['unitPrice' => 5, 'variants' => $variants], 1.0, 'V9');
+		$this->service->resolveEffectivePrice(new QuoteLine(product: ['unitPrice' => 5, 'variants' => $variants], quantity: 1.0, variantSku: 'V9', currency: null));
 	}//end testEveryWayAPriceResolves()
 }//end class

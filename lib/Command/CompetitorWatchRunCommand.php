@@ -33,8 +33,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Command;
 
-use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\ConnectorEgressInterface;
+use OCA\Pipelinq\Service\Support\CompetitorWatchSettings;
 use Override;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -52,11 +53,11 @@ class CompetitorWatchRunCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param CompetitorWatchServiceInterface $watches The watch service.
+	 * @param CompetitorWatchRunnerInterface $watches The watch service.
 	 * @param ConnectorEgressInterface $egress Whether an egress source is configured.
 	 */
 	public function __construct(
-		private CompetitorWatchServiceInterface $watches,
+		private CompetitorWatchRunnerInterface $watches,
 		private ConnectorEgressInterface $egress,
 	) {
 		parent::__construct();
@@ -73,7 +74,7 @@ class CompetitorWatchRunCommand extends Command {
 	protected function configure(): void {
 		$this->setName(name: 'pipelinq:marketing:competitor-watch:run')
 			->setDescription('Run the competitor watches that are due, the same pass the scheduled flow runs.')
-			->addOption('limit', 'l', InputOption::VALUE_REQUIRED, 'How many watches to run at most', (string)CompetitorWatchServiceInterface::DEFAULT_LIMIT)
+			->addOption('limit', 'l', InputOption::VALUE_REQUIRED, 'How many watches to run at most', (string)CompetitorWatchSettings::DEFAULT_LIMIT)
 			->addOption('user', 'u', InputOption::VALUE_REQUIRED, 'The user id the run acts as, for the relevance scoring guard', '');
 	}//end configure()
 
@@ -89,8 +90,8 @@ class CompetitorWatchRunCommand extends Command {
 	 */
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		if ($this->egress->isConfigured(configKey: CompetitorWatchServiceInterface::SOURCE_KEY) === false) {
-			$output->writeln('<error>No egress source is configured (' . CompetitorWatchServiceInterface::SOURCE_KEY . ').</error>');
+		if ($this->egress->isConfigured(configKey: CompetitorWatchSettings::SOURCE_KEY) === false) {
+			$output->writeln('<error>No egress source is configured (' . CompetitorWatchSettings::SOURCE_KEY . ').</error>');
 			return Command::FAILURE;
 		}
 

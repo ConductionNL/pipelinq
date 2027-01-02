@@ -75,11 +75,13 @@
 import { NcLoadingIcon } from '@nextcloud/vue'
 import XWikiArticleList from './XWikiArticleList.vue'
 import XWikiArticleViewer from './XWikiArticleViewer.vue'
+import debouncedRefreshMixin from '../../mixins/debouncedRefreshMixin.js'
 import { useXwikiStore } from '../../store/modules/xwiki.js'
 
 export default {
 	name: 'XWikiSidebarTab',
 	components: { NcLoadingIcon, XWikiArticleList, XWikiArticleViewer },
+	mixins: [debouncedRefreshMixin],
 	props: {
 		space: {
 			type: String,
@@ -112,7 +114,6 @@ export default {
 			searchTerm: this.contextQuery,
 			selectedWiki: 'xwiki',
 			selectedPage: '',
-			debounceHandle: null,
 		}
 	},
 
@@ -133,13 +134,6 @@ export default {
 
 		setMode(mode) {
 			this.mode = mode
-		},
-
-		onSearchInput() {
-			if (this.debounceHandle) clearTimeout(this.debounceHandle)
-			this.debounceHandle = setTimeout(() => {
-				this.refresh()
-			}, 300)
 		},
 
 		async browseSpace(space) {

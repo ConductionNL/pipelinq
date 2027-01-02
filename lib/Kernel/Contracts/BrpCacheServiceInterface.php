@@ -47,7 +47,7 @@ interface BrpCacheServiceInterface extends BsnErasableInterface {
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-01
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-02
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of is a pure stateless helper.
 	 */
 	public function get(
 		#[SensitiveParameter]
@@ -65,7 +65,7 @@ interface BrpCacheServiceInterface extends BsnErasableInterface {
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-004-03
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BsnValidationService::hash is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess) BsnHash::of is a pure stateless helper.
 	 */
 	public function invalidate(
 		#[SensitiveParameter]

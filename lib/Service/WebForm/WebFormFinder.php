@@ -42,13 +42,6 @@ use RuntimeException;
 class WebFormFinder implements WebFormFinderInterface {
 
 	/**
-	 * The status a form takes submits in.
-	 *
-	 * @var string
-	 */
-	public const PUBLISHED = 'published';
-
-	/**
 	 * The app config key that holds the webForm schema id.
 	 *
 	 * @var string

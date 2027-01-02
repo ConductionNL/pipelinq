@@ -16,15 +16,11 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					)
 				}}
 			</p>
-			<p
-				v-if="exportLink"
-				role="status"
-				aria-live="polite"
-				class="portal-success">
+			<PortalStatusMessage v-if="exportLink">
 				<a :href="exportLink">{{
 					t('pipelinq', 'Your export is ready to download.')
 				}}</a>
-			</p>
+			</PortalStatusMessage>
 			<button class="portal-button-primary" @click="requestExport">
 				{{ t('pipelinq', 'Request my data') }}
 			</button>
@@ -40,13 +36,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					)
 				}}
 			</p>
-			<p
-				v-if="closeMessage"
-				role="status"
-				aria-live="polite"
-				class="portal-success">
-				{{ closeMessage }}
-			</p>
+			<PortalStatusMessage :message="closeMessage" />
 			<button
 				v-if="!confirming"
 				class="portal-button-danger"
@@ -72,10 +62,12 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 
 <script>
 import { generateUrl } from '@nextcloud/router'
+import PortalStatusMessage from '../components/PortalStatusMessage.vue'
 import { portalApi } from '../portalApi.js'
 
 export default {
 	name: 'PortalExport',
+	components: { PortalStatusMessage },
 	data() {
 		return { exportLink: '', closeMessage: '', confirming: false, error: '' }
 	},

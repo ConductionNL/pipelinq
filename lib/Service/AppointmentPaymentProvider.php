@@ -41,6 +41,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Service\Support\CentsAsDecimal;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
+use OCA\Pipelinq\Service\Support\BookingConfigKeys;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -431,7 +432,7 @@ class AppointmentPaymentProvider {
 	 * @return array<string, mixed>|null
 	 */
 	private function loadBooking(string $bookingId): ?array {
-		$store = $this->resolveObjectStore(schemaKey: BookingService::BOOKING_SCHEMA_KEY);
+		$store = $this->resolveObjectStore(schemaKey: BookingConfigKeys::BOOKING_SCHEMA_KEY);
 		if ($store === null) {
 			return null;
 		}
@@ -491,7 +492,7 @@ class AppointmentPaymentProvider {
 	 * True when the customer has a payment method on file.
 	 *
 	 * Looks up the customer mirror record (denormalised in the pipelinq
-	 * register, see BookingService::CUSTOMER_SCHEMA_KEY). The mirror
+	 * register, see BookingConfigKeys::CUSTOMER_SCHEMA_KEY). The mirror
 	 * stores `paymentMethodToken` when the customer added a payment
 	 * method during a previous booking.
 	 *
@@ -504,7 +505,7 @@ class AppointmentPaymentProvider {
 			return false;
 		}
 
-		$store = $this->resolveObjectStore(schemaKey: BookingService::CUSTOMER_SCHEMA_KEY);
+		$store = $this->resolveObjectStore(schemaKey: BookingConfigKeys::CUSTOMER_SCHEMA_KEY);
 		if ($store === null) {
 			return false;
 		}
@@ -528,7 +529,7 @@ class AppointmentPaymentProvider {
 	 * @return void
 	 */
 	private function stampBooking(string $bookingId, string $field, string $value): void {
-		$store = $this->resolveObjectStore(schemaKey: BookingService::BOOKING_SCHEMA_KEY);
+		$store = $this->resolveObjectStore(schemaKey: BookingConfigKeys::BOOKING_SCHEMA_KEY);
 		if ($store === null) {
 			return;
 		}

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use DateTime;
+use OCA\Pipelinq\Service\Portal\PortalAuditEvent;
 use OCA\Pipelinq\Service\Portal\PortalAuditService;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -99,17 +100,19 @@ class PortalAuditServiceTest extends TestCase {
 		$this->logger->expects($this->never())->method('error');
 
 		$this->service->log(
-			'acc-1',
-			'acme',
-			'login',
-			'success',
-			[
-				'targetObjectType' => 'invoice',
-				'targetObjectId'   => 'inv-9',
-				'ipHash'           => 'ip',
-				'userAgentHash'    => 'ua',
-				'method'           => 'password',
-			]
+			new PortalAuditEvent(
+				accountId: 'acc-1',
+				tenantId: 'acme',
+				eventType: 'login',
+				outcome: 'success',
+				details: [
+					'targetObjectType' => 'invoice',
+					'targetObjectId'   => 'inv-9',
+					'ipHash'           => 'ip',
+					'userAgentHash'    => 'ua',
+					'method'           => 'password',
+				]
+			)
 		);
 	}//end testLogPromotesKnownDetails()
 
@@ -134,7 +137,7 @@ class PortalAuditServiceTest extends TestCase {
 			]
 		);
 
-		$this->service->log(null, 'default', 'login-failed', 'failure');
+		$this->service->log(new PortalAuditEvent(accountId: null, tenantId: 'default', eventType: 'login-failed', outcome: 'failure'));
 	}//end testLogWithoutDetails()
 
 	/**
@@ -149,7 +152,7 @@ class PortalAuditServiceTest extends TestCase {
 			['eventType' => 'logout', 'exception' => 'db down']
 		);
 
-		$this->service->log('acc-1', 'acme', 'logout', 'success');
+		$this->service->log(new PortalAuditEvent(accountId: 'acc-1', tenantId: 'acme', eventType: 'logout', outcome: 'success'));
 	}//end testLogSwallowsSaveFailure()
 
 	/**

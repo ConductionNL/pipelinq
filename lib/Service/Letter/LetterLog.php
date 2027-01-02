@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Service\Letter;
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LetterLogInterface;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -52,11 +52,11 @@ class LetterLog implements LetterLogInterface
     /**
      * Constructor.
      *
-     * @param TicketService   $tickets Saves the contact moment.
+     * @param TicketServiceInterface   $tickets Saves the contact moment.
      * @param LoggerInterface $logger  Logger.
      */
     public function __construct(
-        private readonly TicketService $tickets,
+        private readonly TicketServiceInterface $tickets,
         private readonly LoggerInterface $logger,
     ) {
 
@@ -97,7 +97,7 @@ class LetterLog implements LetterLogInterface
     private function saveContactMoment(array $payload, string $clientId): string|null
     {
         try {
-            $saved = $this->tickets->save(ticketType: TicketService::TYPE_CONTACTMOMENT, payload: $payload);
+            $saved = $this->tickets->save(ticketType: TicketServiceInterface::TYPE_CONTACTMOMENT, payload: $payload);
         } catch (Throwable $e) {
             $this->logger->error(
                 'Pipelinq: the letter is made but its contact moment was not saved',

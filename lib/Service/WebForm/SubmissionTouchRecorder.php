@@ -36,9 +36,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\WebForm;
 
+use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
 use OCA\Pipelinq\Service\CampaignService;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
-use OCA\Pipelinq\Service\TouchpointService;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -86,17 +86,17 @@ class SubmissionTouchRecorder {
 	/**
 	 * Constructor.
 	 *
-	 * @param TouchpointService $touchpoints Appends the touchpoint and updates the touches.
+	 * @param TouchpointServiceInterface $touchpoints Appends the touchpoint and updates the touches.
 	 * @param CampaignService   $campaigns   Resolves a campaign by its campaign value.
-	 * @param ListObjectStore   $store       Finds the contact by email address.
+	 * @param ConfiguredListObjectStoreInterface   $store       Finds the contact by email address.
 	 * @param LoggerInterface   $logger      Logger. Submitted personal data MUST NOT be written here.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
-		private readonly TouchpointService $touchpoints,
+		private readonly TouchpointServiceInterface $touchpoints,
 		private readonly CampaignService $campaigns,
-		private readonly ListObjectStore $store,
+		private readonly ConfiguredListObjectStoreInterface $store,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -295,7 +295,7 @@ class SubmissionTouchRecorder {
 		}
 
 		foreach (array_unique([strtolower($email), $email]) as $candidate) {
-			$rows = $this->store->findAll(schemaSlug: TouchpointService::CONTACT_SLUG, filters: ['email' => $candidate]);
+			$rows = $this->store->findAll(schemaSlug: TouchpointServiceInterface::CONTACT_SLUG, filters: ['email' => $candidate]);
 			if ($rows !== []) {
 				return $this->store->idOf(payload: $rows[0]);
 			}

@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Zgw;
 
 use Exception;
 use OCA\Pipelinq\Service\Zgw\ZgwApiClient;
+use OCA\Pipelinq\Service\Zgw\ZgwRequest;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -160,7 +161,16 @@ class ZgwApiClientCallGoldenTest extends TestCase {
 
 		$client = new ZgwApiClient(clientService: $service, appConfig: $appConfig, logger: $logger);
 		try {
-			$outcome = ['result' => $client->callComponent(...$scenario['args'])];
+			$args = $scenario['args'];
+			$request = new ZgwRequest(
+				componentUrl: $args['componentUrl'],
+				method: $args['method'],
+				path: $args['path'],
+				body: ($args['body'] ?? null),
+				extraHeaders: ($args['extraHeaders'] ?? []),
+				query: ($args['query'] ?? [])
+			);
+			$outcome = ['result' => $client->callComponent(request: $request, client: $args['client'])];
 		} catch (Throwable $e) {
 			$outcome = ['threw' => get_class($e), 'message' => $e->getMessage(), 'code' => $e->getCode(), 'previous' => ($e->getPrevious() === null ? null : get_class($e->getPrevious()))];
 		}

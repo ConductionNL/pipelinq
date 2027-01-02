@@ -33,8 +33,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\TaskRecurrenceInterface;
-use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Util\ResultToArray;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -70,12 +70,12 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 	 * Constructor.
 	 *
 	 * @param ScheduledTaskStore   $store         Where tasks live, and OpenRegister's object service.
-	 * @param SystemServiceAccount $systemAccount The account the writes run as when nobody is signed in.
+	 * @param SystemAccountRunnerInterface $systemAccount The account the writes run as when nobody is signed in.
 	 * @param LoggerInterface      $logger        Logger.
 	 */
 	public function __construct(
 		private readonly ScheduledTaskStore $store,
-		private readonly SystemServiceAccount $systemAccount,
+		private readonly SystemAccountRunnerInterface $systemAccount,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -202,15 +202,7 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 	 */
 	private function spawn(array $task, DateTimeImmutable $deadline, ObjectFindTarget $target): bool {
 		$sourceId   = (string) ($task['id'] ?? $task['@self']['id'] ?? '');
-		$occurrence = array_filter(
-			$task,
-			static fn (string $key): bool => in_array($key, self::NOT_COPIED, true) === false
-				&& str_starts_with($key, '@') === false && str_starts_with($key, '_') === false,
-			ARRAY_FILTER_USE_KEY
-		);
-		$occurrence['status']             = 'open';
-		$occurrence['deadline']           = $deadline->format(DateTimeInterface::ATOM);
-		$occurrence['previousOccurrence'] = $sourceId;
+		$occurrence = $this->occurrenceOf(task: $task, deadline: $deadline, sourceId: $sourceId);
 
 		try {
 			// An occurrence made before, whose link did not land, is linked now rather than made again.
@@ -229,6 +221,29 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 
 		return $made;
 	}//end spawn()
+
+	/**
+	 * The task's next occurrence: its copyable fields, open, with the new deadline and a link back.
+	 *
+	 * @param array<string, mixed> $task     The repeating task.
+	 * @param DateTimeImmutable    $deadline The occurrence's due date.
+	 * @param string               $sourceId The repeating task's id.
+	 *
+	 * @return array<string, mixed> The occurrence to save.
+	 */
+	private function occurrenceOf(array $task, DateTimeImmutable $deadline, string $sourceId): array {
+		$occurrence = array_filter(
+			$task,
+			static fn (string $key): bool => in_array($key, self::NOT_COPIED, true) === false
+				&& str_starts_with($key, '@') === false && str_starts_with($key, '_') === false,
+			ARRAY_FILTER_USE_KEY
+		);
+		$occurrence['status']             = 'open';
+		$occurrence['deadline']           = $deadline->format(DateTimeInterface::ATOM);
+		$occurrence['previousOccurrence'] = $sourceId;
+
+		return $occurrence;
+	}//end occurrenceOf()
 
 	/**
 	 * The id of an occurrence already made from this task, or ''.

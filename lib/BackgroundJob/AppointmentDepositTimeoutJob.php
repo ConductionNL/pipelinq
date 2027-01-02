@@ -34,16 +34,11 @@ namespace OCA\Pipelinq\BackgroundJob;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AppointmentDepositServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Service\Support\BookingConfigKeys;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
 use OCA\Pipelinq\Util\RowIdOf;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\BackgroundJob\TimedJob;
-use OCP\IAppConfig;
 use Override;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -57,7 +52,7 @@ use Throwable;
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
-class AppointmentDepositTimeoutJob extends TimedJob {
+class AppointmentDepositTimeoutJob extends RegisterScopedTimedJob {
 	use NullablePayloadToArray;
 	use RowIdOf;
 
@@ -84,22 +79,15 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time The time factory.
-	 * @param ContainerInterface $container DI container (OR ObjectService).
-	 * @param IAppConfig $appConfig The app configuration.
+	 * @param RegisterJobContext $context The shared register collaborators.
 	 * @param AppointmentDepositServiceInterface $depositService The deposit service.
-	 * @param LoggerInterface $logger The logger.
-	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private ContainerInterface $container,
-		private IAppConfig $appConfig,
+		RegisterJobContext $context,
 		private AppointmentDepositServiceInterface $depositService,
-		private LoggerInterface $logger,
-		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
-		parent::__construct(time: $time);
-		$this->setInterval(seconds: self::INTERVAL);
+		parent::__construct(time: $time, context: $context, interval: self::INTERVAL);
 	}//end __construct()
 
 	/**
@@ -164,7 +152,7 @@ class AppointmentDepositTimeoutJob extends TimedJob {
 		$register = $this->registerResolver->resolve();
 		$schema = $this->appConfig->getValueString(
 			AppIdentity::APP_ID,
-			BookingServiceInterface::BOOKING_SCHEMA_KEY,
+			BookingConfigKeys::BOOKING_SCHEMA_KEY,
 			''
 		);
 		if ($register === '' || $schema === '') {

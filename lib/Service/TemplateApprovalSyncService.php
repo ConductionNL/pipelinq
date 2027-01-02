@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\ChannelProviderRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TemplateApprovalSyncServiceInterface;
 use OCA\Pipelinq\Util\ConfiguredRegisterSlug;
@@ -79,7 +80,7 @@ class TemplateApprovalSyncService implements TemplateApprovalSyncServiceInterfac
 	 *
 	 * @param ContainerInterface $container DI container.
 	 * @param IAppConfig $appConfig App config.
-	 * @param ChannelProviderRepository $providerRepo Provider read-side.
+	 * @param ChannelProviderRepositoryInterface $providerRepo Provider read-side.
 	 * @param WhatsAppProviderClient $providerClient Vendor transport.
 	 * @param NotificationService $notificationService Admin notifications.
 	 * @param LoggerInterface $logger Logger.
@@ -90,7 +91,7 @@ class TemplateApprovalSyncService implements TemplateApprovalSyncServiceInterfac
 	public function __construct(
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
-		private ChannelProviderRepository $providerRepo,
+		private ChannelProviderRepositoryInterface $providerRepo,
 		private WhatsAppProviderClient $providerClient,
 		private NotificationService $notificationService,
 		private LoggerInterface $logger,

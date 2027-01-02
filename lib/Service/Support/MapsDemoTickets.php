@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Support;
 
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
+
 
 /**
  * Maps the demo seed file's legacy request and contactmoment field names onto the
@@ -81,7 +82,7 @@ trait MapsDemoTickets {
 		}
 
 		// The legacy contactmoment had no status; the ticket supertype does.
-		if ($ticketType === TicketService::TYPE_CONTACTMOMENT && isset($data['status']) === false) {
+		if ($ticketType === TicketServiceInterface::TYPE_CONTACTMOMENT && isset($data['status']) === false) {
 			$outcome = (string)($data['outcome'] ?? '');
 			$data['status'] = (self::OUTCOME_STATUS[$outcome] ?? 'new');
 		}

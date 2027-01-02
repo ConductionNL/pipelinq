@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider;
 use OCA\Pipelinq\Service\RegisterResolverService;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -285,7 +286,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($tickets, &$asked): object {
 				$asked[] = $id;
-				if ($id === TicketService::class) {
+				if ($id === TicketServiceInterface::class) {
 					return $tickets;
 				}
 
@@ -306,7 +307,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 
 		self::assertSame(expected: $eagerIds, actual: $lazyIds);
 		self::assertContains(needle: 'req-1', haystack: $lazyIds);
-		self::assertContains(needle: TicketService::class, haystack: $asked);
+		self::assertContains(needle: TicketServiceInterface::class, haystack: $asked);
 	}//end testWithoutATicketResolverTheContainersIsUsed()
 
 	/**

@@ -331,8 +331,22 @@ class ConsentDecisionGoldenTest extends TestCase {
 	 */
 	private function callConsentEndpoint(ConsentService $service, array $scenario): array {
 		$request = $this->createMock(IRequest::class);
+		$sent    = $scenario['args'];
+		$forged  = ($scenario['forged'] === true);
+		$request->method('getParam')->willReturnCallback(
+			static function (string $key, $default = null) use ($sent, $forged) {
+				if (array_key_exists($key, $sent) === true) {
+					return $sent[$key];
+				}
+
+				if ($forged === true) {
+					return 'forged-' . $key;
+				}
+
+				return $default;
+			}
+		);
 		if ($scenario['forged'] === true) {
-			$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => 'forged-' . $key);
 			$request->method('getParams')->willReturn(
 				[
 					'userId' => 'forged-user',
@@ -366,7 +380,7 @@ class ConsentDecisionGoldenTest extends TestCase {
 			$service,
 			new CrmPrivilegeCheck($session, $policy),
 		);
-		$response = $controller->consent(...$scenario['args']);
+		$response = $controller->consent();
 
 		return ['status' => $response->getStatus(), 'data' => $response->getData()];
 	}//end callConsentEndpoint()

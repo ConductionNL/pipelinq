@@ -70,7 +70,7 @@ interface HaalCentraalClientInterface {
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-003-01
 	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)          BsnValidationService::mask is a pure stateless helper.
+	 * @SuppressWarnings(PHPMD.StaticAccess)          BsnMask::of is a pure stateless helper.
 	 */
 	public function lookupPersoon(
 		#[SensitiveParameter]

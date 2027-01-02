@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WooRequestConversionServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use Override;
@@ -190,7 +191,7 @@ class WooRequestConversionService implements WooRequestConversionServiceInterfac
 	 * @return array<string, mixed>
 	 */
 	private function asConverted(array $ticket, string $caseId): array {
-		$ticket['ticketType'] = TicketService::TYPE_REQUEST;
+		$ticket['ticketType'] = TicketServiceInterface::TYPE_REQUEST;
 		$ticket['status'] = self::STATUS_CONVERTED;
 		$ticket['caseReference'] = $caseId;
 

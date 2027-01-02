@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\Pipelinq\Event\PortalRequestSubmittedEvent;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\Portal\PortalAuditEvent;
 use OCA\Pipelinq\Service\Portal\PortalAuditService;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalRequestService;
@@ -161,8 +162,8 @@ class PortalSubmitGoldenTest extends TestCase {
 
 		$audit = $this->createMock(PortalAuditService::class);
 		$audit->method('log')->willReturnCallback(
-			function (?string $accountId, string $tenantId, string $eventType, string $outcome, array $details = []): void {
-				$this->trace[] = ['audit', $accountId, $tenantId, $eventType, $outcome, $details];
+			function (PortalAuditEvent $event): void {
+				$this->trace[] = ['audit', $event->accountId, $event->tenantId, $event->eventType, $event->outcome, $event->details];
 			}
 		);
 		$dispatcher = $this->createMock(IEventDispatcher::class);

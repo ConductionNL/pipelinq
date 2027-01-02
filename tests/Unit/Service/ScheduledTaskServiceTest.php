@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\ObjectNotice;
 use OCA\Pipelinq\Service\ScheduledTaskService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IAppConfig;
@@ -546,7 +547,7 @@ class ScheduledTaskServiceTest extends TestCase {
 		);
 		$this->notificationService->expects($this->once())
 			->method('notifyAssignment')
-			->with('task', 'Call the applicant', 'alice', 'task-warn', 'system');
+			->with(new ObjectNotice(title: 'Call the applicant', recipientId: 'alice', objectId: 'task-warn', author: 'system'), 'task');
 		$this->notificationService->expects($this->never())->method('notifyTaskExpired');
 
 		$this->makeService(objectService: $stub)->processScheduledTasks();

@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalExportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalInvoiceServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
+use OCA\Pipelinq\Service\Portal\PortalAuditEvent;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -220,14 +221,16 @@ class PortalDocumentController extends PortalApiController {
 	 */
 	private function auditDownload(array $account, array $link): void {
 		$this->audit->log(
-			(string)($link['accountId'] ?? ''),
-			(string)($account['tenantId'] ?? ''),
-			'document-download',
-			'success',
-			[
-				'targetObjectType' => (string)($link['objectType'] ?? ''),
-				'targetObjectId' => (string)($link['objectId'] ?? ''),
-			]
+			event: new PortalAuditEvent(
+				accountId: (string)($link['accountId'] ?? ''),
+				tenantId: (string)($account['tenantId'] ?? ''),
+				eventType: 'document-download',
+				outcome: 'success',
+				details: [
+					'targetObjectType' => (string)($link['objectType'] ?? ''),
+					'targetObjectId' => (string)($link['objectId'] ?? ''),
+				]
+			)
 		);
 	}//end auditDownload()
 

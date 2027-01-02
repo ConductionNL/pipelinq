@@ -89,30 +89,52 @@ class PortalExportService implements PortalExportServiceInterface {
 	public function buildExport(array $account): array {
 		$accountId = (string)($account['@self']['id'] ?? $account['id'] ?? $account['uuid'] ?? '');
 
-		$invoicePage = $this->invoices->getForAccount($account, 1, 100);
-
 		return [
 			'exportedAt' => $this->time->getDateTime()->format(DATE_ATOM),
 			'account' => $this->profile->present(account: $account),
-			'auditEvents' => array_map(
-				static fn (array $event): array => [
-					'eventType' => ($event['eventType'] ?? null),
-					'outcome' => ($event['outcome'] ?? null),
-					'occurredAt' => ($event['occurredAt'] ?? null),
-				],
-				$this->audit->getForAccount($accountId)
-			),
-			'documents' => array_map(
-				static fn (array $invoice): array => [
-					'type' => 'invoice',
-					'number' => ($invoice['invoiceNumber'] ?? null),
-					'date' => ($invoice['date'] ?? null),
-					'amount' => ($invoice['amount'] ?? null),
-				],
-				$invoicePage['items']
-			),
+			'auditEvents' => $this->auditEventRows(accountId: $accountId),
+			'documents' => $this->documentRows(account: $account),
 		];
 	}//end buildExport()
+
+	/**
+	 * The account's audit events, cut down to what the export shows.
+	 *
+	 * @param string $accountId The account id.
+	 *
+	 * @return array<int, array<string, mixed>> The event rows.
+	 */
+	private function auditEventRows(string $accountId): array {
+		return array_map(
+			static fn (array $event): array => [
+				'eventType' => ($event['eventType'] ?? null),
+				'outcome' => ($event['outcome'] ?? null),
+				'occurredAt' => ($event['occurredAt'] ?? null),
+			],
+			$this->audit->getForAccount($accountId)
+		);
+	}//end auditEventRows()
+
+	/**
+	 * The account's invoices as export documents.
+	 *
+	 * @param array<string, mixed> $account The authenticated account.
+	 *
+	 * @return array<int, array<string, mixed>> The document rows.
+	 */
+	private function documentRows(array $account): array {
+		$invoicePage = $this->invoices->getForAccount($account, 1, 100);
+
+		return array_map(
+			static fn (array $invoice): array => [
+				'type' => 'invoice',
+				'number' => ($invoice['invoiceNumber'] ?? null),
+				'date' => ($invoice['date'] ?? null),
+				'amount' => ($invoice['amount'] ?? null),
+			],
+			$invoicePage['items']
+		);
+	}//end documentRows()
 
 	/**
 	 * Request an export: mint a 30-day signed link and mail it to the account,
@@ -141,7 +163,14 @@ class PortalExportService implements PortalExportServiceInterface {
 			token: (string)$signed['token']
 		);
 
-		$this->audit->log(accountId: $accountId, tenantId: $tenantId, eventType: 'data-export-requested', outcome: 'success');
+		$this->audit->log(
+			event: new PortalAuditEvent(
+				accountId: $accountId,
+				tenantId: $tenantId,
+				eventType: 'data-export-requested',
+				outcome: 'success'
+			)
+		);
 
 		return ['downloadUrl' => $signed['path'], 'expiresAt' => $signed['expiresAt']];
 	}//end requestExport()

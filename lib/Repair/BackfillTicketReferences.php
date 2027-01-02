@@ -30,15 +30,11 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Kernel\Contracts\TicketLeafProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketReferenceSequenceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
-use OCA\Pipelinq\Repair\Support\TicketBackfillRows;
-use OCA\Pipelinq\Util\FirstAdminUser;
-use OCA\Pipelinq\Util\JsonSerializableToArray;
+use OCA\Pipelinq\Repair\Support\TicketBackfillStep;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
-use OCP\Migration\IRepairStep;
 use Override;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Walks the tickets in batches and draws a reference number for every request
@@ -49,16 +45,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-26-ticket-leaf-closed-reference-assignee/tasks.md#task-3.1
  */
-class BackfillTicketReferences implements IRepairStep {
-	use FirstAdminUser;
-	use TicketBackfillRows;
-	use JsonSerializableToArray;
-
-	/**
-	 * Tickets read per batch.
-	 */
-	public const BATCH_SIZE = 500;
-
+class BackfillTicketReferences extends TicketBackfillStep {
 	/**
 	 * Constructor.
 	 *
@@ -68,11 +55,12 @@ class BackfillTicketReferences implements IRepairStep {
 	 * @param LoggerInterface                  $logger        PSR logger.
 	 */
 	public function __construct(
-		private readonly TicketServiceInterface $ticketService,
+		TicketServiceInterface $ticketService,
 		private readonly TicketReferenceSequenceInterface $sequence,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
+		IGroupManager $groupManager,
+		LoggerInterface $logger,
 	) {
+		parent::__construct(ticketService: $ticketService, groupManager: $groupManager, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -98,25 +86,12 @@ class BackfillTicketReferences implements IRepairStep {
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
-		if ($this->ticketService->isConfigured() === false) {
-			$output->info('Ticket surface not configured — skipping the ticket reference backfill.');
-			return;
-		}
-
-		$tally  = ['numbered' => 0, 'unchanged' => 0, 'failed' => 0];
-		$offset = 0;
-		do {
-			$rows = $this->batch(offset: $offset);
-			$read = count($rows);
-			foreach ($rows as $row) {
-				$tally[$this->backfill(row: $row)]++;
-			}
-
-			$offset += self::BATCH_SIZE;
-		} while ($read === self::BATCH_SIZE);
-
-		$output->info(
-			sprintf(
+		$this->backfillTickets(
+			output: $output,
+			skipNotice: 'Ticket surface not configured — skipping the ticket reference backfill.',
+			tally: ['numbered' => 0, 'unchanged' => 0, 'failed' => 0],
+			backfill: fn (array $row): string => $this->backfill(row: $row),
+			summary: static fn (array $tally): string => sprintf(
 				'Ticket references: %d numbered, %d unchanged, %d failed.',
 				$tally['numbered'],
 				$tally['unchanged'],
@@ -133,19 +108,16 @@ class BackfillTicketReferences implements IRepairStep {
 	 * @return string `numbered`, `unchanged` or `failed`.
 	 */
 	private function backfill(array $row): string {
-		$uuid = (string) ($row['id'] ?? ($row['uuid'] ?? ''));
+		$uuid = $this->ticketUuid(row: $row);
 		if ($uuid === '' || $this->needsReference(ticket: $row) === false) {
 			return 'unchanged';
 		}
 
-		try {
+		$numbered = function () use ($row): array {
 			$row['reference'] = $this->sequence->next();
-			$this->saveTicket(row: $row, uuid: $uuid);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'BackfillTicketReferences: failed to number ticket',
-				['uuid' => $uuid, 'exception' => $e->getMessage()]
-			);
+			return $row;
+		};
+		if ($this->trySaveTicket(uuid: $uuid, label: 'BackfillTicketReferences', prepare: $numbered) === false) {
 			return 'failed';
 		}
 

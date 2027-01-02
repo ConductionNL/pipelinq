@@ -49,11 +49,13 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
 use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
 use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
+use OCA\Pipelinq\Service\Worklist\WorkScopeName;
 use OCA\Pipelinq\Service\Worklist\WorkSummary;
 use OCA\Pipelinq\Service\Worklist\WorkTicketReads;
 use OCA\Pipelinq\Util\PayloadToArray;
@@ -124,9 +126,9 @@ class WorklistService implements WorklistServiceInterface {
 	 * @var array<int, string>
 	 */
 	private const WORK_TICKET_TYPES = [
-		TicketService::TYPE_REQUEST,
-		TicketService::TYPE_COMPLAINT,
-		TicketService::TYPE_CONTACTMOMENT,
+		TicketServiceInterface::TYPE_REQUEST,
+		TicketServiceInterface::TYPE_COMPLAINT,
+		TicketServiceInterface::TYPE_CONTACTMOMENT,
 	];
 
 	/**
@@ -182,7 +184,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @param IAppConfig $appConfig App configuration (register/schema IDs).
 	 * @param IL10N $l10n Localisation (request status labels).
 	 * @param LoggerInterface $logger The logger.
-	 * @param TicketService $ticketService Resolver for the unified ticket schema.
+	 * @param TicketServiceInterface $ticketService Resolver for the unified ticket schema.
 	 * @param WorkScope $workScope Whose work a scope lists.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
 	 */
@@ -190,7 +192,7 @@ class WorklistService implements WorklistServiceInterface {
 		private IAppConfig $appConfig,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
-		private readonly TicketService $ticketService,
+		private readonly TicketServiceInterface $ticketService,
 		private readonly WorkScope $workScope,
 		private readonly RegisterResolverServiceInterface $registerResolver,
 	) {
@@ -232,7 +234,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
 	#[Override]
-	public function getMine(string $userId, ?int $limit=null, string $scope=WorkScope::MINE, string $member=''): array {
+	public function getMine(string $userId, ?int $limit=null, string $scope=WorkScopeName::MINE, string $member=''): array {
 		$leads    = [];
 		$requests = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope, member: $member) as $filter) {
@@ -397,7 +399,7 @@ class WorklistService implements WorklistServiceInterface {
 
 		return [
 			'entityType' => 'request',
-			'ticketType' => (string)($request['ticketType'] ?? TicketService::TYPE_REQUEST),
+			'ticketType' => (string)($request['ticketType'] ?? TicketServiceInterface::TYPE_REQUEST),
 			'id' => (string)($request['id'] ?? ''),
 			'title' => (string)($request['title'] ?? ''),
 			'stageOrStatus' => $this->statusLabel(status: (string)($request['status'] ?? '')),
@@ -450,7 +452,56 @@ class WorklistService implements WorklistServiceInterface {
 	 */
 	#[Override]
 	public function items(string $userId, array $view=[]): array {
-		$list = [
+		$list    = $this->listingOf(view: $view);
+		$grouped = $list['bucket'] === WorkBuckets::GROUPED;
+		if ($grouped === true) {
+			$list['bucket'] = '';
+		}
+
+		$items  = $this->listedItems(userId: $userId, view: $view, list: $list);
+		$result = ['items' => $items, 'total' => count($items)];
+		if ($grouped === true) {
+			$result += $this->groupedSections(userId: $userId, view: $view, items: $items);
+		}
+
+		return $result;
+	}//end items()
+
+	/**
+	 * The items of a view: the open work of the asked scope, listed and given client names unless the view opts out.
+	 *
+	 * @param string               $userId The Nextcloud UID asking.
+	 * @param array<string, mixed> $view   The view.
+	 * @param array<string, mixed> $list   The listing options ({@see self::listingOf()}), with the bucket already cleared for a grouped view.
+	 *
+	 * @return array<int, array<string, mixed>> The listed items.
+	 *
+	 * @throws InvalidArgumentException For a scope the user may not choose or a member outside their team.
+	 */
+	private function listedItems(string $userId, array $view, array $list): array {
+		$filters = $this->workScope->assigneeFilters(
+			userId: $userId,
+			scope: (string)($view['scope'] ?? WorkScopeName::MINE),
+			member: (string)($view['member'] ?? '')
+		);
+		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
+		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
+		if (($view['clientNames'] ?? true) !== false) {
+			$items = $this->withClientNames(items: $items);
+		}
+
+		return $items;
+	}//end listedItems()
+
+	/**
+	 * The listing options of a view: the moment, and the bucket, lens, sort, priority and pipeline it names.
+	 *
+	 * @param array<string, mixed> $view The view.
+	 *
+	 * @return array{now: DateTimeImmutable, bucket: string, lens: string, sort: string, priority: string, pipeline: string}
+	 */
+	private function listingOf(array $view): array {
+		return [
 			'now'      => new DateTimeImmutable(),
 			'bucket'   => (string)($view['bucket'] ?? ''),
 			'lens'     => (string)($view['lens'] ?? ''),
@@ -458,34 +509,26 @@ class WorklistService implements WorklistServiceInterface {
 			'priority' => (string)($view['priority'] ?? ''),
 			'pipeline' => (string)($view['pipeline'] ?? ''),
 		];
-		$filters = $this->workScope->assigneeFilters(
-			userId: $userId,
-			scope: (string)($view['scope'] ?? WorkScope::MINE),
-			member: (string)($view['member'] ?? '')
-		);
-		$grouped = $list['bucket'] === WorkBuckets::GROUPED;
-		if ($grouped === true) {
-			$list['bucket'] = '';
-		}
+	}//end listingOf()
 
-		$rows  = $this->openWorkRows(assigneeFilters: $filters, reading: ['done' => ($view['done'] ?? false) === true, 'lens' => $list['lens']]);
-		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
-
-		if (($view['clientNames'] ?? true) !== false) {
-			$items = $this->withClientNames(items: $items);
-		}
-
-		$result = ['items' => $items, 'total' => count($items)];
-		if ($grouped === true) {
-			$result['buckets'] = (new WorkBuckets())->grouped(items: $items);
-			// The week figures of the scope too, so My work's tiles send no request of their own (REQ-MW-090).
-			$result['week'] = $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScope::MINE));
-			// And the header sentence, so My work's description needs no request of its own either.
-			$result['text'] = $this->headerSentence(userId: $userId, view: $view, items: $items);
-		}
-
-		return $result;
-	}//end items()
+	/**
+	 * What a grouped view carries beside the items: the buckets, the week figures and the header sentence.
+	 *
+	 * The week figures of the scope and the sentence travel along so My work's tiles and description send no request of their own (REQ-MW-090).
+	 *
+	 * @param string                           $userId The Nextcloud UID asking.
+	 * @param array<string, mixed>             $view   The view.
+	 * @param array<int, array<string, mixed>> $items  The listed items.
+	 *
+	 * @return array{buckets: array<string, mixed>, week: array<string, mixed>, text: string}
+	 */
+	private function groupedSections(string $userId, array $view, array $items): array {
+		return [
+			'buckets' => (new WorkBuckets())->grouped(items: $items),
+			'week'    => $this->getWeekStats(userId: $userId, scope: (string)($view['scope'] ?? WorkScopeName::MINE)),
+			'text'    => $this->headerSentence(userId: $userId, view: $view, items: $items),
+		];
+	}//end groupedSections()
 
 	/**
 	 * The open leads (not in a closed stage), tickets (not closed) and
@@ -506,7 +549,7 @@ class WorklistService implements WorklistServiceInterface {
 		$buckets = new WorkBuckets();
 		$reading['read'] = [
 			'leads'   => $buckets->inLens(kind: 'lead', lens: $reading['lens']),
-			'tickets' => $buckets->inLens(kind: TicketService::TYPE_REQUEST, lens: $reading['lens']),
+			'tickets' => $buckets->inLens(kind: TicketServiceInterface::TYPE_REQUEST, lens: $reading['lens']),
 			'tasks'   => $buckets->inLens(kind: 'task', lens: $reading['lens']),
 		];
 
@@ -587,7 +630,8 @@ class WorklistService implements WorklistServiceInterface {
 	 */
 	private function workTickets(array $filters, bool $done): array {
 		$found = [];
-		foreach ($this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING], filters: $filters) as $ticketType => $tickets) {
+		$types = [...self::WORK_TICKET_TYPES, TicketServiceInterface::TYPE_MELDING];
+		foreach ($this->findTickets(ticketTypes: $types, filters: $filters) as $ticketType => $tickets) {
 			foreach ($tickets as $ticket) {
 				if ($done === true || in_array((string)($ticket['status'] ?? ''), self::TERMINAL_TICKET_STATUSES, true) === false) {
 					$found[] = ['kind' => (string)($ticket['ticketType'] ?? $ticketType), 'record' => $ticket];
@@ -653,7 +697,7 @@ class WorklistService implements WorklistServiceInterface {
 	public function getWeekStats(string $userId, string $scope='mine'): array {
 		$tickets = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope) as $filter) {
-			$grouped = $this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING], filters: $filter);
+			$grouped = $this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketServiceInterface::TYPE_MELDING], filters: $filter);
 			$tickets = array_merge($tickets, ...array_values($grouped));
 		}
 
@@ -930,7 +974,7 @@ class WorklistService implements WorklistServiceInterface {
 	 *
 	 * Every subtype is read in one query ({@see WorkTicketReads}).
 	 *
-	 * @param array<int, string>   $ticketTypes TicketService::TYPE_* constants.
+	 * @param array<int, string>   $ticketTypes TicketServiceInterface::TYPE_* constants.
 	 * @param array<string, mixed> $filters     Additional equality filters.
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Per subtype, in the given order, at most REQUEST_FETCH_LIMIT tickets each.

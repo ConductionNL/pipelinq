@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Demo;
 
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Kernel\Contracts\ConfiguredListObjectStoreInterface;
 use OCA\Pipelinq\Service\Social\SocialPublicationStore;
 use OCA\Pipelinq\Service\SocialAccountService;
 use OCA\Pipelinq\Service\SocialPostService;
@@ -41,11 +41,11 @@ class DemoSocialSeeder {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStore $store Session-free object access.
+	 * @param ConfiguredListObjectStoreInterface $store Session-free object access.
 	 * @param DemoSeedValues $values Placeholder resolution.
 	 */
 	public function __construct(
-		private readonly ListObjectStore $store,
+		private readonly ConfiguredListObjectStoreInterface $store,
 		private readonly DemoSeedValues $values,
 	) {
 	}//end __construct()
@@ -264,7 +264,7 @@ class DemoSocialSeeder {
 		$ids = [];
 		foreach ($section->definitions as $definition) {
 			$value = (string)($definition['data'][$field] ?? '');
-			if (str_starts_with($value, DemoSeedValues::DEMO_PREFIX) === true && ($rows[$value] ?? '') !== '') {
+			if (str_starts_with($value, DemoSeedMarker::PREFIX) === true && ($rows[$value] ?? '') !== '') {
 				$ids[] = $rows[$value];
 			}
 		}

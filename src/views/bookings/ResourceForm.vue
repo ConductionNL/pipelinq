@@ -107,23 +107,17 @@
 			<ResourceVacationsEditor v-model="form.vacations" />
 		</div>
 
-		<div class="resource-form__actions">
-			<NcButton
-				variant="primary"
-				:disabled="!isValid"
-				data-testid="resource-form-save"
-				@click="onSave">
-				{{ t('pipelinq', 'Save') }}
-			</NcButton>
-			<NcButton data-testid="resource-form-cancel" @click="$emit('cancel')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-		</div>
+		<BookingFormActions
+			testidPrefix="resource-form"
+			:disabled="!isValid"
+			@save="onSave"
+			@cancel="$emit('cancel')" />
 	</div>
 </template>
 
 <script>
-import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcSelect, NcTextField } from '@nextcloud/vue'
+import BookingFormActions from '../../components/bookings/BookingFormActions.vue'
 import RequiredNameField from '../../components/bookings/RequiredNameField.vue'
 import ResourceHoursEditor from '../../components/bookings/ResourceHoursEditor.vue'
 import ResourceVacationsEditor from '../../components/bookings/ResourceVacationsEditor.vue'
@@ -133,7 +127,7 @@ import { vacationsError, workingHoursError } from '../../utils/resourceValidatio
 export default {
 	name: 'ResourceForm',
 	components: {
-		NcButton,
+		BookingFormActions,
 		NcSelect,
 		NcTextField,
 		RequiredNameField,
@@ -297,12 +291,6 @@ export default {
 .resource-form {
 	max-width: 960px;
 	padding: 0 4px;
-}
-
-.resource-form__actions {
-	display: flex;
-	gap: 12px;
-	margin-top: 24px;
 }
 </style>
 

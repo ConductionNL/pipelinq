@@ -30,8 +30,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\RegisterResolverServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemAccountRunnerInterface;
 use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
-use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\IAppConfig;
 use Override;
 use Psr\Container\ContainerInterface;
@@ -51,7 +51,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 * @param IAppConfig           $appConfig Pipelinq app config.
 	 * @param LoggerInterface      $logger    Logger.
 	 * @param RegisterResolverServiceInterface $registerResolver Finds the configured register.
-	 * @param SystemServiceAccount $account   The account every call runs as.
+	 * @param SystemAccountRunnerInterface $account   The account every call runs as.
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
@@ -60,7 +60,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 		IAppConfig $appConfig,
 		LoggerInterface $logger,
 		RegisterResolverServiceInterface $registerResolver,
-		private readonly SystemServiceAccount $account,
+		private readonly SystemAccountRunnerInterface $account,
 	) {
 		parent::__construct(container: $container, appConfig: $appConfig, logger: $logger, registerResolver: $registerResolver);
 	}//end __construct()

@@ -227,15 +227,28 @@ export default {
 				return
 			}
 
+			if (await this.runSave(() => this.$attrs.onAdd?.(name))) {
+				this.adding = false
+				this.newName = ''
+			}
+		},
+
+		/**
+		 * Run a save through the page's listener and show its error if it fails.
+		 *
+		 * @param {Function} save Calls the listener and returns its promise.
+		 * @return {Promise<boolean>} Whether the save went through.
+		 */
+		async runSave(save) {
 			this.error = null
 			try {
 				// $emit returns the vm, not the handler's promise, so we invoke the
 				// listener directly to await the action and catch any rejection.
-				await this.$attrs.onAdd?.(name)
-				this.adding = false
-				this.newName = ''
+				await save()
+				return true
 			} catch (e) {
 				this.error = e.message
+				return false
 			}
 		},
 
@@ -297,15 +310,9 @@ export default {
 				return
 			}
 
-			this.error = null
-			try {
-				// $emit returns the vm, not the handler's promise, so we invoke the
-				// listener directly to await the action and catch any rejection.
-				await this.$attrs.onRename?.(id, name)
+			if (await this.runSave(() => this.$attrs.onRename?.(id, name))) {
 				this.editingId = null
 				this.editName = ''
-			} catch (e) {
-				this.error = e.message
 			}
 		},
 
@@ -398,32 +405,9 @@ export default {
 }
 
 /* Nextcloud gives every button a 34-40px clickable area and a ground; the
-   remove target is the board's 26px circle on the chip. */
-.tag-chip__remove {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 26px;
-	min-width: 26px;
-	height: 26px;
-	min-height: 26px;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 13px;
-	background: transparent;
-	color: inherit;
-	cursor: pointer;
-}
-
-.tag-chip__remove:hover,
-.tag-chip__remove:focus-visible {
-	background: color-mix(in srgb, currentColor 12%, transparent);
-	color: var(--color-error-text, var(--color-error));
-}
-
-/* Save and Cancel while a tag is renamed or added: 26px round pills, Save
-   in the success tint, Cancel in grey (PqAdmin). */
+   remove target and the Save and Cancel pills are the board's 26px circles
+   on the chip. */
+.tag-chip__remove,
 .tag-chip__action {
 	display: inline-flex;
 	align-items: center;
@@ -439,6 +423,19 @@ export default {
 	cursor: pointer;
 }
 
+.tag-chip__remove {
+	background: transparent;
+	color: inherit;
+}
+
+.tag-chip__remove:hover,
+.tag-chip__remove:focus-visible {
+	background: color-mix(in srgb, currentColor 12%, transparent);
+	color: var(--color-error-text, var(--color-error));
+}
+
+/* Save and Cancel while a tag is renamed or added: Save in the success
+   tint, Cancel in grey (PqAdmin). */
 .tag-chip__action--save {
 	background-color: var(
 		--cn-board-success-tint,
