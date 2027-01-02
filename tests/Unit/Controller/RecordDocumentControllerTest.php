@@ -27,6 +27,7 @@ use OCA\Pipelinq\Controller\RecordDocumentController;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
+use OCA\Pipelinq\Service\Letter\LetterRenderRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -189,10 +190,12 @@ class RecordDocumentControllerTest extends TestCase
         $this->reader->method('readFromSchema')->with(self::QUOTE, 'salesQuote')->willReturn($quote);
         $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'assignee')->willReturn(true);
         $this->documents->expects($this->once())->method('render')->with(
-            'tpl-quote',
-            [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]],
-            $this->stringContains(string: 'OFF-2026-0042'),
-            'return'
+            $this->callback(
+                fn (LetterRenderRequest $request): bool => $request->templateId === 'tpl-quote'
+                && $request->dataRefs === [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]]
+                && str_contains($request->filename, 'OFF-2026-0042')
+                && $request->outputMode === 'return'
+            )
         )->willReturn(['content' => '%PDF-1.7', 'fileId' => null, 'path' => null, 'warnings' => []]);
 
         $response = $this->controller()->document(schema: 'salesQuote', id: self::QUOTE);
@@ -352,11 +355,11 @@ class RecordDocumentControllerTest extends TestCase
         $this->reader->method('readFromSchema')->willReturn(['number' => 'OFF-1', 'ownerId' => 'pieter']);
         $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'ownerId')->willReturn(true);
         $this->documents->expects($this->once())->method('render')->with(
-            'tpl-quote',
-            $this->anything(),
-            $this->anything(),
-            'return',
-            [['register' => 'pipelinq', 'schema' => 'salesQuoteLine', 'filter' => ['quote' => self::QUOTE], 'as' => 'lines']]
+            $this->callback(
+                fn (LetterRenderRequest $request): bool => $request->templateId === 'tpl-quote'
+                && $request->outputMode === 'return'
+                && $request->listRefs === [['register' => 'pipelinq', 'schema' => 'salesQuoteLine', 'filter' => ['quote' => self::QUOTE], 'as' => 'lines']]
+            )
         )->willReturn(['content' => '%PDF-1.7', 'fileId' => null, 'path' => null, 'warnings' => []]);
 
         $response = $this->controller()->document(schema: 'salesQuote', id: self::QUOTE);
@@ -391,11 +394,13 @@ class RecordDocumentControllerTest extends TestCase
             ],
         ];
         $this->documents->expects($this->once())->method('render')->with(
-            '4f1c0d6e-9b2a-4c3d-8e5f-6a7b8c9d0e1f',
-            [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]],
-            $this->stringContains(string: 'OFF-2026-0042'),
-            'return',
-            $listRefs
+            $this->callback(
+                fn (LetterRenderRequest $request): bool => $request->templateId === '4f1c0d6e-9b2a-4c3d-8e5f-6a7b8c9d0e1f'
+                && $request->dataRefs === [['register' => 'pipelinq', 'schema' => 'salesQuote', 'id' => self::QUOTE]]
+                && str_contains($request->filename, 'OFF-2026-0042')
+                && $request->outputMode === 'return'
+                && $request->listRefs === $listRefs
+            )
         )->willReturn(['content' => '%PDF-1.7', 'fileId' => null, 'path' => null, 'warnings' => []]);
 
         $response = $this->controller()->document(schema: 'salesQuote', id: self::QUOTE);
@@ -446,8 +451,8 @@ class RecordDocumentControllerTest extends TestCase
             }
         );
         $this->documents->method('render')->willReturnCallback(
-            static function (string $templateId, array $dataRefs, string $filename, string $outputMode, array $listRefs = []) use (&$calls, &$failing): array {
-                $calls[] = ['render', $templateId, $dataRefs, $filename, $outputMode, $listRefs];
+            static function (LetterRenderRequest $request) use (&$calls, &$failing): array {
+                $calls[] = ['render', $request->templateId, $request->dataRefs, $request->filename, $request->outputMode, $request->listRefs];
                 if ($failing === true) {
                     throw new \RuntimeException('filinq down');
                 }

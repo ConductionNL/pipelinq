@@ -189,14 +189,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
     /**
      * Have filinq fill a template and return the PDF; outputMode 'both' keeps a copy in the user's Files.
      *
-     * @param string                                                  $templateId The filinq template id.
-     * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records the letter reads.
-     * @param string                                                  $filename   The file name, without extension.
-     * @param string                                                  $outputMode 'both' keeps a copy in the user's Files, 'return' only returns it.
-     * @param list<array<string, mixed>>                              $listRefs   Lists the template reads beside the records
-     *                                                                            (filinq listRefs: register, schema, filter, as, order).
-     * @param array<string, mixed>                                    $adHocData  Values the template reads beside the records
-     *                                                                            (filinq adHocData, merged on top of them).
+     * @param LetterRenderRequest $request The template, the records it reads, the file name and the output mode.
      *
      * @return array{content: string, fileId: int|null, path: string|null, warnings: list<string>} The letter.
      *
@@ -205,22 +198,15 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
      */
     #[Override]
-    public function render(
-        string $templateId,
-        array $dataRefs,
-        string $filename,
-        string $outputMode='both',
-        array $listRefs=[],
-        array $adHocData=[]
-    ): array
+    public function render(LetterRenderRequest $request): array
     {
         return $this->renderedLetter(
-            letter: ['templateId' => $templateId, 'dataRefs' => $dataRefs],
+            letter: ['templateId' => $request->templateId, 'dataRefs' => $request->dataRefs],
             output: [
-                'filename'  => $filename,
-                'mode'      => $outputMode,
-                'listRefs'  => $listRefs,
-                'adHocData' => $adHocData,
+                'filename'  => $request->filename,
+                'mode'      => $request->outputMode,
+                'listRefs'  => $request->listRefs,
+                'adHocData' => $request->adHocData,
             ]
         );
 

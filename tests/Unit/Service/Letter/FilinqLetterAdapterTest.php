@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Letter;
 
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
+use OCA\Pipelinq\Service\Letter\LetterRenderRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -238,7 +239,7 @@ class FilinqLetterAdapterTest extends TestCase
         $this->assertStringStartsWith(prefix: 'filinq_unavailable', string: (string) $adapter->unavailableReason());
 
         try {
-            $adapter->render('tpl-1', [], 'Letter');
+            $adapter->render(request: new LetterRenderRequest(templateId: 'tpl-1', dataRefs: [], filename: 'Letter'));
             $this->fail(message: 'render() without filinq must throw');
         } catch (RuntimeException $e) {
             $this->assertStringStartsWith(prefix: 'filinq_unavailable', string: $e->getMessage());
@@ -443,7 +444,7 @@ class FilinqLetterAdapterTest extends TestCase
             ['register' => '7', 'schema' => 'client', 'id' => 'c-1'],
             ['register' => '7', 'schema' => 'ticket', 'id' => 't-1'],
         ];
-        $letter = $adapter->render('tpl-1', $refs, 'Appointment letter Bakkerij 2026-09-30');
+        $letter = $adapter->render(request: new LetterRenderRequest(templateId: 'tpl-1', dataRefs: $refs, filename: 'Appointment letter Bakkerij 2026-09-30'));
 
         $this->assertSame(
             expected: [
@@ -484,7 +485,7 @@ class FilinqLetterAdapterTest extends TestCase
             documents: $this->documents(result: ['content' => '%PDF-1.7 letter', 'output' => ['mode' => 'return']])
         );
 
-        $adapter->render(templateId: 'tpl-1', dataRefs: [], filename: 'Letter', outputMode: 'return');
+        $adapter->render(request: new LetterRenderRequest(templateId: 'tpl-1', dataRefs: [], filename: 'Letter', outputMode: 'return'));
 
         $this->assertSame(expected: ['mode' => 'return'], actual: $this->calls[0][3]['output']);
 
@@ -507,8 +508,8 @@ class FilinqLetterAdapterTest extends TestCase
         );
 
         $data = ['quote' => ['number' => 'OFF-2026-0042'], 'totals' => ['totalInclVat' => 1755.0]];
-        $adapter->render(templateId: 'tpl-q', dataRefs: [], filename: 'OFF-2026-0042', outputMode: 'both', adHocData: $data);
-        $adapter->render(templateId: 'tpl-q', dataRefs: [], filename: 'OFF-2026-0043');
+        $adapter->render(request: new LetterRenderRequest(templateId: 'tpl-q', dataRefs: [], filename: 'OFF-2026-0042', outputMode: 'both', adHocData: $data));
+        $adapter->render(request: new LetterRenderRequest(templateId: 'tpl-q', dataRefs: [], filename: 'OFF-2026-0043'));
 
         $this->assertSame(expected: $data, actual: $this->calls[0][3]['adHocData']);
         $this->assertArrayNotHasKey(key: 'adHocData', array: $this->calls[1][3]);
@@ -661,7 +662,7 @@ class FilinqLetterAdapterTest extends TestCase
         $adapter = $this->adapter(templates: $this->templates(rows: []), documents: $this->documents(result: ['content' => 'x']), uid: null);
 
         $this->expectExceptionMessageMatches(regularExpression: '/^user_required/');
-        $adapter->render('tpl-1', [], 'Letter');
+        $adapter->render(request: new LetterRenderRequest(templateId: 'tpl-1', dataRefs: [], filename: 'Letter'));
 
     }//end testRenderWithoutAUserIsRefused()
 
@@ -676,7 +677,7 @@ class FilinqLetterAdapterTest extends TestCase
         $adapter = $this->adapter(templates: $this->templates(rows: []), documents: $this->documents(result: ['content' => '']));
 
         $this->expectExceptionMessageMatches(regularExpression: '/^filinq_render_failed/');
-        $adapter->render('tpl-1', [], 'Letter');
+        $adapter->render(request: new LetterRenderRequest(templateId: 'tpl-1', dataRefs: [], filename: 'Letter'));
 
     }//end testAnEmptyDocumentIsAFailure()
 
@@ -769,7 +770,7 @@ class FilinqLetterAdapterTest extends TestCase
         $adapter  = $this->adapter(templates: $this->templates(rows: []), documents: $this->documents(result: ['content' => '%PDF-1.7']));
         $listRefs = [['register' => '7', 'schema' => 'salesQuoteLine', 'filter' => ['quote' => 'q-1'], 'as' => 'lines']];
 
-        $adapter->render(templateId: 'tpl-1', dataRefs: [], filename: 'Offerte', outputMode: 'return', listRefs: $listRefs);
+        $adapter->render(request: new LetterRenderRequest(templateId: 'tpl-1', dataRefs: [], filename: 'Offerte', outputMode: 'return', listRefs: $listRefs));
 
         $this->assertSame(expected: $listRefs, actual: $this->calls[0][3]['listRefs']);
 

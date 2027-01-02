@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Letter;
 
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
+use OCA\Pipelinq\Service\Letter\LetterRenderRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -199,7 +200,7 @@ class FilinqLetterAdapterRefusalTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('filinq_render_failed: render down');
 
-        $this->adapter(service: $this->refusing())->render('tpl-1', [], 'Letter');
+        $this->adapter(service: $this->refusing())->render(request: new LetterRenderRequest(templateId: 'tpl-1', dataRefs: [], filename: 'Letter'));
 
     }//end testARefusedRenderIsNamed()
 
