@@ -7,7 +7,7 @@
  * read back into the shapes the lead analytics widgets draw. Pure functions,
  * so the section only fetches.
  *
- * @spec openspec/changes/lead-pipeline-report-engine/specs/commercial-dashboard/spec.md
+ * @spec openspec/specs/commercial-dashboard/spec.md#requirement-the-lead-pipeline-screen-reads-the-engine-template
  */
 
 /** The template pipelinq ships in lib/Settings/register.d/98-lead-pipeline-report.json. */

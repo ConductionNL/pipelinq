@@ -63,6 +63,7 @@ class LoyaltyReportTemplateTest extends TestCase {
 			[
 				['name' => 'programmeId', 'type' => 'string', 'required' => true],
 				['name' => 'pointValue', 'type' => 'number', 'required' => false, 'default' => 0.01],
+				['name' => 'expiryCutoff', 'type' => 'date', 'required' => false, 'default' => '1970-01-01'],
 			],
 			$template['parameters']
 		);
@@ -129,4 +130,24 @@ class LoyaltyReportTemplateTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		(new ReportParameters())->bind(template: $this->template(), values: []);
 	}//end testBindingTheProgrammeFillsEveryFilter()
+
+	/**
+	 * The expiry forecast is two sections over the accounts last active before the cutoff that still hold points.
+	 *
+	 * @return void
+	 */
+	public function testTheExpiryForecastIsFilteredByTheCutoffParameter(): void {
+		$sections = array_column($this->template()['sections'], null, 'key');
+
+		foreach (['expiringAccounts', 'expiringPoints'] as $key) {
+			self::assertSame(
+				['lastActivityDate' => ['lt' => ['$param' => 'expiryCutoff']], 'currentBalance' => ['gt' => 0]],
+				$sections[$key]['filters'],
+				$key
+			);
+		}
+
+		self::assertSame('total', $sections['expiringAccounts']['type']);
+		self::assertSame('SUM(currentBalance)', $sections['expiringPoints']['metrics'][0]['expression']);
+	}//end testTheExpiryForecastIsFilteredByTheCutoffParameter()
 }//end class

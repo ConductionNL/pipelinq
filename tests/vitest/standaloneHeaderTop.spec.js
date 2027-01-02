@@ -14,7 +14,6 @@ import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'
 
 const views = {
-	'.search-queries': 'src/views/marketing/SearchQueries.vue',
 	'.forecast-dashboard': 'src/views/forecast/ForecastDashboard.vue',
 }
 

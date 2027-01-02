@@ -27,7 +27,7 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 - AND stages with zero total value MUST show "EUR 0" (or equivalent with configured label)
 
 #### Scenario: Requests do not contribute to stage value
-@e2e exclude covered by tests/vitest/pipelineBoardLogic.spec.js 'sums only items whose mapping has a totalsProperty, so a request adds nothing to the stage value' (vitest, run green locally; mutation-checked).
+@e2e exclude not covered after #6990: the bespoke pipeline board and the vitest specs that proved this scenario are removed, and the Leads page draws the board through the shared index page. No pipelinq test asserts this scenario on the Leads board yet; it needs a test on that page or a browser run.
 - GIVEN a mixed pipeline has both leads and requests in a stage
 - WHEN the stage revenue is calculated
 - THEN only entities with a configured `totalsProperty` in `propertyMappings` MUST be summed
@@ -59,7 +59,7 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 - AND the badge text MUST be "Stale"
 
 #### Scenario: Stale badge in list view
-@e2e exclude covered by tests/vitest/pipelineBoardRendered.spec.js 'draws the list view with one row per item, its stage, value and age' (vitest): the list row of a lead that is 20 days old reads "Lead c Stale" and carries the age badge 20d
+@e2e exclude not covered after #6990: the bespoke pipeline board and the vitest specs that proved this scenario are removed, and the Leads page draws the board through the shared index page. No pipelinq test asserts this scenario on the Leads board yet; it needs a test on that page or a browser run.
 - GIVEN a lead is stale (14+ days since modification)
 - WHEN the list view is displayed
 - THEN the lead row MUST show a "Stale" badge inline with the title
@@ -95,7 +95,7 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
   - Modified N days ago: "Nd"
 
 #### Scenario: Aging in list view
-@e2e exclude covered in part by tests/vitest/pipelineBoardRendered.spec.js 'draws the list view with one row per item, its stage, value and age' and 'sorts the list when a column header is clicked and marks the sorted column' (vitest): each list row has an age badge in days and the column headers sort the list. Not asserted: sorting by the age column itself
+@e2e exclude not covered after #6990: the bespoke pipeline board and the vitest specs that proved this scenario are removed, and the Leads page draws the board through the shared index page. No pipelinq test asserts this scenario on the Leads board yet; it needs a test on that page or a browser run.
 - GIVEN the pipeline is in list view mode
 - THEN an "Age" column MUST be present showing days since modification
 - AND the column MUST be sortable
@@ -126,7 +126,7 @@ Overdue items MUST be visually prominent across all views.
 - AND the date MUST be shown in red (via `card-date--overdue` class)
 
 #### Scenario: Overdue highlighting in list view
-@e2e exclude covered in part by tests/vitest/pipelineBoardLogic.spec.js 'flags an overdue item and formats dates' (vitest): a lead past its expected close date is overdue, one without a date is not. Not asserted: the `list-row--overdue` row tint and the `overdue-date` cell colour
+@e2e exclude not covered after #6990: the bespoke pipeline board and the vitest specs that proved this scenario are removed, and the Leads page draws the board through the shared index page. No pipelinq test asserts this scenario on the Leads board yet; it needs a test on that page or a browser run.
 - GIVEN an item is overdue in list view
 - THEN the row MUST have a subtle red background tint (via `list-row--overdue` class)
 - AND the due date cell MUST be shown in red text (via `overdue-date` class)
@@ -314,7 +314,7 @@ The pipeline view MUST provide access to a chronological activity feed showing a
 The system MUST support exporting pipeline data for external reporting.
 
 #### Scenario: Export pipeline data to CSV
-@e2e exclude covered in part by tests/vitest/pipelineBoardLogic.spec.js 'downloads the shown items as CSV' (vitest): the board downloads `pipeline.csv` with the items it shows, with title, stage, value, probability, assignee and expected close date. The file has no priority or age column, which this scenario lists. Not asserted: the UTF-8 byte order mark written by csvExport.js, which is in the code
+@e2e exclude not covered after #6990: the bespoke pipeline board and the vitest specs that proved this scenario are removed, and the Leads page draws the board through the shared index page. No pipelinq test asserts this scenario on the Leads board yet; it needs a test on that page or a browser run.
 - GIVEN the pipeline list view with sorted/filtered data
 - WHEN the user clicks "Exporteren"
 - THEN a CSV file MUST be generated containing all visible columns

@@ -84,4 +84,24 @@ class BsnErasureTest extends TestCase {
 
 		(new BsnErasure(persons: $persons, optOuts: $optOuts, audit: $audit))->erase(rawBsn: self::BSN);
 	}//end testAFailedDeleteLeavesTheAuditTrailAsItWas()
+
+	/**
+	 * Without a pseudonym secret the erasure is refused before any row is deleted.
+	 *
+	 * @return void
+	 */
+	public function testAMissingPseudonymSecretRefusesTheErasureBeforeAnyDelete(): void {
+		$persons = $this->createMock(BrpCacheServiceInterface::class);
+		$persons->expects(self::never())->method('erase');
+		$optOuts = $this->createMock(OptOutServiceInterface::class);
+		$optOuts->expects(self::never())->method('erase');
+		$audit = $this->createMock(BsnAuditServiceInterface::class);
+		$audit->method('assertPseudonymisable')->willThrowException(new \RuntimeException('set brp.pseudonym_secret'));
+		$audit->expects(self::never())->method('pseudonymise');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('brp.pseudonym_secret');
+
+		(new BsnErasure(persons: $persons, optOuts: $optOuts, audit: $audit))->erase(rawBsn: self::BSN);
+	}//end testAMissingPseudonymSecretRefusesTheErasureBeforeAnyDelete()
 }//end class
