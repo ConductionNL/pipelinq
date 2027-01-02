@@ -61,7 +61,7 @@ class SystemRowSaverTest extends TestCase {
 			 * @return callable
 			 */
 			public function writer(ObjectServiceInterface $os, ?IUser $admin): callable {
-				return $this->rowSaver(objectService: $os, register: 'reg', schema: 'sch', actingAdmin: $admin);
+				return $this->rowSaver(objectService: $os, target: ['register' => 'reg', 'schema' => 'sch', 'actingAdmin' => $admin]);
 			}
 		};
 

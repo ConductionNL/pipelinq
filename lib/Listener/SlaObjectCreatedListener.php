@@ -240,7 +240,7 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		$this->armSlaStatus(uuid: $uuid, schemaId: $schemaId, matchType: $matchType, data: $data);
+		$this->armSlaStatus(target: ['uuid' => $uuid, 'schemaId' => $schemaId, 'matchType' => $matchType], data: $data);
 	}//end runDeferredWork()
 
 	/**
@@ -264,14 +264,13 @@ class SlaObjectCreatedListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * Resolve the matching policy and write the initial slaStatus envelope.
 	 *
-	 * @param string               $uuid      Object uuid.
-	 * @param string               $schemaId  Schema id.
-	 * @param string               $matchType The SLA type.
-	 * @param array<string, mixed> $data      Object data.
+	 * @param array{uuid: string, schemaId: string, matchType: string} $target The object uuid, its schema id and the SLA type.
+	 * @param array<string, mixed>                                      $data   Object data.
 	 *
 	 * @return void
 	 */
-	private function armSlaStatus(string $uuid, string $schemaId, string $matchType, array $data): void {
+	private function armSlaStatus(array $target, array $data): void {
+		['uuid' => $uuid, 'schemaId' => $schemaId, 'matchType' => $matchType] = $target;
 		$metadata = $this->extractMetadata(data: $data);
 		$engine = $this->container->get(SlaEngineServiceInterface::class);
 		$policy = $engine->resolvePolicyForObject($matchType, $uuid, $metadata);
