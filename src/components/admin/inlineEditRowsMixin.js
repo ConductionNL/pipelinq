@@ -42,5 +42,21 @@ export default {
 		askDelete(row) {
 			this.deleting = row
 		},
+
+		/**
+		 * Delete the row the dialog asked about and tell the dialog how it went.
+		 *
+		 * @param {object} store The store that holds the error of a failed delete.
+		 * @param {(id: string) => Promise<boolean>} deleteRow Deletes the row by id and resolves to whether it worked.
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-a-delete-on-the-admin-page-asks-in-a-dialog
+		 */
+		async settleDelete(store, deleteRow) {
+			const deleted = await deleteRow(this.deleting.id)
+			this.$refs.deleteDialog?.setResult(
+				deleted
+					? { success: true }
+					: { error: store.error || t('pipelinq', 'Deleting failed.') },
+			)
+		},
 	},
 }

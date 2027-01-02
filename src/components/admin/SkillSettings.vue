@@ -69,24 +69,12 @@
 							{{ t('pipelinq', 'Active') }}
 						</label>
 					</div>
-					<div class="edit-actions">
-						<NcButton @click="cancelEdit">
-							{{ t('pipelinq', 'Cancel') }}
-						</NcButton>
-						<NcButton variant="primary" @click="saveEdit">
-							{{ t('pipelinq', 'Save') }}
-						</NcButton>
-					</div>
+					<InlineEditActions @cancel="cancelEdit" @save="saveEdit" />
 				</div>
 			</div>
 
 			<div class="skill-add">
-				<NcButton @click="addSkill">
-					<template #icon>
-						<Plus :size="20" />
-					</template>
-					{{ t('pipelinq', 'Add skill') }}
-				</NcButton>
+				<AddRowButton :label="t('pipelinq', 'Add skill')" @add="addSkill" />
 			</div>
 		</div>
 		<CnDeleteDialog
@@ -103,15 +91,17 @@
 <script>
 import { CnDeleteDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon, NcSettingsSection } from '@nextcloud/vue'
-import Plus from 'vue-material-design-icons/Plus.vue'
+import AddRowButton from './AddRowButton.vue'
+import InlineEditActions from './InlineEditActions.vue'
 import { useSkillsStore } from '../../store/modules/skills.js'
 import inlineEditRowsMixin from './inlineEditRowsMixin.js'
 
 export default {
 	name: 'SkillSettings',
 	components: {
-		Plus,
+		AddRowButton,
 		CnDeleteDialog,
+		InlineEditActions,
 		NcButton,
 		NcLoadingIcon,
 		NcSettingsSection,
@@ -194,16 +184,7 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md#requirement-a-delete-on-the-admin-page-asks-in-a-dialog
 		 */
 		async confirmDelete() {
-			const deleted = await this.skillsStore.deleteSkill(this.deleting.id)
-			this.$refs.deleteDialog?.setResult(
-				deleted
-					? { success: true }
-					: {
-							error:
-								this.skillsStore.error
-								|| t('pipelinq', 'Deleting failed.'),
-						},
-			)
+			await this.settleDelete(this.skillsStore, (id) => this.skillsStore.deleteSkill(id))
 		},
 	},
 }
