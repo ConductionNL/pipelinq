@@ -27,6 +27,33 @@ export function forgetBlastPerformance() {
 }
 
 /**
+ * Whether a held read is still fresh enough to share.
+ *
+ * @param {({read: Promise<object>, at: number}|undefined)} held The held read.
+ * @return {boolean} True when it exists and is younger than the share window.
+ * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+ */
+function isFresh(held) {
+	return held !== undefined && Date.now() - held.at <= SHARE_MS
+}
+
+/**
+ * Ask the endpoint for the page of a period, with the missing parts filled in.
+ *
+ * @param {number} days How many days back; 0 for every blast.
+ * @return {Promise<object>} The page.
+ * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
+ */
+function fetchPage(days) {
+	const url = generateUrl('/apps/pipelinq/api/blasts/performance')
+	return axios.get(url, { params: { days } }).then(({ data }) => ({
+		overview: data?.overview || [],
+		abTests: data?.abTests || [],
+		attribution: data?.attribution || { blasts: [], dealCount: 0, attributedValue: 0, currency: 'EUR' },
+	}))
+}
+
+/**
  * Read the overview, the A/B tests and the attribution of the blasts of a period.
  *
  * @param {number} days How many days back; 0 for every blast.
@@ -34,17 +61,10 @@ export function forgetBlastPerformance() {
  * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
  */
 export function readBlastPerformance(days) {
-	const key = String(Number(days) || 0)
-	const held = reads.get(key)
-	if (held === undefined || Date.now() - held.at > SHARE_MS) {
-		const url = generateUrl('/apps/pipelinq/api/blasts/performance')
-		const read = axios
-			.get(url, { params: { days: Number(days) || 0 } })
-			.then(({ data }) => ({
-				overview: data?.overview || [],
-				abTests: data?.abTests || [],
-				attribution: data?.attribution || { blasts: [], dealCount: 0, attributedValue: 0, currency: 'EUR' },
-			}))
+	const period = Number(days) || 0
+	const key = String(period)
+	if (!isFresh(reads.get(key))) {
+		const read = fetchPage(period)
 		read.catch(() => reads.delete(key))
 		reads.set(key, { read, at: Date.now() })
 	}
