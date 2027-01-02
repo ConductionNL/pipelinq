@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\AttributionServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\BlastPerformanceOverviewInterface;
 use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\CampaignPerformanceServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
@@ -58,6 +59,7 @@ class BlastController extends Controller {
 	 * @param IUserSession $userSession Current user session.
 	 * @param ObjectOwnerAccessPolicy $policy Per-object owner access policy.
 	 * @param CampaignPerformanceServiceInterface $performanceService Mailbox plus site numbers per blast (marketing-campaign-attribution).
+	 * @param BlastPerformanceOverviewInterface $performanceOverview The Blast performance page in one read.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -66,6 +68,7 @@ class BlastController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly ObjectOwnerAccessPolicy $policy,
 		private readonly CampaignPerformanceServiceInterface $performanceService,
+		private readonly BlastPerformanceOverviewInterface $performanceOverview,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -319,6 +322,31 @@ class BlastController extends Controller {
 
 		return new JSONResponse($record);
 	}//end performance()
+
+	/**
+	 * GET /api/blasts/performance: the Blast performance page in one read.
+	 * `overview` has one row per blast sent in the period, `abTests` one row
+	 * per A/B pair with its chi-square verdict, and `attribution` the deals
+	 * attributed per blast and in total. Only blasts the caller may read count.
+	 *
+	 * @param string|null $from Period start `YYYY-MM-DD`; open when empty.
+	 * @param string|null $to   Period end `YYYY-MM-DD`, inclusive; open when empty.
+	 *
+	 * @return JSONResponse The overview, or 401/403.
+	 *
+	 * @spec openspec/changes/blast-performance-endpoint/specs/marketing-campaign-attribution/spec.md#requirement-one-endpoint-answers-the-blast-performance-overview
+	 */
+	#[NoAdminRequired]
+	public function performanceOverview(?string $from = null, ?string $to = null): JSONResponse {
+		// Same posture as performance(): blasts are a CRM capability.
+		// Admins bypass via the policy.
+		$uid = $this->crmGate()->requirePrivilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
+		}
+
+		return new JSONResponse($this->performanceOverview->forPeriod(from: $from, to: $to));
+	}//end performanceOverview()
 
 	/**
 	 * Collect a sanitised draft-blast body from the request.
