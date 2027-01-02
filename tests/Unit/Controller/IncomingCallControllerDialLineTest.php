@@ -16,7 +16,11 @@ use OCA\Pipelinq\Kernel\Contracts\DialLineReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Middleware\CrmPrivilegeMiddleware;
+use OCA\Pipelinq\Middleware\CrmPrivilegeRefused;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -35,6 +39,32 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\Pipelinq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Pipelinq\Middleware\Support\StandardProtocolPaths::class)]
 class IncomingCallControllerDialLineTest extends TestCase {
+
+	/**
+	 * The CRM privilege check of the last controller built.
+	 *
+	 * @var CrmPrivilegeCheck
+	 */
+	private CrmPrivilegeCheck $check;
+
+	/**
+	 * Call an action as a request does: the CRM privilege middleware runs first, with the real check.
+	 *
+	 * @param IncomingCallController $controller The controller.
+	 * @param string                 $method     The action's method name.
+	 *
+	 * @return JSONResponse The refusal the middleware answers, or the action's response.
+	 */
+	private function dispatch(IncomingCallController $controller, string $method): JSONResponse {
+		$middleware = new CrmPrivilegeMiddleware(check: $this->check, l10n: $this->createStub(IL10N::class));
+		try {
+			$middleware->beforeController($controller, $method);
+		} catch (CrmPrivilegeRefused $refused) {
+			return $middleware->afterException($controller, $method, $refused);
+		}
+
+		return $controller->$method();
+	}//end dispatch()
 	/**
 	 * Build the controller.
 	 *
@@ -54,14 +84,15 @@ class IncomingCallControllerDialLineTest extends TestCase {
 			$user = $this->createConfiguredMock(type: IUser::class, configuration: ['getUID' => $uid]);
 		}
 
-		$privilege = new CrmPrivilegeCheck(
-			userSession: $this->createConfiguredMock(type: IUserSession::class, configuration: ['getUser' => $user]),
+		$session = $this->createConfiguredMock(type: IUserSession::class, configuration: ['getUser' => $user]);
+		$this->check = new CrmPrivilegeCheck(
+			userSession: $session,
 			policy: $this->createConfiguredMock(type: ObjectOwnerAccessPolicy::class, configuration: ['isPrivileged' => $privileged]),
 		);
 
 		return new IncomingCallController(
 			request: $request,
-			privilege: $privilege,
+			userSession: $session,
 			incomingCalls: $this->createMock(type: IncomingCallFinderInterface::class),
 			dialLines: $reader,
 		);
@@ -107,7 +138,7 @@ class IncomingCallControllerDialLineTest extends TestCase {
 		$reader = $this->createMock(type: DialLineReaderInterface::class);
 		$reader->expects($this->never())->method('forAgent');
 
-		$response = $this->controller(reader: $reader, uid: null)->dialLine();
+		$response = $this->dispatch($this->controller(reader: $reader, uid: null), 'dialLine');
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 	}//end testAnAnonymousCallerIsRefused()
@@ -121,7 +152,7 @@ class IncomingCallControllerDialLineTest extends TestCase {
 		$reader = $this->createMock(type: DialLineReaderInterface::class);
 		$reader->expects($this->never())->method('forAgent');
 
-		$response = $this->controller(reader: $reader, uid: 'visitor', privileged: false)->dialLine();
+		$response = $this->dispatch($this->controller(reader: $reader, uid: 'visitor', privileged: false), 'dialLine');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testAnUnprivilegedUserIsRefused()
