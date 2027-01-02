@@ -28,14 +28,22 @@ namespace OCA\OpenRegister\Db;
  */
 class Register {
 	/**
-	 * Constructor.
+	 * The register id.
 	 *
-	 * @param int|null $id The register id.
+	 * @var int|null
 	 */
-	public function __construct(
-		private ?int $id = null,
-	) {
-	}//end __construct()
+	private ?int $id = null;
+
+	/**
+	 * Set the register id, as the real entity's magic setter does.
+	 *
+	 * @param int $id The register id.
+	 *
+	 * @return void
+	 */
+	public function setId(int $id): void {
+		$this->id = $id;
+	}//end setId()
 
 	/**
 	 * The register id.

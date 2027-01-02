@@ -263,7 +263,10 @@ class RetentionMetadataBackfillServiceTest extends TestCase {
 			 * @return Register
 			 */
 			public function find(): Register {
-				return new Register(id: 7);
+				$register = new Register();
+				$register->setId(7);
+
+				return $register;
 			}
 		};
 
