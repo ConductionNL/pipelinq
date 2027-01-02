@@ -667,10 +667,6 @@ const MessagingConversationSection = lazyComponent(
 	() => import('./views/messaging/MessagingConversationSection.vue'),
 	'MessagingConversationSection',
 )
-const PipelineBoardView = lazyComponent(
-	() => import('./views/pipeline/PipelineBoard.vue'),
-	'PipelineBoardView',
-)
 const PosRefundFormView = lazyComponent(
 	() => import('./views/pos/PosRefundForm.vue'),
 	'PosRefundFormView',
@@ -820,12 +816,6 @@ const registry = {
 		_note: 'In-body sortable per-agent leaderboard + team-summary footer for the declarative AgentPerformanceView dashboard (no headline KPIs — the summary is derived from the same agents map). Reads @workspace.period and self-fetches /api/rapportage/agents.',
 	},
 
-	// --- Pipeline board (kanban + list with in-memory search). ---
-	PipelineBoardView: {
-		kind: 'page',
-		component: PipelineBoardView,
-		_note: 'Pipeline kanban/list board with in-memory title search (REQ-PIPE-022). Restored after migrate-pipeline-to-deck-leaf; coexists with Deck integration.',
-	},
 
 	// --- Forecast roll-up dashboards. ---
 	ForecastDashboardView: {
